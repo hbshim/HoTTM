@@ -1,0 +1,47 @@
+DIGEST e4defa58070782b19168b71857676342
+FHoTTM.Number
+R732:744 HoTTM.Decimal <> <> lib
+R746:762 HoTTM.Hexadecimal <> <> lib
+ind 839:842 <> uint
+constr 847:857 <> UIntDecimal
+constr 878:892 <> UIntHexadecimal
+R862:873 HoTTM.Hexadecimal Decimal uint ind
+binder 860:860 <> u:3
+R897:912 HoTTM.Hexadecimal <> uint ind
+binder 895:895 <> u:4
+ind 925:934 <> signed_int
+constr 939:948 <> IntDecimal
+constr 975:988 <> IntHexadecimal
+R953:970 HoTTM.Hexadecimal Decimal signed_int variant
+binder 951:951 <> i:7
+R993:1014 HoTTM.Hexadecimal <> signed_int variant
+binder 991:991 <> i:8
+abbrev 1033:1035 <> int
+R1040:1049 HoTTM.Number <> signed_int variant
+ind 1061:1066 <> number
+constr 1071:1077 <> Decimal
+constr 1101:1111 <> Hexadecimal
+R1082:1096 HoTTM.Hexadecimal Decimal decimal variant
+binder 1080:1080 <> d:11
+R1116:1138 HoTTM.Hexadecimal <> hexadecimal variant
+binder 1114:1114 <> h:12
+def 1695:1706 <> uint_of_uint
+R1711:1714 HoTTM.Number <> uint variant
+binder 1709:1709 <> i:13
+R1720:1720 HoTTM.Number <> i:13 var
+def 1734:1743 <> int_of_int
+R1748:1750 HoTTM.Number <> int abbrev
+binder 1746:1746 <> i:14
+R1756:1756 HoTTM.Number <> i:14 var
+R1824:1827 HoTTM.Number <> uint variant
+R1829:1840 HoTTM.Number <> uint_of_uint def
+R1842:1853 HoTTM.Number <> uint_of_uint def
+R1889:1891 HoTTM.Number <> int abbrev
+R1893:1902 HoTTM.Number <> int_of_int def
+R1904:1913 HoTTM.Number <> int_of_int def
+R1993:1996 HoTTM.Number <> uint variant
+R1998:2009 HoTTM.Number <> uint_of_uint def
+R2011:2022 HoTTM.Number <> uint_of_uint def
+R2058:2060 HoTTM.Number <> int abbrev
+R2062:2071 HoTTM.Number <> int_of_int def
+R2073:2082 HoTTM.Number <> int_of_int def

@@ -1,0 +1,5 @@
+(rocq.theory
+  (name HoTTM)
+  (theories Ltac2)
+  (flags (:standard -noinit -allow-rewrite-rules))
+ )

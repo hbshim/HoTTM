@@ -1,0 +1,1585 @@
+DIGEST 58d28c02990d37775526088129f7eec8
+FHoTTM.Homotopy
+R15:28 HoTTM.Identity <> <> lib
+def 43:50 <> homotopy
+binder 53:53 <> A:1
+R67:71 HoTTM.ITT <> :::x_'→'_x not
+R66:66 HoTTM.Homotopy <> A:1 var
+binder 63:63 <> B:2
+R86:90 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R94:96 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R93:93 HoTTM.Homotopy <> A:1 var
+binder 91:91 <> x:3
+R97:97 HoTTM.Homotopy <> B:2 var
+R99:99 HoTTM.Homotopy <> x:3 var
+binder 79:79 <> f:4
+binder 81:81 <> g:5
+R108:112 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R116:119 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R142:142 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R115:115 HoTTM.Homotopy <> A:1 var
+binder 113:113 <> x:6
+R120:120 HoTTM.Identity <> :::x_'='_x_':>'_x not
+R124:128 HoTTM.Identity <> :::x_'='_x_':>'_x not
+R132:137 HoTTM.Identity <> :::x_'='_x_':>'_x not
+R141:141 HoTTM.Identity <> :::x_'='_x_':>'_x not
+R138:138 HoTTM.Homotopy <> B:2 var
+R140:140 HoTTM.Homotopy <> x:6 var
+R121:121 HoTTM.Homotopy <> f:4 var
+R123:123 HoTTM.Homotopy <> x:6 var
+R129:129 HoTTM.Homotopy <> g:5 var
+R131:131 HoTTM.Homotopy <> x:6 var
+R171:178 HoTTM.Homotopy <> homotopy def
+not 155:155 <> :::x_'∼'_x
+R224:231 HoTTM.Homotopy <> homotopy def
+not 195:195 <> :::x_'∼'_x_':'_x_'→'_x
+prf 252:273 <> naturality_of_homotopy
+R279:283 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R341:347 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+binder 284:284 <> A:7
+binder 286:286 <> B:8
+R302:306 HoTTM.ITT <> :::x_'→'_x not
+R301:301 HoTTM.Homotopy <> A:7 var
+R307:307 HoTTM.Homotopy <> B:8 var
+binder 296:296 <> f:9
+R302:306 HoTTM.ITT <> :::x_'→'_x not
+R301:301 HoTTM.Homotopy <> A:7 var
+R307:307 HoTTM.Homotopy <> B:8 var
+binder 298:298 <> g:10
+R315:319 HoTTM.Homotopy <> :::x_'∼'_x not
+R314:314 HoTTM.Homotopy <> f:9 var
+R320:320 HoTTM.Homotopy <> g:10 var
+binder 311:311 <> H:11
+R329:329 HoTTM.Homotopy <> A:7 var
+binder 324:324 <> x:12
+R329:329 HoTTM.Homotopy <> A:7 var
+binder 326:326 <> y:13
+R337:339 HoTTM.Identity <> :::x_'='_x not
+R336:336 HoTTM.Homotopy <> x:12 var
+R340:340 HoTTM.Homotopy <> y:13 var
+binder 333:333 <> p:14
+R365:367 HoTTM.Identity <> :::x_'='_x not
+R348:348 HoTTM.Identity <> :::x_'·'_x not
+R352:357 HoTTM.Identity <> :::x_'·'_x not
+R364:364 HoTTM.Identity <> :::x_'·'_x not
+R349:349 HoTTM.Homotopy <> H:11 var
+R351:351 HoTTM.Homotopy <> x:12 var
+R358:359 HoTTM.Identity <> ap def
+R363:363 HoTTM.Homotopy <> p:14 var
+R361:361 HoTTM.Homotopy <> g:10 var
+R368:368 HoTTM.Identity <> :::x_'·'_x not
+R375:380 HoTTM.Identity <> :::x_'·'_x not
+R384:384 HoTTM.Identity <> :::x_'·'_x not
+R369:370 HoTTM.Identity <> ap def
+R374:374 HoTTM.Homotopy <> p:14 var
+R372:372 HoTTM.Homotopy <> f:9 var
+R381:381 HoTTM.Homotopy <> H:11 var
+R383:383 HoTTM.Homotopy <> y:13 var
+R517:517 HoTTM.Identity <> :::x_'='_x not
+R544:548 HoTTM.Identity <> :::x_'='_x not
+R555:555 HoTTM.Identity <> :::x_'='_x not
+R524:527 HoTTM.Identity <> :::x_'·'_x not
+R528:529 HoTTM.Identity <> ap def
+R534:537 HoTTM.Identity <> refl constr
+R575:575 HoTTM.Identity <> :::x_'⁻¹' not
+R589:594 HoTTM.Identity <> :::x_'⁻¹' not
+R576:579 HoTTM.Identity <> eqru def
+R640:643 HoTTM.Identity <> :::x_'='_x not
+R650:650 HoTTM.Identity <> :::x_'='_x not
+R630:633 HoTTM.Identity <> :::x_'·'_x not
+R614:615 HoTTM.Identity <> ap def
+R620:623 HoTTM.Identity <> refl constr
+R688:690 HoTTM.Identity <> :::x_'='_x not
+R672:673 HoTTM.Identity <> ap def
+R678:681 HoTTM.Identity <> refl constr
+R691:694 HoTTM.Identity <> refl constr
+R723:726 HoTTM.Identity <> refl constr
+R729:732 HoTTM.Identity <> refl constr
+R763:763 HoTTM.Identity <> :::x_'='_x not
+R790:793 HoTTM.Identity <> :::x_'='_x not
+R780:783 HoTTM.Identity <> :::x_'·'_x not
+R764:765 HoTTM.Identity <> ap def
+R770:773 HoTTM.Identity <> refl constr
+R794:794 HoTTM.Identity <> :::x_'·'_x not
+R808:812 HoTTM.Identity <> :::x_'·'_x not
+R795:798 HoTTM.Identity <> refl constr
+R831:832 HoTTM.Identity <> ap def
+binder 839:839 <> X:15
+R846:850 HoTTM.Identity <> :::x_'·'_x not
+R857:857 HoTTM.Identity <> :::x_'·'_x not
+R845:845 HoTTM.Homotopy <> X:15 var
+R897:897 HoTTM.Identity <> :::x_'='_x not
+R921:925 HoTTM.Identity <> :::x_'='_x not
+R932:932 HoTTM.Identity <> :::x_'='_x not
+R911:914 HoTTM.Identity <> :::x_'·'_x not
+R898:901 HoTTM.Identity <> refl constr
+R945:948 HoTTM.Identity <> eqlu def
+R973:976 HoTTM.Identity <> :::x_'·'_x not
+R995:998 HoTTM.Identity <> :::x_'·'_x not
+R1000:1004 HoTTM.Identity <> :::x_'⁻¹' not
+prf 1026:1036 <> ap_homotopy
+R1042:1046 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R1091:1093 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+binder 1047:1047 <> A:16
+R1060:1064 HoTTM.ITT <> :::x_'→'_x not
+R1059:1059 HoTTM.Homotopy <> A:16 var
+R1065:1065 HoTTM.Homotopy <> A:16 var
+binder 1056:1056 <> f:17
+R1073:1078 HoTTM.Homotopy <> :::x_'∼'_x not
+R1083:1083 HoTTM.Homotopy <> :::x_'∼'_x not
+R1072:1072 HoTTM.Homotopy <> f:17 var
+R1079:1080 HoTTM.ITT <> id def
+R1082:1082 HoTTM.Homotopy <> A:16 var
+binder 1069:1069 <> H:18
+R1090:1090 HoTTM.Homotopy <> A:16 var
+binder 1087:1087 <> x:19
+R1094:1094 HoTTM.Identity <> :::x_'='_x not
+R1102:1106 HoTTM.Identity <> :::x_'='_x not
+R1117:1117 HoTTM.Identity <> :::x_'='_x not
+R1095:1095 HoTTM.Homotopy <> H:18 var
+R1098:1098 HoTTM.Homotopy <> f:17 var
+R1100:1100 HoTTM.Homotopy <> x:19 var
+R1107:1108 HoTTM.Identity <> ap def
+R1113:1113 HoTTM.Homotopy <> H:18 var
+R1115:1115 HoTTM.Homotopy <> x:19 var
+R1110:1110 HoTTM.Homotopy <> f:17 var
+R1214:1216 HoTTM.Identity <> :::x_'='_x not
+R1184:1184 HoTTM.Identity <> :::x_'·'_x not
+R1192:1197 HoTTM.Identity <> :::x_'·'_x not
+R1213:1213 HoTTM.Identity <> :::x_'·'_x not
+R1198:1199 HoTTM.Identity <> ap def
+R1202:1203 HoTTM.ITT <> id def
+R1217:1217 HoTTM.Identity <> :::x_'·'_x not
+R1228:1233 HoTTM.Identity <> :::x_'·'_x not
+R1237:1237 HoTTM.Identity <> :::x_'·'_x not
+R1218:1219 HoTTM.Identity <> ap def
+R1250:1271 HoTTM.Homotopy <> naturality_of_homotopy thm
+R1337:1339 HoTTM.Identity <> :::x_'='_x not
+R1309:1309 HoTTM.Identity <> :::x_'·'_x not
+R1317:1321 HoTTM.Identity <> :::x_'·'_x not
+R1322:1323 HoTTM.Identity <> ap def
+R1326:1327 HoTTM.ITT <> id def
+R1340:1340 HoTTM.Identity <> :::x_'·'_x not
+R1348:1352 HoTTM.Identity <> :::x_'·'_x not
+R1368:1369 HoTTM.Identity <> ap def
+R1398:1401 HoTTM.Identity <> apId thm
+binder 1376:1376 <> X:20
+R1389:1392 HoTTM.Identity <> :::x_'·'_x not
+R1393:1393 HoTTM.Homotopy <> X:20 var
+R1444:1446 HoTTM.Identity <> :::x_'='_x not
+R1437:1440 HoTTM.Identity <> :::x_'·'_x not
+R1457:1460 HoTTM.Identity <> :::x_'·'_x not
+R1447:1448 HoTTM.Identity <> ap def
+R1485:1488 HoTTM.Identity <> :::x_'·'_x not
+R1480:1484 HoTTM.Identity <> :::x_'⁻¹' not
+R1560:1562 HoTTM.Identity <> :::x_'='_x not
+R1545:1548 HoTTM.Identity <> :::x_'·'_x not
+R1538:1541 HoTTM.Identity <> :::x_'·'_x not
+R1549:1549 HoTTM.Identity <> :::x_'⁻¹' not
+R1553:1559 HoTTM.Identity <> :::x_'⁻¹' not
+R1580:1583 HoTTM.Identity <> :::x_'·'_x not
+R1573:1576 HoTTM.Identity <> :::x_'·'_x not
+R1563:1564 HoTTM.Identity <> ap def
+R1584:1584 HoTTM.Identity <> :::x_'⁻¹' not
+R1588:1594 HoTTM.Identity <> :::x_'⁻¹' not
+R1607:1608 HoTTM.Identity <> ap def
+binder 1615:1615 <> X:21
+R1622:1625 HoTTM.Identity <> :::x_'·'_x not
+R1621:1621 HoTTM.Homotopy <> X:21 var
+R1626:1626 HoTTM.Identity <> :::x_'⁻¹' not
+R1630:1635 HoTTM.Identity <> :::x_'⁻¹' not
+R1707:1709 HoTTM.Identity <> :::x_'='_x not
+R1683:1687 HoTTM.Identity <> :::x_'·'_x not
+R1706:1706 HoTTM.Identity <> :::x_'·'_x not
+R1691:1694 HoTTM.Identity <> :::x_'·'_x not
+R1695:1695 HoTTM.Identity <> :::x_'⁻¹' not
+R1699:1705 HoTTM.Identity <> :::x_'⁻¹' not
+R1720:1724 HoTTM.Identity <> :::x_'·'_x not
+R1743:1743 HoTTM.Identity <> :::x_'·'_x not
+R1710:1711 HoTTM.Identity <> ap def
+R1728:1731 HoTTM.Identity <> :::x_'·'_x not
+R1732:1732 HoTTM.Identity <> :::x_'⁻¹' not
+R1736:1742 HoTTM.Identity <> :::x_'⁻¹' not
+R1802:1816 HoTTM.Identity <> :::x_'·'_x not
+R1756:1756 HoTTM.Identity <> :::x_'·'_x not
+R1791:1796 HoTTM.Identity <> :::x_'·'_x not
+R1801:1801 HoTTM.Identity <> :::x_'·'_x not
+R1757:1763 HoTTM.Identity <> eqassoc def
+R1781:1781 HoTTM.Identity <> :::x_'⁻¹' not
+R1785:1790 HoTTM.Identity <> :::x_'⁻¹' not
+R1817:1817 HoTTM.Identity <> :::x_'⁻¹' not
+R1858:1863 HoTTM.Identity <> :::x_'⁻¹' not
+R1818:1824 HoTTM.Identity <> eqassoc def
+R1846:1846 HoTTM.Identity <> :::x_'⁻¹' not
+R1850:1856 HoTTM.Identity <> :::x_'⁻¹' not
+R1827:1828 HoTTM.Identity <> ap def
+R1897:1897 HoTTM.ITT <> :::x_'×'_x not
+R1939:1961 HoTTM.ITT <> :::x_'×'_x not
+R2011:2011 HoTTM.ITT <> :::x_'×'_x not
+R1905:1907 HoTTM.Identity <> :::x_'='_x not
+R1915:1919 HoTTM.Identity <> :::x_'·'_x not
+R1938:1938 HoTTM.Identity <> :::x_'·'_x not
+R1923:1926 HoTTM.Identity <> :::x_'·'_x not
+R1927:1927 HoTTM.Identity <> :::x_'⁻¹' not
+R1931:1937 HoTTM.Identity <> :::x_'⁻¹' not
+R1905:1907 HoTTM.Identity <> :::x_'='_x not
+R1915:1919 HoTTM.Identity <> :::x_'·'_x not
+R1938:1938 HoTTM.Identity <> :::x_'·'_x not
+R1923:1926 HoTTM.Identity <> :::x_'·'_x not
+R1927:1927 HoTTM.Identity <> :::x_'⁻¹' not
+R1931:1937 HoTTM.Identity <> :::x_'⁻¹' not
+R1996:1999 HoTTM.Identity <> :::x_'='_x not
+R2010:2010 HoTTM.Identity <> :::x_'='_x not
+R1972:1976 HoTTM.Identity <> :::x_'·'_x not
+R1995:1995 HoTTM.Identity <> :::x_'·'_x not
+R1962:1963 HoTTM.Identity <> ap def
+R1980:1983 HoTTM.Identity <> :::x_'·'_x not
+R1984:1984 HoTTM.Identity <> :::x_'⁻¹' not
+R1988:1994 HoTTM.Identity <> :::x_'⁻¹' not
+R2000:2001 HoTTM.Identity <> ap def
+R2023:2026 HoTTM.ITT <> pair constr
+R2070:2072 HoTTM.Identity <> :::x_'='_x not
+R2054:2058 HoTTM.Identity <> :::x_'·'_x not
+R2069:2069 HoTTM.Identity <> :::x_'·'_x not
+R2059:2062 HoTTM.Identity <> refl constr
+R2080:2084 HoTTM.Identity <> :::x_'·'_x not
+R2103:2103 HoTTM.Identity <> :::x_'·'_x not
+R2088:2091 HoTTM.Identity <> :::x_'·'_x not
+R2092:2092 HoTTM.Identity <> :::x_'⁻¹' not
+R2096:2102 HoTTM.Identity <> :::x_'⁻¹' not
+R2116:2117 HoTTM.Identity <> ap def
+R2145:2145 HoTTM.Identity <> :::x_'⁻¹' not
+R2158:2163 HoTTM.Identity <> :::x_'⁻¹' not
+R2146:2151 HoTTM.Identity <> eqrinv def
+binder 2124:2124 <> X:22
+R2137:2140 HoTTM.Identity <> :::x_'·'_x not
+R2141:2141 HoTTM.Homotopy <> X:22 var
+R2191:2193 HoTTM.Identity <> :::x_'='_x not
+R2201:2204 HoTTM.Identity <> :::x_'·'_x not
+R2205:2208 HoTTM.Identity <> refl constr
+R2227:2230 HoTTM.Identity <> eqru def
+R2257:2260 HoTTM.Identity <> :::x_'·'_x not
+R2320:2322 HoTTM.Identity <> :::x_'='_x not
+R2296:2300 HoTTM.Identity <> :::x_'·'_x not
+R2319:2319 HoTTM.Identity <> :::x_'·'_x not
+R2286:2287 HoTTM.Identity <> ap def
+R2304:2307 HoTTM.Identity <> :::x_'·'_x not
+R2308:2308 HoTTM.Identity <> :::x_'⁻¹' not
+R2312:2318 HoTTM.Identity <> :::x_'⁻¹' not
+R2333:2337 HoTTM.Identity <> :::x_'·'_x not
+R2348:2348 HoTTM.Identity <> :::x_'·'_x not
+R2323:2324 HoTTM.Identity <> ap def
+R2338:2341 HoTTM.Identity <> refl constr
+R2361:2362 HoTTM.Identity <> ap def
+R2394:2399 HoTTM.Identity <> eqrinv def
+binder 2369:2369 <> X:23
+R2385:2388 HoTTM.Identity <> :::x_'·'_x not
+R2375:2376 HoTTM.Identity <> ap def
+R2389:2389 HoTTM.Homotopy <> X:23 var
+R2451:2453 HoTTM.Identity <> :::x_'='_x not
+R2437:2440 HoTTM.Identity <> :::x_'·'_x not
+R2427:2428 HoTTM.Identity <> ap def
+R2441:2444 HoTTM.Identity <> refl constr
+R2454:2455 HoTTM.Identity <> ap def
+R2476:2476 HoTTM.Identity <> :::x_'⁻¹' not
+R2494:2499 HoTTM.Identity <> :::x_'⁻¹' not
+R2477:2480 HoTTM.Identity <> eqru def
+R2483:2484 HoTTM.Identity <> ap def
+R2516:2519 HoTTM.Identity <> :::x_'·'_x not
+R2601:2604 HoTTM.Identity <> :::x_'·'_x not
+R2593:2596 HoTTM.Identity <> :::x_'·'_x not
+def 2636:2641 <> happly
+binder 2644:2644 <> A:24
+R2656:2658 HoTTM.ITT <> :::x_'→'_x not
+R2655:2655 HoTTM.Homotopy <> A:24 var
+binder 2653:2653 <> B:25
+R2671:2675 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R2679:2681 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R2678:2678 HoTTM.Homotopy <> A:24 var
+binder 2676:2676 <> x:26
+R2682:2682 HoTTM.Homotopy <> B:25 var
+R2684:2684 HoTTM.Homotopy <> x:26 var
+binder 2666:2666 <> f:27
+binder 2668:2668 <> g:28
+R2690:2690 HoTTM.ITT <> :::x_'→'_x not
+R2694:2700 HoTTM.ITT <> :::x_'→'_x not
+R2706:2706 HoTTM.ITT <> :::x_'→'_x not
+R2692:2692 HoTTM.Identity <> :::x_'='_x not
+R2691:2691 HoTTM.Homotopy <> f:27 var
+R2693:2693 HoTTM.Homotopy <> g:28 var
+R2702:2704 HoTTM.Homotopy <> :::x_'∼'_x not
+R2701:2701 HoTTM.Homotopy <> f:27 var
+R2705:2705 HoTTM.Homotopy <> g:28 var
+R2775:2778 HoTTM.Identity <> refl constr
+symb 2807:2812 <> funext
+R2816:2820 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R2869:2871 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+binder 2821:2821 <> A:29
+R2837:2841 HoTTM.ITT <> :::x_'→'_x not
+R2836:2836 HoTTM.Homotopy <> A:29 var
+binder 2832:2832 <> B:30
+R2855:2858 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R2864:2865 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R2863:2863 HoTTM.Homotopy <> A:29 var
+binder 2859:2859 <> x:31
+R2866:2866 HoTTM.Homotopy <> B:30 var
+R2868:2868 HoTTM.Homotopy <> x:31 var
+binder 2849:2849 <> f:32
+R2855:2858 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R2864:2865 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R2863:2863 HoTTM.Homotopy <> A:29 var
+binder 2859:2859 <> x:33
+R2866:2866 HoTTM.Homotopy <> B:30 var
+R2868:2868 HoTTM.Homotopy <> x:33 var
+binder 2851:2851 <> g:34
+R2872:2872 HoTTM.ITT <> :::x_'→'_x not
+R2880:2886 HoTTM.ITT <> :::x_'→'_x not
+R2892:2892 HoTTM.ITT <> :::x_'→'_x not
+R2874:2878 HoTTM.Homotopy <> :::x_'∼'_x not
+R2873:2873 HoTTM.Homotopy <> f:32 var
+R2879:2879 HoTTM.Homotopy <> g:34 var
+R2888:2890 HoTTM.Identity <> :::x_'='_x not
+R2887:2887 HoTTM.Homotopy <> f:32 var
+R2891:2891 HoTTM.Homotopy <> g:34 var
+def 2907:2913 <> isContr
+binder 2916:2916 <> A:35
+R2927:2931 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R2935:2937 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R2934:2934 HoTTM.Homotopy <> A:35 var
+binder 2932:2932 <> a:36
+R2938:2938 HoTTM.Homotopy <> :::x_'∼'_x not
+R2953:2959 HoTTM.Homotopy <> :::x_'∼'_x not
+R2964:2964 HoTTM.Homotopy <> :::x_'∼'_x not
+R2946:2946 HoTTM.Homotopy <> A:35 var
+R2952:2952 HoTTM.Homotopy <> a:36 var
+R2960:2961 HoTTM.ITT <> id def
+R2963:2963 HoTTM.Homotopy <> A:35 var
+sec 2976:2984 <> Coherence
+var  2999:2999 Coherence A
+var  3001:3001 Coherence B
+var  3011:3011 Coherence f
+var  3021:3021 Coherence g
+R3014:3016 HoTTM.ITT <> :::x_'→'_x not
+R3013:3013 HoTTM.Homotopy <> A:37 var
+R3017:3017 HoTTM.Homotopy <> B:38 var
+R3024:3026 HoTTM.ITT <> :::x_'→'_x not
+R3023:3023 HoTTM.Homotopy <> B:38 var
+R3027:3027 HoTTM.Homotopy <> A:37 var
+def 3045:3049 <> hlcoh
+R3056:3056 HoTTM.Homotopy <> :::x_'∼'_x not
+R3061:3067 HoTTM.Homotopy <> :::x_'∼'_x not
+R3073:3073 HoTTM.Homotopy <> :::x_'∼'_x not
+R3057:3058 HoTTM.ITT <> id def
+R3060:3060 HoTTM.Homotopy <> Coherence.A var
+R3069:3071 HoTTM.ITT <> :::x_'∘'_x not
+R3072:3072 HoTTM.Homotopy <> Coherence.f var
+R3068:3068 HoTTM.Homotopy <> Coherence.g var
+binder 3052:3053 <> η:41
+R3150:3154 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R3174:3176 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R3158:3158 HoTTM.Homotopy <> :::x_'∼'_x not
+R3164:3168 HoTTM.Homotopy <> :::x_'∼'_x not
+R3173:3173 HoTTM.Homotopy <> :::x_'∼'_x not
+R3160:3162 HoTTM.ITT <> :::x_'∘'_x not
+R3163:3163 HoTTM.Homotopy <> Coherence.g var
+R3159:3159 HoTTM.Homotopy <> Coherence.f var
+R3169:3170 HoTTM.ITT <> id def
+R3172:3172 HoTTM.Homotopy <> Coherence.B var
+binder 3155:3156 <> ϵ:42
+R3177:3181 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3185:3187 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3184:3184 HoTTM.Homotopy <> Coherence.B var
+binder 3182:3182 <> y:43
+R3188:3188 HoTTM.Identity <> :::x_'='_x not
+R3200:3203 HoTTM.Identity <> :::x_'='_x not
+R3189:3190 HoTTM.Identity <> ap def
+R3195:3196 HoTTM.Homotopy <> ϵ:42 var
+R3198:3198 HoTTM.Homotopy <> y:43 var
+R3192:3192 HoTTM.Homotopy <> Coherence.g var
+R3204:3204 HoTTM.Identity <> :::x_'⁻¹' not
+R3213:3218 HoTTM.Identity <> :::x_'⁻¹' not
+R3205:3206 HoTTM.Homotopy <> η:41 var
+R3209:3209 HoTTM.Homotopy <> Coherence.g var
+R3211:3211 HoTTM.Homotopy <> y:43 var
+def 3235:3239 <> hrcoh
+R3246:3246 HoTTM.Homotopy <> :::x_'∼'_x not
+R3252:3258 HoTTM.Homotopy <> :::x_'∼'_x not
+R3263:3263 HoTTM.Homotopy <> :::x_'∼'_x not
+R3248:3250 HoTTM.ITT <> :::x_'∘'_x not
+R3251:3251 HoTTM.Homotopy <> Coherence.g var
+R3247:3247 HoTTM.Homotopy <> Coherence.f var
+R3259:3260 HoTTM.ITT <> id def
+R3262:3262 HoTTM.Homotopy <> Coherence.B var
+binder 3242:3243 <> ϵ:44
+R3341:3345 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R3365:3367 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R3349:3349 HoTTM.Homotopy <> :::x_'∼'_x not
+R3354:3358 HoTTM.Homotopy <> :::x_'∼'_x not
+R3364:3364 HoTTM.Homotopy <> :::x_'∼'_x not
+R3350:3351 HoTTM.ITT <> id def
+R3353:3353 HoTTM.Homotopy <> Coherence.A var
+R3360:3362 HoTTM.ITT <> :::x_'∘'_x not
+R3363:3363 HoTTM.Homotopy <> Coherence.f var
+R3359:3359 HoTTM.Homotopy <> Coherence.g var
+binder 3346:3347 <> η:45
+R3368:3372 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3376:3378 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3375:3375 HoTTM.Homotopy <> Coherence.A var
+binder 3373:3373 <> x:46
+R3379:3379 HoTTM.Identity <> :::x_'='_x not
+R3391:3394 HoTTM.Identity <> :::x_'='_x not
+R3380:3381 HoTTM.Identity <> ap def
+R3386:3387 HoTTM.Homotopy <> η:45 var
+R3389:3389 HoTTM.Homotopy <> x:46 var
+R3383:3383 HoTTM.Homotopy <> Coherence.f var
+R3395:3395 HoTTM.Identity <> :::x_'⁻¹' not
+R3404:3409 HoTTM.Identity <> :::x_'⁻¹' not
+R3396:3397 HoTTM.Homotopy <> ϵ:44 var
+R3400:3400 HoTTM.Homotopy <> Coherence.f var
+R3402:3402 HoTTM.Homotopy <> x:46 var
+prf 3423:3431 <> hcohRecpr
+R3435:3439 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3483:3491 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3444:3444 HoTTM.Homotopy <> :::x_'∼'_x not
+R3449:3453 HoTTM.Homotopy <> :::x_'∼'_x not
+R3459:3459 HoTTM.Homotopy <> :::x_'∼'_x not
+R3445:3446 HoTTM.ITT <> id def
+R3448:3448 HoTTM.Homotopy <> Coherence.A var
+R3455:3457 HoTTM.ITT <> :::x_'∘'_x not
+R3458:3458 HoTTM.Homotopy <> Coherence.f var
+R3454:3454 HoTTM.Homotopy <> Coherence.g var
+binder 3440:3441 <> η:47
+R3467:3467 HoTTM.Homotopy <> :::x_'∼'_x not
+R3473:3477 HoTTM.Homotopy <> :::x_'∼'_x not
+R3482:3482 HoTTM.Homotopy <> :::x_'∼'_x not
+R3469:3471 HoTTM.ITT <> :::x_'∘'_x not
+R3472:3472 HoTTM.Homotopy <> Coherence.g var
+R3468:3468 HoTTM.Homotopy <> Coherence.f var
+R3478:3479 HoTTM.ITT <> id def
+R3481:3481 HoTTM.Homotopy <> Coherence.B var
+binder 3463:3464 <> ϵ:48
+R3492:3492 HoTTM.ITT <> :::x_'→'_x not
+R3535:3549 HoTTM.ITT <> :::x_'→'_x not
+R3592:3592 HoTTM.ITT <> :::x_'→'_x not
+R3493:3497 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3501:3503 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3500:3500 HoTTM.Homotopy <> Coherence.B var
+binder 3498:3498 <> y:49
+R3504:3504 HoTTM.Identity <> :::x_'='_x not
+R3516:3519 HoTTM.Identity <> :::x_'='_x not
+R3505:3506 HoTTM.Identity <> ap def
+R3511:3512 HoTTM.Homotopy <> ϵ:48 var
+R3514:3514 HoTTM.Homotopy <> y:49 var
+R3508:3508 HoTTM.Homotopy <> Coherence.g var
+R3520:3520 HoTTM.Identity <> :::x_'⁻¹' not
+R3529:3534 HoTTM.Identity <> :::x_'⁻¹' not
+R3521:3522 HoTTM.Homotopy <> η:47 var
+R3525:3525 HoTTM.Homotopy <> Coherence.g var
+R3527:3527 HoTTM.Homotopy <> y:49 var
+R3550:3554 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3558:3560 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R3557:3557 HoTTM.Homotopy <> Coherence.A var
+binder 3555:3555 <> x:50
+R3561:3561 HoTTM.Identity <> :::x_'='_x not
+R3573:3576 HoTTM.Identity <> :::x_'='_x not
+R3562:3563 HoTTM.Identity <> ap def
+R3568:3569 HoTTM.Homotopy <> η:47 var
+R3571:3571 HoTTM.Homotopy <> x:50 var
+R3565:3565 HoTTM.Homotopy <> Coherence.f var
+R3577:3577 HoTTM.Identity <> :::x_'⁻¹' not
+R3586:3591 HoTTM.Identity <> :::x_'⁻¹' not
+R3578:3579 HoTTM.Homotopy <> ϵ:48 var
+R3582:3582 HoTTM.Homotopy <> Coherence.f var
+R3584:3584 HoTTM.Homotopy <> x:50 var
+R3717:3718 HoTTM.Identity <> ap def
+R3720:3720 HoTTM.Homotopy <> f varprfax
+R3752:3752 HoTTM.Homotopy <> f varprfax
+R3791:3812 HoTTM.Homotopy <> naturality_of_homotopy thm
+R3820:3820 HoTTM.ITT <> :::x_'∘'_x not
+R3822:3824 HoTTM.ITT <> :::x_'∘'_x not
+R3826:3828 HoTTM.ITT <> :::x_'∘'_x not
+R3825:3825 HoTTM.Homotopy <> f varprfax
+R3821:3821 HoTTM.Homotopy <> g varprfax
+R3891:3893 HoTTM.Identity <> :::x_'='_x not
+R3866:3869 HoTTM.Identity <> :::x_'·'_x not
+R3870:3871 HoTTM.Identity <> ap def
+R3879:3881 HoTTM.ITT <> :::x_'∘'_x not
+R3882:3882 HoTTM.Homotopy <> f varprfax
+R3875:3877 HoTTM.ITT <> :::x_'∘'_x not
+R3878:3878 HoTTM.Homotopy <> g varprfax
+R3874:3874 HoTTM.Homotopy <> f varprfax
+R3896:3900 HoTTM.Identity <> :::x_'·'_x not
+R3924:3924 HoTTM.Identity <> :::x_'·'_x not
+R3901:3902 HoTTM.Identity <> ap def
+R3911:3911 HoTTM.ITT <> :::x_'∘'_x not
+R3913:3917 HoTTM.ITT <> :::x_'∘'_x not
+R3919:3921 HoTTM.ITT <> :::x_'∘'_x not
+R3918:3918 HoTTM.Homotopy <> f varprfax
+R3912:3912 HoTTM.Homotopy <> g varprfax
+R3904:3904 HoTTM.Homotopy <> f varprfax
+R3937:3938 HoTTM.Identity <> ap def
+R3947:3950 HoTTM.Identity <> :::x_'·'_x not
+R3951:3952 HoTTM.Identity <> ap def
+R3956:3960 HoTTM.ITT <> :::x_'∘'_x not
+R3961:3961 HoTTM.Homotopy <> f varprfax
+R3955:3955 HoTTM.Homotopy <> g varprfax
+R3940:3940 HoTTM.Homotopy <> f varprfax
+R3985:3989 HoTTM.Identity <> :::x_'·'_x not
+R4014:4014 HoTTM.Identity <> :::x_'·'_x not
+R3990:3991 HoTTM.Identity <> ap def
+R3996:3997 HoTTM.Identity <> ap def
+R4001:4003 HoTTM.ITT <> :::x_'∘'_x not
+R4004:4004 HoTTM.Homotopy <> f varprfax
+R4000:4000 HoTTM.Homotopy <> g varprfax
+R3993:3993 HoTTM.Homotopy <> f varprfax
+R4041:4049 HoTTM.Identity <> apCompose def
+R4059:4059 HoTTM.Homotopy <> f varprfax
+R4053:4055 HoTTM.ITT <> :::x_'∘'_x not
+R4056:4056 HoTTM.Homotopy <> f varprfax
+R4052:4052 HoTTM.Homotopy <> g varprfax
+R4079:4080 HoTTM.Identity <> ap def
+R4085:4085 HoTTM.Identity <> :::x_'·'_x not
+R4090:4095 HoTTM.Identity <> :::x_'·'_x not
+R4115:4115 HoTTM.Identity <> :::x_'·'_x not
+R4096:4097 HoTTM.Identity <> ap def
+R4101:4105 HoTTM.ITT <> :::x_'∘'_x not
+R4106:4106 HoTTM.Homotopy <> f varprfax
+R4100:4100 HoTTM.Homotopy <> g varprfax
+R4082:4082 HoTTM.Homotopy <> f varprfax
+R4131:4131 HoTTM.Identity <> :::x_'⁻¹' not
+R4171:4176 HoTTM.Identity <> :::x_'⁻¹' not
+R4132:4139 HoTTM.Identity <> apConcat thm
+R4151:4152 HoTTM.Identity <> ap def
+R4156:4160 HoTTM.ITT <> :::x_'∘'_x not
+R4161:4161 HoTTM.Homotopy <> f varprfax
+R4155:4155 HoTTM.Homotopy <> g varprfax
+R4141:4141 HoTTM.Homotopy <> f varprfax
+R4191:4194 HoTTM.Identity <> refl constr
+R4197:4198 HoTTM.Identity <> ap def
+R4207:4210 HoTTM.Identity <> :::x_'·'_x not
+R4211:4212 HoTTM.Identity <> ap def
+R4216:4220 HoTTM.ITT <> :::x_'∘'_x not
+R4221:4221 HoTTM.Homotopy <> f varprfax
+R4215:4215 HoTTM.Homotopy <> g varprfax
+R4200:4200 HoTTM.Homotopy <> f varprfax
+R4244:4245 HoTTM.Identity <> ap def
+R4250:4250 HoTTM.Identity <> :::x_'·'_x not
+R4255:4260 HoTTM.Identity <> :::x_'·'_x not
+R4277:4277 HoTTM.Identity <> :::x_'·'_x not
+R4265:4265 HoTTM.ITT <> :::x_'∘'_x not
+R4267:4271 HoTTM.ITT <> :::x_'∘'_x not
+R4273:4275 HoTTM.ITT <> :::x_'∘'_x not
+R4272:4272 HoTTM.Homotopy <> f varprfax
+R4266:4266 HoTTM.Homotopy <> g varprfax
+R4247:4247 HoTTM.Homotopy <> f varprfax
+R4294:4301 HoTTM.Identity <> apConcat thm
+R4317:4317 HoTTM.ITT <> :::x_'∘'_x not
+R4319:4323 HoTTM.ITT <> :::x_'∘'_x not
+R4325:4327 HoTTM.ITT <> :::x_'∘'_x not
+R4324:4324 HoTTM.Homotopy <> f varprfax
+R4318:4318 HoTTM.Homotopy <> g varprfax
+R4303:4303 HoTTM.Homotopy <> f varprfax
+R4345:4346 HoTTM.Identity <> ap def
+R4349:4350 HoTTM.Identity <> ap def
+R4352:4352 HoTTM.Homotopy <> f varprfax
+R4382:4385 HoTTM.Identity <> :::x_'·'_x not
+R4366:4367 HoTTM.Identity <> ap def
+R4370:4371 HoTTM.ITT <> id def
+R4373:4373 HoTTM.Homotopy <> A varprfax
+R4390:4390 HoTTM.ITT <> :::x_'∘'_x not
+R4392:4396 HoTTM.ITT <> :::x_'∘'_x not
+R4398:4400 HoTTM.ITT <> :::x_'∘'_x not
+R4397:4397 HoTTM.Homotopy <> f varprfax
+R4391:4391 HoTTM.Homotopy <> g varprfax
+R4424:4427 HoTTM.Identity <> apId thm
+R4519:4541 HoTTM.Identity <> :::x_'='_x not
+R4490:4493 HoTTM.Identity <> :::x_'·'_x not
+R4494:4495 HoTTM.Identity <> ap def
+R4505:4509 HoTTM.ITT <> :::x_'∘'_x not
+R4510:4510 HoTTM.Homotopy <> f varprfax
+R4499:4503 HoTTM.ITT <> :::x_'∘'_x not
+R4504:4504 HoTTM.Homotopy <> g varprfax
+R4498:4498 HoTTM.Homotopy <> f varprfax
+R4544:4548 HoTTM.Identity <> :::x_'·'_x not
+R4575:4575 HoTTM.Identity <> :::x_'·'_x not
+R4549:4550 HoTTM.Identity <> ap def
+R4560:4560 HoTTM.Identity <> :::x_'⁻¹' not
+R4569:4574 HoTTM.Identity <> :::x_'⁻¹' not
+R4565:4565 HoTTM.Homotopy <> f varprfax
+R4554:4556 HoTTM.ITT <> :::x_'∘'_x not
+R4557:4557 HoTTM.Homotopy <> g varprfax
+R4553:4553 HoTTM.Homotopy <> f varprfax
+R4600:4601 HoTTM.Identity <> ap def
+R4610:4610 HoTTM.ITT <> :::x_'∘'_x not
+R4612:4614 HoTTM.ITT <> :::x_'∘'_x not
+R4616:4618 HoTTM.ITT <> :::x_'∘'_x not
+R4615:4615 HoTTM.Homotopy <> f varprfax
+R4611:4611 HoTTM.Homotopy <> g varprfax
+R4603:4603 HoTTM.Homotopy <> f varprfax
+R4633:4634 HoTTM.Identity <> ap def
+R4638:4638 HoTTM.Identity <> :::x_'⁻¹' not
+R4654:4659 HoTTM.Identity <> :::x_'⁻¹' not
+R4639:4640 HoTTM.Identity <> ap def
+R4649:4649 HoTTM.Homotopy <> f varprfax
+R4642:4642 HoTTM.Homotopy <> g varprfax
+R4636:4636 HoTTM.Homotopy <> f varprfax
+R4672:4673 HoTTM.Identity <> ap def
+R4678:4679 HoTTM.Identity <> ap def
+R4684:4684 HoTTM.Identity <> :::x_'⁻¹' not
+R4693:4698 HoTTM.Identity <> :::x_'⁻¹' not
+R4689:4689 HoTTM.Homotopy <> f varprfax
+R4681:4681 HoTTM.Homotopy <> g varprfax
+R4675:4675 HoTTM.Homotopy <> f varprfax
+R4715:4716 HoTTM.Identity <> ap def
+R4719:4720 HoTTM.Identity <> ap def
+R4722:4722 HoTTM.Homotopy <> f varprfax
+R4738:4738 HoTTM.Identity <> :::x_'⁻¹' not
+R4757:4762 HoTTM.Identity <> :::x_'⁻¹' not
+R4739:4743 HoTTM.Identity <> apInv def
+R4752:4752 HoTTM.Homotopy <> f varprfax
+R4745:4745 HoTTM.Homotopy <> g varprfax
+R4775:4776 HoTTM.Identity <> ap def
+R4781:4782 HoTTM.Identity <> ap def
+R4787:4787 HoTTM.Identity <> :::x_'⁻¹' not
+R4796:4801 HoTTM.Identity <> :::x_'⁻¹' not
+R4792:4792 HoTTM.Homotopy <> f varprfax
+R4784:4784 HoTTM.Homotopy <> g varprfax
+R4778:4778 HoTTM.Homotopy <> f varprfax
+R4818:4818 HoTTM.Identity <> :::x_'⁻¹' not
+R4850:4855 HoTTM.Identity <> :::x_'⁻¹' not
+R4819:4827 HoTTM.Identity <> apCompose def
+R4834:4834 HoTTM.Identity <> :::x_'⁻¹' not
+R4843:4848 HoTTM.Identity <> :::x_'⁻¹' not
+R4839:4839 HoTTM.Homotopy <> f varprfax
+R4831:4831 HoTTM.Homotopy <> f varprfax
+R4829:4829 HoTTM.Homotopy <> g varprfax
+R4870:4871 HoTTM.Identity <> ap def
+R4874:4875 HoTTM.Identity <> ap def
+R4877:4877 HoTTM.Homotopy <> f varprfax
+R4893:4896 HoTTM.Identity <> refl constr
+R4899:4900 HoTTM.Identity <> ap def
+R4904:4904 HoTTM.Identity <> :::x_'⁻¹' not
+R4913:4919 HoTTM.Identity <> :::x_'⁻¹' not
+R4909:4909 HoTTM.Homotopy <> f varprfax
+R4902:4902 HoTTM.Homotopy <> g varprfax
+R4935:4936 HoTTM.Identity <> ap def
+R4939:4940 HoTTM.Identity <> ap def
+R4942:4942 HoTTM.Homotopy <> f varprfax
+R4957:4970 HoTTM.Identity <> inveq_to_eqinv thm
+R5001:5001 HoTTM.Homotopy <> f varprfax
+R5089:5097 HoTTM.Identity <> eqlcancel thm
+R5099:5099 HoTTM.Homotopy <> B varprfax
+R5101:5101 HoTTM.Homotopy <> B varprfax
+R5104:5104 HoTTM.Homotopy <> f varprfax
+R5110:5110 HoTTM.ITT <> :::x_'∘'_x not
+R5116:5118 HoTTM.ITT <> :::x_'∘'_x not
+R5120:5122 HoTTM.ITT <> :::x_'∘'_x not
+R5119:5119 HoTTM.Homotopy <> f varprfax
+R5112:5114 HoTTM.ITT <> :::x_'∘'_x not
+R5115:5115 HoTTM.Homotopy <> g varprfax
+R5111:5111 HoTTM.Homotopy <> f varprfax
+R5126:5126 HoTTM.ITT <> :::x_'∘'_x not
+R5140:5142 HoTTM.ITT <> :::x_'∘'_x not
+R5144:5146 HoTTM.ITT <> :::x_'∘'_x not
+R5143:5143 HoTTM.Homotopy <> f varprfax
+R5136:5138 HoTTM.ITT <> :::x_'∘'_x not
+R5139:5139 HoTTM.Homotopy <> g varprfax
+R5132:5134 HoTTM.ITT <> :::x_'∘'_x not
+R5135:5135 HoTTM.Homotopy <> f varprfax
+R5128:5130 HoTTM.ITT <> :::x_'∘'_x not
+R5131:5131 HoTTM.Homotopy <> g varprfax
+R5127:5127 HoTTM.Homotopy <> f varprfax
+R5166:5167 HoTTM.Identity <> ap def
+R5177:5181 HoTTM.ITT <> :::x_'∘'_x not
+R5182:5182 HoTTM.Homotopy <> f varprfax
+R5171:5175 HoTTM.ITT <> :::x_'∘'_x not
+R5176:5176 HoTTM.Homotopy <> g varprfax
+R5170:5170 HoTTM.Homotopy <> f varprfax
+R5194:5195 HoTTM.Identity <> ap def
+R5204:5204 HoTTM.ITT <> :::x_'∘'_x not
+R5206:5210 HoTTM.ITT <> :::x_'∘'_x not
+R5212:5214 HoTTM.ITT <> :::x_'∘'_x not
+R5211:5211 HoTTM.Homotopy <> f varprfax
+R5205:5205 HoTTM.Homotopy <> g varprfax
+R5197:5197 HoTTM.Homotopy <> f varprfax
+R5300:5302 HoTTM.Identity <> :::x_'='_x not
+R5275:5278 HoTTM.Identity <> :::x_'·'_x not
+R5279:5280 HoTTM.Identity <> ap def
+R5288:5290 HoTTM.ITT <> :::x_'∘'_x not
+R5291:5291 HoTTM.Homotopy <> f varprfax
+R5284:5286 HoTTM.ITT <> :::x_'∘'_x not
+R5287:5287 HoTTM.Homotopy <> g varprfax
+R5283:5283 HoTTM.Homotopy <> f varprfax
+R5305:5308 HoTTM.Identity <> :::x_'·'_x not
+R5309:5309 HoTTM.Identity <> :::x_'⁻¹' not
+R5328:5334 HoTTM.Identity <> :::x_'⁻¹' not
+R5314:5314 HoTTM.ITT <> :::x_'∘'_x not
+R5320:5322 HoTTM.ITT <> :::x_'∘'_x not
+R5324:5326 HoTTM.ITT <> :::x_'∘'_x not
+R5323:5323 HoTTM.Homotopy <> f varprfax
+R5316:5318 HoTTM.ITT <> :::x_'∘'_x not
+R5319:5319 HoTTM.Homotopy <> g varprfax
+R5315:5315 HoTTM.Homotopy <> f varprfax
+R5349:5352 HoTTM.Identity <> :::x_'·'_x not
+R5353:5354 HoTTM.Identity <> ap def
+R5366:5366 HoTTM.Identity <> :::x_'⁻¹' not
+R5375:5381 HoTTM.Identity <> :::x_'⁻¹' not
+R5371:5371 HoTTM.Homotopy <> f varprfax
+R5358:5362 HoTTM.ITT <> :::x_'∘'_x not
+R5363:5363 HoTTM.Homotopy <> g varprfax
+R5357:5357 HoTTM.Homotopy <> f varprfax
+R5422:5422 HoTTM.Identity <> :::x_'⁻¹' not
+R5446:5451 HoTTM.Identity <> :::x_'⁻¹' not
+R5423:5424 HoTTM.Identity <> ap def
+R5441:5441 HoTTM.Homotopy <> f varprfax
+R5428:5432 HoTTM.ITT <> :::x_'∘'_x not
+R5433:5433 HoTTM.Homotopy <> g varprfax
+R5427:5427 HoTTM.Homotopy <> f varprfax
+R5466:5470 HoTTM.Identity <> apInv def
+R5485:5485 HoTTM.Homotopy <> f varprfax
+R5474:5476 HoTTM.ITT <> :::x_'∘'_x not
+R5477:5477 HoTTM.Homotopy <> g varprfax
+R5473:5473 HoTTM.Homotopy <> f varprfax
+R5503:5516 HoTTM.Identity <> inveq_to_eqinv thm
+R5528:5529 HoTTM.Identity <> ap def
+R5544:5544 HoTTM.Homotopy <> f varprfax
+R5533:5535 HoTTM.ITT <> :::x_'∘'_x not
+R5536:5536 HoTTM.Homotopy <> g varprfax
+R5532:5532 HoTTM.Homotopy <> f varprfax
+R5563:5574 HoTTM.Identity <> eqinvolution def
+R5577:5578 HoTTM.Identity <> ap def
+R5595:5595 HoTTM.Homotopy <> f varprfax
+R5582:5586 HoTTM.ITT <> :::x_'∘'_x not
+R5587:5587 HoTTM.Homotopy <> g varprfax
+R5581:5581 HoTTM.Homotopy <> f varprfax
+R5615:5615 HoTTM.Identity <> :::x_'⁻¹' not
+R5644:5649 HoTTM.Identity <> :::x_'⁻¹' not
+R5616:5626 HoTTM.Homotopy <> ap_homotopy thm
+R5640:5640 HoTTM.Homotopy <> f varprfax
+R5630:5632 HoTTM.ITT <> :::x_'∘'_x not
+R5633:5633 HoTTM.Homotopy <> g varprfax
+R5629:5629 HoTTM.Homotopy <> f varprfax
+R5696:5696 HoTTM.Identity <> :::x_'='_x not
+R5722:5726 HoTTM.Identity <> :::x_'='_x not
+R5756:5756 HoTTM.Identity <> :::x_'='_x not
+R5697:5698 HoTTM.Identity <> ap def
+R5708:5712 HoTTM.ITT <> :::x_'∘'_x not
+R5713:5713 HoTTM.Homotopy <> f varprfax
+R5702:5706 HoTTM.ITT <> :::x_'∘'_x not
+R5707:5707 HoTTM.Homotopy <> g varprfax
+R5701:5701 HoTTM.Homotopy <> f varprfax
+R5727:5727 HoTTM.Identity <> :::x_'⁻¹' not
+R5750:5755 HoTTM.Identity <> :::x_'⁻¹' not
+R5732:5732 HoTTM.ITT <> :::x_'∘'_x not
+R5740:5744 HoTTM.ITT <> :::x_'∘'_x not
+R5746:5748 HoTTM.ITT <> :::x_'∘'_x not
+R5745:5745 HoTTM.Homotopy <> f varprfax
+R5734:5738 HoTTM.ITT <> :::x_'∘'_x not
+R5739:5739 HoTTM.Homotopy <> g varprfax
+R5733:5733 HoTTM.Homotopy <> f varprfax
+R5772:5780 HoTTM.Identity <> eqlcancel thm
+R5782:5782 HoTTM.Homotopy <> B varprfax
+R5784:5784 HoTTM.Homotopy <> B varprfax
+R5787:5787 HoTTM.Homotopy <> f varprfax
+R5793:5793 HoTTM.ITT <> :::x_'∘'_x not
+R5799:5801 HoTTM.ITT <> :::x_'∘'_x not
+R5803:5805 HoTTM.ITT <> :::x_'∘'_x not
+R5802:5802 HoTTM.Homotopy <> f varprfax
+R5795:5797 HoTTM.ITT <> :::x_'∘'_x not
+R5798:5798 HoTTM.Homotopy <> g varprfax
+R5794:5794 HoTTM.Homotopy <> f varprfax
+R5809:5809 HoTTM.ITT <> :::x_'∘'_x not
+R5823:5825 HoTTM.ITT <> :::x_'∘'_x not
+R5827:5829 HoTTM.ITT <> :::x_'∘'_x not
+R5826:5826 HoTTM.Homotopy <> f varprfax
+R5819:5821 HoTTM.ITT <> :::x_'∘'_x not
+R5822:5822 HoTTM.Homotopy <> g varprfax
+R5815:5817 HoTTM.ITT <> :::x_'∘'_x not
+R5818:5818 HoTTM.Homotopy <> f varprfax
+R5811:5813 HoTTM.ITT <> :::x_'∘'_x not
+R5814:5814 HoTTM.Homotopy <> g varprfax
+R5810:5810 HoTTM.Homotopy <> f varprfax
+R5849:5850 HoTTM.Identity <> ap def
+R5860:5864 HoTTM.ITT <> :::x_'∘'_x not
+R5865:5865 HoTTM.Homotopy <> f varprfax
+R5854:5858 HoTTM.ITT <> :::x_'∘'_x not
+R5859:5859 HoTTM.Homotopy <> g varprfax
+R5853:5853 HoTTM.Homotopy <> f varprfax
+R5877:5877 HoTTM.Identity <> :::x_'⁻¹' not
+R5900:5906 HoTTM.Identity <> :::x_'⁻¹' not
+R5882:5882 HoTTM.ITT <> :::x_'∘'_x not
+R5890:5894 HoTTM.ITT <> :::x_'∘'_x not
+R5896:5898 HoTTM.ITT <> :::x_'∘'_x not
+R5895:5895 HoTTM.Homotopy <> f varprfax
+R5884:5888 HoTTM.ITT <> :::x_'∘'_x not
+R5889:5889 HoTTM.Homotopy <> g varprfax
+R5883:5883 HoTTM.Homotopy <> f varprfax
+R5961:5982 HoTTM.Homotopy <> naturality_of_homotopy thm
+R6010:6011 HoTTM.Identity <> ap def
+R6013:6013 HoTTM.Homotopy <> f varprfax
+R5994:5994 HoTTM.ITT <> :::x_'∘'_x not
+R6000:6002 HoTTM.ITT <> :::x_'∘'_x not
+R6004:6006 HoTTM.ITT <> :::x_'∘'_x not
+R6003:6003 HoTTM.Homotopy <> f varprfax
+R5996:5998 HoTTM.ITT <> :::x_'∘'_x not
+R5999:5999 HoTTM.Homotopy <> g varprfax
+R5995:5995 HoTTM.Homotopy <> f varprfax
+R5988:5988 HoTTM.Homotopy <> f varprfax
+R6042:6042 HoTTM.Homotopy <> f varprfax
+R6097:6099 HoTTM.Identity <> :::x_'='_x not
+R6091:6094 HoTTM.Identity <> :::x_'·'_x not
+R6100:6100 HoTTM.Identity <> :::x_'·'_x not
+R6122:6126 HoTTM.Identity <> :::x_'·'_x not
+R6101:6102 HoTTM.Identity <> ap def
+R6110:6112 HoTTM.ITT <> :::x_'∘'_x not
+R6113:6113 HoTTM.Homotopy <> f varprfax
+R6106:6108 HoTTM.ITT <> :::x_'∘'_x not
+R6109:6109 HoTTM.Homotopy <> g varprfax
+R6105:6105 HoTTM.Homotopy <> f varprfax
+R6131:6131 HoTTM.ITT <> :::x_'∘'_x not
+R6137:6139 HoTTM.ITT <> :::x_'∘'_x not
+R6141:6143 HoTTM.ITT <> :::x_'∘'_x not
+R6140:6140 HoTTM.Homotopy <> f varprfax
+R6133:6135 HoTTM.ITT <> :::x_'∘'_x not
+R6136:6136 HoTTM.Homotopy <> g varprfax
+R6132:6132 HoTTM.Homotopy <> f varprfax
+R6159:6162 HoTTM.Identity <> :::x_'·'_x not
+R6163:6164 HoTTM.Identity <> ap def
+R6174:6175 HoTTM.Identity <> ap def
+R6177:6177 HoTTM.Homotopy <> f varprfax
+R6167:6168 HoTTM.ITT <> id def
+R6170:6170 HoTTM.Homotopy <> B varprfax
+R6208:6208 HoTTM.Identity <> :::x_'⁻¹' not
+R6227:6232 HoTTM.Identity <> :::x_'⁻¹' not
+R6209:6212 HoTTM.Identity <> apId thm
+R6215:6216 HoTTM.Identity <> ap def
+R6218:6218 HoTTM.Homotopy <> f varprfax
+R6271:6274 HoTTM.Identity <> :::x_'·'_x not
+R6245:6246 HoTTM.Identity <> ap def
+R6259:6260 HoTTM.Identity <> ap def
+R6262:6262 HoTTM.Homotopy <> f varprfax
+R6250:6254 HoTTM.ITT <> :::x_'∘'_x not
+R6255:6255 HoTTM.Homotopy <> g varprfax
+R6249:6249 HoTTM.Homotopy <> f varprfax
+R6279:6279 HoTTM.ITT <> :::x_'∘'_x not
+R6287:6291 HoTTM.ITT <> :::x_'∘'_x not
+R6293:6295 HoTTM.ITT <> :::x_'∘'_x not
+R6292:6292 HoTTM.Homotopy <> f varprfax
+R6281:6285 HoTTM.ITT <> :::x_'∘'_x not
+R6286:6286 HoTTM.Homotopy <> g varprfax
+R6280:6280 HoTTM.Homotopy <> f varprfax
+R6323:6323 HoTTM.Identity <> :::x_'⁻¹' not
+R6350:6355 HoTTM.Identity <> :::x_'⁻¹' not
+R6324:6332 HoTTM.Identity <> apCompose def
+R6338:6340 HoTTM.ITT <> :::x_'∘'_x not
+R6341:6341 HoTTM.Homotopy <> g varprfax
+R6337:6337 HoTTM.Homotopy <> f varprfax
+R6334:6334 HoTTM.Homotopy <> f varprfax
+R6420:6423 HoTTM.Identity <> :::x_'='_x not
+R6444:6444 HoTTM.Identity <> :::x_'='_x not
+R6414:6417 HoTTM.Identity <> :::x_'·'_x not
+R6424:6427 HoTTM.Identity <> refl constr
+R6430:6430 HoTTM.ITT <> :::x_'∘'_x not
+R6436:6438 HoTTM.ITT <> :::x_'∘'_x not
+R6440:6442 HoTTM.ITT <> :::x_'∘'_x not
+R6439:6439 HoTTM.Homotopy <> f varprfax
+R6432:6434 HoTTM.ITT <> :::x_'∘'_x not
+R6435:6435 HoTTM.Homotopy <> g varprfax
+R6431:6431 HoTTM.Homotopy <> f varprfax
+R6482:6485 HoTTM.Identity <> :::x_'·'_x not
+R6457:6458 HoTTM.Identity <> ap def
+R6468:6472 HoTTM.ITT <> :::x_'∘'_x not
+R6473:6473 HoTTM.Homotopy <> f varprfax
+R6462:6466 HoTTM.ITT <> :::x_'∘'_x not
+R6467:6467 HoTTM.Homotopy <> g varprfax
+R6461:6461 HoTTM.Homotopy <> f varprfax
+R6490:6490 HoTTM.ITT <> :::x_'∘'_x not
+R6498:6502 HoTTM.ITT <> :::x_'∘'_x not
+R6504:6506 HoTTM.ITT <> :::x_'∘'_x not
+R6503:6503 HoTTM.Homotopy <> f varprfax
+R6492:6496 HoTTM.ITT <> :::x_'∘'_x not
+R6497:6497 HoTTM.Homotopy <> g varprfax
+R6491:6491 HoTTM.Homotopy <> f varprfax
+R6520:6520 HoTTM.Identity <> :::x_'·'_x not
+R6551:6556 HoTTM.Identity <> :::x_'·'_x not
+R6579:6579 HoTTM.Identity <> :::x_'·'_x not
+R6521:6521 HoTTM.Identity <> :::x_'⁻¹' not
+R6544:6550 HoTTM.Identity <> :::x_'⁻¹' not
+R6526:6526 HoTTM.ITT <> :::x_'∘'_x not
+R6534:6538 HoTTM.ITT <> :::x_'∘'_x not
+R6540:6542 HoTTM.ITT <> :::x_'∘'_x not
+R6539:6539 HoTTM.Homotopy <> f varprfax
+R6528:6532 HoTTM.ITT <> :::x_'∘'_x not
+R6533:6533 HoTTM.Homotopy <> g varprfax
+R6527:6527 HoTTM.Homotopy <> f varprfax
+R6561:6561 HoTTM.ITT <> :::x_'∘'_x not
+R6569:6573 HoTTM.ITT <> :::x_'∘'_x not
+R6575:6577 HoTTM.ITT <> :::x_'∘'_x not
+R6574:6574 HoTTM.Homotopy <> f varprfax
+R6563:6567 HoTTM.ITT <> :::x_'∘'_x not
+R6568:6568 HoTTM.Homotopy <> g varprfax
+R6562:6562 HoTTM.Homotopy <> f varprfax
+R6638:6643 HoTTM.Identity <> eqlinv def
+R6650:6650 HoTTM.ITT <> :::x_'∘'_x not
+R6658:6662 HoTTM.ITT <> :::x_'∘'_x not
+R6664:6666 HoTTM.ITT <> :::x_'∘'_x not
+R6663:6663 HoTTM.Homotopy <> f varprfax
+R6652:6656 HoTTM.ITT <> :::x_'∘'_x not
+R6657:6657 HoTTM.Homotopy <> g varprfax
+R6651:6651 HoTTM.Homotopy <> f varprfax
+R6723:6731 HoTTM.Identity <> eqlcancel thm
+R6733:6733 HoTTM.Homotopy <> B varprfax
+R6735:6735 HoTTM.Homotopy <> B varprfax
+R6738:6738 HoTTM.ITT <> :::x_'∘'_x not
+R6744:6746 HoTTM.ITT <> :::x_'∘'_x not
+R6748:6750 HoTTM.ITT <> :::x_'∘'_x not
+R6747:6747 HoTTM.Homotopy <> f varprfax
+R6740:6742 HoTTM.ITT <> :::x_'∘'_x not
+R6743:6743 HoTTM.Homotopy <> g varprfax
+R6739:6739 HoTTM.Homotopy <> f varprfax
+R6754:6754 HoTTM.Homotopy <> f varprfax
+R6760:6760 HoTTM.ITT <> :::x_'∘'_x not
+R6766:6768 HoTTM.ITT <> :::x_'∘'_x not
+R6770:6772 HoTTM.ITT <> :::x_'∘'_x not
+R6769:6769 HoTTM.Homotopy <> f varprfax
+R6762:6764 HoTTM.ITT <> :::x_'∘'_x not
+R6765:6765 HoTTM.Homotopy <> g varprfax
+R6761:6761 HoTTM.Homotopy <> f varprfax
+R6784:6788 HoTTM.Identity <> :::x_'⁻¹' not
+R6802:6805 HoTTM.Identity <> refl constr
+R6808:6808 HoTTM.ITT <> :::x_'∘'_x not
+R6816:6820 HoTTM.ITT <> :::x_'∘'_x not
+R6822:6824 HoTTM.ITT <> :::x_'∘'_x not
+R6821:6821 HoTTM.Homotopy <> f varprfax
+R6810:6814 HoTTM.ITT <> :::x_'∘'_x not
+R6815:6815 HoTTM.Homotopy <> g varprfax
+R6809:6809 HoTTM.Homotopy <> f varprfax
+R6840:6840 HoTTM.Identity <> :::x_'⁻¹' not
+R6850:6855 HoTTM.Identity <> :::x_'⁻¹' not
+R6841:6846 HoTTM.Identity <> eqrinv def
+R6896:6904 HoTTM.Homotopy Coherence <> sec
+def 6921:6925 <> hunit
+binder 6928:6928 <> A:51
+binder 6930:6930 <> B:52
+R6944:6948 HoTTM.ITT <> :::x_'→'_x not
+R6943:6943 HoTTM.Homotopy <> A:51 var
+R6949:6949 HoTTM.Homotopy <> B:52 var
+binder 6940:6940 <> f:53
+R6957:6961 HoTTM.ITT <> :::x_'→'_x not
+R6956:6956 HoTTM.Homotopy <> B:52 var
+R6962:6962 HoTTM.Homotopy <> A:51 var
+binder 6953:6953 <> g:54
+R6969:6969 HoTTM.Homotopy <> :::x_'∼'_x not
+R6974:6980 HoTTM.Homotopy <> :::x_'∼'_x not
+R6986:6986 HoTTM.Homotopy <> :::x_'∼'_x not
+R6970:6971 HoTTM.ITT <> id def
+R6973:6973 HoTTM.Homotopy <> A:51 var
+R6982:6984 HoTTM.ITT <> :::x_'∘'_x not
+R6985:6985 HoTTM.Homotopy <> f:53 var
+R6981:6981 HoTTM.Homotopy <> g:54 var
+def 7003:7009 <> hcounit
+binder 7012:7012 <> A:55
+binder 7014:7014 <> B:56
+R7028:7032 HoTTM.ITT <> :::x_'→'_x not
+R7027:7027 HoTTM.Homotopy <> A:55 var
+R7033:7033 HoTTM.Homotopy <> B:56 var
+binder 7024:7024 <> f:57
+R7041:7045 HoTTM.ITT <> :::x_'→'_x not
+R7040:7040 HoTTM.Homotopy <> B:56 var
+R7046:7046 HoTTM.Homotopy <> A:55 var
+binder 7037:7037 <> g:58
+R7053:7053 HoTTM.Homotopy <> :::x_'∼'_x not
+R7059:7065 HoTTM.Homotopy <> :::x_'∼'_x not
+R7070:7070 HoTTM.Homotopy <> :::x_'∼'_x not
+R7055:7057 HoTTM.ITT <> :::x_'∘'_x not
+R7058:7058 HoTTM.Homotopy <> g:58 var
+R7054:7054 HoTTM.Homotopy <> f:57 var
+R7066:7067 HoTTM.ITT <> id def
+R7069:7069 HoTTM.Homotopy <> B:56 var
+def 7088:7092 <> hlinv
+binder 7095:7095 <> A:59
+binder 7097:7097 <> B:60
+R7111:7115 HoTTM.ITT <> :::x_'→'_x not
+R7110:7110 HoTTM.Homotopy <> A:59 var
+R7116:7116 HoTTM.Homotopy <> B:60 var
+binder 7107:7107 <> f:61
+R7122:7126 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7137:7140 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7150:7150 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7131:7135 HoTTM.ITT <> :::x_'→'_x not
+R7130:7130 HoTTM.Homotopy <> B:60 var
+R7136:7136 HoTTM.Homotopy <> A:59 var
+binder 7127:7127 <> g:62
+R7141:7145 HoTTM.Homotopy <> hunit def
+R7149:7149 HoTTM.Homotopy <> g:62 var
+R7147:7147 HoTTM.Homotopy <> f:61 var
+def 7166:7174 <> hlinv_fun
+binder 7177:7177 <> A:63
+binder 7179:7179 <> B:64
+R7193:7197 HoTTM.ITT <> :::x_'→'_x not
+R7192:7192 HoTTM.Homotopy <> A:63 var
+R7198:7198 HoTTM.Homotopy <> B:64 var
+binder 7189:7189 <> f:65
+R7217:7221 HoTTM.Homotopy <> hlinv def
+R7223:7223 HoTTM.Homotopy <> f:65 var
+binder 7214:7214 <> G:66
+R7230:7234 HoTTM.ITT <> pr₁ abbrev
+R7236:7236 HoTTM.Homotopy <> G:66 var
+R7243:7281 HoTTM.Homotopy <> hlinv_fun def
+def 7298:7302 <> hrinv
+binder 7305:7305 <> A:67
+binder 7307:7307 <> B:68
+R7321:7325 HoTTM.ITT <> :::x_'→'_x not
+R7320:7320 HoTTM.Homotopy <> A:67 var
+R7326:7326 HoTTM.Homotopy <> B:68 var
+binder 7317:7317 <> f:69
+R7332:7336 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7347:7350 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7362:7362 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7341:7345 HoTTM.ITT <> :::x_'→'_x not
+R7340:7340 HoTTM.Homotopy <> B:68 var
+R7346:7346 HoTTM.Homotopy <> A:67 var
+binder 7337:7337 <> g:70
+R7351:7357 HoTTM.Homotopy <> hcounit def
+R7361:7361 HoTTM.Homotopy <> g:70 var
+R7359:7359 HoTTM.Homotopy <> f:69 var
+def 7378:7386 <> hrinv_fun
+binder 7389:7389 <> A:71
+binder 7391:7391 <> B:72
+R7405:7409 HoTTM.ITT <> :::x_'→'_x not
+R7404:7404 HoTTM.Homotopy <> A:71 var
+R7410:7410 HoTTM.Homotopy <> B:72 var
+binder 7401:7401 <> f:73
+R7429:7433 HoTTM.Homotopy <> hrinv def
+R7435:7435 HoTTM.Homotopy <> f:73 var
+binder 7426:7426 <> G:74
+R7442:7446 HoTTM.ITT <> pr₁ abbrev
+R7448:7448 HoTTM.Homotopy <> G:74 var
+R7455:7493 HoTTM.Homotopy <> hrinv_fun def
+def 7510:7514 <> qhinv
+binder 7517:7517 <> A:75
+binder 7519:7519 <> B:76
+R7533:7537 HoTTM.ITT <> :::x_'→'_x not
+R7532:7532 HoTTM.Homotopy <> A:75 var
+R7538:7538 HoTTM.Homotopy <> B:76 var
+binder 7529:7529 <> f:77
+R7548:7552 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7563:7566 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7595:7595 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R7557:7561 HoTTM.ITT <> :::x_'→'_x not
+R7556:7556 HoTTM.Homotopy <> B:76 var
+R7562:7562 HoTTM.Homotopy <> A:75 var
+binder 7553:7553 <> g:78
+R7567:7567 HoTTM.ITT <> :::x_'×'_x not
+R7577:7582 HoTTM.ITT <> :::x_'×'_x not
+R7594:7594 HoTTM.ITT <> :::x_'×'_x not
+R7568:7572 HoTTM.Homotopy <> hunit def
+R7576:7576 HoTTM.Homotopy <> g:78 var
+R7574:7574 HoTTM.Homotopy <> f:77 var
+R7568:7572 HoTTM.Homotopy <> hunit def
+R7576:7576 HoTTM.Homotopy <> g:78 var
+R7574:7574 HoTTM.Homotopy <> f:77 var
+R7583:7589 HoTTM.Homotopy <> hcounit def
+R7593:7593 HoTTM.Homotopy <> g:78 var
+R7591:7591 HoTTM.Homotopy <> f:77 var
+def 7611:7619 <> qhinv_fun
+binder 7622:7622 <> A:79
+binder 7624:7624 <> B:80
+R7638:7642 HoTTM.ITT <> :::x_'→'_x not
+R7637:7637 HoTTM.Homotopy <> A:79 var
+R7643:7643 HoTTM.Homotopy <> B:80 var
+binder 7634:7634 <> f:81
+R7658:7662 HoTTM.Homotopy <> qhinv def
+R7664:7664 HoTTM.Homotopy <> f:81 var
+binder 7655:7655 <> G:82
+R7671:7675 HoTTM.ITT <> pr₁ abbrev
+R7677:7677 HoTTM.Homotopy <> G:82 var
+R7684:7722 HoTTM.Homotopy <> qhinv_fun def
+def 7739:7752 <> qhinv_to_hlinv
+binder 7755:7755 <> A:83
+binder 7757:7757 <> B:84
+R7771:7775 HoTTM.ITT <> :::x_'→'_x not
+R7770:7770 HoTTM.Homotopy <> A:83 var
+R7776:7776 HoTTM.Homotopy <> B:84 var
+binder 7767:7767 <> f:85
+R7851:7851 HoTTM.ITT <> :::x_'→'_x not
+R7859:7865 HoTTM.ITT <> :::x_'→'_x not
+R7873:7873 HoTTM.ITT <> :::x_'→'_x not
+R7852:7856 HoTTM.Homotopy <> qhinv def
+R7858:7858 HoTTM.Homotopy <> f:85 var
+R7866:7870 HoTTM.Homotopy <> hlinv def
+R7872:7872 HoTTM.Homotopy <> f:85 var
+R7795:7799 HoTTM.Homotopy <> qhinv def
+R7801:7801 HoTTM.Homotopy <> f:85 var
+binder 7792:7792 <> G:86
+R7808:7811 HoTTM.ITT <> pair constr
+R7824:7828 HoTTM.ITT <> pr₁ abbrev
+R7831:7835 HoTTM.ITT <> pr₂ abbrev
+R7837:7837 HoTTM.Homotopy <> G:86 var
+R7814:7818 HoTTM.ITT <> pr₁ abbrev
+R7820:7820 HoTTM.Homotopy <> G:86 var
+R7878:7918 HoTTM.Homotopy <> qhinv_to_hlinv def
+def 7935:7948 <> qhinv_to_hrinv
+binder 7951:7951 <> A:87
+binder 7953:7953 <> B:88
+R7967:7971 HoTTM.ITT <> :::x_'→'_x not
+R7966:7966 HoTTM.Homotopy <> A:87 var
+R7972:7972 HoTTM.Homotopy <> B:88 var
+binder 7963:7963 <> f:89
+R8054:8058 HoTTM.ITT <> :::x_'→'_x not
+R8047:8051 HoTTM.Homotopy <> qhinv def
+R8053:8053 HoTTM.Homotopy <> f:89 var
+R8059:8063 HoTTM.Homotopy <> hrinv def
+R8065:8065 HoTTM.Homotopy <> f:89 var
+R7991:7995 HoTTM.Homotopy <> qhinv def
+R7997:7997 HoTTM.Homotopy <> f:89 var
+binder 7988:7988 <> G:90
+R8004:8007 HoTTM.ITT <> pair constr
+R8020:8024 HoTTM.ITT <> pr₂ abbrev
+R8027:8031 HoTTM.ITT <> pr₂ abbrev
+R8033:8033 HoTTM.Homotopy <> G:90 var
+R8010:8014 HoTTM.ITT <> pr₁ abbrev
+R8016:8016 HoTTM.Homotopy <> G:90 var
+R8070:8110 HoTTM.Homotopy <> qhinv_to_hrinv def
+def 8127:8132 <> hbiinv
+binder 8135:8135 <> A:91
+binder 8137:8137 <> B:92
+R8151:8155 HoTTM.ITT <> :::x_'→'_x not
+R8150:8150 HoTTM.Homotopy <> A:91 var
+R8156:8156 HoTTM.Homotopy <> B:92 var
+binder 8147:8147 <> f:93
+R8166:8166 HoTTM.ITT <> :::x_'×'_x not
+R8174:8179 HoTTM.ITT <> :::x_'×'_x not
+R8187:8187 HoTTM.ITT <> :::x_'×'_x not
+R8167:8171 HoTTM.Homotopy <> hlinv def
+R8173:8173 HoTTM.Homotopy <> f:93 var
+R8167:8171 HoTTM.Homotopy <> hlinv def
+R8173:8173 HoTTM.Homotopy <> f:93 var
+R8180:8184 HoTTM.Homotopy <> hrinv def
+R8186:8186 HoTTM.Homotopy <> f:93 var
+def 8260:8267 <> lwhisker
+binder 8270:8270 <> A:94
+R8285:8285 HoTTM.Homotopy <> A:94 var
+binder 8279:8279 <> x:95
+binder 8281:8281 <> y:96
+binder 8283:8283 <> z:97
+R8292:8292 HoTTM.Identity <> :::x_'='_x not
+R8291:8291 HoTTM.Homotopy <> x:95 var
+R8293:8293 HoTTM.Homotopy <> y:96 var
+binder 8289:8289 <> p:98
+R8302:8302 HoTTM.Identity <> :::x_'='_x not
+R8301:8301 HoTTM.Homotopy <> y:96 var
+R8303:8303 HoTTM.Homotopy <> z:97 var
+binder 8297:8297 <> r:99
+binder 8299:8299 <> s:100
+R8311:8311 HoTTM.Identity <> :::x_'='_x not
+R8310:8310 HoTTM.Homotopy <> r:99 var
+R8312:8312 HoTTM.Homotopy <> s:100 var
+binder 8307:8308 <> β:101
+R8316:8316 HoTTM.Identity <> :::x_'='_x not
+R8321:8325 HoTTM.Identity <> :::x_'='_x not
+R8330:8330 HoTTM.Identity <> :::x_'='_x not
+R8318:8319 HoTTM.Identity <> :::x_'·'_x not
+R8317:8317 HoTTM.Homotopy <> p:98 var
+R8320:8320 HoTTM.Homotopy <> r:99 var
+R8327:8328 HoTTM.Identity <> :::x_'·'_x not
+R8326:8326 HoTTM.Homotopy <> p:98 var
+R8329:8329 HoTTM.Homotopy <> s:100 var
+R8806:8807 HoTTM.Identity <> ap def
+R8831:8832 HoTTM.Homotopy <> β:101 var
+binder 8814:8815 <> r0:102
+R8822:8825 HoTTM.Identity <> :::x_'·'_x not
+R8821:8821 HoTTM.Homotopy <> p:98 var
+R8826:8827 HoTTM.Homotopy <> r0:102 var
+R8865:8872 HoTTM.Homotopy <> lwhisker def
+not 8846:8846 <> :::x_'·ₗ'_x
+prf 8890:8907 <> lwhisker_to_concat
+R8911:8915 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R8957:8961 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+binder 8916:8916 <> A:103
+R8929:8929 HoTTM.Homotopy <> A:103 var
+binder 8925:8925 <> y:104
+R8929:8929 HoTTM.Homotopy <> A:103 var
+binder 8927:8927 <> z:105
+R8940:8942 HoTTM.Identity <> :::x_'='_x not
+R8939:8939 HoTTM.Homotopy <> y:104 var
+R8943:8943 HoTTM.Homotopy <> z:105 var
+binder 8933:8933 <> r:106
+R8940:8942 HoTTM.Identity <> :::x_'='_x not
+R8939:8939 HoTTM.Homotopy <> y:104 var
+R8943:8943 HoTTM.Homotopy <> z:105 var
+binder 8935:8935 <> s:107
+R8953:8955 HoTTM.Identity <> :::x_'='_x not
+R8952:8952 HoTTM.Homotopy <> r:106 var
+R8956:8956 HoTTM.Homotopy <> s:107 var
+binder 8947:8948 <> β:108
+R8962:8962 HoTTM.Identity <> :::x_'='_x not
+R8980:8983 HoTTM.Identity <> :::x_'='_x not
+R8963:8963 HoTTM.Homotopy <> :::x_'·ₗ'_x not
+R8970:8977 HoTTM.Homotopy <> :::x_'·ₗ'_x not
+R8964:8967 HoTTM.Identity <> refl constr
+R8969:8969 HoTTM.Homotopy <> y:104 var
+R8978:8979 HoTTM.Homotopy <> β:108 var
+R8998:9001 HoTTM.Identity <> :::x_'·'_x not
+R8984:8984 HoTTM.Identity <> :::x_'·'_x not
+R8991:8995 HoTTM.Identity <> :::x_'·'_x not
+R8985:8988 HoTTM.Identity <> eqlu def
+R8990:8990 HoTTM.Homotopy <> r:106 var
+R8996:8997 HoTTM.Homotopy <> β:108 var
+R9002:9002 HoTTM.Identity <> :::x_'⁻¹' not
+R9009:9015 HoTTM.Identity <> :::x_'⁻¹' not
+R9003:9006 HoTTM.Identity <> eqlu def
+R9008:9008 HoTTM.Homotopy <> s:107 var
+R9104:9107 HoTTM.Identity <> refl constr
+R9110:9113 HoTTM.Identity <> refl constr
+R9116:9119 HoTTM.Identity <> refl constr
+def 9149:9156 <> rwhisker
+binder 9159:9159 <> A:109
+R9174:9174 HoTTM.Homotopy <> A:109 var
+binder 9168:9168 <> x:110
+binder 9170:9170 <> y:111
+binder 9172:9172 <> z:112
+R9183:9183 HoTTM.Identity <> :::x_'='_x not
+R9182:9182 HoTTM.Homotopy <> x:110 var
+R9184:9184 HoTTM.Homotopy <> y:111 var
+binder 9178:9178 <> p:113
+binder 9180:9180 <> q:114
+R9192:9192 HoTTM.Identity <> :::x_'='_x not
+R9191:9191 HoTTM.Homotopy <> p:113 var
+R9193:9193 HoTTM.Homotopy <> q:114 var
+binder 9188:9189 <> α:115
+R9200:9200 HoTTM.Identity <> :::x_'='_x not
+R9199:9199 HoTTM.Homotopy <> y:111 var
+R9201:9201 HoTTM.Homotopy <> z:112 var
+binder 9197:9197 <> r:116
+R9205:9205 HoTTM.Identity <> :::x_'='_x not
+R9210:9214 HoTTM.Identity <> :::x_'='_x not
+R9219:9219 HoTTM.Identity <> :::x_'='_x not
+R9207:9208 HoTTM.Identity <> :::x_'·'_x not
+R9206:9206 HoTTM.Homotopy <> p:113 var
+R9209:9209 HoTTM.Homotopy <> r:116 var
+R9216:9217 HoTTM.Identity <> :::x_'·'_x not
+R9215:9215 HoTTM.Homotopy <> q:114 var
+R9218:9218 HoTTM.Homotopy <> r:116 var
+R9227:9228 HoTTM.Identity <> ap def
+R9250:9251 HoTTM.Homotopy <> α:115 var
+binder 9235:9236 <> p0:117
+R9243:9246 HoTTM.Identity <> :::x_'·'_x not
+R9241:9242 HoTTM.Homotopy <> p0:117 var
+R9247:9247 HoTTM.Homotopy <> r:116 var
+R9284:9291 HoTTM.Homotopy <> rwhisker def
+not 9265:9265 <> :::x_'·ᵣ'_x
+def 9312:9320 <> hz2concat
+R9324:9328 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R9368:9374 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+binder 9329:9329 <> A:118
+R9344:9344 HoTTM.Homotopy <> A:118 var
+binder 9338:9338 <> x:119
+R9344:9344 HoTTM.Homotopy <> A:118 var
+binder 9340:9340 <> y:120
+R9344:9344 HoTTM.Homotopy <> A:118 var
+binder 9342:9342 <> z:121
+R9353:9353 HoTTM.Identity <> :::x_'='_x not
+R9352:9352 HoTTM.Homotopy <> x:119 var
+R9354:9354 HoTTM.Homotopy <> y:120 var
+binder 9348:9348 <> p:122
+R9353:9353 HoTTM.Identity <> :::x_'='_x not
+R9352:9352 HoTTM.Homotopy <> x:119 var
+R9354:9354 HoTTM.Homotopy <> y:120 var
+binder 9350:9350 <> q:123
+R9364:9366 HoTTM.Identity <> :::x_'='_x not
+R9363:9363 HoTTM.Homotopy <> y:120 var
+R9367:9367 HoTTM.Homotopy <> z:121 var
+binder 9358:9358 <> r:124
+R9364:9366 HoTTM.Identity <> :::x_'='_x not
+R9363:9363 HoTTM.Homotopy <> y:120 var
+R9367:9367 HoTTM.Homotopy <> z:121 var
+binder 9360:9360 <> s:125
+R9375:9375 HoTTM.ITT <> :::x_'→'_x not
+R9381:9386 HoTTM.ITT <> :::x_'→'_x not
+R9377:9379 HoTTM.Identity <> :::x_'='_x not
+R9376:9376 HoTTM.Homotopy <> p:122 var
+R9380:9380 HoTTM.Homotopy <> q:123 var
+R9387:9387 HoTTM.ITT <> :::x_'→'_x not
+R9393:9398 HoTTM.ITT <> :::x_'→'_x not
+R9389:9391 HoTTM.Identity <> :::x_'='_x not
+R9388:9388 HoTTM.Homotopy <> r:124 var
+R9392:9392 HoTTM.Homotopy <> s:125 var
+R9399:9399 HoTTM.Identity <> :::x_'='_x not
+R9406:9410 HoTTM.Identity <> :::x_'='_x not
+R9417:9417 HoTTM.Identity <> :::x_'='_x not
+R9401:9404 HoTTM.Identity <> :::x_'·'_x not
+R9400:9400 HoTTM.Homotopy <> p:122 var
+R9405:9405 HoTTM.Homotopy <> r:124 var
+R9412:9415 HoTTM.Identity <> :::x_'·'_x not
+R9411:9411 HoTTM.Homotopy <> q:123 var
+R9416:9416 HoTTM.Homotopy <> s:125 var
+R9501:9502 HoTTM.Identity <> ap def
+binder 9509:9509 <> t:126
+R9516:9519 HoTTM.Identity <> :::x_'·'_x not
+R9520:9520 HoTTM.Homotopy <> t:126 var
+R9567:9575 HoTTM.Homotopy <> hz2concat def
+not 9547:9547 <> :::x_'·₂'_x
+prf 9594:9614 <> hz2concatByWhiskering
+R9620:9624 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R9696:9698 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+binder 9625:9625 <> A:127
+R9640:9640 HoTTM.Homotopy <> A:127 var
+binder 9634:9634 <> x:128
+R9640:9640 HoTTM.Homotopy <> A:127 var
+binder 9636:9636 <> y:129
+R9640:9640 HoTTM.Homotopy <> A:127 var
+binder 9638:9638 <> z:130
+R9649:9649 HoTTM.Identity <> :::x_'='_x not
+R9648:9648 HoTTM.Homotopy <> x:128 var
+R9650:9650 HoTTM.Homotopy <> y:129 var
+binder 9644:9644 <> p:131
+R9649:9649 HoTTM.Identity <> :::x_'='_x not
+R9648:9648 HoTTM.Homotopy <> x:128 var
+R9650:9650 HoTTM.Homotopy <> y:129 var
+binder 9646:9646 <> q:132
+R9660:9662 HoTTM.Identity <> :::x_'='_x not
+R9659:9659 HoTTM.Homotopy <> y:129 var
+R9663:9663 HoTTM.Homotopy <> z:130 var
+binder 9654:9654 <> r:133
+R9660:9662 HoTTM.Identity <> :::x_'='_x not
+R9659:9659 HoTTM.Homotopy <> y:129 var
+R9663:9663 HoTTM.Homotopy <> z:130 var
+binder 9656:9656 <> s:134
+R9679:9681 HoTTM.Identity <> :::x_'='_x not
+R9678:9678 HoTTM.Homotopy <> p:131 var
+R9682:9682 HoTTM.Homotopy <> q:132 var
+binder 9673:9674 <> α:135
+R9692:9694 HoTTM.Identity <> :::x_'='_x not
+R9691:9691 HoTTM.Homotopy <> r:133 var
+R9695:9695 HoTTM.Homotopy <> s:134 var
+binder 9686:9687 <> β:136
+R9710:9712 HoTTM.Identity <> :::x_'='_x not
+R9701:9707 HoTTM.Homotopy <> :::x_'·₂'_x not
+R9699:9700 HoTTM.Homotopy <> α:135 var
+R9708:9709 HoTTM.Homotopy <> β:136 var
+R9713:9713 HoTTM.Identity <> :::x_'·'_x not
+R9724:9729 HoTTM.Identity <> :::x_'·'_x not
+R9740:9740 HoTTM.Identity <> :::x_'·'_x not
+R9716:9722 HoTTM.Homotopy <> :::x_'·ᵣ'_x not
+R9714:9715 HoTTM.Homotopy <> α:135 var
+R9723:9723 HoTTM.Homotopy <> r:133 var
+R9731:9737 HoTTM.Homotopy <> :::x_'·ₗ'_x not
+R9730:9730 HoTTM.Homotopy <> q:132 var
+R9738:9739 HoTTM.Homotopy <> β:136 var
+R9850:9853 HoTTM.Identity <> refl constr
+R9856:9859 HoTTM.Identity <> refl constr
+R9864:9867 HoTTM.Identity <> :::x_'·'_x not
+ind 11635:11645 <> trunc_index
+constr 11659:11667 <> minus_two
+constr 11685:11697 <> trunc_index_S
+R11671:11681 HoTTM.Homotopy <> trunc_index:137 ind
+R11712:11716 HoTTM.ITT <> :::x_'→'_x not
+R11701:11711 HoTTM.Homotopy <> trunc_index:137 ind
+R11717:11727 HoTTM.Homotopy <> trunc_index:137 ind
+scheme 11635:11645 <> trunc_index_rect
+scheme 11635:11645 <> trunc_index_ind
+scheme 11635:11645 <> trunc_index_rec
+scheme 11635:11645 <> trunc_index_sind
+sec 12086:12098 <> SigmaIdentity
+var  12113:12113 SigmaIdentity A
+var  12122:12122 SigmaIdentity B
+R12126:12129 HoTTM.ITT <> :::x_'→'_x not
+R12125:12125 HoTTM.Homotopy <> A:139 var
+prf 12148:12157 <> SIGMA_uniq
+R12161:12165 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R12183:12185 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R12169:12173 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12177:12179 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12176:12176 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 12174:12174 <> x:141
+R12180:12180 HoTTM.Homotopy <> SigmaIdentity.B var
+R12182:12182 HoTTM.Homotopy <> x:141 var
+binder 12166:12166 <> s:142
+R12187:12189 HoTTM.Identity <> :::x_'='_x not
+R12186:12186 HoTTM.Homotopy <> s:142 var
+R12190:12193 HoTTM.ITT <> pair constr
+R12204:12206 HoTTM.ITT <> pr2 proj
+R12208:12208 HoTTM.Homotopy <> s:142 var
+R12196:12198 HoTTM.ITT <> pr1 proj
+R12200:12200 HoTTM.Homotopy <> s:142 var
+R12375:12378 HoTTM.Identity <> refl constr
+R12383:12385 HoTTM.ITT <> pr1 proj
+R12383:12385 HoTTM.ITT <> pr1 proj
+R12383:12385 HoTTM.ITT <> pr1 proj
+R12394:12396 HoTTM.ITT <> pr2 proj
+R12394:12396 HoTTM.ITT <> pr2 proj
+prf 12431:12444 <> SigId_to_IdSig
+R12448:12452 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R12475:12481 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R12459:12463 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12467:12470 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12474:12474 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12466:12466 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 12464:12464 <> x:143
+R12471:12471 HoTTM.Homotopy <> SigmaIdentity.B var
+R12473:12473 HoTTM.Homotopy <> x:143 var
+binder 12453:12453 <> w:144
+R12459:12463 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12467:12470 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12474:12474 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12466:12466 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 12464:12464 <> x:145
+R12471:12471 HoTTM.Homotopy <> SigmaIdentity.B var
+R12473:12473 HoTTM.Homotopy <> x:145 var
+binder 12455:12456 <> w':146
+R12482:12482 HoTTM.ITT <> :::x_'→'_x not
+R12489:12495 HoTTM.ITT <> :::x_'→'_x not
+R12556:12556 HoTTM.ITT <> :::x_'→'_x not
+R12484:12486 HoTTM.Identity <> :::x_'='_x not
+R12483:12483 HoTTM.Homotopy <> w:144 var
+R12487:12488 HoTTM.Homotopy <> w':146 var
+R12496:12499 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12522:12523 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12511:12513 HoTTM.Identity <> :::x_'='_x not
+R12504:12508 HoTTM.ITT <> pr₁ abbrev
+R12510:12510 HoTTM.Homotopy <> w:144 var
+R12514:12518 HoTTM.ITT <> pr₁ abbrev
+R12520:12521 HoTTM.Homotopy <> w':146 var
+binder 12500:12500 <> p:147
+R12545:12547 HoTTM.Identity <> :::x_'='_x not
+R12524:12532 HoTTM.Identity <> transport def
+R12537:12541 HoTTM.ITT <> pr₂ abbrev
+R12543:12543 HoTTM.Homotopy <> w:144 var
+R12534:12534 HoTTM.Homotopy <> p:147 var
+R12548:12552 HoTTM.ITT <> pr₂ abbrev
+R12554:12555 HoTTM.Homotopy <> w':146 var
+R12625:12628 HoTTM.ITT <> pair constr
+R12631:12634 HoTTM.Identity <> refl constr
+R12637:12641 HoTTM.ITT <> pr₁ abbrev
+R12665:12668 HoTTM.Identity <> refl constr
+R12671:12675 HoTTM.ITT <> pr₂ abbrev
+prf 12707:12720 <> IdSig_to_SigId
+R12724:12728 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R12751:12757 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R12735:12739 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12743:12746 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12750:12750 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12742:12742 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 12740:12740 <> x:148
+R12747:12747 HoTTM.Homotopy <> SigmaIdentity.B var
+R12749:12749 HoTTM.Homotopy <> x:148 var
+binder 12729:12729 <> w:149
+R12735:12739 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12743:12746 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12750:12750 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12742:12742 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 12740:12740 <> x:150
+R12747:12747 HoTTM.Homotopy <> SigmaIdentity.B var
+R12749:12749 HoTTM.Homotopy <> x:150 var
+binder 12731:12732 <> w':151
+R12758:12758 HoTTM.ITT <> :::x_'→'_x not
+R12819:12825 HoTTM.ITT <> :::x_'→'_x not
+R12832:12832 HoTTM.ITT <> :::x_'→'_x not
+R12759:12762 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12785:12786 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R12774:12776 HoTTM.Identity <> :::x_'='_x not
+R12767:12771 HoTTM.ITT <> pr₁ abbrev
+R12773:12773 HoTTM.Homotopy <> w:149 var
+R12777:12781 HoTTM.ITT <> pr₁ abbrev
+R12783:12784 HoTTM.Homotopy <> w':151 var
+binder 12763:12763 <> p:152
+R12808:12810 HoTTM.Identity <> :::x_'='_x not
+R12787:12795 HoTTM.Identity <> transport def
+R12800:12804 HoTTM.ITT <> pr₂ abbrev
+R12806:12806 HoTTM.Homotopy <> w:149 var
+R12797:12797 HoTTM.Homotopy <> p:152 var
+R12811:12815 HoTTM.ITT <> pr₂ abbrev
+R12817:12818 HoTTM.Homotopy <> w':151 var
+R12827:12829 HoTTM.Identity <> :::x_'='_x not
+R12826:12826 HoTTM.Homotopy <> w:149 var
+R12830:12831 HoTTM.Homotopy <> w':151 var
+R13090:13093 HoTTM.Identity <> refl constr
+def 13110:13267 <> Unnamed_thm
+R13115:13119 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R13142:13148 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R13126:13130 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13134:13137 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13141:13141 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13133:13133 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 13131:13131 <> x:153
+R13138:13138 HoTTM.Homotopy <> SigmaIdentity.B var
+R13140:13140 HoTTM.Homotopy <> x:153 var
+binder 13120:13120 <> w:154
+R13126:13130 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13134:13137 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13141:13141 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13133:13133 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 13131:13131 <> x:155
+R13138:13138 HoTTM.Homotopy <> SigmaIdentity.B var
+R13140:13140 HoTTM.Homotopy <> x:155 var
+binder 13122:13123 <> w':156
+R13150:13154 HoTTM.Homotopy <> hunit def
+R13158:13160 HoTTM.Identity <> :::x_'='_x not
+R13157:13157 HoTTM.Homotopy <> w:154 var
+R13161:13162 HoTTM.Homotopy <> w':156 var
+R13166:13169 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13192:13193 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13181:13183 HoTTM.Identity <> :::x_'='_x not
+R13174:13178 HoTTM.ITT <> pr₁ abbrev
+R13180:13180 HoTTM.Homotopy <> w:154 var
+R13184:13188 HoTTM.ITT <> pr₁ abbrev
+R13190:13191 HoTTM.Homotopy <> w':156 var
+binder 13170:13170 <> p:157
+R13215:13217 HoTTM.Identity <> :::x_'='_x not
+R13194:13202 HoTTM.Identity <> transport def
+R13207:13211 HoTTM.ITT <> pr₂ abbrev
+R13213:13213 HoTTM.Homotopy <> w:154 var
+R13204:13204 HoTTM.Homotopy <> p:157 var
+R13218:13222 HoTTM.ITT <> pr₂ abbrev
+R13224:13225 HoTTM.Homotopy <> w':156 var
+R13239:13252 HoTTM.Homotopy <> SigId_to_IdSig thm
+R13254:13267 HoTTM.Homotopy <> IdSig_to_SigId thm
+R13407:13410 HoTTM.Identity <> refl constr
+R13413:13416 HoTTM.Identity <> refl constr
+R13420:13423 HoTTM.ITT <> pair constr
+def 13448:13602 <> Unnamed_thm0
+R13453:13457 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R13480:13486 HoTTM.ITT <> :::'∏'_x_'..'_x_','_x not
+R13464:13468 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13472:13475 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13479:13479 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13471:13471 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 13469:13469 <> x:158
+R13476:13476 HoTTM.Homotopy <> SigmaIdentity.B var
+R13478:13478 HoTTM.Homotopy <> x:158 var
+binder 13458:13458 <> w:159
+R13464:13468 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13472:13475 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13479:13479 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13471:13471 HoTTM.Homotopy <> SigmaIdentity.A var
+binder 13469:13469 <> x:160
+R13476:13476 HoTTM.Homotopy <> SigmaIdentity.B var
+R13478:13478 HoTTM.Homotopy <> x:160 var
+binder 13460:13461 <> w':161
+R13488:13494 HoTTM.Homotopy <> hcounit def
+R13498:13500 HoTTM.Identity <> :::x_'='_x not
+R13497:13497 HoTTM.Homotopy <> w:159 var
+R13501:13502 HoTTM.Homotopy <> w':161 var
+R13506:13509 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13532:13533 HoTTM.ITT <> :::'∑'_x_'..'_x_','_x not
+R13521:13523 HoTTM.Identity <> :::x_'='_x not
+R13514:13518 HoTTM.ITT <> pr₁ abbrev
+R13520:13520 HoTTM.Homotopy <> w:159 var
+R13524:13528 HoTTM.ITT <> pr₁ abbrev
+R13530:13531 HoTTM.Homotopy <> w':161 var
+binder 13510:13510 <> p:162
+R13555:13557 HoTTM.Identity <> :::x_'='_x not
+R13534:13542 HoTTM.Identity <> transport def
+R13547:13551 HoTTM.ITT <> pr₂ abbrev
+R13553:13553 HoTTM.Homotopy <> w:159 var
+R13544:13544 HoTTM.Homotopy <> p:162 var
+R13558:13562 HoTTM.ITT <> pr₂ abbrev
+R13564:13565 HoTTM.Homotopy <> w':161 var
+R13574:13587 HoTTM.Homotopy <> SigId_to_IdSig thm
+R13589:13602 HoTTM.Homotopy <> IdSig_to_SigId thm
+R14013:14016 HoTTM.Identity <> refl constr
+R14019:14022 HoTTM.ITT <> pair constr
+R14034:14037 HoTTM.Identity <> refl constr
+R14025:14028 HoTTM.Identity <> refl constr
+R14065:14077 HoTTM.Homotopy SigmaIdentity <> sec

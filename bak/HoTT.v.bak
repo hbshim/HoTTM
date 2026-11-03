@@ -1,0 +1,425 @@
+Require Import Corelib.Init.Ltac.
+Set Default Proof Mode "Classic".
+Set Printing Universes.
+
+(* Local Set Polymorphic Inductive Cumulativity. *)
+Local Set Typeclasses Strict Resolution.
+Unset Elimination Schemes.
+(* Global Unset Strict Universe Declaration. *)
+(* Global Unset Universe Minimization ToSet. *)
+
+(* `\lambda` `\mapsto` *)
+(* `\prod` *)
+(* Reserved Notation "'∏'  x .. y , P" (at level 300, (* x binder, y binder, *) right associativity). *)
+(* Reserved Notation "'∑'  x .. y , P" (at level 300, (* x binder, y binder, *) right associativity). *)
+
+(* `\to` or `\rightarrow` *)
+Reserved Notation "x → y" (at level 99, right associativity, y at level 200).
+Reserved Notation "x ⇒ y" (at level 98, right associativity, y at level 200).
+
+Reserved Notation "x = y" (at level 70, no associativity).
+Reserved Notation "x = y  :>  A" (at level 70, y at next level, no associativity).
+Reserved Notation "x '∼' y" (at level 70, no associativity).
+(* `\centerdot` *)
+Reserved Notation "x · y" (at level 50, left associativity).
+Reserved Notation "A '×' B" (at level 40, left associativity).
+Reserved Notation "x + y" (at level 50, left associativity).
+Reserved Notation "x ∘ y" (at level 50, left associativity).
+
+Reserved Notation "'Ω'" (at level 0, no associativity).
+
+Declare Scope meta_scope.
+Declare Scope type_scope.
+
+Open Scope meta_scope.
+
+Notation "x '⇒' y" := (forall (_ : x), y) : meta_scope.
+
+Universe u.
+(* Axiom UU : Type@{u+1}. *)
+(* Notation "'𝓤'" := UU (at level 0) : meta_scope. *)
+(* Axiom El : UU ⇒ Type@{u}. *)
+(* Coercion El : UU >-> Sortclass. *)
+
+Notation UU := Type@{u}.
+Notation "'𝓤'" := Type@{u}.
+
+Definition EXTERNALIZE {A : UU} : (A ⇒ UU) ⇒ (A ⇒ Type@{u}) :=
+  (fun (B : (A ⇒ UU)) (x : A) => B x).
+
+Open Scope type_scope.
+
+(* PI_FORM *)
+(* Axiom bij      : forall (A:Set), (A ⇒ Set) ⇒ Set. *)
+(* Symbol ap      : forall (A:Set) (B:A ⇒ Set), bij A B ⇒ forall (x:A),  B x. *)
+(* Coercion ap : bij >-> Funclass. *)
+
+Axiom  PI_FORM : forall (A: UU), (A ⇒ UU) ⇒ UU.
+
+(* Definition PI_FORM' (A: UU) (B: A ⇒ UU): Type@{u} := (El (PI_FORM A B)). *)
+(* Symbol PI_EVAL : forall (A:UU) (B: A ⇒ UU), PI_FORM' A B ⇒ forall (x:El A), El (B x). *)
+(* Coercion PI_EVAL: PI_FORM' >-> Funclass. *)
+
+Notation "'∏' x .. y , B"
+  := (PI_FORM _ (fun x =>  .. (PI_FORM _ (fun y => B)) .. ))
+       (at level 100, x binder, y binder, B at level 200).
+
+Check fun (A:UU) (B: A⇒ UU ) => PI_FORM A B.
+Check fun (A:UU) (B: A⇒ UU ) => (forall (x:A), B x).
+
+Notation "'FUN' x .. y '=>' B"
+  := (forall x, .. (forall y, B) .. )
+       (at level 100, x binder, y binder, B at level 200).
+
+Notation "A '→' B" := (∏ _:A, B)
+                        (right associativity).
+
+Symbol PI_INTRO : forall {A:UU} {B: A ⇒ UU}
+                       (_ : forall (x : A), (B x)), (∏ (x:A), B x).
+
+Notation "'λ' x .. y ↦ z"
+  := (PI_INTRO (fun x => .. (PI_INTRO (fun y => z)) .. ))
+       (at level 100, x binder, y binder, z at level 200).
+
+Symbol PI_ELIM : forall {A:UU} {B: A ⇒ UU}
+                        (_ : (∏ (x:A), B x))
+                        (x : A),
+    (B x).
+
+Coercion PI_ELIM: PI_FORM >-> Funclass.
+
+Rewrite Rule PI_COMP :=
+  PI_ELIM (PI_INTRO ?f) ?x => ?f ?x.
+
+Rewrite Rule PI_UNIQ :=
+  PI_INTRO (PI_ELIM ?f) => ?f.
+
+(* Notation "'EVAL' f x1 .. xn" *)
+(*   := (PI_ELIM ( .. (PI_ELIM f x1) .. ) xn) *)
+(*        (at level 10, left associativity). *)
+
+(* Notation "'λ' x1 .. xn '↦' y " *)
+(*          := (PI_INTRO (fun x1 => .. (PI_INTRO (fun xn => y)) .. )) *)
+(*               (at level 11, x1 binder, xn binder, right associativity, only parsing). *)
+
+(* Notation "'∏'  x .. y , P" := (PI_FORM x .. (PI_FORM y P) ..) : type_scope. *)
+
+(* SIGMA_FORM *)
+Axiom SIGMA_FORM : forall (A:UU), (A ⇒ UU) ⇒ UU.
+
+Notation "A '×' B" := (SIGMA_FORM A (fun (_ : A) => B)).
+
+Notation "'∑' x .. y , B"
+  := (SIGMA_FORM _ (fun x => .. (SIGMA_FORM _ (fun y => B)) .. ))
+       (at level 100, x binder, y binder, B at level 200).
+
+Symbol SIGMA_INTRO : forall {A:UU} {B : A ⇒ UU}
+                     (x : A), (B x) ⇒ (∑ (x:A), B x).
+
+Definition pair {A:UU} {B : A ⇒ UU}
+                := (λ (x:A) (y : B x) ↦ (SIGMA_INTRO x y)).
+
+Symbol SIGMA_ELIM
+  : forall {A : UU} {B : A ⇒ UU}
+           (C : (∑ (x:A), B x) ⇒ UU)
+           (g : forall (x : A) (y : B x), (C (SIGMA_INTRO x y)))
+           (z : ∑ (x:A), B x),
+    C z.
+
+Rewrite Rule SIGMA_COMP :=
+  @SIGMA_ELIM ?A ?B ?C ?g (SIGMA_INTRO ?a ?b) => ?g ?a ?b.
+
+Definition SIGMA_ind
+  {A : UU} {B : A ⇒ UU}
+  (C : (∑ (x:A), B x) ⇒ UU)
+  (g : forall (x : A) (y : B x), (C (SIGMA_INTRO x y)))
+  := (PI_INTRO (SIGMA_ELIM C g)).
+
+Notation indΣ := SIGMA_ind.
+
+Definition SIGMA_PR1 :=
+  fun {A : UU} {B : A ⇒ UU} =>
+    SIGMA_ELIM
+      (fun (_ : ∑ (x:A), B x) => A)
+      (fun (x : A) (y : B x) => x).
+
+Definition SIGMA_PR2 :=
+   fun {A : UU} {B : A ⇒ UU} =>
+    SIGMA_ELIM
+      (fun (x : ∑ (x:A), B x) => B (SIGMA_PR1 x))
+      (fun (x : A) (y : B x) => y).
+
+(* COPROD_FORM *)
+Axiom COPROD_FORM : UU ⇒ (UU ⇒ UU).
+
+Notation "A '+' B" := (COPROD_FORM A B) (left associativity).
+
+(* COPROD_INTRO *)
+Symbol COPROD_INTRO_1 : forall (A B : UU), A ⇒ A + B.
+Symbol COPROD_INTRO_2 : forall (A B: UU), B ⇒ A + B.
+
+Symbol COPROD_ELIM : forall {A B : UU} (C : (A + B) ⇒ UU)
+                            (c : forall (x : A), C (COPROD_INTRO_1 A B x))
+                            (d : forall (y : B), C (COPROD_INTRO_2 A B y))
+                            (a : (A + B)),
+    C a.
+
+Rewrite Rule COPROD_COMP1 :=
+  COPROD_ELIM ?C ?c ?d (COPROD_INTRO_1 ?A ?B ?a) => ?c ?a.
+
+Rewrite Rule COPROD_COMP2 :=
+  COPROD_ELIM ?C ?c ?d (COPROD_INTRO_2 ?A ?B ?b) => ?d ?b.
+
+(* ZERO_FORM *)
+Axiom ZERO : UU.
+Notation "'𝟘'" := ZERO (at level 0).
+Print Graph.
+Symbol ZERO_ELIM : forall (C : forall (x : ZERO), UU) (a : ZERO), C a.
+
+Definition EXPLOSION {A : UU} (C : A ⇒ UU) (z : ZERO) (x : A) :=
+  ZERO_ELIM (fun (_: ZERO) => C x) z.
+
+(* ONE_FORM *)
+Axiom ONE : UU.
+Notation "'𝟙'" := ONE (at level 0).
+
+(* ONE_INTRO *)
+Symbol pt : ONE.
+Notation "'⋆'" := pt (at level 0).
+
+Symbol ONE_ELIM : forall (C : ONE ⇒ UU) (c : C pt) (a : ONE), C a.
+
+Rewrite Rule ONE_COMP :=
+  ONE_ELIM ?C ?c pt => ?c.
+
+Definition ONE_ind
+  (C : ONE ⇒ UU)
+  (c : C pt)
+  := PI_INTRO (ONE_ELIM C c).
+
+(* TWO_FORM *)
+Axiom TWO : UU.
+Notation "'𝟚'" := TWO (at level 0).
+
+(* TWO_INTRO *)
+Symbol zero_TWO : TWO.
+Symbol one_TWO : TWO.
+
+Notation "'𝟬_𝟚'" := zero_TWO (at level 0).
+Notation "'𝟭_𝟚'" := one_TWO (at level 0).
+
+Symbol TWO_ELIM :
+  forall (C : TWO ⇒ UU)
+         (c0 : C zero_TWO)
+         (c1 : C one_TWO)
+         (x : TWO),
+    C x.
+
+Rewrite Rule TWO_COMP :=
+  | TWO_ELIM ?C ?c0 ?c1 zero_TWO => ?c0
+  | TWO_ELIM ?C ?c0 ?c1 one_TWO => ?c1.
+
+Definition TWO_ind
+  (C : TWO ⇒ UU)
+  (c0 : C zero_TWO)
+  (c1 : C one_TWO)
+  := PI_INTRO (TWO_ELIM C c0 c1).
+
+(* NAT_FORM *)
+Axiom NAT : UU.
+Notation "'ℕ'" := NAT (at level 0).
+
+(* NAT_INTRO_1 *)
+Symbol zero : NAT.
+
+(* NAT_INTRO_2 *)
+Symbol SUCC : NAT ⇒ NAT.
+
+Symbol NAT_ELIM :
+  forall (C : NAT ⇒ UU)
+         (c0 : (C zero))
+         (cs : forall (k : NAT) (ck : C k), (C (SUCC k)))
+         (n : NAT),
+    C n.
+
+Rewrite Rule NAT_COMP :=
+| NAT_ELIM ?C ?c0 ?cs zero => ?c0
+| NAT_ELIM ?C ?c0 ?cs (SUCC ?n) => ?cs ?n (NAT_ELIM ?C ?c0 ?cs ?n).
+
+Definition NAT_ind
+  (C :NAT ⇒ UU)
+  (c0 : (C zero))
+  (cs : forall (k : NAT) (ck : C k), (C (SUCC k)))
+  := PI_INTRO (NAT_ELIM C c0 cs).
+
+Notation "'0'" := zero (at level 0).
+Notation "'1'" := (SUCC zero) (at level 0).
+Notation "'2'" :=   (SUCC (SUCC zero)) (at level 0).
+Notation "'3'" :=   (SUCC (SUCC (SUCC zero))) (at level 0).
+Notation "'4'" :=   (SUCC (SUCC (SUCC (SUCC zero)))) (at level 0).
+Notation "'5'" :=   (SUCC (SUCC (SUCC (SUCC (SUCC zero))))) (at level 0).
+Notation "'6'" :=   (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC zero)))))) (at level 0).
+Notation "'7'" :=   (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC zero))))))) (at level 0).
+Notation "'8'" :=   (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC zero)))))))) (at level 0).
+Notation "'9'" :=   (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC zero))))))))) (at level 0).
+Notation "'10'" :=  (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC (SUCC zero)))))))))) (at level 0).
+
+(* (* TEST : Adding One *) *)
+(* Eval cbv in EVAL *)
+(*               (NAT_ind *)
+(*                  (fun (_ : NAT) => NAT) *)
+(*                  (SUCC zero) *)
+(*                  (* the following should read as *) *)
+(*                  (*         "suppose we have `k ↦ _` *) *)
+(*                  (*          then return `k ↦ (SUCC SUCC k)`" *) *)
+(*                  (fun k _ => (SUCC (SUCC k)))) *)
+(*               1. *)
+
+(* ID_FORM *)
+Axiom ID : forall {A : UU} (a b : A), UU.
+Notation "x '=' y :> A" := (@ID A x y).
+Notation "x '=' y" := (ID x y).
+
+(* ID_INTRO *)
+Symbol REFL : forall {A : UU} (a : A), a = a.
+
+Definition Refl {A : UU} : PI_FORM A (fun (a : A) => a = a).
+exact (PI_INTRO (fun (a : A) => (REFL a))).
+Defined.
+(* Notation "'refl' x" := (Refl x) (at level 200). *)
+
+Notation "'refl' x" := (PI_ELIM Refl x) (at level 200).
+
+Symbol ID_ELIM :
+  forall {A : UU}
+         (C : forall (x y : A), (x = y) ⇒ UU)
+         (c : forall (z : A), C z z (refl z))
+         (a b : A)
+         (p : a = b),
+    C a b p.
+
+Rewrite Rule ID_COMP :=
+  @ID_ELIM ?A ?C ?c ?a _ (REFL _) => ?c ?a.
+
+Definition ID_ind {A : UU} (C : forall (x y : A), (x = y) ⇒ UU)
+  (c : PI_FORM A (fun (z : A) => (C z z (refl z))))
+  (a b : A)
+  := PI_INTRO (fun (p : a = b) => @ID_ELIM A C (PI_ELIM c) a b p).
+(* LAM (a b : A) (p : a = b) ↦ @ID_ELIM A C (PI_ELIM c) a b p. *)
+
+Notation "'ind='" := ID_ind.
+
+Definition id (A : UU) : A → A
+  := (PI_INTRO (fun (x : A) => x)).
+
+Definition concat {A : UU} {x y z : A} : (x = y) → ((y = z) → (x = z)).
+  pose (C := (fun (x0 y0 : A) (_ : x0 = y0) => (y0 = z) → (x0 = z))).
+  (* c : Π (x1:A) (C x1 x1 (REFL x1))*)
+  (*              (x1 = z) → (x1 = z) *)
+  pose (D := (fun (y1 z1 : A) (_ : y1 = z1) => (y1 = z1))).
+  (* ID_ind D : (∏ (z:A), D z z (REFL z)) ⇒ forall a b : A, (∏ a = b, D a b)  *)
+  (* d : Π (y2:A) (D y2 y2 (REFL y2)) *)
+  (*              (y2 = y2) *)
+  pose (d := PI_INTRO (fun (y2 : A) => (refl y2))).
+  pose (c := PI_INTRO (fun (x1 : A) => (ID_ind D d x1 z))).
+  exact (ind= C c x y).
+Defined.
+
+Notation "p '·' q" := (concat p q).
+
+Eval cbv in fun (A:UU) (a:A) => ((refl a) · (refl a)).
+
+Definition compose {A B C : UU} : (A → B) → (B → C) → (A → C).
+Proof.
+  Check λ (f : (A → B)) (g : (B → C)) (x : A) ↦ (g (f x)).
+  exact
+    (λ (f : (A → B)) (g : (B → C)) (x : A) ↦ (g (f x))).
+Defined.
+
+Eval cbv in (fun {A B C : UU} (f : A → B) (g : B → C)  =>
+      (@compose A B C f g)).
+
+(* Eval cbv in (λ {A B C : UU} (f : A → B) (g : B → C) (x : A)  ↦ *)
+(*       (@compose A B C f g) x). *)
+
+
+(* Notation "g '∘' f" := (compose f g). *)
+
+Notation "g '∘' f" := (PI_ELIM (PI_ELIM compose f) g).
+
+Definition transport {A:UU} {B : A ⇒ UU} {x y : A} : (x = y) → (B x → B y).
+Proof.
+  pose (C := (fun (x0 y0 : A) (_ : x0 = y0) => (B x0 → B y0))).
+  pose (c := (PI_INTRO (fun (x1 : A) => id (B x1)))).
+  exact (ind= C c x y).
+Defined.
+
+Definition ap {A B : UU} (f : A → B) (x y : A)
+  : (x = y) → ((PI_ELIM f x) = (PI_ELIM f y) :> B).
+Proof.
+  pose (C := (fun (x0 y0 : A) (_ : x0 = y0)
+              => ((PI_ELIM f x0) = (PI_ELIM f y0)))).
+  pose (c := (PI_INTRO (fun (x1 : A) => (REFL (PI_ELIM f x1))))).
+  exact (ind= C c x y).
+Defined.
+
+Definition apd {A : UU} {B : A ⇒ UU} (f : (PI_FORM A B)) (x y : A)
+  : PI_FORM (x = y) (fun (p : x = y) => ((PI_ELIM (PI_ELIM transport p) (PI_ELIM f x)) = (PI_ELIM f y) :> (B y))).
+Proof.
+  pose (C := (fun (x0 y0 : A) (p0 : (x0 = y0)) => ((PI_ELIM (PI_ELIM transport p0) (PI_ELIM f x0)) = (PI_ELIM f y0)))).
+  pose (c := (PI_INTRO (fun (x1 : A) => (REFL (PI_ELIM f x1))))).
+  exact (ind= C c x y).
+Defined.
+
+Definition homotopy {A : UU} {B : A ⇒ UU}
+  (f g : (∏ A, B))
+  := PI_FORM A (fun (x : A) => ((PI_ELIM f x) = (PI_ELIM g x) :> B x)).
+
+Notation "f '∼' g" := (homotopy f g).
+
+Definition happly {A:UU} {B : A ⇒ UU} {f g : (∏ A, B)} :
+    (f = g) → (f ∼ g).
+Proof.
+  pose (C := (fun (f0 g0 : (PI_FORM A B)) (_ : f0 = g0) => f0 ∼ g0)).
+  pose (c := (PI_INTRO (fun (f1 : PI_FORM A B)
+                        => (PI_INTRO (fun (x : A) =>
+                                        (REFL (PI_ELIM f1 x))))))).
+  exact (ind= C c f g).
+Defined.
+
+Definition qinv {A B : UU}
+  := PI_FORM (A → B)
+       (fun (f : A → B)
+        => SIGMA_FORM (B → A)
+             (fun (g : B → A) => (((f ∘ g) ∼ (id B))
+                                    × ((g ∘ f) ∼ (id A))))).
+
+Definition assoc {A B C : UU} (f : A → B) (g : B → A)
+  : ((f ∘ g) ∘ f) ∼ (f ∘ (g ∘ f)).
+  cbn.
+exact (PI_INTRO (fun (x : A) => (REFL (PI_ELIM f (PI_ELIM g (PI_ELIM f x)))))).
+Defined.
+Print assoc.
+
+
+Definition ishae' {A B : UU} (f : A → B)
+  : SIGMA_FORM (B → A)
+      (fun (g : B → A)
+       => SIGMA_FORM ((g ∘ f) ∼ (id A))
+            (fun (η : ((g ∘ f) ∼ (id A)))
+             => SIGMA_FORM ((f ∘ g) ∼ (id B))
+                  (fun (ϵ : ((f ∘ g) ∼ (id B)))
+                   => PI_FORM A
+                        (fun (x : A)
+                         => ((PI_ELIM (apd
+                                         f
+                                         (PI_ELIM (g ∘ f) x)
+                                         (PI_ELIM (id A) x))
+                                (PI_ELIM η x))
+                             =
+                               (PI_ELIM ϵ (PI_ELIM f x))))
+      ))).
+
+
+Definition ishae {A B:UU}.
+  := fun (x : A) => (EVAL f)
