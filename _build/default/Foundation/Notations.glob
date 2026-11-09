@@ -1,0 +1,16 @@
+DIGEST 4c96913165f028b824c10567a429332b
+FHoTTM.Foundation.Notations
+mod 6196:6206 <> IfNotations
+not 6219:6219 IfNotations :::'if'_x_'is'_x_'then'_x_'else'_x
+R6340:6350 HoTTM.Foundation.Notations IfNotations <> mod
+binder 6789:6789 <> x:1
+binder 6804:6804 <> y:2
+not 6757:6757 <> ::function_scope:'∏'_x_'..'_x_','_x
+R6860:6863 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R6867:6868 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+not 6844:6844 <> ::function_scope:x_'→'_x
+R6923:6927 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+not 6909:6909 <> ::function_scope:x_'->'_x
+binder 7016:7016 <> x:3
+binder 7029:7029 <> y:4
+not 6984:6984 <> ::function_scope:'λ'_x_'..'_x_'↦'_x

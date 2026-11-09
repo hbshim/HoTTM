@@ -1,0 +1,44 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1793826729,
+        "narHash": "sha256-D5H7H+qMoTGI/jJtxKP4u7BdjkFnUyhOovTrf3pTOr0=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "6dadaf4375be35033e1c84395adbd53ff5fded96",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "trocq-src": "trocq-src"
+      }
+    },
+    "trocq-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793784413,
+        "narHash": "sha256-BDleBWQ54VtzQ1TuzxWr7WG7FTBR64F8HeAP2eqDq5I=",
+        "owner": "rocq-community",
+        "repo": "trocq",
+        "rev": "6535cc65386464058f1848a8302971f93dfeb5c8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rocq-community",
+        "repo": "trocq",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

@@ -1,0 +1,1917 @@
+DIGEST 33902a7d453dba459e2b46a911679e4e
+FHoTTM.Foundation.Homotopy
+R15:39 HoTTM.Foundation.Equality <> <> lib
+def 95:102 <> homotopy
+binder 105:105 <> A:1
+R119:123 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R118:118 HoTTM.Foundation.Homotopy <> A:1 var
+binder 115:115 <> B:2
+R138:142 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R146:148 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R145:145 HoTTM.Foundation.Homotopy <> A:1 var
+binder 143:143 <> x:3
+R149:149 HoTTM.Foundation.Homotopy <> B:2 var
+R151:151 HoTTM.Foundation.Homotopy <> x:3 var
+binder 131:131 <> f:4
+binder 133:133 <> g:5
+R160:164 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R168:171 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R194:194 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R167:167 HoTTM.Foundation.Homotopy <> A:1 var
+binder 165:165 <> x:6
+R172:172 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R176:180 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R184:189 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R193:193 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R190:190 HoTTM.Foundation.Homotopy <> B:2 var
+R192:192 HoTTM.Foundation.Homotopy <> x:6 var
+R173:173 HoTTM.Foundation.Homotopy <> f:4 var
+R175:175 HoTTM.Foundation.Homotopy <> x:6 var
+R181:181 HoTTM.Foundation.Homotopy <> g:5 var
+R183:183 HoTTM.Foundation.Homotopy <> x:6 var
+R250:257 HoTTM.Foundation.Homotopy <> homotopy def
+R250:257 HoTTM.Foundation.Homotopy <> homotopy def
+R296:303 HoTTM.Foundation.Homotopy <> homotopy def
+not 280:280 <> ::function_scope:x_'∼'_x
+R366:373 HoTTM.Foundation.Homotopy <> homotopy def
+R378:386 HoTTM.Foundation.BasicTypes Map const def
+not 337:337 <> ::function_scope:x_'∼'_x_':'_x_'→'_x
+mod 424:431 <> Homotopy
+prf 445:454 Homotopy naturality
+R492:496 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R554:562 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+binder 497:497 <> A:7
+binder 499:499 <> B:8
+R515:519 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R514:514 HoTTM.Foundation.Homotopy <> A:7 var
+R520:520 HoTTM.Foundation.Homotopy <> B:8 var
+binder 509:509 <> f:9
+R515:519 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R514:514 HoTTM.Foundation.Homotopy <> A:7 var
+R520:520 HoTTM.Foundation.Homotopy <> B:8 var
+binder 511:511 <> g:10
+R528:532 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R527:527 HoTTM.Foundation.Homotopy <> f:9 var
+R533:533 HoTTM.Foundation.Homotopy <> g:10 var
+binder 524:524 <> H:11
+R542:542 HoTTM.Foundation.Homotopy <> A:7 var
+binder 537:537 <> x:12
+R542:542 HoTTM.Foundation.Homotopy <> A:7 var
+binder 539:539 <> y:13
+R550:552 HoTTM.Foundation.Equality <> :::x_'='_x not
+R549:549 HoTTM.Foundation.Homotopy <> x:12 var
+R553:553 HoTTM.Foundation.Homotopy <> y:13 var
+binder 546:546 <> p:14
+R580:582 HoTTM.Foundation.Equality <> :::x_'='_x not
+R563:563 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R567:572 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R579:579 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R564:564 HoTTM.Foundation.Homotopy <> H:11 var
+R566:566 HoTTM.Foundation.Homotopy <> x:12 var
+R573:574 HoTTM.Foundation.Equality <> ap def
+R578:578 HoTTM.Foundation.Homotopy <> p:14 var
+R576:576 HoTTM.Foundation.Homotopy <> g:10 var
+R583:583 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R590:595 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R599:599 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R584:585 HoTTM.Foundation.Equality <> ap def
+R589:589 HoTTM.Foundation.Homotopy <> p:14 var
+R587:587 HoTTM.Foundation.Homotopy <> f:9 var
+R596:596 HoTTM.Foundation.Homotopy <> H:11 var
+R598:598 HoTTM.Foundation.Homotopy <> y:13 var
+R740:740 HoTTM.Foundation.Equality <> :::x_'='_x not
+R767:771 HoTTM.Foundation.Equality <> :::x_'='_x not
+R778:778 HoTTM.Foundation.Equality <> :::x_'='_x not
+R747:750 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R751:752 HoTTM.Foundation.Equality <> ap def
+R757:760 HoTTM.Foundation.Equality <> refl constr
+R800:800 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R819:824 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R801:809 HoTTM.Foundation.Equality Eq counit def
+R872:875 HoTTM.Foundation.Equality <> :::x_'='_x not
+R882:882 HoTTM.Foundation.Equality <> :::x_'='_x not
+R862:865 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R846:847 HoTTM.Foundation.Equality <> ap def
+R852:855 HoTTM.Foundation.Equality <> refl constr
+R922:924 HoTTM.Foundation.Equality <> :::x_'='_x not
+R906:907 HoTTM.Foundation.Equality <> ap def
+R912:915 HoTTM.Foundation.Equality <> refl constr
+R925:928 HoTTM.Foundation.Equality <> refl constr
+R959:962 HoTTM.Foundation.Equality <> refl constr
+R965:968 HoTTM.Foundation.Equality <> refl constr
+R1001:1001 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1028:1031 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1018:1021 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1002:1003 HoTTM.Foundation.Equality <> ap def
+R1008:1011 HoTTM.Foundation.Equality <> refl constr
+R1032:1032 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1046:1050 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1033:1036 HoTTM.Foundation.Equality <> refl constr
+R1071:1072 HoTTM.Foundation.Equality <> ap def
+binder 1079:1079 <> X:15
+R1086:1090 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1097:1097 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1085:1085 HoTTM.Foundation.Homotopy <> X:15 var
+R1139:1139 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1163:1167 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1174:1174 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1153:1156 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1140:1143 HoTTM.Foundation.Equality <> refl constr
+R1189:1195 HoTTM.Foundation.Equality Eq unit def
+R1222:1225 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1246:1249 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R1251:1255 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+def 1284:1286 Homotopy inv
+binder 1289:1289 <> A:16
+R1301:1303 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1300:1300 HoTTM.Foundation.Homotopy <> A:16 var
+binder 1298:1298 <> B:17
+R1316:1320 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R1324:1326 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R1323:1323 HoTTM.Foundation.Homotopy <> A:16 var
+binder 1321:1321 <> x:18
+R1327:1327 HoTTM.Foundation.Homotopy <> B:17 var
+R1329:1329 HoTTM.Foundation.Homotopy <> x:18 var
+binder 1311:1311 <> f:19
+binder 1313:1313 <> g:20
+R1366:1366 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1372:1378 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1384:1384 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1368:1370 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1367:1367 HoTTM.Foundation.Homotopy <> f:19 var
+R1371:1371 HoTTM.Foundation.Homotopy <> g:20 var
+R1380:1382 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1379:1379 HoTTM.Foundation.Homotopy <> g:20 var
+R1383:1383 HoTTM.Foundation.Homotopy <> f:19 var
+R1341:1343 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R1347:1351 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 1344:1344 <> H:21
+binder 1346:1346 <> x:22
+R1352:1352 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R1356:1361 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R1353:1353 HoTTM.Foundation.Homotopy <> H:21 var
+R1355:1355 HoTTM.Foundation.Homotopy <> x:22 var
+R1421:1423 HoTTM.Foundation.Homotopy Homotopy inv def
+not 1405:1405 Homotopy ::function_scope:x_'⁻¹'
+def 1466:1469 Homotopy unit
+binder 1472:1472 <> A:23
+binder 1474:1474 <> B:24
+R1488:1492 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1487:1487 HoTTM.Foundation.Homotopy <> A:23 var
+R1493:1493 HoTTM.Foundation.Homotopy <> B:24 var
+binder 1484:1484 <> f:25
+R1501:1505 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1500:1500 HoTTM.Foundation.Homotopy <> B:24 var
+R1506:1506 HoTTM.Foundation.Homotopy <> A:23 var
+binder 1497:1497 <> g:26
+R1513:1513 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1518:1524 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1530:1530 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1514:1515 HoTTM.Foundation.BasicTypes <> id def
+R1517:1517 HoTTM.Foundation.Homotopy <> A:23 var
+R1526:1528 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R1529:1529 HoTTM.Foundation.Homotopy <> f:25 var
+R1525:1525 HoTTM.Foundation.Homotopy <> g:26 var
+def 1547:1552 Homotopy counit
+binder 1555:1555 <> A:27
+binder 1557:1557 <> B:28
+R1571:1575 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1570:1570 HoTTM.Foundation.Homotopy <> A:27 var
+R1576:1576 HoTTM.Foundation.Homotopy <> B:28 var
+binder 1567:1567 <> f:29
+R1584:1588 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1583:1583 HoTTM.Foundation.Homotopy <> B:28 var
+R1589:1589 HoTTM.Foundation.Homotopy <> A:27 var
+binder 1580:1580 <> g:30
+R1596:1596 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1602:1608 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1613:1613 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R1598:1600 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R1601:1601 HoTTM.Foundation.Homotopy <> g:30 var
+R1597:1597 HoTTM.Foundation.Homotopy <> f:29 var
+R1609:1610 HoTTM.Foundation.BasicTypes <> id def
+R1612:1612 HoTTM.Foundation.Homotopy <> B:28 var
+def 1631:1634 Homotopy linv
+binder 1637:1637 <> A:31
+binder 1639:1639 <> B:32
+R1653:1657 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1652:1652 HoTTM.Foundation.Homotopy <> A:31 var
+R1658:1658 HoTTM.Foundation.Homotopy <> B:32 var
+binder 1649:1649 <> f:33
+R1664:1668 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R1679:1682 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R1691:1691 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R1673:1677 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1672:1672 HoTTM.Foundation.Homotopy <> B:32 var
+R1678:1678 HoTTM.Foundation.Homotopy <> A:31 var
+binder 1669:1669 <> g:34
+R1683:1686 HoTTM.Foundation.Homotopy Homotopy unit def
+R1690:1690 HoTTM.Foundation.Homotopy <> g:34 var
+R1688:1688 HoTTM.Foundation.Homotopy <> f:33 var
+def 1707:1714 Homotopy linv_fun
+binder 1717:1717 <> A:35
+binder 1719:1719 <> B:36
+R1733:1737 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1732:1732 HoTTM.Foundation.Homotopy <> A:35 var
+R1738:1738 HoTTM.Foundation.Homotopy <> B:36 var
+binder 1729:1729 <> f:37
+R1745:1748 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R1758:1764 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R1768:1768 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R1752:1755 HoTTM.Foundation.Homotopy Homotopy linv def
+R1757:1757 HoTTM.Foundation.Homotopy <> f:37 var
+binder 1749:1749 <> G:38
+R1766:1767 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'.1' not
+R1765:1765 HoTTM.Foundation.Homotopy <> G:38 var
+R1774:1810 HoTTM.Foundation.Homotopy Homotopy linv_fun def
+def 1827:1830 Homotopy rinv
+binder 1833:1833 <> A:39
+binder 1835:1835 <> B:40
+R1849:1853 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1848:1848 HoTTM.Foundation.Homotopy <> A:39 var
+R1854:1854 HoTTM.Foundation.Homotopy <> B:40 var
+binder 1845:1845 <> f:41
+R1860:1864 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R1875:1878 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R1889:1889 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R1869:1873 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1868:1868 HoTTM.Foundation.Homotopy <> B:40 var
+R1874:1874 HoTTM.Foundation.Homotopy <> A:39 var
+binder 1865:1865 <> g:42
+R1879:1884 HoTTM.Foundation.Homotopy Homotopy counit def
+R1888:1888 HoTTM.Foundation.Homotopy <> g:42 var
+R1886:1886 HoTTM.Foundation.Homotopy <> f:41 var
+def 1905:1912 Homotopy rinv_fun
+binder 1915:1915 <> A:43
+binder 1917:1917 <> B:44
+R1931:1935 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1930:1930 HoTTM.Foundation.Homotopy <> A:43 var
+R1936:1936 HoTTM.Foundation.Homotopy <> B:44 var
+binder 1927:1927 <> f:45
+R1943:1946 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R1956:1962 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R1966:1966 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R1950:1953 HoTTM.Foundation.Homotopy Homotopy rinv def
+R1955:1955 HoTTM.Foundation.Homotopy <> f:45 var
+binder 1947:1947 <> G:46
+R1964:1965 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'.1' not
+R1963:1963 HoTTM.Foundation.Homotopy <> G:46 var
+R1972:2008 HoTTM.Foundation.Homotopy Homotopy rinv_fun def
+def 2025:2028 Homotopy qinv
+binder 2031:2031 <> A:47
+binder 2033:2033 <> B:48
+R2047:2051 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2046:2046 HoTTM.Foundation.Homotopy <> A:47 var
+R2052:2052 HoTTM.Foundation.Homotopy <> B:48 var
+binder 2043:2043 <> f:49
+R2062:2066 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R2077:2080 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R2105:2105 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R2071:2075 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2070:2070 HoTTM.Foundation.Homotopy <> B:48 var
+R2076:2076 HoTTM.Foundation.Homotopy <> A:47 var
+binder 2067:2067 <> g:50
+R2081:2081 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R2090:2093 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R2104:2104 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R2082:2085 HoTTM.Foundation.Homotopy Homotopy unit def
+R2089:2089 HoTTM.Foundation.Homotopy <> g:50 var
+R2087:2087 HoTTM.Foundation.Homotopy <> f:49 var
+R2082:2085 HoTTM.Foundation.Homotopy Homotopy unit def
+R2089:2089 HoTTM.Foundation.Homotopy <> g:50 var
+R2087:2087 HoTTM.Foundation.Homotopy <> f:49 var
+R2094:2099 HoTTM.Foundation.Homotopy Homotopy counit def
+R2103:2103 HoTTM.Foundation.Homotopy <> g:50 var
+R2101:2101 HoTTM.Foundation.Homotopy <> f:49 var
+def 2121:2128 Homotopy qinv_fun
+binder 2131:2131 <> A:51
+binder 2133:2133 <> B:52
+R2147:2151 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2146:2146 HoTTM.Foundation.Homotopy <> A:51 var
+R2152:2152 HoTTM.Foundation.Homotopy <> B:52 var
+binder 2143:2143 <> f:53
+R2159:2162 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R2172:2178 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R2182:2182 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R2166:2169 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2171:2171 HoTTM.Foundation.Homotopy <> f:53 var
+binder 2163:2163 <> G:54
+R2180:2181 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'.1' not
+R2179:2179 HoTTM.Foundation.Homotopy <> G:54 var
+R2188:2224 HoTTM.Foundation.Homotopy Homotopy qinv_fun def
+def 2241:2252 Homotopy qinv_to_linv
+binder 2255:2255 <> A:55
+binder 2257:2257 <> B:56
+R2271:2275 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2270:2270 HoTTM.Foundation.Homotopy <> A:55 var
+R2276:2276 HoTTM.Foundation.Homotopy <> B:56 var
+binder 2267:2267 <> f:57
+R2346:2346 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2353:2359 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2366:2366 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2347:2350 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2352:2352 HoTTM.Foundation.Homotopy <> f:57 var
+R2360:2363 HoTTM.Foundation.Homotopy Homotopy linv def
+R2365:2365 HoTTM.Foundation.Homotopy <> f:57 var
+R2295:2298 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2300:2300 HoTTM.Foundation.Homotopy <> f:57 var
+binder 2292:2292 <> G:58
+R2306:2307 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2315:2318 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2334:2335 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2308:2312 HoTTM.Foundation.BasicTypes BasicTypeNotations pr₁ abbrev
+R2314:2314 HoTTM.Foundation.Homotopy <> G:58 var
+R2319:2323 HoTTM.Foundation.BasicTypes BasicTypeNotations pr₁ abbrev
+R2326:2330 HoTTM.Foundation.BasicTypes BasicTypeNotations pr₂ abbrev
+R2332:2332 HoTTM.Foundation.Homotopy <> G:58 var
+R2371:2407 HoTTM.Foundation.Homotopy Homotopy qinv_to_linv def
+def 2424:2435 Homotopy qinv_to_rinv
+binder 2438:2438 <> A:59
+binder 2440:2440 <> B:60
+R2454:2458 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2453:2453 HoTTM.Foundation.Homotopy <> A:59 var
+R2459:2459 HoTTM.Foundation.Homotopy <> B:60 var
+binder 2450:2450 <> f:61
+R2535:2539 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2529:2532 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2534:2534 HoTTM.Foundation.Homotopy <> f:61 var
+R2540:2543 HoTTM.Foundation.Homotopy Homotopy rinv def
+R2545:2545 HoTTM.Foundation.Homotopy <> f:61 var
+R2478:2481 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2483:2483 HoTTM.Foundation.Homotopy <> f:61 var
+binder 2475:2475 <> G:62
+R2489:2490 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2498:2501 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2517:2518 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2491:2495 HoTTM.Foundation.BasicTypes BasicTypeNotations pr₁ abbrev
+R2497:2497 HoTTM.Foundation.Homotopy <> G:62 var
+R2502:2506 HoTTM.Foundation.BasicTypes BasicTypeNotations pr₂ abbrev
+R2509:2513 HoTTM.Foundation.BasicTypes BasicTypeNotations pr₂ abbrev
+R2515:2515 HoTTM.Foundation.Homotopy <> G:62 var
+R2550:2586 HoTTM.Foundation.Homotopy Homotopy qinv_to_rinv def
+def 2603:2607 Homotopy biinv
+binder 2610:2610 <> A:63
+binder 2612:2612 <> B:64
+R2626:2630 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2625:2625 HoTTM.Foundation.Homotopy <> A:63 var
+R2631:2631 HoTTM.Foundation.Homotopy <> B:64 var
+binder 2622:2622 <> f:65
+R2637:2637 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R2644:2649 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R2656:2656 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R2638:2641 HoTTM.Foundation.Homotopy Homotopy linv def
+R2643:2643 HoTTM.Foundation.Homotopy <> f:65 var
+R2638:2641 HoTTM.Foundation.Homotopy Homotopy linv def
+R2643:2643 HoTTM.Foundation.Homotopy <> f:65 var
+R2650:2653 HoTTM.Foundation.Homotopy Homotopy rinv def
+R2655:2655 HoTTM.Foundation.Homotopy <> f:65 var
+prf 2670:2683 Homotopy iff_qinv_biinv
+binder 2686:2686 <> A:66
+binder 2688:2688 <> B:67
+R2702:2706 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2701:2701 HoTTM.Foundation.Homotopy <> A:66 var
+R2707:2707 HoTTM.Foundation.Homotopy <> B:67 var
+binder 2698:2698 <> f:68
+R2711:2711 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'↔'_x not
+R2718:2724 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'↔'_x not
+R2732:2732 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'↔'_x not
+R2712:2715 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2717:2717 HoTTM.Foundation.Homotopy <> f:68 var
+R2725:2729 HoTTM.Foundation.Homotopy Homotopy biinv def
+R2731:2731 HoTTM.Foundation.Homotopy <> f:68 var
+R2712:2715 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2717:2717 HoTTM.Foundation.Homotopy <> f:68 var
+R2725:2729 HoTTM.Foundation.Homotopy Homotopy biinv def
+R2731:2731 HoTTM.Foundation.Homotopy <> f:68 var
+R2725:2729 HoTTM.Foundation.Homotopy Homotopy biinv def
+R2731:2731 HoTTM.Foundation.Homotopy <> f:68 var
+R2712:2715 HoTTM.Foundation.Homotopy Homotopy qinv def
+R2717:2717 HoTTM.Foundation.Homotopy <> f:68 var
+R2756:2756 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2758:2759 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2761:2761 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2826:2828 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R2834:2838 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 2829:2830 <> η:69
+binder 2832:2833 <> ϵ:70
+R2839:2839 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2847:2848 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2856:2856 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2840:2840 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2842:2843 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2846:2846 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2844:2845 HoTTM.Foundation.Homotopy <> η:69 var
+R2849:2849 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2851:2852 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2855:2855 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2853:2854 HoTTM.Foundation.Homotopy <> ϵ:70 var
+R3010:3014 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R3060:3061 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3041:3041 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3053:3059 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3042:3043 HoTTM.Foundation.Equality <> ap def
+R3062:3062 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3071:3076 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3092:3092 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R3094:3095 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R3149:3149 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R3096:3097 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R3111:3114 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R3147:3148 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R3098:3100 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R3102:3106 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 3101:3101 <> x:71
+R3110:3110 HoTTM.Foundation.Homotopy <> x:71 var
+R3115:3117 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R3119:3123 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 3118:3118 <> y:72
+R3124:3124 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3136:3141 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3146:3146 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3125:3126 HoTTM.Foundation.Equality <> ap def
+R3134:3134 HoTTM.Foundation.Homotopy <> y:72 var
+R3145:3145 HoTTM.Foundation.Homotopy <> y:72 var
+prf 3174:3179 Homotopy apHmtp
+binder 3182:3182 <> A:73
+R3195:3199 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R3194:3194 HoTTM.Foundation.Homotopy <> A:73 var
+R3200:3200 HoTTM.Foundation.Homotopy <> A:73 var
+binder 3191:3191 <> f:74
+R3208:3213 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R3218:3218 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R3207:3207 HoTTM.Foundation.Homotopy <> f:74 var
+R3214:3215 HoTTM.Foundation.BasicTypes <> id def
+R3217:3217 HoTTM.Foundation.Homotopy <> A:73 var
+binder 3204:3204 <> H:75
+R3225:3225 HoTTM.Foundation.Homotopy <> A:73 var
+binder 3222:3222 <> x:76
+R3233:3233 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3244:3247 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3255:3255 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3234:3235 HoTTM.Foundation.Equality <> ap def
+R3240:3240 HoTTM.Foundation.Homotopy <> H:75 var
+R3242:3242 HoTTM.Foundation.Homotopy <> x:76 var
+R3237:3237 HoTTM.Foundation.Homotopy <> f:74 var
+R3248:3248 HoTTM.Foundation.Homotopy <> H:75 var
+R3251:3251 HoTTM.Foundation.Homotopy <> f:74 var
+R3253:3253 HoTTM.Foundation.Homotopy <> x:76 var
+R3358:3360 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3328:3328 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3336:3341 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3357:3357 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3342:3343 HoTTM.Foundation.Equality <> ap def
+R3346:3347 HoTTM.Foundation.BasicTypes <> id def
+R3361:3361 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3372:3377 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3381:3381 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3362:3363 HoTTM.Foundation.Equality <> ap def
+R3396:3414 HoTTM.Foundation.Homotopy Homotopy naturality thm
+R3482:3484 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3454:3454 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3462:3466 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3467:3468 HoTTM.Foundation.Equality <> ap def
+R3471:3472 HoTTM.Foundation.BasicTypes <> id def
+R3485:3485 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3493:3497 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3515:3516 HoTTM.Foundation.Equality <> ap def
+R3545:3548 HoTTM.Foundation.Equality <> apId thm
+binder 3523:3523 <> X:77
+R3536:3539 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3540:3540 HoTTM.Foundation.Homotopy <> X:77 var
+R3593:3595 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3586:3589 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3606:3609 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3596:3597 HoTTM.Foundation.Equality <> ap def
+R3636:3639 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3631:3635 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3713:3715 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3698:3701 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3691:3694 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3702:3702 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3706:3712 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3733:3736 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3726:3729 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3716:3717 HoTTM.Foundation.Equality <> ap def
+R3737:3737 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3741:3747 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3762:3763 HoTTM.Foundation.Equality <> ap def
+binder 3770:3770 <> X:78
+R3777:3780 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3776:3776 HoTTM.Foundation.Homotopy <> X:78 var
+R3781:3781 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3785:3790 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3864:3866 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3840:3844 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3863:3863 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3848:3851 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3852:3852 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3856:3862 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3877:3881 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3900:3900 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3867:3868 HoTTM.Foundation.Equality <> ap def
+R3885:3888 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3889:3889 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3893:3899 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3962:3978 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3915:3915 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3951:3956 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3961:3961 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3916:3923 HoTTM.Foundation.Equality Eq assoc def
+R3941:3941 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3945:3950 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3979:3979 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4021:4026 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3980:3987 HoTTM.Foundation.Equality Eq assoc def
+R4009:4009 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4013:4019 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3990:3991 HoTTM.Foundation.Equality <> ap def
+R4062:4062 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R4104:4128 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R4178:4178 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'×'_x not
+R4070:4072 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4080:4084 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4103:4103 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4088:4091 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4092:4092 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4096:4102 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4070:4072 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4080:4084 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4103:4103 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4088:4091 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4092:4092 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4096:4102 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4163:4166 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4177:4177 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4139:4143 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4162:4162 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4129:4130 HoTTM.Foundation.Equality <> ap def
+R4147:4150 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4151:4151 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4155:4161 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4167:4168 HoTTM.Foundation.Equality <> ap def
+R4194:4194 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R4196:4197 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R4199:4199 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R4246:4248 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4230:4234 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4245:4245 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4235:4238 HoTTM.Foundation.Equality <> refl constr
+R4256:4260 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4279:4279 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4264:4267 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4268:4268 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4272:4278 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4296:4297 HoTTM.Foundation.Equality <> ap def
+R4325:4325 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4339:4344 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4326:4332 HoTTM.Foundation.Equality Eq rinv def
+binder 4304:4304 <> X:79
+R4317:4320 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4321:4321 HoTTM.Foundation.Homotopy <> X:79 var
+R4376:4378 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4386:4389 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4390:4393 HoTTM.Foundation.Equality <> refl constr
+R4416:4424 HoTTM.Foundation.Equality Eq counit def
+R4455:4458 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4521:4523 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4497:4501 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4520:4520 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4487:4488 HoTTM.Foundation.Equality <> ap def
+R4505:4508 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4509:4509 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4513:4519 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4534:4538 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4549:4549 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4524:4525 HoTTM.Foundation.Equality <> ap def
+R4539:4542 HoTTM.Foundation.Equality <> refl constr
+R4566:4567 HoTTM.Foundation.Equality <> ap def
+R4599:4605 HoTTM.Foundation.Equality Eq rinv def
+binder 4574:4574 <> X:80
+R4590:4593 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4580:4581 HoTTM.Foundation.Equality <> ap def
+R4594:4594 HoTTM.Foundation.Homotopy <> X:80 var
+R4661:4663 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4647:4650 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4637:4638 HoTTM.Foundation.Equality <> ap def
+R4651:4654 HoTTM.Foundation.Equality <> refl constr
+R4664:4665 HoTTM.Foundation.Equality <> ap def
+R4690:4690 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4713:4718 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4691:4699 HoTTM.Foundation.Equality Eq counit def
+R4702:4703 HoTTM.Foundation.Equality <> ap def
+R4739:4742 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4815:4815 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4842:4847 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4831:4834 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R4823:4826 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+def 4875:4880 Homotopy islcoh
+binder 4883:4883 <> A:81
+binder 4885:4885 <> B:82
+R4898:4900 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4897:4897 HoTTM.Foundation.Homotopy <> A:81 var
+R4901:4901 HoTTM.Foundation.Homotopy <> B:82 var
+binder 4895:4895 <> f:83
+R4908:4910 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4907:4907 HoTTM.Foundation.Homotopy <> B:82 var
+R4911:4911 HoTTM.Foundation.Homotopy <> A:81 var
+binder 4905:4905 <> g:84
+R4923:4923 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R4928:4934 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R4940:4940 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R4924:4925 HoTTM.Foundation.BasicTypes <> id def
+R4927:4927 HoTTM.Foundation.Homotopy <> A:81 var
+R4936:4938 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R4939:4939 HoTTM.Foundation.Homotopy <> f:83 var
+R4935:4935 HoTTM.Foundation.Homotopy <> g:84 var
+binder 4919:4920 <> η:85
+R4947:4947 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R4953:4957 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R4962:4962 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R4949:4951 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R4952:4952 HoTTM.Foundation.Homotopy <> g:84 var
+R4948:4948 HoTTM.Foundation.Homotopy <> f:83 var
+R4958:4959 HoTTM.Foundation.BasicTypes <> id def
+R4961:4961 HoTTM.Foundation.Homotopy <> B:82 var
+binder 4944:4945 <> ϵ:86
+R4972:4976 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R4980:4982 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R4979:4979 HoTTM.Foundation.Homotopy <> B:82 var
+binder 4977:4977 <> y:87
+R4983:4983 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4995:4998 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4984:4985 HoTTM.Foundation.Equality <> ap def
+R4990:4991 HoTTM.Foundation.Homotopy <> ϵ:86 var
+R4993:4993 HoTTM.Foundation.Homotopy <> y:87 var
+R4987:4987 HoTTM.Foundation.Homotopy <> g:84 var
+R4999:4999 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R5008:5013 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R5000:5001 HoTTM.Foundation.Homotopy <> η:85 var
+R5004:5004 HoTTM.Foundation.Homotopy <> g:84 var
+R5006:5006 HoTTM.Foundation.Homotopy <> y:87 var
+def 5030:5035 Homotopy isrcoh
+binder 5038:5038 <> A:88
+binder 5040:5040 <> B:89
+R5053:5055 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5052:5052 HoTTM.Foundation.Homotopy <> A:88 var
+R5056:5056 HoTTM.Foundation.Homotopy <> B:89 var
+binder 5050:5050 <> f:90
+R5063:5065 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5062:5062 HoTTM.Foundation.Homotopy <> B:89 var
+R5066:5066 HoTTM.Foundation.Homotopy <> A:88 var
+binder 5060:5060 <> g:91
+R5078:5078 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5083:5089 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5095:5095 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5079:5080 HoTTM.Foundation.BasicTypes <> id def
+R5082:5082 HoTTM.Foundation.Homotopy <> A:88 var
+R5091:5093 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5094:5094 HoTTM.Foundation.Homotopy <> f:90 var
+R5090:5090 HoTTM.Foundation.Homotopy <> g:91 var
+binder 5074:5075 <> η:92
+R5102:5102 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5108:5112 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5117:5117 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5104:5106 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5107:5107 HoTTM.Foundation.Homotopy <> g:91 var
+R5103:5103 HoTTM.Foundation.Homotopy <> f:90 var
+R5113:5114 HoTTM.Foundation.BasicTypes <> id def
+R5116:5116 HoTTM.Foundation.Homotopy <> B:89 var
+binder 5099:5100 <> ϵ:93
+R5127:5131 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R5135:5137 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R5134:5134 HoTTM.Foundation.Homotopy <> A:88 var
+binder 5132:5132 <> x:94
+R5138:5138 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5150:5153 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5139:5140 HoTTM.Foundation.Equality <> ap def
+R5145:5146 HoTTM.Foundation.Homotopy <> η:92 var
+R5148:5148 HoTTM.Foundation.Homotopy <> x:94 var
+R5142:5142 HoTTM.Foundation.Homotopy <> f:90 var
+R5154:5154 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R5163:5168 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R5155:5156 HoTTM.Foundation.Homotopy <> ϵ:93 var
+R5159:5159 HoTTM.Foundation.Homotopy <> f:90 var
+R5161:5161 HoTTM.Foundation.Homotopy <> x:94 var
+def 5185:5188 Homotopy lcoh
+binder 5191:5191 <> A:95
+binder 5193:5193 <> B:96
+R5206:5208 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5205:5205 HoTTM.Foundation.Homotopy <> A:95 var
+R5209:5209 HoTTM.Foundation.Homotopy <> B:96 var
+binder 5203:5203 <> f:97
+R5216:5218 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5215:5215 HoTTM.Foundation.Homotopy <> B:96 var
+R5219:5219 HoTTM.Foundation.Homotopy <> A:95 var
+binder 5213:5213 <> g:98
+R5227:5227 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5232:5238 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5244:5244 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5228:5229 HoTTM.Foundation.BasicTypes <> id def
+R5231:5231 HoTTM.Foundation.Homotopy <> A:95 var
+R5240:5242 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5243:5243 HoTTM.Foundation.Homotopy <> f:97 var
+R5239:5239 HoTTM.Foundation.Homotopy <> g:98 var
+binder 5223:5224 <> η:99
+R5321:5325 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R5345:5348 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R5361:5361 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R5329:5329 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5335:5339 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5344:5344 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5331:5333 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5334:5334 HoTTM.Foundation.Homotopy <> g:98 var
+R5330:5330 HoTTM.Foundation.Homotopy <> f:97 var
+R5340:5341 HoTTM.Foundation.BasicTypes <> id def
+R5343:5343 HoTTM.Foundation.Homotopy <> B:96 var
+binder 5326:5327 <> ϵ:100
+R5349:5354 HoTTM.Foundation.Homotopy Homotopy islcoh def
+R5359:5360 HoTTM.Foundation.Homotopy <> ϵ:100 var
+R5356:5357 HoTTM.Foundation.Homotopy <> η:99 var
+def 5378:5381 Homotopy rcoh
+binder 5384:5384 <> A:101
+binder 5386:5386 <> B:102
+R5399:5401 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5398:5398 HoTTM.Foundation.Homotopy <> A:101 var
+R5402:5402 HoTTM.Foundation.Homotopy <> B:102 var
+binder 5396:5396 <> f:103
+R5409:5411 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5408:5408 HoTTM.Foundation.Homotopy <> B:102 var
+R5412:5412 HoTTM.Foundation.Homotopy <> A:101 var
+binder 5406:5406 <> g:104
+R5420:5420 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5426:5432 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5437:5437 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5422:5424 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5425:5425 HoTTM.Foundation.Homotopy <> g:104 var
+R5421:5421 HoTTM.Foundation.Homotopy <> f:103 var
+R5433:5434 HoTTM.Foundation.BasicTypes <> id def
+R5436:5436 HoTTM.Foundation.Homotopy <> B:102 var
+binder 5416:5417 <> ϵ:105
+R5515:5519 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R5539:5542 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R5555:5555 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R5523:5523 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5528:5532 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5538:5538 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5524:5525 HoTTM.Foundation.BasicTypes <> id def
+R5527:5527 HoTTM.Foundation.Homotopy <> A:101 var
+R5534:5536 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5537:5537 HoTTM.Foundation.Homotopy <> f:103 var
+R5533:5533 HoTTM.Foundation.Homotopy <> g:104 var
+binder 5520:5521 <> η:106
+R5543:5548 HoTTM.Foundation.Homotopy Homotopy isrcoh def
+R5553:5554 HoTTM.Foundation.Homotopy <> ϵ:105 var
+R5550:5551 HoTTM.Foundation.Homotopy <> η:106 var
+prf 5569:5580 Homotopy lcoh_to_rcoh
+binder 5583:5583 <> A:107
+binder 5585:5585 <> B:108
+R5598:5600 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5597:5597 HoTTM.Foundation.Homotopy <> A:107 var
+R5601:5601 HoTTM.Foundation.Homotopy <> B:108 var
+binder 5595:5595 <> f:109
+R5608:5610 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5607:5607 HoTTM.Foundation.Homotopy <> B:108 var
+R5611:5611 HoTTM.Foundation.Homotopy <> A:107 var
+binder 5605:5605 <> g:110
+R5623:5623 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5628:5632 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5638:5638 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5624:5625 HoTTM.Foundation.BasicTypes <> id def
+R5627:5627 HoTTM.Foundation.Homotopy <> A:107 var
+R5634:5636 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5637:5637 HoTTM.Foundation.Homotopy <> f:109 var
+R5633:5633 HoTTM.Foundation.Homotopy <> g:110 var
+binder 5619:5620 <> η:111
+R5646:5646 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5652:5656 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5661:5661 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R5648:5650 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5651:5651 HoTTM.Foundation.Homotopy <> g:110 var
+R5647:5647 HoTTM.Foundation.Homotopy <> f:109 var
+R5657:5658 HoTTM.Foundation.BasicTypes <> id def
+R5660:5660 HoTTM.Foundation.Homotopy <> B:108 var
+binder 5642:5643 <> ϵ:112
+R5669:5669 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5682:5688 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5701:5701 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5670:5675 HoTTM.Foundation.Homotopy Homotopy islcoh def
+R5680:5681 HoTTM.Foundation.Homotopy <> ϵ:112 var
+R5677:5678 HoTTM.Foundation.Homotopy <> η:111 var
+R5689:5694 HoTTM.Foundation.Homotopy Homotopy isrcoh def
+R5699:5700 HoTTM.Foundation.Homotopy <> ϵ:112 var
+R5696:5697 HoTTM.Foundation.Homotopy <> η:111 var
+R5818:5819 HoTTM.Foundation.Equality <> ap def
+R5892:5910 HoTTM.Foundation.Homotopy Homotopy naturality thm
+R5918:5918 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5920:5922 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5924:5926 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5989:5991 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5964:5967 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5968:5969 HoTTM.Foundation.Equality <> ap def
+R5977:5979 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5973:5975 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R5994:5998 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6022:6022 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5999:6000 HoTTM.Foundation.Equality <> ap def
+R6009:6009 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6011:6015 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6017:6019 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6035:6036 HoTTM.Foundation.Equality <> ap def
+R6045:6048 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6049:6050 HoTTM.Foundation.Equality <> ap def
+R6054:6058 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6083:6087 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6112:6112 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6088:6089 HoTTM.Foundation.Equality <> ap def
+R6094:6095 HoTTM.Foundation.Equality <> ap def
+R6099:6101 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6139:6147 HoTTM.Foundation.Equality <> apCompose def
+R6151:6153 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6177:6178 HoTTM.Foundation.Equality <> ap def
+R6183:6183 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6188:6193 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6213:6213 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6194:6195 HoTTM.Foundation.Equality <> ap def
+R6199:6203 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6229:6229 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6269:6274 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6230:6237 HoTTM.Foundation.Equality <> apConcat thm
+R6249:6250 HoTTM.Foundation.Equality <> ap def
+R6254:6258 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6289:6292 HoTTM.Foundation.Equality <> refl constr
+R6295:6296 HoTTM.Foundation.Equality <> ap def
+R6305:6308 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6309:6310 HoTTM.Foundation.Equality <> ap def
+R6314:6318 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6342:6343 HoTTM.Foundation.Equality <> ap def
+R6348:6348 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6353:6358 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6375:6375 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6363:6363 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6365:6369 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6371:6373 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6392:6399 HoTTM.Foundation.Equality <> apConcat thm
+R6415:6415 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6417:6421 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6423:6425 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6443:6444 HoTTM.Foundation.Equality <> ap def
+R6447:6448 HoTTM.Foundation.Equality <> ap def
+R6480:6483 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6464:6465 HoTTM.Foundation.Equality <> ap def
+R6468:6469 HoTTM.Foundation.BasicTypes <> id def
+R6488:6488 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6490:6494 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6496:6498 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6522:6525 HoTTM.Foundation.Equality <> apId thm
+R6617:6639 HoTTM.Foundation.Equality <> :::x_'='_x not
+R6588:6591 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6592:6593 HoTTM.Foundation.Equality <> ap def
+R6603:6607 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6597:6601 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6642:6646 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6673:6673 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R6647:6648 HoTTM.Foundation.Equality <> ap def
+R6658:6658 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6667:6672 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6652:6654 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6698:6699 HoTTM.Foundation.Equality <> ap def
+R6708:6708 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6710:6712 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6714:6716 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R6731:6732 HoTTM.Foundation.Equality <> ap def
+R6736:6736 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6752:6757 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6737:6738 HoTTM.Foundation.Equality <> ap def
+R6770:6771 HoTTM.Foundation.Equality <> ap def
+R6776:6777 HoTTM.Foundation.Equality <> ap def
+R6782:6782 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6791:6796 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6813:6814 HoTTM.Foundation.Equality <> ap def
+R6817:6818 HoTTM.Foundation.Equality <> ap def
+R6836:6836 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6855:6860 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6837:6841 HoTTM.Foundation.Equality <> apInv def
+R6873:6874 HoTTM.Foundation.Equality <> ap def
+R6879:6880 HoTTM.Foundation.Equality <> ap def
+R6885:6885 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6894:6899 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6916:6916 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6948:6953 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6917:6925 HoTTM.Foundation.Equality <> apCompose def
+R6932:6932 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6941:6946 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R6968:6969 HoTTM.Foundation.Equality <> ap def
+R6972:6973 HoTTM.Foundation.Equality <> ap def
+R6991:6994 HoTTM.Foundation.Equality <> refl constr
+R6997:6998 HoTTM.Foundation.Equality <> ap def
+R7002:7002 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7011:7017 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7033:7034 HoTTM.Foundation.Equality <> ap def
+R7037:7038 HoTTM.Foundation.Equality <> ap def
+R7055:7068 HoTTM.Foundation.Equality <> inveq_to_eqinv thm
+R7187:7196 HoTTM.Foundation.Equality Eq lcancel thm
+R7207:7207 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7213:7215 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7217:7219 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7209:7211 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7223:7223 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7237:7239 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7241:7243 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7233:7235 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7229:7231 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7225:7227 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7263:7264 HoTTM.Foundation.Equality <> ap def
+R7274:7278 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7268:7272 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7291:7292 HoTTM.Foundation.Equality <> ap def
+R7301:7301 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7303:7307 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7309:7311 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7397:7399 HoTTM.Foundation.Equality <> :::x_'='_x not
+R7372:7375 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R7376:7377 HoTTM.Foundation.Equality <> ap def
+R7385:7387 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7381:7383 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7402:7405 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R7406:7406 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7425:7431 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7411:7411 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7417:7419 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7421:7423 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7413:7415 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7446:7449 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R7450:7451 HoTTM.Foundation.Equality <> ap def
+R7463:7463 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7472:7478 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7455:7459 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7519:7519 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7543:7548 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7520:7521 HoTTM.Foundation.Equality <> ap def
+R7525:7529 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7563:7567 HoTTM.Foundation.Equality <> apInv def
+R7571:7573 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7600:7613 HoTTM.Foundation.Equality <> inveq_to_eqinv thm
+R7625:7626 HoTTM.Foundation.Equality <> ap def
+R7630:7632 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7660:7667 HoTTM.Foundation.Equality Eq invol def
+R7670:7671 HoTTM.Foundation.Equality <> ap def
+R7675:7679 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7708:7713 HoTTM.Foundation.Homotopy Homotopy apHmtp thm
+R7717:7719 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7777:7777 HoTTM.Foundation.Equality <> :::x_'='_x not
+R7803:7807 HoTTM.Foundation.Equality <> :::x_'='_x not
+R7837:7837 HoTTM.Foundation.Equality <> :::x_'='_x not
+R7778:7779 HoTTM.Foundation.Equality <> ap def
+R7789:7793 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7783:7787 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7808:7808 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7831:7836 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7813:7813 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7821:7825 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7827:7829 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7815:7819 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7853:7862 HoTTM.Foundation.Equality Eq lcancel thm
+R7873:7873 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7879:7881 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7883:7885 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7875:7877 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7889:7889 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7903:7905 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7907:7909 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7899:7901 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7895:7897 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7891:7893 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7929:7930 HoTTM.Foundation.Equality <> ap def
+R7940:7944 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7934:7938 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7957:7957 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7980:7986 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R7962:7962 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7970:7974 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7976:7978 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R7964:7968 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8041:8059 HoTTM.Foundation.Homotopy Homotopy naturality thm
+R8087:8088 HoTTM.Foundation.Equality <> ap def
+R8071:8071 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8077:8079 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8081:8083 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8073:8075 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8174:8176 HoTTM.Foundation.Equality <> :::x_'='_x not
+R8168:8171 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8177:8177 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8199:8203 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8178:8179 HoTTM.Foundation.Equality <> ap def
+R8187:8189 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8183:8185 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8208:8208 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8214:8216 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8218:8220 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8210:8212 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8236:8239 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8240:8241 HoTTM.Foundation.Equality <> ap def
+R8251:8252 HoTTM.Foundation.Equality <> ap def
+R8244:8245 HoTTM.Foundation.BasicTypes <> id def
+R8285:8285 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8304:8309 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8286:8289 HoTTM.Foundation.Equality <> apId thm
+R8292:8293 HoTTM.Foundation.Equality <> ap def
+R8348:8351 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8322:8323 HoTTM.Foundation.Equality <> ap def
+R8336:8337 HoTTM.Foundation.Equality <> ap def
+R8327:8331 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8356:8356 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8364:8368 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8370:8372 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8358:8362 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8400:8400 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8427:8432 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8401:8409 HoTTM.Foundation.Equality <> apCompose def
+R8415:8417 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8497:8500 HoTTM.Foundation.Equality <> :::x_'='_x not
+R8521:8521 HoTTM.Foundation.Equality <> :::x_'='_x not
+R8491:8494 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8501:8504 HoTTM.Foundation.Equality <> refl constr
+R8507:8507 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8513:8515 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8517:8519 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8509:8511 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8559:8562 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8534:8535 HoTTM.Foundation.Equality <> ap def
+R8545:8549 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8539:8543 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8567:8567 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8575:8579 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8581:8583 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8569:8573 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8597:8597 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8628:8633 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8656:8656 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R8598:8598 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8621:8627 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8603:8603 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8611:8615 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8617:8619 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8605:8609 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8638:8638 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8646:8650 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8652:8654 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8640:8644 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8715:8721 HoTTM.Foundation.Equality Eq linv def
+R8728:8728 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8736:8740 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8742:8744 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8730:8734 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8801:8810 HoTTM.Foundation.Equality Eq lcancel thm
+R8815:8815 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8821:8823 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8825:8827 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8817:8819 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8837:8837 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8843:8845 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8847:8849 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8839:8841 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8861:8865 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8879:8882 HoTTM.Foundation.Equality <> refl constr
+R8885:8885 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8893:8897 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8899:8901 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8887:8891 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R8917:8917 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8928:8933 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R8918:8924 HoTTM.Foundation.Equality Eq rinv def
+prf 8980:8987 Homotopy cohRecpr
+binder 8990:8990 <> A:113
+binder 8992:8992 <> B:114
+R9005:9007 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R9004:9004 HoTTM.Foundation.Homotopy <> A:113 var
+R9008:9008 HoTTM.Foundation.Homotopy <> B:114 var
+binder 9002:9002 <> f:115
+R9015:9017 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R9014:9014 HoTTM.Foundation.Homotopy <> B:114 var
+R9018:9018 HoTTM.Foundation.Homotopy <> A:113 var
+binder 9012:9012 <> g:116
+R9030:9030 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R9035:9039 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R9045:9045 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R9031:9032 HoTTM.Foundation.BasicTypes <> id def
+R9034:9034 HoTTM.Foundation.Homotopy <> A:113 var
+R9041:9043 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R9044:9044 HoTTM.Foundation.Homotopy <> f:115 var
+R9040:9040 HoTTM.Foundation.Homotopy <> g:116 var
+binder 9026:9027 <> η:117
+R9053:9053 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R9059:9063 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R9068:9068 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R9055:9057 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R9058:9058 HoTTM.Foundation.Homotopy <> g:116 var
+R9054:9054 HoTTM.Foundation.Homotopy <> f:115 var
+R9064:9065 HoTTM.Foundation.BasicTypes <> id def
+R9067:9067 HoTTM.Foundation.Homotopy <> B:114 var
+binder 9049:9050 <> ϵ:118
+R9076:9076 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'↔'_x not
+R9089:9093 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'↔'_x not
+R9106:9106 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:x_'↔'_x not
+R9077:9082 HoTTM.Foundation.Homotopy Homotopy islcoh def
+R9087:9088 HoTTM.Foundation.Homotopy <> ϵ:118 var
+R9084:9085 HoTTM.Foundation.Homotopy <> η:117 var
+R9094:9099 HoTTM.Foundation.Homotopy Homotopy isrcoh def
+R9104:9105 HoTTM.Foundation.Homotopy <> ϵ:118 var
+R9101:9102 HoTTM.Foundation.Homotopy <> η:117 var
+R9077:9082 HoTTM.Foundation.Homotopy Homotopy islcoh def
+R9087:9088 HoTTM.Foundation.Homotopy <> ϵ:118 var
+R9084:9085 HoTTM.Foundation.Homotopy <> η:117 var
+R9094:9099 HoTTM.Foundation.Homotopy Homotopy isrcoh def
+R9104:9105 HoTTM.Foundation.Homotopy <> ϵ:118 var
+R9101:9102 HoTTM.Foundation.Homotopy <> η:117 var
+R9094:9099 HoTTM.Foundation.Homotopy Homotopy isrcoh def
+R9104:9105 HoTTM.Foundation.Homotopy <> ϵ:118 var
+R9101:9102 HoTTM.Foundation.Homotopy <> η:117 var
+R9077:9082 HoTTM.Foundation.Homotopy Homotopy islcoh def
+R9087:9088 HoTTM.Foundation.Homotopy <> ϵ:118 var
+R9084:9085 HoTTM.Foundation.Homotopy <> η:117 var
+R9184:9184 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R9186:9187 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R9189:9189 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R9205:9216 HoTTM.Foundation.Homotopy Homotopy lcoh_to_rcoh thm
+R9243:9254 HoTTM.Foundation.Homotopy Homotopy lcoh_to_rcoh thm
+R9266:9270 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R9258:9262 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R9310:9313 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R9319:9320 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+binder 9314:9314 <> y:119
+R9343:9345 HoTTM.Foundation.Equality <> :::x_'='_x not
+R9321:9322 HoTTM.Foundation.Equality <> ap def
+R9329:9334 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R9341:9341 HoTTM.Foundation.Homotopy <> y:119 var
+R9346:9346 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9366:9372 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9349:9354 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R9364:9364 HoTTM.Foundation.Homotopy <> y:119 var
+R9432:9433 HoTTM.Foundation.Equality <> ap def
+R9437:9437 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9442:9447 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9491:9491 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9511:9516 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9492:9499 HoTTM.Foundation.Equality Eq invol def
+R9531:9544 HoTTM.Foundation.Equality <> inveqinv_to_eq thm
+R9558:9559 HoTTM.Foundation.Equality <> ap def
+R9594:9599 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9576:9576 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9588:9593 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9577:9578 HoTTM.Foundation.Equality <> ap def
+R9615:9616 HoTTM.Foundation.Equality <> ap def
+R9619:9621 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R9623:9627 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 9622:9622 <> X:120
+R9629:9633 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9628:9628 HoTTM.Foundation.Homotopy <> X:120 var
+R9645:9649 HoTTM.Foundation.Equality <> apInv def
+R9675:9682 HoTTM.Foundation.Equality Eq invol def
+R9685:9686 HoTTM.Foundation.Equality <> ap def
+R9766:9766 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9789:9794 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9767:9768 HoTTM.Foundation.Equality <> ap def
+R9775:9780 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R9802:9803 HoTTM.Foundation.Equality <> ap def
+R9807:9807 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9823:9828 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9810:9815 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R9845:9849 HoTTM.Foundation.Equality <> apInv def
+R9856:9861 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R9886:9887 HoTTM.Foundation.Equality <> ap def
+R9890:9891 HoTTM.Foundation.Equality <> ap def
+R9918:9918 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9934:9939 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9919:9926 HoTTM.Foundation.Equality Eq invol def
+R9980:9985 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9953:9953 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9973:9979 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R9956:9961 HoTTM.Foundation.Homotopy Homotopy ::function_scope:x_'⁻¹' not
+R10007:10014 HoTTM.Foundation.Equality Eq invol def
+R10016:10016 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10025:10031 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10048:10049 HoTTM.Foundation.Equality <> ap def
+R10052:10054 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R10056:10060 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 10055:10055 <> X:121
+R10062:10066 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10061:10061 HoTTM.Foundation.Homotopy <> X:121 var
+def 10110:10114 Homotopy ishae
+binder 10117:10117 <> A:122
+binder 10119:10119 <> B:123
+R10133:10137 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R10132:10132 HoTTM.Foundation.Homotopy <> A:122 var
+R10138:10138 HoTTM.Foundation.Homotopy <> B:123 var
+binder 10129:10129 <> f:124
+R10148:10152 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R10208:10217 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R10230:10230 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R10157:10161 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R10156:10156 HoTTM.Foundation.Homotopy <> B:123 var
+R10162:10162 HoTTM.Foundation.Homotopy <> A:122 var
+binder 10153:10153 <> g:125
+R10169:10169 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R10174:10178 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R10184:10184 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R10170:10171 HoTTM.Foundation.BasicTypes <> id def
+R10173:10173 HoTTM.Foundation.Homotopy <> A:122 var
+R10180:10182 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10183:10183 HoTTM.Foundation.Homotopy <> f:124 var
+R10179:10179 HoTTM.Foundation.Homotopy <> g:125 var
+binder 10166:10167 <> η:126
+R10192:10192 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R10198:10202 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R10207:10207 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R10194:10196 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10197:10197 HoTTM.Foundation.Homotopy <> g:125 var
+R10193:10193 HoTTM.Foundation.Homotopy <> f:124 var
+R10203:10204 HoTTM.Foundation.BasicTypes <> id def
+R10206:10206 HoTTM.Foundation.Homotopy <> B:123 var
+binder 10188:10189 <> ϵ:127
+R10218:10223 HoTTM.Foundation.Homotopy Homotopy isrcoh def
+R10228:10229 HoTTM.Foundation.Homotopy <> ϵ:127 var
+R10225:10226 HoTTM.Foundation.Homotopy <> η:126 var
+def 10247:10259 Homotopy qinv_to_ishae
+binder 10262:10262 <> A:128
+binder 10264:10264 <> B:129
+R10278:10282 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R10277:10277 HoTTM.Foundation.Homotopy <> A:128 var
+R10283:10283 HoTTM.Foundation.Homotopy <> B:129 var
+binder 10274:10274 <> f:130
+R10287:10287 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R10294:10300 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R10308:10308 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R10288:10291 HoTTM.Foundation.Homotopy Homotopy qinv def
+R10293:10293 HoTTM.Foundation.Homotopy <> f:130 var
+R10301:10305 HoTTM.Foundation.Homotopy Homotopy ishae def
+R10307:10307 HoTTM.Foundation.Homotopy <> f:130 var
+R10416:10416 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10418:10419 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10421:10421 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10432:10432 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10435:10436 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10438:10438 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+binder 10477:10477 <> y:131
+R10549:10553 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10558:10558 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10523:10527 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10548:10548 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10503:10503 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10517:10522 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10508:10508 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10510:10512 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10514:10515 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10515:10515 HoTTM.Foundation.Homotopy <> y:131 var
+R10528:10529 HoTTM.Foundation.Equality <> ap def
+R10533:10533 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10542:10547 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10540:10540 HoTTM.Foundation.Homotopy <> y:131 var
+R10557:10557 HoTTM.Foundation.Homotopy <> y:131 var
+R10575:10575 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10579:10580 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10582:10582 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'('_x_','_x_','_'..'_','_x_')' not
+R10633:10633 HoTTM.Foundation.Equality <> :::x_'='_x not
+R10678:10698 HoTTM.Foundation.Equality <> :::x_'='_x not
+R10743:10743 HoTTM.Foundation.Equality <> :::x_'='_x not
+R10634:10634 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10663:10668 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10677:10677 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10635:10636 HoTTM.Foundation.Equality <> ap def
+R10641:10641 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10656:10661 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10646:10646 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10648:10650 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10652:10654 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10699:10699 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10718:10723 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10742:10742 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10704:10704 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10710:10712 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10714:10716 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10706:10708 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10724:10725 HoTTM.Foundation.Equality <> ap def
+R10730:10730 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10735:10740 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10756:10756 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10785:10790 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10799:10799 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R10757:10758 HoTTM.Foundation.Equality <> ap def
+R10773:10773 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10778:10783 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10766:10768 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10762:10764 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10824:10825 HoTTM.Foundation.Equality <> ap def
+R10830:10831 HoTTM.Foundation.Equality <> ap def
+R10842:10842 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10847:10852 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10835:10837 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10869:10869 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10901:10906 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10870:10878 HoTTM.Foundation.Equality <> apCompose def
+R10890:10890 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10895:10900 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10882:10884 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R10921:10922 HoTTM.Foundation.Equality <> ap def
+R10925:10926 HoTTM.Foundation.Equality <> ap def
+R10944:10944 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10988:10993 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10945:10950 HoTTM.Foundation.Homotopy Homotopy apHmtp thm
+R10961:10964 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R10968:10973 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 10965:10965 <> x:132
+R10974:10974 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10979:10984 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R10978:10978 HoTTM.Foundation.Homotopy <> x:132 var
+R10954:10956 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11018:11027 HoTTM.Foundation.Homotopy Homotopy naturality thm
+R11055:11056 HoTTM.Foundation.Equality <> ap def
+R11061:11061 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11066:11071 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11033:11033 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11039:11041 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11043:11045 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11035:11037 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11123:11126 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11105:11105 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11113:11117 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11119:11121 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11107:11111 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11127:11128 HoTTM.Foundation.Equality <> ap def
+R11138:11139 HoTTM.Foundation.Equality <> ap def
+R11143:11143 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11148:11154 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11131:11132 HoTTM.Foundation.BasicTypes <> id def
+R11182:11182 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11207:11212 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11183:11186 HoTTM.Foundation.Equality <> apId thm
+R11189:11190 HoTTM.Foundation.Equality <> ap def
+R11194:11194 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11199:11205 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11257:11260 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11225:11226 HoTTM.Foundation.Equality <> ap def
+R11239:11240 HoTTM.Foundation.Equality <> ap def
+R11244:11244 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11249:11255 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11230:11234 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11312:11312 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11346:11351 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11313:11321 HoTTM.Foundation.Equality <> apCompose def
+R11334:11334 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11339:11344 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11327:11329 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11430:11430 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11438:11442 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11444:11446 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11432:11436 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11455:11455 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11457:11459 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11461:11466 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11490:11490 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11492:11494 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11496:11498 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11543:11543 HoTTM.Foundation.Equality <> :::x_'='_x not
+R11563:11567 HoTTM.Foundation.Equality <> :::x_'='_x not
+R11576:11576 HoTTM.Foundation.Equality <> :::x_'='_x not
+R11544:11545 HoTTM.Foundation.Equality <> ap def
+R11550:11550 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11555:11561 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11605:11614 HoTTM.Foundation.Equality Eq lcancel thm
+R11619:11619 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11621:11625 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11627:11644 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11630:11630 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11632:11636 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11638:11643 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11648:11648 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11650:11654 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11656:11661 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11687:11687 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11689:11693 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11695:11700 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11716:11717 HoTTM.Foundation.Equality <> ap def
+R11721:11721 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11726:11732 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11791:11791 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11809:11814 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11912:11912 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11796:11796 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11798:11800 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11802:11807 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11899:11903 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11911:11911 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11840:11873 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11898:11898 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11815:11815 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11833:11839 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11820:11820 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11822:11824 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11826:11831 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11874:11875 HoTTM.Foundation.Equality <> ap def
+R11879:11879 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11891:11897 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11943:11943 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11996:12012 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12052:12052 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11944:11944 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11964:11968 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R11949:11949 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11951:11955 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11957:11962 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11969:11969 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11989:11995 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R11974:11974 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11976:11980 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R11982:11987 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12013:12013 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12038:12043 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12051:12051 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12014:12015 HoTTM.Foundation.Equality <> ap def
+R12019:12019 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12031:12037 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12079:12079 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12081:12085 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12087:12092 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12117:12118 HoTTM.Foundation.Equality <> ap def
+R12122:12122 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12134:12140 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12188:12192 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12217:12217 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12193:12193 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12202:12207 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12216:12216 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12196:12201 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12210:12213 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12248:12248 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12274:12279 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12249:12256 HoTTM.Foundation.Equality Eq assoc def
+R12261:12266 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12296:12303 HoTTM.Foundation.Equality Eq assoc def
+R12322:12325 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12311:12316 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12355:12355 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12357:12361 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12363:12368 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12392:12393 HoTTM.Foundation.Equality <> ap def
+R12397:12397 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12409:12415 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12489:12493 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12500:12500 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12460:12463 HoTTM.Foundation.Equality <> refl constr
+R12469:12469 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12471:12475 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12477:12486 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12496:12497 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12517:12518 HoTTM.Foundation.Equality <> ap def
+R12521:12523 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R12525:12529 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 12524:12524 <> X:133
+R12531:12533 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12540:12540 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12530:12530 HoTTM.Foundation.Homotopy <> X:133 var
+R12536:12537 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12558:12564 HoTTM.Foundation.Equality Eq rinv def
+R12584:12585 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12604:12610 HoTTM.Foundation.Equality Eq unit def
+R12615:12616 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12637:12646 HoTTM.Foundation.Equality Eq lcancel thm
+R12666:12666 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12668:12672 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12674:12679 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12683:12683 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12685:12689 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12691:12708 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12694:12694 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12696:12700 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12702:12707 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12734:12738 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12744:12745 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12753:12756 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12757:12758 HoTTM.Foundation.Equality <> ap def
+R12762:12762 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12767:12773 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12789:12790 HoTTM.Foundation.Equality <> ap def
+R12795:12795 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12800:12805 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12838:12842 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12861:12861 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12821:12821 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12829:12834 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12837:12837 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12824:12828 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12843:12844 HoTTM.Foundation.Equality <> ap def
+R12849:12849 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12854:12859 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12878:12878 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12923:12928 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12879:12886 HoTTM.Foundation.Equality Eq assoc def
+R12904:12905 HoTTM.Foundation.Equality <> ap def
+R12910:12910 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12915:12920 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12891:12895 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12943:12943 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12965:12970 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12989:12989 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R12944:12947 HoTTM.Foundation.Equality <> refl constr
+R12950:12950 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12952:12956 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12958:12963 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R12971:12972 HoTTM.Foundation.Equality <> ap def
+R12977:12977 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R12982:12987 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13006:13007 HoTTM.Foundation.Equality <> ap def
+R13010:13012 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R13014:13018 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 13013:13013 <> X:134
+R13020:13022 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13039:13039 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13019:13019 HoTTM.Foundation.Homotopy <> X:134 var
+R13023:13024 HoTTM.Foundation.Equality <> ap def
+R13028:13028 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13033:13038 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13057:13057 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13068:13073 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13058:13064 HoTTM.Foundation.Equality Eq linv def
+R13090:13090 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13119:13124 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13091:13097 HoTTM.Foundation.Equality Eq unit def
+R13100:13101 HoTTM.Foundation.Equality <> ap def
+R13106:13106 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13111:13116 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13175:13178 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13169:13172 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13164:13168 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13197:13204 HoTTM.Foundation.Equality Eq assoc def
+R13209:13213 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13237:13240 HoTTM.Foundation.Equality <> refl constr
+R13299:13302 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13293:13296 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13288:13292 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13327:13327 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13329:13333 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13335:13340 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13375:13376 HoTTM.Foundation.Equality <> ap def
+R13380:13380 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13392:13397 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13471:13480 HoTTM.Foundation.Equality Eq lcancel thm
+R13500:13500 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13502:13506 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13508:13525 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13511:13511 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13513:13517 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13519:13524 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13530:13530 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13532:13534 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13536:13541 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13583:13586 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13577:13580 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13571:13576 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13592:13593 HoTTM.Foundation.Equality <> ap def
+R13597:13597 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13602:13608 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13624:13624 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13627:13630 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13654:13654 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13631:13631 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13639:13644 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13653:13653 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13634:13638 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13647:13650 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13685:13685 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13711:13716 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13686:13693 HoTTM.Foundation.Equality Eq assoc def
+R13698:13703 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13731:13731 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13748:13753 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13762:13762 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13734:13738 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13747:13747 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13741:13746 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13756:13759 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13779:13786 HoTTM.Foundation.Equality Eq assoc def
+R13807:13810 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13796:13801 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R13828:13828 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13862:13867 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13876:13876 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13829:13832 HoTTM.Foundation.Equality <> refl constr
+R13835:13835 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13837:13841 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13843:13860 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13846:13846 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13848:13852 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13854:13859 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R13870:13873 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13893:13894 HoTTM.Foundation.Equality <> ap def
+R13897:13899 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+R13901:13905 HoTTM.Foundation.Notations <> ::function_scope:'λ'_x_'..'_x_'↦'_x not
+binder 13900:13900 <> X:135
+R13907:13909 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13916:13916 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13906:13906 HoTTM.Foundation.Homotopy <> X:135 var
+R13912:13913 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13934:13940 HoTTM.Foundation.Equality Eq rinv def
+R13960:13963 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R13982:13988 HoTTM.Foundation.Equality Eq unit def
+R13993:13994 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R14033:14046 HoTTM.Foundation.Equality <> inveq_to_eqinv thm
+R14060:14061 HoTTM.Foundation.Equality <> ap def
+R14066:14066 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R14071:14077 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R14110:14114 HoTTM.Foundation.Equality <> apInv def
+R14161:14168 HoTTM.Foundation.Homotopy Homotopy <> mod
+R14190:14197 HoTTM.Foundation.Homotopy Homotopy <> mod
+R14226:14237 HoTTM.Foundation.Homotopy <> inv def
+not 14210:14210 <> ::function_scope:x_'⁻¹'
+abbrev 14275:14280 <> apHmtp
+R14285:14299 HoTTM.Foundation.Homotopy <> apHmtp thm
+def 14314:14319 <> happly
+binder 14322:14322 <> A:136
+R14334:14336 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14333:14333 HoTTM.Foundation.Homotopy <> A:136 var
+binder 14331:14331 <> B:137
+R14349:14353 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R14357:14359 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R14356:14356 HoTTM.Foundation.Homotopy <> A:136 var
+binder 14354:14354 <> x:138
+R14360:14360 HoTTM.Foundation.Homotopy <> B:137 var
+R14362:14362 HoTTM.Foundation.Homotopy <> x:138 var
+binder 14344:14344 <> f:139
+binder 14346:14346 <> g:140
+R14368:14368 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14372:14378 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14384:14384 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14370:14370 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14369:14369 HoTTM.Foundation.Homotopy <> f:139 var
+R14371:14371 HoTTM.Foundation.Homotopy <> g:140 var
+R14380:14382 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R14379:14379 HoTTM.Foundation.Homotopy <> f:139 var
+R14383:14383 HoTTM.Foundation.Homotopy <> g:140 var
+R14453:14456 HoTTM.Foundation.Equality <> refl constr
+ax 14484:14489 <> funext
+R14493:14497 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R14546:14548 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+binder 14498:14498 <> A:141
+R14514:14518 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14513:14513 HoTTM.Foundation.Homotopy <> A:141 var
+binder 14509:14509 <> B:142
+R14532:14535 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R14541:14542 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R14540:14540 HoTTM.Foundation.Homotopy <> A:141 var
+binder 14536:14536 <> x:143
+R14543:14543 HoTTM.Foundation.Homotopy <> B:142 var
+R14545:14545 HoTTM.Foundation.Homotopy <> x:143 var
+binder 14526:14526 <> f:144
+R14532:14535 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R14541:14542 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R14540:14540 HoTTM.Foundation.Homotopy <> A:141 var
+binder 14536:14536 <> x:145
+R14543:14543 HoTTM.Foundation.Homotopy <> B:142 var
+R14545:14545 HoTTM.Foundation.Homotopy <> x:145 var
+binder 14528:14528 <> g:146
+R14549:14549 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14557:14563 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14569:14569 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R14551:14555 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R14550:14550 HoTTM.Foundation.Homotopy <> f:144 var
+R14556:14556 HoTTM.Foundation.Homotopy <> g:146 var
+R14565:14567 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14564:14564 HoTTM.Foundation.Homotopy <> f:144 var
+R14568:14568 HoTTM.Foundation.Homotopy <> g:146 var
+def 14584:14590 <> isContr
+binder 14593:14593 <> A:149
+R14604:14608 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R14612:14614 HoTTM.Foundation.BasicTypes BasicTypeNotations ::type_scope:'∑'_x_'..'_x_','_x not
+R14611:14611 HoTTM.Foundation.Homotopy <> A:149 var
+binder 14609:14609 <> a:150
+R14615:14615 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R14629:14635 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R14640:14640 HoTTM.Foundation.Homotopy <> ::function_scope:x_'∼'_x not
+R14616:14624 HoTTM.Foundation.BasicTypes Map const def
+R14628:14628 HoTTM.Foundation.Homotopy <> a:150 var
+R14626:14626 HoTTM.Foundation.Homotopy <> A:149 var
+R14636:14637 HoTTM.Foundation.BasicTypes <> id def
+R14639:14639 HoTTM.Foundation.Homotopy <> A:149 var
+def 14713:14720 <> lwhisker
+binder 14723:14723 <> A:151
+R14738:14738 HoTTM.Foundation.Homotopy <> A:151 var
+binder 14732:14732 <> x:152
+binder 14734:14734 <> y:153
+binder 14736:14736 <> z:154
+R14745:14745 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14744:14744 HoTTM.Foundation.Homotopy <> x:152 var
+R14746:14746 HoTTM.Foundation.Homotopy <> y:153 var
+binder 14742:14742 <> p:155
+R14755:14755 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14754:14754 HoTTM.Foundation.Homotopy <> y:153 var
+R14756:14756 HoTTM.Foundation.Homotopy <> z:154 var
+binder 14750:14750 <> r:156
+binder 14752:14752 <> s:157
+R14764:14764 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14763:14763 HoTTM.Foundation.Homotopy <> r:156 var
+R14765:14765 HoTTM.Foundation.Homotopy <> s:157 var
+binder 14760:14761 <> β:158
+R14769:14769 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14774:14778 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14783:14783 HoTTM.Foundation.Equality <> :::x_'='_x not
+R14771:14772 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R14770:14770 HoTTM.Foundation.Homotopy <> p:155 var
+R14773:14773 HoTTM.Foundation.Homotopy <> r:156 var
+R14780:14781 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R14779:14779 HoTTM.Foundation.Homotopy <> p:155 var
+R14782:14782 HoTTM.Foundation.Homotopy <> s:157 var
+R15259:15260 HoTTM.Foundation.Equality <> ap def
+R15284:15285 HoTTM.Foundation.Homotopy <> β:158 var
+binder 15267:15268 <> r0:159
+R15275:15278 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15274:15274 HoTTM.Foundation.Homotopy <> p:155 var
+R15279:15280 HoTTM.Foundation.Homotopy <> r0:159 var
+R15318:15325 HoTTM.Foundation.Homotopy <> lwhisker def
+not 15299:15299 <> :::x_'·ₗ'_x
+prf 15343:15360 <> lwhisker_to_concat
+R15364:15368 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R15410:15414 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+binder 15369:15369 <> A:160
+R15382:15382 HoTTM.Foundation.Homotopy <> A:160 var
+binder 15378:15378 <> y:161
+R15382:15382 HoTTM.Foundation.Homotopy <> A:160 var
+binder 15380:15380 <> z:162
+R15393:15395 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15392:15392 HoTTM.Foundation.Homotopy <> y:161 var
+R15396:15396 HoTTM.Foundation.Homotopy <> z:162 var
+binder 15386:15386 <> r:163
+R15393:15395 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15392:15392 HoTTM.Foundation.Homotopy <> y:161 var
+R15396:15396 HoTTM.Foundation.Homotopy <> z:162 var
+binder 15388:15388 <> s:164
+R15406:15408 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15405:15405 HoTTM.Foundation.Homotopy <> r:163 var
+R15409:15409 HoTTM.Foundation.Homotopy <> s:164 var
+binder 15400:15401 <> β:165
+R15415:15415 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15433:15436 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15416:15416 HoTTM.Foundation.Homotopy <> :::x_'·ₗ'_x not
+R15423:15430 HoTTM.Foundation.Homotopy <> :::x_'·ₗ'_x not
+R15417:15420 HoTTM.Foundation.Equality <> refl constr
+R15422:15422 HoTTM.Foundation.Homotopy <> y:161 var
+R15431:15432 HoTTM.Foundation.Homotopy <> β:165 var
+R15454:15457 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15437:15437 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15447:15451 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15438:15444 HoTTM.Foundation.Equality Eq unit def
+R15446:15446 HoTTM.Foundation.Homotopy <> r:163 var
+R15452:15453 HoTTM.Foundation.Homotopy <> β:165 var
+R15458:15458 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R15468:15474 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R15459:15465 HoTTM.Foundation.Equality Eq unit def
+R15467:15467 HoTTM.Foundation.Homotopy <> s:164 var
+R15563:15566 HoTTM.Foundation.Equality <> refl constr
+R15569:15572 HoTTM.Foundation.Equality <> refl constr
+R15575:15578 HoTTM.Foundation.Equality <> refl constr
+def 15608:15615 <> rwhisker
+binder 15618:15618 <> A:166
+R15633:15633 HoTTM.Foundation.Homotopy <> A:166 var
+binder 15627:15627 <> x:167
+binder 15629:15629 <> y:168
+binder 15631:15631 <> z:169
+R15642:15642 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15641:15641 HoTTM.Foundation.Homotopy <> x:167 var
+R15643:15643 HoTTM.Foundation.Homotopy <> y:168 var
+binder 15637:15637 <> p:170
+binder 15639:15639 <> q:171
+R15651:15651 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15650:15650 HoTTM.Foundation.Homotopy <> p:170 var
+R15652:15652 HoTTM.Foundation.Homotopy <> q:171 var
+binder 15647:15648 <> α:172
+R15659:15659 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15658:15658 HoTTM.Foundation.Homotopy <> y:168 var
+R15660:15660 HoTTM.Foundation.Homotopy <> z:169 var
+binder 15656:15656 <> r:173
+R15664:15664 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15669:15673 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15678:15678 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15666:15667 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15665:15665 HoTTM.Foundation.Homotopy <> p:170 var
+R15668:15668 HoTTM.Foundation.Homotopy <> r:173 var
+R15675:15676 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15674:15674 HoTTM.Foundation.Homotopy <> q:171 var
+R15677:15677 HoTTM.Foundation.Homotopy <> r:173 var
+R15686:15687 HoTTM.Foundation.Equality <> ap def
+R15709:15710 HoTTM.Foundation.Homotopy <> α:172 var
+binder 15694:15695 <> p0:174
+R15702:15705 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15700:15701 HoTTM.Foundation.Homotopy <> p0:174 var
+R15706:15706 HoTTM.Foundation.Homotopy <> r:173 var
+R15743:15750 HoTTM.Foundation.Homotopy <> rwhisker def
+not 15724:15724 <> :::x_'·ᵣ'_x
+def 15771:15779 <> hz2concat
+R15783:15787 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R15827:15833 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+binder 15788:15788 <> A:175
+R15803:15803 HoTTM.Foundation.Homotopy <> A:175 var
+binder 15797:15797 <> x:176
+R15803:15803 HoTTM.Foundation.Homotopy <> A:175 var
+binder 15799:15799 <> y:177
+R15803:15803 HoTTM.Foundation.Homotopy <> A:175 var
+binder 15801:15801 <> z:178
+R15812:15812 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15811:15811 HoTTM.Foundation.Homotopy <> x:176 var
+R15813:15813 HoTTM.Foundation.Homotopy <> y:177 var
+binder 15807:15807 <> p:179
+R15812:15812 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15811:15811 HoTTM.Foundation.Homotopy <> x:176 var
+R15813:15813 HoTTM.Foundation.Homotopy <> y:177 var
+binder 15809:15809 <> q:180
+R15823:15825 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15822:15822 HoTTM.Foundation.Homotopy <> y:177 var
+R15826:15826 HoTTM.Foundation.Homotopy <> z:178 var
+binder 15817:15817 <> r:181
+R15823:15825 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15822:15822 HoTTM.Foundation.Homotopy <> y:177 var
+R15826:15826 HoTTM.Foundation.Homotopy <> z:178 var
+binder 15819:15819 <> s:182
+R15834:15834 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R15840:15845 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R15836:15838 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15835:15835 HoTTM.Foundation.Homotopy <> p:179 var
+R15839:15839 HoTTM.Foundation.Homotopy <> q:180 var
+R15846:15846 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R15852:15857 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R15848:15850 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15847:15847 HoTTM.Foundation.Homotopy <> r:181 var
+R15851:15851 HoTTM.Foundation.Homotopy <> s:182 var
+R15858:15858 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15865:15869 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15876:15876 HoTTM.Foundation.Equality <> :::x_'='_x not
+R15860:15863 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15859:15859 HoTTM.Foundation.Homotopy <> p:179 var
+R15864:15864 HoTTM.Foundation.Homotopy <> r:181 var
+R15871:15874 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15870:15870 HoTTM.Foundation.Homotopy <> q:180 var
+R15875:15875 HoTTM.Foundation.Homotopy <> s:182 var
+R15960:15961 HoTTM.Foundation.Equality <> ap def
+binder 15968:15968 <> t:183
+R15975:15978 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R15979:15979 HoTTM.Foundation.Homotopy <> t:183 var
+R16026:16034 HoTTM.Foundation.Homotopy <> hz2concat def
+not 16006:16006 <> :::x_'·₂'_x
+prf 16053:16073 <> hz2concatByWhiskering
+R16079:16083 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R16155:16157 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+binder 16084:16084 <> A:184
+R16099:16099 HoTTM.Foundation.Homotopy <> A:184 var
+binder 16093:16093 <> x:185
+R16099:16099 HoTTM.Foundation.Homotopy <> A:184 var
+binder 16095:16095 <> y:186
+R16099:16099 HoTTM.Foundation.Homotopy <> A:184 var
+binder 16097:16097 <> z:187
+R16108:16108 HoTTM.Foundation.Equality <> :::x_'='_x not
+R16107:16107 HoTTM.Foundation.Homotopy <> x:185 var
+R16109:16109 HoTTM.Foundation.Homotopy <> y:186 var
+binder 16103:16103 <> p:188
+R16108:16108 HoTTM.Foundation.Equality <> :::x_'='_x not
+R16107:16107 HoTTM.Foundation.Homotopy <> x:185 var
+R16109:16109 HoTTM.Foundation.Homotopy <> y:186 var
+binder 16105:16105 <> q:189
+R16119:16121 HoTTM.Foundation.Equality <> :::x_'='_x not
+R16118:16118 HoTTM.Foundation.Homotopy <> y:186 var
+R16122:16122 HoTTM.Foundation.Homotopy <> z:187 var
+binder 16113:16113 <> r:190
+R16119:16121 HoTTM.Foundation.Equality <> :::x_'='_x not
+R16118:16118 HoTTM.Foundation.Homotopy <> y:186 var
+R16122:16122 HoTTM.Foundation.Homotopy <> z:187 var
+binder 16115:16115 <> s:191
+R16138:16140 HoTTM.Foundation.Equality <> :::x_'='_x not
+R16137:16137 HoTTM.Foundation.Homotopy <> p:188 var
+R16141:16141 HoTTM.Foundation.Homotopy <> q:189 var
+binder 16132:16133 <> α:192
+R16151:16153 HoTTM.Foundation.Equality <> :::x_'='_x not
+R16150:16150 HoTTM.Foundation.Homotopy <> r:190 var
+R16154:16154 HoTTM.Foundation.Homotopy <> s:191 var
+binder 16145:16146 <> β:193
+R16169:16171 HoTTM.Foundation.Equality <> :::x_'='_x not
+R16160:16166 HoTTM.Foundation.Homotopy <> :::x_'·₂'_x not
+R16158:16159 HoTTM.Foundation.Homotopy <> α:192 var
+R16167:16168 HoTTM.Foundation.Homotopy <> β:193 var
+R16172:16172 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R16183:16188 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R16199:16199 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R16175:16181 HoTTM.Foundation.Homotopy <> :::x_'·ᵣ'_x not
+R16173:16174 HoTTM.Foundation.Homotopy <> α:192 var
+R16182:16182 HoTTM.Foundation.Homotopy <> r:190 var
+R16190:16196 HoTTM.Foundation.Homotopy <> :::x_'·ₗ'_x not
+R16189:16189 HoTTM.Foundation.Homotopy <> q:189 var
+R16197:16198 HoTTM.Foundation.Homotopy <> β:193 var
+R16309:16312 HoTTM.Foundation.Equality <> refl constr
+R16315:16318 HoTTM.Foundation.Equality <> refl constr
+R16323:16326 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+ind 18094:18104 <> trunc_index
+constr 18118:18126 <> minus_two
+constr 18144:18156 <> trunc_index_S
+R18130:18140 HoTTM.Foundation.Homotopy <> trunc_index:194 ind
+R18171:18175 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R18160:18170 HoTTM.Foundation.Homotopy <> trunc_index:194 ind
+R18176:18186 HoTTM.Foundation.Homotopy <> trunc_index:194 ind
+scheme 18094:18104 <> trunc_index_rect
+scheme 18094:18104 <> trunc_index_ind
+scheme 18094:18104 <> trunc_index_rec
+scheme 18094:18104 <> trunc_index_sind

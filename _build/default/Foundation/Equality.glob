@@ -1,0 +1,675 @@
+DIGEST ae9250b82226dcd8d622266346854cb4
+FHoTTM.Foundation.Equality
+R15:41 HoTTM.Foundation.BasicTypes <> <> lib
+ind 90:91 <> eq
+constr 130:133 <> refl
+binder 94:94 <> A:1
+R107:111 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R113:117 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R137:141 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R145:148 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R158:158 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R144:144 HoTTM.Foundation.Equality <> A:1 var
+binder 142:142 <> x:4
+R150:151 HoTTM.Foundation.Equality <> eq:2 ind
+R153:153 HoTTM.Foundation.Equality <> A:1 var
+R155:155 HoTTM.Foundation.Equality <> x:4 var
+R157:157 HoTTM.Foundation.Equality <> x:4 var
+scheme 90:91 <> eq_rect
+scheme 90:91 <> eq_ind
+scheme 90:91 <> eq_rec
+scheme 90:91 <> eq_sind
+R223:224 HoTTM.Foundation.Equality <> eq ind
+not 203:203 <> :::x_'='_x_':>'_x
+R257:258 HoTTM.Foundation.Equality <> eq ind
+not 243:243 <> :::x_'='_x
+R358:360 HoTTM.Foundation.Equality <> :::x_'='_x not
+R376:379 HoTTM.Foundation.Equality <> refl constr
+mod 453:454 <> Eq
+def 470:475 Eq concat
+binder 478:478 <> A:5
+R493:493 HoTTM.Foundation.Equality <> A:5 var
+binder 487:487 <> x:6
+binder 489:489 <> y:7
+binder 491:491 <> z:8
+R498:498 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R502:508 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R524:524 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R500:500 HoTTM.Foundation.Equality <> :::x_'='_x not
+R499:499 HoTTM.Foundation.Equality <> x:6 var
+R501:501 HoTTM.Foundation.Equality <> y:7 var
+R509:509 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R513:519 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R523:523 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R511:511 HoTTM.Foundation.Equality <> :::x_'='_x not
+R510:510 HoTTM.Foundation.Equality <> y:7 var
+R512:512 HoTTM.Foundation.Equality <> z:8 var
+R521:521 HoTTM.Foundation.Equality <> :::x_'='_x not
+R520:520 HoTTM.Foundation.Equality <> x:6 var
+R522:522 HoTTM.Foundation.Equality <> z:8 var
+R783:786 HoTTM.Foundation.Equality <> refl constr
+R837:842 HoTTM.Foundation.Equality Eq concat def
+not 822:822 Eq :::x_'·'_x
+def 864:868 Eq assoc
+binder 871:871 <> A:9
+R887:887 HoTTM.Foundation.Equality <> A:9 var
+binder 879:879 <> x:10
+binder 881:881 <> y:11
+binder 883:883 <> z:12
+binder 885:885 <> w:13
+R890:893 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R913:915 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R897:897 HoTTM.Foundation.Equality <> :::x_'='_x not
+R896:896 HoTTM.Foundation.Equality <> x:10 var
+R898:898 HoTTM.Foundation.Equality <> y:11 var
+binder 894:894 <> p:14
+R904:904 HoTTM.Foundation.Equality <> :::x_'='_x not
+R903:903 HoTTM.Foundation.Equality <> y:11 var
+R905:905 HoTTM.Foundation.Equality <> z:12 var
+binder 901:901 <> q:15
+R911:911 HoTTM.Foundation.Equality <> :::x_'='_x not
+R910:910 HoTTM.Foundation.Equality <> z:12 var
+R912:912 HoTTM.Foundation.Equality <> w:13 var
+binder 908:908 <> r:16
+R925:925 HoTTM.Foundation.Equality <> :::x_'='_x not
+R917:919 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R924:924 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R916:916 HoTTM.Foundation.Equality <> p:14 var
+R921:922 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R920:920 HoTTM.Foundation.Equality <> q:15 var
+R923:923 HoTTM.Foundation.Equality <> r:16 var
+R926:926 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R931:933 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R928:929 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R927:927 HoTTM.Foundation.Equality <> p:14 var
+R930:930 HoTTM.Foundation.Equality <> q:15 var
+R934:934 HoTTM.Foundation.Equality <> r:16 var
+R1046:1049 HoTTM.Foundation.Equality <> refl constr
+R1052:1055 HoTTM.Foundation.Equality <> refl constr
+def 1088:1090 Eq inv
+binder 1093:1093 <> A:17
+R1108:1108 HoTTM.Foundation.Equality <> A:17 var
+binder 1102:1102 <> x:18
+binder 1104:1104 <> y:19
+R1117:1119 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1116:1116 HoTTM.Foundation.Equality <> x:18 var
+R1120:1120 HoTTM.Foundation.Equality <> y:19 var
+binder 1112:1112 <> p:20
+R1127:1129 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1126:1126 HoTTM.Foundation.Equality <> y:19 var
+R1130:1130 HoTTM.Foundation.Equality <> x:18 var
+binder 1157:1158 <> x0:21
+R1164:1167 HoTTM.Foundation.Equality <> refl constr
+R1169:1170 HoTTM.Foundation.Equality <> x0:21 var
+R1220:1222 HoTTM.Foundation.Equality Eq inv def
+not 1204:1204 Eq :::x_'⁻¹'
+def 1246:1249 Eq linv
+binder 1252:1252 <> A:22
+R1265:1265 HoTTM.Foundation.Equality <> A:22 var
+binder 1261:1261 <> x:23
+binder 1263:1263 <> y:24
+R1274:1276 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1273:1273 HoTTM.Foundation.Equality <> x:23 var
+R1277:1277 HoTTM.Foundation.Equality <> y:24 var
+binder 1269:1269 <> p:25
+R1282:1282 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1294:1298 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1305:1305 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1283:1283 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1290:1292 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1285:1289 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R1284:1284 HoTTM.Foundation.Equality <> p:25 var
+R1293:1293 HoTTM.Foundation.Equality <> p:25 var
+R1299:1302 HoTTM.Foundation.Equality <> refl constr
+R1304:1304 HoTTM.Foundation.Equality <> y:24 var
+R1342:1345 HoTTM.Foundation.Equality <> refl constr
+R1348:1351 HoTTM.Foundation.Equality <> refl constr
+def 1384:1387 Eq rinv
+binder 1390:1390 <> A:26
+R1403:1403 HoTTM.Foundation.Equality <> A:26 var
+binder 1399:1399 <> x:27
+binder 1401:1401 <> y:28
+R1412:1414 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1411:1411 HoTTM.Foundation.Equality <> x:27 var
+R1415:1415 HoTTM.Foundation.Equality <> y:28 var
+binder 1407:1407 <> p:29
+R1420:1420 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1432:1436 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1443:1443 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1422:1424 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1431:1431 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1421:1421 HoTTM.Foundation.Equality <> p:29 var
+R1426:1430 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R1425:1425 HoTTM.Foundation.Equality <> p:29 var
+R1437:1440 HoTTM.Foundation.Equality <> refl constr
+R1442:1442 HoTTM.Foundation.Equality <> x:27 var
+R1480:1483 HoTTM.Foundation.Equality <> refl constr
+R1486:1489 HoTTM.Foundation.Equality <> refl constr
+def 1522:1527 Eq counit
+binder 1530:1530 <> A:30
+R1543:1543 HoTTM.Foundation.Equality <> A:30 var
+binder 1539:1539 <> x:31
+binder 1541:1541 <> y:32
+R1552:1554 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1551:1551 HoTTM.Foundation.Equality <> x:31 var
+R1555:1555 HoTTM.Foundation.Equality <> y:32 var
+binder 1547:1547 <> p:33
+R1561:1564 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1578:1578 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1560:1560 HoTTM.Foundation.Equality <> p:33 var
+R1566:1570 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1577:1577 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1565:1565 HoTTM.Foundation.Equality <> p:33 var
+R1571:1574 HoTTM.Foundation.Equality <> refl constr
+R1576:1576 HoTTM.Foundation.Equality <> y:32 var
+R1615:1618 HoTTM.Foundation.Equality <> refl constr
+R1621:1624 HoTTM.Foundation.Equality <> refl constr
+def 1657:1660 Eq unit
+binder 1663:1663 <> A:34
+R1676:1676 HoTTM.Foundation.Equality <> A:34 var
+binder 1672:1672 <> x:35
+binder 1674:1674 <> y:36
+R1685:1687 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1684:1684 HoTTM.Foundation.Equality <> x:35 var
+R1688:1688 HoTTM.Foundation.Equality <> y:36 var
+binder 1680:1680 <> p:37
+R1693:1693 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1707:1710 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1694:1694 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1701:1705 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1695:1698 HoTTM.Foundation.Equality <> refl constr
+R1700:1700 HoTTM.Foundation.Equality <> x:35 var
+R1706:1706 HoTTM.Foundation.Equality <> p:37 var
+R1711:1711 HoTTM.Foundation.Equality <> p:37 var
+R1748:1751 HoTTM.Foundation.Equality <> refl constr
+R1754:1757 HoTTM.Foundation.Equality <> refl constr
+def 1790:1794 Eq invol
+binder 1797:1797 <> A:38
+R1810:1810 HoTTM.Foundation.Equality <> A:38 var
+binder 1806:1806 <> x:39
+binder 1808:1808 <> y:40
+R1819:1821 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1818:1818 HoTTM.Foundation.Equality <> x:39 var
+R1822:1822 HoTTM.Foundation.Equality <> y:40 var
+binder 1814:1814 <> p:41
+R1844:1846 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1827:1827 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R1834:1839 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R1829:1833 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R1828:1828 HoTTM.Foundation.Equality <> p:41 var
+R1847:1847 HoTTM.Foundation.Equality <> p:41 var
+R1884:1887 HoTTM.Foundation.Equality <> refl constr
+R1890:1893 HoTTM.Foundation.Equality <> refl constr
+prf 1923:1929 Eq lcancel
+binder 1932:1932 <> A:42
+R1947:1947 HoTTM.Foundation.Equality <> A:42 var
+binder 1941:1941 <> x:43
+binder 1943:1943 <> y:44
+binder 1945:1945 <> z:45
+R1954:1954 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1953:1953 HoTTM.Foundation.Equality <> x:43 var
+R1955:1955 HoTTM.Foundation.Equality <> y:44 var
+binder 1951:1951 <> p:46
+R1964:1964 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1963:1963 HoTTM.Foundation.Equality <> y:44 var
+R1965:1965 HoTTM.Foundation.Equality <> z:45 var
+binder 1959:1959 <> q:47
+binder 1961:1961 <> r:48
+R1973:1973 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1989:1995 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2001:2001 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R1980:1982 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1975:1978 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1974:1974 HoTTM.Foundation.Equality <> p:46 var
+R1979:1979 HoTTM.Foundation.Equality <> q:47 var
+R1984:1987 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R1983:1983 HoTTM.Foundation.Equality <> p:46 var
+R1988:1988 HoTTM.Foundation.Equality <> r:48 var
+R1997:1999 HoTTM.Foundation.Equality <> :::x_'='_x not
+R1996:1996 HoTTM.Foundation.Equality <> q:47 var
+R2000:2000 HoTTM.Foundation.Equality <> r:48 var
+R2090:2094 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2102:2102 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2083:2086 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2069:2069 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R2077:2082 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R2070:2073 HoTTM.Foundation.Equality Eq unit def
+R2095:2098 HoTTM.Foundation.Equality Eq unit def
+prf 2128:2134 Eq rcancel
+binder 2137:2137 <> A:49
+R2152:2152 HoTTM.Foundation.Equality <> A:49 var
+binder 2146:2146 <> x:50
+binder 2148:2148 <> y:51
+binder 2150:2150 <> z:52
+R2161:2161 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2160:2160 HoTTM.Foundation.Equality <> x:50 var
+R2162:2162 HoTTM.Foundation.Equality <> y:51 var
+binder 2156:2156 <> p:53
+binder 2158:2158 <> q:54
+R2169:2169 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2168:2168 HoTTM.Foundation.Equality <> y:51 var
+R2170:2170 HoTTM.Foundation.Equality <> z:52 var
+binder 2166:2166 <> r:55
+R2178:2178 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2194:2200 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2206:2206 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2185:2187 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2180:2183 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2179:2179 HoTTM.Foundation.Equality <> p:53 var
+R2184:2184 HoTTM.Foundation.Equality <> r:55 var
+R2189:2192 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2188:2188 HoTTM.Foundation.Equality <> q:54 var
+R2193:2193 HoTTM.Foundation.Equality <> r:55 var
+R2202:2204 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2201:2201 HoTTM.Foundation.Equality <> p:53 var
+R2205:2205 HoTTM.Foundation.Equality <> q:54 var
+R2292:2295 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2274:2274 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2284:2288 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2275:2280 HoTTM.Foundation.Equality Eq counit def
+R2296:2296 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R2306:2311 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R2297:2302 HoTTM.Foundation.Equality Eq counit def
+prf 2337:2339 Eq div
+binder 2342:2342 <> A:56
+R2357:2357 HoTTM.Foundation.Equality <> A:56 var
+binder 2351:2351 <> x:57
+binder 2353:2353 <> y:58
+binder 2355:2355 <> z:59
+R2364:2364 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2363:2363 HoTTM.Foundation.Equality <> x:57 var
+R2365:2365 HoTTM.Foundation.Equality <> y:58 var
+binder 2361:2361 <> p:60
+R2372:2372 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2371:2371 HoTTM.Foundation.Equality <> y:58 var
+R2373:2373 HoTTM.Foundation.Equality <> z:59 var
+binder 2369:2369 <> q:61
+R2380:2380 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2379:2379 HoTTM.Foundation.Equality <> x:57 var
+R2381:2381 HoTTM.Foundation.Equality <> z:59 var
+binder 2377:2377 <> r:62
+R2399:2403 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2395:2397 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2390:2393 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2389:2389 HoTTM.Foundation.Equality <> p:60 var
+R2394:2394 HoTTM.Foundation.Equality <> q:61 var
+R2398:2398 HoTTM.Foundation.Equality <> r:62 var
+R2405:2407 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2404:2404 HoTTM.Foundation.Equality <> q:61 var
+R2414:2417 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2409:2413 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R2408:2408 HoTTM.Foundation.Equality <> p:60 var
+R2418:2418 HoTTM.Foundation.Equality <> r:62 var
+R2485:2487 HoTTM.Foundation.Equality Eq inv def
+R2511:2511 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2498:2498 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2506:2508 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2499:2502 HoTTM.Foundation.Equality <> refl constr
+R2547:2549 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2534:2534 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2542:2544 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2535:2538 HoTTM.Foundation.Equality <> refl constr
+R2562:2565 HoTTM.Foundation.Equality Eq unit def
+R2603:2605 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2590:2590 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2598:2600 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2591:2594 HoTTM.Foundation.Equality <> refl constr
+R2618:2621 HoTTM.Foundation.Equality Eq unit def
+R2655:2656 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2642:2644 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2654:2654 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2648:2653 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+prf 2685:2689 Eq codiv
+binder 2692:2692 <> A:63
+R2707:2707 HoTTM.Foundation.Equality <> A:63 var
+binder 2701:2701 <> x:64
+binder 2703:2703 <> y:65
+binder 2705:2705 <> z:66
+R2714:2714 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2713:2713 HoTTM.Foundation.Equality <> x:64 var
+R2715:2715 HoTTM.Foundation.Equality <> z:66 var
+binder 2711:2711 <> p:67
+R2722:2722 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2721:2721 HoTTM.Foundation.Equality <> x:64 var
+R2723:2723 HoTTM.Foundation.Equality <> y:65 var
+binder 2719:2719 <> q:68
+R2731:2731 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2730:2730 HoTTM.Foundation.Equality <> y:65 var
+R2732:2732 HoTTM.Foundation.Equality <> z:66 var
+binder 2727:2727 <> r:69
+R2748:2752 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R2741:2743 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2740:2740 HoTTM.Foundation.Equality <> p:67 var
+R2745:2746 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2744:2744 HoTTM.Foundation.Equality <> q:68 var
+R2747:2747 HoTTM.Foundation.Equality <> r:69 var
+R2762:2764 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2754:2755 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2753:2753 HoTTM.Foundation.Equality <> p:67 var
+R2757:2761 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R2756:2756 HoTTM.Foundation.Equality <> r:69 var
+R2765:2765 HoTTM.Foundation.Equality <> q:68 var
+R2832:2834 HoTTM.Foundation.Equality Eq inv def
+R2847:2847 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2850:2852 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2860:2860 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2853:2856 HoTTM.Foundation.Equality <> refl constr
+R2884:2886 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2889:2891 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2899:2899 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2892:2895 HoTTM.Foundation.Equality <> refl constr
+R2911:2916 HoTTM.Foundation.Equality Eq counit def
+R2943:2945 HoTTM.Foundation.Equality <> :::x_'='_x not
+R2948:2950 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2958:2958 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2951:2954 HoTTM.Foundation.Equality <> refl constr
+R2970:2975 HoTTM.Foundation.Equality Eq counit def
+R3008:3009 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R2996:2998 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R3007:3007 HoTTM.Foundation.Equality Eq :::x_'·'_x not
+R3002:3006 HoTTM.Foundation.Equality Eq :::x_'⁻¹' not
+R3031:3032 HoTTM.Foundation.Equality Eq <> mod
+mod 3043:3053 <> EqNotations
+R3082:3090 HoTTM.Foundation.Equality Eq concat def
+not 3067:3067 EqNotations ::type_scope:x_'·'_x
+R3137:3142 HoTTM.Foundation.Equality Eq inv def
+not 3121:3121 EqNotations ::type_scope:x_'⁻¹'
+R3233:3235 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3282:3284 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3310:3310 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3321:3326 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3337:3337 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3316:3318 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3332:3334 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3474:3476 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3523:3525 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3552:3552 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3563:3568 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3579:3579 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R3558:3560 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3574:3576 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3737:3739 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3764:3769 HoTTM.Foundation.Equality Eq inv def
+R3777:3779 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3838:3848 HoTTM.Foundation.Equality EqNotations <> mod
+R3858:3868 HoTTM.Foundation.Equality EqNotations <> mod
+prf 3880:3893 <> inveq_to_eqinv
+binder 3896:3896 <> A:70
+R3909:3909 HoTTM.Foundation.Equality <> A:70 var
+binder 3905:3905 <> x:71
+binder 3907:3907 <> y:72
+R3917:3919 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3916:3916 HoTTM.Foundation.Equality <> x:71 var
+R3920:3920 HoTTM.Foundation.Equality <> y:72 var
+binder 3913:3913 <> p:73
+R3929:3931 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3928:3928 HoTTM.Foundation.Equality <> y:72 var
+R3932:3932 HoTTM.Foundation.Equality <> x:71 var
+binder 3924:3924 <> q:74
+R3938:3938 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R3950:3956 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R3967:3967 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R3946:3948 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3940:3945 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3939:3939 HoTTM.Foundation.Equality <> p:73 var
+R3949:3949 HoTTM.Foundation.Equality <> q:74 var
+R3958:3960 HoTTM.Foundation.Equality <> :::x_'='_x not
+R3957:3957 HoTTM.Foundation.Equality <> p:73 var
+R3962:3966 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R3961:3961 HoTTM.Foundation.Equality <> q:74 var
+R4024:4024 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4039:4045 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4072:4072 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4025:4025 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4033:4036 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4026:4029 HoTTM.Foundation.Equality <> refl constr
+R4061:4063 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4046:4046 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4054:4060 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4047:4050 HoTTM.Foundation.Equality <> refl constr
+R4066:4071 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+binder 4114:4114 <> p:75
+R4120:4123 HoTTM.Foundation.Equality <> refl constr
+R4127:4132 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4126:4126 HoTTM.Foundation.Equality <> p:75 var
+prf 4156:4169 <> inveqinv_to_eq
+binder 4172:4172 <> A:76
+R4185:4185 HoTTM.Foundation.Equality <> A:76 var
+binder 4181:4181 <> x:77
+binder 4183:4183 <> y:78
+R4195:4195 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4194:4194 HoTTM.Foundation.Equality <> x:77 var
+R4196:4196 HoTTM.Foundation.Equality <> y:78 var
+binder 4189:4189 <> p:79
+binder 4191:4191 <> q:80
+R4200:4200 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4216:4222 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4228:4228 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4207:4209 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4202:4206 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4201:4201 HoTTM.Foundation.Equality <> p:79 var
+R4211:4215 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4210:4210 HoTTM.Foundation.Equality <> q:80 var
+R4224:4226 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4223:4223 HoTTM.Foundation.Equality <> p:79 var
+R4227:4227 HoTTM.Foundation.Equality <> q:80 var
+R4260:4260 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4267:4272 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4262:4266 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R4283:4290 HoTTM.Foundation.Equality <> invol def
+R4304:4317 HoTTM.Foundation.Equality <> inveq_to_eqinv thm
+def 4354:4362 <> transport
+binder 4365:4365 <> A:81
+R4379:4383 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4378:4378 HoTTM.Foundation.Equality <> A:81 var
+binder 4374:4374 <> B:82
+R4397:4397 HoTTM.Foundation.Equality <> A:81 var
+binder 4391:4391 <> x:83
+binder 4393:4393 <> y:84
+R4402:4402 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4408:4414 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4426:4426 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4404:4406 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4403:4403 HoTTM.Foundation.Equality <> x:83 var
+R4407:4407 HoTTM.Foundation.Equality <> y:84 var
+R4418:4422 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4415:4415 HoTTM.Foundation.Equality <> B:82 var
+R4417:4417 HoTTM.Foundation.Equality <> x:83 var
+R4423:4423 HoTTM.Foundation.Equality <> B:82 var
+R4425:4425 HoTTM.Foundation.Equality <> y:84 var
+R4467:4468 HoTTM.Foundation.BasicTypes <> id def
+def 4570:4571 <> ap
+binder 4574:4574 <> A:85
+binder 4576:4576 <> B:86
+R4592:4596 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4591:4591 HoTTM.Foundation.Equality <> A:85 var
+R4597:4597 HoTTM.Foundation.Equality <> B:86 var
+binder 4587:4587 <> f:87
+R4607:4607 HoTTM.Foundation.Equality <> A:85 var
+binder 4601:4601 <> x:88
+binder 4603:4603 <> y:89
+R4614:4614 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4620:4626 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4645:4645 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4616:4618 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4615:4615 HoTTM.Foundation.Equality <> x:88 var
+R4619:4619 HoTTM.Foundation.Equality <> y:89 var
+R4627:4627 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R4631:4635 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R4639:4643 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R4644:4644 HoTTM.Foundation.Equality <> B:86 var
+R4628:4628 HoTTM.Foundation.Equality <> f:87 var
+R4630:4630 HoTTM.Foundation.Equality <> x:88 var
+R4636:4636 HoTTM.Foundation.Equality <> f:87 var
+R4638:4638 HoTTM.Foundation.Equality <> y:89 var
+R4686:4689 HoTTM.Foundation.Equality <> refl constr
+prf 4718:4721 <> apId
+binder 4724:4724 <> A:90
+R4737:4737 HoTTM.Foundation.Equality <> A:90 var
+binder 4733:4733 <> x:91
+binder 4735:4735 <> y:92
+R4745:4747 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4744:4744 HoTTM.Foundation.Equality <> x:91 var
+R4748:4748 HoTTM.Foundation.Equality <> y:92 var
+binder 4741:4741 <> p:93
+R4753:4753 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4765:4768 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4754:4755 HoTTM.Foundation.Equality <> ap def
+R4764:4764 HoTTM.Foundation.Equality <> p:93 var
+R4758:4759 HoTTM.Foundation.BasicTypes <> id def
+R4761:4761 HoTTM.Foundation.Equality <> A:90 var
+R4769:4769 HoTTM.Foundation.Equality <> p:93 var
+R4812:4815 HoTTM.Foundation.Equality <> refl constr
+R4818:4821 HoTTM.Foundation.Equality <> refl constr
+def 4850:4858 <> apCompose
+binder 4861:4861 <> A:94
+binder 4863:4863 <> B:95
+binder 4865:4865 <> C:96
+R4879:4881 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4878:4878 HoTTM.Foundation.Equality <> A:94 var
+R4882:4882 HoTTM.Foundation.Equality <> B:95 var
+binder 4875:4875 <> f:97
+R4890:4892 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R4889:4889 HoTTM.Foundation.Equality <> B:95 var
+R4893:4893 HoTTM.Foundation.Equality <> C:96 var
+binder 4886:4886 <> g:98
+R4901:4901 HoTTM.Foundation.Equality <> A:94 var
+binder 4897:4897 <> x:99
+binder 4899:4899 <> y:100
+R4909:4909 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4908:4908 HoTTM.Foundation.Equality <> x:99 var
+R4910:4910 HoTTM.Foundation.Equality <> y:100 var
+binder 4905:4905 <> p:101
+R4930:4932 HoTTM.Foundation.Equality <> :::x_'='_x not
+R4917:4918 HoTTM.Foundation.Equality <> ap def
+R4922:4924 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R4925:4925 HoTTM.Foundation.Equality <> f:97 var
+R4921:4921 HoTTM.Foundation.Equality <> g:98 var
+R4929:4929 HoTTM.Foundation.Equality <> p:101 var
+R4933:4934 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R4939:4945 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R4950:4953 HoTTM.Foundation.BasicTypes BasicTypeNotations :::x_'∘'_x not
+R4946:4947 HoTTM.Foundation.Equality <> ap def
+R4949:4949 HoTTM.Foundation.Equality <> f:97 var
+R4935:4936 HoTTM.Foundation.Equality <> ap def
+R4938:4938 HoTTM.Foundation.Equality <> g:98 var
+R4953:4953 HoTTM.Foundation.Equality <> p:101 var
+R4996:4999 HoTTM.Foundation.Equality <> refl constr
+R5002:5005 HoTTM.Foundation.Equality <> refl constr
+prf 5039:5046 <> apConcat
+binder 5049:5049 <> A:102
+binder 5051:5051 <> B:103
+R5064:5066 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5063:5063 HoTTM.Foundation.Equality <> A:102 var
+R5067:5067 HoTTM.Foundation.Equality <> B:103 var
+binder 5060:5060 <> f:104
+R5077:5077 HoTTM.Foundation.Equality <> A:102 var
+binder 5071:5071 <> x:105
+binder 5073:5073 <> y:106
+binder 5075:5075 <> z:107
+R5084:5084 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5083:5083 HoTTM.Foundation.Equality <> x:105 var
+R5085:5085 HoTTM.Foundation.Equality <> y:106 var
+binder 5081:5081 <> p:108
+R5092:5092 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5091:5091 HoTTM.Foundation.Equality <> y:106 var
+R5093:5093 HoTTM.Foundation.Equality <> z:107 var
+binder 5089:5089 <> q:109
+R5110:5112 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5099:5100 HoTTM.Foundation.Equality <> ap def
+R5106:5107 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5105:5105 HoTTM.Foundation.Equality <> p:108 var
+R5108:5108 HoTTM.Foundation.Equality <> q:109 var
+R5102:5102 HoTTM.Foundation.Equality <> f:104 var
+R5113:5113 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5120:5123 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5130:5130 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5114:5115 HoTTM.Foundation.Equality <> ap def
+R5119:5119 HoTTM.Foundation.Equality <> p:108 var
+R5117:5117 HoTTM.Foundation.Equality <> f:104 var
+R5124:5125 HoTTM.Foundation.Equality <> ap def
+R5129:5129 HoTTM.Foundation.Equality <> q:109 var
+R5127:5127 HoTTM.Foundation.Equality <> f:104 var
+R5214:5217 HoTTM.Foundation.Equality <> refl constr
+R5220:5223 HoTTM.Foundation.Equality <> refl constr
+R5308:5310 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5302:5305 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5313:5316 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5356:5359 HoTTM.Foundation.Equality <> refl constr
+R5364:5367 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5392:5393 HoTTM.Foundation.Equality <> ap def
+R5421:5423 HoTTM.Foundation.Equality <> :::x_'='_x not
+binder 5400:5400 <> X:110
+R5407:5410 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5411:5411 HoTTM.Foundation.Equality <> X:110 var
+R5447:5449 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5441:5444 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5452:5455 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5495:5498 HoTTM.Foundation.Equality <> refl constr
+R5503:5506 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5531:5532 HoTTM.Foundation.Equality <> ap def
+R5560:5562 HoTTM.Foundation.Equality <> :::x_'='_x not
+binder 5539:5539 <> X:111
+R5545:5548 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'·'_x not
+R5544:5544 HoTTM.Foundation.Equality <> X:111 var
+def 5636:5640 <> apInv
+binder 5643:5643 <> A:112
+binder 5645:5645 <> B:113
+R5657:5659 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5656:5656 HoTTM.Foundation.Equality <> A:112 var
+R5660:5660 HoTTM.Foundation.Equality <> B:113 var
+binder 5654:5654 <> f:114
+R5668:5668 HoTTM.Foundation.Equality <> A:112 var
+binder 5664:5664 <> x:115
+binder 5666:5666 <> y:116
+R5676:5678 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5675:5675 HoTTM.Foundation.Equality <> x:115 var
+R5679:5679 HoTTM.Foundation.Equality <> y:116 var
+binder 5672:5672 <> p:117
+R5685:5685 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5699:5700 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5686:5687 HoTTM.Foundation.Equality <> ap def
+R5693:5697 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R5692:5692 HoTTM.Foundation.Equality <> p:117 var
+R5689:5689 HoTTM.Foundation.Equality <> f:114 var
+R5701:5701 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R5710:5715 HoTTM.Foundation.Equality EqNotations ::type_scope:x_'⁻¹' not
+R5702:5703 HoTTM.Foundation.Equality <> ap def
+R5708:5708 HoTTM.Foundation.Equality <> p:117 var
+R5705:5705 HoTTM.Foundation.Equality <> f:114 var
+R5758:5761 HoTTM.Foundation.Equality <> refl constr
+R5764:5767 HoTTM.Foundation.Equality <> refl constr
+def 5858:5860 <> apd
+binder 5863:5863 <> A:118
+R5879:5883 HoTTM.Foundation.Notations <> ::function_scope:x_'→'_x not
+R5878:5878 HoTTM.Foundation.Equality <> A:118 var
+binder 5874:5874 <> B:119
+R5895:5899 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R5905:5907 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R5904:5904 HoTTM.Foundation.Equality <> A:118 var
+binder 5900:5900 <> x:120
+R5908:5908 HoTTM.Foundation.Equality <> B:119 var
+R5910:5910 HoTTM.Foundation.Equality <> x:120 var
+binder 5891:5891 <> f:121
+R5920:5920 HoTTM.Foundation.Equality <> A:118 var
+binder 5914:5914 <> x:122
+binder 5916:5916 <> y:123
+R5927:5931 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R5941:5943 HoTTM.Foundation.Notations <> ::function_scope:'∏'_x_'..'_x_','_x not
+R5937:5939 HoTTM.Foundation.Equality <> :::x_'='_x not
+R5936:5936 HoTTM.Foundation.Equality <> x:122 var
+R5940:5940 HoTTM.Foundation.Equality <> y:123 var
+binder 5932:5932 <> p:124
+R5944:5944 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R5964:5968 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R5972:5977 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R5981:5981 HoTTM.Foundation.Equality <> :::x_'='_x_':>'_x not
+R5978:5978 HoTTM.Foundation.Equality <> B:119 var
+R5980:5980 HoTTM.Foundation.Equality <> y:123 var
+R5946:5954 HoTTM.Foundation.Equality <> transport def
+R5956:5956 HoTTM.Foundation.Equality <> p:124 var
+R5960:5960 HoTTM.Foundation.Equality <> f:121 var
+R5962:5962 HoTTM.Foundation.Equality <> x:122 var
+R5969:5969 HoTTM.Foundation.Equality <> f:121 var
+R5971:5971 HoTTM.Foundation.Equality <> y:123 var
+R6029:6032 HoTTM.Foundation.Equality <> refl constr

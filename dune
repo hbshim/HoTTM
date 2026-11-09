@@ -1,5 +1,8 @@
+(include_subdirs qualified)
+
 (rocq.theory
   (name HoTTM)
-  (theories Ltac2)
-  (flags (:standard -noinit -allow-rewrite-rules))
- )
+  (theories Ltac2 elpi_elpi elpi Trocq)
+  (flags (:standard -noinit
+                    -bytecode-compiler yes)
+   ))
