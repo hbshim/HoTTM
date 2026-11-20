@@ -7,12 +7,18 @@ attribution and file headers accompany the source. [Upstream revision](https://g
 
 The parent Git history contains the upstream subtree import at `d73777e`
 and the subsequent import of the complete edited function-extensionality
-checkout at `fe13a98`. To inspect the original HoTT proofs, run
+checkout at `fe13a98`. The working two-equality integration is preserved at
+`hottm-before-native-equality` (`8477ec3`). To inspect the original HoTT proofs, run
 `git show 6535cc65386464058f1848a8302971f93dfeb5c8:hott/Param_Type.v` from HoTTM.
 
 | Modified upstream files in this directory | HoTTM changes |
 | --- | --- |
-| `std/Stdlib.v`, `std/Param_arrow.v`, `std/Param_forall.v` | Concrete function extensionality, its evaluation law and equality registration order |
+| `std/Stdlib.v`, `std/Param_arrow.v`, `std/Param_forall.v` | Concrete extensionality, native evaluation, and native Map4 coherence |
+| `std/HoTTNotations.v`, `std/Hierarchy.v`, `std/Common.v`, `std/Param_lemmas.v`, `generic/Trocq.v` | Native paths, sigma types, graph induction and equivalence witnesses |
+| `generic/Param_paths.v`, `Param_sigma.v`, `Param_trans.v`, `Param_vector.v`, `Param_bool.v` | Native evidence for path squares, dependent pairs, composition and stock datatypes |
+| `generic/inductives/{DeriveLib,injK}.v`, `elpi/inductives/{injK,Rm,mRRmK,RsymK,utils}.elpi` | Native elimination, transport and split inverses in derived proofs |
+| `elpi/generation/{hierarchy,param-prop}.elpi`, `elpi/param-class-util.elpi` | Native identity and transport, instance-preserving weakening |
+| `examples/list_option.v`, `examples/nat_ind.v` | Split-map examples using HoTTM inverses |
 | `std/Param_Type.v`, `elpi/generation/param-type.elpi`, `elpi/generation/pparam-type.elpi` | Generate the strong universe rules over full relations and retain the weak sort dispatcher |
 | `elpi/generation/param-arrow.elpi`, `elpi/generation/param-forall.elpi` | Generate concrete strong product rules |
 | `elpi/vernac.elpi`, `elpi/database.elpi`, `elpi/data.elpi`, `elpi/param.elpi` | Check witness signatures, store references, instantiate them and verify sort conversion |
@@ -20,7 +26,7 @@ checkout at `fe13a98`. To inspect the original HoTT proofs, run
 | `README.md`, `INSTALL.md`, `docs/codebase.md` | Editable build and backend documentation |
 
 The new HoTTM-specific components in this subtree are
-`elpi/generation/funext.elpi`, `std/NativeEquality.v`, `std/TypeWitness.v`,
+`elpi/generation/funext.elpi`, `std/TypeWitness.v`,
 `std/RelPaths.v`, and this notice. HoTTM owns the foundations in
 `Foundation/Core/` and the registrations and regression tests in `Infra/Trocq/`
 at the parent repository root. The earlier adaptation removed the external

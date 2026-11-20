@@ -159,7 +159,7 @@ generate-id-param (pc M N as Class) :-
   @uinstance! UI ==>
 
   TypeU = sort (typ U),
-  Paths = {trocq.db.paths UI},
+  coq.env.global {{:gref lib:trocq.paths}} Paths,
 
   trocq.db.rel Class _ BuildRelGR _ _ _,
   coq.env.global BuildRelGR BuildRel,
@@ -216,51 +216,3 @@ generate-param-sym (pc M N as Class) :-
 
   coq.elpi.accumulate _ "trocq.db"
     (clause _ _ (trocq.db.param-sym Class CParamSym)).
-
-pred generate-prop-id-param i:param-class.
-generate-prop-id-param (pc M N as Class) :-
-  Paths = {trocq.db.paths _},
-
-  map-class.to_string M MStr,
-  map-class.to_string N NStr,
-
-  trocq.db.rel Class _ BuildRelGR _ _ _,
-  coq.locate {calc ("Prop_id_Map" ^ MStr)} IdMapGR,
-  coq.locate {calc ("Prop_id_Map" ^ NStr ^ "_sym")} IdMapSymGR,
-  coq.env.global BuildRelGR BuildRel,
-  coq.env.global IdMapGR IdMap,
-  coq.env.global IdMapSymGR IdMapSym,
-
-  Decl = {{
-    fun (A: Prop) =>
-      lp:BuildRel A A (lp:Paths A) (lp:IdMap A) (lp:IdMapSym A)
-  }},
-  std.assert-ok! (coq.typecheck Decl _) "generate-prop-id-param: Decl is ill-typed",
-
-  IdParam is "Prop_id_Param" ^ MStr ^ NStr,
-  @univpoly! => coq.env.add-const IdParam Decl _ @transparent! _.
-
-pred generate-prop-param-sym i:param-class.
-generate-prop-param-sym (pc M N as Class) :-
-  trocq.db.rel Class RelMNGR _ RMNGR CovariantMNGR ContravariantMNGR,
-  trocq.db.rel (pc N M) _ BuildRelNMGR _ _ _,
-  coq.env.global BuildRelNMGR BuildRelNM,
-  coq.env.global {trocq.db.sym-rel} SymRel,
-  coq.env.global RelMNGR RelMN,
-  coq.env.global RMNGR RMN,
-  coq.env.global ContravariantMNGR ContravariantMN,
-  coq.env.global CovariantMNGR CovariantMN,
-
-  Decl = {{
-    fun (A: Prop) (B: Prop) (R: lp:RelMN A B) =>
-      lp:BuildRelNM B A
-        (lp:SymRel A B (lp:RMN A B R))
-        (lp:ContravariantMN A B R)
-        (lp:CovariantMN A B R)
-  }},
-  std.assert-ok! (coq.typecheck Decl _) "generate-prop-param-sym: Decl ill-typed",
-
-  map-class.to_string M MStr,
-  map-class.to_string N NStr,
-  ParamSym is "Prop_Param" ^ MStr ^ NStr ^ "_sym",
-  @univpoly! => coq.env.add-const ParamSym Decl _ @transparent! _.

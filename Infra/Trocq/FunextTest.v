@@ -1,8 +1,8 @@
 From Trocq Require Import Trocq.
 Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge.
 
-Fail Trocq Register Funext equiv_to_param rocq_path_forall_beta.
-Fail Trocq Register Funext rocq_path_forall.
+Fail Trocq Register Funext equiv_to_param happly_funext.
+Fail Trocq Register Funext funext.
 
 Section StrongArrow.
   Context (A A' B B' : Type).

@@ -29,17 +29,24 @@ complete proof terms and assumption reports are in
 Import `HoTTM.Infra.Trocq.Bridge` to activate the polymorphic proofs.
 
 ```coq
-Trocq Register Funext rocq_path_forall rocq_path_forall_beta.
+Trocq Register Funext funext happly_funext.
 Trocq Register RelationPaths relation_path path_relation_section.
 ```
 
 `relation_path_equiv A B` has type `Param44.Rel A B ≃ (A = B)` with HoTTM
 equality. Its forward map applies `ua` to the equivalence extracted from the
 two directions of a relation. Its inverse transports the identity relation
-along a native path. The existing compiled Trocq Map fields use Corelib
-equality. `NativeEquality.v` and `TypeWitness.v` make the conversions at
-these fields explicit. Strong universe rules inherit the existing Corelib
-universe bounds of these fields. Weak universe rules require no registration.
+along a native path. The identity relation, both graph maps, and both Map4
+sections use the inductive `HoTTM.Foundation.Equality.eq`. Importing
+`Trocq` gives `=` this same meaning. Weak universe rules work before
+either registration.
+
+The native-equality audit checks the transitive kernel dependencies of the
+backend's mathematical modules, including the generated rules and the stock
+datatype relations. The two matrices also check the globals used by the completed proofs,
+their printed universe constraints and their assumptions. `rocq check`
+independently rechecks the compiled matrices. One strong transfer runs
+strictly above the universe of Corelib's monomorphic `eq_sym`.
 
 The backend source guide describes the section proof and Elpi rule generation.
 [Source guide](vendor/trocq/docs/codebase.md) · [Upstream provenance and license](vendor/trocq/MODIFICATIONS.md)

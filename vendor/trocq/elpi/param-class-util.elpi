@@ -26,10 +26,11 @@ namespace param-class {
 pred weaken-out i:param-class, i:gref, o:term.
 weaken-out OutC GR WT :- std.do! [
   coq.env.global GR T,
-  coq.env.typeof GR Ty,
+  % Weaken this instance, including any universes used only by its proof.
+  coq.typecheck T Ty ok,
   replace-out-ty OutC Ty WTy,
-  std.assert-ok! (coq.elaborate-skeleton T WTy WT)
-    "weaken-out: failed to weaken"
+  (@keepunivs! => std.assert-ok! (coq.elaborate-skeleton T WTy WT)
+    "weaken-out: failed to weaken")
 ].
 
 pred replace-out-ty i:param-class, i:term, o:term.

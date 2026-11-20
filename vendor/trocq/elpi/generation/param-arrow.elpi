@@ -38,6 +38,7 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
   coq.univ-instance UIij [Li, Lj],
   coq.univ-instance UIik [Li, Lk],
   coq.univ-instance UIijk [Li, Lj, Lk],
+  coq.univ-instance UIikk [Li, Lk, Lk],
   trocq.db.rel (pc MA NA) RelA _ RA _ _,
   trocq.db.rel (pc MB NB) RelB _ RB _ _,
   trocq.db.rel (pc M N) _ BuildRel _ _ _,
@@ -45,7 +46,9 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
   funext-rule.map-constant "arrow" M MapM,
   funext-rule.map-constant "arrow" N MapN,
   coq.locate {calc ("eq_Map" ^ NStr)} EqMapN,
-  coq.locate "equiv_flip" EquivFlip,
+  coq.env.global MapM MapFwd,
+  coq.env.global MapN MapRev,
+  coq.locate "flip_arguments" Flip,
   ParamSymA = const {trocq.db.param-sym (pc MA NA)},
   ParamSymB = const {trocq.db.param-sym (pc MB NB)},
   % build functions doing several weakenings at once
@@ -77,7 +80,7 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
   EqMapR1R2EquivF = (a\ a'\ aR\ b\ b'\ bR\
     fun `f'` (prod `_` a' _\ b') f'\
     fun `f` (prod `_` a _\ b) f\
-      app [pglobal EquivFlip UIik, a, a',
+      app [pglobal Flip UIik, a, a',
         (fun `a` a x\ fun `a'` a' x'\
           prod `aR` (app [pglobal RA UIi, a, a', aR, x, x']) xR\
             app [pglobal RB UIj, b, b', bR, app [f, x], app [f', x']])]
@@ -103,7 +106,7 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
         (prod `_` a _\ b),
         (prod `_` a' _\ b'),
         RArrowF a a' aR b b' bR,
-        {funext-rule.map-proof M (pglobal MapM UIijk)
+        {funext-rule.map-proof M MapFwd
             (MapMArgsF a a' aR b b' bR) ext outer beta},
         app [pglobal EqMapN UIk,
           (prod `_` a' _\ b'),
@@ -111,7 +114,7 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
           EqMapR1F a a' aR b b' bR,
           EqMapR2F a a' aR b b' bR,
           EqMapR1R2EquivF a a' aR b b' bR,
-          {funext-rule.map-proof N (pglobal MapN UIijk)
+          {funext-rule.map-proof N MapRev
             (MapNArgsF a a' aR b b' bR) ext outer beta}]]
   ),
   BaseName is "Param" ^ MStr ^ NStr ^ "_arrow",
@@ -119,15 +122,15 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
     (coq.locate "FunextPath" Path,
      if (M = map4 ; N = map4)
        (coq.locate "FunextBeta" Beta,
-        Decl = fun `ext` (pglobal Path UIij) ext\
-               fun `outer` (pglobal Path UIik) outer\
-               fun `beta` (app [pglobal Beta UIij, ext]) beta\
+        Decl = fun `ext` (pglobal Path UIijk) ext\
+               fun `outer` (pglobal Path UIikk) outer\
+               fun `beta` (app [pglobal Beta UIijk, ext]) beta\
                  DeclF ext outer beta)
-       (Decl = fun `ext` (pglobal Path UIij) ext\ DeclF ext _ _),
+       (Decl = fun `ext` (pglobal Path UIijk) ext\ DeclF ext _ _),
      ParamArrow is BaseName ^ "_ext")
     (Decl = DeclF _ _ _, ParamArrow = BaseName),
-  % this typecheck is very important: it adds L < L1 to the constraint graph
+  % Generalize the checked map proofs, including fresh universes of based induction.
   std.assert-ok! (coq.typecheck Decl _) "generate-param-arrow: Decl is ill-typed",
-  (@udecl! [Li, Lj, Lk] ff [le Li Lk, le Lj Lk] tt =>
+  (@udecl! [Li, Lj, Lk] tt [le Li Lk, le Lj Lk] tt =>
     coq.env.add-const ParamArrow Decl _ @transparent! Const),
   coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.param-arrow Class Const)).

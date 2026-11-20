@@ -3,13 +3,13 @@ From elpi Require Export elpi.
 From Trocq Require Export Stdlib.
 From Trocq Require Import HoTTNotations.
 
-Definition eq_f := @ap.
-Register eq_f as elpi.derive.eq_f.
-Register paths as elpi.eq.
+Set Universe Polymorphism.
 
-Definition bool_discr : Datatypes.true = Datatypes.false -> forall T : Type, T :=
-fun e T => 
-  match e in _ = t 
-      return match t with Datatypes.false => T | Datatypes.true => Unit end
-  with idpath => tt end.
+(* Rocq-Elpi's discriminate builds an application with six explicit arguments. *)
+Definition derive_ap := @Equality.ap.
+Register derive_ap as elpi.derive.eq_f.
+Register Equality.eq as elpi.eq.
+
+Definition bool_discr (e : Datatypes.true = Datatypes.false) (T : Type) : T :=
+  Equality.transport (B := fun b : bool => if b then BasicTypes.One.One else T) e BasicTypes.One.pt.
 Register bool_discr as elpi.bool_discr.

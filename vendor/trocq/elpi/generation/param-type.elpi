@@ -26,8 +26,8 @@ generate-fields map2a R RClass U L L1 [R, Map, MapInR] :-
   coq.univ-instance UI11 [L1, L1],
   Map = (fun `T` Type t\ t),
   (pi a\ coq.mk-app R [a] (RF a)),
-  Paths = {trocq.db.paths UI1},
-  coq.locate "Trocq.Stdlib.transport" Transport,
+  Paths = pglobal {{:gref lib:trocq.paths}} UI1,
+  coq.locate "HoTTM.Foundation.Equality.transport" Transport,
   IdParam = const {trocq.db.id-param RClass},
   MapInR =
     (fun `A` Type a\ fun `B` Type b\

@@ -11,14 +11,13 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
 From Trocq Require Export Stdlib Hierarchy.
 
 Set Universe Polymorphism.
 
 Import HoTTNotations.
 
-Definition graph@{i} {A B : Type@{i}} (f : A -> B) := paths o f.
+Definition graph@{i} {A B : Type@{i}} (f : A -> B) := fun a => @Equality.eq@{i} B (f a).
 
 Module Fun.
 Section Fun.
@@ -42,151 +41,89 @@ Module SplitInj.
 Section SplitInj.
 Universe i.
 Context {A B : Type@{i}}.
-Record type@{} := Build {
-  section :> A -> B;
-  retract : B -> A;
-  sectionK : forall x, retract (section x) = x
-}.
-
-Definition fromParam@{} (R : Param2a2b.Rel@{i} A B) := {|
-  section := map R;
-  retract := comap R;
-  sectionK x := R_in_comap R _ _ (map_in_R R _ _ 1%path)
-|}.
+Definition fromParam (R : Param2a2b.Rel@{i} A B) : Homotopy.LeftInverse (map R) :=
+  {| Homotopy.linv := comap R;
+     Homotopy.islinv := fun a => (R_in_comap R _ _ (map_in_R R _ _ idpath))^ |}.
 
 Section to.
-Variable (f : type).
+Context {f : A -> B} (s : Homotopy.LeftInverse f).
+Let g := @Homotopy.linv _ _ f s.
+Let section_in_retract b a (p : f a = b) : g b = a :=
+  Equality.transport (B := fun y => g y = a) p (Homotopy.islinv f s a)^.
 
-Let section_in_retract b a (e : f a = b) : retract f b = a :=
-  transport (fun x => retract f x = a) e (sectionK f a).
+Definition toParam : Param42b.Rel@{i} A B :=
+  @Param42b.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
+    (@Map2b.BuildHas B A _ g section_in_retract).
 
-Definition toParam@{} : Param42b.Rel@{i} A B :=
-  @Param42b.BuildRel A B (graph f)
-     (@Map4.BuildHas@{i} _ _ _ _ (fun _ _ => idmap) (fun _ _ => idmap)
-        (fun _ _ _ => 1%path))
-     (@Map2b.BuildHas@{i} _ _ _ _ section_in_retract).
-
-Definition toParamSym@{} : Param2b4.Rel@{i} B A :=
-  @Param2b4.BuildRel B A (sym_rel (graph f))
-     (@Map2b.BuildHas@{i} _ _ _ _ section_in_retract)
-     (@Map4.BuildHas@{i} _ _ _ _ (fun _ _ => idmap) (fun _ _ => idmap)
-        (fun _ _ _ => 1%path)).
+Definition toParamSym : Param2b4.Rel@{i} B A := Param42b_sym _ _ toParam.
 
 End to.
-
 End SplitInj.
 End SplitInj.
-Arguments SplitInj.Build {A B section retract}.
 
 Module SplitSurj.
 Section SplitSurj.
 Universe i.
 Context {A B : Type@{i}}.
-Record type := Build {
-  retract :> A -> B;
-  section : B -> A;
-  sectionK : forall x, retract (section x) = x
-}.
-
-Definition fromParam@{} (R : Param2b2a.Rel@{i} A B) := {|
-  retract := map R;
-  section := comap R;
-  sectionK x := R_in_map R (comap R x) x (comap_in_R R x (comap R x) 1%path)
-|}.
+Definition fromParam (R : Param2b2a.Rel@{i} A B) : Homotopy.RightInverse (map R) :=
+  {| Homotopy.rinv := comap R;
+     Homotopy.isrinv := fun b => R_in_map R _ _ (comap_in_R R _ _ idpath) |}.
 
 Section to.
-Context (f : type).
+Context {f : A -> B} (s : Homotopy.RightInverse f).
+Let g := @Homotopy.rinv _ _ f s.
+Let section_in_retract b a (p : g b = a) : f a = b :=
+  Equality.transport (B := fun x => f x = b) p (Homotopy.isrinv f s b).
 
-Let section_in_retract b a (e : section f b = a) : f a = b :=
-  transport (fun x => f x = b) e (sectionK f b).
+Definition toParam : Param42a.Rel@{i} A B :=
+  @Param42a.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
+    (@Map2a.BuildHas B A _ g section_in_retract).
 
-Definition toParam@{} : Param42a.Rel@{i} A B :=
-  @Param42a.BuildRel A B (graph f)
-     (@Map4.BuildHas@{i} _ _ _ _ (fun _ _ => idmap) (fun _ _ => idmap)
-        (fun _ _ _ => 1%path))
-     (@Map2a.BuildHas@{i} _ _ _ _ section_in_retract).
-
-Definition toParamSym@{} : Param2a4.Rel@{i} B A :=
-  @Param2a4.BuildRel B A (sym_rel (graph f))
-     (@Map2a.BuildHas@{i} _ _ _ _ (section_in_retract))
-     (@Map4.BuildHas@{i} _ _ _ _ (fun _ _ => idmap) (fun _ _ => idmap)
-        (fun _ _ _ => 1%path)).
+Definition toParamSym : Param2a4.Rel@{i} B A := Param42a_sym _ _ toParam.
 
 End to.
-
 End SplitSurj.
 End SplitSurj.
-Arguments SplitSurj.Build {A B retract section}.
 
-Module Iso.
-Section Iso.
-Universe i.
-Context {A B : Type@{i}}.
-Record type@{} := Build {
-  map :> A -> B;
-  comap : B -> A;
-  mapK : forall x, comap (map x) = x;
-  comapK : forall x, map (comap x) = x
-}.
+(* A half-adjoint equivalence represents its forward graph in both directions.
+   Its native triangle is exactly what the reverse Map4 section needs. *)
+Section EquivalenceGraph.
+  Universe i.
+  Context {A B : Type@{i}} (e : Equivalence.Equiv A B).
+  Let f := Equivalence.eqv e.
+  Let g := Equivalence.eqvInv e.
+  Let from_inverse b a (q : g b = a) : f a = b :=
+    Equality.ap f q^ @ Equivalence.eqvCounit e b.
+  Let to_inverse b a (p : f a = b) : g b = a :=
+    Equality.transport (B := fun y => g y = a) p (Equivalence.eqvUnit e a)^.
 
-Section to.
-Variable (f : type).
+  Let inverse_section b a (p : f a = b) : from_inverse b a (to_inverse b a p) = p.
+  Proof.
+    revert b p. apply (Equality.eqBased_rect (f a)).
+    exact (Equality.ap (fun q => Equality.ap f q @ Equivalence.eqvCounit e (f a))
+                       (Equality.Eq.invol (Equivalence.eqvUnit e a))
+           @ Equality.ap (fun q => q @ Equivalence.eqvCounit e (f a)) (Equivalence.eqvRCoh e a)
+           @ Equality.Eq.linv (Equivalence.eqvCounit e (f a))).
+  Defined.
 
-Let mapK' x : comap f (f x) = x :=
-  ap (comap f) (ap f (mapK f x)^) @ ap (comap f) (comapK f _) @ mapK f x.
+  Definition equiv_to_param : Param44.Rel@{i} A B :=
+    @Param44.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
+      (@Map4.BuildHas B A _ g from_inverse to_inverse inverse_section).
+End EquivalenceGraph.
 
-Let comap_in_map b a (e : comap f b = a) : f a = b :=
-  ap f e^ @ comapK f b.
+(* Weak witnesses for observations with an unconstrained relation. *)
 
-Let map_in_comap b a (e : f a = b) : comap f b = a :=
-  ap (comap f) e^ @ mapK' a.
+Definition mkParam00@{i} {X Y : Type@{i}} : Param00.Rel@{i} X Y
+  := Param00.BuildRel X Y (fun _ _ => BasicTypes.One.One@{i}) (Map0.BuildHas X Y _) (Map0.BuildHas Y X _).
 
-Let map_in_comapK b a (e : f a = b) :
-  comap_in_map b a (map_in_comap b a e) = e.
-Proof. 
-rewrite /map_in_comap /comap_in_map /mapK' /=.
-dependent inversion e as [H] => {H}.
-rewrite concat_1p eq_trans_sym_distr ap_pp !concat_pp_p.
-rewrite [ap f (mapK f a)^]ap_V.
-set p1 := ap f _. set p2 := comapK _ _.
-rewrite eq_trans_sym_distr.
-rewrite -2!ap_V inv_V -ap_pp -ap_compose.
-set i := (X in ap X _).
-rewrite concat_A1p -/p2.
-by rewrite -[p2 @ _]concat_pp_p concat_pV concat_1p concat_Vp.
-Defined.
+Definition mkParam10@{i} {X Y : Type@{i}} (f : X -> Y) : Param10.Rel@{i} X Y
+  := Param10.BuildRel X Y (fun _ _ => BasicTypes.One.One@{i}) (Map1.BuildHas X Y _ f) (Map0.BuildHas Y X _).
 
-Definition toParam@{} : Param44.Rel@{i} A B :=
-  @Param44.BuildRel A B (graph f)
-     (@Map4.BuildHas@{i} _ _ _ _ (fun _ _ => idmap) (fun _ _ => idmap)
-        (fun _ _ _ => 1%path))
-     (@Map4.BuildHas@{i} _ _ _ _ comap_in_map map_in_comap map_in_comapK).
+Definition mkParam01@{i} {X Y : Type@{i}} (f : X -> Y) : Param01.Rel@{i} Y X
+  := Param01.BuildRel Y X (fun _ _ => BasicTypes.One.One@{i}) (Map0.BuildHas Y X _) (Map1.BuildHas X Y _ f).
 
-Definition toParamSym@{} : Param44.Rel@{i} B A :=
-  @Param44.BuildRel B A (sym_rel (graph f))
-     (@Map4.BuildHas@{i} _ _ _ _ comap_in_map map_in_comap map_in_comapK)
-     (@Map4.BuildHas@{i} _ _ _ _ (fun _ _ => idmap) (fun _ _ => idmap)
-        (fun _ _ _ => 1%path)).
-
-End to.
-
-End Iso.
-End Iso.
-Arguments Iso.Build {A B map comap}.
-
-(* Utility funcitons for tests *)
-
-Definition mkParam00 {X Y : Type} : Param00.Rel X Y
-  := Param00.BuildRel X Y (fun x y => True) (Map0.BuildHas X Y _) (Map0.BuildHas Y X _).
-
-Definition mkParam10 {X Y : Type} (f : X -> Y) : Param10.Rel X Y
-  := Param10.BuildRel X Y (fun x y => True) (Map1.BuildHas X Y _ f) (Map0.BuildHas Y X _).
-
-Definition mkParam01 {X Y : Type} (f : X -> Y) : Param01.Rel Y X
-  := Param01.BuildRel Y X (fun x y => True) (Map0.BuildHas Y X _) (Map1.BuildHas X Y _ f).
-
-Definition mkParam11 {X Y : Type} (f : X -> Y) (g : Y -> X) : Param11.Rel X Y
-  := Param11.BuildRel X Y (fun x y => True) (Map1.BuildHas X Y _ f) (Map1.BuildHas Y X _ g).
+Definition mkParam11@{i} {X Y : Type@{i}} (f : X -> Y) (g : Y -> X) : Param11.Rel@{i} X Y
+  := Param11.BuildRel X Y (fun _ _ => BasicTypes.One.One@{i}) (Map1.BuildHas X Y _ f) (Map1.BuildHas Y X _ g).
 
 Definition mkParam2a0 {X Y : Type} (f : X -> Y) : Param2a0.Rel X Y
   := Param2a0.BuildRel X Y (fun x y => f x = y) (Map2a.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).

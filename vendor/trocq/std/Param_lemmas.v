@@ -20,154 +20,144 @@ Unset Universe Minimization ToSet.
 Import HoTTNotations.
 Local Open Scope param_scope.
 
-(* General theorems *)
-Lemma ind_map@{i} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') a
-  (P : forall a', AR a a' -> map AR a = a' -> Type@{i}) :
+(* Eliminate first the graph path and then the section identifying the
+   reconstructed relation witness. The second eliminator follows the same
+   two inductions with a motive depending on the result of the first. *)
+Section GraphInduction.
+  Universe i j.
+  Context {B : Type@{i}} (x : B) (R : B -> Type@{i})
+    (s : forall y, x = y -> R y)
+    (P : forall y, R y -> x = y -> Type@{j})
+    (base : P x (s x idpath) idpath).
+
+  Local Definition graph_ind y (p : x = y) r (k : s y p = r) : P y r p :=
+    Equality.transport (B := fun z => P y z p) k
+      (Equality.eqBased_rect x (fun y p => P y (s y p) p) base y p).
+
+  Local Definition graph_indP (Q : forall y r p, P y r p -> Type@{j})
+    (q : Q x (s x idpath) idpath base) y (p : x = y) r (k : s y p = r) :
+    Q y r p (graph_ind y p r k).
+  Proof.
+    revert r k. apply (Equality.eqBased_rect (s y p)).
+    revert y p. apply (Equality.eqBased_rect x). exact q.
+  Defined.
+End GraphInduction.
+
+Lemma ind_map@{i j +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') a
+  (P : forall a', AR a a' -> map AR a = a' -> Type@{j}) :
   (P (map AR a) (map_in_R AR a (map AR a) 1%path) 1%path) ->
   forall a' aR, P a' aR (R_in_map AR a a' aR).
 Proof.
-by move=> P1 a' aR; rewrite -[X in P _ X](R_in_mapK AR); case: _ / R_in_map.
+  intros base a' r.
+  exact (graph_ind (map AR a) (fun y => AR a y) (map_in_R AR a)
+           P base a' (R_in_map AR a a' r) r (R_in_mapK AR a a' r)).
 Defined.
 
-Lemma ind_mapP@{i +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') (a : A)
-  (P : forall a', AR a a' -> map@{i} AR a = a' -> Type@{i})
+Lemma ind_mapP@{i j +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') (a : A)
+  (P : forall a', AR a a' -> map@{i} AR a = a' -> Type@{j})
   (P1 : P (map@{i} AR a) (map_in_R@{i} AR a (map@{i} AR a) 1%path) 1%path)
-  (Q : forall a' aR e, P a' aR e -> Type@{i}) :
+  (Q : forall a' aR e, P a' aR e -> Type@{j}) :
    Q (map@{i} AR a) (map_in_R@{i} AR a (map@{i} AR a) 1%path) 1%path P1 ->
   forall a' aR,
-     Q a' aR (R_in_map@{i} AR a a' aR) (@ind_map@{i} A A' AR a P P1 a' aR).
+     Q a' aR (R_in_map@{i} AR a a' aR) (@ind_map A A' AR a P P1 a' aR).
 Proof.
-rewrite /ind_map => Q1 a' aR.
-case: {1 6}_ / R_in_mapK.
-by case: _ / R_in_map.
+  intros base a' r.
+  exact (graph_indP (map AR a) (fun y => AR a y) (map_in_R AR a)
+           P P1 Q base a' (R_in_map AR a a' r) r (R_in_mapK AR a a' r)).
 Defined.
 
-Lemma weak_ind_map@{i} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') a
-  (P : forall a', AR a a' -> Type@{i}) :
+Lemma weak_ind_map@{i j +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') a
+  (P : forall a', AR a a' -> Type@{j}) :
   (P (map AR a) (map_in_R AR a (map AR a) 1%path)) ->
   forall a' aR, P a' aR.
 Proof. by move=> P1 a' aR; elim/(ind_map AR): aR / _. Defined.
 
-Lemma ind_comap@{i} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
-  (P : forall a, AR a a' -> comap AR a' = a -> Type@{i}) :
+Lemma ind_comap@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
+  (P : forall a, AR a a' -> comap AR a' = a -> Type@{j}) :
   (P (comap AR a') (comap_in_R AR a' (comap AR a') 1%path) 1%path) ->
   forall a aR, P a aR (R_in_comap AR a' a aR).
 Proof.
-by move=> P1 a aR; rewrite -[X in P _ X](R_in_comapK AR); case: _ / R_in_comap.
+  intros base a r.
+  exact (graph_ind (comap AR a') (fun y => AR y a') (comap_in_R AR a')
+           P base a (R_in_comap AR a' a r) r (R_in_comapK AR a' a r)).
 Defined.
 
-Lemma ind_comapP@{i +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
-  (P : forall a, AR a a' -> comap AR a' = a -> Type@{i})
+Lemma ind_comapP@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
+  (P : forall a, AR a a' -> comap AR a' = a -> Type@{j})
   (P1 : P (comap@{i} AR a') (comap_in_R@{i} AR a' (comap@{i} AR a') 1%path) 1%path)
-  (Q : forall a aR e, P a aR e -> Type@{i}) :
+  (Q : forall a aR e, P a aR e -> Type@{j}) :
    Q (comap@{i} AR a') (comap_in_R@{i} AR a' (comap@{i} AR a') 1%path) 1%path P1 ->
   forall a aR,
-     Q a aR (R_in_comap@{i} AR a' a aR) (@ind_comap@{i} A A' AR a' P P1 a aR).
+     Q a aR (R_in_comap@{i} AR a' a aR) (@ind_comap A A' AR a' P P1 a aR).
 Proof.
-rewrite /ind_comap => Q1 a aR.
-case: {1 6}_ / R_in_comapK.
-by case: _ / R_in_comap.
+  intros base a r.
+  exact (graph_indP (comap AR a') (fun y => AR y a') (comap_in_R AR a')
+           P P1 Q base a (R_in_comap AR a' a r) r (R_in_comapK AR a' a r)).
 Defined.
 
-Lemma weak_ind_comap@{i} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
-  (P : forall a, AR a a' -> Type@{i}) :
+Lemma weak_ind_comap@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
+  (P : forall a, AR a a' -> Type@{j}) :
   (P (comap AR a') (comap_in_R AR a' (comap AR a') 1%path)) ->
   forall a aR, P a aR.
 Proof. by move=> P1 a aR; elim/(ind_comap AR): aR / _. Defined.
 
-Definition map_ind@{i} {A A' : Type@{i}} {PA : Param40.Rel@{i} A A'}
+Definition map_ind@{i j +} {A A' : Type@{i}} {PA : Param40.Rel@{i} A A'}
     (a : A) (a' : A') (aR : PA a a')
-    (P : forall (a' : A'), PA a a' -> Type@{i})  :
+    (P : forall (a' : A'), PA a a' -> Type@{j})  :
    P a' aR -> P (map PA a) (map_in_R PA a (map PA a) idpath).
 Proof. by elim/(ind_map PA): _ aR / _. Defined.
 
-Definition comap_ind@{i} {A A' : Type@{i}} {PA : Param04.Rel@{i} A A'}
+Definition comap_ind@{i j +} {A A' : Type@{i}} {PA : Param04.Rel@{i} A A'}
     (a : A) (a' : A') (aR : PA a a')
-    (P : forall (a : A), PA a a' -> Type@{i})  :
+    (P : forall (a : A), PA a a' -> Type@{j})  :
    P a aR -> P (comap PA a') (comap_in_R PA a' (comap PA a') idpath).
 Proof. by elim/(ind_comap PA): _ aR / _. Defined.
 
-(* symmetry lemmas for Map *)
+(* A section of the pointwise comparison suffices even at Map4. *)
+Section ChangeRelation.
+  Import Homotopy.
+  Universe i.
+  Context {A B : Type@{i}} {R S : A -> B -> Type@{i}}.
 
-Definition eq_Map0w@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <--> R' a a') ->
-  Map0.Has@{i} R' -> Map0.Has@{i} R.
-Proof.
-  move=> RR' []; exists.
-Defined.
+  Definition eq_Map0 (h : forall a b, R a b <->> S a b) : Map0.Has S -> Map0.Has R.
+  Proof.
+    intros []. exact (@Map0.BuildHas A B R).
+  Defined.
 
-Definition eq_Map1w@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <--> R' a a') ->
-  Map1.Has@{i} R' -> Map1.Has@{i} R.
-Proof.
-  move=> RR' [m]; exists. exact.
-Defined.
+  Definition eq_Map1 (h : forall a b, R a b <->> S a b) : Map1.Has S -> Map1.Has R.
+  Proof.
+    intros [f]. exact (@Map1.BuildHas A B R f).
+  Defined.
 
-Definition eq_Map2aw@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <--> R' a a') ->
-  Map2a.Has@{i} R' -> Map2a.Has@{i} R.
-Proof.
-  move=> RR' [m mR]; exists m.
-  move=> a' b /mR/(snd (RR' _ _)); exact.
-Defined.
+  Definition eq_Map2a (h : forall a b, R a b <->> S a b) : Map2a.Has S -> Map2a.Has R.
+  Proof.
+    intros [f into]. exact (@Map2a.BuildHas A B R f
+      (fun a b p => (h a b).1 (into a b p))).
+  Defined.
 
-Definition eq_Map2bw@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <--> R' a a') ->
-  Map2b.Has@{i} R' -> Map2b.Has@{i} R.
-Proof.
-  move=> RR' [m Rm]; unshelve eexists m.
-  - move=> a' b /(fst (RR' _ _)) /Rm; exact.
-Defined.
+  Definition eq_Map2b (h : forall a b, R a b <->> S a b) : Map2b.Has S -> Map2b.Has R.
+  Proof.
+    intros [f out]. exact (@Map2b.BuildHas A B R f
+      (fun a b r => out a b ((h a b).2 r))).
+  Defined.
 
-Definition eq_Map3w@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <--> R' a a') ->
-  Map3.Has@{i} R' -> Map3.Has@{i} R.
-Proof.
-  move=> RR' [m mR Rm]; unshelve eexists m.
-  - move=> a' b /mR /(snd (RR' _ _)); exact.
-  - move=> a' b /(fst (RR' _ _))/Rm; exact.
-Defined.
+  Definition eq_Map3 (h : forall a b, R a b <->> S a b) : Map3.Has S -> Map3.Has R.
+  Proof.
+    intros [f into out]. exact (@Map3.BuildHas A B R f
+      (fun a b p => (h a b).1 (into a b p))
+      (fun a b r => out a b ((h a b).2 r))).
+  Defined.
 
-Definition flipw@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-    (forall a a', R a a' <->> R' a a') ->
-    (forall a a', R a a' <--> R' a a') :=
-fun Rab a a' => ((Rab a a').1, (Rab a a').2.1).
+  Definition eq_Map4 (h : forall a b, R a b <->> S a b) : Map4.Has S -> Map4.Has R.
+  Proof.
+    intros [f into out section]. exact (@Map4.BuildHas A B R f
+      (fun a b p => (h a b).1 (into a b p))
+      (fun a b r => out a b ((h a b).2 r))
+      (fun a b r => Equality.ap (h a b).1 (section a b ((h a b).2 r))
+                    @ Homotopy.isrinv _ (h a b).2 r)).
+  Defined.
 
-Definition eq_Map0@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <->> R' a a') ->
-  Map0.Has@{i} R' -> Map0.Has@{i} R.
-Proof. by move=> /flipw/eq_Map0w. Defined.
-
-Definition eq_Map1@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <->> R' a a') ->
-  Map1.Has@{i} R' -> Map1.Has@{i} R.
-Proof. by move=> /flipw/eq_Map1w. Defined.
-  
-Definition eq_Map2a@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <->> R' a a') ->
-  Map2a.Has@{i} R' -> Map2a.Has@{i} R.
-Proof. by move=> /flipw/eq_Map2aw. Defined.
-
-Definition eq_Map2b@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <->> R' a a') ->
-  Map2b.Has@{i} R' -> Map2b.Has@{i} R.
-Proof. by move=> /flipw/eq_Map2bw. Defined.
-
-Definition eq_Map3@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <->> R' a a') ->
-  Map3.Has@{i} R' -> Map3.Has@{i} R.
-Proof. by move=> /flipw/eq_Map3w. Defined.
-  
-Definition eq_Map4@{i} {A A' : Type@{i}} {R R' : A -> A' -> Type@{i}} :
-  (forall a a', R a a' <->> R' a a') ->
-  Map4.Has@{i} R' -> Map4.Has@{i} R.
-Proof.
-move=> RR' [m mR Rm RmK]; unshelve eexists m _ _.
-- move=> a' b /mR /(RR' _ _).2.1; exact.
-- move=> a' b /(RR' _ _).1/Rm; exact.
-- move=> a' b r /=; rewrite RmK.
-  by case: RR' => /= f [/= g ].
-Defined.
+End ChangeRelation.
 
 Register eq_Map0 as trocq.eq_map0.
 Register eq_Map1 as trocq.eq_map1.
@@ -185,39 +175,27 @@ Section propRel.
   Hypothesis AR_eqb : forall a1 a2 : A, AR a1 a2 -> a1 = a2.
   Hypothesis rel_refl_uniq : forall (a : A) (r1 : AR a a), r1 = (AR_refl a).
 
-  Lemma eqb_AR (a1 a2 : A) : a1 = a2 -> AR a1 a2.
-  Proof. by move=> ->; apply AR_refl. Qed.
+  Definition eqb_AR a b (p : a = b) : AR a b :=
+    Equality.transport (B := AR a) p (AR_refl a).
 
-  Lemma AR_irrel : forall (a1 a2 : A) (r1 r2 : AR a1 a2), r1 = r2.
+  Lemma AR_irrel a b (r1 r2 : AR a b) : r1 = r2.
   Proof.
-    move=> a1 a2 r.
-    have e : a1 = a2 by apply AR_eqb.
-    move: r; rewrite {}e=> r1 r2.
-    by rewrite (rel_refl_uniq _ r1) (rel_refl_uniq _ r2).
-  Qed.
-
-  Definition mapR : A -> A := idmap.
-
-  Lemma mR : forall a1 a2 : A, mapR a1 = a2 -> AR a1 a2.
-  Proof. by move=> a1 a2; by rewrite /mapR=> ->; apply AR_refl. Qed.
-
-  Lemma Rm : forall a1 a2 : A, AR a1 a2 -> idmap a1 = a2.
-  Proof. by move=> /= a1 a2 /AR_eqb ->. Qed.
-
-  Lemma mRRmK : forall (a1 a2 : A) (r : AR a1 a2), mR a1 a2 (Rm a1 a2 r) = r.
-  Proof. by move=> a1 a2 r; apply AR_irrel. Qed.
+    pose proof (AR_eqb _ _ r1) as p. revert r1 r2.
+    refine (Equality.transport (B := fun b => forall r1 r2 : AR a b, r1 = r2) p _).
+    intros u v. exact (rel_refl_uniq a u @ (rel_refl_uniq a v)^).
+  Defined.
 
   Lemma Map4_AR : Map4.Has AR.
   Proof.
     unshelve econstructor.
-    - by apply mapR.
-    - by apply mR.
-    - by apply Rm.
-    - by apply mRRmK.
+    - by exact idmap.
+    - by apply eqb_AR.
+    - by apply AR_eqb.
+    - by intros; apply AR_irrel.
   Qed.
 
   Lemma AR_sym : forall a1 a2, AR a1 a2 -> AR a2 a1.
-  Proof. by move=> a1 a2 /AR_eqb ->; apply AR_refl. Qed.
+  Proof. intros a b r. exact (eqb_AR b a (AR_eqb a b r)^). Qed.
 
   Lemma AR_sym_R : forall (a1 a2 : A), sym_rel AR a1 a2 <->> AR a1 a2.
   Proof.
@@ -247,58 +225,24 @@ Section RmmRK.
   Variable R_in_map : forall x y, R x y -> map x = y.
   Variable mRRmK : forall x y (r : R x y), map_in_R _ _ (R_in_map _ _ r) = r.
 
-  Definition F {x : A} {y : B}  (p : map x = y) := apd (R_in_map x) p.
-
-  Definition inverses_concat_tr : forall x y,
-    forall p : map x = y,
-    R_in_map x (map x) (map_in_R x (map x) 1) @ p 
-    = R_in_map x y (transport _ p (map_in_R x (map x) 1)).
-  Proof. 
-  move=> x y p.
-  rewrite -tr_concat.
-  apply Wdpath_arrow.
-  exact: F.
+  (* Every endomorphism of the based path family has the form p ↦ l · p.
+     The given section makes this endomorphism idempotent, hence l · l = l. *)
+  Local Definition shape a b (p : map a = b) :
+    R_in_map a b (map_in_R a b p) =
+    R_in_map a (map a) (map_in_R a (map a) idpath) @ p.
+  Proof.
+    revert b p. apply (Equality.eqBased_rect (map a)). apply Equality.Eq.counit.
   Defined.
 
-  Definition path_shape {x y} :
-  forall p : map x = y,
-  p = (R_in_map x (map x) (map_in_R x (map x) 1))^ 
-      @ R_in_map x y (transport _ p (map_in_R x (map x) 1)).
+  Definition RmmRK a b (p : map a = b) : R_in_map a b (map_in_R a b p) = p.
   Proof.
-  move=> p.
-  rewrite -[LHS](concat_1p p).
-  rewrite -[X in X @ p](concat_Vp (R_in_map x (map x) (map_in_R x (map x) 1))).
-  rewrite concat_pp_p; apply ap.
-  by apply inverses_concat_tr.
-  Defined.
-
-  Lemma tr_1 : forall (x : A) y (p : map x = y), 
-    transport (fun y=> R x y) p (map_in_R _ _ 1) = (map_in_R x y p).
-  Proof.
-  move=> x y p.
-  by case: _ / p .
-  Defined.
-
-  Lemma Rm_concat : forall a b b' 
-    (e : map a = b)
-    (e1 : b = b'),
-    R_in_map a b' (map_in_R a b' (e @ e1)) =
-    R_in_map a b (map_in_R a b e) @ e1.
-  Proof.
-  move=> a b1 b2 e e1.
-  by case: _ / e1.
-  Defined.
-
-  Definition RmmRK : forall a b (e : map a = b), 
-   R_in_map _ _ (map_in_R _ _ e) = e.
-  Proof.
-  move=> a b e.
-  rewrite [RHS](path_shape e) tr_1.
-  set q := R_in_map a b _.
-  set p := R_in_map _ _ _.
-  apply (moveL_Vp p q q).
-  rewrite -Rm_concat concat_1p.
-  by rewrite /q mRRmK.
+    pose (c := map_in_R a (map a) idpath).
+    pose (l := R_in_map a (map a) c).
+    assert (k : l = idpath).
+    { apply (Equality.Eq.rcancel l).
+      exact ((shape a (map a) l)^ @ Equality.ap (R_in_map a (map a)) (mRRmK a (map a) c)
+             @ (Equality.Eq.unit l)^). }
+    exact (shape a b p @ Equality.ap (fun q => q @ p) k @ Equality.Eq.unit p).
   Defined.
 
 End RmmRK.
@@ -311,40 +255,11 @@ Section Genthm722.
   Variable imp : forall x y, R x y -> m x = y. (* 2b *)
   Variable MereR : forall x y (r1 r2 : R x y), r1 = r2.
 
-  Definition inverses_concat_tr' : forall x,
-  forall p : m x = m x,
-    imp x (m x) (Rrefl x _ 1) @ p = imp x (m x) (transport _ p (Rrefl x _ 1)).
-  Proof. 
-  move=> x p.
-  rewrite -tr_concat.
-  apply Wdpath_arrow.
-  exact: F.
-  Defined.
-
-  Definition path_shape' : forall x,
-  forall p : m x = m x,
-  p = (imp x (m x) (Rrefl x _ 1))^ @ imp x (m x) (@transport _ _ _ _ p (Rrefl x _ 1)).
+  Lemma UIP_MA x b (p q : m x = b) : p = q.
   Proof.
-  move=> x p.
-  rewrite -[LHS](concat_1p p).
-  rewrite -[X in X @ p = _](concat_Vp (imp x (m x) (Rrefl x _ 1))).
-  rewrite concat_pp_p.
-  apply ap.
-  apply inverses_concat_tr.
-  Defined.
-
-  Lemma tr_id : forall (x : A) (p : m x = m x), 
-    transport (fun y=> R x y) p (Rrefl x _ 1) = (Rrefl x _ 1).
-  Proof. move=> x p; apply MereR. Qed.
-
-  Definition UIP_MA {x y : A} (p q : m x = m y): p = q.
-  Proof.
-  move: q.
-  case: _ / p.
-  move=> q.
-  rewrite (path_shape' x 1) /=.
-  rewrite (path_shape' x q).
-  by rewrite !tr_id.
+    pose (other := RmmRK A B R m Rrefl imp
+      (fun a b r => MereR a b (Rrefl a b (imp a b r)) r)).
+    exact ((other x b p)^ @ Equality.ap (imp x b) (MereR x b _ _) @ other x b q).
   Defined.
 
   Section surj.
@@ -354,10 +269,9 @@ Section Genthm722.
     
     Lemma UIP_B : forall (x y : B) (p q : x = y), p = q.
     Proof.
-    move=> x y.
-    rewrite -(imp _ _ (corefl x)).
-    rewrite -(imp _ _ (corefl y)).
-    apply UIP_MA.
+      intros x y. exact (Equality.transport
+        (B := fun z => forall p q : z = y, p = q)
+        (imp _ _ (corefl x)) (UIP_MA (comap x) y)).
     Qed.
 
   End surj.
@@ -370,14 +284,14 @@ Section thm722.
     Variable R : A -> A -> Type.
     Variable rrefl : forall x, R x x. (* 2a *)
     Definition rrefl' : forall x y, x = y -> R x y. 
-    by move=> x y p; case: _ /p; apply rrefl. 
+    exact (fun x y p => Equality.transport (B := R x) p (rrefl x)).
     Defined.
     Variable imp : forall x y, R x y -> x = y.  (* 2b *)
     Variable mereR : forall x y (r1 r2 : R x y), r1 = r2.
 
     Lemma uip_a (x y : A) (p q : x = y) : p = q.
     Proof. 
-    apply (UIP_MA A A R (@id A) (rrefl') imp). 
+    apply (UIP_MA A A R (BasicTypes.id A) rrefl' imp).
     by move=> e ?; apply mereR.
     Qed.
 

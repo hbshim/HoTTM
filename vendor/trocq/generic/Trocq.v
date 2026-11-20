@@ -18,6 +18,8 @@ From Trocq Require Export
   Param_Empty Param_option Param_sum Param_trans Param_paths Param_vector
   Param_nat Param_list Param_bool Param_lemmas.
 
+Export HoTTNotations.NativePathNotation.
+
 (* TODO: should we also export some variant-specific files, such as Param_Prop.v? *)
 
 Trocq Use Param10_paths.

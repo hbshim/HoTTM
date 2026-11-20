@@ -56,41 +56,40 @@ Definition Map2a_arrow@{i j k}
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow@{i j k} PA PB)).
   move=> f f' /= e a a' aR; apply (map_in_R@{j} PB).
-  apply (transport@{j j} (fun t => _ = t a') e) => /=.
-  by apply (transport@{j j} (fun t => _ = map _ (f t))
-     (R_in_comap@{i} PA _ _ aR)^).
+  exact (Equality.ap (fun x => map PB (f x)) (R_in_comap PA a' a aR)^
+         @ Homotopy.happly e a').
 Defined.
 
 (* (02a, 2b0) + concrete extensionality for the target function space *)
 Definition Map2b_arrow_ext@{i j k}
   {A A' : Type@{i}} (PA : Param02a.Rel@{i} A A')
   {B B' : Type@{j}} (PB : Param2b0.Rel@{j} B B')
-  (ext : FunextPath@{i j}) :
+  (ext : FunextPath@{i j k}) :
     Map2b.Has@{k} (R_arrow PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow PA PB)).
   move=> f f' /= fR; apply (ext _ _) => a'.
-  by apply (R_in_map PB); apply fR; apply (comap_in_R PA).
+  exact (R_in_map PB _ _ (fR _ a' (comap_in_R PA _ _ idpath))).
 Defined.
 
 (* (03, 30) + funext -> 30 *)
 Definition Map3_arrow_ext@{i j k}
   {A A' : Type@{i}} (PA : Param03.Rel@{i} A A')
   {B B' : Type@{j}} (PB : Param30.Rel@{j} B B')
-  (ext : FunextPath@{i j}) :
+  (ext : FunextPath@{i j k}) :
     Map3.Has@{k} (R_arrow PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow PA PB)).
   - exact: (Map2a.map_in_R _ (Map2a_arrow PA PB)).
   - move=> f f' /= fR; apply (ext _ _) => a'.
-    by apply (R_in_map PB); apply fR; apply (comap_in_R PA).
+    exact (R_in_map PB _ _ (fR _ a' (comap_in_R PA _ _ idpath))).
 Defined.
 
 (* (04, 40) + funext -> 40 *)
-Definition Map4_arrow_ext@{i j k}
+Definition Map4_arrow_ext@{i j k +}
   {A A' : Type@{i}} (PA : Param04.Rel@{i} A A')
   {B B' : Type@{j}} (PB : Param40.Rel@{j} B B')
-  (ext : FunextPath@{i j}) (outer : FunextPath@{i k}) (beta : FunextBeta@{i j} ext) :
+  (ext : FunextPath@{i j k}) (outer : FunextPath@{i k k}) (beta : FunextBeta@{i j k} ext) :
     Map4.Has@{k} (R_arrow PA PB).
 Proof.
   exists
@@ -102,14 +101,11 @@ Proof.
   apply (outer _ _) => a.
   apply (outer _ _) => a'.
   apply (ext _ _) => aR /=.
-  rewrite -[in X in _ = X](R_in_comapK PA a' a aR).
-  set t := (R_in_comap PA a' a aR).
-  dependent inversion t.
-  rewrite transport_apD10 /=.
-  rewrite (beta _ _ _ _ _) /=.
-  rewrite <- (R_in_mapK PB).
-  set u := (R_in_map _ _ _ _).
-  by dependent inversion u.
+  elim/(ind_comap PA): _ aR / _.
+  set h := (fun x => R_in_map PB _ _ (fR _ x (comap_in_R PA _ _ idpath))).
+  exact (Equality.ap (map_in_R PB _ _)
+           (Equality.Eq.unit _ @ Homotopy.happly (beta _ _ _ _ h) a')
+         @ R_in_mapK PB _ _ _).
 Defined.
 
 (* Param_arrowMN : forall A A' AR B B' BR, ParamMN.Rel (A -> B) (A' -> B') *)

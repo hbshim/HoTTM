@@ -124,9 +124,9 @@ mk-preds I ArgNo [P|Preds] Args1 Args2 TyArgs2 Paths TyPaths [ RP | RS ] :-
 pred iter-convs i:list term, i:list term, i:list term, i:list term, i:list term, i:term, o:term.
 iter-convs [] [] [] [] [] End End.
 iter-convs [Ty|Tys] [A1|Args1] [A2|Args2] [Path|Paths] [Pred|Preds] End R :-
-  Conv = {{lib:@trocq.conv}},
+  Conv = {{lib:@trocq.paths_ind}},
   iter-convs Tys Args1 Args2 Paths Preds End P0,
-  coq.mk-app Conv [ Ty, A1, A2, Path, Pred, P0] R.
+  coq.mk-app Conv [Ty, A1, Pred, P0, A2, Path] R.
 
 
 pred implement-injK i:int, i:int, i:int, i:int, i:term, i:term, i:list term, i:list term, i:list term, i:list term, i:list term, i:list term, o:term.

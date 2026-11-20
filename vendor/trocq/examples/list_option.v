@@ -12,7 +12,7 @@
 (*****************************************************************************)
 
 Require Import ssreflect.
-From Trocq Require Import Stdlib Trocq.
+From Trocq Require Import Trocq HoTTNotations.
 From Trocq Require Import Param_trans Param_list.
 
 Set Universe Polymorphism.
@@ -30,13 +30,11 @@ Definition list_to_option {A : Type} (l : list A) : option A :=
   end.
 
 Theorem option_to_listR (A : Type) (xo : option A) : list_to_option (option_to_list xo) = xo.
-Proof. destruct xo; reflexivity. Qed.
-
-Definition option_list_inj (A : Type) : @SplitInj.type (option A) (list A) :=
-  SplitInj.Build (option_to_listR A).
+Proof. destruct xo; exact idpath. Qed.
 
 Definition Param_option_list_d (A : Type) : Param42b.Rel (option A) (list A) :=
-  SplitInj.toParam (option_list_inj A).
+  SplitInj.toParam {| Homotopy.linv := @list_to_option A;
+    Homotopy.islinv := fun x => (option_to_listR A x)^ |}.
 
 Definition Param42b_option_list (A A' : Type) (AR : Param42b.Rel A A') :
   Param42b.Rel (option A) (list A').
@@ -75,7 +73,7 @@ Defined.
 
 Lemma option_to_list_map_morph (A B : Type) (f : A -> B) (xo : option A) :
   option_to_list (omap f xo) = map f (option_to_list xo).
-Proof. destruct xo; reflexivity. Qed.
+Proof. destruct xo; exact idpath. Qed.
 
 Definition omap_map_R
   (A A' : Type) (AR : Param42b.Rel A A')
@@ -88,7 +86,7 @@ Proof.
   unshelve econstructor.
   - exact (map f l).
   - split.
-    + rewrite <- r. apply option_to_list_map_morph.
+    + exact (option_to_list_map_morph A B f xo @ Equality.ap (map f) r).
     + exact (mapR A A' AR B B' BR f f' fR l l' lR).
 Defined.
 Trocq Use omap_map_R.
@@ -99,8 +97,8 @@ Theorem map_compose (A B C : Type) (l : list A) (f : A -> B) (g : B -> C) :
   map g (map f l) = map (fun x => g (f x)) l.
 Proof.
   induction l; simpl.
-  - reflexivity.
-  - apply ap. apply IHl.
+  - exact idpath.
+  - apply Equality.ap. apply IHl.
 Qed.
 
 Goal forall A B C (xo : option A) (f : A -> B) (g : B -> C),

@@ -24,7 +24,7 @@ Import HoTTNotations.
  *)
 
 Definition R_trans {A B C : Type} (R1 : A -> B -> Type) (R2 : B -> C -> Type) : A -> C -> Type :=
-  fun a c => {b : B & (R1 a b * R2 b c)%type}.
+  fun a c => BasicTypes.Sig.Sigma B (fun b => BasicTypes.Sig.Sigma (R1 a b) (fun _ => R2 b c)).
 
 Definition map_trans {A B C : Type} (R1 : Param10.Rel A B) (R2 : Param10.Rel B C) : A -> C :=
   map R2 o map R1.
@@ -33,7 +33,7 @@ Definition map_in_R_trans {A B C : Type} (R1 : Param2a0.Rel A B) (R2 : Param2a0.
   forall (a : A) (c : C), map_trans R1 R2 a = c -> R_trans R1 R2 a c.
 Proof.
   intros a c e; exists (map R1 a); split.
-  - apply (map_in_R R1); reflexivity.
+  - apply (map_in_R R1); exact idpath.
   - apply (map_in_R R2); exact: e.
 Defined.
 
@@ -41,7 +41,7 @@ Definition R_in_map_trans {A B C : Type} (R1 : Param2b0.Rel A B) (R2 : Param2b0.
   forall (a : A) (c : C), R_trans R1 R2 a c -> map_trans R1 R2 a = c.
 Proof.
   intros a c [b [r1 r2]]; apply R_in_map.
-  exact: (transport (fun x => R2 x c) (R_in_map R1 a b r1)^).
+  exact: (Equality.transport (B := fun x => R2 x c) (R_in_map R1 a b r1)^).
 Defined.
 
 Definition R_in_mapK_trans {A B C : Type} (R1 : Param40.Rel A B) (R2 : Param40.Rel B C) :
@@ -51,8 +51,9 @@ Proof.
   move=> a c [b [ab bc]].
   rewrite /map_in_R_trans /R_in_map_trans.
   elim /(ind_map R1): _ in bc *.
-  rewrite transport_1.
-  by elim /(ind_map R2): _.
+  cbn [Equality.Eq.inv Equality.transport].
+  exact (Equality.ap (fun z => (map R1 a; (map_in_R R1 a _ idpath; z)))
+             (R_in_mapK R2 _ _ bc)).
 Qed.
 
 Definition Map0_trans {A B C : Type} (R1 : Param00.Rel A B) (R2 : Param00.Rel B C) :
@@ -105,9 +106,9 @@ Proof.
   intros c a.
   unfold sym_rel, R_trans.
   unshelve eexists _, _.
-  - intros [b [r1 r2]]. exact (b; (r2, r1)).
-  - intros [b [r2 r1]]. exact (b; (r1, r2)).
-  - intros [b [r2 r1]]; reflexivity.
+  - intros [b [r2 r1]]. exact (b; (r1; r2)).
+  - intros [b [r1 r2]]. exact (b; (r2; r1)).
+  - intros [b [r2 r1]]; exact idpath.
 Defined.
 
 Definition Param44_trans {A B C : Type} : Param44.Rel A B -> Param44.Rel B C -> Param44.Rel A C.

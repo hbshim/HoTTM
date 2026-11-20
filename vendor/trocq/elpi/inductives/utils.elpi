@@ -17,15 +17,6 @@ name-prefix N P R :-
   S is P ^ NS,
   coq.string->name S R.
 
-pred elim-into-path-suffix i:string, o:string.
-elim-into-path-suffix Id Suff :-
-  (indt Eq) = {{:gref @lib:trocq.paths}},
-  if ( Id = "paths") (Suff = "_nondep")
-  (coq.env.indt Eq _ _ _ (prod _ _ _\ (prod _ _ _\ (prod _ _ _\ sort S))) _ _,
-  if (S = prop)
-    (Suff = "_ind")
-    (Suff = "_rect")).
-
 % given TyParam ArgNo and T,
 % duplicate-argument skips TyParam products,
 % then for the first ArgNo products adds another product expecting an argument of the same Type,
@@ -199,13 +190,7 @@ pred rewrite-with i:list term, i:list term, i:term, o:term.
 rewrite-with [] [] End End.
 rewrite-with [Eq|Eqs] [Pat|Pats] End R :-
   (pi rest\
-
-  coq.gref->id {{:gref @lib:trocq.paths }} PathsID,
-  elim-into-path-suffix PathsID Suff,
-  PathIndName is  PathsID ^ Suff,
-  coq.locate PathIndName PathIndGR,
-  coq.env.global PathIndGR PathInd,
-    (T rest) = {{ lp:PathInd _ _ lp:Pat lp:rest _ lp:Eq }}),
+    (T rest) = {{ @HoTTM.Foundation.Equality.transport _ lp:Pat _ _ lp:Eq lp:rest }}),
   rewrite-with Eqs Pats End RestSkel,
   (@keepunivs! => coq.elaborate-skeleton RestSkel _ Rest ok),
   RSkel = (T Rest),

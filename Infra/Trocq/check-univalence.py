@@ -22,6 +22,7 @@ EXAMPLES = {
     "relation_path_equiv": SECTION | {"ua_unit"},
     "equiv_to_param_path": SECTION | {"ua_unit"},
     "weak_universe": set(),
+    "above_core_equality": SECTION,
     "universe_coherence": SECTION,
     "nested_universes": SECTION,
     "transfer_sections": SECTION,
@@ -64,6 +65,8 @@ def verify(work, names, log):
         assumptions = report_file(work, name, "assumptions")
         term = report_file(work, name, "term") if name.startswith("type_") or name in PRINT_TRANSFERS else ""
         log.write(f"\n{name}\n{term}{about}{assumptions}")
+        if name != "above_core_equality" and "Logic_lemmas.equality." in about:
+            raise ValueError(f"{name} inherited a Corelib equality universe")
         if f"{name} is universe polymorphic" not in about:
             raise ValueError(f"{name} lost universe polymorphism")
         found = {ident.removeprefix("HoTTM.Foundation.Equivalence.").removeprefix("Equivalence.")
@@ -116,19 +119,29 @@ def verify(work, names, log):
 
 
 def main():
-    subprocess.run(["dune", "build", "--build-dir", str(BUILD), "Infra/Trocq/UniverseTest.vo"],
+    subprocess.run(["dune", "build", "--build-dir", str(BUILD), "Infra/Trocq/UniverseTest.vo",
+                    "Infra/Trocq/EqualityAudit.vo"],
                    cwd=ROOT, check=True)
     names = {f"type_{m}{n}": expected_assumptions(m, n) for m, n in CASES}
     names.update(EXAMPLES)
     source = """From Trocq Require Import Trocq.
-Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge HoTTM.Infra.Trocq.UniverseTest.
+Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge HoTTM.Infra.Trocq.UniverseTest HoTTM.Infra.Trocq.EqualityAudit.
 """
     source += "".join(case(m, n) for m, n in CASES)
     for m, n in CASES:
         if expected_assumptions(m, n):
-            source += f'Redirect "type_{m}{n}-rule" Print Param{m}{n}_Type44.\n'
+            rule = f'Param{m}{n}_Type44'
+            refs = f'"{rule}" "relation_path"'
+            if "4" in (m, n):
+                refs += ' "path_relation_section"'
+            source += f'Redirect "type_{m}{n}-rule" Print {rule}.\n'
+        else:
+            refs = f'"PParam{m}{n}_Type"'
+        source += f'Elpi audit_paths "type_{m}{n}" {refs}.\n'
+    for name in EXAMPLES:
+        source += f'Elpi audit_paths "{name}".\n'
     for name in names:
-        source += f'Redirect "{name}-about" About {name}.\n'
+        source += f'Set Printing Universes. Redirect "{name}-about" About {name}. Unset Printing Universes.\n'
         source += f'Redirect "{name}-assumptions" Print Assumptions {name}.\n'
         if name.startswith("type_") or name in PRINT_TRANSFERS:
             source += f'Redirect "{name}-term" Print {name}.\n'
@@ -143,6 +156,8 @@ Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge HoTTM.Infra
                         str(BUILD / "default/Foundation/Core"), "HoTTM.Foundation", str(test)],
                        cwd=work, stdout=log, stderr=subprocess.STDOUT, check=True)
         verify(work, names, log)
+        subprocess.run(["sh", "Infra/Trocq/check-kernel.sh", str(work), "UniverseCoverage"],
+                       cwd=ROOT, check=True, stdout=log, stderr=subprocess.STDOUT)
     print(f"Verified 27 strong and 9 weak Type rules, both sections and nested universes. Rocq output: {log_path}")
 
 

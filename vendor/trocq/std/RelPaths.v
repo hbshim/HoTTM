@@ -1,7 +1,7 @@
 (* HoTTM adaptation of Trocq. Distributed under LGPL-3.0. *)
-From Trocq Require Import Hierarchy Param_lemmas NativeEquality TypeWitness.
+From Trocq Require Import Hierarchy Param_lemmas TypeWitness.
 Require Import HoTTM.Foundation.Equivalence.
-Local Notation "x = y" := (Equality.eq x y) : type_scope.
+Import HoTTNotations.NativePathNotation.
 
 (* A quasi-inverse specifies the map definitionally. HoTTM's adjointification
    supplies the right triangle for the resulting half-adjoint equivalence. *)
@@ -10,20 +10,17 @@ Local Definition adjointify {X Y : Type} (f : X → Y) (g : Y → X)
   (iff_sigma_qinv_equiv.1)
     (f, {| qinv := g; islqinv := s; isrqinv := t |}).
 
-(* Fibres of an equivalence are contractible. Here the fibre evidence has
-   Logic.eq because it is precisely the last field of Trocq's Map4.Has. *)
-Local Definition fiber_center_path {Y : Type} (x y : Y) (p : Logic.eq x y) :
-  (Sig.pair y (Logic.eq_refl y) : ∑ z : Y, Logic.eq z y) = (x, p).
-Proof.
-  destruct p. exact (refl _).
-Defined.
-
+(* HoTTM contracts fibres written y = e x. Invert the fibre paths to
+   compare the two sections of Map4, whose field is written e x = y. *)
 Local Lemma fiber_unique {X Y : Type} (e : X ≃ Y) :
-  ∏ y (u v : ∑ x : X, Logic.eq (e x) y), u = v.
+  ∏ y (u v : ∑ x : X, e x = y), u = v.
 Proof.
-  pathelim e. intros p. elim p. intro Z. intros y u v.
-  destruct u as [x q]. destruct v as [z r].
-  exact ((fiber_center_path x y q)⁻¹ · fiber_center_path z y r).
+  intros y [x p] [z q].
+  pose (c := Equivalence.contractible_equiv_fiber e y).
+  pose (back := fun w : ∑ x : X, y = e x => (w.1, (w.2)⁻¹) : ∑ x : X, e x = y).
+  exact ((ap (Sig.pair x) (Eq.invol p))⁻¹
+       · ap back ((c.2 (x, p⁻¹))⁻¹ · c.2 (z, q⁻¹))
+       · ap (Sig.pair z) (Eq.invol q)).
 Defined.
 
 Section MapFields.
@@ -32,24 +29,24 @@ Section MapFields.
   (* The first two fields are a map and a dependent elimination out of
      its graph. Evaluation at reflexivity determines that elimination. *)
   Local Definition representation :=
-    ∑ f : A → B, ∏ (a : A) (b : B), Logic.eq (f a) b → R a b.
+    ∑ f : A → B, ∏ (a : A) (b : B), (f a = b) → R a b.
   Local Definition centers (s : representation) : ∏ a, ∑ b, R a b :=
-    fun a => (s.1 a, s.2 a (s.1 a) (Logic.eq_refl _)).
+    fun a => (s.1 a, s.2 a (s.1 a) (refl _)).
   Local Definition extend (c : ∏ a, ∑ b, R a b) : representation :=
     (fun a => (c a).1,
-     fun a b p => @Equality.transport B (R a) _ b (from_rocq_eq p) (c a).2).
+     fun a b p => @Equality.transport B (R a) _ b p (c a).2).
 
   Local Lemma extend_centers (s : representation) : extend (centers s) = s.
   Proof.
     destruct s as [f k].
     refine '(ap (fun t => Sig.pair f t) _).
     apply funext. intro a. apply funext. intro b. apply funext. intro p.
-    destruct p. exact (refl _).
+    revert b p. apply (eqBased_rect (f a)). exact (refl _).
   Defined.
 
   Local Definition fields (s : representation) :=
     ∏ (a : A) (b : B) (r : R a b),
-      ∑ p : Logic.eq (s.1 a) b, Logic.eq (s.2 a b p) r.
+      ∑ p : s.1 a = b, s.2 a b p = r.
   Local Definition pack (m : Map4.Has R) : ∑ s : representation, fields s :=
     ((Map4.map R m, Map4.map_in_R R m),
      fun a b r => (Map4.R_in_map R m a b r, Map4.R_in_mapK R m a b r)).
@@ -63,11 +60,11 @@ Section MapFields.
     destruct z as [b r].
     pose (s := (pack m).1).
     pose (p := Map4.R_in_map R m a b r).
-    apply sigma_path_decode. refine '(from_rocq_eq p, _).
-    refine '(_ · from_rocq_eq (Map4.R_in_mapK R m a b r)).
-    change (@Equality.transport B (R a) _ b (from_rocq_eq p) (centers s a).2
+    apply sigma_path_decode. refine '(p, _).
+    refine '(_ · Map4.R_in_mapK R m a b r).
+    change (@Equality.transport B (R a) _ b p (centers s a).2
             = s.2 a b p).
-    generalize p. clear p. generalize b. intros y q. destruct q. exact (refl _).
+    generalize p. clear p. generalize b. apply (eqBased_rect (s.1 a)). exact (refl _).
   Defined.
 
   Local Lemma fields_unique (s : representation) (k l : fields s) : k = l.
@@ -77,8 +74,8 @@ Section MapFields.
     pose (section := fun x y z => (k x y z).2).
     pose (other := RmmRK A B R s.1 s.2 back section).
     pose (e := adjointify (s.2 a b) (back a b)
-      (fun p => (from_rocq_eq (other a b p))⁻¹)
-      (fun z => from_rocq_eq (section a b z))).
+      (fun p => (other a b p)⁻¹)
+      (section a b)).
     exact (fiber_unique e r (k a b r) (l a b r)).
   Defined.
 
@@ -105,8 +102,8 @@ Defined.
 
 Definition relation_equivalence {A B} (r : Param44.Rel A B) : A ≃ B :=
   adjointify (map r) (comap r)
-    (fun a => (from_rocq_eq (R_in_comap r _ _ (map_in_R r _ _ (Logic.eq_refl _))))⁻¹)
-    (fun b => from_rocq_eq (R_in_map r _ _ (comap_in_R r _ _ (Logic.eq_refl _)))).
+    (fun a => (R_in_comap r _ _ (map_in_R r _ _ (refl _)))⁻¹)
+    (fun b => R_in_map r _ _ (comap_in_R r _ _ (refl _))).
 
 Definition relation_path {A B} (r : Param44.Rel A B) : A = B :=
   ua (relation_equivalence r).
@@ -119,7 +116,7 @@ Defined.
 
 (* The relation transported along p is the graph of idtoequiv p. *)
 Lemma path_relation_graph {A B : Type} (p : A = B) (a : A) (b : B) :
-  @Equality.eq Type (Param44.R A B (path_relation p) a b) (Logic.eq (idtoequiv p a) b).
+  @Equality.eq Type (Param44.R A B (path_relation p) a b) (Equality.eq (idtoequiv p a) b).
 Proof.
   revert a b. elim p. intros X a b. exact (refl _).
 Defined.
@@ -129,14 +126,15 @@ Lemma path_relation_section {A B : Type} (r : Param44.Rel A B) :
 Proof.
   apply param44_ext. apply funext. intro a. apply funext. intro b.
   refine '(path_relation_graph (relation_path r) a b · _).
-  refine '(ap (fun e : A ≃ B => (Logic.eq (e a) b : Type))
+  refine '(ap (fun e : A ≃ B => (Equality.eq (e a) b : Type))
              (ua_counit (relation_equivalence r)) · _).
   refine '(ua (adjointify (map_in_R r a b) (R_in_map r a b) _ _)).
-  - intro p. apply Eq.inv. apply from_rocq_eq.
+  - intro p. apply Eq.inv.
     exact (RmmRK A B _ _ _ _ (R_in_mapK r) a b p).
-  - intro z. exact (from_rocq_eq (R_in_mapK r a b z)).
+  - intro z. exact (R_in_mapK r a b z).
 Defined.
 
-Definition relation_path_equiv (A B : Type) : Param44.Rel A B ≃ (A = B) :=
+Definition relation_path_equiv@{i j +} (A B : Type@{i}) :
+  Param44.Rel@{i} A B ≃ @Equality.eq@{j} Type@{i} A B :=
   adjointify relation_path path_relation
     (fun r => (path_relation_section r)⁻¹) relation_path_section.

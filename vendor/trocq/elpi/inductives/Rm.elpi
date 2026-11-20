@@ -2,7 +2,7 @@ accumulate "Trocq.Elpi.inductives/common_algo".
 accumulate "Trocq.Elpi.inductives/utils".
 
 shorten derive.common-algo.{mk-mR-type-Rm}.
-shorten derive.algo-utils.{mk-chain, type-of-args, elim-into-path-suffix}.
+shorten derive.algo-utils.{mk-chain, type-of-args}.
 shorten derive.algo-utils.{cmp-indt}.
 
 namespace derive.Rm {
@@ -146,10 +146,7 @@ main GR Prefix Clauses :- std.do! [
   mk-mR-type-Rm TyParamNo TRTy {coq.env.global IndMapGR} {{ Type }} TR MRTy,
   (@keepunivs! => std.assert-ok! (coq.elaborate-skeleton MRTy _ MRTyE) "derive.Rm generates illtyped type"),
   coq.env.global (indt GRR) TR,
-  coq.gref->id (indt GRR) Rname,
-  elim-into-path-suffix Rname Suff,
-  RInductionName is Rname ^ Suff,
-  coq.locate RInductionName RInd,
+  coq.scheme coq.register.scheme.rect_dep (indt GRR) (some RInd),
   coq.prod->fun MRTyE Pred,
   coq.env.indt GRR _ _ _ _ _ KTyRs,
   std.map KNs (x\ r\ r = {coq.env.global (indc x)}) Ks,

@@ -1,8 +1,7 @@
-From Corelib.Init Require Logic.
 From Trocq Require Import Trocq.
 Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge.
 
-Fail Trocq Register Funext rocq_path_forall rocq_path_forall_eta.
+Fail Trocq Register Funext funext funext_happly.
 
 Section Coverage.
   Universe i j k.
@@ -130,9 +129,9 @@ Section Coverage.
     Context (P P' : Type@{k} → Type).
     Context (consume : ∏ (X Y : Type@{k}) (R : Param44.Rel@{k} X Y),
       (∏ (x : X) (y : Y) (r : R x y),
-        Logic.eq (map_in_R R x y (R_in_map R x y r)) r) →
+        Equality.eq (map_in_R R x y (R_in_map R x y r)) r) →
       (∏ (x : X) (y : Y) (r : R x y),
-        Logic.eq (comap_in_R R y x (R_in_comap R y x r)) r) →
+        Equality.eq (comap_in_R R y x (R_in_comap R y x r)) r) →
       P' Y → P X).
 
     Local Definition observe_arrow_44 X Y (R : Param44.Rel@{k} X Y) :
@@ -262,9 +261,9 @@ Section Coverage.
     Context (P P' : Type@{k} → Type).
     Context (consume : ∏ (X Y : Type@{k}) (R : Param44.Rel@{k} X Y),
       (∏ (x : X) (y : Y) (r : R x y),
-        Logic.eq (map_in_R R x y (R_in_map R x y r)) r) →
+        Equality.eq (map_in_R R x y (R_in_map R x y r)) r) →
       (∏ (x : X) (y : Y) (r : R x y),
-        Logic.eq (comap_in_R R y x (R_in_comap R y x r)) r) →
+        Equality.eq (comap_in_R R y x (R_in_comap R y x r)) r) →
       P' Y → P X).
 
     Local Definition observe_forall_44 X Y (R : Param44.Rel@{k} X Y) :

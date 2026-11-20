@@ -9,12 +9,53 @@ HoTTM builds the backend in `std/` and the shared relation and inductive
 machinery in `generic/`. The original HoTT implementation is available in
 the upstream Git revision recorded in the [modification notice](../MODIFICATIONS.md).
 
-### Universe relations
+### Paths in the backend
 
-`std/NativeEquality.v` proves the two conversions between native paths and
-Corelib equality by induction. The compiled `Map4.Has` fields use Corelib
-equality, including the section field. The equivalence in `std/RelPaths.v`
-uses HoTTM equality of types and HoTTM equality of entire relation records.
+The public `Trocq` entry point and all `Map*.Has` records use
+`HoTTM.Foundation.Equality.eq`. The identity relation is this inductive
+family itself. The scope in `std/HoTTNotations.v` gives the existing
+short path and pair notations their HoTTM meanings. Each notation points at
+a foundation declaration.
+
+| Construction | Implementation |
+| --- | --- |
+| Path induction, transport, action of a function on a path | `Equality.eqBased_rect`, `transport`, `ap` |
+| Inversion, concatenation, cancellation and involution | `Equality.Eq` |
+| Pointwise paths and evaluation | `Homotopy.homotopy` and `happly` |
+| Pairs, relation composition and split maps | `BasicTypes.Sig.Sigma`, `Homotopy.LeftInverse` and `RightInverse` |
+| Graph of an equivalence | `Common.equiv_to_param` uses `eqvInv`, `eqvUnit`, `eqvCounit` and `eqvRCoh` |
+| Equality of full relation records | `RelPaths.param44_ext` uses native sigma paths, contractibility of equivalence fibres and `funext` |
+
+The comparison `A <->> B` used to reverse a function relation is a
+retraction `Σ (g : B → A), Homotopy.RightInverse g`. Its section `f`
+comes with precisely the law `g (f a) = a`. `flip_arguments` satisfies this contract
+by exchanging two arguments. In `Param_lemmas.v`, `RmmRK` proves the other
+graph inverse law for Map4. For a fixed input, its composite on paths sends
+`p` to `l · p` by based induction. The given Map4 section yields `l · l = l`.
+Right cancellation gives `l = refl`. This proof applies to higher paths too.
+
+### Function and universe rules
+
+A generic function constructor accepts `FunextPath@{i j k}`. Its pointwise
+paths are in `j` and its function path is in `k`, with `i, j ≤ k`.
+Map4 additionally takes extensionality for the outer family and the native
+evaluation law. The bridge registers `funext` and `happly_funext` directly.
+The two calls in a strong rule instantiate the former declaration independently.
+The equality registries used by inductive derivation obtain their globals
+from the foundation. Rocq-Elpi's discriminator calls `ap` with six explicit
+arguments, so `DeriveLib.derive_ap` exposes exactly that argument convention.
+
+The arrow and dependent-product generators instantiate each directional
+constructor with `coq.env.global`, then generalize the universes of the
+checked application. Based induction may need a fresh universe strictly
+above its motive. For a small universe `i`, the compiled
+`RelationPath@{i j}` and `RelationSection@{i j}` have just `i < j`.
+`Map4.Has@{i}` and `id_Param44@{i}` have no constraints on `i`.
+The proof of `relation_path_equiv@{i j u}` uses a further fresh level
+with `j < u`.
+Corelib's `eq_sym` and `eq_trans` use the global
+`Logic_lemmas.equality.u0`. The native rules can be instantiated strictly
+above it, as checked by `UniverseTest.above_core_equality`.
 
 A full relation supplies a map, an inverse and both homotopies. HoTTM
 adjointifies these data and `ua` gives `relation_path`. In the other direction,
@@ -45,19 +86,24 @@ The weak dispatcher takes only the two inner class tags. `param.elpi`
 checks source and target sort convertibility, including when separately
 written occurrences of `Type` have fresh universe variables.
 
-### Rocq files
-Here is a quick summary of the goals of each Rocq file :
-- `Stdlib.v`: Mappings from HoTT to the closest corresponding lemma matching in standard Rocq.
-- `Database.v`: Definition of the trocq database, where relations will further be added.
-- `Hierarchy.v`: Creates Rocq objects for trocq parametricity
-- `Param_lemmas.v` and `Common.v`: Some helper lemmas about trocq parametricity
-- `Param_Type.v`, `Param_Prop.v`, `Param_arrow.v`, and `Param_forall.v`: Defines the parametricity translation terms for Type, Prop, ->, and forall respectively.
-  Those files are needed for generic Trocq translations, and 
-- `Param.v`: Defines the `trocq` tactic
-- `Vernac.v`: Defines the `Trocq` vernacular
-- `Param_xxx.v`: Defines the parametricity translation for some common objects.
-- `Trocq.v`: Entrypoint of the library, exports everything that should be available to the end user.
+### Scope of the Corelib dependency
 
+Rocq's tactics, Rocq-Elpi, the sort `Prop`, and the optional relations
+on Rocq's `False`, `bool`, `nat`, `option`, `sum`, `prod` and `list`
+still use Rocq facilities. A relation on `list` still relates Rocq lists.
+Its maps and section laws use native paths. The split graph, relation
+composition, and dependent-pair rule use HoTTM's types directly.
+
+Rocq-Elpi 3.4.0's `derive.param2.db` builds an inductive translation
+reference with `global GRR`. A manually registered polymorphic `prod_R`
+fails there with `Universe polymorphic gref prod_R used with the 'global'
+term constructor`. The stock inductive derivations consequently still have
+their own monomorphic declaration contexts. The function, sort, and native
+path rules are independently universe-polymorphic. The standalone upstream
+paper examples are separate from `test-std`. Several still use the former
+`Iso.Build` or `SplitSurj.Build` APIs, and the modular-arithmetic examples
+also require MathComp. The adapted `nat_ind.v` and `list_option.v` build with
+the pinned toolchain.
 
 ## Elpi
 

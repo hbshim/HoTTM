@@ -11,7 +11,6 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
 Require Import Stdlib Database.
 From elpi Require Import elpi.
 
@@ -101,15 +100,10 @@ Elpi Query lp:{{register-map-classes}}.
 
 Definition sym_rel@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := fun b a => R a b.
 
-Import HoTTNotations.
-
 Register sym_rel as trocq.sym_rel.
 
 Elpi Query lp:{{
-  coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.sym-rel {{:gref lib:trocq.sym_rel}})),
-  coq.elpi.accumulate _ "trocq.db" (clause _ _ (pi UI\
-    trocq.db.paths UI (global {{:gref lib:trocq.paths}})
-  )).
+  coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.sym-rel {{:gref lib:trocq.sym_rel}})).
 }}.
 
 (********************)
@@ -209,15 +203,6 @@ Notation MkUMap := Map4.BuildHas.
 Arguments Map4.BuildHas {A B R}.
 Arguments Param44.BuildRel {A B R}.
 
-Definition id_umap@{i} {A : Type@{i}} : IsUMap (@paths A) :=
-  MkUMap idmap (fun a b r => r) (fun a b r => r) (fun a b r => 1%path).
-
-Definition id_sym_umap@{i} {A : Type@{i}} : IsUMap (sym_rel (@paths A)) :=
-  MkUMap idmap (fun a b r => r^) (fun a b r => r^) (fun a b r => inv_V r).
-
-Definition id_uparam@{i} {A : Type@{i}} : A <=> A :=
-  MkUParam id_umap id_sym_umap.
-
 (* instances of MapN for A = A *)
 (* allows to build id_ParamMN : forall A, ParamMN.Rel A A *)
 
@@ -292,7 +277,7 @@ Proof.
   - exact idmap.
   - exact (fun A B e => e^).
   - exact (fun A B e => e^).
-  - exact (fun A B e => inv_V e).
+  - exact (fun A B e => Equality.Eq.invol e).
 Defined.
 
 Register id_Map0 as trocq.id_map0.
@@ -320,92 +305,4 @@ Elpi Query lp:{{
 
 Elpi Query lp:{{
   std.forall {param-class.all-of-kind all} generate-param-sym.
-}}.
-
-
-
-Definition Prop_id_Map0 {A : Prop} : Map0.Has (@paths A).
-Proof. constructor. Defined.
-
-Definition Prop_id_Map0_sym {A : Prop} : Map0.Has (sym_rel (@paths A)).
-Proof. constructor. Defined.
-
-Definition Prop_id_Map1 {A : Prop} : Map1.Has (@paths A).
-Proof. constructor. exact idmap. Defined.
-
-Definition Prop_id_Map1_sym {A : Prop} : Map1.Has (sym_rel (@paths A)).
-Proof. constructor. exact idmap. Defined.
-
-Definition Prop_id_Map2a {A : Prop} : Map2a.Has (@paths A).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun a b e => e).
-Defined.
-
-Definition Prop_id_Map2a_sym {A : Prop} : Map2a.Has (sym_rel (@paths A)).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun A B e => e^).
-Defined.
-
-Definition Prop_id_Map2b {A : Prop} : Map2b.Has (@paths A).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun a b e => e).
-Defined.
-
-Definition Prop_id_Map2b_sym {A : Prop} : Map2b.Has (sym_rel (@paths A)).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun A B e => e^).
-Defined.
-
-Definition Prop_id_Map3 {A : Prop} : Map3.Has (@paths A).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun a b e => e).
-  - exact (fun a b e => e).
-Defined.
-
-Definition Prop_id_Map3_sym {A : Prop} : Map3.Has (sym_rel (@paths A)).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun A B e => e^).
-  - exact (fun A B e => e^).
-Defined.
-
-Definition Prop_id_Map4 {A : Prop} : Map4.Has (@paths A).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun a b e => e).
-  - exact (fun a b e => e).
-  - exact (fun a b e => 1%path).
-Defined.
-
-Definition Prop_id_Map4_sym {A : Prop} : Map4.Has (sym_rel (@paths A)).
-Proof.
-  unshelve econstructor.
-  - exact idmap.
-  - exact (fun A B e => e^).
-  - exact (fun A B e => e^).
-  - exact (fun A B e => inv_V e).
-Defined.
-
-(* generate Prop_id_ParamMN : forall A, ParamMN.Rel A A for all M N *)
-
-Elpi Query lp:{{
-  std.forall {param-class.all-of-kind all} generate-prop-id-param.
-}}.
-
-(* symmetry property for Prop Param *)
-
-Elpi Query lp:{{
-  std.forall {param-class.all-of-kind all} generate-prop-param-sym.
 }}.

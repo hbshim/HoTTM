@@ -1,4 +1,4 @@
-From Trocq Require Import Trocq TypeWitness RelPaths NativeEquality.
+From Trocq Require Import Trocq TypeWitness RelPaths.
 Require Import HoTTM.Foundation.Equivalence.
 
 (* No bridge has been imported. The weak sort rule works without a
@@ -51,8 +51,8 @@ Section Coherence.
     (∏ x y (r : R x y), comap_in_R R y x (R_in_comap R y x r) = r) →
     Q Y → P X).
   Local Definition observe_coherence X Y (R : Param44.Rel X Y) :=
-    mkParam01 (consume X Y R (fun x y r => from_rocq_eq (R_in_mapK R x y r))
-                             (fun x y r => from_rocq_eq (R_in_comapK R y x r))).
+    mkParam01 (consume X Y R (fun x y r => R_in_mapK R x y r)
+                             (fun x y r => R_in_comapK R y x r)).
   Trocq Use observe_coherence.
   Definition universe_coherence (target : Q Type) : P Type.
   Proof. ltac1:(trocq to (Q Type)). exact target. Defined.
@@ -90,6 +90,21 @@ Section DependentSections.
     exact target.
   Defined.
 End DependentSections.
+
+(* Compile a completed strong transfer strictly above the old global bound.
+   The negative control checks that the historical ceiling is in scope. *)
+Section AboveCoreEquality.
+  Universe i j.
+  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, i < j.
+  Fail Check (@Corelib.Init.Logic.eq_sym Type@{i}).
+  Context (P Q : Type@{j} → Type).
+  Context (consume : ∏ X Y, Param44.Rel@{j} X Y → Q Y → P X).
+  Local Definition observe_above X Y (r : Param44.Rel@{j} X Y) :=
+    mkParam01 (consume X Y r).
+  Trocq Use observe_above.
+  Definition above_core_equality (target : Q Type@{i}) : P Type@{i}.
+  Proof. ltac1:(trocq to (Q Type@{i})). exact target. Defined.
+End AboveCoreEquality.
 
 Print Assumptions equiv_to_param.
 Print Assumptions equiv_to_param_path.

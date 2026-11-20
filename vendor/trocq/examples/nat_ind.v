@@ -12,7 +12,7 @@
 (*****************************************************************************)
 
 Require Import ssreflect.
-From Trocq Require Import Stdlib Trocq.
+From Trocq Require Import Trocq HoTTNotations.
 
 Set Universe Polymorphism.
 
@@ -26,11 +26,11 @@ Hypothesis of_natS : forall n, of_nat (S n) = IS (of_nat n).
 
 (* We only need (2a,3), so it suffices that to_nat is a retraction *)
 Definition RI : Param2a3.Rel I nat :=
- SplitSurj.toParamSym (SplitSurj.Build to_natK).
+ SplitSurj.toParamSym {| Homotopy.rinv := to_nat; Homotopy.isrinv := to_natK |}.
 
 Definition RI0 : RI I0 O. Proof. exact of_nat0. Qed.
 Definition RIS m n : RI m n -> RI (IS m) (S n).
-Proof. by move=> <-; apply: of_natS. Qed.
+Proof. intro q. exact (of_natS n @ Equality.ap IS q). Qed.
 
 Trocq Use RI RI0 RIS.
 

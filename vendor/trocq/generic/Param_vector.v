@@ -32,18 +32,18 @@ Arguments cons {_ _}.
 Definition hd : forall {A : Type} {n : nat}, t A (S n) -> A :=
   fun A n v =>
     match v in t _ m
-    return match m with O => Unit | S _ => A end
+    return match m with O => BasicTypes.One.One | S _ => A end
     with
-    | nil => tt
+    | nil => BasicTypes.One.pt
     | cons _ a _ => a
     end.
 
 Definition tail : forall {A : Type} {n : nat}, t A (S n) -> t A n :=
   fun A n v =>
     match v in t _ m
-    return match m with O => Unit | S k => t A k end
+    return match m with O => BasicTypes.One.One | S k => t A k end
     with
-    | nil => tt
+    | nil => BasicTypes.One.pt
     | cons _ _ v' => v'
     end.
 
@@ -69,14 +69,14 @@ Lemma append_const {A : Type} (a : A) (n1 n2 : nat) :
   append (const a n1) (const a n2) = const a (n1 + n2).
 Proof.
   induction n1.
-  - reflexivity.
-  - simpl. apply ap. assumption.
+  - exact idpath.
+  - simpl. apply Equality.ap. assumption.
 Qed.
 
 Lemma append_comm_cons {A : Type} {n1 n2 : nat} (v1 : t A n1) (v2 : t A n2) (a : A) :
   cons a (append v1 v2) = append (cons a v1) v2.
 Proof.
-  simpl. reflexivity.
+  simpl. exact idpath.
 Defined.
 
 (* vector ~ vector *)
@@ -102,31 +102,23 @@ Definition map :
 
 Definition t0 {A} (v : t A O) : v = nil := match v in t _ m return
      (match m return t A m -> Type with
-       O => fun v => v = nil | S k => fun _ => Unit end) v
-   with nil => 1%path | cons _ _ _ => tt end.
+       O => fun v => v = nil | S k => fun _ => BasicTypes.One.One end) v
+   with nil => 1%path | cons _ _ _ => BasicTypes.One.pt end.
 
 Definition tE {A n} (v : t A (S n)) : v = cons (hd v) (tail v) :=
  (match v in t _ m return
      (match m return t A m -> Type with
-       O => fun _ => Unit | S k => fun v => v = (cons (hd v) (tail v))
+       O => fun _ => BasicTypes.One.One | S k => fun v => v = (cons (hd v) (tail v))
      end) v
-   with nil => tt | cons _ a w => 1%path end).
-
-Lemma path_prodE  {A B : Type} {x x' : A} {y y' : B} :
-  (x, y) = (x', y') -> x = x' /\ y = y'.
-Proof.
-move=> e; split; move: e.
-- by move=> /(ap fst).
-- by move=> /(ap snd).
-Defined.
+   with nil => BasicTypes.One.pt | cons _ a w => 1%path end).
 
 Definition t0P A P (v : t A O) : P nil -> P v := match v in t _ m return
      (match m return t A m -> Type with
-       O => fun v => P nil -> P v | S k => fun _ => Unit end) v
-   with nil => idmap | cons _ _ _ => tt end.
+       O => fun v => P nil -> P v | S k => fun _ => BasicTypes.One.One end) v
+   with nil => idmap | cons _ _ _ => BasicTypes.One.pt end.
 
 Definition tSP A n P : (forall a (v : t A n), P (cons a v)) -> forall v, P v.
-Proof. by move=> Pn v; apply (transport P (tE _)^); apply Pn. Defined.
+Proof. by move=> Pn v; apply (Equality.transport (B := P) (tE _)^); apply Pn. Defined.
 
 Definition map_in_R :
   forall
@@ -139,9 +131,21 @@ elim=> [{n n'}|{n'}n n' nR IHn]/=.
   - by elim/t0P; elim/t0P; constructor.
   - elim/tSP => a v; elim/tSP => a' v' e.
     constructor.
-    + by have@ /(ap hd)/(map_in_R AR) := e.
-    + by have@ /(ap tail)/IHn := e.
+    + by have@ /(Equality.ap hd)/(map_in_R AR) := e.
+    + by have@ /(Equality.ap tail)/IHn := e.
 Defined.
+
+Local Definition cons_path {A n} {a b : A} {v w : t A n}
+  (p : a = b) (q : v = w) : cons a v = cons b w :=
+  Equality.ap (fun x => cons x v) p @ Equality.ap (cons b) q.
+
+Local Lemma head_cons_path {A n} {a b : A} {v w : t A n} (p : a = b) (q : v = w) :
+  Equality.ap hd (cons_path p q) = p.
+Proof. destruct p, q. exact idpath. Defined.
+
+Local Lemma tail_cons_path {A n} {a b : A} {v w : t A n} (p : a = b) (q : v = w) :
+  Equality.ap tail (cons_path p q) = q.
+Proof. destruct p, q. exact idpath. Defined.
 
 Definition R_in_map :
   forall
@@ -150,10 +154,9 @@ Definition R_in_map :
       tR A A' AR n n' nR v v' -> map A A' AR n n' nR v = v'.
 Proof.
   intros A A' AR n n' nR v v'.
-  elim => [|{}n {}n' {}nR a a' aR {}v {}v' _].
-  - reflexivity.
-  - case: _ / (R_in_map AR a a' aR).
-    by elim.
+  elim => [|{}n {}n' {}nR a a' aR {}v {}v' vR q].
+  - exact idpath.
+  - exact (cons_path (R_in_map AR _ _ aR) q).
 Defined.
 
 Definition R_in_mapK : forall
@@ -162,11 +165,15 @@ Definition R_in_mapK : forall
       map_in_R A A' AR n n' nR v v' (R_in_map A A' AR n n' nR v v' vR) = vR.
 Proof.
   move=> A A' AR n n' nR v v'.
-  elim=> [//|{}n {}n' {}nR a a' aR {}v {}v' vR IHvR /=].
-  case: (vR in X in _ = X) / IHvR.
-  elim /(ind_map AR): _.
-  simpl.
-  by case: _ / R_in_map.
+  elim=> [|{}n {}n' {}nR a a' aR {}v {}v' vR ih].
+  - exact idpath.
+  - pose (p := Hierarchy.R_in_map AR _ _ aR).
+    pose (q := R_in_map A A' AR n n' nR v v' vR).
+    pose (h := Equality.ap (Hierarchy.map_in_R AR a a') (head_cons_path p q)
+               @ Hierarchy.R_in_mapK AR a a' aR).
+    pose (k := Equality.ap (map_in_R A A' AR n n' nR v v') (tail_cons_path p q) @ ih).
+    exact (Equality.ap (fun r => consR A A' AR n n' nR a a' r v v' _) h
+           @ Equality.ap (consR A A' AR n n' nR a a' aR v v') k).
 Qed.
 
 Definition tR_sym_f {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR n n')
@@ -178,60 +185,39 @@ Definition tR_sym_t {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR
    {v' : t A' n'} {v : t A n} :
     tR A A' AR n n' (nat_sym _ _ (nat_sym _ _ nR)) v v' -> tR A A' AR n n' nR v v'.
 Proof.
-apply: (transport (fun nR => tR _ _ _ _ _ nR _ _)).
+apply: (Equality.transport (B := fun nR => tR _ _ _ _ _ nR _ _)).
   exact: nat_symK.
 Defined.
 
-Definition tR_sym_tV {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR n n')
-   {v' : t A' n'} {v : t A n} :
-    tR A A' AR n n' nR v v' -> tR A A' AR n n' (nat_sym _ _ (nat_sym _ _ nR)) v v'.
-Proof.
-apply: (transport (fun nR => tR _ _ _ _ _ nR _ _)).
-symmetry; exact: nat_symK. 
-Defined.
-
-Lemma tR_sym_tK A A' AR n n' nR v v' (vR : tR A A' AR n n'
-   (nat_sym _ _ (nat_sym _ _ nR)) v v') :
-      tR_sym_tV AR nR (tR_sym_t AR nR vR) = vR.
-Proof.
-by rewrite /tR_sym_t /tR_sym_tV -transport_pp concat_pV.
-Defined.
-
-Local Notation f := (tR_sym_f _ _).
-Local Notation g := (tR_sym_t _ _).
-Local Notation h := (tR_sym_tV _ _).
+(* The symmetry of successor indices transports the equality of predecessors
+   under S_R. Transporting a cons witness along it acts on the tail. *)
+Local Lemma transport_cons {A A' AR n n'} {h k : natR n n'} (p : h = k)
+  a a' aR v v' (w : tR A A' AR n n' h v v') :
+  Equality.transport (B := fun z => tR A A' AR _ _ z (cons a v) (cons a' v'))
+    (Equality.transport (B := fun z => S_R n n' z = S_R n n' k) p^ idpath)
+    (consR A A' AR n n' h a a' aR v v' w) =
+  consR A A' AR n n' k a a' aR v v'
+    (Equality.transport (B := fun z => tR A A' AR n n' z v v') p w).
+Proof. destruct p. exact idpath. Defined.
 
 Definition tR_sym_fK {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR n n')
   (v : t A n) (v' : t A' n') (vR : tR A A' AR n n' nR v v') :
-     g (f (f vR)) = vR.
+  tR_sym_t AR nR (tR_sym_f _ _ (tR_sym_f _ _ vR)) = vR.
 Proof.
-elim: vR => // {}n {}n' {}nR a a' aR {}v {}v' vR {2}<-/=; rewrite /g/=.
-move: (tR_sym_f _ _ _)=> vR'; move: vR'.
-move: ((nat_symK _ _ _))=> p.
-set f := (X in (X nR _ )).
-by refine (match p as p0 in (_ = nRR)
-return
-forall vR' : tR A A' (sym_rel (sym_rel AR)) n n' (nat_sym n' n (nat_sym n n' nR)) v v',
-transport _ (f nRR (fun t1 : nat_R n n' => S_R n n' t1 = S_R n n' nRR) 1 _ p0^)
-  (consR A A' (sym_rel (sym_rel AR)) n n' (nat_sym n' n (nat_sym n n' nR)) a a' aR v v' vR')
-= consR A A' AR n n' nRR a a' aR v v' (transport _ p0 vR')
-with idpath => _ end
-).
-Qed.
-
-Definition tR_sym_fE {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR n n')
-  (v : t A n) (v' : t A' n') (vR : tR A A' AR n n' nR v v') :
-     f vR = g (f (h vR)).
-Proof. by rewrite -{2}[vR]tR_sym_fK tR_sym_tK tR_sym_fK. Qed.
+  induction vR.
+  - exact idpath.
+  - exact (transport_cons (nat_symK n n' nR) a a' aR v v' _
+           @ Equality.ap (consR A A' AR n n' nR a a' aR v v') IHvR).
+Defined.
 
 Definition tR_sym  (A A' : Type) (AR : A -> A' -> Type) (n n' : nat) (nR : natR n n')
    (v' : t A' n') (v : t A n) :
       sym_rel (tR A A' AR n n' nR) v' v <->> tR A' A (sym_rel AR) n' n (nat_sym _ _ nR) v' v.
 Proof.
   unshelve eexists _, _.
-  - exact: tR_sym_f.
   - move/tR_sym_f/tR_sym_t; exact.
-  - by move=> vR /=; rewrite tR_sym_fK.
+  - exact: tR_sym_f.
+  - intro vR. exact (tR_sym_fK AR nR v v' vR).
 Defined.
 
 Definition Map4 (A A' : Type) (AR : Param44.Rel A A') (n n' : nat) (nR : natR n n') :
