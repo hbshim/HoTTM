@@ -16,4 +16,11 @@ From Trocq Require Import Relnm.
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
-Elpi derive option.
+Inductive option_R (A A' : Type) (R : A -> A' -> Type) : option A -> option A' -> Type :=
+| Some_R x x' (r : R x x') : option_R A A' R (Some x) (Some x')
+| None_R : option_R A A' R None None.
+
+Elpi derive.param2.register "option" "option_R".
+Elpi derive.param2.register "None" "None_R".
+Elpi derive.param2.register "Some" "Some_R".
+#[only(trocq_poly)] Elpi derive option.

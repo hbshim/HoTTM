@@ -1,9 +1,12 @@
 accumulate "Trocq.Elpi.inductives/utils".
-accumulate "elpi.apps.derive.elpi/injection".
 
 shorten derive.algo-utils.{duplicate-arguments, count-args, name-ijs, for-K-get-KI}.
 
 namespace derive.injections {
+
+pred projector i:constructor, i:int, o:term.
+projector K J P :- projK-db K J Stored,
+  derive.algo-utils.fresh-db-term Stored P.
 
 /* for all projectors of type forall Args T, ret
 generate
@@ -71,12 +74,13 @@ build-types-injectors TyParamNo GR [Kn|KNs] [ArgNo|ArgsNos] [KTy|KTys] [PJs|PJss
 
 pred implement-K-injector-J i:int, i:int, i:int, i:int, i:term, o:term.
 implement-K-injector-J 0 J 0 TyParam (prod E Ty _) R :- !,
-  I is J - 1,
   R = {{ fun e:(lp:Ty) => lp:(PL e) }},
   @pi-decl E Ty e\
-    sigma GR TyArgs GRK KArgs A B\
-    ltac.injection? Ty GR TyArgs GRK KArgs A B,
-    ltac.injection.arg-i I J {{lib:@trocq.ap }} GR TyArgs TyParam GRK KArgs A B e [(PL e)].
+    sigma Args K KArgs Proj Defaults Field\
+    derive.algo-utils.constructor-path Ty _ Args K KArgs K _ _,
+    projector K J Proj, std.drop TyParam KArgs Defaults,
+    coq.mk-app Proj {std.append Args Defaults} Field,
+    PL e = {{ lib:@trocq.ap _ _ lp:Field _ _ lp:e }}.
 
 implement-K-injector-J 0 J ArgNo TyParam (prod ArgN1 ArgTy1 a\ (prod ArgN2 ArgTy2 b\ (Bo a b))) (fun ArgN1 ArgTy1 a\ fun ArgN2 ArgTy2 b\ (R a b) ) :- !,
   ArgNon is ArgNo - 1,
@@ -105,7 +109,7 @@ implement-injectors TyParam [ArgNo | ArgNos] [InjTys | InjTyss] [R | RS ] :-
 
 pred for-K-get-projectors i:int, i:list constructor, i:list term, o: list int, o:list (list term).
 for-K-get-projectors TyParamNo KNs KTys ArgsNos PJss :-
-  for-K-get-KI TyParamNo KNs KTys (grk\ i\ p\ projK-db grk i p) ArgsNos PJss.
+  for-K-get-KI TyParamNo KNs KTys projector ArgsNos PJss.
 
 register-def.aux K J C R :-
   coq.env.global (indc K) _,

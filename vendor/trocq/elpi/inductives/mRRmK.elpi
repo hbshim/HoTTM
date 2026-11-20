@@ -39,7 +39,7 @@ feed-injKs InjKs [] [] [] [] InjKs.
 feed-injKs InjKs [] [A1|Args1] [A2|Args2] [Path|Paths] ES :-
   std.map InjKs (x\ r\ sigma TMP\ coq.mk-app x [A1,A2,Path] TMP, r = TMP) NewInjKs,
   feed-injKs NewInjKs [] Args1 Args2 Paths ES.
-feed-injKs InjKs TyArgsDest Args1 Args2 Paths Eqs :-
+feed-injKs InjKs ([_|_] as TyArgsDest) Args1 Args2 Paths Eqs :-
   std.map InjKs (x\ r\ sigma TMP\ coq.mk-app x TyArgsDest TMP, r = TMP) NewInjKs,
   feed-injKs NewInjKs [] Args1 Args2 Paths Eqs.
 
@@ -124,7 +124,7 @@ mix-mRRmK-args [MRRMK| MRRMKs] [Args|Argss] [Eq| Eqs] :-
 pred process-args i:term, i:term, i:int, i:int, i:int, i:term, i:term, i:term, i:term,
 i:list term, i:list term, i:list term, o:term.
 % zero more arguments to process
-process-args Ksrc Kdest 0 0 _ _ Goal _ KR _ _ _ R :-
+process-args Ksrc Kdest 0 0 _ _ Goal _ KR _ _ _ R :- !,
   coq.mk-app Goal [Ksrc, Kdest, KR] EqTy,
   whd EqTy [] _ [IRTy,_,IR],
   R = {{ lib:@trocq.idpath lp:IRTy lp:IR }}.
@@ -175,7 +175,7 @@ find-mRRmK [] [] _ [].
 find-mRRmK [STy| STys][DTy|DTys] IndTy [MRRMK|MRRMKs] :-
   cmp-indt DTy IndTy IndD Ind,
   cmp-indt STy IndTy IndS Ind,
-  coq.safe-dest-app DTy IndD TyArgs,
+  coq.safe-dest-app DTy _ TyArgs,
   mRRmK-db IndS IndD MRRMKS,
   if (Ind = IndD)
     (MRRMK = MRRMKS)
@@ -276,7 +276,7 @@ main GR Prefix Clauses :- std.do! [
   coq.env.global {rm-def (indt GR)} RM,
   mk-mR-type-mRRmK TyParamNo TRTy IndMap TR MR RM MRTy,
   (@keepunivs! => coq.elaborate-skeleton MRTy _ MRTyE ok),
-  coq.env.global (indt GRR) TR,
+  coq.term->gref TR (indt GRR),
   coq.scheme coq.register.scheme.rect_dep (indt GRR) (some RInd),
   coq.prod->fun MRTyE Pred,
   coq.env.indt GRR _ _ _ _ KNRs KTyRs,

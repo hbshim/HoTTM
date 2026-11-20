@@ -71,7 +71,6 @@ generate-relNM GR (pc N M as PC) ReTy Re :-
 
 func main inductive, string -> list prop.
 main GR Prefix Clauses :- std.do! [
-  coq.env.global (indt GR) I,
   std.fold {param-class.all-of-kind all} []
   (PC\ Cls\ Cls'\
     sigma N M C ReTy Re Name FName\
@@ -80,7 +79,8 @@ main GR Prefix Clauses :- std.do! [
     Name is Prefix ^ "rel" ^ {map-class.to_string N} ^ {map-class.to_string M},
     coq.ensure-fresh-global-id Name FName,
     coq.env.add-const FName Re ReTy _ C,
-    Cls' = [trocq.db.param-ind I PC (global (const C))| Cls])
+    Cls' = [(pi t r\ trocq.db.param-ind t PC r :- sigma head\
+        coq.env.global head t, head = indt GR, coq.env.global (const C) r) | Cls])
     RCls,
   Clauses = [trocq.db.param-ind-done GR | RCls],
   std.forall Clauses (x\

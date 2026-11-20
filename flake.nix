@@ -19,13 +19,24 @@
         elpi-version = "3.7.1";  # Underlying Elpi library
       };
 
-    in {
-      devShells.${system}.default = pkgs.mkShellNoCC {
+      # Comparison shell only. Keep the same Rocq, OCaml and underlying Elpi.
+      elpi351 = elpi.overrideAttrs (_: {
+        name = "rocq9.1-elpi-3.5.1";
+        version = "3.5.1";
+        src = pkgs.fetchurl {
+          url = "https://codeload.github.com/LPCIC/coq-elpi/tar.gz/refs/tags/v3.5.1";
+          hash = "sha256-jY4ykX29FBZZ5/0cIZJI6cP0470hnmKCO1RAG9ZcVrs=";
+          name = "coq-elpi-3.5.1.tar.gz";
+        };
+      });
+
+      shell = plugin: pkgs.mkShellNoCC {
         name = "rocq";
 
         shellHook = ''
           export TROCQ_PREFIX="$PWD/.trocq-dev"
-          export TROCQ_BUILD_ROCQPATH="${elpi}/lib/coq/9.1/user-contrib"
+          export TROCQ_ROCQ_ELPI_VERSION="${plugin.version}"
+          export TROCQ_BUILD_ROCQPATH="${plugin}/lib/coq/9.1/user-contrib"
           export ROCQPATH="$TROCQ_PREFIX:$TROCQ_BUILD_ROCQPATH"
           unset COQPATH
         '';
@@ -33,7 +44,7 @@
         packages = [
           pkgs.dune
           rocq
-          elpi
+          plugin
           pkgs.gnumake
           pkgs.coreutils
           pkgs.python3
@@ -46,6 +57,11 @@
           ocaml.merlin
           ocaml.findlib
         ];
+      };
+    in {
+      devShells.${system} = {
+        default = shell elpi;
+        elpi351 = shell elpi351;
       };
     };
 }

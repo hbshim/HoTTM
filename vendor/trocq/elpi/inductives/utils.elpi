@@ -1,5 +1,21 @@
 namespace derive.algo-utils {
 
+% projK-db and isK-db in Rocq-Elpi 3.x store [global Ref] even for a
+% polymorphic declaration. Read that database encoding before constructing a
+% Rocq term, so each use gets its own valid universe instance.
+func fresh-db-term term -> term.
+fresh-db-term (global Ref) T :- coq.env.global Ref T.
+fresh-db-term (pglobal Ref _) T :- coq.env.global Ref T.
+
+% Recognize a native path between two constructor applications. Compare names,
+% while keeping the universe instances in the original endpoints and arguments.
+func constructor-path term -> inductive, list term, constructor, list term, constructor, term, term.
+constructor-path Ty I Args K KArgs L A B :-
+  whd Ty [] Eq [T,A,B], coq.term->gref Eq {{:gref lib:trocq.paths}},
+  whd T [] Head Args, coq.term->gref Head (indt I),
+  whd A [] Left KArgs, coq.term->gref Left (indc K),
+  whd B [] Right _, coq.term->gref Right Ref, Ref = indc L.
+
 func names12 name -> name, name.
 names12 N N1 N2 :- !,
   coq.name-suffix N 1 N1, coq.name-suffix N 2 N2.
@@ -201,7 +217,7 @@ pred cmp-indt i:term, i:term, o:term, o:term.
 cmp-indt T1 T2 R T2Hd:-
     coq.safe-dest-app T1 T1Hd _,
     coq.safe-dest-app T2 T2Hd _,
-    coq.env.global (indt GR) T2Hd,
-    if ( T1Hd = pglobal (indt GR) _) (R = T2Hd) ( R = T1Hd ).
+    coq.term->gref T2Hd Ref,
+    if (T1Hd = pglobal Ref _ ; T1Hd = global Ref) (R = T2Hd) (R = T1Hd).
 
 }

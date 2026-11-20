@@ -181,15 +181,7 @@ implement-injK-types TyParamNo [Kn|KNs] [ArgNo|ArgNos] [InjKTys|InjKTyss] [DestN
   implement-injKs TyParamNo Kn ArgNo InjKTys DestNos R,
   implement-injK-types TyParamNo KNs ArgNos InjKTyss DestNoss RS.
 
-register-db.aux K J C R :-
-  coq.env.global (indc K) Tm,
-    R = (injectionsK-db Tm J (global (const C))).
-register-def.aux K J C R :-
-  coq.env.global (indc K) _,
-    R = (injectionsK-def (indc K) J (const C)).
-register.aux K J C [R1,R2] :-
-  register-db.aux K J C R1,
-  register-def.aux K J C R2.
+register.aux K J C [injectionsK-def (indc K) J (const C)].
 
 func main inductive, string -> list prop.
 main GR Prefix Clauses :- std.do! [

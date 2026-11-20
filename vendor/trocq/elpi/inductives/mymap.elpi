@@ -210,7 +210,9 @@ main GR Prefix C :- do! [
   coq.env.add-const FName R Rty @transparent! Funct,
 
   % generate clause and add to the db
-  mk-clause 0 Lno T T Arity [] (global (const Funct)) Clause,
+  pi a b m\ mk-clause 0 Lno a b Arity [(sigma g\ coq.env.global g a, g = indt GR),
+      (sigma g\ coq.env.global g b, g = indt GR), coq.env.global (const Funct) m] m (Entry a b m),
+  Clause = (pi a b m\ Entry a b m),
   coq.elpi.accumulate _ "derive.mymap.db" (clause _ _ (mymap-def (indt GR) (const Funct))),
   coq.elpi.accumulate _ "derive.mymap.db" (clause _ _ Clause),
   coq.elpi.accumulate _ "derive.mymap.db" (clause _ _ (mymap-done GR)),

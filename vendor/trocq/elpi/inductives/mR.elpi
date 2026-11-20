@@ -87,8 +87,8 @@ build-injEKJ TyParamNo E ETy K J R :-
   whd ETy [] {{lib:@trocq.paths}} [_,A,B],
   whd A [] KA ArgsL,
   whd B [] KB ArgsR,
-  coq.env.global (indc _) KA,
-  coq.env.global (indc _) KB,
+  coq.term->gref KA (indc _),
+  coq.term->gref KB (indc _),
   build-injEKJ-args TyParamNo ArgsL ArgsR InjKJ E InjEKJ,
   coq.elaborate-skeleton InjEKJ _ R _.
 
@@ -120,8 +120,8 @@ pred matrix
     i:int, i: term, i:list term, i:list term, i:list term, i:term, i:list term, i:list term, i:list term,
     i:term, i:term, i:term, o:term.
 matrix YTy TyParamNo K1 TyArgs1 KArgs1 ArgTys1 K2 TyArgs2 KArgs2 ArgTys2 E ETy _ R :-
-  coq.env.global (indc K) K1,
-  coq.env.global (indc K) K2,
+  coq.term->gref K1 (indc K),
+  coq.term->gref K2 Ref, Ref = indc K,
   !,
   param K1 K1 KR,
   coq.mk-app K1 {std.append TyArgs1 KArgs1} LHS,
@@ -129,7 +129,9 @@ matrix YTy TyParamNo K1 TyArgs1 KArgs1 ArgTys1 K2 TyArgs2 KArgs2 ArgTys2 E ETy _
   apply-indR YTy TyParamNo 1 K1 KR TyArgs1 KArgs1 ArgTys1 TyArgs2 KArgs2 ArgTys2 LHS RHS E ETy TyParamNo R.
 
 matrix _ _ _ _ _ _ _ _ _ _ E ETy G R :- !,
-  ltac.discriminate E ETy G R.
+  derive.algo-utils.constructor-path ETy GR Args K _ Other A B, not(K = Other),
+  isK-db K Stored, derive.algo-utils.fresh-db-term Stored IsK,
+  isK-db K IsK =!=> ltac.discriminate! E G R GR Args K A B.
 
 pred implement-mR i:int, i:int, i:term, o:term.
 % all TyParams processed,

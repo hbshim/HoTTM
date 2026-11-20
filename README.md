@@ -19,10 +19,52 @@ theory. The shell supplies the pinned Rocq 9.1 and Rocq-Elpi 3.4.0 toolchain.
 
 Use `make -j8 trocq` for the backend alone. `make -j8 check` also runs
 the upstream `test-std` suite, the native path and strong transfer regressions,
-54 strong arrow and dependent-product cases, and 36 universe cases. The
-complete proof terms and assumption reports are in
-`_build-local/trocq-funext.log` and `_build-local/trocq-univalence.log`.
+54 strong arrow and dependent-product cases, 36 universe cases, and the
+polymorphic inductive regression. Proof terms, universe constraints and
+assumption reports are in `_build-local/trocq-{funext,univalence,inductives}.log`.
 `make -j8 all` additionally attempts the full Dune workspace, including drafts.
+
+## Deriving polymorphic inductive relations
+
+Import `Trocq.Relnm` and request the full hierarchy for a universe-polymorphic
+inductive. This derives the binary relation and its constructors, then all
+36 classes through `rel44`. A missing prerequisite makes the command fail.
+
+```coq
+From Trocq Require Import Relnm.
+Set Universe Polymorphism.
+Inductive Tree@{u} (A : Type@{u}) : Type@{u} :=
+| leaf (x : A)
+| branch (l r : Tree A).
+#[only(trocq_poly)] Elpi derive Tree.
+Check Tree_rel44.
+```
+
+To reuse an existing polymorphic binary relation, register the inductive and
+each constructor first. See `vendor/trocq/generic/Param_prod.v` for the two
+registrations for `prod_R` and `pair_R`. The standard product, list, option
+and sum use this route. Rocq exposes named global carrier levels in the
+arities of these template-polymorphic types. Stock binary derivation can
+copy those levels into the new relation's parameters. The strict command
+diagnoses a fixed global carrier in the translated parameter types.
+
+The minimal stock reproducer is `vendor/trocq/tests/inductives/derive_registered_product.v`.
+The registry probe runs without importing Trocq. On 3.4.0 it expects
+the original `global` diagnostic for both the type and its constructor, and
+when deriving a wrapper containing a product. On 3.5.1 the same inputs pass.
+The Trocq tests run on both versions and check the two actual universe
+instances in each compiled example. The branching-tree test also uses
+`trocq to` and checks that the resulting proof refers to `Tree_rel44`.
+The full generated class for that tree has thousands of generalized universe
+parameters. To repeat the 3.5.1 comparison, use a
+separate worktree so Make, Dune and the writable installation each get fresh
+proof objects.
+
+```sh
+git worktree add --detach ../my-hott-elpi351 HEAD
+cd ../my-hott-elpi351
+nix develop .#elpi351 --command make -j8 check
+```
 
 ## Relation paths
 

@@ -17,6 +17,8 @@ checkout at `fe13a98`. The working two-equality integration is preserved at
 | `std/HoTTNotations.v`, `std/Hierarchy.v`, `std/Common.v`, `std/Param_lemmas.v`, `generic/Trocq.v` | Native paths, sigma types, graph induction and equivalence witnesses |
 | `generic/Param_paths.v`, `Param_sigma.v`, `Param_trans.v`, `Param_vector.v`, `Param_bool.v` | Native evidence for path squares, dependent pairs, composition and stock datatypes |
 | `generic/inductives/{DeriveLib,injK}.v`, `elpi/inductives/{injK,Rm,mRRmK,RsymK,utils}.elpi` | Native elimination, transport and split inverses in derived proofs |
+| `generic/Param_{prod,list,option,sum}.v`, `generic/inductives/Relnm.v` | Polymorphic binary relation and constructor registration, strict derivation entry point |
+| `elpi/inductives/{mymap,injection_lemmas,mR,injK,Rm,sym,symK,mRRmK,relnm,utils}.elpi` | Independent universe instances in map and relation databases, native constructor injection and recursive coherence |
 | `elpi/generation/{hierarchy,param-prop}.elpi`, `elpi/param-class-util.elpi` | Native identity and transport, instance-preserving weakening |
 | `examples/list_option.v`, `examples/nat_ind.v` | Split-map examples using HoTTM inverses |
 | `std/Param_Type.v`, `elpi/generation/param-type.elpi`, `elpi/generation/pparam-type.elpi` | Generate the strong universe rules over full relations and retain the weak sort dispatcher |
@@ -26,7 +28,8 @@ checkout at `fe13a98`. The working two-equality integration is preserved at
 | `README.md`, `INSTALL.md`, `docs/codebase.md` | Editable build and backend documentation |
 
 The new HoTTM-specific components in this subtree are
-`elpi/generation/funext.elpi`, `std/TypeWitness.v`,
+`elpi/generation/funext.elpi`, `elpi/inductives/polymorphic.elpi`,
+`tests/inductives/{registered_product,derive_registered_product,polymorphic}.v`, `std/TypeWitness.v`,
 `std/RelPaths.v`, and this notice. HoTTM owns the foundations in
 `Foundation/Core/` and the registrations and regression tests in `Infra/Trocq/`
 at the parent repository root. The earlier adaptation removed the external

@@ -1,0 +1,62 @@
+% The 3.4 projK entry point constructs [global (indt I)] and recognizes
+% branches using [global (indc K)]. Reuse its projector construction, supplying
+% the actual polymorphic head and selecting a branch by its constructor name.
+func trocq.poly-projectors inductive, string -> list prop.
+trocq.poly-projectors I Prefix Clauses :-
+  coq.env.univpoly? (indt I) _,
+  not((pi msg\ stop msg :- !, fail) ==> derive.exists-indc I (k\ projK-db k _ _)), !,
+  coq.env.global (indt I) Head, coq.env.indt I _ N _ Arity Ks Types,
+  Name is Prefix ^ "proj",
+  (pi j k ctor ret vs ts r\ derive.projK.body-branch j k ctor ret vs ts r :- sigma hd ref mask x ty ctx\
+    coq.safe-dest-app ctor hd _, coq.term->gref hd ref, ref = indc k, !,
+    derive.projK.default-output j mask _ _ _, std.nth j vs x, std.nth j ts ty,
+    std.zip vs ts ctx, derive.projK.exT-close mask ctx vs x ty r _, !) ==>
+    std.map2 Ks Types (derive.projK.for-K Name N Arity Head) Groups,
+  std.flatten Groups Clauses.
+trocq.poly-projectors _ _ [].
+
+% The stock translator reads literal parameter sorts from a template arity.
+% Detect an exposed global carrier before advertising a polymorphic result.
+pred trocq.global-parameter i:term, o:univ.
+trocq.global-parameter (prod _ (sort (typ U)) _) U :- coq.univ.global? U, !.
+trocq.global-parameter (prod _ _ F) U :- pi x\ trocq.global-parameter (F x) U.
+
+func trocq.check-binary inductive ->.
+trocq.check-binary I :-
+  param.gref (indt I) _ R,
+  std.assert! (coq.env.univpoly? R _) "trocq_poly requires a polymorphic binary relation",
+  coq.env.typeof R Ty,
+  if (trocq.global-parameter Ty U)
+     (coq.error "The binary relation for" (indt I) "has a carrier fixed at" U
+                "Register a polymorphic relation and its constructors with derive.param2.register.")
+     true.
+
+pred trocq.poly-done i:inductive.
+trocq.poly-done I :- trocq.db.param-ind-done I,
+  trocq.check-binary I,
+  coq.env.global (indt I) Head, trocq.db.param-ind Head (pc map4 map4) R,
+  if (R = pglobal _ _) true (coq.error "A monomorphic rel44 was already derived for" (indt I)).
+
+% With template polymorphism, env.indt exposes the global template level.
+% Elaborate the arity as a skeleton before isK builds its discriminator.
+func trocq.tags inductive, string -> list prop.
+trocq.tags I _ [] :- (pi msg\ stop msg :- !, fail) ==> derive.exists-indc I (k\ isK-db k _), !.
+trocq.tags I Prefix Tags :-
+  coq.env.global (indt I) Head, coq.env.indt I _ _ _ Arity Ks _,
+  if (coq.env.univpoly? (indt I) _) (A = Arity)
+     (@dropunivs! ==> coq.elaborate-skeleton Arity _ A ok),
+  Name is Prefix ^ "is_",
+  (@keepunivs! ==> std.map Ks (derive.isK.main-K Name Head A) Tags),
+  std.forall Tags (tag\ coq.elpi.accumulate _ "derive.isK.db" (clause _ (before "isK-db:fail") tag)).
+
+func trocq.poly inductive, string -> list prop.
+trocq.poly I Prefix Clauses :- @univpoly! ==> (
+  if (param-done (indt I)) (Binary = [])
+     (@keepunivs! ==> derive.param2.main (indt I) Prefix Binary),
+  (Binary ==> trocq.check-binary I),
+  trocq.poly-projectors I Prefix Projectors,
+  trocq.tags I Prefix Tags,
+  Binary ==> Projectors ==> Tags ==> get-option "only" [get-option "relnm" tt] =!=>
+    get-option "prefix" Prefix =!=> derive.main1 (indt I) ff Strong,
+  std.flatten [Binary, Projectors, Tags, Strong] Clauses
+).

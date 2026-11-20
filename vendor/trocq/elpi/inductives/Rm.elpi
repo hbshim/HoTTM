@@ -145,7 +145,7 @@ main GR Prefix Clauses :- std.do! [
   std.assert! (mymap-def (indt GR) IndMapGR) "derive.Rm: use derive.mymap before",
   mk-mR-type-Rm TyParamNo TRTy {coq.env.global IndMapGR} {{ Type }} TR MRTy,
   (@keepunivs! => std.assert-ok! (coq.elaborate-skeleton MRTy _ MRTyE) "derive.Rm generates illtyped type"),
-  coq.env.global (indt GRR) TR,
+  coq.term->gref TR (indt GRR),
   coq.scheme coq.register.scheme.rect_dep (indt GRR) (some RInd),
   coq.prod->fun MRTyE Pred,
   coq.env.indt GRR _ _ _ _ _ KTyRs,

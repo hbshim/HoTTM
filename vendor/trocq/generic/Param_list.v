@@ -17,7 +17,15 @@ Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 Set Asymmetric Patterns.
 
-Elpi derive list.
+Inductive list_R (A A' : Type) (R : A -> A' -> Type) : list A -> list A' -> Type :=
+| nil_R : list_R A A' R nil nil
+| cons_R x x' (rx : R x x') xs xs' (rs : list_R A A' R xs xs') :
+    list_R A A' R (cons x xs) (cons x' xs').
+
+Elpi derive.param2.register "list" "list_R".
+Elpi derive.param2.register "nil" "nil_R".
+Elpi derive.param2.register "cons" "cons_R".
+#[only(trocq_poly)] Elpi derive list.
 
 Notation listR := list_R.
 Notation nilR := nil_R.
@@ -33,4 +41,4 @@ Definition Param_nil : forall (A A' : Type) (AR : Param00.Rel A A'),
 Definition Param_cons : forall (A A' : Type) (AR : Param00.Rel A A') 
   (a : A) (a' : A') (aR : AR a a')
   (l : list A) (l' : list A') (lR : list_R A A' AR l l'),
-      list_R A A' AR (cons a l) (cons a' l') := @cons_R. 
+      list_R A A' AR (cons a l) (cons a' l') := @cons_R.

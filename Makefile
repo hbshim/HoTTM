@@ -23,3 +23,4 @@ check: trocq
 	$(MAKE) -C vendor/trocq test-std
 	python3 Infra/Trocq/check-funext.py
 	python3 Infra/Trocq/check-univalence.py
+	python3 Infra/Trocq/check-inductives.py
