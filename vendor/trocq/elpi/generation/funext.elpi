@@ -1,0 +1,21 @@
+% The generated concrete rules take ordinary Rocq arguments. The first is
+% extensionality at the result fibers. Map4 also needs it for larger families
+% and needs the evaluation law for the first argument.
+namespace funext-rule {
+  func map-constant string, map-class -> gref.
+  map-constant Kind M GR :-
+    map-class.to_string M Name,
+    Base is "Map" ^ Name ^ "_" ^ Kind,
+    if (map-class.geq M map2b)
+      (coq.locate {calc (Base ^ "_ext")} GR)
+      (coq.locate Base GR).
+
+  func map-proof map-class, term, list term, term, term, term -> term.
+  map-proof M Head Args Ext Outer Beta T :-
+    if (map-class.geq M map2b)
+      (if (M = map4)
+        (coq.mk-app Head {std.append Args [Ext, Outer, Beta]} T)
+        (coq.mk-app Head {std.append Args [Ext]} T))
+      (coq.mk-app Head Args T).
+
+}

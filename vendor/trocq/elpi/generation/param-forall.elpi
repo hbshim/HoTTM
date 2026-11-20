@@ -14,6 +14,8 @@
 accumulate "Trocq.Elpi/data".
 accumulate "Trocq.Elpi/aterm".
 
+accumulate "Trocq.Elpi.generation/funext".
+
 pred generate-param-forall
   i:param-class, i:univ, i:univ, i:univ.variable, i:univ.variable,
   i:univ.variable.
@@ -40,8 +42,8 @@ generate-param-forall (pc M N as Class) Ui Uj Li Lj Lk :-
   trocq.db.rel (pc MB NB) RelB _ RB _ _,
   trocq.db.rel (pc M N) _ BuildRel _ _ _,
   coq.locate "R_forall" RForall,
-  coq.locate {calc ("Map" ^ MStr ^ "_forall")} MapM,
-  coq.locate {calc ("Map" ^ NStr ^ "_forall")} MapN,
+  funext-rule.map-constant "forall" M MapM,
+  funext-rule.map-constant "forall" N MapN,
   coq.locate {calc ("eq_Map" ^ NStr)} EqMapN,
   coq.locate "equiv_flip" EquivFlip,
   ParamSymA = const {trocq.db.param-sym (pc MA NA)},
@@ -107,32 +109,8 @@ generate-param-forall (pc M N as Class) Ui Uj Li Lj Lk :-
             (app [pglobal ParamSymB UIj, app [b, x], app [b', x'],
             app [bR, x, x', xR]])]})
   ]),
-  if (std.mem! [map2b, map3, map4] M) (
-    FunextDecl = true,
-    MapMF = (funext\ a\ a'\ aR\ b\ b'\ bR\
-      app [pglobal MapM UIijk, funext | MapMArgsF a a' aR b b' bR]),
-    if (std.mem! [map2b, map3, map4] N) (
-      MapNF = (funext\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk, funext | MapNArgsF a a' aR b b' bR])
-    ) (
-      MapNF = (_\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk | MapNArgsF a a' aR b b' bR])
-    )
-  ) (
-    MapMF = (_\ a\ a'\ aR\ b\ b'\ bR\
-      app [pglobal MapM UIijk | MapMArgsF a a' aR b b' bR]),
-    if (std.mem! [map2b, map3, map4] N) (
-      FunextDecl = true,
-      MapNF = (funext\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk, funext | MapNArgsF a a' aR b b' bR])
-    ) (
-      FunextDecl = false,
-      MapNF = (_\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk | MapNArgsF a a' aR b b' bR])
-    )
-  ),
   % ParamMN_forall proof
-  DeclF = (funext\
+  DeclF = (ext\ outer\ beta\
     fun `A` (sort (typ Ui)) a\
     fun `A'` (sort (typ Ui)) a'\
     fun `AR` (app [pglobal RelA UIi, a, a']) aR\
@@ -146,27 +124,31 @@ generate-param-forall (pc M N as Class) Ui Uj Li Lj Lk :-
         (prod `a` a x\ app [b, x]),
         (prod `a'` a' x'\ app [b', x']),
         RForallF a a' aR b b' bR,
-        MapMF funext a a' aR b b' bR,
+        {funext-rule.map-proof M (pglobal MapM UIijk)
+            (MapMArgsF a a' aR b b' bR) ext outer beta},
         app [pglobal EqMapN UIk,
           (prod `a'` a' x'\ app [b', x']),
           (prod `a` a x\ app [b, x]),
           EqMapR1F a a' aR b b' bR,
           EqMapR2F a a' aR b b' bR,
           EqMapR1R2EquivF a a' aR b b' bR,
-          MapNF funext a a' aR b b' bR]]
+          {funext-rule.map-proof N (pglobal MapN UIijk)
+            (MapNArgsF a a' aR b b' bR) ext outer beta}]]
   ),
-  % add an additional binder for funext in case it is needed
-  if (FunextDecl) (
-    coq.locate "Funext" Funext,
-    Decl = (fun `H` (global Funext) funext\ DeclF funext)
-  ) (
-    Dummy = (fun `x` (sort (typ Ui)) x\ x),
-    Decl = DeclF Dummy
-  ),
-  ParamForall is "Param" ^ MStr ^ NStr ^ "_forall",
+  BaseName is "Param" ^ MStr ^ NStr ^ "_forall",
+  if (param-class.requires-axiom Class)
+    (coq.locate "FunextPath" Path,
+     if (M = map4 ; N = map4)
+       (coq.locate "FunextBeta" Beta,
+        Decl = fun `ext` (pglobal Path UIij) ext\
+               fun `outer` (pglobal Path UIik) outer\
+               fun `beta` (app [pglobal Beta UIij, ext]) beta\
+                 DeclF ext outer beta)
+       (Decl = fun `ext` (pglobal Path UIij) ext\ DeclF ext _ _),
+     ParamForall is BaseName ^ "_ext")
+    (Decl = DeclF _ _ _, ParamForall = BaseName),
   % this typecheck is very important: it adds L < L1 to the constraint graph
   std.assert-ok! (coq.typecheck Decl _) "generate-param-forall: Decl is ill-typed",
   (@udecl! [Li, Lj, Lk] ff [le Li Lk, le Lj Lk] tt =>
     coq.env.add-const ParamForall Decl _ @transparent! Const),
   coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.param-forall Class Const)).
-

@@ -40,23 +40,17 @@ Arguments ap {A B} f {x y}.
 Register ap as trocq.ap.
 
 (* relation for forall *)
-Monomorphic Axiom Funext : Prop.
-Existing Class Funext.
 Definition apD10 {A} {B : A -> Type} {f g : forall x, B x} (h : f = g)
   : f == g
   := fun x => match h with idpath => 1 end.
-Axiom path_forall : forall `{Funext} {A : Type} {B : A -> Type} (f g : forall x : A, B x),
-  f == g -> f = g.
-Axiom apD10_retr : forall `{Funext} {A: Type} {B : A -> Type} (f g : forall x : A, B x),
-  apD10 o (path_forall f g) == idmap.
-Axiom apD10_sect : forall `{Funext} {A: Type} {B : A -> Type} (f g : forall x : A, B x),
-  (path_forall f g) o apD10 == idmap.
-Axiom apD10_adj : forall `{Funext} {A: Type} {B : A -> Type} (f g : forall x : A, B x),
-  forall x : f = g, apD10_retr f g (apD10 x) = ap apD10 (apD10_sect f g x).
+(* Types of the concrete proofs accepted by the relation constructors. *)
+Definition FunextPath@{i j} :=
+  forall (A : Type@{i}) (B : A -> Type@{j}) (f g : forall x, B x),
+    f == g -> f = g.
 
-Definition path_arrow `{Funext} {A B : Type} (f g : A -> B)
-  : (f == g) -> (f = g)
-  := path_forall f g.
+Definition FunextBeta@{i j} (ext : FunextPath@{i j}) :=
+  forall (A : Type@{i}) (B : A -> Type@{j}) (f g : forall x, B x) (h : f == g),
+    apD10 (ext A B f g h) = h.
 
 Definition equiv_flip@{i k} (A B : Type@{i}) (P : A -> B -> Type@{k}) :
 (forall (a : A) (b : B), P a b) <->> (forall (b : B) (a : A), P a b).
@@ -143,11 +137,6 @@ Definition ap_V {A B : Type} (f : A -> B) {x y : A} (p : x = y) :
 ap f (p^) = (ap f p)^
 :=
 match p with idpath => 1 end. 
-
-Definition apD10_path_forall_cancel `{Funext} :
-  forall {A : Type} {B : A -> Type} {f g : forall x : A, B x} (p : forall x, f x = g x),
-    apD10 (path_forall f g p) = p.
-Proof. intros; by apply apD10_retr. Defined.
 
 Definition transport_apD10 :
   forall {A : Type} {B : A -> Type} {a : A} (P : B a -> Type)

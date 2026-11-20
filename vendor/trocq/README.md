@@ -1,3 +1,8 @@
+# Trocq for HoTTM
+
+This checkout builds the Stdlib backend with concrete function extensionality.
+See [INSTALL.md](INSTALL.md) for the editable build.
+
 <!---
 This file was generated from `meta.yml`, please do not edit manually.
 Follow the instructions on https://github.com/coq-community/templates to regenerate.
@@ -98,8 +103,9 @@ And some commands:
 - `Trocq Use t` to use a translation `t` during the subsequent calls
   to the tactic `trocq`.
 - `Trocq Register Univalence u` to declare a univalence axiom `u`.
-- `Trocq Register Funext fe` to declare a function extensionality
-  axiom `fe`.
+- `Trocq Register Funext path beta` registers a concrete polymorphic path
+  theorem and its pointwise evaluation law. Strong product rules instantiate
+  these declarations when constructing a proof.
 - `Trocq RelatedWith R t1 t2 ...` to associate `t1`, `t2`, ... to `R`.
   Subsequent calls to `trocq with R` will be able to use the translations `t1`,
   `t2`, ...

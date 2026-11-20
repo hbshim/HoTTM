@@ -33,11 +33,6 @@ namespace trocq.data {
     (trocq.db.univalence UG ; trocq.error "Univalence axiom required"), !,
     coq.env.global (const UG) T.
   
-  func funext -> term.
-  funext T :-
-    (trocq.db.funext UG ; trocq.error "Funext axiom required"), !,
-    coq.env.global (const UG) T.
-
   func ttype param-class, param-class -> term.
   ttype (uvar as CA) (uvar as CB) T :- !, 
     declare_constraint (ttype CA CB T) [CA,CB].
@@ -53,25 +48,33 @@ namespace trocq.data {
       (T = app [PPi, MT, NT, {univalence}])
       (T = app [PPi, MT, NT]).
   
+  func product-rule param-class, constant -> term.
+  product-rule (pc M N as C) Rule T :-
+    coq.env.global (const Rule) Head,
+    if (param-class.requires-axiom C)
+      ((trocq.db.funext-proof Path Beta ;
+          trocq.error "Register function extensionality with Trocq Register Funext <path> <beta>"), !,
+       coq.env.global (const Path) Ext,
+       if (M = map4 ; N = map4)
+         (coq.env.global (const Path) Outer,
+          coq.env.global (const Beta) Eval,
+          coq.mk-app Head [Ext, Outer, Eval] T)
+         (coq.mk-app Head [Ext] T))
+      (T = Head).
+
   func arrow param-class -> term.
   arrow (uvar as C) T :- !,
     declare_constraint (arrow C T) [C].
-  arrow (pc _ _ as C) T :- !,
-    trocq.db.param-arrow C Const, !,
-    coq.env.global (const Const) PArr,
-    if (param-class.requires-axiom C)
-      (T = app [PArr, {funext}])
-      (T = PArr).
+  arrow C T :-
+    trocq.db.param-arrow C Rule, !,
+    product-rule C Rule T.
 
   func forall param-class -> term.
   forall (uvar as C) T :- !,
     declare_constraint (forall C T) [C].
   forall C T :-
-    trocq.db.param-forall C Const, !,
-    coq.env.global (const Const) PPi,
-    if (param-class.requires-axiom C)
-      (T = app [PPi, {funext}])
-      (T = PPi).
+    trocq.db.param-forall C Rule, !,
+    product-rule C Rule T.
 
   func r param-class -> term.
   r (uvar as C) T :- !,

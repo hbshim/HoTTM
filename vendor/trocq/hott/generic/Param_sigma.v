@@ -1,1 +1,0 @@
-../../generic/Param_sigma.v

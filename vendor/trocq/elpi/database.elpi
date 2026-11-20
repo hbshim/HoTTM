@@ -98,9 +98,8 @@ pred param-forall o:param-class, o:constant.
 % The univalence axiom, if one was added by `Trocq Register Univalence`
 pred univalence o:constant.
 
-% The functional extentionality axiom, if one was added by `Trocq Register Funext`
-pred funext o:constant.
-
+% Concrete extensionality and beta theorem references, without universe instances.
+pred funext-proof o:constant, o:constant.
 
 %%% TROCQ UI
 

@@ -1,4 +1,3 @@
--arg -indices-matter
 -arg -w -arg +elpi.typechecker
 
 -R . Trocq

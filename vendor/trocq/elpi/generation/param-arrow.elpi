@@ -14,6 +14,8 @@
 accumulate "Trocq.Elpi/data".
 accumulate "Trocq.Elpi/aterm".
 
+accumulate "Trocq.Elpi.generation/funext".
+
 pred generate-param-arrow
   i:param-class, i:univ, i:univ, i:univ.variable, i:univ.variable,
   i:univ.variable.
@@ -40,8 +42,8 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
   trocq.db.rel (pc MB NB) RelB _ RB _ _,
   trocq.db.rel (pc M N) _ BuildRel _ _ _,
   coq.locate "R_arrow" RArrow,
-  coq.locate {calc ("Map" ^ MStr ^ "_arrow")} MapM,
-  coq.locate {calc ("Map" ^ NStr ^ "_arrow")} MapN,
+  funext-rule.map-constant "arrow" M MapM,
+  funext-rule.map-constant "arrow" N MapN,
   coq.locate {calc ("eq_Map" ^ NStr)} EqMapN,
   coq.locate "equiv_flip" EquivFlip,
   ParamSymA = const {trocq.db.param-sym (pc MA NA)},
@@ -89,32 +91,8 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
     a', a, {coq.mk-app ForgetADepNF [a',a,(app [pglobal ParamSymA UIi, a, a', aR])]},
     b', b, {coq.mk-app ForgetBDepNF [b',b,(app [pglobal ParamSymB UIj, b, b', bR])]}
   ]),
-  if (std.mem! [map2b, map3, map4] M) (
-    FunextDecl = true,
-    MapMF = (funext\ a\ a'\ aR\ b\ b'\ bR\
-      app [pglobal MapM UIijk, funext | MapMArgsF a a' aR b b' bR]),
-    if (std.mem! [map2b, map3, map4] N) (
-      MapNF = (funext\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk, funext | MapNArgsF a a' aR b b' bR])
-    ) (
-      MapNF = (_\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk | MapNArgsF a a' aR b b' bR])
-    )
-  ) (
-    MapMF = (_\ a\ a'\ aR\ b\ b'\ bR\
-      app [pglobal MapM UIijk | MapMArgsF a a' aR b b' bR]),
-    if (std.mem! [map2b, map3, map4] N) (
-      FunextDecl = true,
-      MapNF = (funext\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk, funext | MapNArgsF a a' aR b b' bR])
-    ) (
-      FunextDecl = false,
-      MapNF = (_\ a\ a'\ aR\ b\ b'\ bR\
-        app [pglobal MapN UIijk | MapNArgsF a a' aR b b' bR])
-    )
-  ),
   % ParamMN_arrow proof
-  DeclF = (funext\
+  DeclF = (ext\ outer\ beta\
     fun `A` (sort (typ Ui)) a\
     fun `A'` (sort (typ Ui)) a'\
     fun `AR` (app [pglobal RelA UIi, a, a']) aR\
@@ -125,24 +103,29 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
         (prod `_` a _\ b),
         (prod `_` a' _\ b'),
         RArrowF a a' aR b b' bR,
-        MapMF funext a a' aR b b' bR,
+        {funext-rule.map-proof M (pglobal MapM UIijk)
+            (MapMArgsF a a' aR b b' bR) ext outer beta},
         app [pglobal EqMapN UIk,
           (prod `_` a' _\ b'),
           (prod `_` a _\ b),
           EqMapR1F a a' aR b b' bR,
           EqMapR2F a a' aR b b' bR,
           EqMapR1R2EquivF a a' aR b b' bR,
-          MapNF funext a a' aR b b' bR]]
+          {funext-rule.map-proof N (pglobal MapN UIijk)
+            (MapNArgsF a a' aR b b' bR) ext outer beta}]]
   ),
-  % add an additional binder for funext in case it is needed
-  if (FunextDecl) (
-    coq.locate "Funext" Funext,
-    Decl = (fun `H` (global Funext) funext\ DeclF funext)
-  ) (
-    Dummy = (fun `x` (sort (typ Ui)) x\ x),
-    Decl = DeclF Dummy
-  ),
-  ParamArrow is "Param" ^ MStr ^ NStr ^ "_arrow",
+  BaseName is "Param" ^ MStr ^ NStr ^ "_arrow",
+  if (param-class.requires-axiom Class)
+    (coq.locate "FunextPath" Path,
+     if (M = map4 ; N = map4)
+       (coq.locate "FunextBeta" Beta,
+        Decl = fun `ext` (pglobal Path UIij) ext\
+               fun `outer` (pglobal Path UIik) outer\
+               fun `beta` (app [pglobal Beta UIij, ext]) beta\
+                 DeclF ext outer beta)
+       (Decl = fun `ext` (pglobal Path UIij) ext\ DeclF ext _ _),
+     ParamArrow is BaseName ^ "_ext")
+    (Decl = DeclF _ _ _, ParamArrow = BaseName),
   % this typecheck is very important: it adds L < L1 to the constraint graph
   std.assert-ok! (coq.typecheck Decl _) "generate-param-arrow: Decl is ill-typed",
   (@udecl! [Li, Lj, Lk] ff [le Li Lk, le Lj Lk] tt =>

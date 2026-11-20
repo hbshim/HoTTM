@@ -9,9 +9,9 @@
 **/Makefile.rocq
 **/Makefile.rocq.conf
 
-# Symlink to /std/_CoqProject or /hott/_CoqProject
+# Symlink to /std/_CoqProject
 /_CoqProject
-# Symlink to /tests/_CoqProject.std or /tests/_CoqProject.hott
+# Symlink to /tests/_CoqProject.std
 /tests/_CoqProject
 
 # Website

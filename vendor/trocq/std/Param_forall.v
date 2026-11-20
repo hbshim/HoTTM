@@ -64,53 +64,58 @@ Proof.
 Defined.
 
 (* (02a, 2b0) + funext -> 2b0 *)
-Definition Map2b_forall@{i j k} `{Funext}
+Definition Map2b_forall_ext@{i j k}
   {A A' : Type@{i}} (PA : Param02a.Rel@{i} A A')
   {B : A -> Type@{j}} {B' : A' -> Type@{j}}
-  (PB : forall (a : A) (a' : A'), PA a a' -> Param2b0.Rel@{j} (B a) (B' a')) :
+  (PB : forall (a : A) (a' : A'), PA a a' -> Param2b0.Rel@{j} (B a) (B' a'))
+  (ext : FunextPath@{i j}) :
     Map2b.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_forall PA PB)).
-  - move=> f f' fR; apply path_forall => a'.
+  - move=> f f' fR; apply (ext _ _) => a'.
     apply (R_in_map (PB _ _ _)); exact: fR.
 Defined.
 
 (* (04, 30) + funext -> 30 *)
-Definition Map3_forall@{i j k} `{Funext}
+Definition Map3_forall_ext@{i j k}
   {A A' : Type@{i}} (PA : Param04.Rel@{i} A A')
   {B : A -> Type@{j}} {B' : A' -> Type@{j}}
-  (PB : forall (a : A) (a' : A'), PA a a' -> Param30.Rel@{j} (B a) (B' a')) :
+  (PB : forall (a : A) (a' : A'), PA a a' -> Param30.Rel@{j} (B a) (B' a'))
+  (ext : FunextPath@{i j}) :
     Map3.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_forall PA PB)).
   - exact: (Map2a.map_in_R _ (Map2a_forall PA PB)).
-  - move=> f f' fR; apply path_forall => a'.
+  - move=> f f' fR; apply (ext _ _) => a'.
     apply (R_in_map (PB _ _ _)); exact: fR.
 Defined.
 
-Lemma ap_path_forall `{Funext} X Y (f g : forall x : X, Y x) x (e : f == g):
-  ap (fun f => f x) (path_forall f g e) = e x.
-Proof. by rewrite -{2}(apD10_retr _ _ e). Qed.
+Lemma ap_path_forall_ext@{i j} (ext : FunextPath@{i j}) (beta : FunextBeta@{i j} ext)
+  (X : Type@{i}) (Y : X -> Type@{j}) (f g : forall x : X, Y x) x (e : f == g):
+  ap (fun f => f x) (ext X Y f g e) = e x.
+Proof. by rewrite -{2}(beta X Y f g e). Qed.
 
 (* (04, 40) + funext -> 40 *)
-Definition Map4_forall@{i j k} `{Funext}
+Definition Map4_forall_ext@{i j k}
   {A A' : Type@{i}} (PA : Param04.Rel@{i} A A')
   {B : A -> Type@{j}} {B' : A' -> Type@{j}}
-  (PB : forall (a : A) (a' : A'), PA a a' -> Param40.Rel@{j} (B a) (B' a')) :
+  (PB : forall (a : A) (a' : A'), PA a a' -> Param40.Rel@{j} (B a) (B' a'))
+  (ext : FunextPath@{i j}) (outer : FunextPath@{i k}) (beta : FunextBeta@{i j} ext) :
     Map4.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists
     (Map1.map@{k} _ (Map1_forall PA PB))
-    (Map3.map_in_R _ (Map3_forall PA PB))
-    (Map3.R_in_map _ (Map3_forall PA PB)).
+    (Map3.map_in_R _ (Map3_forall_ext PA PB ext))
+    (Map3.R_in_map _ (Map3_forall_ext PA PB ext)).
   move=> f f' fR /=.
-  apply path_forall@{i k} => a.
-  apply path_forall@{i k} => a'.
-  apply path_forall => aR.
+  apply (outer _ _) => a.
+  apply (outer _ _) => a'.
+  apply (ext _ _) => aR.
   elim/(ind_comapP PA): _ => {a aR}.
-  rewrite ap_path_forall.
+  rewrite (ap_path_forall_ext ext beta).
   by elim/(ind_map (PB (comap PA a') a' (comap_in_R PA a' (comap PA a') 1))): _ _ / _.
- Qed.
+Qed.
+
 (* Param_forallMN : forall A A' AR B B' BR,
      ParamMN.Rel (forall a, B a) (forall a', B' a') *)
 

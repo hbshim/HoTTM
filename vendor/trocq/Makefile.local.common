@@ -3,6 +3,9 @@ ELPIINSTALL=$(COQLIBINSTALL)/Trocq/Elpi
 ELPIFILES=$(shell find ../elpi/ -type f -name *.elpi)
 ELPITARGETS=$(patsubst ../elpi/%,$(ELPIINSTALL)/%,$(ELPIFILES))
 
+# Rocq dependencies do not track every transitive Elpi accumulate.
+$(VOFILES): $(ELPIFILES)
+
 $(ELPIINSTALL)/%.elpi : ../elpi/%.elpi
 	@install -Dm 0644 $< $@
 	echo INSTALL $< $@

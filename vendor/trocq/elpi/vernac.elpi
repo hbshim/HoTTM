@@ -36,25 +36,20 @@ main [str "Register", str "Univalence", str S] :- !, std.do! [
   logging.info (coq.info "Univalence axiom successfully registered.")
 ].
 
-% command to register the funext axiom
-main [str "Register", str "Funext", str S] :- !, std.do! [
-  std.assert! (coq.locate S GR) "unknown global reference",
-  coq.univ-instance UI0 [],
-  @uinstance! UI0 => coq.env.global GR F,
-  coq.locate "Funext" GRF,
-  @uinstance! UI0 => coq.env.global GRF ExpectedFTy,
-  coq.typecheck F FTy ok,
-  std.assert-ok! (coq.unify-eq FTy ExpectedFTy) {std.string.concat "" [
-    "type mismatch, expected ",
-    {coq.term->string ExpectedFTy},
-    ", got ",
-    {coq.term->string FTy},
-    "."
-  ]},
-  GR = const Const,
-  coq.elpi.accumulate _ "trocq.db"
-    (clause _ _ (trocq.db.funext Const)),
-  logging.info (coq.info "Function extensionality axiom successfully registered.")
+% Register concrete extensionality and its evaluation law.
+main [str "Register", str "Funext", str S, str B] :- !, std.do! [
+  std.assert! (coq.locate S (const Path)) "expected a global path theorem",
+  std.assert! (coq.locate B (const Beta)) "expected a global beta theorem",
+  coq.env.global (const Path) Ext,
+  coq.env.global (const Beta) Eval,
+  coq.locate "Trocq.Stdlib.FunextBeta" Signature,
+  coq.typecheck Ext _ ok,
+  coq.typecheck Eval EvalTy ok,
+  coq.env.global Signature BetaSignature,
+  coq.mk-app BetaSignature [Ext] Expected,
+  std.assert-ok! (coq.typecheck Expected _) "expected a concrete path_forall theorem",
+  std.assert-ok! (coq.unify-eq EvalTy Expected) "beta theorem does not match path_forall",
+  coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.funext-proof Path Beta))
 ].
 
 % command to add custom witnesses to the database
@@ -201,7 +196,7 @@ usage-msg U :-
   std.string.concat "\n" [
     "usage:",
     "- Trocq Register Univalence <u>",
-    "- Trocq Register Funext <f>",
+    "- Trocq Register Funext <path> <beta>",
     "- Trocq Use <RTrocq>+",
     "- Trocq RelatedWith <Relation> <RTrocq>+",
     "- Trocq Logging (\"off\"|\"info\"|\"debug\"|\"trace\")",

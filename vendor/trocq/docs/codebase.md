@@ -15,7 +15,7 @@ To achieve this, Rocq files are separated in three folders:
 - `generic/` contains files common to both version
 
 Files in `std/` and in `hott/` should only differ on their implementations, in order to keep the same interface for users
-of trocq-std or for those of trocq-hott.
+of the Stdlib backend.
 
 ### Rocq files
 Here is a quick summary of the goals of each Rocq file :
