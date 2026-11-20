@@ -9,11 +9,10 @@ Require Export Ltac2.Ltac2 HoTTM.Foundation.Notations.
 Definition id (A : Type) := (λ(x:A)↦x): A→A.
 
 Module Map.
-  Definition const (A:Type) {B:Type} (b:B) := (λ (_:A) ↦ b): A→B.
-
   Definition compose {A B C : Type} (f: A→B) (g:B→C) :=
     (λ (x:A) ↦ (g (f x))) : A → C.
 End Map.
+
 
 Module Sig.
   Inductive Sigma (A:Type) (B:A→Type) : Type :=
@@ -23,6 +22,10 @@ Module Sig.
   Arguments pair {A B} _ _.
   Arguments pr1 {A B} _.
   Arguments pr2 {A B} _.
+
+  Definition trocq_exist {A:Type} (B:A→Type) (x:A) (y:B x) : Sigma A B :=
+    @Sig.pair A B x y.
+  Register trocq_exist as trocq.exist.
 End Sig.
 
 Module Sum.
@@ -65,7 +68,7 @@ Module BasicTypeNotations.
     (Sig.Sigma _ (λ x ↦ .. (Sig.Sigma _ (λ y ↦ B)) .. )): type_scope.
 
   Notation "A '×' B" :=
-    (Sig.Sigma A (Map.const A B)): type_scope.
+    (Sig.Sigma A (λ (_:A) ↦ B)): type_scope.
 
   Notation pr₁ := Sig.pr1.
   Notation pr₂ := Sig.pr2.

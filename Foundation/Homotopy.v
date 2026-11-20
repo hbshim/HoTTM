@@ -2,6 +2,9 @@ Require Export HoTTM.Foundation.Equality.
 
 Delimit Scope function_scope with hmtp.
 
+Ltac2 construct0 () := unshelve econstructor.
+Ltac2 Notation "construct" := construct0 ().
+
 Definition homotopy {A: Type} {B: A → Type} (f g : (∏ (x:A), B x))
   := ∏ (x:A), ((f x) = (g x) :> (B x)).
 
@@ -10,369 +13,282 @@ Bind Scope function_scope with homotopy.
 Arguments homotopy {_ _} f g.
 
 Notation "f '∼' g" := (homotopy f g) : function_scope.
-Notation "f '∼' g : A '→' B" := (@homotopy A (Map.const A B) f g) : function_scope.
+(* Notation "f '∼' g : A '→' B" := (@homotopy A (λ (_:A) ↦ B) f g) : function_scope. *)
 
-Module Homotopy.
+(* naturality_of_homotopy *)
+Theorem naturality  {A B:Type} {f g:A→B} (H:f∼g) {x y:A} (p:x=y)
+  : (ap f p) · (H y) = (H x) · (ap g p).
+Proof.
+  elim p. clear x y p. intros x.
+  change ((refl (f x))· (H x) = (H x)·(refl (g x))).
+  rhs (H x).
+  exact (Eq.counit (H x)).
+  exact (Eq.unit (H x)).
+Defined.
 
-  Theorem naturality  (* naturality_of_homotopy *)
-    : ∏ {A B: Type} {f g: A → B} (H: f ∼ g) (x y: A) (p: x = y),
-      (H x) · (ap g p) = (ap f p) · (H y).
-  (* Homotopy as a natural transformation between functions *)
-  Proof.
-    intros A B f g H x y p. elim p. intros x₀.
+Definition inv {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} :=
+  (λ H x ↦ (H x)⁻¹) : (f∼g) → (g∼f).
 
-    assert (L : (H x₀ · ap g (refl x₀)) = (H x₀)).
-    simpl. exact ((Eq.counit (H x₀))⁻¹).
+Local Notation "H '⁻¹'" := (inv H%_hmtp) : function_scope.
 
-    assert (R : (ap f (refl x₀) · H x₀ = (H x₀))).
-    assert (R₀ : ap f (refl x₀) = refl (f x₀)).
-    simpl. exact (refl (refl (f x₀))).
-    assert (R₁ : (ap f (refl x₀) · H x₀) = (refl (f x₀)) · H x₀).
-    exact (ap (fun X => (X · (H x₀))) R₀). clear R₀.
-    assert (R₂ : (refl (f x₀) · H x₀) = (H x₀)).
-    exact (Eq.unit(H x₀)).
-    exact (R₁ · R₂).
+Definition unit {A B: Type} (f: A → B) (g: B → A) := ((id A) ∼ (g∘f)).
+Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
 
-    exact (L · R⁻¹).
-  Defined.
+Inductive LeftInverse {A B: Type} (f: A → B) := {
+    linv :> B → A;
+    islinv : @unit A B f linv
+  }.
+Arguments linv {A B} f {_}.
 
-  Definition inv {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} :=
-    (λ H x ↦ (H x)⁻¹) : (f∼g) → (g∼f).
+Inductive RightInverse {A B: Type} (f: A → B) := {
+    rinv :> B → A;
+    isrinv : @counit A B f rinv
+  }.
+Arguments rinv {A B} f {_}.
 
-  Local Notation "H '⁻¹'" := (inv H%_hmtp) : function_scope.
+(* Definition linv {A B: Type} (f: A → B) := ∑ (g: B → A), (unit f g). *)
+(* Definition linv_fun {A B: Type} (f: A → B) := (λ (G: linv f) ↦ (G.1)). *)
+(* Coercion linv_fun : linv >-> Funclass. *)
 
-  Definition unit {A B: Type} (f: A → B) (g: B → A) := ((id A) ∼ (g∘f)).
-  Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
+(* Definition rinv {A B: Type} (f: A → B) := ∑ (g: B → A), (counit f g). *)
+(* Definition rinv_fun {A B: Type} (f: A → B) := (λ (G: rinv f) ↦ (G.1)). *)
+(* Coercion rinv_fun : rinv >-> Funclass. *)
 
-  Definition linv {A B: Type} (f: A → B) := ∑ (g: B → A), (unit f g).
-  Definition linv_fun {A B: Type} (f: A → B) := (λ (G: linv f) ↦ (G.1)).
-  Coercion linv_fun : linv >-> Funclass.
+Inductive QuasiInverse {A B: Type} (f: A → B) := {
+    qinv :> B → A;
+    islqinv : @unit A B f qinv;
+    isrqinv : @counit A B f qinv;
+  }.
+Arguments qinv {A B} f {_}.
 
-  Definition rinv {A B: Type} (f: A → B) := ∑ (g: B → A), (counit f g).
-  Definition rinv_fun {A B: Type} (f: A → B) := (λ (G: rinv f) ↦ (G.1)).
-  Coercion rinv_fun : rinv >-> Funclass.
+(* Definition qinv {A B: Type} (f: A → B) := *)
+(*   ∑ (g: B → A), ((unit f g)×(counit f g)). *)
+(* Definition qinv_fun {A B: Type} (f: A → B) := (λ (G: qinv f) ↦ (G.1)). *)
+(* Coercion qinv_fun : qinv >-> Funclass. *)
 
-  Definition qinv {A B: Type} (f: A → B) :=
-    ∑ (g: B → A), ((unit f g)×(counit f g)).
-  Definition qinv_fun {A B: Type} (f: A → B) := (λ (G: qinv f) ↦ (G.1)).
-  Coercion qinv_fun : qinv >-> Funclass.
+Definition qinv_to_linv {A B: Type} (f: A → B) (g: QuasiInverse f):=
+  {| linv := g; islinv := islqinv f g |} : (LeftInverse f).
 
-  Definition qinv_to_linv {A B: Type} (f: A → B)
-    := (fun (G: qinv f) => ((pr₁ G), (pr₁ (pr₂ G))))
-      : (qinv f) → (linv f).
-  Coercion qinv_to_linv : qinv >-> linv.
+Definition qinv_to_rinv {A B: Type} (f: A → B) (g: QuasiInverse f):=
+  {| rinv := g; isrinv := isrqinv f g |} : (RightInverse f).
 
-  Definition qinv_to_rinv {A B: Type} (f: A → B)
-    := (fun (G: qinv f) => ((pr₁ G), (pr₂ (pr₂ G))))
-      : qinv f → rinv f.
-  Coercion qinv_to_rinv : qinv >-> rinv.
+Inductive BiInverse {A B: Type} (f: A → B) := {
+    lbiinv : LeftInverse f;
+    rbiinv : RightInverse f;
+  }.
+(* Definition biinv {A B: Type} (f: A → B) := (linv f) × (rinv f). *)
 
-  Definition biinv {A B: Type} (f: A → B) := (linv f) × (rinv f).
+Theorem iff_qinv_biinv {A B:Type} (f:A→B):(QuasiInverse f)↔(BiInverse f).
+Proof.
+  refine '(_, _).
+  - intros g.
+    exact {| lbiinv := {| linv := g; islinv := islqinv f g |};
+            rbiinv := {| rinv := g; isrinv := isrqinv f g|} |}.
+  - hnf. intros biinv.
+    pose (g := (lbiinv f biinv)).
+    pose (η := (islinv f (lbiinv f biinv))).
+    pose (h := (rbiinv f biinv)).
+    pose (ϵ := (isrinv f (rbiinv f biinv))).
+    pose (γ := (λ (y:B) ↦ (ap g (ϵ y)) ⁻¹·(η (h y))⁻¹): g ∼ h).
+    exact {| qinv := g;
+            islqinv := η;
+            isrqinv := (λ y ↦ (ap f (γ y)) · (ϵ y)) |}.
+Defined.
 
-  Theorem iff_qinv_biinv {A B: Type} (f: A → B): (qinv f) ↔ (biinv f).
-  Proof.
-    refine '(_, _).
-    - intro H₀. elim H₀. intros g H. elim H.
-      exact (λ η ϵ ↦ ((g, η), (g, ϵ))).
-    - intro Hbi; elim Hbi; clear Hbi.
-      intros G; elim G. intros g η; clear G.
-      intros H; elim H; intros h ϵ; clear H.
-      assert (γ : g ∼ h).
-      intro y. exact ((ap g (ϵ y)) ⁻¹·(η (h y))⁻¹).
-      exact (g, ((λ x ↦ η x), (λ y ↦ (ap f (γ y)) · (ϵ y)))).
-  Defined.
+Theorem apHmtp {A:Type} (f: A → A) (H: f ∼ (id A)) (x: A):
+  (ap f (H x)) =(H (f x)).
+(* HoTTBook 2.4.4 *)  (* ap_homotopy *)
+Proof.
+  apply (Eq.rcancel (H x)).
+  rhs (H (f x)·ap (id A) (H x)). cancel. exact (apId (H x)).
+  exact (naturality H (H x)).
+Defined.
 
-  Theorem apHmtp {A:Type} (f: A → A) (H: f ∼ (id A)) (x: A):
-    (ap f (H x)) =(H (f x)).
-  (* HoTTBook 2.4.4 *)  (* ap_homotopy *)
-  Proof.
-    assert (H₀ : (H (f x)) · (ap (id A) (H x)) = (ap f (H x)) · (H x)).
-    exact (Homotopy.naturality H (f x) x (H x)).
+Section HomotopyCoherence.
+  Context {A B: Type} {f:A→B} {g:B→A}.
 
-    assert (H₁ : (H (f x)) · ap (id A) (H x) = (H (f x)) · H x).
-    exact (ap (fun X => (H (f x) · X)) (apId (H x))).
+  Inductive RightCoherence (ϵ: (f∘g) ∼ (id B)) := {
+      (* mnemonic: involves the function f on the right of (g∘f) *)
+      rcoh : (id A)∼(g∘f);
+      isrcoh: ∏ (x:A), (ap f (rcoh x)) = (ϵ (f x))⁻¹;
+    }.
 
-    assert (H₂ : H (f x) · H x = ap f (H x) · H x).
-    exact (H₁⁻¹ · H₀). clear H₀ H₁.
+  Inductive LeftCoherence (η: (id A) ∼ (g∘f)) := {
+      (* mnemonic: involves the function g on the left of (g∘f) *)
+      lcoh : (f∘g)∼(id B);
+      islcoh: ∏ (y:B), (ap g (lcoh y)) = (η (g y))⁻¹
+    }.
 
-    assert (H₃ : H (f x) · H x · (H x) ⁻¹ = ap f (H x) · H x · (H x) ⁻¹).
-    exact (ap (fun X => (X · (H x)⁻¹)) H₂). clear H₂.
-
-    assert (H₄ : H (f x) · (H x · (H x) ⁻¹) = ap f (H x) · (H x · (H x) ⁻¹)).
-    exact ((Eq.assoc (H (f x)) (H x) (H x)⁻¹) · (H₃) ·
-             (Eq.assoc (ap f (H x)) (H x) ((H x) ⁻¹))⁻¹). clear H₃.
-
-    assert (H₅ : (H (f x) = H (f x) · (H x · (H x) ⁻¹))
-                   × (ap f (H x) · (H x · (H x) ⁻¹) = (ap f (H x)))).
-    refine '(_, _).
-    - assert (H₆ : H (f x) · (refl (f x)) = H (f x) · (H x · (H x) ⁻¹)).
-      exact (ap (fun X => (H (f x) · X)) (Eq.rinv (H x))⁻¹).
-      assert (H₇ : H (f x) = H (f x) · refl (f x)).
-      exact (Eq.counit (H (f x))).
-      exact (H₇ · H₆).
-    - assert (H₈ : ap f (H x) · (H x · (H x) ⁻¹) = ap f (H x) · (refl (f x))).
-      exact (ap (fun X => (ap f (H x) · X)) (Eq.rinv (H x))).
-      assert (H₉ : ap f (H x) · refl (f x) = ap f (H x)).
-      exact ((Eq.counit (ap f (H x)))⁻¹).
-      exact (H₈ · H₉).
-    - elim H₅; intros H₁₀ H₁₁; clear H₅.
-      exact (H₁₀ · H₄ · H₁₁)⁻¹.
-  Defined.
-
-  Definition islcoh {A B: Type} {f:A→B} {g:B→A}
-    (η: (id A) ∼ (g∘f)) (ϵ:(f∘g)∼(id B)) :=
-    ∏ (y:B), (ap g (ϵ y)) = (η (g y))⁻¹.
-
-  Definition isrcoh {A B: Type} {f:A→B} {g:B→A}
-    (η: (id A) ∼ (g∘f)) (ϵ:(f∘g)∼(id B)) :=
-    ∏ (x:A), (ap f (η x)) = (ϵ (f x))⁻¹.
-
-  Definition lcoh {A B: Type} {f:A→B} {g:B→A} (η: (id A) ∼ (g∘f))
-    (* mnemonic: involves the function g on the left of (g∘f) *)
-    := ∑ (ϵ:(f∘g)∼(id B)), (islcoh η ϵ).
-
-  Definition rcoh {A B: Type} {f:A→B} {g:B→A} (ϵ: (f∘g) ∼ (id B))
-    (* mnemonic: involves the function f on the right of (g∘f) *)
-    := ∑ (η:(id A)∼(g∘f)), (isrcoh η ϵ).
-
-  Theorem lcoh_to_rcoh {A B: Type} {f:A→B} {g:B→A}
-    (η: (id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)):
-    (islcoh η ϵ) → (isrcoh η ϵ).
+  Theorem lcoh_to_rcoh (η: (id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)):
+    (∏ (y:B), ap g (ϵ y) = (η (g y))⁻¹)→(∏ (x:A), ap f (η x) = (ϵ (f x))⁻¹).
   (* HoTT Book, Lem 4.2.2 "(ϵ,_) : lcoh(η) ↔ (η,_) : rcoh(ϵ)" *)
   Proof.
     intros υ x.
 
-    set (GL := (ap f (η x))).
-    set (GR := (ϵ (f x))).
+    (* naturality of η, followed by cancellation. *)
+    assert (ηnat: (η x)·(η ((g∘f) x)) = (η x)·(ap (g∘f) (η x))).
+    {
+      exact (((ap (λ q ↦ q·(η ((g∘f) x))) (apId (η x)))⁻¹)
+               ·(naturality η (η x))).
+    }
+    assert (ηself: (ap (g∘f) (η x)) = (η ((g∘f) x))).
+    {
+      exact ((Eq.lcancel (η x) ηnat)⁻¹).
+    }
 
-    pose (ηnat
-          := (Homotopy.naturality η x ((g∘f) x) (η x))).
-    assert (ηnat₀ : GL · ap (f∘g∘f) (η x) = GL · (ap f (η ((g ∘ f) x)))).
-    lhs (ap f (η x · ap (g ∘ f) (η x))).
-    lhs (GL · (ap f (ap (g∘f) (η x)))).
-    cancel.
-    exact (apCompose (g∘f) f (η x)).
-    lhs (ap f ((η x) · (ap (g ∘ f) (η x)))).
-    exact ((apConcat f (η x) (ap (g ∘ f) (η x)))⁻¹).
-    exact (refl (ap f (η x · ap (g ∘ f) (η x)))).
-    rhs (ap f ((η x) · (η ((g ∘ f) x)))).
-    exact ((apConcat f (η x) (η ((g ∘ f) x)))).
-    apply (ap (ap f)).
-    rhs (ap (id A) (η x) · η ((g ∘ f) x)).
-    cancel. exact (apId (η x)). exact ηnat. clear ηnat.
+    (* Express η at g(f x) using the given left coherence. *)
+    assert (ηcoh: (η ((g∘f) x)) = (ap g (ϵ (f x)))⁻¹).
+    {
+      exact (( (ap (λ q ↦ Eq.inv q) (υ (f x)))·(Eq.invol (η ((g∘f) x))) )⁻¹).
+    }
 
-    assert (ηnat₁ : GL · ap (f ∘ g ∘ f) (η x)
-                    = GL · (ap (f∘g) (ϵ (f x))⁻¹)).
-    cancel.
-    rhs (ap f (η ((g∘f) x))).
-    rhs (ap f (ap g (ϵ (f x)))⁻¹).
-    lhs (ap f (ap g ((ϵ (f x))⁻¹))).
-    apply (ap (ap f)).
-    exact ((apInv g (ϵ (f x)))⁻¹).
-    rhs (ap f (ap g ((ϵ (f x))⁻¹))).
-    exact ((apCompose g f ((ϵ (f x))⁻¹))⁻¹).
-    apply (ap (ap f)).
-    exact (refl (ap g (ϵ (f x)) ⁻¹)).
-    apply (ap (ap f)).
-    apply inveq_to_eqinv.
-    inverse.
-    exact (υ (f x)).
-    (* `Check (eqlcancel GL ηnat₀)` works but not with `exact` *)
-    exact (@Eq.lcancel B (f x) ((f∘g∘f) x) ((f∘g∘f∘g∘f) x)
-             GL (ap (f ∘ g ∘ f) (η x)) (ap f (η ((g ∘ f) x))) ηnat₀).
-    clear ηnat₀.
-    assert (ηnat₂ : GL · ap (f∘g∘f) (η x) = GL · (ϵ ((f∘g∘f) x)) ⁻¹).
-    lhs (GL · ap (f ∘ g) (ϵ (f x)) ⁻¹). exact ηnat₁.
-    cancel.
-    lhs ((ap (f ∘ g) (ϵ (f x)))⁻¹).
-    exact (apInv (f∘g) (ϵ (f x))).
-    apply inveq_to_eqinv.
-    lhs (ap (f∘g) (ϵ (f x))).
-    exact (Eq.invol (ap (f ∘ g) (ϵ (f x)))).
-    exact (apHmtp (f∘g) ϵ (f x)).
-    clear ηnat₁.
+    (* Apply f and use the self-naturality of ϵ. *)
+    assert (triangle: (ap (f∘g) (ap f (η x))) = ((ϵ ((f∘g) (f x)))⁻¹)).
+    {
+      exact (
+          (apCompose f (f∘g) (η x))⁻¹
+            · apCompose (g∘f) f (η x)
+            · ap (ap f) ηself
+            · ap (ap f) ηcoh
+            · apInv f (ap g (ϵ (f x)))
+            · ap (λ q ↦ Eq.inv q) ((apCompose g f (ϵ (f x)))⁻¹)
+            · ap (λ q ↦ Eq.inv q) (apHmtp (f∘g) ϵ (f x))).
+    }
 
-    assert (ηnat₃: (ap (f ∘ g ∘ f) (η x)) = ((ϵ ((f ∘ g ∘ f) x))⁻¹)).
-    exact (@Eq.lcancel B (f x) ((f∘g∘f) x) ((f∘g∘f∘g∘f) x)
-             GL (ap (f ∘ g ∘ f) (η x)) ((ϵ ((f ∘ g ∘ f) x)) ⁻¹) ηnat₂).
-    clear ηnat₂.
+    (* Naturality of ϵ turns this into an inverse equation. *)
+    assert (invEq: (ϵ (f x))·(ap f (η x)) = (refl ((f∘g) (f x)))).
+    {
+      exact (
+          ap (λ q ↦ ϵ (f x) · q) ((apId (ap f (η x)))⁻¹)
+            · (naturality ϵ (ap f (η x)))⁻¹
+            · ap (λ q ↦ q · (ϵ ((f∘g) (f x)))) triangle
+            · Eq.linv (ϵ ((f∘g) (f x)))).
+    }
 
-    pose (ϵnat := (Homotopy.naturality ϵ (f x) ((f∘g∘f) x) (ap f (η x)))).
-    change (ϵ (f x)) with GR in ϵnat.
-    assert (ϵnat₀ : GR · GL = (ap (f∘g∘f) (η x)) · ϵ ((f∘g∘f) x)).
-    lhs (GR · ap (id B) (ap f (η x))).
-    cancel. exact ((apId (ap f (η x)))⁻¹).
-    rhs (ap (f ∘ g) (ap f (η x)) · ϵ ((f ∘ g ∘ f) x)).
-    cancel.
-    exact ((apCompose f (f∘g) (η x))⁻¹).
-    exact ϵnat. clear ϵnat.
-
-    assert (ϵnat₁: GR · GL = (refl ((f∘g∘f) x))).
-    rhs (ap (f ∘ g ∘ f) (η x) · ϵ ((f ∘ g ∘ f) x)).
-    lhs (((ϵ ((f ∘ g ∘ f) x)) ⁻¹) · (ϵ ((f ∘ g ∘ f) x))).
-    cancel. exact ηnat₃. clear ηnat₃.
-    exact (Eq.linv (ϵ ((f ∘ g ∘ f) x))).
-    exact (ϵnat₀). clear ϵnat₀.
-
-    apply (@Eq.lcancel B ((f∘g∘f) x) (f x) ((f∘g∘f) x) GR GL (GR⁻¹)).
-    rhs (refl ((f ∘ g ∘ f) x)).
-    exact ((Eq.rinv GR)⁻¹).
-
-    exact ϵnat₁.
+    exact (Eq.lcancel (ϵ (f x)) (invEq·(Eq.rinv (ϵ (f x)))⁻¹)).
   Defined.
+End HomotopyCoherence.
 
-  Theorem cohRecpr {A B: Type} {f:A→B} {g:B→A}
-    (η: (id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)):
-    (islcoh η ϵ)↔(isrcoh η ϵ).
-  (* (ϵ,_) ∈ (lcoh η) ↔ (η,_) ∈ (rcoh ϵ) *)
-  Proof.
-    refine '(_, _).
-    - exact (lcoh_to_rcoh η ϵ).
-    - pose (H := lcoh_to_rcoh ϵ⁻¹ η⁻¹).
-      intros H0.
-      assert (H1: (∏ y : A, ap f (η ⁻¹%hmtp y) = (ϵ ⁻¹%hmtp (f y)) ⁻¹)).
-      intros y. (* apply inveqinv_to_eq. *)
-      lhs (ap f (η y)⁻¹). rhs (ϵ (f y)).
-      unfold inv. exact (Eq.invol (ϵ (f y)))⁻¹.
-      apply inveqinv_to_eq.
-      lhs (ap f (η y)). lhs (ap f (η y))⁻¹ ⁻¹.
-      apply (ap (λ X ↦ X⁻¹)). exact (apInv f (η y)).
-      exact (Eq.invol (ap f (η y))). exact (H0 y).
-      pose (H2 := (H H1)).
-      intro x.
-      lhs (ap g (ϵ ⁻¹%hmtp x))⁻¹. rhs (ap g (ϵ ⁻¹%hmtp x)⁻¹).
-      exact (apInv g (ϵ ⁻¹%hmtp x)).
-      apply (ap (ap g )). unfold inv. exact ((Eq.invol (ϵ x))⁻¹).
-      rhs (η ⁻¹%hmtp (g x)) ⁻¹ ⁻¹. unfold inv. exact (Eq.invol (η (g x)) ⁻¹).
-      apply (ap (λ X ↦ X⁻¹)). exact (H2 x).
-  Defined.
+Theorem cohRecpr {A B: Type} {f:A→B} {g:B→A}
+  (η : (id A) ∼ (g∘f)) (ϵ : (f∘g) ∼ (id B)):
+  (∏ (y:B), (ap g (ϵ y))=(η (g y))⁻¹) ↔ (∏ (x:A), (ap f (η x))=(ϵ (f x))⁻¹).
+Proof.
+  refine '(_, _).
+  - exact (lcoh_to_rcoh η ϵ).
+  - intro ρ.
 
-  Definition ishae {A B: Type} (f: A → B) :=
-    ∑ (g: B → A) (η:(id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)),
-      (isrcoh η ϵ).
+    assert (υ: ∏ (x:A), (ap f ((η x)⁻¹)) = ((ϵ (f x))⁻¹)⁻¹).
+    {
+      exact (λ x ↦ (apInv f (η x) · ap (λ q ↦ Eq.inv q) (ρ x))).
+    }
 
-  Definition qinv_to_ishae {A B: Type} (f: A → B): (qinv f) → (ishae f).
-  Proof.
-    intros H. elim H. intros g H0. elim H0. intros η ϵ. clear H H0.
-    unfold ishae. refine '(g, _). refine '(η, _).
-    cbv beta.
+    pose (σ := @lcoh_to_rcoh B A g f (inv ϵ) (inv η) υ).
 
-    set (ϵ' :=(fun (y:B) =>
-                  (ϵ ((f∘g)y))⁻¹ · (ap f (η (g y))⁻¹) · (ϵ y))).
-    refine '(ϵ', _).
-    cbv beta.
-
-    intros x.
-
-    assert (H₀: ((ap f ((η ((g∘f) x))⁻¹)) · (ϵ (f x)))
-                = ((ϵ ((f∘g∘f) x)) · (ap f ((η x)⁻¹)))).
-    lhs ((ap (f∘g∘f) ((η x)⁻¹)) · (ϵ (f x))).
-    cancel.
-    rhs (ap f (ap (g∘f) ((η x)⁻¹))).
-    exact ((apCompose (g∘f) f (η x)⁻¹)⁻¹).
-    apply (ap (ap f)).
-    exact ((apHmtp (g∘f) (λ (x:A) ↦ (η x)⁻¹) x)⁻¹).
-
-    pose (ϵnat := (naturality ϵ ((f∘g∘f) x) (f x) (ap f ((η x)⁻¹)))).
-
-    inverse.
-    lhs (ϵ ((f ∘ g ∘ f) x) · ap (id B) (ap f (η x) ⁻¹)).
-    cancel.
-    exact ((apId (ap f (η x) ⁻¹))⁻¹).
-    lhs (ap (f ∘ g) (ap f (η x) ⁻¹) · ϵ (f x)).
-    exact ϵnat.
-    cancel.
-    exact ((apCompose f (f∘g) ((η x)⁻¹))⁻¹).
-
-    pose (y₀ := (f x)).
-    change (f x) with y₀ in H₀.
-    change ((f ∘ g ∘ f) x) with ((f∘g) y₀) in H₀.
-    change ((g∘f) x) with (g y₀) in H₀.
-
-    assert (H₁: (ap f ((η x) ⁻¹)) = (ϵ' y₀)).
-    inverse.
-    apply (@Eq.lcancel B ((f ∘ g) ((f ∘ g) y₀)) ((f ∘ g) y₀) y₀
-             (ϵ ((f ∘ g) y₀)) (ϵ' y₀) (ap f (η x) ⁻¹)).
-    (* why `unfold ϵ'` does not work???? *)
-    lhs ((ϵ ((f∘g) y₀)) · ((ϵ ((f∘g) y₀)) ⁻¹
-                             · (ap f (η (g y₀)) ⁻¹) · (ϵ y₀))).
-    (* cancel. *)
-    lhs (((ϵ ((f ∘ g) y₀)) · (ϵ ((f ∘ g) y₀)) ⁻¹) ·
-           ((ap f (η (g y₀)) ⁻¹) · (ϵ y₀)) ).
-    - set (T1 := (ϵ ((f ∘ g) y₀))).
-      set (T2 := ((ap f (η (g y₀)) ⁻¹))).
-      set (T3 := (ϵ y₀)).
-      lhs (T1 · ((T1 ⁻¹) · (T2 · T3))).
-      cancel.
-      exact ((Eq.assoc (T1 ⁻¹) T2 T3)⁻¹).
-      exact (Eq.assoc T1 (T1 ⁻¹) (T2 · T3)).
-
-    - set (T1 := (ϵ ((f ∘ g) y₀))).
-      set (T2 := (ap f (η (g y₀)) ⁻¹)).
-      set (T3 := (ϵ y₀)).
-      lhs (refl (f ((g ∘ f) (g y₀))) · (T2·T3)).
-      apply (ap (λ X ↦ X·(T2·T3))).
-      exact (Eq.rinv T1).
-      lhs (T2·T3).
-      exact (Eq.unit (T2·T3)).
-      apply (@Eq.lcancel B
-               ((f ∘ g) y₀) ((f ∘ g) ((f ∘ g) y₀)) y₀
-               (T1⁻¹) (T2·T3) (T1 · ap f (η x) ⁻¹)).
-      rhs (ap f ((η x)⁻¹)).
-      rhs ((T1⁻¹) · (T1) · (ap f ((η x)⁻¹))).
-      exact ((Eq.assoc (T1⁻¹) (T1) (ap f ((η x)⁻¹)))⁻¹).
-      rhs ((refl ((f ∘ g) y₀)) · (ap f ((η x)⁻¹))).
-      apply (ap (λ X ↦ X·(ap f (η x)⁻¹))).
-      exact ((Eq.linv T1)⁻¹).
-      exact ((Eq.unit (ap f ((η x)⁻¹)))⁻¹).
-
-      lhs (ϵ' y₀).
-      lhs (T1⁻¹ · T2 · T3).
-      exact (Eq.assoc (T1⁻¹) T2 T3).
-      exact (refl (ϵ' y₀)).
-
-      change (ϵ' y₀) with (T1⁻¹ · T2 · T3).
-
-      change (ϵ ((f ∘ g) y₀)) with T1 in H₀.
-      change (ap f (η (g y₀))⁻¹) with T2 in H₀.
-      change (ϵ y₀) with T3 in H₀.
-      apply (@Eq.lcancel B
-               ((f ∘ g) ((f ∘ g) y₀)) (((f∘g) y₀)) y₀
-               T1 (T1 ⁻¹ · T2 · T3) (ap f (η x) ⁻¹)).
-      lhs ((T1)·((T1⁻¹) · (T2 · T3))).
-      cancel.
-      exact ((Eq.assoc (T1 ⁻¹) T2 T3)⁻¹).
-      lhs ((T1 · (T1 ⁻¹)) · (T2 · T3)).
-      exact (Eq.assoc (T1) (T1 ⁻¹) (T2 · T3)).
-      lhs ((refl ((f ∘ g) ((f ∘ g) y₀))) · (T2 · T3)).
-      apply (ap (λ X ↦ X·(T2·T3))).
-      exact (Eq.rinv T1).
-      lhs (T2 · T3).
-      exact (Eq.unit (T2·T3)).
-
-      exact H₀.
-
-    - apply inveq_to_eqinv.
-      lhs (ap f ((η x) ⁻¹)).
-      inverse.
-      exact (apInv f (η x)).
-
-      exact H₁.
-  Defined.
-End Homotopy.
-Export (coercions) Homotopy.
-
-Notation "H '⁻¹'" := (Homotopy.inv H%_hmtp) : function_scope.
-Notation apHmtp := Homotopy.apHmtp.
-
-Definition happly {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} : (f=g) → (f∼g).
-  intro p; elim p. intro f0.
-  unfold homotopy. intros x0. exact (refl (f0 x0)).
+    intro y. apply inveqinv_to_eq.
+    exact (((apInv g (ϵ y))⁻¹) · (σ y)).
 Defined.
 
-Axiom funext : ∏ {A : Type} {B : A → Type} {f g : ∏ x : A, B x}, (f ∼ g) → (f = g).
+Definition leftToRightCoherence {A B:Type} {f:A→B} {g:B→A}
+  {η : (id A) ∼ (g∘f)} (c : LeftCoherence η)
+  : (RightCoherence (lcoh η c)) :=
+  {| rcoh := η; isrcoh := (lcoh_to_rcoh η (lcoh η c) (islcoh η c)) |}.
 
-Definition isContr (A:Type) := ∑ (a:A), (Map.const A a) ∼ (id A).
+Definition rightToLeftCoherence {A B:Type} {f:A→B} {g:B→A}
+  {ϵ : (f∘g) ∼ (id B)} (c : RightCoherence ϵ)
+  : (LeftCoherence (rcoh ϵ c)) :=
+  {| lcoh := ϵ; islcoh := (cohRecpr (rcoh ϵ c) ϵ).2 (isrcoh ϵ c) |}.
+
+
+(* Definition ishae  := *)
+  (*   ∑ (g: B → A) (η:(id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)), *)
+  (*     (isrcoh η ϵ). *)
+
+Inductive HalfAdjointEquivalence {A B: Type} (f: A → B) := {
+    haeinv:> B → A;
+    ishae_rinv: (f∘haeinv)∼(id B);
+    ishae_rcoh: (RightCoherence ishae_rinv);
+  }.
+
+(* qinv_to_ishae *)
+Definition qinv_to_hae {A B:Type} (f:A→B):
+  (QuasiInverse f) → (HalfAdjointEquivalence f).
+Proof.
+  intros H. elim H. intros g η ϵ.
+
+  pose (ϵ' :=
+    (λ (y:B) ↦
+      (ϵ ((f∘g) y))⁻¹
+      · ap f ((η (g y))⁻¹)
+      · ϵ y)).
+
+  refine '{|
+    haeinv := g;
+    ishae_rinv := ϵ';
+    ishae_rcoh := {|
+      rcoh := η;
+      isrcoh := _
+    |}
+  |}.
+  intro x.
+
+  pose (a := ap f ((η x)⁻¹)).
+  pose (b := ϵ (f x)).
+  pose (c := ϵ ((f∘g) (f x))).
+  pose (d := ap f ((η ((g∘f) x))⁻¹)).
+
+  (* Self-naturality of the inverse homotopy of η. *)
+  assert (Hself : ap (f∘g) a = d).
+  {
+    exact (
+      (apCompose f (f∘g) ((η x)⁻¹))⁻¹
+      · apCompose (g∘f) f ((η x)⁻¹)
+      · ap (ap f)
+          (apHmtp (g∘f) (λ z ↦ (η z)⁻¹) x)).
+  }
+
+  (* Naturality of ϵ, in your updated direction. *)
+  assert (Hnat : d · b = c · a).
+  {
+    exact (
+      ap (λ q ↦ q · b) (Hself⁻¹)
+      · naturality ϵ a
+      · ap (λ q ↦ c · q) (apId a)).
+  }
+
+  (* (ϵ' (f x)) = ((c⁻¹ · d) · b) = (c⁻¹ · (c · a)) = a. *)
+  assert (Hcorrected : ϵ' (f x) = a).
+  {
+    exact (
+      (Eq.assoc (c⁻¹) d b)⁻¹
+      · ap (λ q ↦ (c⁻¹) · q) Hnat
+      · Eq.assoc (c⁻¹) c a
+      · ap (λ q ↦ q · a) (Eq.linv c)
+      · Eq.unit a).
+  }
+
+  (* ap f (η x) = (ϵ' (f x))⁻¹. *)
+  apply inveq_to_eqinv.
+  exact ((apInv f (η x))⁻¹ · Hcorrected⁻¹).
+Defined.
+
+  (* Export (coercions) Homotopy. *)
+
+Notation "H '⁻¹'" := (inv H%_hmtp) : function_scope.
+
+Definition happly {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} : (f=g) → (f∼g).
+  intro p; elim p. clear f g p. intro f. exact (λ x ↦ (refl (f x))).
+Defined.
+
+(* Axiom funext : ∏ {A : Type} {B : A → Type} {f g : ∏ x : A, B x}, (f ∼ g) → (f = g). *)
+
+Definition contraction (A:Type) (a:A) := ((λ (_:A) ↦ a) ∼ (id A)).
+
+Inductive Contr :=
+  { contr: Type;
+    contr_base: contr;
+    iscontr: (contraction contr contr_base) }.
+(* `contr:>Type` does not automatically coerce `Contr >-> Sortclass` *)
+Coercion contr: Contr >-> Sortclass.
 
 (****************)
 (* 2-equalities *)
@@ -392,7 +308,7 @@ Definition lwhisker {A:Type} {x y z:A} (p:x=y) {r s:y=z} (β:r=s): (p·r) = (p·
 Notation "p '·ₗ' β" := (lwhisker p β).
 
 Theorem lwhisker_to_concat : ∏ (A:Type) (y z:A) (r s : y = z) (β : r = s),
-  ((refl y) ·ₗ β) = (Eq.unit r) · β · (Eq.unit s) ⁻¹.
+    ((refl y) ·ₗ β) = (Eq.unit r) · β · (Eq.unit s) ⁻¹.
   intros A y z r s.
   intro β; elim β; intro r0.
   elim r0.

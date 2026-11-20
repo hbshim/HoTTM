@@ -5,10 +5,24 @@ Delimit Scope type_scope with eq.
 Inductive eq {A : Type} : A → A → Type
   := | refl : ∏ (x:A), (@eq A x x).
 
+Register eq   as trocq.paths.
+Register refl as trocq.idpath.
 Bind Scope type_scope with eq.
 
 Notation "a '=' b :> A" := (@eq A a b).
 Notation "a '=' b" := (eq a b).
+
+Definition eqBased_rect  {A : Type} (a : A) (P : ∏ y:A, (a = y) → Type)
+  (base : P a (refl a)) (y : A) (p : a = y) : P y p.
+Proof.
+  (* eq_rect A Q (_:∏ (x:A), (Q x x (refl x))) : ∏ (x y:A) (q:x=y), Q x y q
+     the goal is `P y p` so we have to make this into `Q _ y p`:
+     Check (λ a y p ↦ ∏ P : ∏ y0 : A, a = y0 → Type, P a (refl a) → P y p).
+       : ∏ a y : A, a = y → Type *)
+  revert base. revert P. elim p. exact (λ x P ↦ (id (P x (refl x)))).
+Defined.
+
+Register eqBased_rect as trocq.paths_ind.
 
 Ltac2 reflexivity0 () :=
   Control.enter (fun () =>
@@ -26,6 +40,7 @@ Module Eq.
     intro x1.         (* Goal: (x1 = x1)  *)
     exact (refl x1).
   Defined.
+  Register concat as trocq.concat.
 
   Local Notation "p '·' q" := (concat p q).
 
@@ -39,6 +54,8 @@ Module Eq.
   Definition inv {A:Type} {x y : A} (p : x = y) : (y = x).
     elim p. exact (fun x0 => (refl x0)).
   Defined.
+
+  Register Eq.inv as trocq.inverse.
 
   Local Notation "p '⁻¹'" := (inv p%_eq).
 
@@ -163,6 +180,8 @@ Definition ap {A B : Type} (f : A → B) {x y : A}
   intro p; elim p; intro x0.
   exact (refl (f x0)).
 Defined.
+
+Register ap as trocq.ap.
 
 Theorem apId {A:Type} {x y:A} (p: x = y) : (ap (id A) p) = p.
 Proof.
