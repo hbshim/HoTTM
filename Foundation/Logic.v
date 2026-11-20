@@ -1,12 +1,18 @@
-Require Export HoTTM.Equivalence HoTTM.Infra.Datatypes.
-
+Require Import Corelib.Init.Ltac.
+From Trocq Require Import Trocq.
+Require Export HoTTM.Foundation.Equivalence HoTTM.Infra.Datatypes.
+Require Import HoTTM.Infra.Trocq.Bridge.
+Set Printing Universes.
+About funext.
+Print funext.
+Print funext_weak.
 (****************)
 (* True / False *)
 (****************)
 
 Definition InitialMap (A:Type)
   (* ex Falso Quodlibet (the law of explosion) *)
-  := (fun (false : 𝟘) => (ZERO_rect (fun _ : 𝟘 => A) false)).
+  := (fun (false : 𝟘) => (Zero_rect (fun _ : 𝟘 => A) false)).
 
 Ltac2 contradiction0 (p : constr option) :=
   match p with
@@ -17,7 +23,7 @@ Ltac2 contradiction0 (p : constr option) :=
 Ltac2 Notation "contradiction" p(opt(constr)) :=
   contradiction0 p.
 
-Definition TerminalMap (A:Type) := (fun (_:A) => (pt : 𝟙)) .
+Definition TerminalMap (A:Type) := (fun (_:A) => (One.pt : 𝟙)) .
 
 (*********)
 (* hProp *)
@@ -46,48 +52,32 @@ Proof.
   contradiction (notA a).
 Defined.
 
-Notation "'¬' A" := (negProp A) (at level 35, right associativity).
+Notation "'¬' A" := (negProp A).
 
 Definition and (A B:hProp) : hProp.
-Proof. refine '{| hprop := A×B |}. unfold hPropPred.
-       intros x. elim x. intros x1 x2.
-       intros y. elim y. intros y1 y2.
-
-  ∑ (p: hPropPred (A×B)), {| hprop := (A×B); isProp := p |}.
-
-Definition or (A B:hProp) : hProp.
-Proof. refine '{| hprop := (A+B) |}. unfold hPropPred.
-       intros [a0 | b0] [a1 | b1].
-       - exact (ap (fun x => inl x) (@isProp A a0 a1)).
-       - Abort.
-
-(************)
-(* Negation *)
-(************)
-
-Theorem deMorgan_NegCoprod (A B:Type): ((A + B)→𝟘) = (A→𝟘) × (B→𝟘).
 Proof.
-  apply ua. unfold hEquivalence.
-  refine '(pair _ _).
-  - exact (fun H => (pair (fun a => (H (inl a))) (fun b => (H (inr b))))).
-  - simpl. apply qhinv_to_ishae. unfold qhinv.
-    refine '(pair _ _).
-    + intros H. elim H. intros notA notB notAorB. elim notAorB.
-      exact notA. exact notB.
-    + simpl. apply pair.
-      * unfold hunit. intros H.
-        change (id ((A+B)→𝟘) H) with H.
-        cbv. apply funext. intros AorB.
-        elim AorB.
-        -- exact (fun a => (refl (H (inl a)))).
-        -- exact (fun b => (refl (H (inr b)))).
-      * unfold hcounit.  intros H. unfold compose.
-        change (id (¬ A × ¬ B) H) with H. cbv.
-        elim H. intros notA notB.
-        change (fun a : A => notA a) with notA.
-        change (fun b : B => notB b) with notB.
-        exact (refl {| pr1 := notA; pr2 := notB |}).
+  refine '{| hprop := A × B; isProp := _ |}.
+  intros x. elim x. intros a b y. elim y. intros a' b'.
+  exact (ap (λ z ↦ (z, b)) (@isProp A a a')
+       · ap (λ z ↦ (a', z)) (@isProp B b b')).
 Defined.
+
+Theorem equiv_neg_coprod (A B:Type): ((A + B)→𝟘) ≃ ((A→𝟘) × (B→𝟘)).
+Proof.
+  apply iff_sigma_qinv_equiv.1.
+  refine '(λ h ↦ (λ a ↦ h (inₗ a), λ b ↦ h (inᵣ b)), _).
+  construct.
+  - intros h s. elim s.
+    + exact h.1.
+    + exact h.2.
+  - intros h. apply funext. intro s. elim s.
+    + intros a. exact (refl (h (inₗ a))).
+    + intros b. exact (refl (h (inᵣ b))).
+  - intros h. elim h. intros na nb. exact (refl (na, nb)).
+Defined.
+
+Definition deMorgan_NegCoprod (A B:Type): ((A + B)→𝟘) = (A→𝟘) × (B→𝟘) :=
+  ua (equiv_neg_coprod A B).
 
 Definition DNeg {A:Type} : A → ((A→𝟘)→𝟘).
 Proof. exact (fun a nota => (nota a)). Defined.
@@ -100,101 +90,61 @@ Proof.
   intros A.
   refine '{| hprop := A + (¬ A) |}.
   intros [a | na] [b | nb].
-  - exact (ap (fun x => inl x) (@isProp A a b)).
+  - exact (ap (fun x => inₗ x) (@isProp A a b)).
   - contradiction (nb a).
   - contradiction (na b).
-  - exact (ap (fun x => inr x) (@isProp (¬ A) na nb)).
+  - exact (ap (fun x => inᵣ x) (@isProp (¬ A) na nb)).
 Defined.
 
 Definition hasDecEq (A:Type) (p:∏ (x y:A), (hPropPred (x=y))) :=
   ∏ (x y:A), isDec {| hprop := (x = y); isProp := (p x y) |}.
 
-Goal ∏ (A: Type), ((¬ ¬ (isDec A)) → (isDec A)) → (isDec A).
-Proof.
-  unfold isDec.
-  intros A H. apply H. elim H.
-  - exact (fun a => (DNeg (inl a))).
-  - exact (fun na => (DNeg (inr na))).
-  - intros H0. apply H0.
+Definition LEM := ∏ (P:hProp), isDec P.
+Definition DNE := ∏ (P:hProp), (¬ ¬ P) → P.
 
-(* the Law of Excluded Middle *)
-Axiom LEM : ∏ (P: hProp), isDec P.
-
-Definition DNE (P: hProp): (¬ ¬ P) → P.
+Theorem LEMtoDNE : LEM → DNE.
 Proof.
-  pose (H:= LEM P).
-  unfold isDec in H. elim H.
-  - exact (fun p _ => p).
-  - intros np nnp. elim nnp. exact np.
+  intros lem P. pose (decision := lem P).
+  elim decision.
+  - intros p _. exact p.
+  - intros np nnp. exact (InitialMap P (nnp np)).
 Defined.
 
-Theorem LEMtoDNE : ∏ (A: Type), (LEM A) → (DNE A).
-  cbv delta. cbv beta.
-  intros A LEMA DNEA.
-  elim LEMA.
-  - intros a dda. exact a.
-  - intros da dda. elim dda. exact da.
-  - exact DNEA.
+Theorem LEMIsProp {A:Type} (PA:hPropPred A): hPropPred (A + (¬ A)).
+Proof.
+  exact (@isProp (isDec {| hprop := A; isProp := PA |})).
 Defined.
 
-Goal ∏ (A B: Type), (isProp A) → (isProp B) → (isProp (A + B)).
-Proof.
-  intros A B. intros ipa ipb.
-  intros x y.
-  elim x.
-  - intro x0. elim y. intro y0.
-    assert (xyA: x0=y0). exact (ipa x0 y0). exact (ap inl xyA).
-    (*   ∏ b : B, inl x0 = inr b *) Abort.
+Section DeMorganTransfer.
+  Context (P:hProp).
 
-Theorem LEMIsProp : ∏ {A: Type}, (isProp A) → (isProp (A + ¬ A)).
-Proof.
-  intro A.
+  Local Definition not_decidable := ((P + (¬ P)) → 𝟘).
+  Local Definition contradictory_negations := (¬ P) × (¬ ¬ P).
 
-  assert (H0 : isProp (¬ A)).
-  exact (NegIsProp A).
+  Local Definition de_morgan_relation : Param44.Rel not_decidable contradictory_negations :=
+    equiv_to_param (equiv_neg_coprod P (¬ P)).
 
-  (* H1: isProp A *) intro H1.
-  (* let (x:A+¬A) *) intro x.
-  elim x.
-  (* case 1: x ≡ (inl a) *)
-  - intros a y.
-    (* (a:A),(y:A+¬A) *) elim y.
-    (* case 1-1: y ≡ (inl b) *)
-    intro b. assert (H2: a = b). exact (H1 a b).
-    exact (ap inl H2).
-    (* case 1-2: y ≡ (inr nota) *)
-    intro nota. (* (a:A),(nota:¬ A) ⊢ (nota a):𝟘 *) elim nota. exact a.
-  (* case 2: x ≡ (inr nota) *)
-  - intro nota. intro y. elim y.
-    (* case 2-1: y ≡ (inl b) *)
-    intro b. (* (nota:¬ A),(b:A) ⊢ (nota b):𝟘  *) elim nota. exact b.
-    (* case 2-2: y ≡ (inr notb) *)
-    intro notb. assert (H2: nota = notb). exact (H0 nota notb).
-    exact (ap inr H2).
-Defined.
+  Local Definition contradiction_type := Zero.
+
+  Local Definition empty_relation : Param04.Rel contradiction_type contradiction_type :=
+    Fun.toParamSym (id contradiction_type).
+
+  (* The arrow uses De Morgan on its domain and the identity on its codomain. *)
+  Trocq Use de_morgan_relation empty_relation.
+  Local Theorem not_not_decidable : not_decidable → contradiction_type.
+  Proof.
+    ltac1:(trocq to (contradictory_negations → contradiction_type)).
+    exact (λ h ↦ h.2 h.1).
+  Defined.
+End DeMorganTransfer.
+
+Definition DNEtoLEM : DNE → LEM :=
+  λ dne P ↦ dne (isDec P) (not_not_decidable P).
+
+Definition iff_lem_dne : LEM ↔ DNE := (LEMtoDNE, DNEtoLEM).
 
 Definition Transposition {A B:Type} (f: A → B) (notB: ¬ B) (a: A)
   := (notB (f a)).
-
-Theorem DNEtoLEM : ∏ (A: Type), (isProp A) → DNE (A + ¬ A) → LEM A.
-Proof.
-  intros A H0.
-  assert (H1 : isProp (A + ¬A)).
-  exact (LEMIsProp H0).
-  unfold DNE. intro H2.
-
-  assert (DNE : ¬ ¬ (A + (¬ A)) → (A + (¬ A))).
-  exact (H2 H1). clear H1 H2.
-
-  unfold LEM.
-  intro H00. apply DNE.
-
-  intros notDecidableA.
-  assert (contradiction : (¬ A) × (¬ (¬ A))).
-  exact (DeMorgan_NegCoprod_ProdNeg A (¬ A) notDecidableA).
-
-  exact ((pr2 contradiction) (pr1 contradiction)).
-Defined.
 
 Definition ArrowIntro (A B:Type) (a: A)
   := (fun (_: B) => a).
@@ -204,84 +154,62 @@ Definition SCombinator {A B C: Type} (f : A → (B → C)) (g : A → B)
 
 Definition NonContradiction (A:Type) (a: A) (nota: ¬ A) := (nota a).
 
-Theorem ONEisProp : isProp 𝟙.
-  intros x. elim x. intro y. elim y. exact (refl pt).
+Theorem ONEisProp : hPropPred 𝟙.
+  intros x. elim x. intro y. elim y. exact (refl One.pt).
 Defined.
 
-Theorem ZEROisProp : isProp 𝟘.
+Theorem ZEROisProp : hPropPred 𝟘.
   intros x. elim x.
 Defined.
 
 Definition InhabitanceIsNotZero (A:Type) (a:A) (false:𝟘)
-  := (ZERO_rect (fun (_:𝟘) => 𝟘) false).
+  := (Zero_rect (fun (_:𝟘) => 𝟘) false).
 
 Theorem TrueFalseDuality : (𝟘 ↔ ¬ 𝟙) × (¬ 𝟘 ↔ 𝟙).
-  apply pair.
-  - unfold isLogicalEquiv.
-    apply pair.
+  construct.
+  - construct.
     + exact (InitialMap (¬ 𝟙)).
-    + exact (fun (notone : (¬ 𝟙)) => (notone pt)).
-  - unfold isLogicalEquiv.
-    apply pair.
+    + exact (fun (notone : (¬ 𝟙)) => (notone One.pt)).
+  - construct.
     + exact (TerminalMap (¬ 𝟘)).
     + exact (InhabitanceIsNotZero 𝟙).
 Defined.
 
 Theorem DeMorgan_NegProd_CoprodNeg :
-  ∏ (A B:Type), isProp A → (LEM A) → ¬ (A × B) → (¬ A) + (¬ B).
+  ∏ (A B:Type) (PA:hPropPred A), isDec {| hprop := A; isProp := PA |} → ¬ (A × B) → (¬ A) + (¬ B).
 Proof.
-  unfold LEM.
   intros A B PA LEMA H.
-  assert (DECA: A+¬A). exact (LEMA PA).
-  clear PA LEMA.
+  elim (LEMA : A + ¬ A).
+  - exact (fun (a:A) => (inᵣ (fun (b:B) => (H (Sig.pair a b))))).
 
-  elim DECA.
-  - exact (fun (a:A) => (inr (fun (b:B) => (H (pair a b))))).
-
-  - exact (fun (nota: ¬ A) => (inl nota)).
+  - exact (fun (nota: ¬ A) => (inₗ nota)).
 Defined.
 
 Theorem DeMorgan_CoprodNeg_NegProd : ∏ (A B: Type), (¬ A) + (¬ B) → ¬ (A × B).
 Proof.
   intros A B H ab.
   elim H.
-  - exact (DoubleNeg (pr1 ab)).
-  - exact (DoubleNeg (pr2 ab)).
+  - exact (DNeg (Sig.pr1 ab)).
+  - exact (DNeg (Sig.pr2 ab)).
 Defined.
 
 Theorem NegSigma_PiNeg : ∏ (A:Type) (B: A → Type),
     ¬ (∑ (x:A), B x) → ∏ (x:A), ¬ (B x).
 (* If there is no possible fiber, all fibers are impossible. *)
 Proof.
-  intros A B H0. intros x y. exact (H0 (pair x y)).
+  intros A B H0. intros x y. exact (H0 (Sig.pair x y)).
 Defined.
 
 Theorem NegPi_SigmaNeg : ∏ (A:Type) (B: A → Type),
-    (isProp A) (* → (∏ (x:A), isProp (B x)) *)
-    → (LEM A) (* → (∏ (x:A), LEM (B x)) *)
+    ∏ (PA:hPropPred A), isDec {| hprop := A; isProp := PA |}
     → ¬ (∏ (x:A), B x) → ∑ (x:A), ¬ (B x).
 (* If not every fibers are possible, there is an impossible fiber. *)
 Proof.
-  intros A B PA (* PB *) LEMA (* LEMB *).
-
-  assert (DECA : A + ¬ A). apply (LEMA PA).
-  (* assert (DECB : ∏ (x:A), (B x) + ¬ (B x)). *)
-  (* exact (fun (x:A) => LEMB x (PB x)). *)
-  clear LEMA (* LEMB *).
-
-  intro H.
-  elim DECA.
-  - intros a. (* elim (DECB a). *)
-    (* + intro b. *)
-    refine (pair a _). intro notb.
-      elim H.
-      exact (fun (x:A) => transport (PA a x) notb).
-    (* + exact (fun (notb: ¬ B a) => (pair a notb)). *)
-  - intro nota.
-    elim H.
-    intro x.
-    elim nota.
-    exact x.
+  intros A B PA decision h. elim decision.
+  - intros a.
+    exact (a, λ b ↦ h (λ x ↦ transport (PA a x) b)).
+  - intros na.
+    exact (InitialMap (∑ (x:A), ¬ (B x)) (h (λ x ↦ InitialMap (B x) (na x)))).
 Defined.
 
 Theorem PiNeg_NegSigma : ∏ (A:Type) (B: A → Type),
@@ -312,26 +240,19 @@ Section DependentQuantifiers.
 
     Goal (∏ (x:A), (B x) → (C x)) → ((∏ (x:A), (B x)) → (∏ (x:A), (C x))).
     Proof.
-      intros F f. exact (fun x => F x (f x)).
+      intros fiber_map f. exact (λ x ↦ fiber_map x (f x)).
     Defined.
 
   End Distribution.
 
-  Definition UnCurryDN {C: A → Type } :
-    ((∏ (x:A), B x) → (∏ (x:A), C x)) → (∏ (z: ∑ (x:A), B x), C (pr1 z)).
+  Definition CurryDD {C: (∑ (x:A), (B x)) → Type} :
+      (∏ (z: ∑ (x:A), B x), (C z)) → (∏ (x:A) (y: B x), C (Sig.pair x y)).
   Proof.
-    intros F.
-    intro z; elim z.
-    intros a b. Abort.
-
-    Definition CurryDD {C: (∑ (x:A), (B x)) → Type} :
-      (∏ (z: ∑ (x:A), B x), (C z)) → (∏ (x:A) (y: B x), C (pair x y)).
-  Proof.
-    intros f. exact (fun x y => (f (pair x y))).
+    intros f. exact (fun x y => (f (Sig.pair x y))).
   Defined.
 
   Definition UnCurryDD {C: (∑ (x:A), (B x)) → Type} :
-    (∏ (x:A), ∏ (y: B x), C (pair x y)) → (∏ (z: ∑ (x:A), B x), (C z)).
+    (∏ (x:A), ∏ (y: B x), C (Sig.pair x y)) → (∏ (z: ∑ (x:A), B x), (C z)).
   Proof.
     intros f z.
     elim z.
@@ -348,12 +269,12 @@ Section NonDependentQuantifiers.
 
     Context {C: A × B → Type}.
 
-    Definition Curry : (∏ (z : A × B), (C z)) → (∏ (a:A) (b:B), C (pair a b)).
+    Definition Curry : (∏ (z : A × B), (C z)) → (∏ (a:A) (b:B), C (Sig.pair a b)).
     Proof.
-      intros f. exact (fun a b => (f (pair a b))).
+      intros f. exact (fun a b => (f (Sig.pair a b))).
     Defined.
 
-    Definition UnCurry : (∏ (a:A) (b:B), C (pair a b)) → (∏ (z : A × B), (C z)).
+    Definition UnCurry : (∏ (a:A) (b:B), C (Sig.pair a b)) → (∏ (z : A × B), (C z)).
     Proof.
       intros f z. elim z. exact (fun a b => (f a b)).
     Defined.

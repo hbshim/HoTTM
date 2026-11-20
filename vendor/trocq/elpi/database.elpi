@@ -95,8 +95,8 @@ pred param-forall o:param-class, o:constant.
 
 %%% USER INPUT
 
-% The univalence axiom, if one was added by `Trocq Register Univalence`
-pred univalence o:constant.
+% Native relation-to-path theorem and its section. Instances are fresh at lookup.
+pred relation-path o:constant, o:constant.
 
 % Concrete extensionality and beta theorem references, without universe instances.
 pred funext-proof o:constant, o:constant.

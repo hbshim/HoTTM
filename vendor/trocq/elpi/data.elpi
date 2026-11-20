@@ -28,11 +28,6 @@ namespace trocq.data {
     coq.env.global MT MM,
     coq.env.global NT NN.
 
-  func univalence -> term.
-  univalence T :-
-    (trocq.db.univalence UG ; trocq.error "Univalence axiom required"), !,
-    coq.env.global (const UG) T.
-  
   func ttype param-class, param-class -> term.
   ttype (uvar as CA) (uvar as CB) T :- !, 
     declare_constraint (ttype CA CB T) [CA,CB].
@@ -41,13 +36,24 @@ namespace trocq.data {
   ttype (pc MA NA) (uvar as CB) T :- !, 
     declare_constraint (ttype (pc MA NA) CB T) [CB].
   ttype (pc _ _ as CA) (pc _ _ as CB) T :- !,
-    pclass CB MT NT,
-    trocq.db.pparam-type CA Const, !,
-    coq.env.global (const Const) PPi,
-    if (param-class.requires-axiom CA)
-      (T = app [PPi, MT, NT, {univalence}])
-      (T = app [PPi, MT, NT]).
-  
+    if (param-class.requires-axiom CA) (
+      CB = pc map4 map4,
+      trocq.db.param-type CA CB Rule, !,
+      coq.env.global (const Rule) Head,
+      (trocq.db.relation-path Code Section ;
+        trocq.error "Register the native relation path and section with Trocq Register RelationPaths"), !,
+      coq.env.global (const Code) Path,
+      CA = pc M N,
+      if (M = map4 ; N = map4)
+        (coq.env.global (const Section) Law, coq.mk-app Head [Path, Law] T)
+        (coq.mk-app Head [Path] T)
+    ) (
+      pclass CB MT NT,
+      trocq.db.pparam-type CA Const, !,
+      coq.env.global (const Const) PPi,
+      coq.mk-app PPi [MT, NT] T
+    ).
+
   func product-rule param-class, constant -> term.
   product-rule (pc M N as C) Rule T :-
     coq.env.global (const Rule) Head,

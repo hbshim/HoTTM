@@ -1,5 +1,6 @@
 -arg -w -arg +elpi.typechecker
 
+-Q ../../../_build-local/default/Foundation/Core HoTTM.Foundation
 -R . Trocq
 -R ./generic/inductives Trocq
 -R ../elpi/ Trocq.Elpi
@@ -9,6 +10,9 @@ Common.v
 Hierarchy.v
 Param.v
 Param_Prop.v
+NativeEquality.v
+TypeWitness.v
+RelPaths.v
 Param_Type.v
 Param_arrow.v
 Param_forall.v

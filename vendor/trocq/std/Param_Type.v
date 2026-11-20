@@ -12,7 +12,7 @@
 (*****************************************************************************)
 
 From elpi Require Import elpi.
-Require Import Stdlib Hierarchy Database.
+Require Import Stdlib Hierarchy Database TypeWitness.
 
 From Trocq.Elpi.generation Extra Dependency "param-type.elpi" as param_type_generation.
 
@@ -57,15 +57,11 @@ Elpi Query lp:{{
   coq.univ.alg-super U U1,
   % cannot have only one binder in the declaration because this line creates a fresh level:
   coq.univ.variable U1 L1,
-  map-class.all-of-kind all AllClasses,
-  map-class.all-of-kind low Classes__,
-  std.forall Classes__ (m\
-    std.forall Classes__ (n\
-      std.forall AllClasses (p\
-        std.forall AllClasses (q\
-          generate-param-type (pc m n) (pc p q) U L L1
-        )
-      )
-    )
-  ).
+  All = {map-class.all-of-kind all},
+  std.forall All (m\ std.forall All (n\
+    if (param-class.requires-axiom (pc m n))
+      (generate-param-type (pc m n) (pc map4 map4) U L L1)
+      (std.forall All (p\ std.forall All (q\
+        generate-param-type (pc m n) (pc p q) U L L1)))
+  )).
 }}.

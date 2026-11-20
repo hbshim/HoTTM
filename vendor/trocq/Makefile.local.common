@@ -7,7 +7,8 @@ ELPITARGETS=$(patsubst ../elpi/%,$(ELPIINSTALL)/%,$(ELPIFILES))
 $(VOFILES): $(ELPIFILES)
 
 $(ELPIINSTALL)/%.elpi : ../elpi/%.elpi
-	@install -Dm 0644 $< $@
+	@mkdir -p "$(dir $@)"
+	@install -m 0644 "$<" "$@"
 	echo INSTALL $< $@
 
 install-extra:: $(ELPITARGETS)

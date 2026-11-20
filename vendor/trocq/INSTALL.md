@@ -1,20 +1,17 @@
-# Local build for HoTTM
+# Building in HoTTM
 
-Enter the pinned toolchain from the sibling `my-hott` repository with
-`nix develop`. From that shell and directory, run
+From the HoTTM repository root, run
 
 ```sh
-make -j8 -C ../trocq-hottm test-std
-make -j8 -C ../trocq-hottm install-std COQLIBINSTALL="$TROCQ_PREFIX"
+nix develop
+make -j8 trocq
+make -j8 check
 ```
 
-The shell sets `TROCQ_PREFIX` to HoTTM's writable `.trocq-dev` directory.
-The top-level Makefile uses `TROCQ_BUILD_ROCQPATH` to keep the installed
-copy out of the source build. Rerun the install command after editing
-a Rocq or Elpi file.
+The first target builds the foundation with Dune, builds the editable Trocq
+sources with the local Makefiles, and installs into `.trocq-dev/Trocq`.
+The second also runs the upstream tests and both HoTTM regression suites.
+Rerun these targets after editing a Rocq or Elpi file. The source build uses
+the explicit foundation load path and the pinned Rocq-Elpi installation.
 
-This adaptation uses the Stdlib sources in `std/`, the shared Rocq sources
-in `generic/`, and the Elpi sources in `elpi/`. The previous Coq-HoTT
-backend and its packaging are available in the original Git revision
-`6535cc65386464058f1848a8302971f93dfeb5c8`. The local Stdlib test suite
-remains the upstream `test-std` suite.
+See the parent [README](../../README.md) and the [modification notice](MODIFICATIONS.md).

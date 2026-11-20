@@ -5,17 +5,45 @@ The intended audience is people who will help develop Trocq, or those who want t
 
 ## Rocq
 
-Trocq was meant to be built with the HoTT variant of Rocq. Therefore this project has two version,
-the `std` version with standard Rocq header, and the `hott` version with HoTT headers.
-One can build either version by doing `make std` or `make hott`.
+HoTTM builds the backend in `std/` and the shared relation and inductive
+machinery in `generic/`. The original HoTT implementation is available in
+the upstream Git revision recorded in the [modification notice](../MODIFICATIONS.md).
 
-To achieve this, Rocq files are separated in three folders:
-- `std/` contains files exclusive to standard version
-- `hott/` contains files exclusive to hott version
-- `generic/` contains files common to both version
+### Universe relations
 
-Files in `std/` and in `hott/` should only differ on their implementations, in order to keep the same interface for users
-of the Stdlib backend.
+`std/NativeEquality.v` proves the two conversions between native paths and
+Corelib equality by induction. The compiled `Map4.Has` fields use Corelib
+equality, including the section field. The equivalence in `std/RelPaths.v`
+uses HoTTM equality of types and HoTTM equality of entire relation records.
+
+A full relation supplies a map, an inverse and both homotopies. HoTTM
+adjointifies these data and `ua` gives `relation_path`. In the other direction,
+`path_relation` transports the identity relation along a native path.
+`relation_path_section` follows by path induction and `ua_unit`. The other
+section is more substantial. For a fixed relation, the first two Map4 fields
+are determined by the centers of its rows. The remaining fields choose points
+in fibres of equivalences, using Trocq's proved converse section `RmmRK`.
+These fibres are contractible. Thus two Map4 structures on the same family
+are equal. Pointwise univalence identifies the transported identity graph
+with the given family, and uniqueness identifies both structure fields.
+
+`std/TypeWitness.v` packages the directional Map rules. Map2b uses the
+native relation path. Map3 also decodes a path by transport. Map4 additionally
+uses the proved section `path_relation (code A B r) = r`. The reverse rule
+inverts the native path and uses path involution in its section proof.
+
+At backend compilation, `elpi/generation/param-type.elpi` assembles each
+`ParamMN_Type44` from its forward and reverse maps. A rule takes `code`
+and takes `section` exactly when either direction is 4. Rocq checks the
+assembled term and generalizes its universe context. During registration,
+`vernac.elpi` checks the section against the supplied path theorem.
+`database.elpi` stores their declaration names. During translation,
+`data.elpi` obtains a fresh instance of each required declaration with
+`coq.env.global`. For example, a full sort translation constructs
+`Param44_Type44 (@relation_path) (@path_relation_section)`.
+The weak dispatcher takes only the two inner class tags. `param.elpi`
+checks source and target sort convertibility, including when separately
+written occurrences of `Type` have fresh universe variables.
 
 ### Rocq files
 Here is a quick summary of the goals of each Rocq file :

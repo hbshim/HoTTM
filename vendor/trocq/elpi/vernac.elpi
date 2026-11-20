@@ -15,25 +15,22 @@ accumulate "Trocq.Elpi/param-class-util".
 accumulate "Trocq.Elpi/aterm".
 accumulate "Trocq.Elpi/data".
 
-% command to register the univalence axiom
-main [str "Register", str "Univalence", str S] :- !, std.do! [
-  std.assert! (coq.locate S GR) "unknown global reference",
-  coq.univ-instance UI0 [],
-  @uinstance! UI0 => coq.env.global GR U,
-  coq.locate "Univalence" GRU,
-  @uinstance! UI0 => coq.env.global GRU ExpectedUTy,
-  coq.typecheck U UTy ok,
-  std.assert-ok! (coq.unify-eq UTy ExpectedUTy) {std.string.concat "" [
-    "type mismatch, expected ",
-    {coq.term->string ExpectedUTy},
-    ", got ",
-    {coq.term->string UTy},
-    "."
-  ]},
-  GR = const Const,
-  coq.elpi.accumulate _ "trocq.db"
-    (clause _ _ (trocq.db.univalence Const)),
-  logging.info (coq.info "Univalence axiom successfully registered.")
+% Check the section against the specific native relation path, then discard
+% the checking instances and retain the two polymorphic declaration names.
+main [str "Register", str "RelationPaths", str P, str S] :- !, std.do! [
+  std.assert! (coq.locate P (const Path)) "expected a global relation-to-path theorem",
+  std.assert! (coq.locate S (const Section)) "expected a global section theorem",
+  std.assert! (coq.env.univpoly? (const Path) _) "relation path must be universe polymorphic",
+  std.assert! (coq.env.univpoly? (const Section) _) "section must be universe polymorphic",
+  coq.env.global (const Path) Code,
+  coq.env.global (const Section) Law,
+  coq.locate "Trocq.TypeWitness.RelationSection" Signature,
+  coq.env.global Signature Sect,
+  coq.mk-app Sect [Code] Expected,
+  std.assert-ok! (coq.typecheck Expected _) "expected Param44.Rel A B -> HoTTM equality A B",
+  coq.typecheck Law LawTy ok,
+  std.assert-ok! (coq.unify-eq LawTy Expected) "section must prove path_relation (code A B r) = r",
+  coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.relation-path Path Section))
 ].
 
 % Register concrete extensionality and its evaluation law.
@@ -195,7 +192,7 @@ pred usage-msg o:string.
 usage-msg U :-
   std.string.concat "\n" [
     "usage:",
-    "- Trocq Register Univalence <u>",
+    "- Trocq Register RelationPaths <code> <section>",
     "- Trocq Register Funext <path> <beta>",
     "- Trocq Use <RTrocq>+",
     "- Trocq RelatedWith <Relation> <RTrocq>+",

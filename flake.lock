@@ -18,24 +18,7 @@
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs",
-        "trocq-src": "trocq-src"
-      }
-    },
-    "trocq-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793784413,
-        "narHash": "sha256-BDleBWQ54VtzQ1TuzxWr7WG7FTBR64F8HeAP2eqDq5I=",
-        "owner": "rocq-community",
-        "repo": "trocq",
-        "rev": "6535cc65386464058f1848a8302971f93dfeb5c8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "rocq-community",
-        "repo": "trocq",
-        "type": "github"
+        "nixpkgs": "nixpkgs"
       }
     }
   },

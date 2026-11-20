@@ -1,16 +1,9 @@
 {
   description = "Rocq with Trocq";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    trocq-src = {
-      url = "github:rocq-community/trocq";
-      flake = false;
-    };
-  };
-
-  outputs = { self, nixpkgs, trocq-src }:
+  outputs = { nixpkgs, ... }:
     let
       system = "aarch64-darwin";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -20,36 +13,32 @@
       rocq = rocqPackages.rocq-core;
       ocaml = rocq.ocamlPackages;
 
-      # Trocq's standard-library build supports Coq-Elpi 3.4.0.
+      # Keep Trocq on the Elpi version supported by the pinned source.
       elpi = rocqPackages.rocq-elpi.override {
         version = "3.4.0";       # Rocq-Elpi plugin
         elpi-version = "3.7.1";  # Underlying Elpi library
       };
 
-      trocq = rocqPackages.mkRocqDerivation {
-        pname = "trocq-std";
-        version = "dev";
-        src = trocq-src;
-
-        propagatedBuildInputs = [ elpi ];
-
-        buildFlags = [ "std" ];
-        installTargets = [ "install-std" ];
-
-        doCheck = true;
-        checkTarget = "test-std";
-      };
     in {
-      packages.${system}.trocq = trocq;
-
       devShells.${system}.default = pkgs.mkShellNoCC {
         name = "rocq";
+
+        shellHook = ''
+          export TROCQ_PREFIX="$PWD/.trocq-dev"
+          export TROCQ_BUILD_ROCQPATH="${elpi}/lib/coq/9.1/user-contrib"
+          export ROCQPATH="$TROCQ_PREFIX:$TROCQ_BUILD_ROCQPATH"
+          unset COQPATH
+        '';
 
         packages = [
           pkgs.dune
           rocq
           elpi
-          trocq
+          pkgs.gnumake
+          pkgs.coreutils
+          pkgs.python3
+
+          pkgs.codex
 
           ocaml.ocaml
           ocaml.utop

@@ -65,13 +65,15 @@ param X T2 X' Witness :- name X, !,
   logging.debug (coq.say "[param] Out rule var :" X' "∵" Witness).
 
 % TrocqSort
-% TODO: This will fail if we don't have the same sort before and after ~
-% We should add a unify-eq between S and S'
+% A target written separately can contain a fresh instance of the same
+% universe. Let the kernel check convertibility against the source sort.
 param
   (asort S CR as T)
   (asort _ C as AT)
-  (sort S as T')
+  (sort S' as T')
   RT :- !, std.do! [
+    if (var S') (S' = S)
+      (std.assert-ok! (coq.unify-eq (sort S) (sort S')) "incompatible source and target sorts"),
     logging.debug (coq.say "[param] Rule sort :" T "@" AT),
     cstr.dep-type C CR,
     trocq.data.ttype C CR RT,

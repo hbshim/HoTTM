@@ -1,7 +1,7 @@
 # Trocq for HoTTM
 
-This checkout builds the Stdlib backend with concrete function extensionality.
-See [INSTALL.md](INSTALL.md) for the editable build.
+This subtree builds the HoTTM backend with concrete function extensionality and
+universe relations. [Local build](INSTALL.md) · [Modification notice](MODIFICATIONS.md)
 
 <!---
 This file was generated from `meta.yml`, please do not edit manually.
@@ -102,7 +102,7 @@ In short, the plugin provides a tactic:
 And some commands:
 - `Trocq Use t` to use a translation `t` during the subsequent calls
   to the tactic `trocq`.
-- `Trocq Register Univalence u` to declare a univalence axiom `u`.
+- `Trocq Register RelationPaths code section` to register a native relation-to-path function and its section.
 - `Trocq Register Funext path beta` registers a concrete polymorphic path
   theorem and its pointwise evaluation law. Strong product rules instantiate
   these declarations when constructing a proof.

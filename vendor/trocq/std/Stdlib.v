@@ -10,6 +10,9 @@
 (*                        |_| * GNU Lesser General Public License Version 3  *)
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
+(* Load the foundation before installing the equality names used by the
+   compiled Stdlib hierarchy and its inductive derivations. *)
+Require HoTTM.Foundation.Equality.
 Require Import ssreflect.
 From Trocq Require Import HoTTNotations.
 From elpi Require Export elpi.

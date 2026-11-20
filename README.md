@@ -1,3 +1,49 @@
+# HoTTM
+
+## Building HoTTM with Trocq
+
+The editable Trocq subtree is in `vendor/trocq/`. From this repository root run
+
+```sh
+nix develop
+make -j8
+make -j8 check
+```
+
+The default target first builds the five modules in `Foundation/Core/` as the
+standalone Dune theory `HoTTM.Foundation`. Their logical import names are
+unchanged. The vendor Makefile then compiles Trocq against those objects and
+installs it into `.trocq-dev/Trocq`. Finally Dune builds the bridge and the
+De Morgan development. Dune excludes `vendor/` from the qualified HoTTM
+theory. The shell supplies the pinned Rocq 9.1 and Rocq-Elpi 3.4.0 toolchain.
+
+Use `make -j8 trocq` for the backend alone. `make -j8 check` also runs
+the upstream `test-std` suite, the native path and strong transfer regressions,
+54 strong arrow and dependent-product cases, and 36 universe cases. The
+complete proof terms and assumption reports are in
+`_build-local/trocq-funext.log` and `_build-local/trocq-univalence.log`.
+`make -j8 all` additionally attempts the full Dune workspace, including drafts.
+
+## Relation paths
+
+Import `HoTTM.Infra.Trocq.Bridge` to activate the polymorphic proofs.
+
+```coq
+Trocq Register Funext rocq_path_forall rocq_path_forall_beta.
+Trocq Register RelationPaths relation_path path_relation_section.
+```
+
+`relation_path_equiv A B` has type `Param44.Rel A B ≃ (A = B)` with HoTTM
+equality. Its forward map applies `ua` to the equivalence extracted from the
+two directions of a relation. Its inverse transports the identity relation
+along a native path. The existing compiled Trocq Map fields use Corelib
+equality. `NativeEquality.v` and `TypeWitness.v` make the conversions at
+these fields explicit. Strong universe rules inherit the existing Corelib
+universe bounds of these fields. Weak universe rules require no registration.
+
+The backend source guide describes the section proof and Elpi rule generation.
+[Source guide](vendor/trocq/docs/codebase.md) · [Upstream provenance and license](vendor/trocq/MODIFICATIONS.md)
+
 (* `-indices-matter` is a conservative HoTT universe-discipline choice,
    not a known logical consequence of univalence.
 

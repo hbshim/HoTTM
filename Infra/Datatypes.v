@@ -1,6 +1,5 @@
-Require Import HoTTM.Equivalence.
+Require Import HoTTM.Foundation.Equivalence.
 
-#[universes(template)]
 Inductive option (A:Type) : Type :=
   | Some : A → option A
   | None : option A.

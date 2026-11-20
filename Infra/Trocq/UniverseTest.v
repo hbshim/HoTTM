@@ -1,0 +1,104 @@
+From Trocq Require Import Trocq TypeWitness RelPaths NativeEquality.
+Require Import HoTTM.Foundation.Equivalence.
+
+(* No bridge has been imported. The weak sort rule works without a
+   registration. A request for a strong rule must report the missing witness. *)
+Section BeforeRegistration.
+  Universe i j.
+  Constraint i < j.
+  Context (P Q : Type@{j} → Type).
+  Context (weak : ∏ X Y : Type@{j}, Param2a2a.Rel X Y → Q Y → P X).
+  Local Definition observe_weak X Y (r : Param2a2a.Rel X Y) :=
+    mkParam01 (weak X Y r).
+  Trocq Use observe_weak.
+  Universe h.
+  Constraint h < i.
+  Goal P Type@{i}.
+    Fail ltac1:(trocq to (Q Type@{h})).
+  Abort.
+  Definition weak_universe (target : Q Type@{i}) : P Type@{i}.
+  Proof. ltac1:(trocq to (Q Type@{i})). exact target. Defined.
+End BeforeRegistration.
+
+Section MissingProof.
+  Universe i j.
+  Constraint i < j.
+  Context (P Q : Type@{j} → Type).
+  Context (strong : ∏ X Y, Param40.Rel X Y → Q Y → P X).
+  Local Definition observe_strong X Y (r : Param40.Rel X Y) :=
+    mkParam01 (strong X Y r).
+  Trocq Use observe_strong.
+  Goal P Type@{i}.
+    Fail ltac1:(trocq to (Q Type@{i})).
+  Abort.
+End MissingProof.
+
+Fail Trocq Register RelationPaths relation_path relation_path_section.
+Require Import HoTTM.Infra.Trocq.Bridge.
+
+(* Both projections compute to the specified native maps. *)
+Section NativeInterface.
+  Context (A B : Type) (r : Param44.Rel A B) (p : @Equality.eq Type A B).
+  Example encode_computes : eqv (relation_path_equiv A B) r = relation_path r := refl _.
+  Example decode_computes : eqvInv (relation_path_equiv A B) p = path_relation p := refl _.
+End NativeInterface.
+
+(* Consume both Map4 section laws as HoTTM paths. *)
+Section Coherence.
+  Context (P Q : Type → Type).
+  Context (consume : ∏ X Y (R : Param44.Rel X Y),
+    (∏ x y (r : R x y), map_in_R R x y (R_in_map R x y r) = r) →
+    (∏ x y (r : R x y), comap_in_R R y x (R_in_comap R y x r) = r) →
+    Q Y → P X).
+  Local Definition observe_coherence X Y (R : Param44.Rel X Y) :=
+    mkParam01 (consume X Y R (fun x y r => from_rocq_eq (R_in_mapK R x y r))
+                             (fun x y r => from_rocq_eq (R_in_comapK R y x r))).
+  Trocq Use observe_coherence.
+  Definition universe_coherence (target : Q Type) : P Type.
+  Proof. ltac1:(trocq to (Q Type)). exact target. Defined.
+End Coherence.
+
+Section Nested.
+  Universe i j k.
+  Constraint i < j, j < k.
+  Context (P Q : ∏ T : Type@{k}, T → Type).
+  Context (consume : ∏ (X Y : Type@{k}) (R : Param44.Rel@{k} X Y)
+                     (x : X) (y : Y) (r : R x y), Q Y y → P X x).
+  Local Definition observe_element X Y (R : Param44.Rel@{k} X Y)
+      x y (r : R x y) := mkParam01 (consume X Y R x y r).
+  Trocq Use observe_element.
+  Definition nested_universes (target : Q Type@{j} Type@{i}) : P Type@{j} Type@{i}.
+  Proof. ltac1:(trocq to (Q Type@{j} Type@{i})). exact target. Defined.
+End Nested.
+
+Section DependentSections.
+  Universe i j k.
+  Constraint i < j, j < k.
+  Context (F G : ∏ X : Type@{i}, X → Type@{j}).
+  Context (fibers : ∏ (X Y : Type@{i}) (R : Param44.Rel@{i} X Y)
+                 (x : X) (y : Y) (r : R x y), Param44.Rel@{j} (F X x) (G Y y)).
+  Trocq Use fibers.
+  Context (P Q : Type@{k} → Type).
+  Context (consume : ∏ (X Y : Type@{k}) (R : Param40.Rel@{k} X Y), Q Y → P X).
+  Local Definition observe_sections X Y (R : Param40.Rel@{k} X Y) :=
+    mkParam01 (consume X Y R).
+  Trocq Use observe_sections.
+  Definition transfer_sections (target : Q (∏ (Y : Type@{i}) (y : Y), G Y y)) :
+      P (∏ (X : Type@{i}) (x : X), F X x).
+  Proof.
+    ltac1:(trocq to (Q (forall (Y : Type@{i}) (y : Y), G Y y))).
+    exact target.
+  Defined.
+End DependentSections.
+
+Print Assumptions equiv_to_param.
+Print Assumptions equiv_to_param_path.
+Print Assumptions path_relation.
+Print Assumptions relation_path.
+Print Assumptions path_relation_section.
+Print Assumptions relation_path_section.
+Print Assumptions relation_path_equiv.
+Print Assumptions weak_universe.
+Print Assumptions universe_coherence.
+Print Assumptions nested_universes.
+Print Assumptions transfer_sections.

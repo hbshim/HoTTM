@@ -27,7 +27,7 @@ generate-fields map2a R RClass U L L1 [R, Map, MapInR] :-
   Map = (fun `T` Type t\ t),
   (pi a\ coq.mk-app R [a] (RF a)),
   Paths = {trocq.db.paths UI1},
-  coq.locate "transport" Transport,
+  coq.locate "Trocq.Stdlib.transport" Transport,
   IdParam = const {trocq.db.id-param RClass},
   MapInR =
     (fun `A` Type a\ fun `B` Type b\
@@ -62,6 +62,13 @@ generate-map-type M RClass U L L1 :-
     coq.env.add-const MapType Decl _ @transparent! _,
     coq.env.add-const MapTypeSym DeclSym _ @transparent! _.
 
+% The two orientations use the same native path between small types. Only
+% Map4 consumes the section proving that decoding this path recovers R.
+func apply-type-map map-class, term -> (term -> term -> term).
+apply-type-map map4 Head (code\ sect\ app [Head, code, sect]) :- !.
+apply-type-map M Head (code\ _\ app [Head, code]) :- map-class.geq M map2b, !.
+apply-type-map _ Head (_\ _\ Head).
+
 pred generate-param-type
   i:param-class, i:param-class, i:univ, i:univ.variable, i:univ.variable.
 generate-param-type (pc M N as Class) RClass U L L1 :-
@@ -77,38 +84,26 @@ generate-param-type (pc M N as Class) RClass U L L1 :-
     {calc ("Map" ^ NStr ^ "_Type_sym" ^ {param-class.to_string RClass})}
     MapTypeSym,
   trocq.db.rel RClass R _ _ _ _,
-  if (std.mem! [map2b, map3, map4] M) (
-    UnivalentDecl = true,
-    MapTypeF = (u\ app [pglobal MapType UI2, u]),
-    if (std.mem! [map2b, map3, map4] N)
-      (MapTypeSymF = (u\ app [pglobal MapTypeSym UI2, u]))
-      (MapTypeSymF = (_\ pglobal MapTypeSym UI2))
-  ) (
-    MapTypeF = (_\ pglobal MapType UI2),
-    if (std.mem! [map2b, map3, map4] N) (
-      MapTypeSymF = (u\ app [pglobal MapTypeSym UI2, u]),
-      UnivalentDecl = true
-    ) (
-      MapTypeSymF = (_\ pglobal MapTypeSym UI2),
-      UnivalentDecl = false
-    )
-  ),
-  % in the univalent case, add the axiom in the binder
-  if (UnivalentDecl) (
-    coq.locate "Univalence" Univalence,
-    Decl =
-      (fun `H` (global Univalence) u\
-        app [pglobal BuildRel UI1, sort (typ U), sort (typ U), pglobal R UI,
-          MapTypeF u, MapTypeSymF u])
-  ) (
-    Dummy = (fun `x` (sort (typ U)) x\ x),
-    Decl =
-      app [pglobal BuildRel UI1, sort (typ U), sort (typ U), pglobal R UI,
-        MapTypeF Dummy, MapTypeSymF Dummy]
-  ),
+  Build = (fwd\ rev\ app [pglobal BuildRel UI1, sort (typ U), sort (typ U),
+                            pglobal R UI, fwd, rev]),
+  if (param-class.requires-axiom Class) (
+    coq.locate "Trocq.TypeWitness.RelationPath" Path,
+    coq.locate "Trocq.TypeWitness.RelationSection" Section,
+    coq.env.global MapType Fwd,
+    coq.env.global MapTypeSym Rev,
+    apply-type-map M Fwd F,
+    apply-type-map N Rev G,
+    Body = (code\ sect\ Build (F code sect) (G code sect)),
+    if (M = map4 ; N = map4)
+      (Decl = fun `code` (pglobal Path UI2) code\
+              fun `section` (app [pglobal Section UI2, code]) sect\ Body code sect)
+      (Decl = fun `code` (pglobal Path UI2) code\ Body code _)
+  ) (Decl = Build (pglobal MapType UI2) (pglobal MapTypeSym UI2)),
   ParamType is "Param" ^ MStr ^ NStr ^ "_Type" ^ {param-class.to_string RClass},
   % this typecheck is very important: it adds L < L1 to the constraint graph
   std.assert-ok! (coq.typecheck Decl _) "generate-param-type: Decl is ill-typed",
-  (@udecl! [L, L1] ff [lt L L1] tt =>
-    coq.env.add-const ParamType Decl _ @transparent! Const),
+  if (param-class.requires-axiom Class)
+    (@univpoly! => coq.env.add-const ParamType Decl _ @transparent! Const)
+    (@udecl! [L, L1] ff [lt L L1] tt =>
+      coq.env.add-const ParamType Decl _ @transparent! Const),
   coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.param-type Class RClass Const)).

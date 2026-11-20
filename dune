@@ -1,8 +1,10 @@
+(dirs :standard \ vendor)
 (include_subdirs qualified)
 
 (rocq.theory
-  (name HoTTM)
-  (theories Ltac2 elpi_elpi elpi Trocq)
-  (flags (:standard -noinit
-                    -bytecode-compiler yes)
-   ))
+ (name HoTTM)
+ (theories Ltac2 elpi_elpi elpi HoTTM.Foundation Trocq)
+ ; The core has its own logical root HoTTM.Foundation. Do not recursively
+ ; remap it to HoTTM.Foundation.Core through this theory's -R . HoTTM.
+ (rocqdep_flags (:standard -exclude-dir Core))
+ (flags (:standard -exclude-dir Core -emacs -noinit -bytecode-compiler yes)))
