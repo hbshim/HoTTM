@@ -45,4 +45,5 @@ generic/Param_sigma.v
 generic/Param_trans.v
 generic/Param_vector.v
 generic/Trocq.v
+generic/TrocqLtac2.v
 generic/Vernac.v
