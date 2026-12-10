@@ -1,6 +1,0 @@
-(include_subdirs no)
-
-(rocq.theory
- (name HoTTM.Foundation)
- (theories Ltac2)
- (flags (:standard -emacs -noinit -bytecode-compiler yes)))

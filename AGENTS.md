@@ -1,0 +1,72 @@
+# Repository Guidelines
+
+HoTTM formalizes mathematics in Homotopy Type Theory using Rocq 9.1.1 with `-noinit`. Inspect HoTTM definitions before adapting external proofs. The user directs mathematical design. Construct proofs independently and explain obstructions or missing assumptions without changing the statement.
+
+## Mathematical foundations
+
+Use native `Equality.eq` (`=`), path induction, transport, homotopies, univalence, and derived function extensionality. Preserve proof relevance and higher identity information. New axioms, UIP, proof irrelevance, truncation, classical principles, and additional coherence assumptions require mathematical justification and explicit authorization. Keep mathematics independent of external foundations. Reserve Corelib for infrastructure and tactics.
+
+Default to flat `Prod Inductive` for named structures described by Sigma bundles. Declare maps, data, witnesses, and coherences directly as fields. Derive their `_pred` families with the plugin and keep each field condition authoritative. Avoid handwritten duplicates and named aliases of nested Sigma bundles. Use ordinary Sigma types for dependent pairs, total spaces, and existential constructions. Use ordinary `Inductive` for sums and recursive data. Justify `Record`, `Class`, and coercions by their construction, elimination, or computation benefits. Migrating `hProp` requires explicit instruction.
+
+Distinguish judgmental equality, paths, equivalences, retractions, and implications. Prefer transparent constructions. A change of representation may require explicit conversions and propositional round trips. Use `refl` for judgmental computations and prove the remaining paths. Preserve the directions of maps, unit and counit paths, and relations. Reducing a proof goal from `P` to `Q` needs evidence from `Q` to `P`. Use the weakest sufficient structure and prove each inverse law that an equivalence requires.
+
+Use the standard mathematical statement from the HoTT Book when it supplies the intended interface. Reuse existing operations and remove redundant formulations when migrating callers. Eliminate only the paths or variables the argument needs. Explicit `match` belongs in primitive infrastructure, implementations of eliminators and private HIT machinery when the reduction of the match implements the rule. Use `change` to state a convertible goal. Choose `cbv`, restricted unfolding, `cbn` or `simpl` for the computation needed by that argument. For computational interfaces, use transparent proofs and test judgmental reduction both on constructors and with the remaining inputs held variable. Record any propositional comparison that a migration requires.
+
+Write equality inversion as `p⁻¹%_eq` and concatenation as `(p · q)%_eq`. Mark the outermost operation in each connected path expression, as in `(p⁻¹ · q · r)%_eq` and `(p · q)⁻¹%_eq`. Give path operands the equality head scope and keep other uses of the symbols in their own mathematical scopes. [Rocq notation scopes](https://rocq-prover.org/doc/v9.1/refman/user-extensions/syntax-extensions.html#notation-scopes)
+
+Compare requests with these guidelines and the existing definitions before implementation. When they conflict, name the guideline, explain the concrete consequence, and propose the smallest consistent correction before proceeding. Clarify whether the user intends a policy revision. Record accepted revisions and other reusable decisions here or in the relevant documentation. Keep examples and migration details in `docs/`.
+
+## Adapting mathematics to HoTTM
+
+Read the existing HoTTM definitions and their consumers before selecting results from another library. Formulate each result in HoTTM's mathematical vocabulary. Look for a more general existing construction and use it when it supplies the required mathematics. Coq-HoTT provides reference statements, proofs and implementation experience. Its names, interfaces and organization carry no presumption of adoption.
+
+Distinguish implementation of an agreed specification, technical improvement within its interface, and a decision about mathematical architecture. The user may delegate the first two. Obtain the user's explicit approval for the third. Identify missing mathematical units and integrate them incrementally as their interfaces are reviewed. Preserve HoTTM's bundled structures, equality-valued identifications, explicit eliminators and distinction between mathematics and mechanical automation. Check public use and computation as well as compilation. Resolve conflicts with imported proofs in favor of the agreed HoTTM interface and record the correspondence in the porting workspace.
+
+## Mathematical terminology
+
+Name public mathematical structures, operations and generated identifiers for their mathematical meaning. Look up an unfamiliar construction before coining a term. For ordinary category theory use Saunders Mac Lane, *Categories for the Working Mathematician*, 2nd ed. (1998), and Jiří Adámek, Horst Herrlich and George E. Strecker, *Abstract and Concrete Categories: The Joy of Cats*. For higher-dimensional and globular structures use Tom Leinster, *Higher Operads, Higher Categories* (2004). For ∞-categories and ∞-topoi use Jacob Lurie, *Higher Topos Theory* (2009). Where conventions differ, choose the one appropriate to the setting and document the distinction at the public interface. Keep each construction's hypotheses determined by its mathematics. [Mac Lane](https://doi.org/10.1007/978-1-4757-4721-8) · [Adámek–Herrlich–Strecker](https://tac.mta.ca/tac/reprints/articles/17/tr17.pdf) · [Leinster](https://webhomes.maths.ed.ac.uk/~tl/hohc/) · [Lurie](https://www.math.ias.edu/~lurie/papers/HTT.pdf)
+
+Write public names and documentation for mathematicians who may use a different proof assistant. A familiar library spelling is evidence of that community’s usage. Check the mathematical literature for the construction, its universal property, and any truncation hypotheses. When a local term aids correspondence, identify its community and give the mathematical term at first use. Internal names may describe the implementation.
+
+For graph-based HITs, distinguish the input graph, its realization as a homotopy type, and its description as the homotopy coequalizer of the domain and codomain maps. Use *set quotient* for the construction with set-truncated output. Kraus and von Raumer explain the Lean HoTT terms *quotient* and *typal quotient* and why their unrestricted coequalizer can realize the circle. Use this paper as a supplementary example of how to choose terminology across communities. [Kraus–von Raumer (2019), §I.B](https://pure-oai.bham.ac.uk/ws/files/84880431/Path_Spaces.pdf#page=2) · [arXiv v2, §1.2](https://arxiv.org/pdf/1901.06022v2#page=2)
+
+## Source ownership
+
+- The five files from `Foundation/Notations.v` through `Foundation/Equivalence.v` form the stable interface used to bootstrap Trocq. Changes require mathematical justification and explicit authorization.
+- Active mathematics includes `Foundation/{Logic,NaturalNumber,Relation,Set}.v` and `Infra/{Byte,Number}.v`. Preserve unfinished proofs and edit these files only when explicitly tasked.
+- `vendor/trocq/` holds the backend and Elpi rules. `Infra/Trocq/Bridge.v` exposes tactics. `Infra/Trocq/plugin/` handles declarations. Isolate substantial backend work in a separate worktree and preserve uncommitted edits.
+
+## Choosing an elimination rule
+
+In ordinary mathematics, prefer a named elimination rule or an established HoTTM tactic when it expresses the argument well. Use `destruct` on ordinary inductive data when the constructor cases give a substantially simpler proof and keep the mathematical reasoning visible. Other grounds include simplifying a dependent motive, removing unnecessary universe parameters or constraints, preserving independent levels, reducing kernel term size, or improving measured compilation time.
+
+When implementing a foundational eliminator, prefer `destruct` if applying a named rule would restrict its universe generality. For example, the primitive implementations of `eq_dom_rect` and `eq_cod_rect` admit the closed context `@{i m |}`. Keep induction when a step needs a recursive hypothesis. For `FreeEqGrpd` and other HITs, use the specified eliminators and computation rules. Never bypass their path or coherence methods by case analysis on the underlying representation.
+
+Avoid mechanical replacements of `elim`. If the advantage is unclear, compare the proofs at the same statement and choose the mathematically clearer, more economical implementation. Tactic spelling alone predicts neither kernel term size nor compilation time. For a universe claim, check a closed declaration. For a change to a transparent interface, check constructor reduction and conversion on variable inputs at the former universe instances. When a comparison establishes a reusable criterion, add its checked example or measurement to the guide. [Elimination guide and checked examples](docs/primitive-elimination.md)
+
+## Proofs and implementation
+
+Use `Foundation/Equality.v` as the reference for handwritten mathematics. Introduce the data in the order of the argument. For ordinary two-endpoint path induction, prefer `elim p.` or `elim p using eq_rect.`. Explicitly `revert` dependent data that belongs to the motive, then introduce it at the constructor. For a fixed source use `eq_dom_rect`. For a fixed target use `eq_cod_rect`, also available as `eq_cod_based_rect`. Document a universe or open-term obstruction at the implementation or its regression test. [Equality foundation](Foundation/Equality.v)
+
+Name intermediate paths when they explain how the endpoints are related. Use `lhs`, `rhs` and `inverse` to state the endpoint change, and use path laws for propositional steps. Write `refl x` for the identity at `x` and use the `refl` tactic for judgmental equalities. A direct expression is appropriate when it already displays the construction. `Eq.concat`, `Eq.assoc`, the cancellation and division laws, `transport`, `ap`, `apd`, `Sig.base_change` and `Sig.lift_assoc` give examples at different scales.
+
+The mathematician chooses the operation. Its mechanical execution may be automated. Keep `auto` and proof search out of handwritten arguments. `cancel_concat` cancels common boundary factors, `simplify_concat` applies the path algebra laws, and `eq_elim` selects an applicable established equality eliminator in the supplied context. Preserve `cancel_concat?`, `simplify_concat?`, and `eq_elim?`. Give new tactics an inspectable mathematical contract and provide a preview when the proposed operation benefits from one. Intermediate reassociations, congruences and proof terms may stay internal. [Reduction and elimination examples](docs/tactics.md)
+
+Indent proof steps two spaces. Prefer short proofs, existing lemmas, and underscore-separated names such as `lem_dne_equiv`. Preserve public interfaces and the generated `_equiv` suffix. Support Ltac2, the default proof mode. Inspect callers and pinned Rocq/Elpi APIs. Generate companions through the proof-completion hook, preserving the constructed equivalence and its universes.
+
+Axiomatic `ua` propositionally identifies `transport (λ T : Type ↦ T) (ua e) x` with `eqv e x`. For judgmental computation, retain the supplied map. Reuse Trocq’s `ParamMN` rules to preserve graphs, inverse maps, coherence, and function-domain contravariance. Use `Defined.` for computational proofs. Check reduction with `refl` or controlled `cbv`.
+
+## Build and test
+
+Enter `nix develop` at the repository root.
+
+- `make -j8 trocq` builds the core and refreshes the live backend in `.trocq-dev/`.
+- `make -j8 check-isolated` runs regressions against a private installation.
+- `make -j8 integration` checks live module exports.
+- `make -j8 all` builds the full development.
+
+Keep `Tests/Trocq/` independent of active mathematics. Refresh `Tests/Trocq/Frozen/` fixtures explicitly. Add `*_computes` examples for both directions. Use the kernel and Python audits to check assumptions, universes, and selected relations. For session discrepancies, inspect `ROCQPATH` and the installed backend.
+
+## Commits and pull requests
+
+Use imperative subjects such as “Expose Trocq transfer through an opt-in Ltac2 interface”. Document public interface changes in `docs/`. Link relevant issues and report verified properties, limitations, and isolated, integration, and full-build results separately.

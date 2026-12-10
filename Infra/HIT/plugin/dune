@@ -1,0 +1,9 @@
+(include_subdirs no)
+
+(rocq.pp (modules hit_command))
+
+(library
+ (name hottm_hits)
+ (public_name HoTTM.hits)
+ (libraries rocq-runtime.vernac rocq-elpi.elpi)
+ (flags :standard -rectypes))

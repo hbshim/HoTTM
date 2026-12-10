@@ -56,7 +56,7 @@ Definition Map2a_arrow@{i j k}
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow@{i j k} PA PB)).
   move=> f f' /= e a a' aR; apply (map_in_R@{j} PB).
-  exact (Equality.ap (fun x => map PB (f x)) (R_in_comap PA a' a aR)^
+  exact (Equality.ap@{k} (fun x => map PB (f x)) (R_in_comap PA a' a aR)^
          @ Homotopy.happly e a').
 Defined.
 

@@ -23,7 +23,6 @@ generate-fields map2a R RClass U L L1 [R, Map, MapInR] :-
   Type = sort (typ U),
   coq.univ-instance UI [L],
   coq.univ-instance UI1 [L1],
-  coq.univ-instance UI11 [L1, L1],
   Map = (fun `T` Type t\ t),
   (pi a\ coq.mk-app R [a] (RF a)),
   Paths = pglobal {{:gref lib:trocq.paths}} UI1,
@@ -32,7 +31,7 @@ generate-fields map2a R RClass U L L1 [R, Map, MapInR] :-
   MapInR =
     (fun `A` Type a\ fun `B` Type b\
       fun `e` (app [Paths, Type, a, b]) e\
-        app [pglobal Transport UI11, Type, RF a, a, b,
+        app [pglobal Transport UI1, Type, RF a, a, b,
           e, app [pglobal IdParam UI, a]]).
 
 pred generate-map-type

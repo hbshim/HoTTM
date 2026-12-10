@@ -31,21 +31,21 @@ Section GraphInduction.
     (base : P x (s x idpath) idpath).
 
   Local Definition graph_ind y (p : x = y) r (k : s y p = r) : P y r p :=
-    Equality.transport (B := fun z => P y z p) k
-      (Equality.eqBased_rect x (fun y p => P y (s y p) p) base y p).
+    Equality.transport (fun z => P y z p) k
+      (Equality.eq_dom_rect x (fun y p => P y (s y p) p) base y p).
 
   Local Definition graph_indP (Q : forall y r p, P y r p -> Type@{j})
     (q : Q x (s x idpath) idpath base) y (p : x = y) r (k : s y p = r) :
     Q y r p (graph_ind y p r k).
   Proof.
-    revert r k. apply (Equality.eqBased_rect (s y p)).
-    revert y p. apply (Equality.eqBased_rect x). exact q.
+    revert r k. apply (Equality.eq_dom_rect (s y p)).
+    revert y p. apply (Equality.eq_dom_rect x). exact q.
   Defined.
 End GraphInduction.
 
 Lemma ind_map@{i j +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') a
   (P : forall a', AR a a' -> map AR a = a' -> Type@{j}) :
-  (P (map AR a) (map_in_R AR a (map AR a) 1%path) 1%path) ->
+  (P (map AR a) (map_in_R AR a (map AR a) (Equality.refl _)) (Equality.refl _)) ->
   forall a' aR, P a' aR (R_in_map AR a a' aR).
 Proof.
   intros base a' r.
@@ -55,9 +55,9 @@ Defined.
 
 Lemma ind_mapP@{i j +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') (a : A)
   (P : forall a', AR a a' -> map@{i} AR a = a' -> Type@{j})
-  (P1 : P (map@{i} AR a) (map_in_R@{i} AR a (map@{i} AR a) 1%path) 1%path)
+  (P1 : P (map@{i} AR a) (map_in_R@{i} AR a (map@{i} AR a) (Equality.refl _)) (Equality.refl _))
   (Q : forall a' aR e, P a' aR e -> Type@{j}) :
-   Q (map@{i} AR a) (map_in_R@{i} AR a (map@{i} AR a) 1%path) 1%path P1 ->
+   Q (map@{i} AR a) (map_in_R@{i} AR a (map@{i} AR a) (Equality.refl _)) (Equality.refl _) P1 ->
   forall a' aR,
      Q a' aR (R_in_map@{i} AR a a' aR) (@ind_map A A' AR a P P1 a' aR).
 Proof.
@@ -68,13 +68,13 @@ Defined.
 
 Lemma weak_ind_map@{i j +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') a
   (P : forall a', AR a a' -> Type@{j}) :
-  (P (map AR a) (map_in_R AR a (map AR a) 1%path)) ->
+  (P (map AR a) (map_in_R AR a (map AR a) (Equality.refl _))) ->
   forall a' aR, P a' aR.
 Proof. by move=> P1 a' aR; elim/(ind_map AR): aR / _. Defined.
 
 Lemma ind_comap@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
   (P : forall a, AR a a' -> comap AR a' = a -> Type@{j}) :
-  (P (comap AR a') (comap_in_R AR a' (comap AR a') 1%path) 1%path) ->
+  (P (comap AR a') (comap_in_R AR a' (comap AR a') (Equality.refl _)) (Equality.refl _)) ->
   forall a aR, P a aR (R_in_comap AR a' a aR).
 Proof.
   intros base a r.
@@ -84,9 +84,9 @@ Defined.
 
 Lemma ind_comapP@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
   (P : forall a, AR a a' -> comap AR a' = a -> Type@{j})
-  (P1 : P (comap@{i} AR a') (comap_in_R@{i} AR a' (comap@{i} AR a') 1%path) 1%path)
+  (P1 : P (comap@{i} AR a') (comap_in_R@{i} AR a' (comap@{i} AR a') (Equality.refl _)) (Equality.refl _))
   (Q : forall a aR e, P a aR e -> Type@{j}) :
-   Q (comap@{i} AR a') (comap_in_R@{i} AR a' (comap@{i} AR a') 1%path) 1%path P1 ->
+   Q (comap@{i} AR a') (comap_in_R@{i} AR a' (comap@{i} AR a') (Equality.refl _)) (Equality.refl _) P1 ->
   forall a aR,
      Q a aR (R_in_comap@{i} AR a' a aR) (@ind_comap A A' AR a' P P1 a aR).
 Proof.
@@ -97,7 +97,7 @@ Defined.
 
 Lemma weak_ind_comap@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
   (P : forall a, AR a a' -> Type@{j}) :
-  (P (comap AR a') (comap_in_R AR a' (comap AR a') 1%path)) ->
+  (P (comap AR a') (comap_in_R AR a' (comap AR a') (Equality.refl _))) ->
   forall a aR, P a aR.
 Proof. by move=> P1 a aR; elim/(ind_comap AR): aR / _. Defined.
 
@@ -176,12 +176,12 @@ Section propRel.
   Hypothesis rel_refl_uniq : forall (a : A) (r1 : AR a a), r1 = (AR_refl a).
 
   Definition eqb_AR a b (p : a = b) : AR a b :=
-    Equality.transport (B := AR a) p (AR_refl a).
+    Equality.transport (AR a) p (AR_refl a).
 
   Lemma AR_irrel a b (r1 r2 : AR a b) : r1 = r2.
   Proof.
     pose proof (AR_eqb _ _ r1) as p. revert r1 r2.
-    refine (Equality.transport (B := fun b => forall r1 r2 : AR a b, r1 = r2) p _).
+    refine (Equality.transport (fun b => forall r1 r2 : AR a b, r1 = r2) p _).
     intros u v. exact (rel_refl_uniq a u @ (rel_refl_uniq a v)^).
   Defined.
 
@@ -231,7 +231,7 @@ Section RmmRK.
     R_in_map a b (map_in_R a b p) =
     R_in_map a (map a) (map_in_R a (map a) idpath) @ p.
   Proof.
-    revert b p. apply (Equality.eqBased_rect (map a)). apply Equality.Eq.counit.
+    revert b p. apply (Equality.eq_dom_rect (map a)). apply Equality.Eq.counit.
   Defined.
 
   Definition RmmRK a b (p : map a = b) : R_in_map a b (map_in_R a b p) = p.
@@ -269,8 +269,7 @@ Section Genthm722.
     
     Lemma UIP_B : forall (x y : B) (p q : x = y), p = q.
     Proof.
-      intros x y. exact (Equality.transport
-        (B := fun z => forall p q : z = y, p = q)
+      intros x y. exact (Equality.transport (fun z => forall p q : z = y, p = q)
         (imp _ _ (corefl x)) (UIP_MA (comap x) y)).
     Qed.
 
@@ -284,14 +283,14 @@ Section thm722.
     Variable R : A -> A -> Type.
     Variable rrefl : forall x, R x x. (* 2a *)
     Definition rrefl' : forall x y, x = y -> R x y. 
-    exact (fun x y p => Equality.transport (B := R x) p (rrefl x)).
+    exact (fun x y p => Equality.transport (R x) p (rrefl x)).
     Defined.
     Variable imp : forall x y, R x y -> x = y.  (* 2b *)
     Variable mereR : forall x y (r1 r2 : R x y), r1 = r2.
 
     Lemma uip_a (x y : A) (p q : x = y) : p = q.
     Proof. 
-    apply (UIP_MA A A R (BasicTypes.id A) rrefl' imp).
+    apply (UIP_MA A A R (fun x : A => x) rrefl' imp).
     by move=> e ?; apply mereR.
     Qed.
 

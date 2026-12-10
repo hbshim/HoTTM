@@ -1,3 +1,7 @@
 
 /.trocq-dev/
+/_build/
 /_build-local/
+/_build-trocq/
+/bak/
+__pycache__/

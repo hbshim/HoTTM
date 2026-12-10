@@ -1,0 +1,22 @@
+# General topology
+
+```coq
+From HoTTM.Mathematics Require Import GeneralTopology.
+Local Open Scope subset_scope.
+```
+
+A `Topology X` specifies which predicates on `X` are open. A `TopologicalSpace` bundles a carrier, its sethood proof and its topology. The unbundled API lets several topologies share one carrier. `subset_ext` turns mutual inclusion into equality of subsets. `topology_ext` does the same for compatible topologies. [Subsets](../Mathematics/Subsets.v) · [Spaces](../Mathematics/Topology/Spaces.v)
+
+| Construction | Entry points |
+| --- | --- |
+| Open sets, closed sets and neighborhoods | `topology_of_open_family`, `topology_of_closed_family`, `open_union`, `neighborhood`, `topology_of_neighborhoods` |
+| Interior, closure and boundary | `Interiors`, `interior`, `in_closure`, `closure_as_intersection`, `boundary`, `topology_of_interior`, `topology_of_closure` |
+| Bases and subbases | `is_basis`, `basis_topology`, `generated_topology`, `is_neighborhood_base`, `product_neighborhood_base` |
+| Continuity, subspaces and embeddings | `continuous`, `continuity_at_points`, `subspace`, `relative_open_trace`, `embedding`, `Homeomorphism` |
+| Weak topologies and products | `initial_topology`, `initial_universal`, `product_universal`, `finite_product_box`, `evaluation_embedding` |
+| Quotients and attachments | `final_topology`, `quotient_universal`, `decomposition_topology`, `identification_space`, `sum_space`, `attached_space` |
+
+`Subset@{x p} X` takes independent universes for the carrier and membership. Quantifying over all open or closed subsets can raise the membership universe. `Interiors T` provides small representatives for the neighborhood predicates. Constructors accept a suitable indexed basis, existing `Small` witnesses or decisions. The discrete interior computes to the identity. The literal intersection in Willard 3.5 is `in_closure T A x`. The endomorphism `closure I` computes by complement and interior. Under a supplied `DNE`, it represents that intersection. On a discrete space the two formulas give `A x` and `¬¬ A x`, respectively. [Interior and closure](../Mathematics/Topology/Interior.v) · [Neighborhoods](../Mathematics/Topology/Neighborhoods.v)
+
+Use `final_universal` to test a map out of a quotient and `product_universal` to test a map into a product. Openness for the final topology reduces to openness of a preimage. The forward map from the quotient by the fibers of a surjection computes to that surjection on representatives. The predicate descended by `attached_subset` computes on both summands. [Maps](../Mathematics/Topology/Maps.v) · [Quotients](../Mathematics/Topology/Quotients.v) · [Computation checks](../Tests/Integration/GeneralTopology.v)
+

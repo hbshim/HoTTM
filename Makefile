@@ -1,26 +1,75 @@
-ifndef TROCQ_BUILD_ROCQPATH
-$(error Enter the pinned toolchain with nix develop at the HoTTM root)
+# An opam-style switch installs Rocq-Elpi below rocq's library directory.
+# Split-prefix installations (including the flake) supply this path explicitly.
+TROCQ_BUILD_ROCQPATH ?= $(shell rocq c -where)/user-contrib
+ifeq ($(shell test -f "$(TROCQ_BUILD_ROCQPATH)/elpi/elpi.vo" && echo found),)
+$(error Set TROCQ_BUILD_ROCQPATH to the user-contrib directory containing elpi/elpi.vo, or enter nix develop)
 endif
-
-export TROCQ_PREFIX := $(CURDIR)/.trocq-dev
-export ROCQPATH := $(TROCQ_PREFIX):$(TROCQ_BUILD_ROCQPATH)
+ifeq ($(origin TROCQ_BUILD_OCAMLPATH),undefined)
+TROCQ_BUILD_OCAMLPATH := $(OCAMLPATH)
+endif
+export TROCQ_BUILD_ROCQPATH TROCQ_BUILD_OCAMLPATH
+ifeq ($(origin HOTTM_PATH_SEPARATOR),undefined)
+HOTTM_PATH_SEPARATOR := $(shell python3 -c 'import os; print(os.pathsep)')
+endif
+export HOTTM_PATH_SEPARATOR
+ifeq ($(origin HOTTM_BUILD_ROOT),undefined)
+HOTTM_BUILD_ROOT := $(shell python3 tools/live-build.py --print-build-root)
+endif
+ifeq ($(strip $(HOTTM_BUILD_ROOT)),)
+$(error Could not determine the HoTTM build directory)
+endif
+export HOTTM_BUILD_ROOT
+export DUNE_BUILD_DIR := $(HOTTM_BUILD_ROOT)/_build-local
+export TROCQ_PREFIX := $(HOTTM_BUILD_ROOT)/.trocq-dev
+export ROCQPATH := $(TROCQ_PREFIX)$(HOTTM_PATH_SEPARATOR)$(TROCQ_BUILD_ROCQPATH)
+export OCAMLPATH := $(DUNE_BUILD_DIR)/install/default/lib$(if $(TROCQ_BUILD_OCAMLPATH),$(HOTTM_PATH_SEPARATOR)$(TROCQ_BUILD_OCAMLPATH))
 unexport COQPATH
+# Make owns the lifetime of the mutable external Trocq installation.
+export DUNE_CACHE := disabled
 
-.PHONY: integration foundations trocq check all
-integration: trocq
-	dune build --build-dir _build-local Infra/Trocq/Bridge.vo Foundation/Logic.vo
+.DEFAULT_GOAL := all
+live_targets := all foundations trocq integration
+.PHONY: $(live_targets) live check check-isolated _bootstrap _foundations _plugins _all _integration
+$(live_targets): live
+live:
+	+python3 tools/live-build.py "$(MAKE)" $(or $(filter $(live_targets),$(MAKECMDGOALS)),all)
 
-all: trocq
-	dune build --build-dir _build-local
+# An external Dune build tree needs the plugin installation before Rocq loads it.
+_bootstrap: _plugins
+	@set -e; if ! test -f "$(TROCQ_PREFIX)/Trocq/generic/Trocq.vo"; then \
+	  bootstrap="$(HOTTM_BUILD_ROOT)/_build-trocq/bootstrap"; \
+	  mkdir -p "$$bootstrap"; \
+	  ln -sfn "$(CURDIR)/vendor/trocq/std" "$$bootstrap/Trocq"; \
+	  export ROCQPATH="$$bootstrap$(HOTTM_PATH_SEPARATOR)$(TROCQ_BUILD_ROCQPATH)"; \
+	fi; dune build --root . Foundation/Equivalence.vo
 
-foundations:
-	ROCQPATH="$(TROCQ_BUILD_ROCQPATH)" dune build --build-dir _build-local Foundation/Core/Equivalence.vo
+_foundations:
+	dune build --root . Foundation/HigherInductives.vo
 
-trocq: foundations
-	$(MAKE) -C vendor/trocq install-std COQLIBINSTALL="$(TROCQ_PREFIX)"
+_plugins:
+	dune build --root . HoTTM.install
 
-check: trocq
-	$(MAKE) -C vendor/trocq test-std
-	python3 Infra/Trocq/check-funext.py
-	python3 Infra/Trocq/check-univalence.py
-	python3 Infra/Trocq/check-inductives.py
+_all:
+	dune build --root .
+
+_integration:
+	dune build --root . Infra/Core/Tactics.vo Infra/Trocq/Bridge.vo Logic.vo Equivalence.vo Foundation/Relation.vo Foundation/HigherInductives.vo \
+		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputGraph.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
+		Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
+		Tests/Integration/FoundationalReduction.vo Tests/Integration/Concatenation.vo Tests/Integration/IdentityAndTruncation.vo \
+		Tests/Integration/FunctionExtensionality.vo Tests/Integration/NativeMathematics.vo Tests/Integration/NativeReplacements.vo \
+		Tests/Integration/GeneralTopology.vo
+	rocq repl -q -noinit -batch -exclude-dir Core -R "$(DUNE_BUILD_DIR)/default" HoTTM \
+		-Q "$(DUNE_BUILD_DIR)/default/Infra/Core" HoTTM.Infra \
+		-l Tests/Integration/Exports.v -l Tests/Integration/MathematicalStructures.v \
+		-l Tests/Integration/Predicates.v -l Tests/Integration/InverseStructures.v \
+		-l Tests/Integration/EqualityElimination.v -l Tests/Integration/PrimitiveElimination.v
+	python3 Tests/Integration/check-foundation-chain.py
+	python3 Tests/Integration/check-equality-elimination-state.py
+	python3 Tests/Integration/check-tactic-availability.py
+	python3 Tests/HIT/audit.py
+
+check: check-isolated
+
+check-isolated:
+	+sh Tests/Trocq/check-isolated.sh "$(MAKE)"

@@ -1,0 +1,9 @@
+(include_subdirs no)
+
+(rocq.pp (modules predicate_command))
+
+(library
+ (name hottm_predicates)
+ (public_name HoTTM.predicates)
+ (libraries rocq-runtime.vernac)
+ (flags :standard -rectypes))

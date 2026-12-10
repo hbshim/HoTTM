@@ -100,15 +100,12 @@ namespace trocq.data {
   % a weakening from C1 to C2. Works if C1 >= C2
   func forget.aux param-class, param-class -> list term.
   forget.aux C C [] :- !.
-  forget.aux (pc MA N as CA) (pc _ N as CB) [W0|Ws] :- !,
-    % CA >= CC >= CB
-    std.mem {map-class.weakenings-from MA} MC, !,
-    forget0 CA (pc MC N) W0,
-    forget.aux (pc MC N) CB Ws.
-  forget.aux (pc MA NA as CA) (pc _ _ as CB) [W0|Ws] :- !,
-    std.mem {map-class.weakenings-from NA} NC, !,
-    forget0 CA (pc MA NC) W0,
-    forget.aux (pc MA NC) CB Ws.
+  forget.aux CA CB [W0|Ws] :-
+    % At the 3 -> 2a/2b fork the next class must still provide CB.
+    std.mem {param-class.weakenings-from CA} Next,
+    param-class.geq Next CB, !,
+    forget0 CA Next W0,
+    forget.aux Next CB Ws.
 
   % {forget C1 C2} is the weakening function from C1 to C2 if C1 >= C2
   func forget param-class, param-class -> term.

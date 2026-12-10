@@ -17,13 +17,14 @@ checkout at `fe13a98`. The working two-equality integration is preserved at
 | `std/HoTTNotations.v`, `std/Hierarchy.v`, `std/Common.v`, `std/Param_lemmas.v`, `generic/Trocq.v` | Native paths, sigma types, graph induction and equivalence witnesses |
 | `generic/Param_paths.v`, `Param_sigma.v`, `Param_trans.v`, `Param_vector.v`, `Param_bool.v` | Native evidence for path squares, dependent pairs, composition and stock datatypes |
 | `generic/inductives/{DeriveLib,injK}.v`, `elpi/inductives/{injK,Rm,mRRmK,RsymK,utils}.elpi` | Native elimination, transport and split inverses in derived proofs |
-| `generic/Param_{prod,list,option,sum}.v`, `generic/inductives/Relnm.v` | Polymorphic binary relation and constructor registration, strict derivation entry point |
+| `generic/Param_{prod,list,option,sum,nat,bool,Empty}.v`, `generic/inductives/{mapn,Relnm}.v` | Polymorphic binary relations and constructor registration. Map and full-relation generation run through the shared `derive` hooks, including the strict `trocq_poly` entry point. |
 | `elpi/inductives/{mymap,injection_lemmas,mR,injK,Rm,sym,symK,mRRmK,relnm,utils}.elpi` | Independent universe instances in map and relation databases, native constructor injection and recursive coherence |
 | `elpi/generation/{hierarchy,param-prop}.elpi`, `elpi/param-class-util.elpi` | Native identity and transport, instance-preserving weakening |
 | `examples/list_option.v`, `examples/nat_ind.v` | Split-map examples using HoTTM inverses |
 | `std/Param_Type.v`, `elpi/generation/param-type.elpi`, `elpi/generation/pparam-type.elpi` | Generate the strong universe rules over full relations and retain the weak sort dispatcher |
 | `elpi/generation/param-arrow.elpi`, `elpi/generation/param-forall.elpi` | Generate concrete strong product rules |
 | `elpi/vernac.elpi`, `elpi/database.elpi`, `elpi/data.elpi`, `elpi/param.elpi` | Check witness signatures, store references, instantiate them and verify sort conversion |
+| `elpi/tactic.elpi`, `elpi/data.elpi` | Scope a relation to one tactic call, translate goals with `comap` and hypotheses with `map`, and select weakenings that reach the required class |
 | `Makefile`, `Makefile.local.common`, `.gitignore`, `std/_CoqProject`, `tests/_CoqProject.std`, `examples/std/_CoqProject` | Local installation, foundation load path and Elpi rebuild dependencies |
 | `README.md`, `INSTALL.md`, `docs/codebase.md` | Editable build and backend documentation |
 
@@ -31,8 +32,10 @@ The new HoTTM-specific components in this subtree are
 `elpi/generation/funext.elpi`, `elpi/inductives/polymorphic.elpi`,
 `tests/inductives/{registered_product,derive_registered_product,polymorphic}.v`, `std/TypeWitness.v`,
 `std/RelPaths.v`, and this notice. HoTTM owns the foundations in
-`Foundation/Core/` and the registrations and regression tests in `Infra/Trocq/`
-at the parent repository root. The earlier adaptation removed the external
+`Foundation/`, the registrations in `Infra/Trocq/Bridge.v`, and the
+integration regressions in `Tests/Trocq/` at the parent repository root.
+The parent build supplies the toolchain and installation prefix. Standalone
+opam package manifests were removed. The earlier adaptation removed the external
 Coq-HoTT backend, its examples and its distribution infrastructure. The
 full list of changes since upstream is available with
 `git diff --name-status d73777e -- vendor/trocq` from the parent root.

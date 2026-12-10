@@ -1,0 +1,8 @@
+(include_subdirs no)
+
+(rocq.theory
+ (name HoTTMNamespaceTests)
+ (plugins HoTTM.predicates)
+ (theories HoTTM)
+ (rocqdep_flags (:standard -exclude-dir Core -exclude-dir StructureNamespaces))
+ (flags (:standard -exclude-dir Core -exclude-dir StructureNamespaces -noinit)))

@@ -1,0 +1,97 @@
+From HoTTM.Foundation Require Export PropositionalTruncation.
+Local Set Universe Minimization ToSet.
+Local Notation glue := Sequential.glue.
+Local Notation N := Nat.Nat@{Set}.
+Local Notation S := Nat.succ.
+Local Notation O := Nat.zero.
+
+(* A locally small presentation is enough here. The carrier of the ambient
+   family Y may lie above the universe of A. All labels in the successive
+   graphs live in the universe of A. *)
+Section SmallImage.
+  Universes u v.
+  Context {A : Type@{u}} {Y : Type@{v}} (f : A → Y)
+    (code : Y → Y → Type@{u}) (realize : ∏ x y, code x y → x = y).
+  Local Definition diagram_next (d : ∑ X : Type@{u}, X → Y) : ∑ X : Type@{u}, X → Y :=
+    @Sig.pair _ (λ X : Type@{u} ↦ X → Y)
+      (FreeEqGrpdRel _ (λ x y : d.1 ↦ code (d.2 x) (d.2 y)))
+      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (rel.dom r)) (d.2 (rel.cod r)) (rel.witness r))).
+  Local Fixpoint diagram (n : N) : ∑ X : Type@{u}, X → Y :=
+    match n with Nat.zero => (A,f) | Nat.succ k => diagram_next (diagram k) end.
+  Local Notation X := (λ n ↦ (diagram n).1).
+  Local Notation F := (λ n ↦ (diagram n).2).
+  Local Definition step n : X n → X (S n) :=
+    @FreeEqGrpdRel.obj _ (λ x y : X n ↦ code (F n x) (F n y)).
+  Definition small_image : Type@{u} := colimit X step.
+  Definition image_point (a : A) : small_image := incl O a.
+  Definition classify : small_image → Y :=
+    @rect X step (λ _ ↦ Y) F (λ n x ↦ (transportconst (glue n x) (F n x) · refl _)%_eq).
+  Definition image_glue {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
+    (glue O a · ap (@incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (glue O b)⁻¹)%_eq.
+
+  Section PropElimination.
+    Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
+      (k : ∏ a, P (image_point a)).
+    Local Fixpoint extend n : ∏ x : X n, P (incl n x) :=
+      match n return ∏ x : X n, P (incl n x) with
+      | Nat.zero => k
+      | Nat.succ m => FreeEqGrpdRel_rect (λ z ↦ P (incl (S m) z))
+        (λ x ↦ transport P (glue m x) (extend m x)) (λ _ ↦ h _ _ _)
+      end.
+    Definition image_rect_prop : ∏ z, P z := rect P extend (λ _ _ ↦ h _ _ _).
+  End PropElimination.
+
+  Context (crefl : ∏ y, code y y) (csym : ∏ x y, code x y → code y x)
+    (ctrans : ∏ x y z, code x y → code y z → code x z)
+    (cprop : ∏ x y (r s : code x y), r = s).
+
+  Section Representative.
+    Context (a : A).
+    Let D (z : small_image) := code (f a) (classify z).
+    Local Notation T := (∑ z, D z).
+    Local Notation V := (total_stage step D).
+    Local Notation t := (total_step step D).
+    Local Notation i := (total_incl step D).
+    Local Notation g := (total_glue step D).
+    Local Fixpoint center n : V n :=
+      match n with Nat.zero => (a,crefl (f a)) | Nat.succ k => t k (center k) end.
+    Local Definition null n (v : V n) : t n v = center (S n).
+    Proof.
+      apply (eqvInv (equiv_sig_eq _ _)).
+      pose (to_center := ctrans _ _ _ (csym _ _ v.2) (center n).2).
+      pose (edge := rel.make (X n) (λ x y ↦ code (F n x) (F n y))
+                       v.1 (center n).1 to_center).
+      refine '(@Sig.pair _ _ (FreeEqGrpdRel.mor edge) _).
+      apply cprop.
+    Defined.
+    Definition code_total_contr : contr_pred T.
+    Proof.
+      refine '(@Sig.pair _ (λ c ↦ ∏ z, c = z) (i O (center O)) (λ z ↦
+        (total_rect step D (λ z ↦ z = i O (center O)) (cone_path t i g center null) _ z)⁻¹%_eq)).
+      exact (λ n v ↦ cone_lift (g n v) (cone_natural t i g center null n v)).
+    Defined.
+    Local Definition root : T := (image_point a,crefl (f a)).
+    Local Definition decode {z} (d : D z) : image_point a = z :=
+      ap (@Sig.pr1 _ D) ((code_total_contr.2 root)⁻¹ · code_total_contr.2 (z,d))%_eq.
+    Local Definition decode_refl : decode (z:=image_point a) (crefl (f a)) = refl _ :=
+      ap (ap (@Sig.pr1 _ D)) (Eq.linv (code_total_contr.2 root)).
+    Local Definition decode_encode z (p : image_point a = z) :
+      decode (transport D p (crefl (f a))) = p :=
+      eq_dom_rect (image_point a) (λ z p ↦ decode (transport D p (crefl (f a))) = p)
+        decode_refl z p.
+    Definition paths_from_point z (p q : image_point a = z) : p = q :=
+      ((decode_encode z p)⁻¹ · ap decode (cprop _ _ _ _) · decode_encode z q)%_eq.
+  End Representative.
+
+  Definition image_is_set : ∏ x y : small_image, ∏ p q : x = y, p = q.
+  Proof.
+    apply (image_rect_prop (λ x ↦ ∏ y, ∏ p q : x = y, p = q)).
+    - intros x h k.
+      apply (eqv (funext_equiv _ _)). intro y.
+      apply (eqv (funext_equiv _ _)). intro p.
+      apply (eqv (funext_equiv _ _)). intro q.
+      pose (d := @eq_in_contr (Build_Contr _ p (h y p)) p q).
+      exact ((iscontr d (h y p q))⁻¹ · iscontr d (k y p q))%_eq.
+    - exact paths_from_point.
+  Defined.
+End SmallImage.

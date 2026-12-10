@@ -5,63 +5,74 @@
 
   outputs = { nixpkgs, ... }:
     let
-      system = "aarch64-darwin";
-      pkgs = nixpkgs.legacyPackages.${system};
-
-      # Keep Rocq and its plugins on the same version.
-      rocqPackages = pkgs.rocqPackages_9_1;
-      rocq = rocqPackages.rocq-core;
-      ocaml = rocq.ocamlPackages;
-
-      # Keep Trocq on the Elpi version supported by the pinned source.
-      elpi = rocqPackages.rocq-elpi.override {
-        version = "3.4.0";       # Rocq-Elpi plugin
-        elpi-version = "3.7.1";  # Underlying Elpi library
-      };
-
-      # Comparison shell only. Keep the same Rocq, OCaml and underlying Elpi.
-      elpi351 = elpi.overrideAttrs (_: {
-        name = "rocq9.1-elpi-3.5.1";
-        version = "3.5.1";
-        src = pkgs.fetchurl {
-          url = "https://codeload.github.com/LPCIC/coq-elpi/tar.gz/refs/tags/v3.5.1";
-          hash = "sha256-jY4ykX29FBZZ5/0cIZJI6cP0470hnmKCO1RAG9ZcVrs=";
-          name = "coq-elpi-3.5.1.tar.gz";
+      inherit (nixpkgs) lib;
+      shellsFor = system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          rocqPackages = pkgs.rocqPackages_9_1;
+          rocq = rocqPackages.rocq-core;
+          ocaml = rocq.ocamlPackages;
+          elpi = rocqPackages.rocq-elpi.override {
+            version = "3.4.0";
+            elpi-version = "3.7.1";
+          };
+          elpi351 = elpi.overrideAttrs (_: {
+            name = "rocq9.1-elpi-3.5.1";
+            version = "3.5.1";
+            src = pkgs.fetchurl {
+              url = "https://codeload.github.com/LPCIC/coq-elpi/tar.gz/refs/tags/v3.5.1";
+              hash = "sha256-jY4ykX29FBZZ5/0cIZJI6cP0470hnmKCO1RAG9ZcVrs=";
+              name = "coq-elpi-3.5.1.tar.gz";
+            };
+          });
+          shell = plugin: extras:
+            let
+              tools = with pkgs; [
+                rocq plugin ocaml.ocaml ocaml.findlib dune
+                stdenv.cc stdenv.cc.bintools
+                gnumake bash coreutils diffutils findutils gawk gnugrep gnused rsync
+                (python3.withPackages (ps: [ ps.filelock ]))
+              ] ++ lib.optionals stdenv.hostPlatform.isDarwin [ apple-sdk ];
+            in pkgs.mkShell {
+              name = "hottm";
+              packages = tools ++ extras;
+              # Store paths identify all transitive inputs, including native ABI and SDK.
+              HOTTM_TOOLCHAIN_ID = builtins.hashString "sha256" (lib.concatMapStringsSep "\n" toString tools);
+              ROCQLIB = "${rocq}/lib/coq";
+              ROCQRUNTIMELIB = "${rocq}/lib/rocq-runtime";
+              OCAMLLIB = "${ocaml.ocaml}/lib/ocaml";
+              OCAMLFIND_CONF = "${ocaml.findlib}/etc/findlib.conf";
+              DUNE_CACHE = "disabled";
+              TROCQ_ROCQ_ELPI_VERSION = plugin.version;
+              TROCQ_BUILD_ROCQPATH = "${plugin}/lib/coq/${rocq.rocq-version}/user-contrib";
+              shellHook = ''
+                export TROCQ_BUILD_OCAMLPATH="$OCAMLPATH"
+                export ROCQPATH="$TROCQ_BUILD_ROCQPATH"
+                export COQPATH=
+                root=$(pwd -P)
+                while [ "$root" != / ] && [ ! -f "$root/vendor/trocq/std/_CoqProject" ]; do
+                  root=$(dirname "$root")
+                done
+                if [ "$root" != / ]; then
+                  build_root=$(python3 "$root/tools/live-build.py" --print-build-root)
+                  export DUNE_BUILD_DIR="$build_root/_build-local"
+                  export TROCQ_PREFIX="$build_root/.trocq-dev"
+                  export OCAMLPATH="$DUNE_BUILD_DIR/install/default/lib''${OCAMLPATH:+:$OCAMLPATH}"
+                  export ROCQPATH="$TROCQ_PREFIX:$ROCQPATH"
+                else
+                  unset TROCQ_PREFIX
+                fi
+                unset root build_root
+              '';
+            };
+        in lib.optionalAttrs
+          (ocaml.ocaml.nativeCompilers &&
+            lib.all (lib.meta.availableOn pkgs.stdenv.hostPlatform) [ ocaml.findlib rocq elpi ]) {
+          default = shell elpi [];
+          elpi351 = shell elpi351 [];
+          interactive = shell elpi [ ocaml.utop ocaml.odoc ocaml.merlin ];
         };
-      });
-
-      shell = plugin: pkgs.mkShellNoCC {
-        name = "rocq";
-
-        shellHook = ''
-          export TROCQ_PREFIX="$PWD/.trocq-dev"
-          export TROCQ_ROCQ_ELPI_VERSION="${plugin.version}"
-          export TROCQ_BUILD_ROCQPATH="${plugin}/lib/coq/9.1/user-contrib"
-          export ROCQPATH="$TROCQ_PREFIX:$TROCQ_BUILD_ROCQPATH"
-          unset COQPATH
-        '';
-
-        packages = [
-          pkgs.dune
-          rocq
-          plugin
-          pkgs.gnumake
-          pkgs.coreutils
-          pkgs.python3
-
-          pkgs.codex
-
-          ocaml.ocaml
-          ocaml.utop
-          ocaml.odoc
-          ocaml.merlin
-          ocaml.findlib
-        ];
-      };
     in {
-      devShells.${system} = {
-        default = shell elpi;
-        elpi351 = shell elpi351;
-      };
+      devShells = lib.genAttrs lib.systems.flakeExposed shellsFor;
     };
 }

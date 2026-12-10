@@ -15,38 +15,78 @@ Inductive Tree@{u} (A : Type@{u}) : Type@{u} :=
 (* A second request must find the polymorphic result in the registry. *)
 #[only(trocq_poly)] Elpi derive Tree.
 
-(* Rocq-Elpi reads the fixed global from this unregistered template arity.
-   The failed command rolls back the partial derivation. *)
+(* No binary relation or constructors are supplied for this recursive template. *)
 Section TemplateInput.
   Local Unset Universe Polymorphism.
-  #[universes(template)] Inductive RawTemplate (A : Type) := raw (x : A).
+  #[universes(template)] Inductive RawTemplate (A : Type) :=
+  | raw_nil | raw (x : A) (xs : RawTemplate A).
+  #[universes(template)] Inductive TemplatePair (A B : Type) := template_pair (x : A) (y : B).
 End TemplateInput.
-Fail #[only(trocq_poly)] Elpi derive RawTemplate.
-Fail Check RawTemplate_R.
+#[only(trocq_poly)] Elpi derive RawTemplate.
+#[only(trocq_poly)] Elpi derive TemplatePair.
+
+Section TwoTemplateParameters.
+  Universe i j k. Constraint i < j, j < k.
+  Context (A : Type@{i}) (B : Type@{j}).
+  Definition binary_at_two_levels := TemplatePair_R@{i j k} A A (@Equality.eq A) B B (@Equality.eq B).
+  Definition strong_at_two_levels := TemplatePair_rel44 A A (id_Param44 A) B B (id_Param44 B).
+End TwoTemplateParameters.
+
+(* A template may also have an explicitly fixed argument. Do not erase it. *)
+Monomorphic Universe rigid_carrier.
+Section MixedInput.
+  Local Unset Universe Polymorphism.
+  #[universes(template)] Inductive Mixed (A : Type) (B : Type@{rigid_carrier}) :=
+    mixed (x : A) (y : B).
+End MixedInput.
+Fail #[only(trocq_poly)] Elpi derive Mixed.
+Fail Check Mixed_R.
+Section MixedBounds.
+  Universe i. Constraint Mixed.u0 < i, rigid_carrier < i.
+  Definition mixed_high_first (A : Type@{i}) (B : Type@{rigid_carrier}) := Mixed A B.
+  Fail Definition mixed_high_second (A B : Type@{i}) := Mixed A B.
+End MixedBounds.
+
+(* Direct stock translation of a separate source, without the template adapter. *)
+Section StockInput.
+  Local Unset Universe Polymorphism.
+  #[universes(template)] Inductive StockTemplate (A : Type) := stock (x : A).
+End StockInput.
+Elpi Query derive lp:{{ coq.locate "StockTemplate" (indt I),
+  @univpoly! ==> @keepunivs! ==> derive.param2.main (indt I) "" _ }}.
 
 Elpi Command check_inductive_rules.
 Elpi Accumulate Db trocq.db.
 Elpi Accumulate Db derive.param2.db.
 Elpi Accumulate lp:{{
-  main [str Name, str Binary, str K, str KR] :- std.do! [
-    coq.locate Name Ind, coq.locate Binary Rel, coq.locate K Ctor, coq.locate KR RelCtor,
-    std.forall [pr Ind Rel, pr Ctor RelCtor] (p\ sigma S T X Y Z\ p = pr S T,
-      coq.env.global S X, param X X Y, paramR X X Z,
-      Y = pglobal T _, Z = pglobal T _, coq.typecheck Y _ ok, coq.typecheck Z _ ok),
+  pred check-classes i:gref, i:string.
+  check-classes Ind Name :-
     coq.env.global Ind I,
     std.forall [map0,map1,map2a,map2b,map3,map4] (m\
       std.forall [map0,map1,map2a,map2b,map3,map4] (n\ sigma Id Expected R\
         Id is Name ^ "_rel" ^ {map-class.to_string m} ^ {map-class.to_string n},
         coq.locate Id Expected, trocq.db.param-ind I (pc m n) R,
-        R = pglobal Expected _, coq.typecheck R _ ok))
+        R = pglobal Expected _, coq.typecheck R _ ok)).
+  main [str Name, str Prefix] :- coq.locate Name Ind, check-classes Ind Prefix.
+  main [str Name, str Binary, str K, str KR] :- std.do! [
+    coq.locate Name Ind, coq.locate Binary Rel, coq.locate K Ctor, coq.locate KR RelCtor,
+    std.forall [pr Ind Rel, pr Ctor RelCtor] (p\ sigma S T X Y Z\ p = pr S T,
+      coq.env.global S X, param X X Y, paramR X X Z,
+      Y = pglobal T _, Z = pglobal T _, coq.typecheck Y _ ok, coq.typecheck Z _ ok),
+    check-classes Ind Name
   ].
 }}.
+Elpi check_inductive_rules "nat" "nat".
+Elpi check_inductive_rules "bool" "Bool".
+Elpi check_inductive_rules "False" "Empty".
 Elpi check_inductive_rules "prod" "prod_R" "pair" "pair_R".
 Elpi check_inductive_rules "list" "list_R" "cons" "cons_R".
 Elpi check_inductive_rules "sum" "sum_R" "inl" "inl_R".
 Elpi check_inductive_rules "option" "option_R" "Some" "Some_R".
 Elpi check_inductive_rules "Box" "Box_R" "box" "box_R".
 Elpi check_inductive_rules "Tree" "Tree_R" "branch" "branch_R".
+
+Elpi check_inductive_rules "RawTemplate" "RawTemplate_R" "raw" "raw_R".
 
 Section Independent.
   Universe i j.
@@ -72,6 +112,20 @@ Section Independent.
     @Datatypes.pair _ _ (@box_R A A' RA a a' ar) (@box_R B B' RB b b' br).
 End Independent.
 
+Section AboveTemplateDefault.
+  Universe i j.
+  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, RawTemplate.u0 < i, i < j.
+  Context (A A' : Type@{i}) (B B' : Type@{j}).
+  Context (RA : Param44.Rel@{i} A A') (RB : Param44.Rel@{j} B B').
+  Definition template_twice :=
+    @Datatypes.pair _ _ (RawTemplate_rel44 A A' RA) (RawTemplate_rel44 B B' RB).
+  Context (a : A) (a' : A') (ar : RA a a') (b : B) (b' : B') (br : RB b b').
+  Definition template_cons_twice :=
+    @Datatypes.pair _ _
+      (@raw_R A A' RA a a' ar _ _ (@raw_nil_R A A' RA))
+      (@raw_R B B' RB b b' br _ _ (@raw_nil_R B B' RB)).
+End AboveTemplateDefault.
+
 (* Inspect the universe instances in the kernel term, including constructor
    applications. A single polymorphic declaration used twice at one instance
    would fail this test. *)
@@ -93,6 +147,9 @@ Elpi check_two_instances "box_twice" "Box_rel44".
 Elpi check_two_instances "tree_twice" "Tree_rel44".
 Elpi check_two_instances "pair_witness_twice" "pair_R".
 Elpi check_two_instances "box_witness_twice" "box_R".
+
+Elpi check_two_instances "template_twice" "RawTemplate_rel44".
+Elpi check_two_instances "template_cons_twice" "raw_R".
 
 (* Force translation to supply the generated Map4 in both directions. *)
 Trocq Use Tree_rel44.

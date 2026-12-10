@@ -1,0 +1,9 @@
+(include_subdirs no)
+
+(rocq.pp (modules ua_command))
+
+(library
+ (name hottm_ua)
+ (public_name HoTTM.ua)
+ (libraries rocq-runtime.vernac rocq-elpi.elpi)
+ (flags :standard -rectypes))

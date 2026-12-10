@@ -1,0 +1,74 @@
+(** Native mathematical clients and closed universe contracts. *)
+From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM.Mathematics Require Import SmallTypes IdentityFamilies SequentialColimits Spheres.
+From HoTTM.Mathematics Require Coequalizers GraphRealizations Pushouts.
+
+Section Transport.
+  Context {A : Type} (P : A → Type) (x : A) (u v : P x) (q : u = v).
+
+  Example transport_forward_refl : transport_eq_equiv P (refl x) u v q = q := refl _.
+  Example transport_inverse_refl : eqvInv (transport_eq_equiv P (refl x) u v) q = q := refl _.
+  Example inverse_transport_forward_refl : inverse_transport_eq_equiv P (refl x) u v q = q := refl _.
+  Example inverse_transport_inverse_refl : eqvInv (inverse_transport_eq_equiv P (refl x) u v) q = q := refl _.
+End Transport.
+
+Definition transport_large_fiber@{i j | i < j} := @transport_eq_equiv@{i j j}.
+Definition transport_large_base@{i j | j < i} := @transport_eq_equiv@{i j i}.
+Definition inverse_transport_independent@{i j h | i <= h, j <= h} := @inverse_transport_eq_equiv@{i j h}.
+
+Definition raise_large_index@{i j | i < j} := index_raise@{j i}.
+Definition raise_large_count@{i j | i < j} := index_raise@{i j}.
+Definition count_index_up@{i j | i < j} := index_nat@{i j}.
+Definition count_index_down@{i j | i < j} := index_nat@{j i}.
+Example raised_zero@{i j |} (k : trunc_index@{i}) :
+  index_raise@{i j} k Nat.zero@{j} = k := refl _.
+Example count_successor@{i j |} (k : trunc_index@{i}) :
+  index_nat@{i j} (trunc_index_S k) = Nat.succ@{j} (index_nat@{i j} k) := refl _.
+
+Definition locally_small_independent@{i j h d | i < h, j <= h} := locally_small@{i j h d}.
+Definition locally_small_large_depth@{i j h d | i < h, j <= h, h < d} := locally_small@{i j h d}.
+Definition locally_small_small_depth@{i j h d | i < h, j <= h, d < i} := locally_small@{i j h d}.
+Definition small_sigma_levels@{i j h | i <= h, j <= h} := @small_sigma@{i j h}.
+
+Definition iterate_large_index@{i j | j < i} := @iterate_stage@{i j i}.
+Definition iterate_large_fiber@{i j | i < j} := @iterate_stage@{i j j}.
+Definition iterate_separate@{i j h | i <= h, j <= h} := @iterate_stage@{i j h}.
+Section Iteration.
+  Universes i j h.
+  Constraint i <= h. Constraint j <= h.
+  Context {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ n)).
+  Context (s : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}).
+  Example iterate_zero : iterate_stage@{i j h} step s Nat.zero = s := refl _.
+  Example iterate_succ : iterate_stage@{i j h} step s (Nat.succ k) =
+    Sequential.next@{h} X step (iterate_stage@{i j h} step s k) := refl _.
+End Iteration.
+
+Section CubicalBoundary.
+  Context {A B : Type} (f g : A → B) {a b : A} (p : a=b) (q : f a=g a) (r : f b=g b).
+  Context (s : (q · ap g p)%_eq = (ap f p · r)%_eq).
+  Example boundary_is_square_lift :
+    lift_eq_between_maps_boundary p q r s =
+    eqvInv (EqSquare.EqSq.of_lift (f:=f) (g:=g)) (EqSquare.EqSq.of_boundary s⁻¹%_eq) := refl _.
+End CubicalBoundary.
+
+Example circle_map_on_base (B : Type) (b : B) (p : b=b) :
+  circle_maps_equiv B (b,p) base = b := refl _.
+Example circle_loop_is_propositional (B : Type) (b : B) (p : b=b) :
+  ap (circle_map_of_loop B (b,p)) loop = p := Circle_rec_beta_loop B b p.
+Fail Definition circle_loop_is_judgmental (B : Type) (b : B) (p : b=b) :
+  ap (circle_map_of_loop B (b,p)) loop = p := refl _.
+
+Definition initial_stage_at_fiber@{i j h | i <= h, j <= h} := @iterate_initial_stage@{i j h j}.
+Definition initial_stage_at_total@{i j h | i <= h, j <= h} := @iterate_initial_stage@{i j h h}.
+
+From HoTTM.Mathematics Require Import Products DecidablePropositions.
+Section ProductDecisions.
+  Context {A B : Type} (no_A : A → 0) (dB : decidable B).
+  Example negative_product_computes :
+    decidable_prod (Sum.inr no_A) dB = Sum.inr (λ s : A × B ↦ no_A s.1) := refl _.
+  Example positive_product_computes (a : A) (b : B) :
+    decidable_prod (Sum.inl a) (Sum.inl b) = Sum.inl (a,b) := refl _.
+End ProductDecisions.
+
+Example negative_conjunction_computes (Q : DecidableProp) :
+  dec_value (dec_prop_and false_prop Q) = Sum.inr (λ s ↦ (λ a : 0 ↦ a) s.1) := refl _.

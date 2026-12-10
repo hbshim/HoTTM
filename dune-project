@@ -2,3 +2,4 @@
 (using rocq 0.13)
 
 (name HoTTM)
+(package (name HoTTM))

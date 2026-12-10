@@ -1,0 +1,66 @@
+DECLARE PLUGIN "HoTTM.hits"
+{
+open Hit_syntax
+let ident = Procq.Constr.ident
+let global = Procq.Constr.global
+let id = Names.Id.to_string
+let (wit_hit_input : signature CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_input"
+let hit_input = Procq.create_generic_entry2 "hit_input" (Genarg.rawwit wit_hit_input)
+}
+
+GRAMMAR EXTEND Gram
+  GLOBAL: hit_input;
+  hit_atom: [[ "("; t = hit_term; ")" -> { t }
+    | "Type"; u = OPT [ "@{"; i = ident; "}" -> { id i } ] ->
+      { Ref (match u with None -> "Type" | Some i ->
+          if String.starts_with ~prefix:"hit__" i then
+            CErrors.user_err ~loc (Pp.str "The hit__ prefix is reserved for generated universe names.");
+          "Type@{" ^ i ^ "}") }
+    | "Set" -> { Ref "Set" } | "Prop" -> { Ref "Prop" }
+    | q = global -> { Ref (Libnames.string_of_qualid q) } ]];
+  hit_suffix: [[ "⁻¹" -> { fun p -> Inverse p }
+    | "%_"; scope = ident -> { scoped ~loc ~whole:false scope }
+    | "%"; scope = ident -> { scoped ~loc ~whole:true scope } ]];
+  hit_factor: [[ t = hit_atom; fs = LIST0 hit_suffix ->
+    { List.fold_left (fun term suffix -> suffix term) t fs } ]];
+  hit_app: [[ h = hit_factor; xs = LIST0 hit_factor -> { app h xs } ]];
+  hit_concat: [[ h = hit_app; ps = LIST0 [ "·"; p = hit_app -> { p } ] ->
+    { List.fold_left (fun p q -> Concat (p,q)) h ps } ]];
+  hit_equality: [[ a = hit_concat; b = OPT [ "="; t = hit_concat -> { t } ] ->
+    { match b with None -> a | Some b -> Eq (a,b) } ]];
+  hit_all: [[ "forall" -> { () } | "∀" -> { () } | "∏" -> { () } ]];
+  hit_arrow: [[ "→" -> { () } | "->" -> { () } ]];
+  hit_binding: [[ ns = LIST1 ident; ":"; t = hit_term -> { List.map id ns, t } ]];
+  hit_paren: [[ "("; b = hit_binding; ")" -> { b } ]];
+  hit_term: [[ hit_all; bs = LIST1 hit_paren; ","; t = hit_term ->
+        { List.fold_right (fun (ns,a) b -> Pi (ns,a,b)) bs t }
+    | hit_all; b = hit_binding; ","; t = hit_term -> { let ns,a = b in Pi (ns,a,t) }
+    | a = hit_equality; b = OPT [ hit_arrow; t = hit_term -> { t } ] ->
+        { match b with None -> a | Some b -> Pi ([],a,b) } ]];
+  hit_point: [[ n = ident; ":"; t = hit_term -> { Point (id n,t) } ]];
+  hit_tail: [[ "}" -> { [] } | "|"; "}" -> { [] }
+    | "|"; p = hit_point; ps = hit_tail -> { p :: ps } ]];
+  hit_points: [[ p = hit_point; ps = hit_tail -> { p :: ps } ]];
+  hit_block: [[ "{|"; ps = hit_points -> { ps }
+    | "{"; "|"; ps = hit_points -> { ps }
+    | "{"; p = hit_point; "}" -> { [p] } ]];
+  hit_path: [[ n = ident; ":"; t = hit_term; a = OPT [ ":>"; a = hit_term -> { a } ]; ";" ->
+    { id n, t, a } ]];
+  hit_input: [[ n = ident; ps = LIST0 hit_paren; ":="; "{";
+    pts = hit_block; ";"; hs = LIST0 hit_path; "}" -> { CAst.make ~loc (make_signature (id n) ps pts hs) } ]];
+END
+
+{
+let () = Genprint.register_vernac_print0 wit_hit_input
+  (fun s -> Genprint.PrinterBasic (fun _ _ -> Pp.str (describe s.CAst.v)))
+}
+
+VERNAC COMMAND EXTEND HigherInductive STATE CUSTOM
+| [ "Higher" "Inductive" hit_input(s) ]
+  => { let n,_,_ = s.CAst.v in Vernacextend.VtSideff ([Names.Id.of_string n], Vernacextend.VtNow) }
+  -> { Hit_declare.run false s }
+END
+
+VERNAC COMMAND EXTEND HigherInductivePreview CLASSIFIED AS QUERY STATE CUSTOM
+| [ "Higher" "Inductive" "?" hit_input(s) ] -> { Hit_declare.run true s }
+END

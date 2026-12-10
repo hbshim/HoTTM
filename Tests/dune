@@ -1,0 +1,3 @@
+; The Trocq suite has its own Make target. The isolated workspace stages
+; Tests/Trocq without this filter, so @Tests/Trocq/default builds its fixtures.
+(dirs :standard \ Trocq)

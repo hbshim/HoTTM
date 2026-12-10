@@ -1,0 +1,493 @@
+Require Export HoTTM.Foundation.Equality.
+Local Declare ML Module "HoTTM.predicates".
+
+Declare Scope homotopy_scope.
+Delimit Scope homotopy_scope with hmtp.
+
+Include Tactics.Construction.
+
+Definition homotopy {A: Type} {B: A → Type} (f g : (∏ (x:A), B x))
+  := ∏ (x:A), ((f x) = (g x) :> (B x)).
+
+Bind Scope homotopy_scope with homotopy.
+
+Arguments homotopy {_ _} f g.
+
+Notation "f '∼' g" := (homotopy f g) : function_scope.
+(* Notation "f '∼' g : A '→' B" := (@homotopy A (λ (_:A) ↦ B) f g) : function_scope. *)
+
+(* naturality_of_homotopy *)
+Theorem naturality  {A B:Type} {f g:A→B} (H:f∼g) {x y:A} (p:x=y)
+  : ((ap f p) · (H y))%_eq = ((H x) · (ap g p))%_eq.
+Proof.
+  elim p. clear x y p. intros x.
+  change (((refl (f x))· (H x))%_eq = ((H x)·(refl (g x)))%_eq).
+  rhs (H x).
+  exact (Eq.counit (H x)).
+  exact (Eq.unit (H x)).
+Defined.
+
+Definition inv {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} :=
+  (λ H x ↦ (H x)⁻¹%_eq) : (f∼g) → (g∼f).
+
+Local Notation "H '⁻¹'" := (inv H%_hmtp) : homotopy_scope.
+
+Definition unit {A B: Type} (f: A → B) (g: B → A) := ((id A) ∼ (g∘f)).
+Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
+
+(* Trocq uses these flat projections both as record labels and with f explicit.
+   Keep the original native declarations and derive their predicates in place. *)
+Inductive LeftInverse {A B: Type} (f: A → B) := {
+    linv :> B → A;
+    islinv : @unit A B f linv
+  }.
+Derive Predicates LeftInverse.
+Arguments linv {A B} f {_}.
+
+Inductive RightInverse {A B: Type} (f: A → B) := {
+    rinv :> B → A;
+    isrinv : @counit A B f rinv
+  }.
+Derive Predicates RightInverse.
+Arguments rinv {A B} f {_}.
+
+Inductive QuasiInverse {A B: Type} (f: A → B) := {
+    qinv :> B → A;
+    islqinv : @unit A B f qinv;
+    isrqinv : @counit A B f qinv;
+  }.
+Derive Predicates QuasiInverse.
+Arguments qinv {A B} f {_}.
+
+(* These previously published fields also have flat paths such as Homotopy.qim_map. *)
+Prod Inductive QInvMap (A B : Type) := {
+  qim_map : A → B;
+  qim_inv : B → A;
+  qim_unit : unit qim_map qim_inv;
+  qim_counit : counit qim_map qim_inv
+}.
+Include QInvMap.
+Arguments qim_map {A B} _.
+Arguments qim_inv {A B} _.
+Arguments qim_unit {A B} _.
+Arguments qim_counit {A B} _.
+
+Prod Inductive SplitMono (A B : Type) := {
+  smono_map : A → B;
+  smono_inv : B → A;
+  smono_unit : unit smono_map smono_inv
+}.
+Include SplitMono.
+Arguments smono_map {A B} _.
+Arguments smono_inv {A B} _.
+Arguments smono_unit {A B} _.
+
+Prod Inductive SplitEpi (A B : Type) := {
+  sepi_map : A → B;
+  sepi_inv : B → A;
+  sepi_counit : counit sepi_map sepi_inv
+}.
+Include SplitEpi.
+Arguments sepi_map {A B} _.
+Arguments sepi_inv {A B} _.
+Arguments sepi_counit {A B} _.
+
+Section InverseBundles.
+  Context {A B : Type}.
+
+  Definition qinvmap_quasi_inverse (m : QInvMap A B) : QuasiInverse (qim_map m) :=
+    {| qinv := qim_inv m; islqinv := qim_unit m; isrqinv := qim_counit m |}.
+
+  Definition qinvmap_of_quasi_inverse (f : A → B) (q : QuasiInverse f) : QInvMap A B :=
+    {| qim_map := f; qim_inv := @qinv _ _ f q;
+       qim_unit := islqinv f q; qim_counit := isrqinv f q |}.
+
+  Definition qinvmap_to_sigma (m : QInvMap A B) : ∑ f : A → B, QuasiInverse f :=
+    (qim_map m, qinvmap_quasi_inverse m).
+
+  Definition sigma_to_qinvmap (s : ∑ f : A → B, QuasiInverse f) : QInvMap A B :=
+    qinvmap_of_quasi_inverse s.1 s.2.
+
+  Lemma qinvmap_sigma_roundtrip (m : QInvMap A B) :
+    sigma_to_qinvmap (qinvmap_to_sigma m) = m.
+  Proof. elim m using QInvMap.QInvMap_rect. intros f g eta eps. exact (refl _). Defined.
+
+  Lemma sigma_qinvmap_roundtrip (s : ∑ f : A → B, QuasiInverse f) :
+    qinvmap_to_sigma (sigma_to_qinvmap s) = s.
+  Proof.
+    elim s using Sig.Sig_rect. intros f q.
+    elim q using QuasiInverse_rect. intros g eta eps. exact (refl _).
+  Defined.
+
+  Definition split_mono_left_inverse (m : SplitMono A B) : LeftInverse (smono_map m) :=
+    {| linv := smono_inv m; islinv := smono_unit m |}.
+
+  Definition split_mono_of_left_inverse (f : A → B) (l : LeftInverse f) : SplitMono A B :=
+    {| smono_map := f; smono_inv := @linv _ _ f l; smono_unit := islinv f l |}.
+
+  Definition split_epi_right_inverse (e : SplitEpi A B) : RightInverse (sepi_map e) :=
+    {| rinv := sepi_inv e; isrinv := sepi_counit e |}.
+
+  Definition split_epi_of_right_inverse (f : A → B) (r : RightInverse f) : SplitEpi A B :=
+    {| sepi_map := f; sepi_inv := @rinv _ _ f r; sepi_counit := isrinv f r |}.
+
+  Definition split_mono_to_epi (m : SplitMono A B) : SplitEpi B A :=
+    {| sepi_map := smono_inv m; sepi_inv := smono_map m;
+       sepi_counit := λ a ↦ (smono_unit m a)⁻¹%_eq |}.
+
+  Definition split_epi_to_mono (e : SplitEpi B A) : SplitMono A B :=
+    {| smono_map := sepi_inv e; smono_inv := sepi_map e;
+       smono_unit := λ a ↦ (sepi_counit e a)⁻¹%_eq |}.
+End InverseBundles.
+
+Definition qinv_to_linv {A B: Type} (f: A → B) (g: QuasiInverse f):=
+  {| linv := g; islinv := islqinv f g |} : (LeftInverse f).
+
+Definition qinv_to_rinv {A B: Type} (f: A → B) (g: QuasiInverse f):=
+  {| rinv := g; isrinv := isrqinv f g |} : (RightInverse f).
+
+Inductive BiInverse {A B: Type} (f: A → B) := {
+    lbiinv : LeftInverse f;
+    rbiinv : RightInverse f;
+  }.
+(* Definition biinv {A B: Type} (f: A → B) := (linv f) × (rinv f). *)
+
+Theorem iff_qinv_biinv {A B:Type} (f:A→B):(QuasiInverse f)↔(BiInverse f).
+Proof.
+  refine '(_, _).
+  - intros g.
+    exact {| lbiinv := {| linv := g; islinv := islqinv f g |};
+            rbiinv := {| rinv := g; isrinv := isrqinv f g|} |}.
+  - hnf. intros biinv.
+    pose (g := (lbiinv f biinv)).
+    pose (η := (islinv f (lbiinv f biinv))).
+    pose (h := (rbiinv f biinv)).
+    pose (ϵ := (isrinv f (rbiinv f biinv))).
+    pose (γ := (λ (y:B) ↦ ((ap g (ϵ y)) ⁻¹·(η (h y))⁻¹)%_eq): g ∼ h).
+    exact {| qinv := g;
+            islqinv := η;
+            isrqinv := (λ y ↦ ((ap f (γ y)) · (ϵ y))%_eq) |}.
+Defined.
+
+Theorem apHmtp {A:Type} (f: A → A) (H: f ∼ (id A)) (x: A):
+  (ap f (H x)) =(H (f x)).
+(* HoTTBook 2.4.4 *)  (* ap_homotopy *)
+Proof.
+  apply (Eq.rcancel (H x)).
+  rhs (H (f x)·ap (id A) (H x))%_eq. cancel_concat. exact (ap_id (H x)).
+  exact (naturality H (H x)).
+Defined.
+
+Section HomotopyCoherence.
+  Context {A B: Type} {f:A→B} {g:B→A}.
+
+  Inductive RightCoherence (ϵ: (f∘g) ∼ (id B)) := {
+      (* mnemonic: involves the function f on the right of (g∘f) *)
+      rcoh : (id A)∼(g∘f);
+      isrcoh: ∏ (x:A), (ap f (rcoh x)) = (ϵ (f x))⁻¹%_eq;
+    }.
+
+  Inductive LeftCoherence (η: (id A) ∼ (g∘f)) := {
+      (* mnemonic: involves the function g on the left of (g∘f) *)
+      lcoh : (f∘g)∼(id B);
+      islcoh: ∏ (y:B), (ap g (lcoh y)) = (η (g y))⁻¹%_eq
+    }.
+
+  Theorem lcoh_to_rcoh (η: (id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)):
+    (∏ (y:B), ap g (ϵ y) = (η (g y))⁻¹%_eq)→(∏ (x:A), ap f (η x) = (ϵ (f x))⁻¹%_eq).
+  (* HoTT Book, Lem 4.2.2 "(ϵ,_) : lcoh(η) ↔ (η,_) : rcoh(ϵ)" *)
+  Proof.
+    intros υ x.
+
+    (* naturality of η, followed by cancellation. *)
+    assert (ηnat: ((η x)·(η ((g∘f) x)))%_eq = ((η x)·(ap (g∘f) (η x)))%_eq).
+    {
+      lhs (ap (id A) (η x) · η ((g∘f) x))%_eq.
+      - inverse. exact (ap (λ q ↦ (q · η ((g∘f) x))%_eq) (ap_id (η x))).
+      - exact (naturality η (η x)).
+    }
+    assert (ηself: (ap (g∘f) (η x)) = (η ((g∘f) x))).
+    {
+      inverse. exact (Eq.lcancel (η x) ηnat).
+    }
+
+    (* Express η at g(f x) using the given left coherence. *)
+    assert (ηcoh: (η ((g∘f) x)) = (ap g (ϵ (f x)))⁻¹%_eq).
+    {
+      inverse. lhs (((η ((g∘f) x))⁻¹)⁻¹)%_eq.
+      - exact (ap (λ q ↦ Eq.inv q) (υ (f x))).
+      - exact (Eq.invol (η ((g∘f) x))).
+    }
+
+    (* Apply f and use the self-naturality of ϵ. *)
+    assert (triangle: (ap (f∘g) (ap f (η x))) = ((ϵ ((f∘g) (f x)))⁻¹%_eq)).
+    {
+      exact (
+          (ap_compose f (f∘g) (η x))⁻¹
+            · ap_compose (g∘f) f (η x)
+            · ap (ap f) ηself
+            · ap (ap f) ηcoh
+            · ap_inv f (ap g (ϵ (f x)))
+            · ap (λ q ↦ Eq.inv q) ((ap_compose g f (ϵ (f x)))⁻¹%_eq)
+            · ap (λ q ↦ Eq.inv q) (apHmtp (f∘g) ϵ (f x)))%_eq.
+    }
+
+    (* Naturality of ϵ turns this into an inverse equation. *)
+    assert (invEq: ((ϵ (f x))·(ap f (η x)))%_eq = (refl ((f∘g) (f x)))).
+    {
+      exact (
+          ap (λ q ↦ (ϵ (f x) · q)%_eq) ((ap_id (ap f (η x)))⁻¹%_eq)
+            · (naturality ϵ (ap f (η x)))⁻¹
+            · ap (λ q ↦ (q · (ϵ ((f∘g) (f x))))%_eq) triangle
+            · Eq.linv (ϵ ((f∘g) (f x))))%_eq.
+    }
+
+    exact (Eq.lcancel (ϵ (f x)) (invEq·(Eq.rinv (ϵ (f x)))⁻¹)%_eq).
+  Defined.
+End HomotopyCoherence.
+
+Theorem cohRecpr {A B: Type} {f:A→B} {g:B→A}
+  (η : (id A) ∼ (g∘f)) (ϵ : (f∘g) ∼ (id B)):
+  (∏ (y:B), (ap g (ϵ y))=(η (g y))⁻¹%_eq) ↔ (∏ (x:A), (ap f (η x))=(ϵ (f x))⁻¹%_eq).
+Proof.
+  refine '(_, _).
+  - exact (lcoh_to_rcoh η ϵ).
+  - intro ρ.
+
+    assert (υ: ∏ (x:A), (ap f ((η x)⁻¹%_eq)) = ((ϵ (f x))⁻¹)⁻¹%_eq).
+    {
+      exact (λ x ↦ (ap_inv f (η x) · ap (λ q ↦ Eq.inv q) (ρ x))%_eq).
+    }
+
+    pose (σ := @lcoh_to_rcoh B A g f (inv ϵ) (inv η) υ).
+
+    intro y. apply inveqinv_to_eq.
+    exact (((ap_inv g (ϵ y))⁻¹) · (σ y))%_eq.
+Defined.
+
+Definition leftToRightCoherence {A B:Type} {f:A→B} {g:B→A}
+  {η : (id A) ∼ (g∘f)} (c : LeftCoherence η)
+  : (RightCoherence (lcoh η c)) :=
+  {| rcoh := η; isrcoh := (lcoh_to_rcoh η (lcoh η c) (islcoh η c)) |}.
+
+Definition rightToLeftCoherence {A B:Type} {f:A→B} {g:B→A}
+  {ϵ : (f∘g) ∼ (id B)} (c : RightCoherence ϵ)
+  : (LeftCoherence (rcoh ϵ c)) :=
+  {| lcoh := ϵ; islcoh := (cohRecpr (rcoh ϵ c) ϵ).2 (isrcoh ϵ c) |}.
+
+
+(* Definition ishae  := *)
+  (*   ∑ (g: B → A) (η:(id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)), *)
+  (*     (isrcoh η ϵ). *)
+
+Inductive HalfAdjointEquivalence {A B: Type} (f: A → B) := {
+    haeinv:> B → A;
+    ishae_rinv: (f∘haeinv)∼(id B);
+    ishae_rcoh: (RightCoherence ishae_rinv);
+  }.
+
+(* qinv_to_ishae *)
+Definition qinv_to_hae {A B:Type} (f:A→B):
+  (QuasiInverse f) → (HalfAdjointEquivalence f).
+Proof.
+  intros H. elim H. intros g η ϵ.
+
+  pose (ϵ' :=
+    (λ (y:B) ↦
+      ((ϵ ((f∘g) y))⁻¹
+      · ap f ((η (g y))⁻¹%_eq)
+      · ϵ y)%_eq)).
+
+  refine '{|
+    haeinv := g;
+    ishae_rinv := ϵ';
+    ishae_rcoh := {|
+      rcoh := η;
+      isrcoh := _
+    |}
+  |}.
+  intro x.
+
+  pose (a := ap f ((η x)⁻¹%_eq)).
+  pose (b := ϵ (f x)).
+  pose (c := ϵ ((f∘g) (f x))).
+  pose (d := ap f ((η ((g∘f) x))⁻¹%_eq)).
+
+  (* Self-naturality of the inverse homotopy of η. *)
+  assert (Hself : ap (f∘g) a = d).
+  {
+    exact (
+      (ap_compose f (f∘g) ((η x)⁻¹%_eq))⁻¹
+      · ap_compose (g∘f) f ((η x)⁻¹%_eq)
+      · ap (ap f)
+          (apHmtp (g∘f) (λ z ↦ (η z)⁻¹%_eq) x))%_eq.
+  }
+
+  (* Naturality of ϵ along the inverse unit. *)
+  assert (Hnat : (d · b)%_eq = (c · a)%_eq).
+  {
+    exact (
+      ap (λ q ↦ (q · b)%_eq) (Hself⁻¹%_eq)
+      · naturality ϵ a
+      · ap (λ q ↦ (c · q)%_eq) (ap_id a))%_eq.
+  }
+
+  (* (ϵ' (f x)) = ((c⁻¹ · d) · b) = (c⁻¹ · (c · a)) = a. *)
+  assert (Hcorrected : ϵ' (f x) = a).
+  {
+    exact (
+      (Eq.assoc (c⁻¹%_eq) d b)⁻¹
+      · ap (λ q ↦ ((c⁻¹) · q)%_eq) Hnat
+      · Eq.assoc (c⁻¹%_eq) c a
+      · ap (λ q ↦ (q · a)%_eq) (Eq.linv c)
+      · Eq.unit a)%_eq.
+  }
+
+  (* ap f (η x) = (ϵ' (f x))⁻¹. *)
+  apply inveq_to_eqinv.
+  exact ((ap_inv f (η x))⁻¹ · Hcorrected⁻¹)%_eq.
+Defined.
+
+  (* Export (coercions) Homotopy. *)
+
+Notation "H '⁻¹'" := (inv H%_hmtp) : homotopy_scope.
+
+Definition happly {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} : (f=g) → (f∼g).
+  intro p; elim p. intro section.
+  intro x. refl (section x).
+Defined.
+
+(* Axiom funext : ∏ {A : Type} {B : A → Type} {f g : ∏ x : A, B x}, (f ∼ g) → (f = g). *)
+
+Prod Inductive Contr :=
+  { contr: Type;
+    contr_base: contr;
+    iscontr: ∏ (x : contr), contr_base = x }.
+Include Contr.
+(* `contr:>Type` does not automatically coerce `Contr >-> Sortclass` *)
+Coercion contr: Contr >-> Sortclass.
+
+Definition eq_in_contr {A : Contr} (x y : A) : Contr.
+Proof.
+  refine '{| contr := x = y :> A; contr_base := ((iscontr A x)⁻¹ · iscontr A y)%_eq;
+             iscontr := _ |}.
+  intro p; elim p. intro a.
+  exact (Eq.linv (iscontr A a)).
+Defined.
+
+Definition retract_contr {A : Contr} (r : ∑ B : Type, SplitEpi A B) : Contr :=
+  {| contr := r.1;
+     contr_base := sepi_map r.2 (contr_base A);
+     iscontr := λ y ↦ (ap (sepi_map r.2) (iscontr A (sepi_inv r.2 y)) · sepi_counit r.2 y)%_eq |}.
+
+(****************)
+(* 2-equalities *)
+(****************)
+
+Definition lwhisker {A:Type} {x y z:A} (p:x=y) {r s:y=z} (β:r=s): (p·r)%_eq = (p·s)%_eq
+  (* Alternatively, double induction on p and β gives a propositionally
+     equal construction, but computes only when both are reflexivity:
+     ```intro p; elim p; intros x0. intros r0 s0.
+        intro β0; elim β0; intro t0. exact (refl (refl x0 · t0)%_eq).```
+     Using ap preserves arbitrary p and computes whenever β is reflexivity
+     and whiskering is more transparently described as the action of
+     concatenation with a fixed 1-path on a 2-path.
+   *)
+  := (ap (fun r0 => (p · r0)%_eq) β).
+
+Notation "p '·ₗ' β" := (lwhisker p β) : eq_scope.
+
+Theorem lwhisker_to_concat : ∏ (A:Type) (y z:A) (r s : y = z) (β : r = s),
+    ((refl y) ·ₗ β)%_eq = ((Eq.unit r) · β · (Eq.unit s) ⁻¹)%_eq.
+  intros A y z r s.
+  intro β; elim β; intro r0.
+  elim r0. intro y0.
+  refl (refl (refl y0)).
+Defined.
+
+Definition rwhisker {A:Type} {x y z:A} {p q:x=y} (α:p=q) (r:y=z): (p·r)%_eq = (q·r)%_eq
+  := (ap (fun p0 => (p0 · r)%_eq) α).
+
+Notation "α '·ᵣ' r" := (rwhisker α r) : eq_scope.
+
+Definition hz2concat : ∏ {A:Type} {x y z:A} {p q:x=y} {r s: y = z},
+    (p = q) → (r = s) → (p · r)%_eq = (q · s)%_eq.
+  intros A x y z p q r s.
+  intros α. elim α. intros p0.
+  intros β.
+  exact (ap (fun t => (p0 · t)%_eq) β).
+Defined.
+
+Notation "α '·₂' β" := (hz2concat α β) : eq_scope.
+
+Theorem hz2concatByWhiskering
+  : ∏ {A:Type} {x y z:A} {p q:x=y} {r s: y = z}
+      (α : p = q) (β : r = s), (α ·₂ β)%_eq = ((α ·ᵣ r) · (q ·ₗ β))%_eq.
+  intros A x y z p q r s.
+  intro α; elim α. intro p0.
+  intro β; elim β. intro r0.
+  refl (refl (p0 · r0)%_eq).
+Defined.
+
+(***********************)
+(* (*****************) *)
+(* (* FIX for LTAC2 *) *)
+(* (*****************) *)
+(***********************)
+
+(* Goal ∏ (A:Type) (x:A) (α β: (refl x) = (refl x)), α ·₂ β = (α · β)%_eq. *)
+(* Proof. *)
+(*   intros. *)
+(*   assert (T0 : α ·₂ β = ((α ·ᵣ (refl x)) · ((refl x) ·ₗ β))%_eq). *)
+(*   exact (hz2concatByWhiskering α β). *)
+(*   assert (T1 : (α ·ᵣ refl x · refl x ·ₗ β)%_eq = (α · β)%_eq). shelve. *)
+(*   exact (T0 · T1)%_eq. *)
+(*   Unshelve. *)
+(*   set (t0 := (α ·ᵣ refl x)). *)
+(*   set (t1 := (refl x ·ₗ β)). *)
+(*   set (u0 := ((eqru (refl x))⁻¹ · α · (eqru (refl x)))%_eq). *)
+(*   set (u1 := ((eqlu(refl x))⁻¹ · β · (eqlu(refl x)))%_eq). *)
+(*   assert (L01 : t0 = u0). shelve. *)
+(*   assert (L02 : t1 = u1). shelve. *)
+(*   assert (L03 : (t0 · t1)%_eq = (u0 · u1)%_eq). *)
+(*   exact (L01 ·₂ L02). *)
+(*   shelve. *)
+
+(*   Unshelve. *)
+
+(*   unfold t0; unfold u0. *)
+(*   elim α. intro r0. elim r0. *)
+(*   intro x0. cbv. exact (refl (refl (refl x0))). *)
+
+(*   unfold t1; unfold u1. *)
+(*   elim β. intro s0. elim s0. *)
+(*   intro x1. cbv. exact (refl (refl (refl x1))). *)
+
+(*   assert (L04 : (u0 · u1)%_eq = (α · β)%_eq). shelve. *)
+(*   exact (L03 · L04)%_eq. Unshelve. *)
+(*   clear T0 t0 t1 L01 L02 L03. *)
+
+(*   assert (L0 : u0 = α). *)
+(*   unfold u0. unfold ru. cbv. elim α. intro p1. exact (refl (refl p1)). *)
+
+(*   assert (L1 : u1 = β). *)
+(*   unfold u1. unfold eqlu. cbv. elim β. intro p2. exact (refl (refl p2)). *)
+
+(*   exact (L0 ·₂ L1). *)
+(* Defined. *)
+
+(* Axiom FunctionExtensionality : ∏ {A:Type} {B: A → Type} (f g: ∏ (x:A), B x), *)
+(*     HomotopyInversePair (@happly A B f g) (@funext A B f g). *)
+
+(**************)
+(* Truncation *)
+(**************)
+
+Inductive trunc_index : Type :=
+| minus_two : trunc_index
+| trunc_index_S : trunc_index → trunc_index.
+
+(* Inductive isTrunc (A: Type) : trunc_index → Type := *)
+(* | base_trunc : (isContr A) → (isTrunc A minus_two) *)
+(* | trunc_S : ∏ (n: trunc_index), (∏ (x y:A), isTrunc (x = y) n) *)
+(*                                  → isTrunc A (trunc_index_S n). *)

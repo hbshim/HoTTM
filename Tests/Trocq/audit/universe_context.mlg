@@ -1,0 +1,78 @@
+DECLARE PLUGIN "univ-audit.plugin"
+
+{
+(* Read the declarations already loaded by Rocq. The test command adds no Rocq declarations. *)
+open Declarations
+module L = Univ.Level
+
+let qualid = Libnames.qualid_of_string
+let level l = match L.var_index l, L.name l with
+  | Some i, _ -> "v" ^ string_of_int i
+  | _, Some g ->
+    (try Libnames.string_of_path (Nametab.path_of_universe g)
+     with Not_found -> L.to_string l)
+  | _ -> L.to_string l
+let named l = Stdlib.Option.is_none (L.var_index l) && not (L.is_set l)
+let join = String.concat ","
+let names s = join (List.map level (L.Set.elements (L.Set.filter named s)))
+let op = function Univ.Lt -> "<" | Univ.Le -> "<=" | Univ.Eq -> "="
+
+let inspect out edges env name =
+  let gr = try Nametab.locate (qualid name) with Not_found -> failwith ("Missing audit target " ^ name) in
+  let universes, types, bodies, body_kind, template = match gr with
+    | Names.GlobRef.ConstRef c ->
+      let d = Environ.lookup_constant c env in
+      let bodies, kind = match d.const_body with
+        | Def t -> [t], "transparent" | OpaqueDef _ -> [], "opaque" | _ -> [], "no-body" in
+      d.const_universes, [d.const_type], bodies, kind, None
+    | Names.GlobRef.IndRef (mi,i) | Names.GlobRef.ConstructRef ((mi,i),_) ->
+      let m = Environ.lookup_mind mi env in
+      let p = m.mind_packets.(i) in
+      let types = match gr with
+        | Names.GlobRef.ConstructRef (_,k) -> [p.mind_user_lc.(k-1)]
+        | _ -> p.mind_user_arity :: Array.to_list p.mind_user_lc in
+      m.mind_universes, types, [], "inductive", m.mind_template
+    | _ -> failwith name in
+  let ctx = match universes with Polymorphic u -> u | Monomorphic -> UVars.AbstractContext.empty in
+  let _, n = UVars.AbstractContext.size ctx in
+  let constraints = UVars.UContext.constraints (UVars.AbstractContext.repr ctx) in
+  let terms = List.fold_left (fun init t -> Vars.universes_of_constr ~init t) L.Set.empty in
+  let fixed = ref [] and floors = ref 0 and set_strict = ref 0 in
+  Univ.Constraints.iter (fun (a,k,b) ->
+    Printf.fprintf edges "%s\t%s\t%s\t%s\n" name (level a) (op k) (level b);
+    if L.is_set a && Stdlib.Option.is_some (L.var_index b) && k <> Univ.Eq then
+      (incr floors; if k = Univ.Lt then incr set_strict)
+    else if named a || named b || L.is_set b then
+      fixed := (level a ^ op k ^ level b) :: !fixed) constraints;
+  let defaults, slots, template_context = match template with
+    | None -> "", "", ""
+    | Some t ->
+      let _, us = UVars.Instance.to_array t.template_defaults in
+      let q, u = UVars.AbstractContext.size t.template_context in
+      let cs = UVars.UContext.constraints (UVars.AbstractContext.repr t.template_context) in
+      let bounds = Univ.Constraints.elements cs |> List.map (fun (a,k,b) -> level a ^ op k ^ level b) in
+      join (Array.to_list (Array.map level us)),
+      join (List.map (function None -> "-" | Some s ->
+        join (List.map level (L.Set.elements (Sorts.levels s)))) t.template_param_arguments),
+      Printf.sprintf "%dq %du [%s]" q u (join bounds) in
+  let ty_levels = terms types and body_levels = terms bodies in
+  Printf.fprintf out "%s\t%s\t%d\t%d\t%d\t%d\t%s\t%s\t%s\t%s\t%s\t%b\t%b\t%s\t%s\n"
+    name (match universes with Polymorphic _ -> "poly" | _ -> "mono") n
+    (Univ.Constraints.cardinal constraints) !floors !set_strict (join (List.rev !fixed))
+    (names ty_levels) (names body_levels) defaults slots
+    (L.Set.mem L.set ty_levels) (L.Set.mem L.set body_levels) body_kind template_context
+
+let report () =
+  let env = Global.env () in
+  let input = open_in (Sys.getenv "HOTTM_AUDIT_NAMES") in
+  let out = open_out (Sys.getenv "HOTTM_AUDIT_REPORT") in
+  let edges = open_out (Sys.getenv "HOTTM_AUDIT_EDGES") in
+  Fun.protect ~finally:(fun () -> close_in input; close_out out; close_out edges) (fun () ->
+    output_string edges "name\tleft\tcomparison\tright\n";
+    output_string out "name\tkind\tlevels\tconstraints\tSet-lower\tSet-strict\tfixed-constraints\ttype-globals\tbody-globals\ttemplate-defaults\ttemplate-slots\ttype-Set\tbody-Set\tbody-kind\ttemplate-context\n";
+    try while true do inspect out edges env (input_line input) done with End_of_file -> ())
+}
+
+VERNAC COMMAND EXTEND InspectUniverseContexts CLASSIFIED AS QUERY
+| [ "Inspect" "Universe" "Contexts" ] -> { report () }
+END

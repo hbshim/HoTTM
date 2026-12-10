@@ -26,18 +26,17 @@ Export NativePathNotation.
 
 Notation paths := Equality.eq.
 Notation idpath := (Equality.refl _).
-Notation idmap := (BasicTypes.id _).
+Notation idmap := (fun x => x).
 Notation Bool := bool.
 Notation Empty := False.
 Notation "f == g" := (Homotopy.homotopy f g).
-Notation "g 'o' f" := (BasicTypes.Map.compose f g).
+Notation "g 'o' f" := (fun x => g (f x)).
 
 Notation "( x ; y )" := (BasicTypes.Sig.pair x y) : fibration_scope.
 Notation "x .1" := (BasicTypes.Sig.pr1 x) : fibration_scope.
 Notation "x .2" := (BasicTypes.Sig.pr2 x) : fibration_scope.
 (* A retract of B consists of g : B -> A and a section f with g (f a) = a. *)
-Notation "A <->> B" := (BasicTypes.Sig.Sigma (B -> A) Homotopy.RightInverse) : fibration_scope.
+Notation "A <->> B" := (BasicTypes.Sig.Sig (B -> A) Homotopy.RightInverse) : fibration_scope.
 
-Notation "1" := (Equality.refl _) : path_scope.
 Notation "e ^" := (Equality.Eq.inv e%path) : path_scope.
 Notation "p @ q" := (Equality.Eq.concat p q) : path_scope.

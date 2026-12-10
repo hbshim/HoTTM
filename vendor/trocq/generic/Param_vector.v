@@ -103,14 +103,14 @@ Definition map :
 Definition t0 {A} (v : t A O) : v = nil := match v in t _ m return
      (match m return t A m -> Type with
        O => fun v => v = nil | S k => fun _ => BasicTypes.One.One end) v
-   with nil => 1%path | cons _ _ _ => BasicTypes.One.pt end.
+   with nil => (Equality.refl _) | cons _ _ _ => BasicTypes.One.pt end.
 
 Definition tE {A n} (v : t A (S n)) : v = cons (hd v) (tail v) :=
  (match v in t _ m return
      (match m return t A m -> Type with
        O => fun _ => BasicTypes.One.One | S k => fun v => v = (cons (hd v) (tail v))
      end) v
-   with nil => BasicTypes.One.pt | cons _ a w => 1%path end).
+   with nil => BasicTypes.One.pt | cons _ a w => (Equality.refl _) end).
 
 Definition t0P A P (v : t A O) : P nil -> P v := match v in t _ m return
      (match m return t A m -> Type with
@@ -118,7 +118,7 @@ Definition t0P A P (v : t A O) : P nil -> P v := match v in t _ m return
    with nil => idmap | cons _ _ _ => BasicTypes.One.pt end.
 
 Definition tSP A n P : (forall a (v : t A n), P (cons a v)) -> forall v, P v.
-Proof. by move=> Pn v; apply (Equality.transport (B := P) (tE _)^); apply Pn. Defined.
+Proof. by move=> Pn v; apply (Equality.transport P (tE _)^); apply Pn. Defined.
 
 Definition map_in_R :
   forall
@@ -185,7 +185,7 @@ Definition tR_sym_t {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR
    {v' : t A' n'} {v : t A n} :
     tR A A' AR n n' (nat_sym _ _ (nat_sym _ _ nR)) v v' -> tR A A' AR n n' nR v v'.
 Proof.
-apply: (Equality.transport (B := fun nR => tR _ _ _ _ _ nR _ _)).
+apply: (Equality.transport (fun nR => tR _ _ _ _ _ nR _ _)).
   exact: nat_symK.
 Defined.
 
@@ -193,11 +193,11 @@ Defined.
    under S_R. Transporting a cons witness along it acts on the tail. *)
 Local Lemma transport_cons {A A' AR n n'} {h k : natR n n'} (p : h = k)
   a a' aR v v' (w : tR A A' AR n n' h v v') :
-  Equality.transport (B := fun z => tR A A' AR _ _ z (cons a v) (cons a' v'))
-    (Equality.transport (B := fun z => S_R n n' z = S_R n n' k) p^ idpath)
+  Equality.transport (fun z => tR A A' AR _ _ z (cons a v) (cons a' v'))
+    (Equality.transport (fun z => S_R n n' z = S_R n n' k) p^ idpath)
     (consR A A' AR n n' h a a' aR v v' w) =
   consR A A' AR n n' k a a' aR v v'
-    (Equality.transport (B := fun z => tR A A' AR n n' z v v') p w).
+    (Equality.transport (fun z => tR A A' AR n n' z v v') p w).
 Proof. destruct p. exact idpath. Defined.
 
 Definition tR_sym_fK {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR n n')

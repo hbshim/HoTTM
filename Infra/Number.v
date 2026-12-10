@@ -5,7 +5,7 @@
 (*                                                                      *)
 (* Adapted and consolidated for HoTTM in Infra/Number.v:                *)
 (* numeral representations, registrations, and conversions for HoTTM's  *)
-(* NaturalNumber type.                                                  *)
+(* Nat type.                                                  *)
 (*                                                                      *)
 (* Distributed under the GNU Lesser General Public License Version 2.1. *)
 (* See LICENSE for the full license text.                               *)
@@ -13,9 +13,9 @@
 (* Upstream: https://github.com/rocq-prover/rocq                        *)
 (************************************************************************)
 
-Require Import HoTTM.Equivalence HoTTM.Infra.Datatypes.
+Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Datatypes.
 
-(* `ITT.v` defines `NaturalNumber` (ℕ) with `zero` and `succ` constructors *)
+Import BasicTypes.Nat.
 Local Notation O := zero.
 Local Notation S := succ.
 
@@ -349,13 +349,13 @@ Definition num_int_of_num_int   (i : num_int)  := i.
 Number Notation num_int     num_int_of_num_int        num_int_of_num_int
   : int_scope.
 
-Number Notation NaturalNumber    of_num_uint           to_num_dec_uint
+Number Notation Nat    of_num_uint           to_num_dec_uint
   (abstract after 5000) : nat_scope.
 
 Declare Scope hex_nat_scope.
 Delimit Scope hex_nat_scope with hexnat.
 
-Number Notation NaturalNumber    of_num_uint            to_num_hex_uint
+Number Notation Nat    of_num_uint            to_num_hex_uint
   (abstract after 5000) : hex_nat_scope.
 
 (* Arguments of_uint             d%_uint_scope. *)
@@ -378,6 +378,6 @@ Number Notation NaturalNumber    of_num_uint            to_num_hex_uint
 (* Definition  hexadecimal_int_of_hexadecimal_int  (i:hexadecimal_int)  := i. *)
 (* Number Notation hexadecimal_int   hexadecimal_int_of_hexadecimal_int   hexadecimal_int_of_hexadecimal_int  : hexadecimal_int_scope. *)
 
-(* Number Notation NaturalNumber of_num_uint to_num_uint (abstract after 5000) : nat_scope. *)
+(* Number Notation Nat of_num_uint to_num_uint (abstract after 5000) : nat_scope. *)
 
-(* Number Notation NaturalNumber of_num_uint to_num_hex_uint (abstract after 5000) : hexadecimal_int_scope. *)
+(* Number Notation Nat of_num_uint to_num_hex_uint (abstract after 5000) : hexadecimal_int_scope. *)

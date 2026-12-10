@@ -17,10 +17,10 @@ Local Lemma fiber_unique {X Y : Type} (e : X ≃ Y) :
 Proof.
   intros y [x p] [z q].
   pose (c := Equivalence.contractible_equiv_fiber e y).
-  pose (back := fun w : ∑ x : X, y = e x => (w.1, (w.2)⁻¹) : ∑ x : X, e x = y).
+  pose (back := fun w : ∑ x : X, y = e x => (w.1, (w.2)⁻¹%_eq) : ∑ x : X, e x = y).
   exact ((ap (Sig.pair x) (Eq.invol p))⁻¹
-       · ap back ((c.2 (x, p⁻¹))⁻¹ · c.2 (z, q⁻¹))
-       · ap (Sig.pair z) (Eq.invol q)).
+       · ap back ((c.2 (x, p⁻¹%_eq))⁻¹ · c.2 (z, q⁻¹%_eq))%_eq
+       · ap (Sig.pair z) (Eq.invol q))%_eq.
 Defined.
 
 Section MapFields.
@@ -40,8 +40,8 @@ Section MapFields.
   Proof.
     destruct s as [f k].
     refine '(ap (fun t => Sig.pair f t) _).
-    apply funext. intro a. apply funext. intro b. apply funext. intro p.
-    revert b p. apply (eqBased_rect (f a)). exact (refl _).
+    apply (eqv (funext_equiv _ _)). intro a. apply (eqv (funext_equiv _ _)). intro b. apply (eqv (funext_equiv _ _)). intro p.
+    revert b p. apply (eq_dom_rect (f a)). exact (refl _).
   Defined.
 
   Local Definition fields (s : representation) :=
@@ -60,31 +60,31 @@ Section MapFields.
     destruct z as [b r].
     pose (s := (pack m).1).
     pose (p := Map4.R_in_map R m a b r).
-    apply sigma_path_decode. refine '(p, _).
-    refine '(_ · Map4.R_in_mapK R m a b r).
+    apply (eqvInv (equiv_sig_eq _ _)). refine '(p, _).
+    refine '(_ · Map4.R_in_mapK R m a b r)%_eq.
     change (@Equality.transport B (R a) _ b p (centers s a).2
             = s.2 a b p).
-    generalize p. clear p. generalize b. apply (eqBased_rect (s.1 a)). exact (refl _).
+    generalize p. clear p. generalize b. apply (eq_dom_rect (s.1 a)). exact (refl _).
   Defined.
 
   Local Lemma fields_unique (s : representation) (k l : fields s) : k = l.
   Proof.
-    apply funext. intro a. apply funext. intro b. apply funext. intro r.
+    apply (eqv (funext_equiv _ _)). intro a. apply (eqv (funext_equiv _ _)). intro b. apply (eqv (funext_equiv _ _)). intro r.
     pose (back := fun x y z => (k x y z).1).
     pose (section := fun x y z => (k x y z).2).
     pose (other := RmmRK A B R s.1 s.2 back section).
     pose (e := adjointify (s.2 a b) (back a b)
-      (fun p => (other a b p)⁻¹)
+      (fun p => (other a b p)⁻¹%_eq)
       (section a b)).
     exact (fiber_unique e r (k a b r) (l a b r)).
   Defined.
 
   Lemma map4_unique (m n : Map4.Has R) : m = n.
   Proof.
-    pose (p := funext (fun a => row_contracts m a (centers (pack n).1 a))).
-    pose (q := (extend_centers (pack m).1)⁻¹ · ap extend p · extend_centers (pack n).1).
+    pose (p := funext_equiv _ _ (fun a => row_contracts m a (centers (pack n).1 a))).
+    pose (q := ((extend_centers (pack m).1)⁻¹ · ap extend p · extend_centers (pack n).1)%_eq).
     assert (h : pack m = pack n).
-    { apply sigma_path_decode. refine '(q, _). apply fields_unique. }
+    { sig_eq_elim. refine '(q, _). apply fields_unique. }
     destruct m. destruct n. exact (ap unpack h).
   Defined.
 End MapFields.
@@ -97,12 +97,12 @@ Proof.
   destruct r as [R m n]. destruct s as [Q k l].
   change (R = Q) in h. revert m n k l. elim h. intros T m n k l.
   exact (ap (fun x => @Param44.BuildRel A B T x n) (map4_unique _ m k)
-       · ap (fun x => @Param44.BuildRel A B T k x) (map4_unique _ n l)).
+       · ap (fun x => @Param44.BuildRel A B T k x) (map4_unique _ n l))%_eq.
 Defined.
 
 Definition relation_equivalence {A B} (r : Param44.Rel A B) : A ≃ B :=
   adjointify (map r) (comap r)
-    (fun a => (R_in_comap r _ _ (map_in_R r _ _ (refl _)))⁻¹)
+    (fun a => (R_in_comap r _ _ (map_in_R r _ _ (refl _)))⁻¹%_eq)
     (fun b => R_in_map r _ _ (comap_in_R r _ _ (refl _))).
 
 Definition relation_path {A B} (r : Param44.Rel A B) : A = B :=
@@ -111,7 +111,7 @@ Definition relation_path {A B} (r : Param44.Rel A B) : A = B :=
 Lemma relation_path_section {A B : Type} (p : A = B) :
   relation_path (path_relation p) = p.
 Proof.
-  revert B p. apply (eqBased_rect A). exact ((ua_unit (refl A))⁻¹).
+  revert B p. apply (eq_dom_rect A). exact ((ua_unit (refl A))⁻¹%_eq).
 Defined.
 
 (* The relation transported along p is the graph of idtoequiv p. *)
@@ -124,10 +124,10 @@ Defined.
 Lemma path_relation_section {A B : Type} (r : Param44.Rel A B) :
   path_relation (relation_path r) = r.
 Proof.
-  apply param44_ext. apply funext. intro a. apply funext. intro b.
-  refine '(path_relation_graph (relation_path r) a b · _).
+  apply param44_ext. apply (eqv (funext_equiv _ _)). intro a. apply (eqv (funext_equiv _ _)). intro b.
+  refine '(path_relation_graph (relation_path r) a b · _)%_eq.
   refine '(ap (fun e : A ≃ B => (Equality.eq (e a) b : Type))
-             (ua_counit (relation_equivalence r)) · _).
+             (ua_counit (relation_equivalence r)) · _)%_eq.
   refine '(ua (adjointify (map_in_R r a b) (R_in_map r a b) _ _)).
   - intro p. apply Eq.inv.
     exact (RmmRK A B _ _ _ _ (R_in_mapK r) a b p).
@@ -137,4 +137,4 @@ Defined.
 Definition relation_path_equiv@{i j +} (A B : Type@{i}) :
   Param44.Rel@{i} A B ≃ @Equality.eq@{j} Type@{i} A B :=
   adjointify relation_path path_relation
-    (fun r => (path_relation_section r)⁻¹) relation_path_section.
+    (fun r => (path_relation_section r)⁻¹%_eq) relation_path_section.

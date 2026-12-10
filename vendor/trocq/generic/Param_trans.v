@@ -24,7 +24,7 @@ Import HoTTNotations.
  *)
 
 Definition R_trans {A B C : Type} (R1 : A -> B -> Type) (R2 : B -> C -> Type) : A -> C -> Type :=
-  fun a c => BasicTypes.Sig.Sigma B (fun b => BasicTypes.Sig.Sigma (R1 a b) (fun _ => R2 b c)).
+  fun a c => BasicTypes.Sig.Sig B (fun b => BasicTypes.Sig.Sig (R1 a b) (fun _ => R2 b c)).
 
 Definition map_trans {A B C : Type} (R1 : Param10.Rel A B) (R2 : Param10.Rel B C) : A -> C :=
   map R2 o map R1.
@@ -41,7 +41,7 @@ Definition R_in_map_trans {A B C : Type} (R1 : Param2b0.Rel A B) (R2 : Param2b0.
   forall (a : A) (c : C), R_trans R1 R2 a c -> map_trans R1 R2 a = c.
 Proof.
   intros a c [b [r1 r2]]; apply R_in_map.
-  exact: (Equality.transport (B := fun x => R2 x c) (R_in_map R1 a b r1)^).
+  exact: (Equality.transport (fun x => R2 x c) (R_in_map R1 a b r1)^).
 Defined.
 
 Definition R_in_mapK_trans {A B C : Type} (R1 : Param40.Rel A B) (R2 : Param40.Rel B C) :

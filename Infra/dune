@@ -1,0 +1,3 @@
+; Core/Tactics.v points to the public source here. Only the independent
+; HoTTM.Infra theory owns the module and produces its .vo.
+(files :standard \ Tactics.v)

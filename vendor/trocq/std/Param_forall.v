@@ -47,7 +47,7 @@ Definition Map1_forall@{i j k}
     Map1.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   constructor.
-  exact (fun f a' => map (PB _ _ (comap_in_R _ _ _ 1)) (f (comap PA a'))).
+  exact (fun f a' => map (PB _ _ (comap_in_R _ _ _ (Equality.refl _))) (f (comap PA a'))).
 Defined.
 
 (* (04, 2a0) -> 2a0 *)

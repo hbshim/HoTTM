@@ -20,8 +20,8 @@ Section UniverseRules.
   Local Notation R := Param44.Rel@{i}.
   Local Notation SR := (sym_rel@{j} R).
 
-  Let reverse_encode (A B : U) (r : R B A) := (code B A r)⁻¹.
-  Let reverse_decode (A B : U) (p : A = B) : R B A := path_relation (p⁻¹).
+  Let reverse_encode (A B : U) (r : R B A) := (code B A r)⁻¹%_eq.
+  Let reverse_decode (A B : U) (p : A = B) : R B A := path_relation (p⁻¹%_eq).
 
   Definition Map2b_Type44 : @Map2b.Has@{j} U U R :=
     @Map2b.BuildHas U U R (id U) code.
@@ -37,5 +37,5 @@ Section UniverseRules.
     @Map4.BuildHas U U R (id U) (@path_relation) code section.
   Definition Map4_Type_sym44 : @Map4.Has@{j} U U SR :=
     @Map4.BuildHas U U SR (id U) reverse_decode reverse_encode
-      (fun A B r => ap path_relation (Eq.invol (code B A r)) · section B A r).
+      (fun A B r => (ap path_relation (Eq.invol (code B A r)) · section B A r)%_eq).
 End UniverseRules.

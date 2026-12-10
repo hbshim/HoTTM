@@ -78,40 +78,12 @@ sequent-style presentation.
   - [Artifact Report: Trocq: Proof Transfer for Free, With or Without Univalence](https://hal.science/hal-04623207/document) 
   - [Trocq: Proof Transfer for Free, Beyond Equivalence and Univalence](https://hal.science/hal-05192017/document) 
 
-## Building and installation instructions
+## Building and using the HoTTM adaptation
 
-Trocq is still a prototype. It is not yet packaged in Opam or Nix.
+Build the editable sources from the HoTTM root with the pinned toolchain.
+The developer reference describes the native relation hierarchy and the
+tutorial demonstrates the registered commands in kernel-checked proofs.
+[Build instructions](INSTALL.md) · [Developer reference](../../docs/trocq-architecture.md) · [Proof tutorial](../../docs/trocq-tutorial.md)
 
-There are however three ways to experiment with it, all documented
-in the [INSTALL.md file](INSTALL.md).
-
-## Documentation
-
-See the [tutorial](https://rocq-community.org/trocq/index.html#/quick-start) for concrete use cases.
-
-In short, the plugin provides a tactic:
-- `trocq` (without arguments) which attempts to run a translation on
-  a given goal, using the information provided by the user with the
-  commands described below.
-- `trocq with R1 R2 ...` which works similarly to its argumentless counterpart
-  except that it also uses translations associated to the relations `R1`,
-  `R2`... ; see below regarding how to associated translations to a relation.
-- `trocq to A` which attempts to translate the goal to a new goal `A`.
-- `trocq to A with R1 R2` is a combination of the two options above
-
-And some commands:
-- `Trocq Use t` to use a translation `t` during the subsequent calls
-  to the tactic `trocq`.
-- `Trocq Register RelationPaths code section` to register a native relation-to-path function and its section.
-- `Trocq Register Funext path beta` registers a concrete polymorphic path
-  theorem and its pointwise evaluation law. Strong product rules instantiate
-  these declarations when constructing a proof.
-- `Trocq RelatedWith R t1 t2 ...` to associate `t1`, `t2`, ... to `R`.
-  Subsequent calls to `trocq with R` will be able to use the translations `t1`,
-  `t2`, ...
-- `Trocq Coercion "Off"|"On"` to enable or disable trocq being used as a fallback for Rocq's coercion.
-- `Trocq Logging "off"|"info"|"debug"|"trace"` to set the verbosity level.
-- `Trocq Usage` to print a small help message describing available trocq commands.
-- `Trocq Print Translations` to print a list of all currently registered Trocq translations.
-- `Trocq Print Translations G` prints the list of translations registered for a specific Gref `G`.
-  it also prints all registered levels for each translation.
+The [upstream tutorial](https://rocq-community.org/trocq/index.html#/quick-start)
+and the paper examples in this subtree document the original distribution.

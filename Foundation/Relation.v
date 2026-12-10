@@ -1,70 +1,82 @@
-Require Export HoTTM.Logic.
+From HoTTM.Foundation Require Export NaturalNumber.
+
+Import Sig.
+
+Definition Relation (A:Type) {B:Type} := A → B → Type.
 
 Section Reflexivity.
 
   Context {A: Type}.
   Context (R: @Relation A A).
 
-  Definition Relation (A:Type) {B:Type} := A → B → Type.
-
   (* `isRefl` is used in `Reflexive` and `eq` *)
   Definition isRefl {A:Type} (R: @Relation A A)
     := ∏ (x:A), R x x.
 
-  Class Reflexive
-    := { reflexivity : isRefl R }.
+  Inductive Reflexive : Type :=
+  | Build_Reflexive (reflexivity : isRefl R).
 
-  Class Irreflexive
-    := { irreflexivity : ∏ (x:A), ¬ (R x x) }.
+  Definition reflexivity (r : Reflexive) : isRefl R :=
+    match r with Build_Reflexive f => f end.
 
-  Class LeftQuasiReflexive
-    := { left_quasi_reflexivity : ∏ (x:A), (∑ (y:A), R x y) → (R x x) }.
+  Inductive Irreflexive : Type :=
+  | Build_Irreflexive (irreflexivity : ∏ (x:A), ¬ (R x x)).
 
-  Class RightQuasiReflexive
-    := { right_quasi_reflexivity : ∏ (y:A), (∑ (x:A), R x y) → (R y y)}.
+  Definition irreflexivity (r : Irreflexive) :=
+    match r with Build_Irreflexive f => f end.
 
-  Class QuasiReflexive
-    := { quasi_reflexivity : ∏ (x y:A), (R x y) → (R x x) × (R y y) }.
+  Inductive LeftQuasiReflexive : Type :=
+  | Build_LeftQuasiReflexive (left_quasi_reflexivity : ∏ (x:A), (∑ (y:A), R x y) → R x x).
+
+  Definition left_quasi_reflexivity (r : LeftQuasiReflexive) :=
+    match r with Build_LeftQuasiReflexive f => f end.
+
+  Inductive RightQuasiReflexive : Type :=
+  | Build_RightQuasiReflexive (right_quasi_reflexivity : ∏ (y:A), (∑ (x:A), R x y) → R y y).
+
+  Definition right_quasi_reflexivity (r : RightQuasiReflexive) :=
+    match r with Build_RightQuasiReflexive f => f end.
+
+  Inductive QuasiReflexive : Type :=
+  | Build_QuasiReflexive (quasi_reflexivity : ∏ (x y:A), R x y → (R x x) × (R y y)).
+
+  Definition quasi_reflexivity (r : QuasiReflexive) :=
+    match r with Build_QuasiReflexive f => f end.
 
   Theorem Refl_is_QRefl : Reflexive → QuasiReflexive.
   Proof.
-    intro reflexivity; elim reflexivity; unfold isRefl; intro r.
-    apply Build_QuasiReflexive.
-    exact (fun (x y:A) (_: R x y) => (pair (r x) (r y))).
+    intro r. apply Build_QuasiReflexive.
+    intros x y _. exact (reflexivity r x, reflexivity r y).
   Defined.
   Coercion Refl_is_QRefl : Reflexive >-> QuasiReflexive.
 
   Theorem LQRefl_and_RQRfl_is_QRefl :
     LeftQuasiReflexive × RightQuasiReflexive → QuasiReflexive.
   Proof.
-    intro H; elim H; clear H.
-    intro HL; elim HL; clear HL; intro HL.
-    intro HR; elim HR; clear HR; intro HR.
-
-    apply Build_QuasiReflexive.
-    exact (fun (x y:A) (Rxy: R x y) =>
-             (pair (HL x (pair y Rxy)) (HR y (pair x Rxy)))).
-  Qed.
+    intros [left right].
+    exact (Build_QuasiReflexive (fun x y r =>
+      (left_quasi_reflexivity left x (y, r), right_quasi_reflexivity right y (x, r)))).
+  Defined.
 
   Theorem QRefl_is_LQRefl_and_RQRfl :
     QuasiReflexive → LeftQuasiReflexive × RightQuasiReflexive.
   Proof.
-    intro QR; elim QR; clear QR; intro QR.
-
-    apply pair.
-
-    apply Build_LeftQuasiReflexive.
-    exact (fun x => UnCurryD (fun y Rxy => (pr1 (QR x y Rxy)))).
-
-    apply Build_RightQuasiReflexive.
-    exact (fun y => UnCurryD (fun x Rxy => (pr2 (QR x y Rxy)))).
+    intro r. set (q := quasi_reflexivity r).
+    exact (Build_LeftQuasiReflexive (fun x z => (q x z.1 z.2).1),
+           Build_RightQuasiReflexive (fun y z => (q z.1 y z.2).2)).
   Defined.
 
-  Class CoReflexive
-    := { coreflexivity : ∏ (x y:A), (R x y) → (x = y) }.
+  Inductive CoReflexive : Type :=
+  | Build_CoReflexive (coreflexivity : ∏ (x y:A), R x y → x = y).
 
-  Class BiReflexive
-    := { bireflexivity : ∏ (x y:A), (x = y) ↔ (R x y) }.
+  Definition coreflexivity (r : CoReflexive) :=
+    match r with Build_CoReflexive f => f end.
+
+  Inductive BiReflexive : Type :=
+  | Build_BiReflexive (bireflexivity : ∏ (x y:A), (x = y) ↔ (R x y)).
+
+  Definition bireflexivity (r : BiReflexive) :=
+    match r with Build_BiReflexive f => f end.
 
 (*   Goal BiReflexive → Reflexive × CoReflexive. *)
 (*   Proof. *)
@@ -84,10 +96,17 @@ Section Reflexivity.
 (*     - exact (fun p => (ap (CR))) *)
 End Reflexivity.
 
-Goal ∏ {A:Type} (R: Relation A), (CoReflexive R) → (BiReflexive R).
-  intros A R. cbv delta beta.
-  intros coreflexive x y. apply pair.
-  intro p. elim p. intro x0. (* Check (coreflexive x x). *)
+Arguments reflexivity {A R} r.
+Arguments irreflexivity {A R} r.
+Arguments left_quasi_reflexivity {A R} r.
+Arguments right_quasi_reflexivity {A R} r.
+Arguments quasi_reflexivity {A R} r.
+Arguments coreflexivity {A R} r.
+Arguments bireflexivity {A R} r.
+
+(* Coreflexivity alone does not imply bireflexivity: the empty relation on
+   an inhabited type is coreflexive but is not reflexive. *)
+Goal ∏ {A : Type} (R : Relation A), CoReflexive R → BiReflexive R.
 Abort.
 
 Section Symmetricity.
@@ -95,36 +114,56 @@ Section Symmetricity.
   Context {A: Type}.
   Context (R: @Relation A A).
 
-  Class Symmetric
-    := { symmetricity : ∏ (x y:A), (R x y) → (R y x) }.
+  Inductive Symmetric : Type :=
+  | Build_Symmetric (symmetricity : ∏ (x y:A), R x y → R y x).
+
+  Definition symmetricity (r : Symmetric) :=
+    match r with Build_Symmetric f => f end.
 
 End Symmetricity.
+
+Arguments symmetricity {A R} r.
 
 Section Transitivity.
 
   Context {A: Type}.
   Context (R: @Relation A A).
 
-  Class Transitive
-    := { transitivity : ∏ (x y z:A), (R x y) → (R y z) → (R x z) }.
+  Inductive Transitive : Type :=
+  | Build_Transitive (transitivity : ∏ (x y z:A), R x y → R y z → R x z).
+
+  Definition transitivity (r : Transitive) :=
+    match r with Build_Transitive f => f end.
 
 End Transitivity.
+
+Arguments transitivity {A R} r.
 
 Section Equivalence.
 
   Context {A: Type}.
   Context (R: @Relation A A).
 
-  Class Equivalence
-    := { eqv_refl  :: Reflexive R;
-         eqv_sym   :: Symmetric R;
-         eqv_trans :: Transitive R}.
+  Inductive Equivalence : Type :=
+  | Build_Equivalence (eqv_refl : Reflexive R) (eqv_sym : Symmetric R) (eqv_trans : Transitive R).
+
+  Definition eqv_refl (e : Equivalence) : Reflexive R :=
+    match e with Build_Equivalence r _ _ => r end.
+
+  Definition eqv_sym (e : Equivalence) : Symmetric R :=
+    match e with Build_Equivalence _ s _ => s end.
+
+  Definition eqv_trans (e : Equivalence) : Transitive R :=
+    match e with Build_Equivalence _ _ t => t end.
 
 End Equivalence.
 
-  (* Instance eq_eqv : Equivalence. *)
-  (* Check Equivalence (@eq A) := *)
-  (*   {| reflexivity : refl; }. *)
+Arguments eqv_refl {A R} e.
+Arguments eqv_sym {A R} e.
+Arguments eqv_trans {A R} e.
+
+(* Definition eq_eqv {A : Type} : Equivalence (@eq A) :=
+     Build_Equivalence (@eq A) (Build_Reflexive (@eq A) refl) _ _. *)
 
 Definition Asymmetric {A:Type} (R: Relation A)
   := ∏ (x y:A), (R x y) → ¬ (R y x).

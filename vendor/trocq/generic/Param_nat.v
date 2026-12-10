@@ -16,6 +16,8 @@ From Trocq Require Import Relnm.
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
+#[only(trocq_poly)] Elpi derive nat.
+(* Derive the remaining stock utilities after the relation hierarchy is registered. *)
 Elpi derive nat.
 Notation natR := nat_R.
 Definition OR := O_R.

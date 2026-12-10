@@ -11,5 +11,5 @@ Register derive_ap as elpi.derive.eq_f.
 Register Equality.eq as elpi.eq.
 
 Definition bool_discr (e : Datatypes.true = Datatypes.false) (T : Type) : T :=
-  Equality.transport (B := fun b : bool => if b then BasicTypes.One.One else T) e BasicTypes.One.pt.
+  Equality.transport (fun b : bool => if b then BasicTypes.One.One else T) e BasicTypes.One.pt.
 Register bool_discr as elpi.bool_discr.

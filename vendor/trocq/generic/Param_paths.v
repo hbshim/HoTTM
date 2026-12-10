@@ -79,7 +79,7 @@ Definition paths_map_in_R
   paths_map A A' AR x x' xR y y' yR e = e' -> pathsR A A' AR x x' xR y y' yR e e'.
 Proof.
   revert xR yR. destruct e as [x]. destruct e' as [x']. intros xR r h.
-  exact (Equality.transport (B := fun r => pathsR A A' AR x x' xR x x' r idpath idpath)
+  exact (Equality.transport (fun r => pathsR A A' AR x x' xR x x' r idpath idpath)
            (vertical_path AR x x' xR r h) (idpathR A A' AR x x' xR)).
 Defined.
 
@@ -98,8 +98,7 @@ Definition paths_R_in_mapK
         (paths_R_in_map A A' AR x x' xR y y' yR e e' u) = u.
 Proof.
   destruct u.
-  exact (Equality.ap (fun q => Equality.transport
-           (B := fun r => pathsR A A' AR x x' xR x x' r idpath idpath)
+  exact (Equality.ap (fun q => Equality.transport (fun r => pathsR A A' AR x x' xR x x' r idpath idpath)
            q (idpathR A A' AR x x' xR)) (vertical_refl AR x x' xR)).
 Defined.
 

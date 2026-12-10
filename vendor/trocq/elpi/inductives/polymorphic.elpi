@@ -37,22 +37,86 @@ trocq.poly-done I :- trocq.db.param-ind-done I,
   coq.env.global (indt I) Head, trocq.db.param-ind Head (pc map4 map4) R,
   if (R = pglobal _ _) true (coq.error "A monomorphic rel44 was already derived for" (indt I)).
 
-% With template polymorphism, env.indt exposes the global template level.
-% Elaborate the arity as a skeleton before isK builds its discriminator.
+% Infer parameter sorts from a template application. A bare head exposes its
+% default universe. Applied heads (including constructors) use Rocq's template
+% instantiation, which also preserves any genuinely fixed parameter sorts.
+func trocq.applied-arity term, term, list term, list term -> term.
+trocq.applied-arity Head _ [] RevArgs Ty :-
+  coq.mk-app Head {std.rev RevArgs} App, coq.typecheck App Ty ok.
+trocq.applied-arity Head (prod N _ Rest) [Ty|Tys] RevArgs (prod N Ty Body) :-
+  @pi-decl N Ty x\ trocq.applied-arity Head (Rest x) Tys [x|RevArgs] (Body x).
+
+func trocq.parameter-sorts term, int -> list term.
+trocq.parameter-sorts Head N Sorts :-
+  std.map {std.iota N} (_\h\ h = {{ _ }}) Holes,
+  coq.elaborate-skeleton (app [Head|Holes]) _ (app [_|Args]) ok,
+  std.map Args (a\t\ coq.typecheck a t ok) Sorts,
+  std.forall Sorts (s\ s = sort (typ _)).
+
+% Relate two applications with their already instantiated types. Rocq computes
+% the source arity and each constructor type at the actual parameters.
+func trocq.translate-application term, list term, list term -> term.
+trocq.translate-application Head As Bs Rel :-
+  coq.mk-app Head As X, coq.mk-app Head Bs Y,
+  coq.typecheck X Ty ok, param Ty _ RTy, coq.subst-fun [X,Y] RTy Rel.
+
+% Bind A, A' and their relation for each parameter. In constructor types,
+% a recursive occurrence I As translates to the relation being declared.
+func trocq.template-decl term, id, bool, list (pair term id), term, list term, list term, list term -> indt-decl.
+trocq.template-decl Head Id Ind Cs _ [] RevA RevB (inductive Id Ind (arity Ty) Ks) :-
+  std.rev RevA As, std.rev RevB Bs, coq.mk-app Head As X, coq.mk-app Head Bs Y,
+  trocq.translate-application Head As Bs Ty,
+  pi rel\ (param X Y rel :- !) ==>
+    std.map Cs (p\k\ sigma c n ct\ p = pr c n,
+      trocq.translate-application c As Bs ct, k = constructor n (arity ct)) (Ks rel).
+trocq.template-decl Head Id Ind Cs (prod N _ F) [T|Ts] RevA RevB
+  (parameter NA explicit T a\ parameter NB explicit T1 b\
+   parameter NR explicit (R a b) r\ Out a b r) :-
+  derive.param2.names12R N AN BN RN,
+  coq.name->id AN NA, coq.name->id BN NB, coq.name->id RN NR,
+  param T T1 TR, (pi a b\ coq.subst-fun [a,b] TR (R a b)),
+  @pi-decl AN T a\ @pi-decl BN T1 b\ @pi-decl RN (R a b) r\
+    ((param a b r :- !) ==> trocq.template-decl Head Id Ind Cs (F a) Ts [a|RevA] [b|RevB] (Out a b r)).
+
+func trocq.binary-registration gref, gref -> list prop.
+trocq.binary-registration S T [param-done S,(param.gref S S T :- !)] :-
+  derive.param2.main_register S T.
+
+func trocq.binary inductive, string -> list prop.
+trocq.binary I _ [] :- param-done (indt I), !.
+trocq.binary I _ Clauses :-
+  not (coq.env.univpoly? (indt I) _), not (coq.env.record? I _),
+  coq.env.indt I IsInd N N Arity Cs _, N > 0, coq.count-prods Arity N,
+  trocq.global-parameter Arity _, coq.env.global (indt I) Head,
+  trocq.parameter-sorts Head N Sorts, !,
+  if (std.mem Sorts (sort (typ Bound)), coq.univ.global? Bound)
+     (coq.error "A parameter of" (indt I) "remains fixed at" Bound
+                "after template instantiation; it cannot have an unrestricted carrier.")
+     true,
+  coq.ensure-fresh-global-id {calc ({coq.gref->id (indt I)} ^ "_R")} Id,
+  std.map Cs (c\p\ sigma n\ n is {coq.gref->id (indc c)} ^ "_R",
+    p = pr {coq.env.global (indc c)} {coq.ensure-fresh-global-id n}) Names,
+  trocq.template-decl Head Id IsInd Names Arity Sorts [] [] Decl,
+  std.assert-ok! (coq.typecheck-indt-decl Decl) "Trocq template relation",
+  coq.env.add-indt Decl Rel, coq.env.indt Rel _ _ _ _ RCs _,
+  trocq.binary-registration (indt I) (indt Rel) IC,
+  std.map2 Cs RCs (c\r\l\ trocq.binary-registration (indc c) (indc r) l) CC,
+  std.flatten [IC|CC] Clauses.
+trocq.binary I Prefix Clauses :- derive.param2.main (indt I) Prefix Clauses.
+
 func trocq.tags inductive, string -> list prop.
 trocq.tags I _ [] :- (pi msg\ stop msg :- !, fail) ==> derive.exists-indc I (k\ isK-db k _), !.
 trocq.tags I Prefix Tags :-
-  coq.env.global (indt I) Head, coq.env.indt I _ _ _ Arity Ks _,
-  if (coq.env.univpoly? (indt I) _) (A = Arity)
-     (@dropunivs! ==> coq.elaborate-skeleton Arity _ A ok),
+  coq.env.global (indt I) Head, coq.env.indt I _ N _ Arity Ks _,
+  if (not (coq.env.univpoly? (indt I) _), N > 0, trocq.parameter-sorts Head N Sorts)
+     (trocq.applied-arity Head Arity Sorts [] A) (A = Arity),
   Name is Prefix ^ "is_",
   (@keepunivs! ==> std.map Ks (derive.isK.main-K Name Head A) Tags),
   std.forall Tags (tag\ coq.elpi.accumulate _ "derive.isK.db" (clause _ (before "isK-db:fail") tag)).
 
 func trocq.poly inductive, string -> list prop.
 trocq.poly I Prefix Clauses :- @univpoly! ==> (
-  if (param-done (indt I)) (Binary = [])
-     (@keepunivs! ==> derive.param2.main (indt I) Prefix Binary),
+  (@keepunivs! ==> trocq.binary I Prefix Binary),
   (Binary ==> trocq.check-binary I),
   trocq.poly-projectors I Prefix Projectors,
   trocq.tags I Prefix Tags,

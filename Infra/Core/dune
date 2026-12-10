@@ -1,0 +1,7 @@
+(include_subdirs no)
+
+(rocq.theory
+ (name HoTTM.Infra)
+ (modules Tactics FreeEqGrpdTactics)
+ (theories Ltac2)
+ (flags (:standard -emacs -noinit -bytecode-compiler yes)))

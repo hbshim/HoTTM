@@ -26,14 +26,14 @@ Context {A B : Type@{i}} (f : A -> B) (g : B -> A).
 Definition toParam : Param40.Rel@{i} A B :=
   @Param40.BuildRel A B (graph f)
      (@Map4.BuildHas@{i} _ _ _ _
-       (fun _ _ => idmap) (fun _ _ => idmap) (fun _ _ _ => 1%path))
+       (fun _ _ => idmap) (fun _ _ => idmap) (fun _ _ _ => (Equality.refl _)))
      (@Map0.BuildHas@{i} _ _ _).
 
 Definition toParamSym : Param04.Rel@{i} A B :=
   @Param04.BuildRel A B (sym_rel (graph g))
      (@Map0.BuildHas@{i} _ _ _)
      (@Map4.BuildHas@{i} _ _ _ g (fun _ _ => idmap) (fun _ _ => idmap)
-        (fun _ _ _ => 1%path)).
+        (fun _ _ _ => (Equality.refl _))).
 End Fun.
 End Fun.
 
@@ -49,7 +49,7 @@ Section to.
 Context {f : A -> B} (s : Homotopy.LeftInverse f).
 Let g := @Homotopy.linv _ _ f s.
 Let section_in_retract b a (p : f a = b) : g b = a :=
-  Equality.transport (B := fun y => g y = a) p (Homotopy.islinv f s a)^.
+  Equality.transport (fun y => g y = a) p (Homotopy.islinv f s a)^.
 
 Definition toParam : Param42b.Rel@{i} A B :=
   @Param42b.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
@@ -73,7 +73,7 @@ Section to.
 Context {f : A -> B} (s : Homotopy.RightInverse f).
 Let g := @Homotopy.rinv _ _ f s.
 Let section_in_retract b a (p : g b = a) : f a = b :=
-  Equality.transport (B := fun x => f x = b) p (Homotopy.isrinv f s b).
+  Equality.transport (fun x => f x = b) p (Homotopy.isrinv f s b).
 
 Definition toParam : Param42a.Rel@{i} A B :=
   @Param42a.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
@@ -95,11 +95,11 @@ Section EquivalenceGraph.
   Let from_inverse b a (q : g b = a) : f a = b :=
     Equality.ap f q^ @ Equivalence.eqvCounit e b.
   Let to_inverse b a (p : f a = b) : g b = a :=
-    Equality.transport (B := fun y => g y = a) p (Equivalence.eqvUnit e a)^.
+    Equality.transport (fun y => g y = a) p (Equivalence.eqvUnit e a)^.
 
   Let inverse_section b a (p : f a = b) : from_inverse b a (to_inverse b a p) = p.
   Proof.
-    revert b p. apply (Equality.eqBased_rect (f a)).
+    revert b p. apply (Equality.eq_dom_rect (f a)).
     exact (Equality.ap (fun q => Equality.ap f q @ Equivalence.eqvCounit e (f a))
                        (Equality.Eq.invol (Equivalence.eqvUnit e a))
            @ Equality.ap (fun q => q @ Equivalence.eqvCounit e (f a)) (Equivalence.eqvRCoh e a)

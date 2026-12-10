@@ -13,17 +13,15 @@
 
 From Trocq Require Import HoTTNotations Relnm. 
 
-(* translations of inductives in Prop is not yet supported, 
-but we can still generate everything for False by manually defining its parametricity translation and making it land in Type. *)
-Unset Universe Polymorphism.
-Inductive EmptyR : Empty -> Empty -> Type :=. 
-(* param2 does not handle universe polymorphic inductives.
-   Hence we have define EmptyR before seting Universe Polymorphism. *)
-Elpi derive.param2.register "False" "EmptyR".
-
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
+(* The binary relation on False eliminates into Type at the requested level. *)
+Inductive EmptyR : Empty -> Empty -> Type := .
+Elpi derive.param2.register "False" "EmptyR".
+
+#[prefix="Empty_", only(trocq_poly)] Elpi derive Empty.
+(* Derive the remaining stock utilities after the relation hierarchy is registered. *)
 #[prefix="Empty_"] Elpi derive Empty.
 Definition Param01_Empty := Empty_rel01.
 Definition Param10_Empty := Empty_rel10.

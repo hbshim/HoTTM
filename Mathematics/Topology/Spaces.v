@@ -1,0 +1,189 @@
+(** * Open sets and neighborhoods (Willard §§3–4) *)
+From HoTTM.Mathematics Require Export Subsets.
+From HoTTM.Infra Require Import Predicates.
+Local Set Universe Minimization ToSet.
+Local Open Scope subset_scope.
+
+(** Some member of the family contains x and lies in U. The witness is
+    truncated so a local cover never includes a choice of basic neighborhoods. *)
+Definition local_member {X} (B : Subset X → hProp) (U : Subset X) (x : X) : hProp :=
+  exists_merely (λ V : Subset X ↦ B V × (V x × (V ⊆ U))).
+
+Definition local_intro {X} {B : Subset X → hProp} {U V : Subset X} {x : X}
+  (v : B V) (a : V x) (s : V ⊆ U) : local_member B U x :=
+  ptr (@Sig.pair _ (λ W : Subset X ↦ B W × (W x × (W ⊆ U))) V (v,(a,s))).
+
+Definition local_rec {X} {B : Subset X → hProp} {U : Subset X} {x : X}
+  (H : hProp) (k : ∏ V, B V → V x → (V ⊆ U) → H) : local_member B U x → H.
+Proof.
+  intro w. refine '(PropTrunc_rec (isprop H) _ w). intros [V [v [a s]]].
+  exact (k V v a s).
+Defined.
+
+(** The local cover axiom expresses closure under arbitrary unions whenever
+    the union is represented by U. It imposes no bound on a cover's index. *)
+(* Membership in this powerset has a fixed truth universe. Rechecking cumulative
+   variance through the truncated local-cover field is expensive in rocq check. *)
+Local Unset Polymorphic Inductive Cumulativity.
+Prod Inductive Topology (X : Type) := {
+  is_open : Subset X → hProp;
+  open_full : is_open full;
+  open_meet : ∏ U V, is_open U → is_open V → is_open (U ∩ V);
+  open_local : ∏ U : Subset X, (∏ x, U x → local_member is_open U x) → is_open U
+}.
+Local Set Polymorphic Inductive Cumulativity.
+Include Topology.
+Arguments is_open {X} _ _.
+Arguments open_full {X} _.
+Arguments open_meet {X} _ {U V} _ _.
+Arguments open_local {X} _ U _.
+
+Prod Inductive TopologicalSpace := {
+  points : Type;
+  points_set : isSet points;
+  topology : Topology points
+}.
+Include TopologicalSpace.
+
+Definition coarser {X} (T S : Topology X) := ∏ U, is_open T U → is_open S U.
+Definition topology_ext {X} (T S : Topology X) (f : coarser T S) (g : coarser S T) : T = S.
+Proof.
+  revert f g. elim T using Topology.Topology_rect. intros O a m l.
+  elim S using Topology.Topology_rect. intros P b n k f g.
+  assert (e : O = P).
+  { exact (funext_equiv _ _ (λ U ↦ hprop_ext _ _ (f U,g U))). }
+  clear f g. revert b n k. elim e using eq_dom_rect. intros b n k.
+  assert (em : m = n).
+  { exact (isprop (forall_hprop (λ U ↦ forall_hprop (λ V ↦ forall_hprop
+      (λ _ : O U ↦ forall_hprop (λ _ : O V ↦ O (U ∩ V)))))) m n). }
+  assert (el : l = k).
+  { exact (isprop (forall_hprop (λ U : Subset X ↦ forall_hprop
+      (λ _ : ∏ x, U x → local_member O U x ↦ O U))) l k). }
+  exact (ap (λ t ↦ Build_Topology X O t m l) (isprop (O full) a b) ·
+         ap (λ t ↦ Build_Topology X O b t l) em · ap (Build_Topology X O b n) el)%_eq.
+Defined.
+
+(** Arbitrary unions may have a large indexing type. A given small subset
+    represents the union when its membership satisfies the pointwise formula. *)
+Definition open_family_unions {X} (O : Subset X → hProp) :=
+  ∏ (F : Subset X → hProp) (U : Subset X), (∏ V, F V → O V) →
+    (∏ x, U x ↔ exists_merely (λ V : Subset X ↦ F V × V x)) → O U.
+
+Definition open_family_of_topology {X} (T : Topology X) : open_family_unions (is_open T).
+Proof.
+  intros F U opens h. apply (open_local T). intros x a.
+  refine '(PropTrunc_rec PropTrunc_isprop _ ((h x).1 a)). intros [V [i v]].
+  exact (local_intro (U := U) (opens V i) v
+    (λ y b ↦ (h y).2 (ptr (@Sig.pair _ (λ W : Subset X ↦ F W × W y) V (i,b))))).
+Defined.
+
+Definition topology_of_open_family {X} (O : Subset X → hProp) (whole : O full)
+  (inter : ∏ U V, O U → O V → O (U ∩ V)) (unions : open_family_unions O) : Topology X.
+Proof.
+  refine '{| is_open := O; open_full := whole; open_meet := inter; open_local := _ |}.
+  intros U h. apply (unions (λ V ↦ and (O V) (V ⊆ U)) U (λ _ i ↦ i.1)). intro x. refine '(_, _).
+  - intro a. refine '(PropTrunc_rec PropTrunc_isprop _ (h x a)). intros [V [v [b s]]].
+    exact (ptr (@Sig.pair _ (λ W : Subset X ↦ (O W × (W ⊆ U)) × W x) V ((v,s),b))).
+  - intro a. refine '(PropTrunc_rec (isprop (U x)) _ a). intros [V [[v s] b]]. exact (s x b).
+Defined.
+
+Definition closed {X} (T : Topology X) (A : Subset X) := is_open T (complement A).
+Definition neighborhood {X} (T : Topology X) (x : X) (N : Subset X) :=
+  local_member (is_open T) N x.
+
+Definition open_neighborhood {X} (T : Topology X) {U : Subset X} (o : is_open T U)
+  {x : X} (u : U x) : neighborhood T x U := local_intro o u (λ _ a ↦ a).
+
+Definition neighborhood_point {X} {T : Topology X} {x : X} {U : Subset X} :
+  neighborhood T x U → U x :=
+  local_rec (U x) (λ V _ a s ↦ s x a).
+
+Definition neighborhood_upward {X} {T : Topology X} {x : X} {U V : Subset X}
+  (s : U ⊆ V) : neighborhood T x U → neighborhood T x V :=
+  local_rec (neighborhood T x V) (λ G g a t ↦ local_intro g a (λ y u ↦ s y (t y u))).
+
+Definition neighborhood_meet {X} (T : Topology X) {x : X} {U V : Subset X} :
+  neighborhood T x U → neighborhood T x V → neighborhood T x (U ∩ V).
+Proof.
+  intros m n. refine '(PropTrunc_rec PropTrunc_isprop _ m). intros [G [g [a s]]].
+  refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [H [h [b t]]].
+  exact (local_intro (U := U ∩ V) (open_meet T g h) (a,b) (λ y w ↦ (s y w.1,t y w.2))).
+Defined.
+
+Definition neighborhood_local {X} (T : Topology X) {x : X} {U : Subset X}
+  (n : neighborhood T x U) :
+  PropTrunc (∑ V : Subset X, neighborhood T x V × (∏ y, V y → neighborhood T y U)).
+Proof.
+  refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [V [v [a s]]].
+  apply ptr. refine '(@Sig.pair _ _ V (_, _)).
+  - exact (open_neighborhood T v a).
+  - intros y b. exact (local_intro v b s).
+Defined.
+
+Definition open_iff_neighborhood {X} (T : Topology X) (U : Subset X) :
+  is_open T U ↔ (∏ x, U x → neighborhood T x U) :=
+  (λ o x a ↦ open_neighborhood T o a, open_local T U).
+
+Definition open_empty {X} (T : Topology X) : is_open T empty :=
+  open_local T empty (λ x ↦ Zero_rect (λ _ ↦ neighborhood T x empty)).
+
+Definition open_union {X I} (T : Topology X) (F : I → Subset X)
+  (o : ∏ i, is_open T (F i)) : is_open T (indexed_union F) :=
+  open_local T (indexed_union F) (λ x ↦ PropTrunc_rec PropTrunc_isprop
+    (λ w : ∑ i, F i x ↦ local_intro (x := x) (o w.1) w.2 (union_intro F w.1))).
+
+Definition open_join {X} (T : Topology X) {U V : Subset X}
+  (u : is_open T U) (v : is_open T V) : is_open T (U ∪ V).
+Proof.
+  apply (open_local T). intros x a. refine '(PropTrunc_rec PropTrunc_isprop _ a).
+  intros [b|b].
+  - exact (local_intro (U := U ∪ V) u b (λ _ c ↦ ptr (Sum.inl c))).
+  - exact (local_intro (U := U ∪ V) v b (λ _ c ↦ ptr (Sum.inr c))).
+Defined.
+
+Definition discrete (X : Type) : Topology X :=
+  {| is_open := λ _ ↦ hPropOne; open_full := One.pt;
+     open_meet := λ _ _ _ _ ↦ One.pt; open_local := λ _ _ ↦ One.pt |}.
+
+Definition discrete_finest {X} (T : Topology X) : coarser T (discrete X) :=
+  λ _ _ ↦ One.pt.
+
+(** An indiscrete open containing one point contains every point. This
+    presentation includes all unions of copies of the whole space. *)
+Definition indiscrete (X : Type) : Topology X.
+Proof.
+  refine '{| is_open := λ U ↦ forall_hprop (λ x ↦ forall_hprop (λ _ : U x ↦
+    forall_hprop (λ y ↦ U y))); open_full := λ _ _ _ ↦ One.pt;
+    open_meet := λ U V a b x w y ↦ (a x w.1 y,b x w.2 y); open_local := _ |}.
+  intros U cover x a y. refine '(PropTrunc_rec (isprop (U y)) _ (cover x a)).
+  intros [V [v [b s]]]. exact (s y (v x b y)).
+Defined.
+
+Definition indiscrete_coarsest {X} (T : Topology X) : coarser (indiscrete X) T :=
+  λ U h ↦ open_local T U (λ x a ↦ local_intro (open_full T) One.pt (λ y _ ↦ h x a y)).
+
+Definition indiscrete_classification {X} (l : LEM) (U : Subset X) :
+  is_open (indiscrete X) U ↔ merely ((U = empty) + (U = full)).
+Proof.
+  refine '(_, _).
+  - intro o. elim (l (exists_merely (λ x ↦ U x))) using Sum.Sum_rect.
+    + intro w. apply ptr. apply Sum.inr. apply subset_ext.
+      * exact (λ _ _ ↦ One.pt).
+      * intros x _. refine '(PropTrunc_rec (isprop (U x)) _ w). intros [y a]. exact (o y a x).
+    + intro n. apply ptr. apply Sum.inl. apply subset_ext.
+      * intros x a. exact (n (ptr (@Sig.pair _ (λ y ↦ hprop (U y)) x a))).
+      * exact (λ _ ↦ initial_to _).
+  - intro w. refine '(PropTrunc_rec (isprop (is_open (indiscrete X) U)) _ w). intros [p|p].
+    + exact (transport (λ V ↦ hprop (is_open (indiscrete X) V)) p⁻¹%_eq (open_empty _)).
+    + exact (transport (λ V ↦ hprop (is_open (indiscrete X) V)) p⁻¹%_eq (open_full _)).
+Defined.
+
+Definition indiscrete_singleton_implies_lem
+  (two_opens : ∏ U : Subset One, is_open (indiscrete One) U → merely ((U = empty) + (U = full))) : LEM.
+Proof.
+  intro P. pose (U := λ _ : One ↦ P).
+  refine '(PropTrunc_rec (isprop (isDec P)) _ (two_opens U (λ _ a _ ↦ a))). intros [e|e].
+  - apply Sum.inr. exact (transport (λ V ↦ hprop (V One.pt)) e).
+  - apply Sum.inl. exact (transport (λ V ↦ hprop (V One.pt)) e⁻¹%_eq One.pt).
+Defined.
+

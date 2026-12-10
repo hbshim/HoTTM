@@ -65,13 +65,114 @@ parse-goal Goal _ _ _ _ :- !,
   coq.error "Wrong usage of trocq tactic",
   fail.
 
+% The caller abstracts the source endpoint in the goal. Treat its occurrences
+% as one bound variable, using the same environment as the ordinary Pi rule.
+solve (goal _ _ G _ [str "using", trm R, trm (fun N Domain Body)] as Goal) NewGoals :- !,
+  std.assert-ok! (coq.typecheck R RTy) "ill-typed local relation",
+  RTy = app [Rel, Source, Target],
+  trocq.db.rel Class {coq.term->gref Rel} _ _ _ _,
+  if (pi x\ occurs x (Body x)) true
+    (coq.ltac.fail 0 "Expected a goal containing" {coq.term->string Source}
+      "for transfer to" {coq.term->string Target} "but the goal is" {coq.term->string G}),
+  std.assert-ok! (coq.unify-eq (Body Source) G) "source abstraction does not match the goal",
+  std.assert-ok! (coq.typecheck G Ty) "goal ill-typed",
+  coq.reduction.lazy.whd Domain (sort S),
+  AT = asort S Class,
+  pi x ax\ [
+    term->aterm x ax,
+    aterm->term ax Source,
+    annot.adecl ax N AT,
+    param.store ax AT Target R
+  ] => sigma AG\ (
+    if (term->aterm (Body x) AG) true
+      (coq.ltac.fail 0 "Trocq could not represent the goal" {coq.term->string G}
+        "for transfer from" {coq.term->string Source} "to" {coq.term->string Target}),
+    transfer-goal [] Goal Ty AG _ NewGoals
+  ).
+
+% During a hypothesis transfer, terms closed over the original proof context
+% can be compared by the kernel. Fresh HOAS binders must stay abstract.
+pred in-proof-context i:list term, i:term.
+in-proof-context Vars T :- prune Ambient Vars, Ambient = T.
+
+% Introduce a term with a known self-translation into the variable environment.
+pred with-fixed i:term, i:aterm, i:term, i:prop.
+with-fixed T AT R K :-
+  pi a\ [(term->aterm T a :- !), aterm->term a T, annot.adecl a `_` AT,
+         param.store a AT T R] => K.
+
+pred with-fixed-types i:list term, i:prop.
+with-fixed-types [] K :- K.
+with-fixed-types [T|Ts] K :-
+  coq.typecheck T U ok, coq.reduction.lazy.whd U (sort S),
+  with-fixed T (asort S (pc map4 map4)) {{ id_Param44 lp:T }} (with-fixed-types Ts K).
+
+% For an unchanged family D over a fixed index type, related indices are
+% joined by a native path. Congruence gives D its canonical fiber relation.
+% An existing registration for a family always takes precedence.
+pred unregistered-family-head i:term.
+unregistered-family-head F :- name F, !.
+unregistered-family-head F :- (F = global G ; F = pglobal G _), not (trocq.db.gref G _ _ _ _).
+
+pred with-fixed-families i:list (pair term term), i:list term, i:prop.
+with-fixed-families [] _ K :- K.
+with-fixed-families [pr F (prod N C (_\ sort S))|Fs] Types K :-
+  if (std.mem Types C)
+    (term->aterm C AC,
+     FR = {{ fun (x y : lp:C) (p : Equality.eq x y) => TypeWitness.path_relation (Equality.ap lp:F p) }},
+     with-fixed F (aprod N AC (_\ asort S (pc map4 map4))) FR (with-fixed-families Fs Types K))
+    (with-fixed-families Fs Types K).
+
+% Translate H's type at class 10, then pose the forward map in the original
+% goal. The marked occurrences of Source always use the supplied witness.
+solve (goal Ctx Raw GoalTy Ev [str "forward", trm R, trm H, tac Pose]) NewGoals :- !,
+  coq.typecheck R RTy ok,
+  if (coq.reduction.lazy.whd RTy (app [Rel, Source, Target]),
+      trocq.db.rel Class {coq.term->gref Rel} _ _ _ _)
+    true (coq.ltac.fail 0 "Expected a Trocq ParamMN relation"),
+  coq.typecheck Source U ok, coq.reduction.lazy.whd U (sort S),
+  coq.typecheck H HT ok, coq.typecheck HT Ty ok,
+  std.map Ctx (d\ v\ (d = decl v _ _ ; d = def v _ _ _)) Vars,
+  pi x ax\ (
+    (pi t\ copy t x :- in-proof-context Vars t, coq.unify-eq t Source ok, !)
+      => copy HT (Body x),
+    if (occurs x (Body x)) true
+      (coq.ltac.fail 0 "Hypothesis" {coq.term->string H} "has type" {coq.term->string HT}
+         "which does not contain the source endpoint" {coq.term->string Source}),
+    % Take maximal stationary types, never a changing binder or the universe
+    % sort itself. Sorts and all constructors around x use Trocq's own rules.
+    [(pi t ts fs\ fold-map t (pr ts fs) t (pr [t|ts] fs) :-
+       in-proof-context Vars t, not (t = sort _),
+       sigma ty\ coq.typecheck t ty ok, coq.reduction.lazy.whd ty (sort _), !),
+     (pi f ts fs ty\ fold-map f (pr ts fs) f (pr ts [pr f ty|fs]) :-
+       in-proof-context Vars f, unregistered-family-head f,
+       sigma raw\ coq.typecheck f raw ok, coq.reduction.lazy.whd raw ty, ty = prod _ _ (_\ sort _), !)]
+      => fold-map (Body x) (pr [] []) _ (pr Fixed Families),
+    AT = asort S Class,
+    % Registered fiber/operation rules mention Source in their own types.
+    [term->aterm x ax, (term->aterm Source ax :- !), aterm->term ax Source, annot.adecl ax `_` AT,
+     param.store ax AT Target R] =>
+      with-fixed-types Fixed (with-fixed-families Families Fixed (sigma ag\
+        std.assert! (term->aterm (Body x) ag) "Trocq cannot represent this hypothesis type",
+        translate-goal [] Ty ag (pc map1 map0) HT' HR))
+  ),
+  std.assert-ok! (coq.elaborate-skeleton {{ @map lp:HT lp:HT' lp:HR lp:H }} HT' Value)
+    "Could not apply the translated forward map",
+  coq.ltac.call-ltac1 Pose (goal Ctx Raw GoalTy Ev [trm Value]) NewGoals ok.
+
 solve InitialGoal NewGoals :- std.do! [
   parse-goal InitialGoal G Ty G' GRArgs,
   logging.info (coq.say "[solve] loading rels" GRArgs),
   load-rels GRArgs DB,
   logging.info (coq.say "[solve] local DB" DB),
   logging.info (coq.say "[solve] goal" {coq.term->string G}),
-  translate-goal DB Ty G (pc map0 map1) G' GR,
+  term->aterm G AG,
+  transfer-goal DB InitialGoal Ty AG G' NewGoals
+].
+
+pred transfer-goal i:list prop, i:goal, i:term, i:aterm, o:term, o:list sealed-goal.
+transfer-goal DB (goal _ _ G _ _ as InitialGoal) Ty AG G' NewGoals :- std.do! [
+  translate-goal DB Ty AG (pc map0 map1) G' GR,
   logging.info (
     coq.say "[solve] trocq:" {coq.term->string G} "~" {coq.term->string G'}
       "by" {coq.term->string GR}
@@ -85,13 +186,12 @@ solve InitialGoal NewGoals :- std.do! [
   refine.no_check EFinalProof InitialGoal NewGoals
 ].
 
-pred translate-goal i:list prop, i:term, i:term, i:param-class, o:term, o:term.
-translate-goal DB Ty G C G' GR' :- DB => std.do! [
+pred translate-goal i:list prop, i:term, i:aterm, i:param-class, o:term, o:term.
+translate-goal DB Ty AG C G' GR' :- DB => std.do! [
   coq.reduction.lazy.norm Ty (sort S),
   cstr.init,
   T = asort S C,
-  logging.debug (coq.say "[translate-goal] will translate" G "at level" T),
-  term->aterm G AG,
+  logging.debug (coq.say "[translate-goal] will translate" AG "at level" T),
   % generate the associated goal G' and witness GR
   param AG T G' GR,
   logging.debug (coq.say "[translate-goal] after translation: goal" G' "with proof" GR),

@@ -1,0 +1,91 @@
+From HoTTM.Foundation Require Import Equivalence.
+
+Section Fields.
+  Context (A B : Type) (f : A → B) (g : B → A) (eta : unit f g) (eps : counit f g).
+
+  Example qim_map_pred_computes :
+    qim_map_pred A B f = (∑ k : B → A, unit f k × counit f k) := refl _.
+  Example qim_inv_pred_computes :
+    qim_inv_pred A B g = (∑ h : A → B, unit h g × counit h g) := refl _.
+  Example qim_unit_pred_computes : qim_unit_pred A B f g eta = counit f g := refl _.
+  Example qim_counit_pred_computes : qim_counit_pred A B f g eps = unit f g := refl _.
+
+  Example smono_map_pred_computes : smono_map_pred A B f = (∑ k : B → A, unit f k) := refl _.
+  Example smono_inv_pred_computes : smono_inv_pred A B g = (∑ h : A → B, unit h g) := refl _.
+  Example smono_unit_pred_computes : smono_unit_pred A B f g = unit f g := refl _.
+  Example sepi_map_pred_computes : sepi_map_pred A B f = (∑ k : B → A, counit f k) := refl _.
+  Example sepi_inv_pred_computes : sepi_inv_pred A B g = (∑ h : A → B, counit h g) := refl _.
+  Example sepi_counit_pred_computes : sepi_counit_pred A B f g = counit f g := refl _.
+
+  Example linv_pred_computes : linv_pred A B f g = unit f g := refl _.
+  Example islinv_pred_computes : islinv_pred A B f g = unit f g := refl _.
+  Example rinv_pred_computes : rinv_pred A B f g = counit f g := refl _.
+  Example isrinv_pred_computes : isrinv_pred A B f g = counit f g := refl _.
+  Example qinv_pred_computes : qinv_pred A B f g = unit f g × counit f g := refl _.
+  Example islqinv_pred_computes : islqinv_pred A B f g eta = counit f g := refl _.
+  Example isrqinv_pred_computes : isrqinv_pred A B f g eps = unit f g := refl _.
+
+  Let q := Build_QInvMap A B f g eta eps.
+  Let m := Build_SplitMono A B f g eta.
+  Let e := Build_SplitEpi A B f g eps.
+  Example qim_map_computes : qim_map q = f := refl _.
+  Example qim_inv_computes : qim_inv q = g := refl _.
+  Example qim_unit_computes : qim_unit q = eta := refl _.
+  Example qim_counit_computes : qim_counit q = eps := refl _.
+  Example smono_map_computes : smono_map m = f := refl _.
+  Example smono_inv_computes : smono_inv m = g := refl _.
+  Example smono_unit_computes : smono_unit m = eta := refl _.
+  Example sepi_map_computes : sepi_map e = f := refl _.
+  Example sepi_inv_computes : sepi_inv e = g := refl _.
+  Example sepi_counit_computes : sepi_counit e = eps := refl _.
+  Example quasi_inverse_computes :
+    qinvmap_quasi_inverse q = @Build_QuasiInverse A B f g eta eps := refl _.
+  Example sigma_to_flat_computes :
+    sigma_to_qinvmap (f, @Build_QuasiInverse A B f g eta eps) = q := refl _.
+  Example flat_to_sigma_computes :
+    qinvmap_to_sigma q = (f, @Build_QuasiInverse A B f g eta eps) := refl _.
+  Example left_inverse_computes : split_mono_left_inverse m = @Build_LeftInverse A B f g eta := refl _.
+  Example right_inverse_computes : split_epi_right_inverse e = @Build_RightInverse A B f g eps := refl _.
+  Example dual_counit_computes (a : A) : sepi_counit (split_mono_to_epi m) a = (eta a)⁻¹%_eq := refl _.
+  Example dual_unit_computes (b : B) : smono_unit (split_epi_to_mono e) b = (eps b)⁻¹%_eq := refl _.
+End Fields.
+
+Section Conversions.
+  Context {A B : Type}.
+  Fail Definition sigma_as_qinvmap (s : ∑ f : A → B, QuasiInverse f) : QInvMap A B := s.
+  Example sigma_roundtrip (s : ∑ f : A → B, QuasiInverse f) :
+    qinvmap_to_sigma (sigma_to_qinvmap s) = s := sigma_qinvmap_roundtrip s.
+  Example flat_roundtrip (q : QInvMap A B) :
+    sigma_to_qinvmap (qinvmap_to_sigma q) = q := qinvmap_sigma_roundtrip q.
+  Example fixed_quasi_inverse (f : A → B) (q : QuasiInverse f) :
+    qinvmap_quasi_inverse (qinvmap_of_quasi_inverse f q) = q.
+  Proof. elim q using QuasiInverse_rect. intros g eta eps. exact (refl _). Defined.
+  Example fixed_left_inverse (f : A → B) (l : LeftInverse f) :
+    split_mono_left_inverse (split_mono_of_left_inverse f l) = l.
+  Proof. elim l using LeftInverse_rect. intros g eta. exact (refl _). Defined.
+  Example fixed_right_inverse (f : A → B) (r : RightInverse f) :
+    split_epi_right_inverse (split_epi_of_right_inverse f r) = r.
+  Proof. elim r using RightInverse_rect. intros g eps. exact (refl _). Defined.
+
+  Example adjointified_forward_computes (q : QInvMap A B) : eqv (qinvmap_to_equiv q) = qim_map q := refl _.
+  Example adjointified_inverse_computes (q : QInvMap A B) : eqvInv (qinvmap_to_equiv q) = qim_inv q := refl _.
+  Example forgotten_unit_computes (e : A ≃ B) : qim_unit (equiv_to_qinvmap e) = eqvUnit e := refl _.
+  Example forgotten_counit_computes (e : A ≃ B) : qim_counit (equiv_to_qinvmap e) = eqvCounit e := refl _.
+
+  Let dual : SplitMono A B ≃ SplitEpi B A := split_mono_epi_equiv.
+  Example dual_forward_computes (m : SplitMono A B) : eqv dual m = split_mono_to_epi m := refl _.
+  Example dual_inverse_computes (e : SplitEpi B A) : eqvInv dual e = split_epi_to_mono e := refl _.
+  Example dual_mono_roundtrip (m : SplitMono A B) : eqvInv dual (eqv dual m) = m :=
+    split_mono_roundtrip m.
+  Example dual_epi_roundtrip (e : SplitEpi B A) : eqv dual (eqvInv dual e) = e :=
+    split_epi_roundtrip e.
+End Conversions.
+
+Example idtoequiv_open@{u h | u < h} {A B : Type@{u}}
+  (p : @Equality.eq@{h} Type@{u} A B) :
+  idtoequiv@{u h} p =
+  eq_rect@{h u} Type@{u} (fun X Y _ => X ≃ Y) id_equiv A B p := refl _.
+
+Example weak_funext_universes@{i j k c h t | i <= k, j <= k, k <= c, c < h, k < t}
+  {A : Type@{i}} {B : A → Contr@{j}} : contr_pred@{k} (∏ x : A, B x) :=
+  @funext_weak@{i j k c h t} A B.

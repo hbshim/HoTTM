@@ -1,0 +1,234 @@
+"""Inspect actual public terms, reduction dependencies, and preview transactions."""
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+SHAPES = {
+    "Interval": (["i0", "i1"], ["seg"]),
+    "Circle": (["base"], ["loop"]),
+    "Suspension": (["north", "south"], ["merid"]),
+    "WitnessPaths": (["obj"], ["mor"]),
+    "Coequalizer": (["coeq"], ["coeq_path"]),
+    "Pushout": (["pushl", "pushr"], ["push_path"]),
+}
+MOR = "FreeEqGrpd.mor"
+BETA = "FreeEqGrpd_compt1"
+UNIVALENCE = {"ua", "ua_unit", "ua_counit", "ua_right_coherence"}
+
+def loadpath(*, kernel=False):
+    root = Path(os.environ.get("DUNE_BUILD_DIR", "_build")).resolve() / "default"
+    result = [] if kernel else ["-exclude-dir", "Core"]
+    result.extend(["-R", str(root), "HoTTM"])
+    for src, name in [("Infra/Core", "Infra"),
+                      ("Tests/HIT", "HITTests")]:
+        result.extend(["-Q", str(root / src), "HoTTM." + name])
+    return result
+
+def check_kernel(evidence):
+    modules = ["HoTTM.Foundation.HigherInductives", "HoTTM.HITTests.InputGraph",
+               "HoTTM.HITTests.Elimination", "HoTTM.HITTests.Protection", "HoTTM.Tests.Integration.HigherInductives",
+               "HoTTM.Tests.Integration.FoundationalInterfaces"]
+    command = ["rocq", "check", "-silent", "-o", *loadpath(kernel=True), *modules]
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if result.returncode or "CONTEXT SUMMARY" not in result.stdout:
+        raise RuntimeError(result.stdout)
+    summary = "CONTEXT SUMMARY" + result.stdout.partition("CONTEXT SUMMARY")[2]
+    axiom_lines = summary.partition("* Axioms:")[2].partition("* Constants")[0].splitlines()
+    axioms = {line.strip() for line in axiom_lines if line.strip()}
+    expected = {"HoTTM.Foundation.Equivalence." + name for name in UNIVALENCE}
+    expected.update("HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd." + name for name in ("mor", BETA))
+    trust = ("Set is predicative", "Rewrite rules are not allowed",
+             "Constants/Inductives relying on type-in-type: <none>",
+             "Constants/Inductives relying on unsafe (co)fixpoints: <none>",
+             "Inductives whose positivity is assumed: <none>")
+    if axioms != expected or any(item not in summary for item in trust):
+        raise ValueError(summary)
+    if evidence:
+        evidence.write_text(" ".join(modules) + "\n\n" + summary)
+    print("Kernel checked the public client, generated graph and privacy fixtures with the six expected axioms.")
+
+def without_locations(output):
+    # Alternative layouts change only the line numbers attached to source declarations.
+    return re.sub(r"Declared in library [^\n]+(?:\n[^\n]*line [^\n]+)?", "", output)
+
+def check_path_printing(directory):
+    prefix = '''From HoTTM.Foundation Require Import Equality.
+Declare Scope other_path_test_scope.
+Delimit Scope other_path_test_scope with other.
+Section Paths.
+Context (A : Type) (x : A) (p q r : x = x)
+  (product : (x=x) → (x=x) → (x=x)) (inverse : (x=x) → (x=x))
+  (f : ∏ T : Type, T → T).
+Local Notation "a '·' b" := (product a b) : other_path_test_scope.
+Local Notation "a '⁻¹'" := (inverse a) : other_path_test_scope.
+Local Open Scope other_path_test_scope.
+Set Printing Width 200.
+'''
+    terms = [
+        ("p⁻¹%_eq", "Eq.inv p"),
+        ("(p · q)%_eq", "Eq.concat p q"),
+        ("(p⁻¹ · q)%_eq", "Eq.concat (Eq.inv p) q"),
+        ("(p · q⁻¹)%_eq", "Eq.concat p (Eq.inv q)"),
+        ("(p · q · r)%_eq", "Eq.concat (Eq.concat p q) r"),
+        ("(p · q)⁻¹%_eq", "Eq.inv (Eq.concat p q)"),
+        ("((p · q)%_other · r⁻¹)%_eq", "Eq.concat (product p q) (Eq.inv r)"),
+        ("(p · q⁻¹)%_eq · r", "product (Eq.concat p (Eq.inv q)) r"),
+        ("(p · f _ (q⁻¹))%_eq", "Eq.concat p (f _ (inverse q))"),
+        ("(p · f _ (q⁻¹))%eq", "Eq.concat p (f _ (Eq.inv q))"),
+    ]
+    script = directory / "PathPrinting.v"
+    command = ["rocq", "repl", "-q", "-noinit", "-batch", "-output-directory", str(directory),
+               *loadpath(), "-l", str(script)]
+    script.write_text(prefix + "".join(f'Redirect "path{i}" Check {t}.\n'
+                                       for i, (t, _) in enumerate(terms)) + "End Paths.\n")
+    subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    checks = []
+    for i, (term, expected) in enumerate(terms):
+        output = (directory / f"path{i}.out").read_text()
+        printed = re.split(r"\n\s+:\s", output, maxsplit=1)[0].strip()
+        if not printed or not any(symbol in printed for symbol in ("·", "⁻¹")):
+            raise ValueError(f"Expected path notation when printing {term!r}, got {output!r}")
+        checks.append(f"Check (refl _ : ({printed}) = ({expected})).")
+    script.write_text(prefix + "\n".join(checks) + "\nEnd Paths.\n")
+    subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    print(f"Reparsed {len(terms)} Rocq-printed path expressions with competing operations and verified their meanings.")
+
+
+def compare_spellings(directory):
+    name = "SpellingProbe"
+    parameters = "(A B : Type) (R : A → B → Type)"
+    carrier = name + " A B R"
+    fields = f"left : A → {carrier}\n    | right : B → {carrier}"
+    edge = "path : ∀ (a : A) (b : B), R a b → left a = right b"
+    names = [name, "left", "right", "path"]
+    for rule in ("rect", "ind", "rec"):
+        eliminator = f"{name}_{rule}"
+        names.extend([eliminator, *(f"{eliminator}_beta_{ctor}" for ctor in ("left", "right", "path"))])
+    queries = [f"{cmd} {n}." for n in names for cmd in ("About", "Print", "Print Assumptions")]
+    script = directory / "Spelling.v"
+    reference = None
+    for block in (f"{{| {fields} }}", f"{{\n    | {fields}\n    | }}"):
+        for annotation in (" :> " + carrier, ""):
+            signature = f"{name} {parameters} := {{\n    {block};\n    {edge}{annotation};\n}}."
+            script.write_text("\n".join(["From HoTTM.Foundation Require Import HigherInductives.",
+                "Set Printing Universes.", "Higher Inductive? " + signature, f"Fail Check {name}.",
+                "Higher Inductive " + signature, *queries]) + "\n")
+            result = subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", *loadpath(), "-l", str(script)],
+                                    cwd=directory, check=True, stdout=subprocess.PIPE, text=True)
+            snapshot = without_locations(result.stdout)
+            if reference is None:
+                reference = snapshot
+            elif snapshot != reference:
+                raise ValueError("Constructor-block layout or ambient spelling changed a generated declaration")
+    print("Four spellings of a parameterized HIT have identical previews, terms, universe contexts and assumptions.")
+
+def inspect(directory, evidence):
+    # Each public rule and selected mathematical theorem has an exact assumption set.
+    generated = {}
+    for shape, (points, paths) in SHAPES.items():
+        owner = "HoTTM.HITTests.InputGraph.WitnessPaths_HIT." if shape == "WitnessPaths" else ""
+        rules = {}
+        rules[shape] = set()
+        rules.update({name: set() for name in points})
+        rules.update({name: {MOR} for name in paths})
+        for kind in ("rect", "rec", "ind"):
+            prefix = f"{shape}_{kind}"
+            rules[prefix] = {MOR}
+            rules.update({prefix + "_beta_" + name: (set() if kind == "rec" else {MOR}) for name in points})
+            rules.update({prefix + "_beta_" + name: {MOR, BETA} for name in paths})
+        generated.update({owner + name: deps for name, deps in rules.items()})
+    closed = ["Sig.lift", "EqSq", "DepEqSq", "EqCube", "DepEqCube", "EqSq.of_boundary",
+              "EqSq.product", "EqSq.fill_left", "EqSq.paste_horizontal_assoc", "DepEqSq.of_boundary",
+              "EqCube.fill_left", "EqCube.of_boundary", "DepEqCube.fill_back", "PropTrunc",
+              "transportconst", "lower_beta", "Sig.base_change", "Sig.ap_pr1_base_change", "Sig.lift_rect", "Sig.path", "Sig.ap_pr1_path"]
+    reflected = ["PropTrunc_isprop", "SetTrunc", "SetTrunc_rect", "SetTrunc_isSet", "SetQuotient",
+                 "SetQuotient_rect", "SetQuotient_rect_beta_glue", "quotient_effective", "quotient_descend2",
+                 "SetQuotient_rect2", "quotient_factor_embedding", "quotient_map_compose", "quotient_path_equiv",
+                 "rel_comp", "corestrict_surjective", "quotient_surjective"]
+    math = dict.fromkeys(closed, frozenset())
+    for carrier in ("FreeEqGrpd", "FreeEqGrpdRel"):
+        math[carrier] = set()
+        math[carrier + ".obj"] = set()
+        math[carrier + ".mor"] = {MOR}
+        math[carrier + "_comp0"] = set()
+        for suffix in ("_rect", "_rec", "_compt0"):
+            math[carrier + suffix] = {MOR}
+        for suffix in ("_compt1", "_comp1"):
+            math[carrier + suffix] = {MOR, BETA}
+    math[BETA] = {BETA}
+    math["PropTrunc_rect"] = {MOR}
+    math.update(dict.fromkeys(reflected, frozenset({"ua", "ua_counit", MOR})))
+    names = generated | math
+    decls = ["From HoTTM.Foundation Require Import HigherInductives.", "Require HoTTM.HITTests.InputGraph HoTTM.HITTests.Elimination.",
+             "Set Printing Universes."]
+    # The two eliminators agree by conversion on a relation carrier. Inspect
+    # the constants in the completed proofs to verify presentation selection.
+    tactic_rules = {
+        "FreeEqGrpd_rect": ("graph_elim", "graph_using"),
+        "FreeEqGrpdRel_rect": ("relation_elim", "relation_using", "relation_local",
+                               "relation_abbreviation", "set_motive", "prop_motive"),
+    }
+    for proofs in tactic_rules.values():
+        for proof in proofs:
+            decls.append(f'Redirect "elim-{proof}" Print HoTTM.HITTests.Elimination.{proof}.')
+    for name in names:
+        for suffix, command in [("about", "About"), ("term", "Print"), ("assumptions", "Print Assumptions")]:
+            decls.append(f'Redirect "{name}-{suffix}" {command} {name}.')
+    template = 'PreviewProbe := {{ {block}; line : station = station :> PreviewProbe; }}.'
+    for label, block in [("first", "{ station : PreviewProbe }"), ("second", "{| station : PreviewProbe |}")]:
+        sig = template.format(block=block)
+        decls.extend([f'Redirect "{label}-before" Print Universes.',
+                      f'Redirect "{label}-preview" Higher Inductive? {sig}',
+                      'Fail Check PreviewProbe.', 'Fail Check PreviewProbe_HIT.hit__Obj.',
+                      f'Redirect "{label}-after" Print Universes.'])
+    decls.append("Higher Inductive " + template.format(block="{ station : PreviewProbe }"))
+    decls.append("Check PreviewProbe_rect_beta_line.")
+    script = directory / "Audit.v"
+    script.write_text("\n".join(decls) + "\n")
+    subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", "-output-directory", str(directory), *loadpath(), "-l", str(script)],
+                   cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    read = lambda name: (directory / (name + ".out")).read_text()
+    for rule, proofs in tactic_rules.items():
+        for proof in proofs:
+            if rule + "@{" not in read("elim-" + proof):
+                raise ValueError(f"{proof} did not use {rule}")
+    for label in ("first", "second"):
+        if read(label + "-before") != read(label + "-after"):
+            raise ValueError("Preview changed the global universe graph")
+    def public_preview(label):
+        return without_locations(read(label + "-preview"))
+    if public_preview("first") != public_preview("second"):
+        raise ValueError("Singleton signature previews differ")
+    for reference in ("hit__graph", "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd",
+                      "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_compt1",
+                      "HoTTM.Foundation.Equality.Sig.lift",
+                      "HoTTM.Foundation.Equality.transportconst", "HoTTM.Foundation.Equality.lower_beta"):
+        if reference not in public_preview("first"):
+            raise ValueError(f"Missing {reference} from the generated graph or its computation rules")
+    report = []
+    for name in names:
+        about, term, assumptions = (read(name + "-" + k) for k in ("about", "term", "assumptions"))
+        if "not a defined object" in about or "not a defined object" in term:
+            raise ValueError("Missing public declaration " + name)
+        observed = set(re.findall(r"^([\w.']+)\s*:", assumptions, re.M)) - {"Axioms"}
+        if observed != names[name] or (not observed and "Closed under the global context" not in assumptions):
+            raise ValueError(f"{name}: unexpected assumptions {observed}\n{assumptions}")
+        report.append(f"## {name}\n\n{about}\n{term}\n{assumptions}")
+    if evidence:
+        evidence.write_text("\n".join(report))
+    print(f"Inspected {len(generated)} public HIT declarations and {len(math)} mathematical declarations. "
+          "Both singleton previews agree and preserve the global universe graph.")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--kernel-evidence", type=Path)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        inspect(Path(tmp), args.evidence)
+        compare_spellings(Path(tmp))
+        check_path_printing(Path(tmp))
+    check_kernel(args.kernel_evidence)

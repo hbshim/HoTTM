@@ -19,12 +19,12 @@ a foundation declaration.
 
 | Construction | Implementation |
 | --- | --- |
-| Path induction, transport, action of a function on a path | `Equality.eqBased_rect`, `transport`, `ap` |
+| Path induction, transport, action of a function on a path | `Equality.eq_dom_rect`, `transport`, `ap` |
 | Inversion, concatenation, cancellation and involution | `Equality.Eq` |
 | Pointwise paths and evaluation | `Homotopy.homotopy` and `happly` |
-| Pairs, relation composition and split maps | `BasicTypes.Sig.Sigma`, `Homotopy.LeftInverse` and `RightInverse` |
+| Pairs, relation composition and split maps | `BasicTypes.Sig.Sig`, `Homotopy.LeftInverse` and `RightInverse` |
 | Graph of an equivalence | `Common.equiv_to_param` uses `eqvInv`, `eqvUnit`, `eqvCounit` and `eqvRCoh` |
-| Equality of full relation records | `RelPaths.param44_ext` uses native sigma paths, contractibility of equivalence fibres and `funext` |
+| Equality of full relation records | `RelPaths.param44_ext` uses native sigma paths, contractibility of equivalence fibres and the forward map of `funext_equiv` |
 
 The comparison `A <->> B` used to reverse a function relation is a
 retraction `Σ (g : B → A), Homotopy.RightInverse g`. Its section `f`
@@ -39,7 +39,7 @@ Right cancellation gives `l = refl`. This proof applies to higher paths too.
 A generic function constructor accepts `FunextPath@{i j k}`. Its pointwise
 paths are in `j` and its function path is in `k`, with `i, j ≤ k`.
 Map4 additionally takes extensionality for the outer family and the native
-evaluation law. The bridge registers `funext` and `happly_funext` directly.
+evaluation law. The bridge registers the internal forward function of `funext_equiv` and its evaluation law `happly_funext`.
 The two calls in a strong rule instantiate the former declaration independently.
 The equality registries used by inductive derivation obtain their globals
 from the foundation. Rocq-Elpi's discriminator calls `ap` with six explicit
@@ -94,12 +94,26 @@ still use Rocq facilities. A relation on `list` still relates Rocq lists.
 Its maps and section laws use native paths. The split graph, relation
 composition, and dependent-pair rule use HoTTM's types directly.
 
-Rocq-Elpi 3.4.0's `derive.param2.db` builds an inductive translation
-reference with `global GRR`. A manually registered polymorphic `prod_R`
-fails there with `Universe polymorphic gref prod_R used with the 'global'
-term constructor`. The stock inductive derivations consequently still have
-their own monomorphic declaration contexts. The function, sort, and native
-path rules are independently universe-polymorphic. The standalone upstream
+The stock Rocq-Elpi 3.4.0 binary registry constructs a `global` for a
+registered inductive such as `prod_R`. The local registry clauses in
+`Relnm.v` use the actual declaration reference and request an independent
+universe instance on lookup. The ordinary `derive.param2` translator
+continues to handle universe-polymorphic input inductives.
+
+For template inductives the stored arity and constructor signatures contain
+their default levels. `trocq.parameter-sorts` elaborates `I _ ... _` and reads
+the types of those arguments. `trocq.template-decl` binds `A`, `A'` and
+their relation at the inferred sorts. It obtains the types of the inductive
+and constructor applications from Rocq in that context and calls the existing
+`param` translator on those types. Recursive applications resolve to the
+relation currently under declaration. Rocq checks the inductive block before
+`derive.param2.main_register` registers its head and each constructor. Tags
+use the same applied arity. The guard accepts non-record datatypes with
+uniform type parameters and no indices. A fixed parameter in a mixed template
+keeps its original bound. [Rocq's template metadata](https://github.com/rocq-prover/rocq/blob/V9.1.1/kernel/declarations.mli#L18-L43)
+
+The function, universe, path and tested inductive rules use independently
+instantiated polymorphic declarations. The standalone upstream
 paper examples are separate from `test-std`. Several still use the former
 `Iso.Build` or `SplitSurj.Build` APIs, and the modular-arithmetic examples
 also require MathComp. The adapted `nat_ind.v` and `list_option.v` build with

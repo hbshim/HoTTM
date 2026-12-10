@@ -1,0 +1,24 @@
+DECLARE PLUGIN "HoTTM.predicates"
+
+{
+open Stdarg
+open Derive_predicates
+
+let inductive_or_record_definition = Pvernac.Vernac_.inductive_or_record_definition
+let print_inductive decls = Ppvernac.pr_vernac_expr (Product_namespace.inductive decls)
+}
+
+VERNAC ARGUMENT EXTEND prod_inductive PRINTED BY { print_inductive }
+| [ "Inductive" ne_inductive_or_record_definition_list_sep(decls, "with") ] -> { decls }
+END
+
+VERNAC COMMAND EXTEND ProdInductive STATE CUSTOM
+| #[ atts = Attributes.raw_attributes; ] [ "Prod" prod_inductive(decls) ]
+  => { Product_namespace.classify decls } -> { Product_namespace.declare atts decls }
+END
+
+VERNAC COMMAND EXTEND DerivePredicates CLASSIFIED AS SIDEFF
+| [ "Derive" "Predicates" global(s) ] -> { derive Predicate s }
+| [ "Derive" "Completions" global(s) ] -> { derive Completion s }
+| [ "Derive" "Admissibilities" global(s) ] -> { derive Admissibility s }
+END

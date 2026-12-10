@@ -268,7 +268,7 @@ Proof.
   - exact idmap.
   - exact (fun a b e => e).
   - exact (fun a b e => e).
-  - exact (fun a b e => 1%path).
+  - exact (fun a b e => (Equality.refl _)).
 Defined.
 
 Definition id_Map4_sym {A : Type} : Map4.Has (sym_rel (@paths A)).
