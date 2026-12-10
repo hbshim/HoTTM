@@ -8,6 +8,9 @@
 (*         *     (see LICENSE file for the text of the license)         *)
 (************************************************************************)
 
+(* HoTTM modification notice, 2026-12-09. The notation declarations are
+   adapted for HoTTM's types and operations. See docs/licenses/Rocq-LGPL-2.1.txt. *)
+
 Reserved Notation "'∏'  x .. y , z" (at level 100, x binder, y binder, z at level 200).
 Reserved Notation "'λ' x .. y '↦' z" (at level 100, x binder, y binder, z at level 200).
 Reserved Notation "'∑'  x .. y , z" (at level 100, x binder, y binder, z at level 200).

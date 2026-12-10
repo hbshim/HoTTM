@@ -8,6 +8,9 @@
 (*         *     (see LICENSE file for the text of the license)         *)
 (************************************************************************)
 
+(* HoTTM modification notice, 2026-12-09. This adaptation uses HoTTM's
+   basic types and equality. See Infra/LICENSE. *)
+
 (** * Bytes *)
 
 Require Import HoTTM.Foundation.Equivalence.

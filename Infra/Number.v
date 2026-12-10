@@ -3,7 +3,7 @@
 (* Copyright INRIA, CNRS and contributors.                              *)
 (* See the upstream version history and CREDITS for authors and dates.  *)
 (*                                                                      *)
-(* Adapted and consolidated for HoTTM in Infra/Number.v:                *)
+(* HoTTM modification notice, 2026-12-09. Adapted and consolidated:     *)
 (* numeral representations, registrations, and conversions for HoTTM's  *)
 (* Nat type.                                                  *)
 (*                                                                      *)

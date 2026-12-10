@@ -1,0 +1,15 @@
+# Licensing
+
+HoTTM is a personal research and learning project. A general reuse license for the original HoTTM source code and writing is still undecided. For uses of that material that require copyright permission, please contact the relevant copyright holder through the project maintainer. [Project maintainer](https://github.com/hbshim)
+
+GitHub’s terms allow users to view and fork this public repository on GitHub. Permissions under applicable law, existing licenses and earlier grants continue to apply. [GitHub Terms of Service, section D.5](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users)
+
+## Material with its own license
+
+The following notices cover third-party material and its adaptations. Follow the terms and copyright notices that apply to the material you use, including notices in individual files.
+
+| Material | License and attribution |
+| --- | --- |
+| Coq-HoTT proofs and other material identified in source headers, including parts of `Foundation/`, `Mathematics/` and the integration tests | BSD 2-Clause, subject to the file-specific exceptions in the upstream notice. Retain the applicable copyright, conditions and disclaimer. [Upstream license](docs/licenses/Coq-HoTT.txt) · [Credits](docs/licenses/Coq-HoTT-credits.txt) · [Source and attribution](docs/native-mathematics.md#source-and-attribution) |
+| Rocq-derived notation, byte and numeral code, including the decimal and hexadecimal algorithms adapted via Coq-HoTT | The covered files carry the INRIA, CNRS and contributors notice and the GNU Lesser General Public License version 2.1. [License text](docs/licenses/Rocq-LGPL-2.1.txt) · [Notations](Foundation/Notations.v) · [Bytes](Infra/Byte.v) · [Numerals](Infra/Number.v) · [Decimal](Infra/DecimalDigits.v) · [Hexadecimal](Infra/HexadecimalDigits.v) |
+| Trocq and the HoTTM adaptation under `vendor/trocq/` | The upstream package identifies its license as `LGPL-3.0-or-later`. The vendored license includes the LGPL version 3 terms, which incorporate GPL version 3. [Upstream package declaration](https://github.com/rocq-community/trocq/blob/6535cc65386464058f1848a8302971f93dfeb5c8/coq-trocq.opam#L11) · [LGPL text](vendor/trocq/LICENSE) · [GPL text](docs/licenses/GNU-GPL-3.0.txt) · [Authors](vendor/trocq/AUTHORS) · [HoTTM modifications](vendor/trocq/MODIFICATIONS.md) |

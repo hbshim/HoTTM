@@ -1,5 +1,7 @@
 # HoTTM adaptation
 
+The HoTTM source distribution dated 2026-12-09 includes the changes listed below. The upstream LGPL license accompanies this adaptation, together with the GPL version 3 text it incorporates. [LGPL](LICENSE) · [GPL](../../docs/licenses/GNU-GPL-3.0.txt)
+
 HoTTM vendors Trocq by Cyril Cohen, Enzo Crance and Assia Mahboubi, copyright
 Inria & MERCE and the holders named in the individual files. The upstream
 revision is `6535cc65386464058f1848a8302971f93dfeb5c8`. The original license,

@@ -1,7 +1,7 @@
 (** * Operations on decimal digits *)
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Basics/Numerals/Decimal.v.
     Digit algorithms adapted from Rocq via Coq-HoTT. Copyright INRIA, CNRS and contributors.
-    The Coq Development Team. Modified for Coq-HoTT and for HoTTM.
+    The Coq Development Team. Modified for Coq-HoTT. HoTTM adaptation dated 2026-12-09.
     GNU Lesser General Public License version 2.1. See docs/licenses/Rocq-LGPL-2.1.txt. *)
 From HoTTM.Foundation Require Import BasicTypes.
 From HoTTM.Infra Require Export Number.
