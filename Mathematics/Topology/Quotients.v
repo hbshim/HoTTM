@@ -1,4 +1,4 @@
-(** * Quotient spaces, decompositions and disjoint unions (Willard §9) *)
+(** * Quotient spaces, decompositions and disjoint unions *)
 From HoTTM.Mathematics.Topology Require Export Subspaces.
 From HoTTM.Infra Require Import Predicates.
 Local Set Universe Minimization ToSet.

@@ -1,4 +1,4 @@
-(** * Homeomorphisms and embeddings (Willard §§7.8–7.9) *)
+(** * Homeomorphisms and embeddings *)
 From HoTTM.Mathematics.Topology Require Export Subspaces.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings DependentSums MapRelations.
 Local Set Universe Minimization ToSet.

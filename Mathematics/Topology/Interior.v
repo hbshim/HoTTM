@@ -1,4 +1,4 @@
-(** * Interior, closure, and boundary (Willard §3) *)
+(** * Interior, closure, and boundary *)
 From HoTTM.Mathematics.Topology Require Export Spaces.
 From HoTTM.Infra Require Import Predicates.
 From HoTTM.Mathematics Require Import SmallTypes.
@@ -92,7 +92,7 @@ Definition closed_complement {X} (d : DNE) (T : Topology X) {U : Subset X}
   (u : is_open T U) : closed T (complement U).
 Proof. exact (transport (λ V ↦ hprop (is_open T V)) (complement_involution d U)⁻¹%_eq u). Defined.
 
-(** Willard 3.5, in the universe of the quantification over closed subsets. *)
+(** Intersection of all small closed supersets, in the universe of that quantification. *)
 Definition in_closure {X} (T : Topology X) (A : Subset X) (x : X) : hProp :=
   forall_hprop (λ V : Subset X ↦ forall_hprop (λ _ : closed T V ↦ forall_hprop (λ _ : A ⊆ V ↦ V x))).
 

@@ -1,4 +1,4 @@
-(** * Neighborhood systems and local bases (Willard §§4–5) *)
+(** * Neighborhood systems and local bases *)
 From HoTTM.Mathematics.Topology Require Export Operators Bases.
 Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.

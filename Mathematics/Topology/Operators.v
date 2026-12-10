@@ -1,4 +1,4 @@
-(** * Characterizations by open and closed operators (Willard §§3.4–3.14) *)
+(** * Characterizations by open and closed operators *)
 From HoTTM.Mathematics.Topology Require Export Interior.
 From HoTTM.Infra Require Import Predicates.
 Local Set Universe Minimization ToSet.

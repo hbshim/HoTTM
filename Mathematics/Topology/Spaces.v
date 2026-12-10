@@ -1,4 +1,4 @@
-(** * Open sets and neighborhoods (Willard §§3–4) *)
+(** * Open sets and neighborhoods *)
 From HoTTM.Mathematics Require Export Subsets.
 From HoTTM.Infra Require Import Predicates.
 Local Set Universe Minimization ToSet.

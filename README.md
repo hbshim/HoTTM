@@ -1,6 +1,6 @@
 # HoTTM
 
-HoTTM is a personal research and learning project exploring how to do mathematics in homotopy type theory with the Rocq proof assistant. It builds from identity types, transport and equivalences to higher inductive types, truncations and set quotients. Two arithmetic experiments and an incremental development of general topology put these foundations to use in ordinary mathematics. [Doing mathematics in HoTTM](docs/HoTTM-manual.md)
+HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. It builds from identity types, transport and equivalences to higher inductive types, truncations and set quotients. Two arithmetic experiments and an incremental development of general topology put these foundations to use in ordinary mathematics. [Doing mathematics in HoTTM](docs/HoTTM-manual.md)
 
 ## Mathematical developments
 
@@ -9,11 +9,11 @@ HoTTM is a personal research and learning project exploring how to do mathematic
 Both arithmetic files are **work in progress**. They test how well HoTTM’s foundations support sustained mathematical arguments, from constructing integers to computing with residue classes.
 
 - **The fundamental theorem of arithmetic.** The development constructs the integers from formal differences of natural numbers. It studies what it takes to express unique factorization in the integer ring and recover uniqueness of prime factors for a natural number up to reordering. [FundamentalTheoremOfArithmetic.v](FundamentalTheoremOfArithmetic.v)
-- **Fermat’s little theorem.** This file builds on the first. It explores how to count a finite type when only the existence of an enumeration is given, how cosets enter Lagrange’s theorem, and how arithmetic in quotient rings leads to Euler’s and Fermat’s theorems. [FermatLittleTheorem.v](FermatLittleTheorem.v)
+- **Fermat’s little theorem.** This file builds on the first. It explores how to count a finite type given the mere existence of an enumeration, relate the orders of a finite group and a subgroup using cosets, and prove congruences in residue rings. [FermatLittleTheorem.v](FermatLittleTheorem.v)
 
 ### General topology
 
-The topology library develops the main definitions and theorems in §§3–9 of Stephen Willard’s *General Topology*. It covers open sets, neighborhoods, bases, continuity, subspaces, products, quotients and attachments. Its unbundled interface lets several topologies share a carrier. Classical results take explicit hypotheses such as excluded middle or double-negation elimination. [General topology guide](docs/general-topology.md) · [Public module](Mathematics/GeneralTopology.v)
+The topology library covers open sets, neighborhoods, bases, continuity, subspaces, products, quotients and attachments. Its unbundled interface lets several topologies share a carrier. Classical results take explicit hypotheses such as excluded middle or double-negation elimination. [General topology guide](docs/general-topology.md) · [Public module](Mathematics/GeneralTopology.v)
 
 For example, the interior of a subset of a discrete space computes to the subset itself. Reflexivity proves this directly.
 

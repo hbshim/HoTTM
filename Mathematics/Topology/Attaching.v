@@ -1,4 +1,4 @@
-(** * Attaching along a closed subspace (Willard §§9.13–9.15) *)
+(** * Attaching along a closed subspace *)
 From HoTTM.Mathematics.Topology Require Export Quotients Homeomorphisms.
 From HoTTM.Mathematics Require Import DependentSums MapRelations.
 Local Set Universe Minimization ToSet.

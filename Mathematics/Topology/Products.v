@@ -1,4 +1,4 @@
-(** * Products, evaluation and functional separation (Willard §8) *)
+(** * Products, evaluation and functional separation *)
 From HoTTM.Mathematics.Topology Require Export Subspaces Neighborhoods.
 From HoTTM.Mathematics Require Import MapRelations.
 Local Set Universe Minimization ToSet.

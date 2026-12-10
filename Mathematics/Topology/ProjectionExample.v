@@ -1,4 +1,4 @@
-(** * A product projection that is not closed (Willard 8.6)
+(** * A product projection that is not closed
 
     Zero is the limit point and successors are the finite points.
     A tail contains zero and every finite point beyond its cutoff.

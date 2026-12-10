@@ -1,6 +1,6 @@
 # Licensing
 
-HoTTM is a personal research and learning project. A general reuse license for the original HoTTM source code and writing is still undecided. For uses of that material that require copyright permission, please contact the relevant copyright holder through the project maintainer. [Project maintainer](https://github.com/hbshim)
+A general reuse license for the original HoTTM source code and writing is still undecided. For uses of that material that require copyright permission, please contact the relevant copyright holder through the project maintainer. [Project maintainer](https://github.com/hbshim)
 
 GitHub’s terms allow users to view and fork this public repository on GitHub. Permissions under applicable law, existing licenses and earlier grants continue to apply. [GitHub Terms of Service, section D.5](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users)
 

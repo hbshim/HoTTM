@@ -1,4 +1,4 @@
-(** * Bases and generated topologies (Willard §§4–5) *)
+(** * Bases and generated topologies *)
 From HoTTM.Mathematics.Topology Require Export Spaces.
 Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.

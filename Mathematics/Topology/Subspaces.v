@@ -1,4 +1,4 @@
-(** * Relative opens, neighborhoods, closure, and pasting (Willard §§6–7) *)
+(** * Relative opens, neighborhoods, closure, and pasting *)
 From HoTTM.Mathematics.Topology Require Export Maps Neighborhoods.
 Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.

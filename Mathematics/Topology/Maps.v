@@ -1,4 +1,4 @@
-(** * Continuous maps and induced topologies (Willard §§6–9) *)
+(** * Continuous maps and induced topologies *)
 From HoTTM.Mathematics.Topology Require Export Interior Bases.
 From HoTTM.Mathematics Require Import MapRelations.
 From HoTTM.Infra Require Import Predicates.
