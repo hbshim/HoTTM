@@ -9,6 +9,18 @@ Higher Inductive Fresh := {{ z : Fresh }; path_z : z = z :> Fresh;}.
 Module Alias := Fresh_HIT.
 Check Alias.Fresh_rec_beta_path_z.
 
+Module QualifiedNames.
+  Definition point := One.pt.
+  #[qualified] Higher Inductive? LoopPoint := {{ point : LoopPoint }; seam : point = point;}.
+  Fail Check LoopPoint.point.
+  #[qualified] Higher Inductive LoopPoint := {{ point : LoopPoint }; seam : point = point;}.
+  Check LoopPoint.
+  Check LoopPoint.point.
+  Check LoopPoint.rec_beta_seam.
+  Example outer_point : point = One.pt := refl _.
+  Fail Check seam.
+End QualifiedNames.
+
 Module NoTrailing.
   Higher Inductive Singleton := {{| pt : Singleton }; l : pt = pt :> Singleton;}.
 End NoTrailing.

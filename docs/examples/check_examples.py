@@ -6,9 +6,12 @@ import re
 import sys
 
 
+TERMINOLOGY_HEADER = "| Type-theoretic terminology | Categorical or mathematical terminology |"
+
+
 def terminology_table(text: str) -> str:
-    for paragraph in text.split("\n\n"):
-        if paragraph.startswith("| Conventional type-theoretic terminology |"):
+    for paragraph in text.strip().split("\n\n"):
+        if paragraph.startswith(TERMINOLOGY_HEADER + "\n"):
             return paragraph + "\n"
     return ""
 
@@ -25,9 +28,11 @@ def main() -> int:
         return 1
     displayed = "\n\n".join(block.rstrip("\n") for block in blocks) + "\n"
     source = companion.read_text(encoding="utf-8")
-    table = terminology_table(dictionary.read_text(encoding="utf-8"))
-    if not table:
-        sys.stderr.write(f"No introductory terminology table in {dictionary}\n")
+    dictionary_text = dictionary.read_text(encoding="utf-8")
+    table = terminology_table(dictionary_text)
+    rows = [line for line in dictionary_text.splitlines() if line.strip() and not line.startswith("# ")]
+    if not table or rows != table.splitlines() or any(row.count("|") != 3 for row in rows):
+        sys.stderr.write(f"Expected a single two-column terminology table in {dictionary}\n")
         return 1
     for origin, expected, actual in (
         (companion, source, displayed),

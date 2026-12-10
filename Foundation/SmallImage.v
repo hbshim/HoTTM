@@ -20,25 +20,25 @@ Section SmallImage.
   Local Notation F := (λ n ↦ (diagram n).2).
   Local Definition step n : X n → X (S n) :=
     @FreeEqGrpdRel.obj _ (λ x y : X n ↦ code (F n x) (F n y)).
-  Definition small_image : Type@{u} := colimit X step.
-  Definition image_point (a : A) : small_image := incl O a.
+  Definition small_image : Type@{u} := TypeSequence.colimit X step.
+  Definition image_point (a : A) : small_image := TypeSequence.incl O a.
   Definition classify : small_image → Y :=
-    @rec X step Y F (λ n x ↦ refl (F n x)).
+    @TypeSequence.rec X step Y F (λ n x ↦ refl (F n x)).
   (* Realize a code between two representatives at the next stage, then
      use the cocone equalities to return to their original images. *)
   Definition image_eq_of_code {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
-    (cocone O a · ap (@incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (cocone O b)⁻¹)%_eq.
+    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
 
   Section PropElimination.
     Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
       (k : ∏ a, P (image_point a)).
-    Local Fixpoint extend n : ∏ x : X n, P (incl n x) :=
-      match n return ∏ x : X n, P (incl n x) with
+    Local Fixpoint extend n : ∏ x : X n, P (TypeSequence.incl n x) :=
+      match n return ∏ x : X n, P (TypeSequence.incl n x) with
       | Nat.zero => k
-      | Nat.succ m => FreeEqGrpdRel_rect (λ z ↦ P (incl (S m) z))
-        (λ x ↦ transport P (cocone m x) (extend m x)) (λ _ ↦ h _ _ _)
+      | Nat.succ m => FreeEqGrpdRel_rect (λ z ↦ P (TypeSequence.incl (S m) z))
+        (λ x ↦ transport P (TypeSequence.cocone m x) (extend m x)) (λ _ ↦ h _ _ _)
       end.
-    Definition image_rect_prop : ∏ z, P z := rect P extend (λ _ _ ↦ h _ _ _).
+    Definition image_rect_prop : ∏ z, P z := TypeSequence.rect P extend (λ _ _ ↦ h _ _ _).
   End PropElimination.
 
   Context (crefl : ∏ y, code y y) (csym : ∏ x y, code x y → code y x)
@@ -49,10 +49,10 @@ Section SmallImage.
     Context (a : A).
     Let D (z : small_image) := code (f a) (classify z).
     Local Notation T := (∑ z, D z).
-    Local Notation V := (total_stage step D).
-    Local Notation t := (total_f step D).
-    Local Notation i := (total_incl step D).
-    Local Notation g := (total_cocone step D).
+    Local Notation V := (TypeSequence.total_stage step D).
+    Local Notation t := (TypeSequence.total_f step D).
+    Local Notation i := (TypeSequence.total_incl step D).
+    Local Notation g := (TypeSequence.total_cocone step D).
     Local Fixpoint center n : V n :=
       match n with Nat.zero => (a,crefl (f a)) | Nat.succ k => t k (center k) end.
     Local Definition null n (v : V n) : t n v = center (S n).
@@ -67,8 +67,8 @@ Section SmallImage.
     Definition code_total_contr : contr_pred T.
     Proof.
       refine '(@Sig.pair _ (λ c ↦ ∏ z, c = z) (i O (center O)) (λ z ↦
-        (total_rect step D (λ z ↦ z = i O (center O)) (stage_contraction t i g center null) _ z)⁻¹%_eq)).
-      exact (λ n v ↦ lift_eq_to_center (g n v) (stage_contraction_natural t i g center null n v)).
+        (TypeSequence.total_rect step D (λ z ↦ z = i O (center O)) (TypeSequence.stage_contraction t i g center null) _ z)⁻¹%_eq)).
+      exact (λ n v ↦ TypeSequence.lift_eq_to_center (g n v) (TypeSequence.stage_contraction_natural t i g center null n v)).
     Defined.
     Local Definition root : T := (image_point a,crefl (f a)).
     Local Definition decode {z} (d : D z) : image_point a = z :=

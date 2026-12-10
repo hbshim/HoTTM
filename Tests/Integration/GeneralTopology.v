@@ -93,7 +93,7 @@ End ClosedSurjection.
 Section Attaching.
   Context {X Y : Type} (A : Subset X) (f : (∑ x, A x) → Y) (U : Subset X) (V : Subset Y)
     (h : ∏ a : ∑ x, A x, U a.1 ↔ V (f a)).
-  Example attached_left_computes (x : X) : attached_subset A f U V h (attach_left A f x) = U x := refl _.
-  Example attached_right_computes (y : Y) : attached_subset A f U V h (attach_right A f y) = V y := refl _.
+  Example attached_left_computes (x : X) : attached_subset A f U V h (Attaching.inl A f x) = U x := refl _.
+  Example attached_right_computes (y : Y) : attached_subset A f U V h (Attaching.inr A f y) = V y := refl _.
 End Attaching.
 

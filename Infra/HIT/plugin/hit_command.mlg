@@ -4,6 +4,7 @@ open Hit_syntax
 let ident = Procq.Constr.ident
 let global = Procq.Constr.global
 let id = Names.Id.to_string
+let qualified_attribute = Attributes.bool_attribute ~name:"qualified"
 let (wit_hit_input : signature CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_input"
 let hit_input = Procq.create_generic_entry2 "hit_input" (Genarg.rawwit wit_hit_input)
 }
@@ -56,11 +57,12 @@ let () = Genprint.register_vernac_print0 wit_hit_input
 }
 
 VERNAC COMMAND EXTEND HigherInductive STATE CUSTOM
-| [ "Higher" "Inductive" hit_input(s) ]
+| #[ qualified = qualified_attribute; ] [ "Higher" "Inductive" hit_input(s) ]
   => { let n,_,_ = s.CAst.v in Vernacextend.VtSideff ([Names.Id.of_string n], Vernacextend.VtNow) }
-  -> { Hit_declare.run false s }
+  -> { Hit_declare.run ~preview:false ~qualified:(Option.default false qualified) s }
 END
 
 VERNAC COMMAND EXTEND HigherInductivePreview CLASSIFIED AS QUERY STATE CUSTOM
-| [ "Higher" "Inductive" "?" hit_input(s) ] -> { Hit_declare.run true s }
+| #[ qualified = qualified_attribute; ] [ "Higher" "Inductive" "?" hit_input(s) ]
+  -> { Hit_declare.run ~preview:true ~qualified:(Option.default false qualified) s }
 END

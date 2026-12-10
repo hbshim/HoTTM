@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Export Sequential.
+From HoTTM.Foundation Require Export TypeSequence.
 Local Notation N := Nat.Nat@{Set}.
 Local Notation S := Nat.succ@{Set}.
 Local Notation O := Nat.zero@{Set}.
@@ -10,22 +10,22 @@ Section Construction.
   Fixpoint approximation (n : N) : Type@{u} :=
     match n with Nat.zero => A | Nat.succ k => FreeEqGrpdRel@{u u Set} (approximation k) (λ _ _ ↦ One.One@{Set}) end.
   Local Definition step n : approximation n → approximation (S n) := @FreeEqGrpdRel.obj@{u u Set} _ _.
-  Definition PropTrunc : Type@{u} := colimit approximation step.
-  Definition ptr (a : A) : PropTrunc := incl O a.
+  Definition PropTrunc : Type@{u} := TypeSequence.colimit approximation step.
+  Definition ptr (a : A) : PropTrunc := TypeSequence.incl O a.
   Section Eliminate.
     Context (P : PropTrunc → Type) (h : ∏ z (v w : P z), v = w) (f : ∏ a, P (ptr a)).
-    Local Fixpoint extend n : ∏ x : approximation n, P (incl n x) :=
-      match n return ∏ x : approximation n, P (incl n x) with
+    Local Fixpoint extend n : ∏ x : approximation n, P (TypeSequence.incl n x) :=
+      match n return ∏ x : approximation n, P (TypeSequence.incl n x) with
       | Nat.zero => f
-      | Nat.succ k => FreeEqGrpdRel_rect (λ y ↦ P (incl (S k) y))
-        (λ x ↦ transport P (cocone k x) (extend k x)) (λ _ ↦ h _ _ _)
+      | Nat.succ k => FreeEqGrpdRel_rect (λ y ↦ P (TypeSequence.incl (S k) y))
+        (λ x ↦ transport P (TypeSequence.cocone k x) (extend k x)) (λ _ ↦ h _ _ _)
       end.
-    Definition PropTrunc_rect : ∏ z, P z := rect P extend (λ n x ↦ h _ _ _).
+    Definition PropTrunc_rect : ∏ z, P z := TypeSequence.rect P extend (λ n x ↦ h _ _ _).
   End Eliminate.
   Local Fixpoint lift_point (a : A) (n : N) : approximation n :=
     match n with Nat.zero => a | Nat.succ k => step k (lift_point a k) end.
   Local Definition from_witness (a : A) : contr_pred PropTrunc :=
-    contract_null_sequence step (lift_point a)
+    TypeSequence.contract_null_sequence step (lift_point a)
       (λ n x ↦ FreeEqGrpdRel.mor (rel.make@{u Set u} _ _ x (lift_point a n) One.pt@{Set})).
   Definition PropTrunc_isprop (x y : PropTrunc) : x = y :=
     let d := PropTrunc_rect (λ _ ↦ contr_pred PropTrunc)

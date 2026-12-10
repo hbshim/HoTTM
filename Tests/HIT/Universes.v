@@ -1,6 +1,6 @@
 From HoTTM.HIT Require Import Higher.
 From HoTTM.HITTests Require Import Examples.
-From HoTTM.Foundation Require Sequential.
+From HoTTM.Foundation Require TypeSequence.
 
 (* Closed universe declarations reject any additional inferred constraints. *)
 Definition free_eq_grpd_levels@{o a h | o <= h, a <= h} := @FreeEqGrpd@{o a h}.
@@ -14,12 +14,12 @@ Definition relation_rec_above@{h o a m | o <= h, a <= h, h < m} := @FreeEqGrpdRe
 Definition relation_rec_below@{h o a m | o <= h, a <= h, m < h} := @FreeEqGrpdRel_comp1@{h o a m h}.
 
 (* The diagram, indices and colimit share u. The motive may live independently. *)
-Definition seq_incl_levels@{u |} := @Sequential.incl@{u}.
-Definition seq_cocone_levels@{u |} := @Sequential.cocone@{u}.
-Definition seq_rect_levels@{u m k | u <= k, m <= k} := @Sequential.rect@{u m k}.
-Definition seq_rec_above@{u m | u < m} := @Sequential.rec_beta_cocone@{u m m}.
-Definition seq_rec_below@{u m | m < u} := @Sequential.rec_beta_cocone@{u m u}.
-Definition seq_cocone_beta_levels@{u m k | u <= k, m <= k} := @Sequential.rect_beta_cocone@{u m k}.
+Definition seq_incl_levels@{u |} := @TypeSequence.incl@{u}.
+Definition seq_cocone_levels@{u |} := @TypeSequence.cocone@{u}.
+Definition seq_rect_levels@{u m k | u <= k, m <= k} := @TypeSequence.rect@{u m k}.
+Definition seq_rec_above@{u m | u < m} := @TypeSequence.rec_beta_cocone@{u m m}.
+Definition seq_rec_below@{u m | m < u} := @TypeSequence.rec_beta_cocone@{u m u}.
+Definition seq_cocone_beta_levels@{u m k | u <= k, m <= k} := @TypeSequence.rect_beta_cocone@{u m k}.
 
 Section SequentialLevels.
   Universes s h.
@@ -28,19 +28,19 @@ Section SequentialLevels.
 
   Definition seq_contraction_above (a : ∏ n, X n)
     (null : ∏ n x, step n x = a (Nat.succ n)) :
-    Homotopy.contr_pred@{h} (Sequential.colimit@{h} X step) :=
-    @Sequential.contract_null_sequence@{h} X step a null.
+    Homotopy.contr_pred@{h} (TypeSequence.colimit@{h} X step) :=
+    @TypeSequence.contract_null_sequence@{h} X step a null.
 
-  Definition seq_small_fiber_stage (P : Sequential.colimit@{h} X step → Type@{s})
-    (n : Nat@{s}) : Type@{s} := @Sequential.total_stage@{s h s s} X step P n.
+  Definition seq_small_fiber_stage (P : TypeSequence.colimit@{h} X step → Type@{s})
+    (n : Nat@{s}) : Type@{s} := @TypeSequence.total_stage@{s h s s} X step P n.
 End SequentialLevels.
 
 Definition interval_levels@{h m k | h <= k, m <= k} := @Interval_rect@{h m k}.
 Definition circle_levels@{h m k | h <= k, m <= k} := @Circle_rec_beta_loop@{h m k}.
 Definition suspension_levels@{h a m k | a <= h, h <= k, m <= k} := @Suspension_rect@{h a m k}.
 Definition relation_realization_levels@{h v e m k | v <= h, e <= h, h <= k, m <= k} := @FreeEqGrpdRel_compt1@{h v e m k}.
-Definition coeq_levels@{h a b m k | a <= h, b <= h, h <= k, m <= k} := @Coequalizer_rec@{h a b m k}.
-Definition pushout_levels@{h a b c m k | a <= h, b <= h, c <= h, h <= k, m <= k} := @Pushout_rec_beta_pushout_cocone@{h a b c m k}.
+Definition coeq_levels@{h a b m k | a <= h, b <= h, h <= k, m <= k} := @Coequalizer.rec@{h a b m k}.
+Definition pushout_levels@{h a b c m k | a <= h, b <= h, c <= h, h <= k, m <= k} := @Pushout.rec_beta_cocone@{h a b c m k}.
 
 Definition eliminate_up@{h m | h < m} := @Interval_rect@{h m m}.
 Definition eliminate_down@{h m | m < h} := @Interval_rect@{h m h}.

@@ -1,34 +1,34 @@
 From HoTTM.HIT Require Import Higher.
 From HoTTM.HITTests Require Import Examples.
-From HoTTM.Foundation Require Sequential.
+From HoTTM.Foundation Require TypeSequence.
 
 Section SequentialRules.
   Universe u.
   Context (X : Nat@{u} → Type@{u}) (f : ∏ n, X n → X (Nat.succ n)).
-  Local Notation i := (@Sequential.incl X f).
-  Local Notation e := (@Sequential.cocone X f).
+  Local Notation i := (@TypeSequence.incl X f).
+  Local Notation e := (@TypeSequence.cocone X f).
 
   Example transition_pair n (x : X n) :
-    Sequential.F X f (n,x) = (Nat.succ n,f n x) := refl _.
+    TypeSequence.F X f (n,x) = (Nat.succ n,f n x) := refl _.
   Fail Definition transition_by_projections (s : ∑ n, X n) :
-    Sequential.F X f s = (Nat.succ s.1,f s.1 s.2) := refl _.
+    TypeSequence.F X f s = (Nat.succ s.1,f s.1 s.2) := refl _.
   Example transition_components (s : ∑ n, X n) :
-    Sequential.F X f s = (Nat.succ s.1,f s.1 s.2).
+    TypeSequence.F X f s = (Nat.succ s.1,f s.1 s.2).
   Proof. destruct s as [n x]. exact (refl _). Defined.
 
-  Context (P : Sequential.colimit X f → Type) (φ : ∏ n x, P (i n x))
+  Context (P : TypeSequence.colimit X f → Type) (φ : ∏ n x, P (i n x))
     (d : ∏ n x, Sig.lift P (e n x) (φ n x) (φ (Nat.succ n) (f n x))).
-  Example seq_incl_computes n x : Sequential.rect P φ d (i n x) = φ n x := refl _.
-  Example seq_cocone_computes n x : apd (Sequential.rect P φ d) (e n x) = d n x :=
-    Sequential.rect_beta_cocone X f P φ d n x.
+  Example seq_incl_computes n x : TypeSequence.rect P φ d (i n x) = φ n x := refl _.
+  Example seq_cocone_computes n x : apd (TypeSequence.rect P φ d) (e n x) = d n x :=
+    TypeSequence.rect_beta_cocone X f P φ d n x.
   Fail Definition seq_cocone_judgmental n x :
-    apd (Sequential.rect P φ d) (e n x) = d n x := refl _.
+    apd (TypeSequence.rect P φ d) (e n x) = d n x := refl _.
 
   Context (B : Type) (k : ∏ n, X n → B)
     (h : ∏ n x, k n x = k (Nat.succ n) (f n x)).
-  Example seq_rec_incl n x : Sequential.rec B k h (i n x) = k n x := refl _.
-  Example seq_rec_cocone n x : ap (Sequential.rec B k h) (e n x) = h n x :=
-    Sequential.rec_beta_cocone X f B k h n x.
+  Example seq_rec_incl n x : TypeSequence.rec B k h (i n x) = k n x := refl _.
+  Example seq_rec_cocone n x : ap (TypeSequence.rec B k h) (e n x) = h n x :=
+    TypeSequence.rec_beta_cocone X f B k h n x.
 End SequentialRules.
 
 Section PublicRules.
@@ -70,18 +70,18 @@ Section CoequalizerRules.
   Context (A B : Type) (f g : A → B) (C : Type) (c : B → C)
     (h : forall a, c (f a) = c (g a)).
   Definition coeq_computes (b : B) :
-    @Coequalizer_rec A B f g C c h (coeq b) = c b := refl (c b).
+    @Coequalizer.rec A B f g C c h (Coequalizer.incl b) = c b := refl (c b).
   Definition coequalizer_cocone_computes (a : A) :
-    ap (@Coequalizer_rec A B f g C c h) (coequalizer_cocone a) = h a :=
-    @Coequalizer_rec_beta_coequalizer_cocone A B f g C c h a.
+    ap (@Coequalizer.rec A B f g C c h) (Coequalizer.cocone a) = h a :=
+    @Coequalizer.rec_beta_cocone A B f g C c h a.
 End CoequalizerRules.
 
 Section PushoutRules.
   Context (A B C : Type) (f : C → A) (g : C → B) (M : Type)
     (l : A → M) (r : B → M) (h : forall c, l (f c) = r (g c)).
-  Local Notation rec := (@Pushout_rec A B C f g M l r h).
-  Definition pushl_computes (a : A) : rec (pushl a) = l a := refl (l a).
-  Definition pushr_computes (b : B) : rec (pushr b) = r b := refl (r b).
-  Definition pushout_cocone_computes (c : C) : ap rec (pushout_cocone c) = h c :=
-    @Pushout_rec_beta_pushout_cocone A B C f g M l r h c.
+  Local Notation rec := (@Pushout.rec A B C f g M l r h).
+  Definition pushl_computes (a : A) : rec (Pushout.inl a) = l a := refl (l a).
+  Definition pushr_computes (b : B) : rec (Pushout.inr b) = r b := refl (r b).
+  Definition pushout_cocone_computes (c : C) : ap rec (Pushout.cocone c) = h c :=
+    @Pushout.rec_beta_cocone A B C f g M l r h c.
 End PushoutRules.

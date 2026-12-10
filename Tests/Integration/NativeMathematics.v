@@ -42,9 +42,9 @@ Example addition_on_succ@{i j |} (n : Nat@{i}) (m : Nat@{j}) :
 Section SequentialMaps.
   Context {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n)) (B : Type)
     (φ : ∏ n, X n → B) (d : ∏ n x, φ n x = φ (Nat.succ n) (f n x)).
-  Example extend_leg n x : sequential_maps_equiv f B (φ,d) (incl n x) = φ n x := refl _.
-  Example restrict_cocone (k : colimit X f → B) n x :
-    (eqvInv (sequential_maps_equiv f B) k).2 n x = ap k (cocone n x) := refl _.
+  Example extend_leg n x : SequentialColimits.maps_equiv f B (φ,d) (TypeSequence.incl n x) = φ n x := refl _.
+  Example restrict_cocone (k : TypeSequence.colimit X f → B) n x :
+    (eqvInv (SequentialColimits.maps_equiv f B) k).2 n x = ap k (TypeSequence.cocone n x) := refl _.
 End SequentialMaps.
 
 Section Iteration.
@@ -54,7 +54,7 @@ Section Iteration.
   Context (s : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}).
   Example iterate_zero : iterate_stage@{i j h} step s Nat.zero = s := refl _.
   Example iterate_succ : iterate_stage@{i j h} step s (Nat.succ k) =
-    Sequential.F@{h} X step (iterate_stage@{i j h} step s k) := refl _.
+    TypeSequence.F@{h} X step (iterate_stage@{i j h} step s k) := refl _.
 End Iteration.
 
 Section CubicalBoundary.

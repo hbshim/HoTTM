@@ -7,42 +7,42 @@ From HoTTM.Mathematics Require Import IdentityFamilies.
 From HoTTM.Mathematics Require UnivalentFamilies.
 From HoTTM.Infra Require Import Predicates.
 
-Definition coequalizer_rect_prop {A B} {f g : A → B} (P : Coequalizer A B f g → Type)
-  (h : ∏ z, ∏ x y : P z, x=y) (d : ∏ b, P (coeq b)) : ∏ z, P z :=
-  Coequalizer_rect P d (λ a ↦ h _ _ _).
+Definition rect_prop {A B} {f g : A → B} (P : Coequalizer A B f g → Type)
+  (h : ∏ z, ∏ x y : P z, x=y) (d : ∏ b, P (Coequalizer.incl b)) : ∏ z, P z :=
+  Coequalizer.rect P d (λ a ↦ h _ _ _).
 
-Definition coequalizer_rec_eta_homotopy {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
-  h ∼ Coequalizer_rec P (λ b ↦ h (coeq b)) (λ a ↦ ap h (coequalizer_cocone a)).
+Definition rec_eta_homotopy {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
+  h ∼ Coequalizer.rec P (λ b ↦ h (Coequalizer.incl b)) (λ a ↦ ap h (Coequalizer.cocone a)).
 Proof.
-  unfold homotopy. refine '(Coequalizer_rect (λ z ↦ _ = _) (λ _ ↦ refl _) _). intro a. apply (eqv (lift_eq_between_maps_boundary _ _ _)).
-  exact (Eq.unit _ · Coequalizer_rec_beta_coequalizer_cocone P _ _ a · Eq.counit _)%_eq.
+  unfold homotopy. refine '(Coequalizer.rect (λ z ↦ _ = _) (λ _ ↦ refl _) _). intro a. apply (eqv (lift_eq_between_maps_boundary _ _ _)).
+  exact (Eq.unit _ · Coequalizer.rec_beta_cocone P _ _ a · Eq.counit _)%_eq.
 Defined.
 
-Definition coequalizer_rec_eta {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :=
-  funext_equiv _ _ (coequalizer_rec_eta_homotopy h).
+Definition rec_eta {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :=
+  funext_equiv _ _ (rec_eta_homotopy h).
 
-Definition restrict_coequalizer_map {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
-  ∑ k : B → P, ∏ a, k (f a) = k (g a) := (λ b ↦ h (coeq b), λ a ↦ ap h (coequalizer_cocone a)).
+Definition restrict_map {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
+  ∑ k : B → P, ∏ a, k (f a) = k (g a) := (λ b ↦ h (Coequalizer.incl b), λ a ↦ ap h (Coequalizer.cocone a)).
 
-Definition coequalizer_maps_equiv {A B} (f g : A → B) (P : Type) :
+Definition maps_equiv {A B} (f g : A → B) (P : Type) :
   (∑ k : B → P, ∏ a, k (f a)=k (g a)) ≃ (Coequalizer A B f g → P).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := λ s ↦ Coequalizer_rec P s.1 s.2; qim_inv := restrict_coequalizer_map;
-    qim_unit := _; qim_counit := λ h ↦ (coequalizer_rec_eta h)⁻¹%_eq |}.
+  apply qinvmap_to_equiv. refine '{| qim_map := λ s ↦ Coequalizer.rec P s.1 s.2; qim_inv := restrict_map;
+    qim_unit := _; qim_counit := λ h ↦ (rec_eta h)⁻¹%_eq |}.
   intros [k d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
-  apply (eqv (funext_equiv _ _)). intro a. exact ((Coequalizer_rec_beta_coequalizer_cocone P k d a)⁻¹%_eq).
+  apply (eqv (funext_equiv _ _)). intro a. exact ((Coequalizer.rec_beta_cocone P k d a)⁻¹%_eq).
 Defined.
 
-Definition coequalizer_map {A B A' B'} {f g : A → B} {f' g' : A' → B'} (h : A → A') (k : B → B')
+Definition map {A B A' B'} {f g : A → B} {f' g' : A' → B'} (h : A → A') (k : B → B')
   (p : k ∘ f ∼ f' ∘ h) (q : k ∘ g ∼ g' ∘ h) : Coequalizer A B f g → Coequalizer A' B' f' g' :=
-  Coequalizer_rec _ (λ b ↦ coeq (k b)) (λ a ↦ (ap (@coeq A' B' f' g') (p a) ·
-    coequalizer_cocone (h a) · (ap (@coeq A' B' f' g') (q a))⁻¹)%_eq).
+  Coequalizer.rec _ (λ b ↦ Coequalizer.incl (k b)) (λ a ↦ (ap (@Coequalizer.incl A' B' f' g') (p a) ·
+    Coequalizer.cocone (h a) · (ap (@Coequalizer.incl A' B' f' g') (q a))⁻¹)%_eq).
 
-Definition coequalizer_map_cocone {A B A' B'} {f g : A → B} {f' g' : A' → B'} (h : A → A') (k : B → B')
+Definition map_cocone {A B A' B'} {f g : A → B} {f' g' : A' → B'} (h : A → A') (k : B → B')
   (p : k ∘ f ∼ f' ∘ h) (q : k ∘ g ∼ g' ∘ h) (a : A) :
-  ap (coequalizer_map h k p q) (coequalizer_cocone a) =
-  (ap (@coeq A' B' f' g') (p a) · coequalizer_cocone (h a) · (ap (@coeq A' B' f' g') (q a))⁻¹)%_eq :=
-  Coequalizer_rec_beta_coequalizer_cocone _ _ _ a.
+  ap (map h k p q) (Coequalizer.cocone a) =
+  (ap (@Coequalizer.incl A' B' f' g') (p a) · Coequalizer.cocone (h a) · (ap (@Coequalizer.incl A' B' f' g') (q a))⁻¹)%_eq :=
+  Coequalizer.rec_beta_cocone _ _ _ a.
 
 Prod Inductive CoequalizerDescent {A B : Type} {f g : A → B} := {
   object_family : B → Type;
@@ -50,20 +50,20 @@ Prod Inductive CoequalizerDescent {A B : Type} {f g : A → B} := {
 }.
 Include CoequalizerDescent.
 
-Definition coequalizer_family {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) : Coequalizer A B f g → Type :=
-  @Coequalizer_rec A B f g Type (object_family d) (λ a ↦ ua (relation_equiv d a)).
+Definition family {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) : Coequalizer A B f g → Type :=
+  @Coequalizer.rec A B f g Type (object_family d) (λ a ↦ ua (relation_equiv d a)).
 
-Definition restrict_coequalizer_family {A B : Type} {f g : A → B} (P : Coequalizer A B f g → Type) : @CoequalizerDescent A B f g :=
-  {| object_family := λ a ↦ P (@coeq A B f g a);
-     relation_equiv := λ a ↦ EquivalenceAlgebra.transport_equiv P (@coequalizer_cocone A B f g a) |}.
+Definition restrict_family {A B : Type} {f g : A → B} (P : Coequalizer A B f g → Type) : @CoequalizerDescent A B f g :=
+  {| object_family := λ a ↦ P (@Coequalizer.incl A B f g a);
+     relation_equiv := λ a ↦ EquivalenceAlgebra.transport_equiv P (@Coequalizer.cocone A B f g a) |}.
 
 (** Keep the universe of the recursor family independent of the one used to
     apply the edge equivalence. Each factor can be instantiated separately. *)
-Definition transport_coequalizer_cocone {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) (a : A) (v : object_family d (f a)) :
-  transport (coequalizer_family d) (@coequalizer_cocone A B f g a) v = relation_equiv d a v :=
-  (transport_compose (λ T : Type ↦ T) (coequalizer_family d) (@coequalizer_cocone A B f g a) v ·
+Definition transport_cocone {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) (a : A) (v : object_family d (f a)) :
+  transport (family d) (@Coequalizer.cocone A B f g a) v = relation_equiv d a v :=
+  (transport_compose (λ T : Type ↦ T) (family d) (@Coequalizer.cocone A B f g a) v ·
   ap (λ p ↦ transport (λ T : Type ↦ T) p v)
-    (@Coequalizer_rec_beta_coequalizer_cocone A B f g Type (object_family d) (λ a ↦ ua (relation_equiv d a)) a) ·
+    (@Coequalizer.rec_beta_cocone A B f g Type (object_family d) (λ a ↦ ua (relation_equiv d a)) a) ·
   UnivalentFamilies.transport_ua (relation_equiv d a) v)%_eq.
 
 Prod Inductive CoequalizerDescentSection {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) := {
@@ -72,15 +72,15 @@ Prod Inductive CoequalizerDescentSection {A B : Type} {f g : A → B} (d : @Coeq
 }.
 Include CoequalizerDescentSection.
 
-Definition coequalizer_section {A B : Type} {f g : A → B} {d : @CoequalizerDescent A B f g} (s : @CoequalizerDescentSection A B f g d) : ∏ z, coequalizer_family d z :=
-  @Coequalizer_rect A B f g (coequalizer_family d) (object_section s) (λ a ↦ (transport_coequalizer_cocone d a _ · section_relation s a)%_eq).
+Definition section {A B : Type} {f g : A → B} {d : @CoequalizerDescent A B f g} (s : @CoequalizerDescentSection A B f g d) : ∏ z, family d z :=
+  @Coequalizer.rect A B f g (family d) (object_section s) (λ a ↦ (transport_cocone d a _ · section_relation s a)%_eq).
 
-Definition coequalizer_section_cocone {A B : Type} {f g : A → B} {d : @CoequalizerDescent A B f g} (s : @CoequalizerDescentSection A B f g d) (a : A) :
-  apd (coequalizer_section s) (@coequalizer_cocone A B f g a) = (transport_coequalizer_cocone d a _ · section_relation s a)%_eq :=
-  @Coequalizer_rect_beta_coequalizer_cocone A B f g (coequalizer_family d) (object_section s) (λ a ↦ (transport_coequalizer_cocone d a _ · section_relation s a)%_eq) a.
+Definition section_cocone {A B : Type} {f g : A → B} {d : @CoequalizerDescent A B f g} (s : @CoequalizerDescentSection A B f g d) (a : A) :
+  apd (section s) (@Coequalizer.cocone A B f g a) = (transport_cocone d a _ · section_relation s a)%_eq :=
+  @Coequalizer.rect_beta_cocone A B f g (family d) (object_section s) (λ a ↦ (transport_cocone d a _ · section_relation s a)%_eq) a.
 
-Definition total_coequalizer_point {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) (a : B) (x : object_family d a) : ∑ z, coequalizer_family d z := (@coeq A B f g a,x).
+Definition total_incl {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) (a : B) (x : object_family d a) : ∑ z, family d z := (@Coequalizer.incl A B f g a,x).
 
-Definition total_coequalizer_path {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) (a : A) (x : object_family d (f a)) (y : object_family d (g a))
-  (q : relation_equiv d a x=y) : total_coequalizer_point d (f a) x=total_coequalizer_point d (g a) y :=
-  Sig.path (P:=coequalizer_family d) (@coequalizer_cocone A B f g a) (transport_coequalizer_cocone d a x · q)%_eq.
+Definition total_cocone {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) (a : A) (x : object_family d (f a)) (y : object_family d (g a))
+  (q : relation_equiv d a x=y) : total_incl d (f a) x=total_incl d (g a) y :=
+  Sig.path (P:=family d) (@Coequalizer.cocone A B f g a) (transport_cocone d a x · q)%_eq.

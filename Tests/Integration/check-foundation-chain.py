@@ -21,11 +21,11 @@ STAGES = [
     ("NaturalNumber", "@nat_add"),
     ("Relation", "@Relation"),
     ("FreeEqGrpd", "@FreeEqGrpd_rect"),
-    ("Sequential", "@colimit"),
+    ("TypeSequence", "@TypeSequence.colimit"),
     ("PropositionalTruncation", "@ptr"),
     ("SmallImage", "@small_image"),
     ("Truncation", "@SetTrunc_rect"),
-    ("Quotient", "@SetQuotient_rect"),
+    ("Quotient", "@Quotient.rect"),
     ("RelationalComposition", "@rel_comp"),
     ("HigherInductives", "@Circle_rec_beta_loop"),
 ]
@@ -35,7 +35,9 @@ def main():
     source = Path(__file__).resolve().parents[2] / "Foundation"
     root = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
     modules = [name for name, _ in STAGES]
-    if {str(p.relative_to(source)) for p in source.rglob("*.v")} != {name + ".v" for name in modules}:
+    sources = {p.relative_to(source).as_posix() for p in source.rglob("*.v")
+               if not p.name.startswith(".#")}
+    if sources != {name + ".v" for name in modules}:
         raise ValueError("The Foundation directory and the tested stages differ")
     flags = ["-q", "-noinit", "-batch", "-exclude-dir", "Core", "-R", root, "HoTTM",
              "-Q", root / "Infra/Core", "HoTTM.Infra"]

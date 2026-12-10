@@ -175,14 +175,14 @@ Definition class_of : ℕ → Q := @quot ℕ same.
 Definition one := Nat.succ Nat.zero.
 Definition three := Nat.succ (Nat.succ one).
 Example three_is_one : class_of three = class_of one :=
-  @quotient_cocone ℕ same three one (refl Two.one).
+  @Quotient.cocone ℕ same three one (refl Two.one).
 
 Definition read_bit : Q → Two :=
-  SetQuotient_rec same Two bit_set parity (λ n m r ↦ r).
+  Quotient.rec same Two bit_set parity (λ n m r ↦ r).
 Example read_point (n : ℕ) : read_bit (class_of n) = parity n := refl _.
 Example read_edge (n m : ℕ) (r : same n m) :
-  ap read_bit (@quotient_cocone ℕ same n m r) = r :=
-  SetQuotient_rec_beta_cocone same Two bit_set parity (λ a b s ↦ s) n m r.
+  ap read_bit (@Quotient.cocone ℕ same n m r) = r :=
+  Quotient.rec_beta_cocone same Two bit_set parity (λ a b s ↦ s) n m r.
 
 Definition recover (n m : ℕ) (p : class_of n = class_of m) : same n m :=
   (quotient_effective parity_relation parity_equivalence n m).1 p.
@@ -195,7 +195,7 @@ Definition descend_colors (B : Two → Type) (sets : ∏ b, isSet (B b))
   (k : ∏ n, B (parity n))
   (respect : ∏ n m (r : same n m), Sig.lift B r (k n) (k m)) :
   ∏ x : Q, B (read_bit x) :=
-  SetQuotient_rect same (λ x ↦ B (read_bit x)) (λ x ↦ sets (read_bit x)) k
+  Quotient.rect same (λ x ↦ B (read_bit x)) (λ x ↦ sets (read_bit x)) k
     (λ n m r ↦ eqvInv (lift_reindex_eq_equiv read_bit B (read_edge n m r)) (respect n m r)).
 
 Definition double_flip (b : Two) : flip (flip b) = b.
@@ -223,13 +223,13 @@ Definition lift_answer {X : Type} (D : X → Type) {x y : X} (p : x = y)
 Proof. elim p using eq_rect. intro z. exact (ap (λ t : Two ↦ λ _ : D z ↦ t) e). Defined.
 
 Definition answer (x y : Q) : (read_bit x = read_bit y) → Two :=
-  SetQuotient_rect2 same (λ u v ↦ (read_bit u = read_bit v) → Two)
+  Quotient.rect2 same (λ u v ↦ (read_bit u = read_bit v) → Two)
     (λ u v ↦ forall_is_set (λ _ ↦ bit_set))
     (λ n m _ ↦ parity n)
     (λ n n' m r ↦ lift_answer (λ z ↦ read_bit z = parity m)
-      (@quotient_cocone ℕ same n n' r) r)
+      (@Quotient.cocone ℕ same n n' r) r)
     (λ n m m' r ↦ lift_answer (λ z ↦ parity n = read_bit z)
-      (@quotient_cocone ℕ same m m' r) (refl (parity n))) x y.
+      (@Quotient.cocone ℕ same m m' r) (refl (parity n))) x y.
 
 Example answer_point (n m : ℕ) (p : parity n = parity m) :
   answer (class_of n) (class_of m) p = parity n := refl _.
@@ -477,14 +477,14 @@ Definition residues : Monoid Q :=
       (λ n m k ↦ ap class_of (add_assoc n m k))).
 
 Example adding_odd_twice : Monoid.op residues (class_of one) (class_of three) = zero_class :=
-  @quotient_cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
+  @Quotient.cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
 
 Definition pick : Two → ℕ := Two.Two_rect (λ _ ↦ ℕ) Nat.zero one.
 Definition read_pick (b : Two) : parity (pick b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
-    (λ n ↦ @quotient_cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
+    (λ n ↦ @Quotient.cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
   qinvmap_to_equiv {| qim_map := read_bit; qim_inv := λ b ↦ class_of (pick b);
                      qim_unit := representative; qim_counit := read_pick |}.
@@ -675,8 +675,8 @@ Check (λ n m : ℕ ↦ (n ≤ m)%nat_compare).
 Check (λ (A B C : Type) (e : A ≃ B) (d : B ≃ C) ↦ (d ∘ e)%_equiv).
 Check @eq_dom_rect.
 Check @eq_cod_based_rect.
-Check @SetQuotient_rect_beta_cocone.
-Check @quotient_ump.
+Check @Quotient.rect_beta_cocone.
+Check @Quotient.maps_equiv.
 Check @quotient_ind_prop2.
 Check @quotient_map_compose.
 Check @EqSq.boundary_transpose.

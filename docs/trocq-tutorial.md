@@ -1,6 +1,6 @@
 # Using Trocq in HoTTM proofs
 
-A theorem identifying two mathematical representations can expose an equality for substitution and a registered equivalence for transfer. Check the relation selected for the mathematical statement, including contravariance in a function argument, and inspect assumptions and constructor computation when they matter to the application. [Equality and transfer](terminology.md#equality-equivalence-and-transfer)
+A theorem identifying two mathematical representations can expose an equality for substitution and a registered equivalence for transfer. Check the relation selected for the mathematical statement, including contravariance in a function argument, and inspect assumptions and constructor computation when they matter to the application. [Equality and transfer](HoTTM-manual.md#equality-equivalence-and-transfer)
 
 Use `trocq to T` when you know how to prove `T` and have a relation that can take its inhabitants back to your current goal. Start with a single map. The same tactic can later build that map for an entire statement, including its arrows, dependent binders, type universes and datatypes. The Rocq blocks below form one file in reading order. The last section gives the commands to compile and kernel-check it. The [developer reference](trocq-architecture.md) describes the underlying records and build.
 

@@ -8,7 +8,7 @@ HoTTM uses dependent type theory as a language for doing mathematics. An equalit
 
 A universal property often explains a construction more directly than its generators alone. For a sequential colimit, the stage inclusions are the legs of the canonical cocone. Inside the colimit, the inclusion of $x$ at stage $n$ equals the inclusion of its transition image at stage $n+1$. To define a map out, give maps from the stages and an equality making each transition commute. For an identification of types, an equivalence gives an equality by univalence. A single substitution can then carry a construction and its laws across that identification. Trocq supports transfer along registered correspondences, including cases where the actual maps matter. [Substitution and structures](docs/HoTTM-manual.md#substitution) · [Transfer](docs/trocq-tutorial.md)
 
-The introductory dictionary starts with types and elements, indexed families, sections and total objects. Its first two columns translate between the languages of dependent type theory, HoTT, category theory and ordinary mathematics. The third gives the corresponding HoTTM notation and declarations. The entry for a sequential colimit, for example, distinguishes its canonical legs and their compatibility from the complete cocone. [Mathematical terminology](docs/terminology.md) · [Introductory table in the manual](docs/HoTTM-manual.md#mathematical-language)
+The two-column dictionary pairs type-theoretic terms with their categorical or ordinary mathematical counterparts. [Terminology dictionary](docs/terminology.md) · [Manual introduction](docs/HoTTM-manual.md#mathematical-language)
 
 ## Mathematical developments
 

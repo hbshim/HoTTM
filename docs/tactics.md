@@ -12,7 +12,7 @@ For a fixed list of unfoldings, `cbv [ap eq_rect]` computes `ap (id A) (refl a)`
 
 ## Choosing an elimination motive
 
-For `p : a = b`, use `eq_rect` when both endpoints vary in the motive. Use `eq_dom_rect` when the motive fixes the source. Move hypotheses that belong to the motive back into the goal explicitly. For example, in `lift_eq_to_center`, both boundary paths depend on endpoints and the witness `h` depends on both paths. Its proof begins as follows. [Sequential colimits](../Foundation/Sequential.v)
+For `p : a = b`, use `eq_rect` when both endpoints vary in the motive. Use `eq_dom_rect` when the motive fixes the source. Move hypotheses that belong to the motive back into the goal explicitly. For example, in `TypeSequence.lift_eq_to_center`, both boundary paths depend on endpoints and the witness `h` depends on both paths. Its proof begins as follows. [Sequential colimits](../Foundation/TypeSequence.v)
 
 ```coq
 revert q r h.

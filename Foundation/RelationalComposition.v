@@ -52,7 +52,7 @@ Proof.
   pose (lift := @FreeEqGrpdRel_rec A (λ x y ↦ hprop (R x y)) hProp (R a)
     (λ w ↦ let x := rel.dom w in let y := rel.cod w in let l := rel.witness w in
       hprop_ext (R a x) (R a y) (λ m ↦ t a x y m l, λ m ↦ t a y x m (s x y l)))).
-  refine '(_, λ l ↦ quotient_cocone l).
+  refine '(_, λ l ↦ Quotient.cocone l).
   intro p. refine '(PropTrunc_rec (isprop (R a b)) _ (SetTrunc_path _ _ _ p)).
   intro q. exact (transport (λ z ↦ hprop (lift z)) q (r a)).
 Defined.
@@ -61,7 +61,7 @@ Definition quotient_binary_operation {A : Type} {R : A → A → Type} (f : A �
   (l : ∏ a a', R a a' → ∏ b, R (f a b) (f a' b))
   (r : ∏ a b b', R b b' → R (f a b) (f a b')) : SetQuotient R → SetQuotient R → SetQuotient R :=
   quotient_descend2 (quotient_isSet R) (λ a b ↦ quot (f a b))
-    (λ a a' p b ↦ quotient_cocone (l a a' p b)) (λ a b b' p ↦ quotient_cocone (r a b b' p)).
+    (λ a a' p b ↦ Quotient.cocone (l a a' p b)) (λ a b b' p ↦ Quotient.cocone (r a b b' p)).
 
 Definition quotient_path_equiv {A : Type} (R : PropRelation A A)
   (e : Equivalence (λ x y ↦ hprop (R x y))) (a b : A) :
@@ -73,14 +73,14 @@ Section QuotientKernel.
     (sound : ∏ a b, R a b → f a = f b)
     (complete : ∏ a b, f a = f b → R a b).
 
-  Definition quotient_factor_map : SetQuotient R → B := SetQuotient_rec R B hB f sound.
+  Definition quotient_factor_map : SetQuotient R → B := Quotient.rec R B hB f sound.
   Definition quotient_factor_point (a : A) : quotient_factor_map (quot a) = f a := refl _.
 
   Definition quotient_factor_injective : ∏ x y, quotient_factor_map x = quotient_factor_map y → x = y.
   Proof.
     refine '(quotient_ind_prop2 (λ x y ↦ Build_hProp (quotient_factor_map x = quotient_factor_map y → x=y)
       (λ k l ↦ funext_equiv _ _ (λ p ↦ quotient_isSet R x y (k p) (l p)))) _).
-    exact (λ a b p ↦ quotient_cocone (complete a b p)).
+    exact (λ a b p ↦ Quotient.cocone (complete a b p)).
   Defined.
 
   Definition quotient_factor_embedding (b : B) (s t : Fiber.Fiber quotient_factor_map b) : s=t.

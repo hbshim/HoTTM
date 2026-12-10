@@ -15,16 +15,16 @@ Higher Inductive Suspension (A:Type) := {
     merid : A → (north = south) :> Suspension A;
   }.
 
-(** [coeq] gives the leg out of B. [coequalizer_cocone] gives its
-    compatibility with the parallel maps, evaluated at a point of A. *)
-Higher Inductive Coequalizer (A B:Type) (f g: A → B) := {
-    {coeq : B → Coequalizer A B f g};
-    coequalizer_cocone : ∀ a : A, coeq (f a) = coeq (g a) :> Coequalizer A B f g;
+(** [Coequalizer.incl] is the leg out of B. [Coequalizer.cocone] gives
+    its compatibility with the two maps at a point of A. *)
+#[qualified] Higher Inductive Coequalizer (A B:Type) (f g: A → B) := {
+    {incl : B → Coequalizer A B f g};
+    cocone : ∀ a : A, incl (f a) = incl (g a) :> Coequalizer A B f g;
   }.
 
-(** [pushl] and [pushr] give the legs. [pushout_cocone] gives their
-    agreement on the common source. Together these form the canonical cocone. *)
-Higher Inductive Pushout (A B C:Type) (f: C → A) (g: C → B) := {
-    {| pushl : A → Pushout A B C f g | pushr : B → Pushout A B C f g};
-    pushout_cocone : ∏ (c:C), pushl (f c) = pushr (g c) :> Pushout A B C f g;
+(** [Pushout.inl] and [Pushout.inr] are the two legs. [Pushout.cocone]
+    gives their agreement on the common source. *)
+#[qualified] Higher Inductive Pushout (A B C:Type) (f: C → A) (g: C → B) := {
+    {| inl : A → Pushout A B C f g | inr : B → Pushout A B C f g};
+    cocone : ∏ (c:C), inl (f c) = inr (g c) :> Pushout A B C f g;
   }.

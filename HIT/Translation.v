@@ -120,6 +120,7 @@ kind h-mode type.
 type dep h-mode. type prop-valued h-mode. type constant h-mode.
 func parameters -> list h-binder.
 func carrier-name -> string.
+func scheme-prefix -> string.
 func applied string, list string -> string.
 applied N As S :- parameters Ps, std.append {args Ps} As Full,
   if (Full = []) (S = N) (call {cat ["@",N]} Full S).
@@ -237,8 +238,8 @@ mor-method Pts Paths S :- E = {applied "hit__Arrow" []},
     {mor-method-type Pts "hit__a"} {cases "hit__a" {mor-method-type Pts "hit__i"} Paths method-at} S.
 
 func elim-name h-mode -> string.
-elim-name M S :- carrier-name H, if (M = dep) (S is H ^ "_rect")
-  (if (M = constant) (S is H ^ "_rec") (S is H ^ "_ind")).
+elim-name M S :- scheme-prefix Prefix, if (M = dep) (S is Prefix ^ "rect")
+  (if (M = constant) (S is Prefix ^ "rec") (S is Prefix ^ "ind")).
 func beta-name h-mode, h-rule -> string.
 beta-name M Op S :- cat [{elim-name M},"_beta_",{rule-name Op}] S.
 func lift-method h-rule -> string.
@@ -282,12 +283,12 @@ func interface h-mode, list h-rule, list h-rule -> list string, list string.
 interface M Ps Es [D|Bs] [N|Ns] :- elimination M Ps Es D, elim-name M N, Ops = {std.append Ps Es},
   std.map Ops (computation M Ps Es) Bs, std.map Ops (beta-name M) Ns.
 
-pred hit-generate i:string, i:list h-binder, i:list h-constructor,
+pred hit-generate i:string, i:string, i:list h-binder, i:list h-constructor,
   o:string, o:list string, o:list string, o:list string.
-hit-generate N Params Ctors Algebra Commands Public Inspect :-
+hit-generate N Prefix Params Ctors Algebra Commands Public Inspect :-
   signature N Params Ctors Ps Es,
   if (Es = []) (coq.error "This HIT backend expects at least one path constructor.") true,
-  (parameters Params => carrier-name N =>
+  (parameters Params => carrier-name N => scheme-prefix Prefix =>
     (Ops = {std.append Ps Es}, algebra-type N Params Ops Algebra,
      interface dep Ps Es D Ds, interface prop-valued Ps Es I Is, interface constant Ps Es R Rs,
      std.flatten [[{labels "hit__Obj" Ps},{labels "hit__Arrow" Es},

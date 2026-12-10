@@ -26,23 +26,23 @@ Section Attaching.
   Let q : X + Y → attaching_space := @quot _ R.
   Definition attaching_topology : Topology attaching_space := final_topology (binary_sum_topology T S) q.
   Let H := attaching_topology.
-  Definition attach_left (x : X) := q (Sum.inl x).
-  Definition attach_right (y : Y) := q (Sum.inr y).
+  Definition inl (x : X) := q (Sum.inl x).
+  Definition inr (y : Y) := q (Sum.inr y).
   (* The two canonical maps agree on the attaching subspace. *)
-  Definition attach_cocone (a : ∑ x, A x) : attach_left a.1 = attach_right (f a) :=
-    quotient_cocone (attach_edge f a).
-  Definition attach_outside (z : ∑ x, complement A x) := attach_left z.1.
+  Definition cocone (a : ∑ x, A x) : inl a.1 = inr (f a) :=
+    Quotient.cocone (attach_edge f a).
+  Definition attach_outside (z : ∑ x, complement A x) := inl z.1.
 
   (** Compatible predicates descend to the set quotient. Their restrictions
       to both summands compute on representatives. *)
   Definition attached_subset (U : Subset X) (V : Subset Y)
     (h : ∏ a : ∑ x, A x, U a.1 ↔ V (f a)) : Subset attaching_space.
   Proof.
-    refine '(SetQuotient_rec R hProp subset_classifier_set (Sum.Sum_rect X Y (λ _ ↦ hProp) U V) _).
+    refine '(Quotient.rec R hProp subset_classifier_set (Sum.Sum_rect X Y (λ _ ↦ hProp) U V) _).
     intros z z' edge. elim edge using attaching_relation_rect. intro a. exact (hprop_ext _ _ (h a)).
   Defined.
 
-  Definition right_injective (sy : isSet Y) : injective attach_right.
+  Definition right_injective (sy : isSet Y) : injective inr.
   Proof.
     intros y z p.
     pose (V := λ w ↦ Build_hProp (y = w) (sy y w)).
@@ -65,17 +65,17 @@ Section Attaching.
     exact (transport (λ w ↦ hprop (attached_subset U empty h w)) p (refl x)).
   Defined.
 
-  Definition right_continuous : continuous S H attach_right := λ U o ↦ o.2.
-  Definition left_continuous : continuous T H attach_left := λ U o ↦ o.1.
+  Definition right_continuous : continuous S H inr := λ U o ↦ o.2.
+  Definition left_continuous : continuous T H inl := λ U o ↦ o.1.
 
-  Definition right_image_closed (closed_A : closed T A) : closed H (image_pred attach_right).
+  Definition right_image_closed (closed_A : closed T A) : closed H (image_pred inr).
   Proof.
     pose (D := attached_subset A full (λ a ↦ (λ _ ↦ One.pt,λ _ ↦ a.2))).
-    assert (p : D = image_pred attach_right).
+    assert (p : D = image_pred inr).
     { apply subset_ext.
-      - refine '(quotient_ind_prop (λ z ↦ forall_hprop (λ _ : D z ↦ image_pred attach_right z)) _).
+      - refine '(quotient_ind_prop (λ z ↦ forall_hprop (λ _ : D z ↦ image_pred inr z)) _).
         intros [x|y].
-        + intro a. exact (ptr {| Fiber.pt := f (x,a); Fiber.eq := (attach_cocone (x,a))⁻¹%_eq |}).
+        + intro a. exact (ptr {| Fiber.pt := f (x,a); Fiber.eq := (cocone (x,a))⁻¹%_eq |}).
         + intro u. exact (ptr {| Fiber.pt := y; Fiber.eq := refl _ |}).
       - intros z e. refine '(PropTrunc_rec (isprop (D z)) _ e). intros [y t].
         exact (transport (λ w ↦ hprop (D w)) t One.pt). }
@@ -97,13 +97,13 @@ Section Attaching.
   Defined.
 
   Definition right_embedding (sy : isSet Y) (I : Interiors T) (c : continuous (subspace T A) S f) :
-    embedding S H attach_right.
+    embedding S H inr.
   Proof.
     refine '(right_injective sy, _). refine '(_, _).
-    - intros V v. refine '(PropTrunc_rec (isprop (is_open (induced_topology H attach_right) V)) _
+    - intros V v. refine '(PropTrunc_rec (isprop (is_open (induced_topology H inr) V)) _
         ((relative_open_trace T A I _).1 (c V v))). intros [G [g p]].
       pose (D := attached_subset G V (λ a ↦ (mem_path p a,mem_path p⁻¹%_eq a))).
-      exact (induced_continuous H attach_right D (g,v)).
+      exact (induced_continuous H inr D (g,v)).
     - exact right_continuous.
   Defined.
 

@@ -11,8 +11,8 @@ SHAPES = {
     "Circle": (["base"], ["loop"]),
     "Suspension": (["north", "south"], ["merid"]),
     "WitnessPaths": (["obj"], ["mor"]),
-    "Coequalizer": (["coeq"], ["coequalizer_cocone"]),
-    "Pushout": (["pushl", "pushr"], ["pushout_cocone"]),
+    "Coequalizer": (["incl"], ["cocone"]),
+    "Pushout": (["inl", "inr"], ["cocone"]),
 }
 MOR = "FreeEqGrpd.mor"
 BETA = "FreeEqGrpd_compt1"
@@ -130,12 +130,15 @@ def inspect(directory, evidence):
     generated = {}
     for shape, (points, paths) in SHAPES.items():
         owner = "HoTTM.HITTests.InputGraph.WitnessPaths_HIT." if shape == "WitnessPaths" else ""
+        qualified = shape in ("Coequalizer", "Pushout")
+        if qualified:
+            owner = shape + "."
         rules = {}
         rules[shape] = set()
         rules.update({name: set() for name in points})
         rules.update({name: {MOR} for name in paths})
         for kind in ("rect", "rec", "ind"):
-            prefix = f"{shape}_{kind}"
+            prefix = kind if qualified else f"{shape}_{kind}"
             rules[prefix] = {MOR}
             rules.update({prefix + "_beta_" + name: (set() if kind == "rec" else {MOR}) for name in points})
             rules.update({prefix + "_beta_" + name: {MOR, BETA} for name in paths})
@@ -145,8 +148,8 @@ def inspect(directory, evidence):
               "EqCube.fill_left", "EqCube.of_boundary", "DepEqCube.fill_back", "PropTrunc",
               "transportconst", "lower_beta", "Sig.base_change", "Sig.ap_pr1_base_change", "Sig.lift_rect", "Sig.path", "Sig.ap_pr1_path"]
     reflected = ["PropTrunc_isprop", "SetTrunc", "SetTrunc_rect", "SetTrunc_isSet", "SetQuotient",
-                 "SetQuotient_rect", "SetQuotient_rect_beta_cocone", "quotient_effective", "quotient_descend2",
-                 "SetQuotient_rect2", "quotient_factor_embedding", "quotient_map_compose", "quotient_path_equiv",
+                 "Quotient.rect", "Quotient.rect_beta_cocone", "quotient_effective", "quotient_descend2",
+                 "Quotient.rect2", "quotient_factor_embedding", "quotient_map_compose", "quotient_path_equiv",
                  "rel_comp", "corestrict_surjective", "quotient_surjective"]
     math = dict.fromkeys(closed, frozenset())
     for carrier in ("FreeEqGrpd", "FreeEqGrpdRel"):

@@ -3,8 +3,7 @@ module E = Elpi.API
 module Programs = Elpi_plugin.Rocq_elpi_programs.Interp
 module Vernacular = Elpi_plugin.Rocq_elpi_vernacular
 
-(* Only identifier tokens, qualified identifiers, and grammar-produced sort
-   names reach [quoted]. No Gallina or Elpi source is accepted as a string. *)
+(* [quoted] receives names from the grammar and the derived scheme prefix. *)
 let quoted s = "\"" ^ s ^ "\""
 let list f xs = "[" ^ String.concat "," (List.map f xs) ^ "]"
 let node tag args = "(" ^ String.concat " " (tag :: args) ^ ")"
@@ -20,12 +19,13 @@ let rec encode = function
     List.fold_right binder (if ns = [] then [""] else ns) (encode b)
   | Eq (a,b) -> node "h-eq" [encode a; encode b]
 
-let translate ~loc (name,params,ctors) =
+let translate ~loc ~qualified (name,params,ctors) =
   let param (ns,t) = List.map (fun n -> node "h-bind" [quoted n; encode t]) ns in
   let ctor = function
     | Point (n,t) -> node "h-point" [quoted n; encode t]
     | Path (n,t,a) -> node "h-path" [quoted n; encode t; encode a] in
-  let query = String.concat " " ["hit-generate"; quoted name;
+  let prefix = if qualified then "" else name ^ "_" in
+  let query = String.concat " " ["hit-generate"; quoted name; quoted prefix;
     list Fun.id (List.concat_map param params); list ctor ctors; "Algebra Commands Public Inspect"] in
   let elpi = Programs.ensure_initialized () in
   let src = Elpi_plugin.Rocq_elpi_utils.of_coq_loc loc in
@@ -54,7 +54,7 @@ let execute ~loc state source =
   with e when CErrors.noncritical e ->
     CErrors.user_err ~loc Pp.(str source ++ fnl () ++ CErrors.print e)
 
-let run preview input =
+let run ~preview ~qualified input =
   let ((name,_,_) as signature) = input.CAst.v in
   let open Vernactypes in
   typed_vernac { ignore_state with proof = Proof.Reject; prog = Prog.Read } (fun st ->
@@ -62,13 +62,13 @@ let run preview input =
     if Lib.sections_are_opened () then
       CErrors.user_err ~loc (Pp.str "Bind HIT parameters on the declaration, outside a section.");
     let build () =
-      let algebra, commands, public, inspect = translate ~loc signature in
+      let algebra, commands, public, inspect = translate ~loc ~qualified signature in
       let env = Global.env () in
       let typ = Procq.parse_string (Procq.eoi_entry Procq.Constr.lconstr) algebra in
       ignore (Constrintern.interp_type env (Evd.from_env env) typ);
-      List.iter (fun n -> Declare.check_exists (Names.Id.of_string n)) public;
-      let owner = name ^ "_HIT" in
-      let export = "Export " ^ owner ^ " (" ^ String.concat ", " public ^ ")" in
+      let owner, exports = if qualified then name, [name] else name ^ "_HIT", public in
+      List.iter (fun n -> Declare.check_exists (Names.Id.of_string n)) exports;
+      let export = "Export " ^ owner ^ " (" ^ String.concat ", " exports ^ ")" in
       (* The Prop-valued induction rules and their beta rules call Type-valued
          machinery. Specialize the auxiliary levels for this generated module.
          The public Type-valued motives retain their declared universe. *)

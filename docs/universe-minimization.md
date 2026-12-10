@@ -24,17 +24,17 @@ Twenty-one of the 26 HoTTM source files with a local enabling command now use th
 
 On the original dependencies, dropping the setting in the topology operators, subspaces, products and quotient maps rejected clients at strictly ordered universes. Rerunning the same clients after revising their dependencies changed the decision. All 93 kernel entries in the operators and all 19 in subspaces agreed with and without the candidate local scopes. For product projections, binding `T := product_topology S` once lets the subbasis index and the witnesses of openness have different levels. In the quotient-map criteria, explicit levels distinguish the witness of surjectivity from the witnesses of openness and, in the closed case, the classical principle used to eliminate double negation. The open and closed criteria support different strict orderings. [Products](../Mathematics/Topology/Products.v) · [Quotient maps](../Mathematics/Topology/Quotients.v) · [Ordered-universe clients](../Tests/Integration/GeneralTopology.v)
 
-For `Sequential.v`, Rocq checked all 25 transparent functions against the opposite setting by reflexivity at the original instances. For `Propositions.v`, all 19 kernel entries were unchanged in the same-source comparison. The topology regressions exhibit a carrier with membership strictly above `Set`, a union indexed below membership, and a neighborhood base whose mere inhabitant is formed at a higher level. [Sequential colimits](../Foundation/Sequential.v) · [Topology clients](../Tests/Integration/GeneralTopology.v)
+For the type-sequence foundation (then `Sequential.v`), Rocq checked all 25 transparent functions against the opposite setting by reflexivity at the original instances. For `Propositions.v`, all 19 kernel entries were unchanged in the same-source comparison. The topology regressions exhibit a carrier with membership strictly above `Set`, a union indexed below membership, and a neighborhood base whose mere inhabitant is formed at a higher level. [Sequential colimits](../Foundation/TypeSequence.v) · [Topology clients](../Tests/Integration/GeneralTopology.v)
 
 | Exported declaration | Original levels / constraints | Revised levels / constraints | Meaning |
 | --- | ---: | ---: | --- |
-| `Sequential.cocone` | 1 / 0 | 1 / 0 | The diagram and colimit share the specified level. |
-| `Sequential.rect` | 3 / 2 | 3 / 2 | Carrier and motive have a common upper bound. |
+| `TypeSequence.cocone` | 1 / 0 | 1 / 0 | The diagram and colimit share the specified level. |
+| `TypeSequence.rect` | 3 / 2 | 3 / 2 | Carrier and motive have a common upper bound. |
 | `PropTrunc_rec` | 4 / 4 | 4 / 3 | Keeps a separately chosen truncation level and the former upper bound. |
 | `PropTrunc_ump` | 7 / 9 | 7 / 8 | The recursor can use the already available level of its function space. |
 | `merely` | 3 / 3 | 3 / 2 | The proof bound need only exceed the input level. |
 | `SetTrunc_rec` | 7 / 7 | 7 / 6 | The set reflection may live above its generators. |
-| `SetQuotient_rec` | 9 / 9 | 8 / 7 | Removes an auxiliary level while the relation, carrier, quotient and target retain their roles. |
+| `Quotient.rec` | 9 / 9 | 8 / 7 | Removes an auxiliary level while the relation, carrier, quotient and target retain their roles. |
 | `ClosureOperator` | 5 / 6 | 6 / 6 | The additional parameter generalizes subset membership. |
 
 Counts are kernel universe binders and stored constraints, including explicit floors against `Set`. The source-level regression tests witness what those counts mean. [Truncation checks](../Tests/Integration/HigherInductives.v) · [Topology checks](../Tests/Integration/GeneralTopology.v)
