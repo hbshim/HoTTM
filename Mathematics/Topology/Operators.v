@@ -1,7 +1,6 @@
 (** * Characterizations by open and closed operators *)
 From HoTTM.Mathematics.Topology Require Export Interior.
 From HoTTM.Infra Require Import Predicates.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition mem_path {X} {A B : Subset X} (p : A = B) : A ⊆ B :=

@@ -3,6 +3,9 @@
 From HoTTM.Foundation Require Import RelationalComposition.
 From HoTTM.Infra Require Import Number Predicates.
 From HoTTM Require Import FundamentalTheoremOfArithmetic.
+(* Enumerations count with Fin at Set. Without minimization the existing
+   explicit Enumeration universe does not close, and auxiliary small indices
+   acquire independent proof levels throughout this arithmetic development. *)
 Local Set Universe Minimization ToSet.
 Local Open Scope nat_scope.
 Local Infix "*" := nat_mul : nat_scope.
@@ -334,7 +337,7 @@ Proof.
       (enumerate_sigma_fin n (λ i ↦ P (e i)) (λ i ↦ (cardinal (h (e i)),w i))))).
 Defined.
 Definition sum_constant (n m : ℕ) : finite_sum n (λ _ ↦ m) = n*m.
-Proof. elim n using Nat.Nat_rect. exact (refl _). intros k ih. exact (ap (natAdd m) ih). Defined.
+Proof. elim n using Nat.Nat_rect. exact (refl _). intros k ih. exact (ap (nat_add m) ih). Defined.
 Definition finite_product@{a b +} {A : Type@{a}} {B : Type@{b}} (f : Finite A) (g : Finite B) : Finite (A × B) :=
   finite_sigma f (λ _ ↦ B) (λ _ ↦ g).
 Definition cardinal_product@{a b +} {A : Type@{a}} {B : Type@{b}} (f : Finite A) (g : Finite B) :
@@ -479,7 +482,7 @@ Section LeftCosets.
   Definition coset_at (x : G) : Hs ≃ coset_fiber (coset x).
   Proof.
     pose (f := λ h : Hs ↦ @Sig.pair _ (λ y ↦ coset x=coset y) (x ⋆ h.1)
-      (@quot_glue _ (λ a b ↦ hprop (coset_relation a b)) x _ (h,refl _))).
+      (@quotient_eq_cocone _ (λ a b ↦ hprop (coset_relation a b)) x _ (h,refl _))).
     pose (w := λ v : coset_fiber (coset x) ↦ (quotient_effective coset_relation coset_laws x v.1).1 v.2).
     apply (equivalence_from_inverses f (λ v ↦ (w v).1)).
     - intro h. apply (subtype_path (λ a ↦ isprop (Subgroup.member H a))).
@@ -652,7 +655,7 @@ Proof.
     { revert ret. revert bound. elim r using Nat.Nat_rect.
       - intros _ _. exact (refl _).
       - intros j _ b v. exact (disprove ((least_return G x g).2.2 j (b.1,ap nat_pred b.2) v)). }
-    exact (d,(p · ap (natAdd (Nat.succ k*d)) zero · add_zero _)%_eq).
+    exact (d,(p · ap (nat_add (Nat.succ k*d)) zero · add_zero _)%_eq).
 Defined.
 
 Inductive GeneratedBy {G : Group} (x : G) : G → Type :=
@@ -858,7 +861,7 @@ Proof.
   pose (v := of_nat_injective r (s+m*Nat.succ t)
     (p · ap (integer_add (of_nat s)) (of_nat_mul _ _)⁻¹%_eq · (of_nat_add _ _)⁻¹)%_eq).
   apply (lt_irreflexive r). refine '(le_transitive bound _). exists (s+m*t).
-  exact (add_swap m s (m*t) · ap (natAdd s) (mul_succ m t)⁻¹%_eq · v⁻¹)%_eq.
+  exact (add_swap m s (m*t) · ap (nat_add s) (mul_succ m t)⁻¹%_eq · v⁻¹)%_eq.
 Defined.
 Definition bounded_residue_unique (m r s : ℕ) (br : NatLT r m) (bs : NatLT s m)
   (h : modular_congruence m (of_nat r) (of_nat s)) : r=s.
@@ -902,7 +905,7 @@ Section Remainders.
     apply (equivalence_from_inverses residue_index (λ i ↦ residue m (of_nat (fin_value i)))).
     - refine '(quotient_ind_prop (λ z ↦ Build_hProp (z=residue m (of_nat (fin_value (residue_index z)))) (quotient_isSet _ _ _)) _).
       intro a. pose (v := standard_remainder a).
-      exact (quot_glue v.2.2 · ap (λ k ↦ residue m (of_nat k)) (bounded_value _ _ v.2.1)⁻¹%_eq)%_eq.
+      exact (quotient_eq_cocone v.2.2 · ap (λ k ↦ residue m (of_nat k)) (bounded_value _ _ v.2.1)⁻¹%_eq)%_eq.
     - intro i. pose (v := standard_remainder (of_nat (fin_value i))). apply fin_value_injective.
       exact (bounded_value m v.1 v.2.1 · bounded_residue_unique m _ _ v.2.1 (fin_bound i)
               (modular_sym m _ _ v.2.2))%_eq.

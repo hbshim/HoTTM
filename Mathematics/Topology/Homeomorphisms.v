@@ -1,7 +1,6 @@
 (** * Homeomorphisms and embeddings *)
 From HoTTM.Mathematics.Topology Require Export Subspaces.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings DependentSums MapRelations.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition equiv_image {X Y} (e : X ≃ Y) (A : Subset X) :

@@ -1,96 +1,128 @@
 From HoTTM.Foundation Require Export FreeEqGrpd.
 
-Local Set Universe Minimization ToSet.
-Local Set Printing Universes.
-
 Section SequentialColimit.
   Universes u.
 
-  Context (X: Nat@{u} → Type@{u}).
-  Context (step: forall (n:Nat@{u}), (X n) → (X (Nat.succ@{u} n))).
+  Local Notation succ := Nat.succ.
+  Local Notation pair := Sig.pair.
 
-  Local Notation Obj := (Sig@{u} Nat@{u} X).
+  Local Notation TypeSeq := (Nat@{u} → Type@{u}).
 
-  Local Definition next (v: Obj): Obj :=
-      (Sig.pair@{u}
-       (Nat.succ@{u} (Sig.pr1@{u} v))
-       (step (Sig.pr1@{u} v) (Sig.pr2@{u} v))).
+  Context (X: TypeSeq).
+
+  Local Notation TotX := (Sig@{u} Nat@{u} X).
+
+  Context (f: forall (n:Nat@{u}), (X (n)) → (X (succ@{u} n))).
+
+  Local Definition F (x: TotX): TotX.
+  Proof. destruct x as [n xn]. exact (pair@{u} (succ@{u} n) (f n xn)). Defined.
 
   (* The graph and the realization share the specified colimit level. *)
-  Local Notation D := (Graph.make@{u u} Obj Obj (id Obj) next).
+  Local Notation 𝒳 :=
+    {| Graph.Obj   := TotX;
+      (* each x:TotX is considered as a morphism ∈ Hom(x, F(x)) *)
+       Graph.Arrow := TotX;
+       Graph.dom   := (id TotX);
+       Graph.cod   := F |}.
 
   Definition colimit :=
-    FreeEqGrpd@{u u u} D.
+    FreeEqGrpd@{u u u} 𝒳.
 
+  (* universal map0: 𝒳 → colimit *)
   Definition incl (n: Nat@{u}) (x: X n): colimit :=
-    @FreeEqGrpd.obj@{u u u} D (n,x).
+    @FreeEqGrpd.obj@{u u u} 𝒳 (pair@{u} n x).
 
-  Definition glue (n: Nat@{u}) (x: X n):
-    (incl n x) = incl (Nat.succ@{u} n) (step n x) :=
-    @FreeEqGrpd.mor@{u u u} D (n,x).
+  (* universal map1: 𝒳 → colimit *)
+  (* rename: eq_cocone *)
+  Definition eq_cocone (n: Nat@{u}) (x: X n) :=
+    @FreeEqGrpd.mor@{u u u} 𝒳 (pair@{u} n x)
+      : (eq@{u} (incl n x) (incl (Nat.succ@{u} n) (f n x))).
 
   Section Elimination.
     Universes h.
 
     Context (P: colimit → Type@{h}).
 
-    Context (f: ∏ (n:Nat@{u}) (x:X n),
+    Context (φ: ∏ (n:Nat@{u}) (x:X n),
                 P (incl n x)).
 
-    Context (line: ∏ (n:Nat@{u}) (x:X n),
-                Sig.lift P (glue n x) (f n x)
-                  (f (Nat.succ@{u} n) (step n x))).
+    Context (coherence: ∏ (n:Nat@{u}) (x:X n),
+                Sig.lift P (eq_cocone n x) (φ n x)
+                  (φ (succ@{u} n) (f n x))).
 
-    Local Definition obj_method (v: Obj):
-      P (@FreeEqGrpd.obj@{u u u} D v).
+    Local Definition obj_method (v: TotX):
+      P (@FreeEqGrpd.obj@{u u u} 𝒳 v).
     Proof.
       elim v using Sig.Sig_rect.
-      intros n x. exact (f n x).
+      intros n x. exact (φ n x).
     Defined.
 
-    Local Definition mor_method (v: Obj):
-      Sig.lift P (@FreeEqGrpd.mor@{u u u} D v)
-        (obj_method v) (obj_method (next v)).
+    Local Definition mor_method (v: TotX):
+      Sig.lift P (@FreeEqGrpd.mor@{u u u} 𝒳 v)
+        (obj_method v) (obj_method (F v)).
     Proof.
       elim v using Sig.Sig_rect.
-      intros n x. exact (line n x).
+      intros n x. exact (coherence n x).
     Defined.
 
     Definition rect: ∏ z, P z :=
       FreeEqGrpd_rect P obj_method mor_method.
 
-    Definition rect_beta_glue n x:
-      apd rect (glue n x) = line n x :=
-      FreeEqGrpd_compt1 P obj_method mor_method (n,x).
+    Definition rect_beta_incl n x: rect (incl n x) = φ n x := refl _.
+
+    Definition rect_beta_eq_cocone n x:
+      apd rect (eq_cocone n x) = coherence n x :=
+      FreeEqGrpd_compt1 P obj_method mor_method (pair@{u} n x).
   End Elimination.
+
+  Section Recursion.
+    Universe m.
+    Context (B : Type@{m}) (φ : ∏ n, X n → B)
+      (coherence : ∏ n x, φ n x = φ (succ@{u} n) (f n x)).
+
+    Definition rec : colimit → B :=
+      rect (λ _ ↦ B) φ (λ n x ↦
+        (transportconst (eq_cocone n x) (φ n x) · coherence n x)%_eq).
+
+    Definition rec_beta_incl n x : rec (incl n x) = φ n x := refl _.
+
+    Definition rec_beta_eq_cocone n x : ap rec (eq_cocone n x) = coherence n x.
+    Proof.
+      apply (Eq.lcancel (transportconst (eq_cocone n x) (φ n x))).
+      lhs (apd rec (eq_cocone n x)).
+      - inverse. exact (lower_beta rec (eq_cocone n x)).
+      - exact (rect_beta_eq_cocone (λ _ ↦ B) φ _ n x).
+    Defined.
+  End Recursion.
 End SequentialColimit.
 
-Arguments incl {X step} n x.
-Arguments glue {X step} n x.
-Arguments rect {X step} P f line z.
+Arguments incl {X f} n x.
+Arguments eq_cocone {X f} n x.
+Arguments rect {X f} P φ coherence z.
+Arguments rec {X f} B φ coherence z.
 
-(* For any realization of this sequence, a nullhomotopy of each transition
-   gives compatible contractions at the stages. No choice of higher
-   compatibility between the nullhomotopies is needed. *)
+(* For a cocone with legs i and compatibility g, nullhomotopies of the
+   transitions contract every stage to i zero (a zero). Their naturality
+   along g is the dependent cocone condition for this contraction. *)
 Section Contraction.
   Universe u.
-  Context {X : Nat@{u} → Type@{u}} (step : ∏ n, X n → X (Nat.succ n))
+  Context {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
     {T : Type} (i : ∏ n, X n → T)
-    (g : ∏ n x, i n x = i (Nat.succ n) (step n x))
-    (a : ∏ n, X n) (h : ∏ n x, step n x = a (Nat.succ n)).
+    (g : ∏ n x, i n x = i (Nat.succ n) (f n x))
+    (a : ∏ n, X n) (h : ∏ n x, f n x = a (Nat.succ n)).
   Let c := i Nat.zero (a Nat.zero).
-  Local Definition to_next n x : i n x = i (Nat.succ n) (a (Nat.succ n)) :=
+  Local Definition to_F n x : i n x = i (Nat.succ n) (a (Nat.succ n)) :=
     (g n x · ap (i (Nat.succ n)) (h n x))%_eq.
   Local Fixpoint anchor n : i n (a n) = c :=
     match n with
     | Nat.zero => refl c
-    | Nat.succ k => ((to_next k (a k))⁻¹ · anchor k)%_eq
+    | Nat.succ k => ((to_F k (a k))⁻¹ · anchor k)%_eq
     end.
-  Definition cone_path n x : i n x = c := (to_next n x · anchor (Nat.succ n))%_eq.
-  Local Definition at_anchor n : cone_path n (a n) = anchor n.
+  Definition stage_contraction n x : i n x = c := (to_F n x · anchor (Nat.succ n))%_eq.
+  Local Definition at_anchor n : stage_contraction n (a n) = anchor n.
   Proof.
-    unfold cone_path. cbn [anchor].
-    pose (p := to_next n (a n)).
+    unfold stage_contraction. cbn [anchor].
+    pose (p := to_F n (a n)).
     exact (Eq.assoc p p⁻¹%_eq (anchor n) · rwhisker (Eq.rinv p) (anchor n) · Eq.unit (anchor n))%_eq.
   Defined.
   Local Definition slide {Y : Type} (j : Y → T) (q : ∏ y, j y = c)
@@ -99,26 +131,26 @@ Section Contraction.
     elim p. intro x.
     exact (Eq.unit (q x)).
   Defined.
-  Definition cone_natural n x : cone_path n x = (g n x · cone_path (Nat.succ n) (step n x))%_eq :=
+  Definition stage_contraction_natural n x : stage_contraction n x = (g n x · stage_contraction (Nat.succ n) (f n x))%_eq :=
     ((Eq.assoc _ _ _)⁻¹ · lwhisker (g n x)
       (lwhisker (ap (i (Nat.succ n)) (h n x)) (at_anchor (Nat.succ n))⁻¹%_eq ·
-       slide (i (Nat.succ n)) (cone_path (Nat.succ n)) (h n x))%_eq)%_eq.
+       slide (i (Nat.succ n)) (stage_contraction (Nat.succ n)) (h n x))%_eq)%_eq.
 End Contraction.
 
-Definition cone_lift {T : Type} {a b c : T} (p : a = b) {q : a = c} {r : b = c}
+Definition lift_eq_to_center {T : Type} {a b c : T} (p : a = b) {q : a = c} {r : b = c}
   (h : q = (p · r)%_eq) : Sig.lift (λ z ↦ z = c) p q r.
 Proof.
   revert q r h. elim p using eq_rect. intros x q r h.
   exact (h · Eq.unit r)%_eq.
 Defined.
 
-Definition contract_null_sequence@{u |} {X : Nat@{u} → Type@{u}} (step : ∏ n, X n → X (Nat.succ n))
-  (a : ∏ n, X n) (h : ∏ n x, step n x = a (Nat.succ n)) : contr_pred (colimit X step).
+Definition contract_null_sequence@{u |} {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
+  (a : ∏ n, X n) (h : ∏ n x, f n x = a (Nat.succ n)) : contr_pred (colimit X f).
 Proof.
-  pose (i := @incl X step). pose (g := @glue X step).
+  pose (i := @incl X f). pose (g := @eq_cocone X f).
   refine '(@Sig.pair _ (λ c ↦ ∏ z, c = z) (i Nat.zero (a Nat.zero))
-    (λ z ↦ (rect (λ t ↦ t = i Nat.zero (a Nat.zero)) (cone_path step i g a h) _ z)⁻¹%_eq)).
-  exact (λ n x ↦ cone_lift (g n x) (cone_natural step i g a h n x)).
+    (λ z ↦ (rect (λ t ↦ t = i Nat.zero (a Nat.zero)) (stage_contraction f i g a h) _ z)⁻¹%_eq)).
+  exact (λ n x ↦ lift_eq_to_center (g n x) (stage_contraction_natural f i g a h n x)).
 Defined.
 
 (* Dependent induction on a sum over a sequential colimit. The point
@@ -127,27 +159,27 @@ Defined.
 Section FiberInduction.
   Universes u h.
   Constraint u <= h.
-  Context {X : Nat@{u} → Type@{u}} (step : ∏ n, X n → X (Nat.succ n))
-    (P : colimit@{h} X step → Type).
-  Definition total_stage n := ∑ x : X n, P (@incl@{h} X step n x).
-  Definition total_step n (v : total_stage n) : total_stage (Nat.succ n) :=
-    (step n v.1, transport P (glue n v.1) v.2).
+  Context {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
+    (P : colimit@{h} X f → Type).
+  Definition total_stage n := ∑ x : X n, P (@incl@{h} X f n x).
+  Definition total_f n (v : total_stage n) : total_stage (Nat.succ n) :=
+    (f n v.1, transport P (eq_cocone n v.1) v.2).
   Definition total_incl n (v : total_stage n) : ∑ z, P z :=
-    (@incl@{h} X step n v.1,v.2).
-  Definition total_glue n (v : total_stage n) :
-    total_incl n v = total_incl (Nat.succ n) (total_step n v) :=
-    Sig.path (glue n v.1) (refl _).
+    (@incl@{h} X f n v.1,v.2).
+  Definition total_eq_cocone n (v : total_stage n) :
+    total_incl n v = total_incl (Nat.succ n) (total_f n v) :=
+    Sig.path (eq_cocone n v.1) (refl _).
   Definition total_rect (Q : (∑ z, P z) → Type)
     (point : ∏ n v, Q (total_incl n v))
-    (line : ∏ n v, Sig.lift Q (total_glue n v) (point n v) (point (Nat.succ n) (total_step n v)))
+    (coherence : ∏ n v, Sig.lift Q (total_eq_cocone n v) (point n v) (point (Nat.succ n) (total_f n v)))
     (v : ∑ z, P z) : Q v.
   Proof.
     elim v using Sig.Sig_rect. intro z.
-    refine '(@rect X step (λ t ↦ ∏ r : P t, Q (t,r)) _ _ z).
+    refine '(@rect X f (λ t ↦ ∏ r : P t, Q (t,r)) _ _ z).
     - intros n x r. exact (point n (x,r)).
-    - intros n x. apply (eqv (lift_forall_equiv (B:=P) (C:=Q) (p:=glue n x))).
-      intros r s d. change (transport P (glue n x) r = s) in d.
+    - intros n x. apply (eqv (lift_forall_equiv (B:=P) (C:=Q) (p:=eq_cocone n x))).
+      intros r s d. change (transport P (eq_cocone n x) r = s) in d.
       elim d using eq_dom_rect.
-      exact (line n (x,r)).
+      exact (coherence n (x,r)).
   Defined.
 End FiberInduction.

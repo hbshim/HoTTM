@@ -2,7 +2,6 @@
 From HoTTM.Mathematics.Topology Require Export Interior Bases.
 From HoTTM.Mathematics Require Import MapRelations.
 From HoTTM.Infra Require Import Predicates.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition continuous {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=

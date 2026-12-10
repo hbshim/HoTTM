@@ -2,10 +2,12 @@
 From HoTTM.Foundation Require Import RelationalComposition.
 From HoTTM.Infra Require Import Predicates Number.
 
+(* Integer balance uses a single small instance of natural addition in
+   the arithmetic normalizer and its equations (integer_add_assoc). *)
 Local Set Universe Minimization ToSet.
 Local Notation N := Nat.Nat@{Set}.
 Local Open Scope nat_scope.
-Local Infix "+" := natAdd.
+Local Infix "+" := nat_add.
 
 (* Substitute a specified HoTTM path in the goal. The motive is the goal
    abstracted over the indicated endpoint. *)
@@ -138,7 +140,7 @@ Definition mul_add (a b c : N) : (a + b) * c = a * c + b * c.
 Proof.
   elim a using Nat.Nat_rect.
   - exact (refl _).
-  - intros n h. exact (ap (natAdd c) h · (add_assoc c (n*c) (b*c))⁻¹)%_eq.
+  - intros n h. exact (ap (nat_add c) h · (add_assoc c (n*c) (b*c))⁻¹)%_eq.
 Defined.
 
 Definition add_mul (a b c : N) : a * (b + c) = a*b + a*c.
@@ -151,7 +153,7 @@ Definition mul_assoc (a b c : N) : (a*b)*c = a*(b*c).
 Proof.
   elim a using Nat.Nat_rect.
   - exact (refl _).
-  - intros n h. exact (mul_add b (n*b) c · ap (natAdd (b*c)) h)%_eq.
+  - intros n h. exact (mul_add b (n*b) c · ap (nat_add (b*c)) h)%_eq.
 Defined.
 
 Definition nat_pred : N → N := Nat.Nat_rect (λ _ ↦ N) 0 (λ n _ ↦ n).
@@ -198,7 +200,7 @@ Definition mul_swap (a b c : N) : a*(b*c) = b*(a*c) :=
   ((mul_assoc a b c)⁻¹ · ap (λ t ↦ t*c) (mul_comm a b) · mul_assoc b a c)%_eq.
 
 Local Ltac2 sum_view t :=
-  lazy_match! t with | natAdd ?a ?b => Some (a,b) | _ => None end.
+  lazy_match! t with | nat_add ?a ?b => Some (a,b) | _ => None end.
 Local Ltac2 product_view t :=
   lazy_match! t with | nat_mul ?a ?b => Some (a,b) | _ => None end.
 Local Ltac2 identical a b :=
@@ -244,7 +246,7 @@ Local Ltac2 expand_polynomial () :=
     | [ |- context [?a * 1] ] => path_rewrite constr:(mul_one $a)
     | [ |- context [1 * ?a] ] => path_rewrite constr:(add_zero $a : 1 * $a = $a)
     | [ |- context [?a + 0] ] => path_rewrite constr:(add_zero $a)
-    | [ |- context [0 + _] ] => cbn [natAdd]
+    | [ |- context [0 + _] ] => cbn [nat_add]
     end; cbv beta).
 Local Ltac2 Notation "polynomial" :=
   cbv beta; expand_polynomial ();
@@ -252,7 +254,7 @@ Local Ltac2 Notation "polynomial" :=
   | @eq _ ?x ?y =>
     let monomial := align_terms constr:(nat_mul) product_view constr:(mul_comm)
                                 constr:(mul_swap) identical in
-    let path := align_terms constr:(natAdd) sum_view constr:(add_comm) constr:(add_swap) monomial x y in
+    let path := align_terms constr:(nat_add) sum_view constr:(add_comm) constr:(add_swap) monomial x y in
     exact $path
   end.
 
@@ -343,11 +345,11 @@ Local Definition integer_law3 (f g : Integer → Integer → Integer → Integer
   quotient_ind_prop3 (λ x y z ↦ Build_hProp _ (integer_set (f x y z) (g x y z))) d.
 
 Local Ltac2 Notation "balance" :=
-  apply (@quot_glue Difference balanced); unfold balanced;
+  apply (@quotient_eq_cocone Difference balanced); unfold balanced;
   cbn [sum_pair product_pair neg_pair Sig.pr1 Sig.pr2]; polynomial.
 
 Definition integer_add_comm : ∏ x y, x ⊕ y = y ⊕ x.
-Proof. apply integer_law2. intros a b. exact (quot_glue (sum_commutes a b)). Defined.
+Proof. apply integer_law2. intros a b. exact (quotient_eq_cocone (sum_commutes a b)). Defined.
 Definition integer_add_assoc : ∏ x y z, (x ⊕ y) ⊕ z = x ⊕ (y ⊕ z).
 Proof. apply integer_law3. intros a b c. balance. Defined.
 Definition integer_add_zero : ∏ x, x ⊕ of_nat 0 = x.
@@ -355,7 +357,7 @@ Proof. apply integer_law1. intro a. balance. Defined.
 Definition integer_add_neg : ∏ x, x ⊕ integer_neg x = (of_nat 0).
 Proof. apply integer_law1. intro a. balance. Defined.
 Definition integer_mul_comm : ∏ x y, x ⊗ y = y ⊗ x.
-Proof. apply integer_law2. intros a b. exact (quot_glue (product_commutes a b)). Defined.
+Proof. apply integer_law2. intros a b. exact (quotient_eq_cocone (product_commutes a b)). Defined.
 Definition integer_mul_assoc : ∏ x y z, (x ⊗ y) ⊗ z = x ⊗ (y ⊗ z).
 Proof. apply integer_law3. intros a b c. balance. Defined.
 Definition integer_mul_one : ∏ x, x ⊗ of_nat 1 = x.
@@ -450,7 +452,7 @@ Proof.
     { exists d. exact (ap Nat.succ (add_comm k d) · p)%_eq. }
     pose (v := smaller k below). exists (Nat.succ v.1). exists v.2.1.
     apply Sig.pair.
-    + refine '(p⁻¹ · ap (natAdd (Nat.succ d)) v.2.2.1 · _)%_eq.
+    + refine '(p⁻¹ · ap (nat_add (Nat.succ d)) v.2.2.1 · _)%_eq.
       along (mul_succ (Nat.succ d) v.1). polynomial.
     + exact v.2.2.2.
   - intro h. exists 0. exists n. apply Sig.pair.
@@ -493,7 +495,7 @@ Proof.
     + intros k row [|a].
       * exact (negative k,refl _).
       * exists (row a).1. refine '((row a).2 · _)%_eq.
-        apply (@quot_glue Difference balanced). exact (add_succ a k).
+        apply (@quotient_eq_cocone Difference balanced). exact (add_succ a k).
 Defined.
 
 Definition absolute (z : Integer) := magnitude (integer_normal_form z).1.
@@ -696,7 +698,7 @@ Local Definition negative_division (n d : N) :
 Proof.
   elim (natural_division n d) using Sig.Sig_rect. intros q [r [eqn [t bound]]].
   exists (integer_neg (of_nat (Nat.succ q))). exists t. apply Sig.pair.
-  - apply (@quot_glue Difference balanced).
+  - apply (@quotient_eq_cocone Difference balanced).
     unfold balanced. cbn [product_pair sum_pair neg_pair Sig.pr1 Sig.pr2].
     change ((0+((Nat.succ d)*(Nat.succ q)+0*0+0)) = ((Nat.succ d)*0+0*(Nat.succ q)+t)+Nat.succ n).
     along (mul_succ (Nat.succ d) q). along eqn.

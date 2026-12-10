@@ -16,6 +16,16 @@ Write equality inversion as `p⁻¹%_eq` and concatenation as `(p · q)%_eq`. Ma
 
 Compare requests with these guidelines and the existing definitions before implementation. When they conflict, name the guideline, explain the concrete consequence, and propose the smallest consistent correction before proceeding. Clarify whether the user intends a policy revision. Record accepted revisions and other reusable decisions here or in the relevant documentation. Keep examples and migration details in `docs/`.
 
+## Synthetic equality, univalence and transfer
+
+Develop ordinary mathematics in the internal language of dependent type theory. Choose statements by mathematical clarity, then by the use they make of synthetic identity, univalence and categorical structure, then by mathematical reuse. Consider computational and implementation costs after those questions. State the universal property and the role of the data when these explain a construction.
+
+When the intended conclusion identifies two objects, seek an equality. For types in a suitable common universe use `ua`. For structures, identify the carrier and prove that transport identifies the structure, using an established structure identity principle where available. Use substitution to move operations, dependent constructions and their laws together. When adapting an argument from the literature, inspect repeated invariance or coherence proofs for a single identification that accounts for them.
+
+Keep an explicit equivalence when the correspondence, its maps or inverse laws are the subject, when it constructs the identification, or when the universe or computation contract calls for it. If practical cost determines a mathematical interface, document the affected client and evidence such as a failed conversion, necessary universe constraint or measured cost.
+
+Investigate Trocq when transferring results between representations. Inspect existing registrations, variance, available relations, and the equivalence companion of a univalent equality. Reuse the established bridge when it gives the intended statement. Check the transferred assumptions, direction and any required computation. Improve shared registrations or the bridge when recurring examples demonstrate a missing capability. [Terminology](docs/terminology.md) · [Trocq tutorial](docs/trocq-tutorial.md) · [Transfer architecture](docs/trocq-architecture.md)
+
 ## Adapting mathematics to HoTTM
 
 Read the existing HoTTM definitions and their consumers before selecting results from another library. Formulate each result in HoTTM's mathematical vocabulary. Look for a more general existing construction and use it when it supplies the required mathematics. Coq-HoTT provides reference statements, proofs and implementation experience. Its names, interfaces and organization carry no presumption of adoption.
@@ -32,11 +42,21 @@ Write public names and documentation for mathematicians who may use a different 
 
 For graph-based HITs, distinguish the input graph, its realization as a homotopy type, and its description as the homotopy coequalizer of the domain and codomain maps. Use *set quotient* for the construction with set-truncated output. Kraus and von Raumer explain the Lean HoTT terms *quotient* and *typal quotient* and why their unrestricted coequalizer can realize the circle. Use this paper as a supplementary example of how to choose terminology across communities. [Kraus–von Raumer (2019), §I.B](https://pure-oai.bham.ac.uk/ws/files/84880431/Path_Spaces.pdf#page=2) · [arXiv v2, §1.2](https://arxiv.org/pdf/1901.06022v2#page=2)
 
+Maintain the bidirectional mathematical dictionary when a revision changes terminology, a declaration name, a categorical interpretation or a correspondence with another HoTT library. Identify direct names, presentations, equivalences, synthetic equalities and distinct constructions explicitly. Update the README or manual when the perspective changes, and the corresponding private study notes when the motivation changes. Include these updates in the verified publication. [Mathematical dictionary](docs/terminology.md)
+
 ## Source ownership
 
 - The five files from `Foundation/Notations.v` through `Foundation/Equivalence.v` form the stable interface used to bootstrap Trocq. Changes require mathematical justification and explicit authorization.
 - Active mathematics includes `Foundation/{Logic,NaturalNumber,Relation,Set}.v` and `Infra/{Byte,Number}.v`. Preserve unfinished proofs and edit these files only when explicitly tasked.
 - `vendor/trocq/` holds the backend and Elpi rules. `Infra/Trocq/Bridge.v` exposes tactics. `Infra/Trocq/plugin/` handles declarations. Isolate substantial backend work in a separate worktree and preserve uncommitted edits.
+
+## Universe minimization
+
+`Foundation/BasicTypes.v` exports `Unset Universe Minimization ToSet`. Use that default for new mathematics. It leaves flexible levels available when their only lower bound is `Set`. Rocq can still minimize other levels. State the independent levels of mathematical inputs, outputs and universe-indexed constructions explicitly when inference identifies them or leaves an unintended bound.
+
+Review exceptions at the smallest useful scope. Compare the same source with the flag on and off, using the same compiler and dependencies. Inspect types and constraints after section discharge, including generated schemes. Test strictly ordered universes, constructor reduction, open inputs and the callers that rely on the interface. Replay those clients against the complete revised dependency chain. An override that matters with the previous imports can become inert after an upstream change. A smaller list of universe parameters alone establishes neither generality nor speed.
+
+Foundational interfaces and generated commands warrant closed universe clients because their choices propagate through the library. In ordinary developments, prefer legible proofs. A local setting can be appropriate for a concrete small model, for generated eliminators with a fixed target sort, or when it preserves a useful interface that would otherwise require repeated annotations. Document the declarations and the observed effect. Compare compilation time and compiled size separately when performance informs the choice. [Universe minimization in HoTTM](docs/universe-minimization.md)
 
 ## Choosing an elimination rule
 
@@ -56,7 +76,7 @@ The mathematician chooses the operation. Its mechanical execution may be automat
 
 Indent proof steps two spaces. Prefer short proofs, existing lemmas, and underscore-separated names such as `lem_dne_equiv`. Preserve public interfaces and the generated `_equiv` suffix. Support Ltac2, the default proof mode. Inspect callers and pinned Rocq/Elpi APIs. Generate companions through the proof-completion hook, preserving the constructed equivalence and its universes.
 
-Axiomatic `ua` propositionally identifies `transport (λ T : Type ↦ T) (ua e) x` with `eqv e x`. For judgmental computation, retain the supplied map. Reuse Trocq’s `ParamMN` rules to preserve graphs, inverse maps, coherence, and function-domain contravariance. Use `Defined.` for computational proofs. Check reduction with `refl` or controlled `cbv`.
+Axiomatic `ua` propositionally identifies `transport (λ T : Type ↦ T) (ua e) x` with `eqv e x`. When a mathematical client requires judgmental computation with that map, retain it as the computational companion of the identification. Reuse Trocq’s `ParamMN` rules to preserve graphs, inverse maps, coherence, and function-domain contravariance. Use `Defined.` for computational proofs. Check reduction with `refl` or controlled `cbv`.
 
 ## Build and test
 
@@ -69,6 +89,14 @@ Enter `nix develop` at the repository root.
 
 Keep `Tests/Trocq/` independent of active mathematics. Refresh `Tests/Trocq/Frozen/` fixtures explicitly. Add `*_computes` examples for both directions. Use the kernel and Python audits to check assumptions, universes, and selected relations. For session discrepancies, inspect `ROCQPATH` and the installed backend.
 
-## Commits and pull requests
+## Documentation and publication
 
-Use imperative subjects such as “Expose Trocq transfer through an opt-in Ltac2 interface”. Document public interface changes in `docs/`. Link relevant issues and report verified properties, limitations, and isolated, integration, and full-build results separately.
+At the end of each assignment, update public mathematical interfaces, examples, attributions and build instructions in the repository. Maintain the corresponding Codex-authored HoTTM study notes in the registered default Obsidian vault. Use those notes for motivation, mathematical relationships, design decisions and reading guides. Check their declaration names, examples, source references, overview notes and internal links. Mark historical results with the revision they describe. Respect handwritten notes and keep private vault content outside Git.
+
+Publish completed, verified assignments to the existing GitHub repository unless the user explicitly directs otherwise. Use the existing Git remote and default branch or the branch requested by the user. The following procedure applies when several machines share the repository.
+
+1. Inspect the working tree, index, branch, upstream and remote. Fetch the remote branch. Identify the user's manual edits and other work in progress before editing.
+2. Complete the mathematical changes, migrate downstream callers, update both documentation environments and run the relevant compilation, kernel and regression checks. Use a clean full build for foundational or project-wide revisions.
+3. Review the complete working-tree and staged diffs, including new files. Check the author and committer identities when Git derives them from the machine. Use the project author’s public identity or verified GitHub noreply address for that commit. Stage only the verified assignment. Include manual revisions when the assignment explicitly incorporates them. Preserve unrelated work and its staging. Check for compiled artifacts, machine-specific paths, credentials, logs, scratch files and private reference material.
+4. Commit the verified changes with a concise imperative subject naming the mathematical or implementation result. Fetch again and check ancestry before a normal fast-forward push. Integrate compatible remote work without rewriting published history, then recheck the combined revision. If competing edits need a mathematical decision, preserve both versions and report the conflict.
+5. Verify the published branch tip. Report the changes, tests, commit hash and subject, GitHub link, push result, private notes maintained and any intentionally excluded work or obstacle to publication.

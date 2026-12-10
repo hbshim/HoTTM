@@ -1,9 +1,7 @@
 From HoTTM.Foundation Require Export PropositionalTruncation.
-Local Set Universe Minimization ToSet.
-Local Notation glue := Sequential.glue.
 Local Notation N := Nat.Nat@{Set}.
-Local Notation S := Nat.succ.
-Local Notation O := Nat.zero.
+Local Notation S := Nat.succ@{Set}.
+Local Notation O := Nat.zero@{Set}.
 
 (* A locally small presentation is enough here. The carrier of the ambient
    family Y may lie above the universe of A. All labels in the successive
@@ -25,9 +23,11 @@ Section SmallImage.
   Definition small_image : Type@{u} := colimit X step.
   Definition image_point (a : A) : small_image := incl O a.
   Definition classify : small_image → Y :=
-    @rect X step (λ _ ↦ Y) F (λ n x ↦ (transportconst (glue n x) (F n x) · refl _)%_eq).
-  Definition image_glue {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
-    (glue O a · ap (@incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (glue O b)⁻¹)%_eq.
+    @rec X step Y F (λ n x ↦ refl (F n x)).
+  (* Realize a code between two representatives at the next stage, then
+     use the cocone equalities to return to their original images. *)
+  Definition image_eq_of_code {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
+    (eq_cocone O a · ap (@incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (eq_cocone O b)⁻¹)%_eq.
 
   Section PropElimination.
     Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
@@ -36,7 +36,7 @@ Section SmallImage.
       match n return ∏ x : X n, P (incl n x) with
       | Nat.zero => k
       | Nat.succ m => FreeEqGrpdRel_rect (λ z ↦ P (incl (S m) z))
-        (λ x ↦ transport P (glue m x) (extend m x)) (λ _ ↦ h _ _ _)
+        (λ x ↦ transport P (eq_cocone m x) (extend m x)) (λ _ ↦ h _ _ _)
       end.
     Definition image_rect_prop : ∏ z, P z := rect P extend (λ _ _ ↦ h _ _ _).
   End PropElimination.
@@ -50,9 +50,9 @@ Section SmallImage.
     Let D (z : small_image) := code (f a) (classify z).
     Local Notation T := (∑ z, D z).
     Local Notation V := (total_stage step D).
-    Local Notation t := (total_step step D).
+    Local Notation t := (total_f step D).
     Local Notation i := (total_incl step D).
-    Local Notation g := (total_glue step D).
+    Local Notation g := (total_eq_cocone step D).
     Local Fixpoint center n : V n :=
       match n with Nat.zero => (a,crefl (f a)) | Nat.succ k => t k (center k) end.
     Local Definition null n (v : V n) : t n v = center (S n).
@@ -67,8 +67,8 @@ Section SmallImage.
     Definition code_total_contr : contr_pred T.
     Proof.
       refine '(@Sig.pair _ (λ c ↦ ∏ z, c = z) (i O (center O)) (λ z ↦
-        (total_rect step D (λ z ↦ z = i O (center O)) (cone_path t i g center null) _ z)⁻¹%_eq)).
-      exact (λ n v ↦ cone_lift (g n v) (cone_natural t i g center null n v)).
+        (total_rect step D (λ z ↦ z = i O (center O)) (stage_contraction t i g center null) _ z)⁻¹%_eq)).
+      exact (λ n v ↦ lift_eq_to_center (g n v) (stage_contraction_natural t i g center null n v)).
     Defined.
     Local Definition root : T := (image_point a,crefl (f a)).
     Local Definition decode {z} (d : D z) : image_point a = z :=

@@ -1,7 +1,6 @@
 (** * Open sets and neighborhoods *)
 From HoTTM.Mathematics Require Export Subsets.
 From HoTTM.Infra Require Import Predicates.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 (** Some member of the family contains x and lies in U. The witness is
@@ -127,7 +126,7 @@ Definition open_iff_neighborhood {X} (T : Topology X) (U : Subset X) :
 Definition open_empty {X} (T : Topology X) : is_open T empty :=
   open_local T empty (λ x ↦ Zero_rect (λ _ ↦ neighborhood T x empty)).
 
-Definition open_union {X I} (T : Topology X) (F : I → Subset X)
+Definition open_union@{i p +} {X} {I : Type@{i}} (T : Topology X) (F : I → Subset@{_ p} X)
   (o : ∏ i, is_open T (F i)) : is_open T (indexed_union F) :=
   open_local T (indexed_union F) (λ x ↦ PropTrunc_rec PropTrunc_isprop
     (λ w : ∑ i, F i x ↦ local_intro (x := x) (o w.1) w.2 (union_intro F w.1))).
@@ -162,8 +161,8 @@ Defined.
 Definition indiscrete_coarsest {X} (T : Topology X) : coarser (indiscrete X) T :=
   λ U h ↦ open_local T U (λ x a ↦ local_intro (open_full T) One.pt (λ y _ ↦ h x a y)).
 
-Definition indiscrete_classification {X} (l : LEM) (U : Subset X) :
-  is_open (indiscrete X) U ↔ merely ((U = empty) + (U = full)).
+Definition indiscrete_classification@{a t +} {X} (l : LEM) (U : Subset X) :
+  is_open (indiscrete X) U ↔ merely@{a t _} ((U = empty) + (U = full)).
 Proof.
   refine '(_, _).
   - intro o. elim (l (exists_merely (λ x ↦ U x))) using Sum.Sum_rect.
@@ -178,8 +177,8 @@ Proof.
     + exact (transport (λ V ↦ hprop (is_open (indiscrete X) V)) p⁻¹%_eq (open_full _)).
 Defined.
 
-Definition indiscrete_singleton_implies_lem
-  (two_opens : ∏ U : Subset One, is_open (indiscrete One) U → merely ((U = empty) + (U = full))) : LEM.
+Definition indiscrete_singleton_implies_lem@{a t +}
+  (two_opens : ∏ U : Subset One, is_open (indiscrete One) U → merely@{a t _} ((U = empty) + (U = full))) : LEM.
 Proof.
   intro P. pose (U := λ _ : One ↦ P).
   refine '(PropTrunc_rec (isprop (isDec P)) _ (two_opens U (λ _ a _ ↦ a))). intros [e|e].

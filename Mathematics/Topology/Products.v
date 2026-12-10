@@ -1,7 +1,6 @@
 (** * Products, evaluation and functional separation *)
 From HoTTM.Mathematics.Topology Require Export Subspaces Neighborhoods.
 From HoTTM.Mathematics Require Import MapRelations.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition rectangle {X Y} (U : Subset X) (V : Subset Y) : Subset (X × Y) :=
@@ -70,6 +69,9 @@ Section Product.
     member_basic_open (λ i : ∑ V : ∏ j, Subset (Y j), ∏ j, is_open (S j) (V j) ↦ box i.1)
       (@Sig.pair _ _ U u).
 
+  (* Fix the product topology once, with its own subbasis and openness levels. *)
+  Let T := product_topology S.
+
   Section Projection.
     Context (j : J) (sj : isSet J) (dec : ∏ i, (j = i) + ((j = i) → 0)).
     Let update (z : P) (v : Y j) (i : J) : Y i :=
@@ -86,14 +88,14 @@ Section Product.
       - intro p. exact (apd z p).
       - intro n. exact (refl _).
     Defined.
-    Local Definition change_coordinate (z : P) : continuous (S j) (product_topology S) (update z).
+    Local Definition change_coordinate (z : P) : continuous (S j) T (update z).
     Proof.
       apply ((product_universal (S j) S _).2). intro i. unfold update. elim (dec i) using Sum.Sum_rect.
       - intro p. revert i p. apply (eq_dom_rect j (λ i p ↦ continuous (S j) (S i) (transport Y p))).
         exact (continuous_id (S j)).
       - intro n. exact (continuous_constant (S j) (S i) (z i)).
     Defined.
-    Definition projection_open : open_map (product_topology S) (S j) (λ z : P ↦ z j).
+    Definition projection_open : open_map T (S j) (λ z : P ↦ z j).
     Proof.
       intros U u. apply (open_local (S j)). intros y a.
       refine '(PropTrunc_rec PropTrunc_isprop _ a). intros [[z b] p].
@@ -105,7 +107,7 @@ Section Product.
   End Projection.
 
   Definition projection_open_classical (l : LEM) (sj : isSet J) (j : J) :
-    open_map (product_topology S) (S j) (λ z : P ↦ z j) :=
+    open_map T (S j) (λ z : P ↦ z j) :=
     projection_open j sj (λ i ↦ decide_at l (Build_hProp (j = i) (sj j i))).
 End Product.
 

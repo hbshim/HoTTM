@@ -1,12 +1,25 @@
 (** Clients of the public topology interface. *)
 From HoTTM.Mathematics Require Import GeneralTopology.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition subsets_on_large_carrier@{x p | p < x} (X : Type@{x}) := Subset@{x p} X.
 Definition subsets_with_large_truth@{x p | x < p} (X : Type@{x}) := Subset@{x p} X.
 Definition membership_pulls_back@{x y p |} {X : Type@{x}} {Y : Type@{y}}
   (f : X → Y) (A : Subset@{y p} Y) : Subset@{x p} X := preimage f A.
+
+(* Operator laws allow membership strictly above Set. Arbitrary unions
+   also allow the index type to live below the membership universe. *)
+Section MembershipLevels.
+  Universes i p.
+  Constraint Set < p. Constraint i < p.
+  Context {X : Type} (C : ClosureOperator X) (I : InteriorOperator X).
+  Definition closure_membership (A : Subset@{_ p} X) : Subset@{_ p} X := cl_op C A.
+  Definition interior_membership (A : Subset@{_ p} X) : Subset@{_ p} X := int_op I A.
+  Definition small_index_union {J : Type@{i}} (T : Topology X) (F : J → Subset@{_ p} X)
+    (o : ∏ j, is_open T (F j)) : is_open T (indexed_union F) := open_union T F o.
+  Definition raised_inhabitation {J : Type@{i}} (T : Topology X) (x : X) (B : J → Subset X)
+    (b : is_neighborhood_base T x B) : PropTrunc@{p} J := local_base_inhabited b.
+End MembershipLevels.
 
 (** A neighborhood witness quantifies over the powerset at p. *)
 Definition raw_neighborhood {X} (T : Topology X) (U : Subset X) := λ x ↦ neighborhood T x U.
@@ -38,12 +51,44 @@ Section Products.
     finite_meet B (meet_pair m n) = finite_meet B m ∩ finite_meet B n := refl _.
 End Products.
 
+(** The index of a basic open can be smaller than the witnesses for openness
+    in the product. Fix the two levels in the target of the projection. *)
+Section ProductWitnessLevels.
+  Universes b o. Constraint b < o.
+  Context {J : Type} {Y : J → Type} (S : ∏ j, Topology (Y j)).
+  Let T := product_topology@{_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ b b _ _ _ _ _ _ _} S.
+  Local Notation OpenProjection j :=
+    (open_map@{o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _} T (S j) (λ z : ∏ i, Y i ↦ z j)).
+  Definition projection_separated j (sj : isSet J) (dec : ∏ i, (j = i) + ((j = i) → 0)) :
+    OpenProjection j := projection_open S j sj dec.
+  Definition classical_projection_separated (l : LEM) (sj : isSet J) j :
+    OpenProjection j := projection_open_classical S l sj j.
+End ProductWitnessLevels.
+
 Section Quotients.
   Context {X Y : Type} (sy : isSet Y) (f : X → Y) (onto : surjective f).
   Example fiber_equivalence_computes (x : X) :
     fiber_decomposition_equiv sy f onto (quot x) = f x := refl _.
   Example fiber_projection_computes (x : X) : decomposition_map (fiber_decomposition sy f onto) x = f x := refl _.
 End Quotients.
+
+(** The openness witness can live above the surjectivity witness in the
+    open-map criterion. In the closed case the classical witness can be smaller. *)
+Section OpenSurjection.
+  Universes t o. Constraint t < o.
+  Context {X Y : Type} {T : Topology@{_ _ _ o _ _ _ _ _ _} X} {S : Topology Y}
+    {f : X → Y} (onto : surjective@{_ _ _ t} f) (c : continuous T S f).
+  Definition open_surjection_separated (h : open_map T S f) : is_quotient_map T S f :=
+    open_surjection_quotient onto c h.
+End OpenSurjection.
+
+Section ClosedSurjection.
+  Universes t o. Constraint o < t.
+  Context {X Y : Type} {T : Topology@{_ _ _ _ _ _ _ _ o _} X} {S : Topology Y}
+    {f : X → Y} (onto : surjective@{_ _ _ t} f) (c : continuous T S f).
+  Definition closed_surjection_separated (d : DNE@{_ _ _ o _ _ _ _ _}) (h : closed_map T S f) : is_quotient_map T S f :=
+    closed_surjection_quotient d onto c h.
+End ClosedSurjection.
 
 Section Attaching.
   Context {X Y : Type} (A : Subset X) (f : (∑ x, A x) → Y) (U : Subset X) (V : Subset Y)

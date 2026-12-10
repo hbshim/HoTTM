@@ -1,7 +1,6 @@
 (** * Quotient spaces, decompositions and disjoint unions *)
 From HoTTM.Mathematics.Topology Require Export Subspaces.
 From HoTTM.Infra Require Import Predicates.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition is_quotient_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
@@ -24,13 +23,16 @@ Proof.
     apply ptr. exact {| Fiber.pt := (x,transport (λ z ↦ hprop (V z)) p⁻¹%_eq a); Fiber.eq := p |}.
 Defined.
 
-Definition open_surjection_quotient {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
-  (onto : surjective f) (c : continuous T S f) (o : open_map T S f) : is_quotient_map T S f :=
+(** Name the truncation level of surjectivity. In the closed case the
+    double-negation principle has its own witness level. *)
+Definition open_surjection_quotient@{t +} {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
+  (onto : surjective@{_ _ _ t} f) (c : continuous T S f) (o : open_map T S f) : is_quotient_map T S f :=
   (onto,λ V ↦ (c V,λ v ↦ transport (λ U ↦ hprop (is_open S U)) (image_of_preimage f onto V)
     (o (preimage f V) v))).
 
-Definition closed_surjection_quotient {X Y} (d : DNE) {T : Topology X} {S : Topology Y} {f : X → Y}
-  (onto : surjective f) (c : continuous T S f) (k : closed_map T S f) : is_quotient_map T S f.
+Definition closed_surjection_quotient@{t o +} {X Y} (d : DNE@{_ _ _ o _ _ _ _ _})
+  {T : Topology X} {S : Topology Y} {f : X → Y}
+  (onto : surjective@{_ _ _ t} f) (c : continuous T S f) (k : closed_map T S f) : is_quotient_map T S f.
 Proof.
   refine '(onto, _). intro V. refine '(c V, _). intro v.
   pose (p := image_of_preimage f onto (complement V)).

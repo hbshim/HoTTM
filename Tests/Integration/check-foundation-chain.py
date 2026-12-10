@@ -18,7 +18,7 @@ STAGES = [
     ("CubicalPaths", "@EqCube.fill_left"),
     ("Logic", "hProp"),
     ("Set", "@isSet"),
-    ("NaturalNumber", "@natAdd"),
+    ("NaturalNumber", "@nat_add"),
     ("Relation", "@Relation"),
     ("FreeEqGrpd", "@FreeEqGrpd_rect"),
     ("Sequential", "@colimit"),

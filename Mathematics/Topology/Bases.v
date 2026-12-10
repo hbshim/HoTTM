@@ -1,6 +1,5 @@
 (** * Bases and generated topologies *)
 From HoTTM.Mathematics.Topology Require Export Spaces.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition basic_neighborhood {X J} (B : J → Subset X) (x : X) (U : Subset X) : hProp :=

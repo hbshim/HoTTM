@@ -6,6 +6,8 @@
     form a closed subset of the product. Its projection misses only zero. *)
 From HoTTM.Mathematics.Topology Require Export Products.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
+(* This concrete model and its finite points live in Set. Minimization
+   avoids 14 auxiliary levels in natural_set alone. *)
 Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 Local Notation N := Nat.Nat@{Set}.

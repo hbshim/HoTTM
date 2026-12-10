@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Export Truncation.
-Local Set Universe Minimization ToSet.
 
 Section Quotient.
   Universes u v h.
@@ -8,14 +7,16 @@ Section Quotient.
   Local Notation G := (FreeEqGrpdRel@{h u v} A R).
   Definition SetQuotient : Type@{h} := SetTrunc@{h _ _} G.
   Definition quot (a : A) : SetQuotient := str (@FreeEqGrpdRel.obj A R a).
-  Definition quot_glue {a b : A} (r : R a b) : quot a = quot b :=
+  (* The set reflection takes each generating relation witness to the
+     compatibility equality of the quotient map. Its targets are sets. *)
+  Definition quotient_eq_cocone {a b : A} (r : R a b) : quot a = quot b :=
     ap (@str G) (FreeEqGrpdRel.mor (rel.make A R a b r)).
   Definition quotient_isSet : isSet SetQuotient := SetTrunc_isSet.
 
   Section Elimination.
     Context (P : SetQuotient → Type) (hP : ∏ z, isSet (P z))
       (f : ∏ a, P (quot a))
-      (respect : ∏ a b (r : R a b), Sig.lift P (quot_glue r) (f a) (f b)).
+      (respect : ∏ a b (r : R a b), Sig.lift P (quotient_eq_cocone r) (f a) (f b)).
     Definition SetQuotient_rect : ∏ z, P z.
     Proof.
       refine '(SetTrunc_rect P hP (@FreeEqGrpdRel_rect A R (λ x ↦ P (str x)) f _)).
@@ -24,19 +25,19 @@ Section Quotient.
       exact (eqvInv (lift_reindex_equiv (@str G) P p) (respect a b r)).
     Defined.
     Definition SetQuotient_rect_beta a : SetQuotient_rect (quot a) = f a := refl _.
-    Definition SetQuotient_rect_beta_glue a b (r : R a b) :
-      apd SetQuotient_rect (quot_glue r) = respect a b r := hP _ _ _ _ _.
+    Definition SetQuotient_rect_beta_eq_cocone a b (r : R a b) :
+      apd SetQuotient_rect (quotient_eq_cocone r) = respect a b r := hP _ _ _ _ _.
   End Elimination.
   Definition SetQuotient_rec (B : Type) (hB : isSet B) (f : A → B)
     (respect : ∏ a b, R a b → f a = f b) : SetQuotient → B :=
     SetQuotient_rect (λ _ ↦ B) (λ _ ↦ hB) f
-      (λ a b r ↦ (transportconst (quot_glue r) (f a) · respect a b r)%_eq).
-  Definition SetQuotient_rec_beta_glue (B : Type) (hB : isSet B) (f : A → B)
+      (λ a b r ↦ (transportconst (quotient_eq_cocone r) (f a) · respect a b r)%_eq).
+  Definition SetQuotient_rec_beta_eq_cocone (B : Type) (hB : isSet B) (f : A → B)
     (respect : ∏ a b, R a b → f a = f b) a b (r : R a b) :
-    ap (SetQuotient_rec B hB f respect) (quot_glue r) = respect a b r := hB _ _ _ _.
+    ap (SetQuotient_rec B hB f respect) (quotient_eq_cocone r) = respect a b r := hB _ _ _ _.
 End Quotient.
 Arguments quot {A R} a.
-Arguments quot_glue {A R a b} r.
+Arguments quotient_eq_cocone {A R a b} r.
 
 Definition prop_is_set {A : Type} (h : hprop_pred A) : isSet A :=
   λ x y ↦ isprop (contr_is_hprop (@eq_in_contr (Build_Contr A x (h x)) x y)).
@@ -69,12 +70,12 @@ Definition quotient_ump {A B : Type} {R : A → A → Type} (h : isSet B) :
 Proof.
   apply qinvmap_to_equiv.
   refine '{| qim_map := λ g ↦ @Sig.pair _ (λ f : A → B ↦ ∏ a b, R a b → f a=f b)
-      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (quot_glue r));
+      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (quotient_eq_cocone r));
     qim_inv := λ s ↦ SetQuotient_rec R B h s.1 s.2;
     qim_unit := _; qim_counit := _ |}.
   - intro g. apply (eqv (funext_equiv _ _)). intro z.
     refine '(quotient_ind_prop (λ t ↦ Build_hProp (g t = SetQuotient_rec R B h
-      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (quot_glue r)) t) (h _ _)) (λ _ ↦ refl _) z).
+      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (quotient_eq_cocone r)) t) (h _ _)) (λ _ ↦ refl _) z).
   - intros [f d]. apply (eqvInv (equiv_sig_eq _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
     apply (eqv (funext_equiv _ _)). intro a.
@@ -95,20 +96,20 @@ Definition quotient_ind_prop3 {A : Type} {R : A → A → Type}
 Definition SetQuotient_rect2 {A : Type} (R : A → A → Type)
   (P : SetQuotient R → SetQuotient R → Type) (h : ∏ x y, isSet (P x y))
   (d : ∏ a b, P (quot a) (quot b))
-  (l : ∏ a a' b (r : R a a'), Sig.lift (λ x ↦ P x (quot b)) (quot_glue r) (d a b) (d a' b))
-  (k : ∏ a b b' (r : R b b'), Sig.lift (P (quot a)) (quot_glue r) (d a b) (d a b')) :
+  (l : ∏ a a' b (r : R a a'), Sig.lift (λ x ↦ P x (quot b)) (quotient_eq_cocone r) (d a b) (d a' b))
+  (k : ∏ a b b' (r : R b b'), Sig.lift (P (quot a)) (quotient_eq_cocone r) (d a b) (d a b')) :
   ∏ x y, P x y.
 Proof.
   pose (row := λ b ↦ SetQuotient_rect R (λ x ↦ P x (quot b)) (λ x ↦ h x _) (λ a ↦ d a b)
     (λ a a' r ↦ l a a' b r)).
   intro x. refine '(SetQuotient_rect R (P x) (h x) (λ b ↦ row b x) _).
   intros b c r. revert x. refine '(quotient_ind_prop
-    (λ z ↦ Build_hProp (Sig.lift (P z) (quot_glue r) (row b z) (row c z)) (h z _ _ _)) _).
+    (λ z ↦ Build_hProp (Sig.lift (P z) (quotient_eq_cocone r) (row b z) (row c z)) (h z _ _ _)) _).
   exact (λ a ↦ k a b c r).
 Defined.
 Definition quotient_map {A B : Type} (R : A → A → Type) (S : B → B → Type)
   (f : A → B) (h : ∏ a b, R a b → S (f a) (f b)) : SetQuotient R → SetQuotient S :=
-  SetQuotient_rec R _ (quotient_isSet S) (λ x ↦ quot (f x)) (λ a b r ↦ quot_glue (h a b r)).
+  SetQuotient_rec R _ (quotient_isSet S) (λ x ↦ quot (f x)) (λ a b r ↦ quotient_eq_cocone (h a b r)).
 Definition quotient_map_id {A : Type} (R : A → A → Type) :
   quotient_map R R (id A) (λ a b ↦ id (R a b)) ∼ id (SetQuotient R) :=
   quotient_ind_prop (λ z ↦ Build_hProp (_ = z) (quotient_isSet R _ _)) (λ _ ↦ refl _).

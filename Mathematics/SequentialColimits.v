@@ -3,11 +3,33 @@
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Foundation Require Import Sequential.
+From HoTTM.Mathematics Require Import IdentityFamilies.
+
+(** A cocone consists of a map from each stage and a chosen equality for
+    each transition. Precomposition with the canonical cocone recovers both. *)
+Definition sequential_maps_equiv {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
+  (B : Type) :
+  (∑ φ : ∏ n, X n → B, ∏ n x, φ n x = φ (Nat.succ n) (f n x)) ≃ (colimit X f → B).
+Proof.
+  apply qinvmap_to_equiv.
+  refine '{| qim_map := λ s ↦ rec B s.1 s.2;
+             qim_inv := λ k ↦ (λ n x ↦ k (incl n x), λ n x ↦ ap k (eq_cocone n x));
+             qim_unit := _; qim_counit := _ |}.
+  - intros [φ h]. apply (eqvInv (equiv_sig_eq _ _)).
+    refine '(@Sig.pair _ _ (refl _) _).
+    apply (eqv (funext_equiv _ _)). intro n.
+    apply (eqv (funext_equiv _ _)). intro x.
+    exact ((rec_beta_eq_cocone X f B φ h n x)⁻¹%_eq).
+  - intro k. apply (eqv (funext_equiv _ _)).
+    refine '(rect (λ z ↦ _ = _) (λ _ _ ↦ refl _) _). intros n x.
+    apply (eqv (lift_eq_between_maps_boundary _ _ _)).
+    exact (Eq.unit _ · (rec_beta_eq_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.
+Defined.
 
 Definition colimit_maps_to_prop@{i j h +} {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ@{i} n))
   (P : Type) (prop : ∏ u v : P, u = v) : (colimit@{h} X step → P) ≃ (∏ n, X n → P) :=
   qinvmap_to_equiv {| qim_map := λ f n x ↦ f (@incl@{h} X step n x);
-    qim_inv := λ d ↦ @rect@{h _ _} X step (λ _ ↦ P) d (λ n x ↦ prop _ _);
+    qim_inv := λ d ↦ @rec@{h _ _} X step P d (λ n x ↦ prop _ _);
     qim_unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); qim_counit := λ d ↦ refl d |}.
 
 Fixpoint iterate_from_zero@{i j |} {X : Nat.Nat@{i} → Type@{j}}
@@ -16,15 +38,15 @@ Fixpoint iterate_from_zero@{i j |} {X : Nat.Nat@{i} → Type@{j}}
 
 Fixpoint iterate_stage@{i j h | i <= h, j <= h} {X : Nat.Nat@{i} → Type@{j}}
   (s : ∏ n, X n → X (Nat.succ@{i} n)) (p : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}) : Sig.Sig@{h} Nat.Nat@{i} X :=
-  match k with Nat.zero => p | Nat.succ n => Sequential.next@{h} _ s (iterate_stage s p n) end.
+  match k with Nat.zero => p | Nat.succ n => Sequential.F@{h} _ s (iterate_stage s p n) end.
 
 Definition iterate_stage_succ@{i j h | i <= h, j <= h} {X : Nat.Nat@{i} → Type@{j}} (s : ∏ n, X n → X (Nat.succ@{i} n))
   (p : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}) :
-  iterate_stage@{i j h} s (Sequential.next@{h} _ s p) k = iterate_stage@{i j h} s p (Nat.succ@{i} k).
+  iterate_stage@{i j h} s (Sequential.F@{h} _ s p) k = iterate_stage@{i j h} s p (Nat.succ@{i} k).
 Proof.
   elim k using Nat.Nat_rect.
   - exact (refl _).
-  - intros n d. exact (ap (Sequential.next@{h} _ s) d).
+  - intros n d. exact (ap (Sequential.F@{h} _ s) d).
 Defined.
 
 (** The initial point and its iterates may be viewed in a cumulative family at
@@ -35,5 +57,5 @@ Definition iterate_initial_stage@{i j h t | i <= h, j <= t, t <= h} {X : Nat.Nat
 Proof.
   elim k using Nat.Nat_rect.
   - exact (refl _).
-  - intros n d. exact (ap (Sequential.next@{h} _ s) d).
+  - intros n d. exact (ap (Sequential.F@{h} _ s) d).
 Defined.

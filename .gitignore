@@ -4,4 +4,12 @@
 /_build-local/
 /_build-trocq/
 /bak/
+/coq-hott-porting/
+*.vo
+*.vos
+*.vok
+*.vio
+*.glob
+.*.aux
+*.log
 __pycache__/

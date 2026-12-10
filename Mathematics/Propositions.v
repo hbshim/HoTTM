@@ -107,7 +107,6 @@ Defined.
 
 (** ** Families of propositions and changes of universe *)
 Import Logic.
-Local Set Universe Minimization ToSet.
 
 Definition forall_hprop {I : Type} (P : I → hProp) : hProp :=
   Build_hProp (∏ i, P i) (λ f g ↦ funext_equiv _ _ (λ i ↦ isprop (P i) (f i) (g i))).

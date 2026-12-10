@@ -30,14 +30,14 @@ Eval cbv in decimalPow2 20.
 
 Local Notation "'¬' A" := (A → 0%type) : type_scope.
 
-Fixpoint natAdd n m :=
+Fixpoint nat_add n m :=
   match n with
   | zero => m
   | succ l => succ (l + m)
   end
-where "n + m" := (natAdd n m) : nat_scope.
+where "n + m" := (nat_add n m) : nat_scope.
 
-Definition NatLE (n m: ℕ) : Type := ∑ (l:ℕ), ((natAdd n l) = m).
+Definition NatLE (n m: ℕ) : Type := ∑ (l:ℕ), ((nat_add n l) = m).
 Infix "≤" := NatLE : nat_scope.
 Notation "n > m" := (¬ NatLE n m) : nat_scope.
 

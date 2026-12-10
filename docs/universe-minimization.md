@@ -1,0 +1,42 @@
+# Universe minimization in HoTTM
+
+HoTTM exports `Unset Universe Minimization ToSet` from `BasicTypes`. In Rocq 9.1.1 this preserves the opportunity to generalize a flexible universe whose lower bound would otherwise be chosen as `Set`. Ordinary minimization and constraints from the term still apply. In particular, changing the flag can cause two occurrences to share a level. Inspect the discharged declaration to find out what a caller can instantiate. [Project setting](../Foundation/BasicTypes.v) · [Rocq 9.1.1 universe reference](https://github.com/rocq-prover/rocq/blob/V9.1.1/doc/sphinx/addendum/universe-polymorphism.rst)
+
+## Choosing the interface
+
+1. Identify the mathematical levels first. A type and its propositional truncation may live in different universes. The members of a concrete finite indexing set may genuinely live in `Set`.
+2. Start with the project default. Name the independent levels at the declaration or section where they enter the mathematics. For example, `PropTrunc_rec` names its generator, target and truncation universes. Its upper bound can be instantiated by a caller. `merely` allows the result to be a proposition in a larger universe than its carrier.
+3. Compare both settings at the same source and dependencies. Use `Set Printing Universes.` and `About` after section discharge. Exercise strictly ordered inputs, both orderings where appropriate, and conversion on variables as well as constructors. Generated declarations and implicit arguments are part of the interface. Replay the same clients on the finished library after changing any imported universe interface.
+4. Keep a local exception when a real client loses a meaningful universe instance, a small model acquires many incidental levels, or generated small-sort schemes benefit throughout. Give the scope and the affected declaration in a source comment. For an ordinary proof, prefer a short local scope to repeated instances of large dependent interfaces.
+5. Measure performance claims with the same Rocq and build flags. Compare full clean builds, individual compilation times and object sizes separately. A change in context length need not have a measurable effect on compilation time or even the same sign as the change in object size.
+
+## Results from the library
+
+Twenty-one of the 26 HoTTM source files with a local enabling command now use the default throughout. Five files retain their existing scope. The HIT command also emits one documented setting inside each generated module.
+
+| Retained scope | What the experiment establishes |
+| --- | --- |
+| `Equality.v`, section `Identity` | The generated `eq_rec` has one universe. Removing the option adds a proof level. The other 58 declarations have the same measured contexts and terms. [Equality](../Foundation/Equality.v) |
+| Generated HIT modules | Across the five standard HITs, disabling the setting changes 18 of 120 kernel names and introduces 26 auxiliary levels. The differences concern the `Prop` induction rules and their computation rules. The type-valued recursors still support motives above and below the carrier. [Generator](../Infra/HIT/plugin/hit_declare.ml) · [Closed clients](../Tests/HIT/Universes.v) |
+| `FundamentalTheoremOfArithmetic.v` and its tracked earlier version | The balance tactic and the addition it recognizes must agree on their universe instances. Removing the switch breaks `integer_add_assoc`. Pinning only the notation and the quoted addition at `Set` moves the failure further into the earlier development. [Arithmetic](../FundamentalTheoremOfArithmetic.v) · [Earlier development](../FundamentalTheoremOfArithmetic_bak.v) |
+| `FermatLittleTheorem.v` | The single-universe `Enumeration` of a type by `Fin n` does not elaborate as written without the option. Making the small Sigma and finite index explicit restores that declaration, but entails a much more expensive file-wide experiment. [Finite enumerations](../FermatLittleTheorem.v) |
+| `ProjectionExample.v` | This counterexample uses the natural numbers at `Set`. Without the setting `natural_set` grows from 1 level and 1 constraint to 15 and 13. Across the file the increase is 208 levels and 167 constraints. [Concrete projection](../Mathematics/Topology/ProjectionExample.v) |
+
+On the original dependencies, dropping the setting in the topology operators, subspaces, products and quotient maps rejected clients at strictly ordered universes. Rerunning the same clients after revising their dependencies changed the decision. All 93 kernel entries in the operators and all 19 in subspaces agreed with and without the candidate local scopes. For product projections, binding `T := product_topology S` once lets the subbasis index and the witnesses of openness have different levels. In the quotient-map criteria, explicit levels distinguish the witness of surjectivity from the witnesses of openness and, in the closed case, the classical principle used to eliminate double negation. The open and closed criteria support different strict orderings. [Products](../Mathematics/Topology/Products.v) · [Quotient maps](../Mathematics/Topology/Quotients.v) · [Ordered-universe clients](../Tests/Integration/GeneralTopology.v)
+
+For `Sequential.v`, Rocq checked all 25 transparent functions against the opposite setting by reflexivity at the original instances. For `Propositions.v`, all 19 kernel entries were unchanged in the same-source comparison. The topology regressions exhibit a carrier with membership strictly above `Set`, a union indexed below membership, and a neighborhood base whose mere inhabitant is formed at a higher level. [Sequential colimits](../Foundation/Sequential.v) · [Topology clients](../Tests/Integration/GeneralTopology.v)
+
+| Exported declaration | Original levels / constraints | Revised levels / constraints | Meaning |
+| --- | ---: | ---: | --- |
+| `Sequential.eq_cocone` | 1 / 0 | 1 / 0 | The diagram and colimit share the specified level. |
+| `Sequential.rect` | 3 / 2 | 3 / 2 | Carrier and motive have a common upper bound. |
+| `PropTrunc_rec` | 4 / 4 | 4 / 3 | Keeps a separately chosen truncation level and the former upper bound. |
+| `PropTrunc_ump` | 7 / 9 | 7 / 8 | The recursor can use the already available level of its function space. |
+| `merely` | 3 / 3 | 3 / 2 | The proof bound need only exceed the input level. |
+| `SetTrunc_rec` | 7 / 7 | 7 / 6 | The set reflection may live above its generators. |
+| `SetQuotient_rec` | 9 / 9 | 8 / 7 | Removes an auxiliary level while the relation, carrier, quotient and target retain their roles. |
+| `ClosureOperator` | 5 / 6 | 6 / 6 | The additional parameter generalizes subset membership. |
+
+Counts are kernel universe binders and stored constraints, including explicit floors against `Set`. The source-level regression tests witness what those counts mean. [Truncation checks](../Tests/Integration/HigherInductives.v) · [Topology checks](../Tests/Integration/GeneralTopology.v)
+
+In matched clean builds of the categorical revision before and after the policy change, the same 99 project `.vo` files totaled 84,321,511 and 84,336,744 bytes, including the new regressions. Five alternating recompilations per variant, following a warm-up, gave median wall times of 0.270 and 0.280 seconds for sequential colimits, 0.441 and 0.421 seconds for the topology operators, and 1.652 and 2.045 seconds for indexed products. The corresponding product CPU medians were 1.617 and 1.895 seconds. These workstation timings include concurrent activity. The revised product file took longer in this comparison and supports the independent index at both projection theorems. The other files give no consistent performance ordering for the two policies.

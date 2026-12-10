@@ -50,9 +50,8 @@ Definition truncated_square@{u |} (n : trunc_index@{Set}) {A : Type@{u}}
   {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} : truncated n (EqSq p p' p0 p1) :=
   truncated_equiv n EqSq.of_boundary (h a a2 (p · p0)%_eq (p' · p1)%_eq).
 
-Local Set Universe Minimization ToSet.
-
-Definition merely (A : Type) : hProp := Build_hProp (PropTrunc A) PropTrunc_isprop.
+Definition merely@{i j k | i <= j, i < k} (A : Type@{i}) : hProp@{j} :=
+  Build_hProp (PropTrunc@{i} A) (@PropTrunc_isprop@{i k} A).
 
 Definition hprop_ext (P Q : hProp) (e : P ↔ Q) : P = Q.
 Proof.
@@ -92,8 +91,8 @@ Section SetReflection.
   Local Definition simple_ind := image_rect_prop class_of code realize.
   Definition SetTrunc_path (a b : A) (p : str a = str b) : PropTrunc (a = b) :=
     transport (λ z ↦ hprop (classify class_of code realize z b)) p⁻¹%_eq (ptr (refl b)).
-  Local Definition covered (z : SetTrunc) : PropTrunc (∑ a, str a = z) :=
-    simple_ind (λ t ↦ PropTrunc (∑ a, str a = t)) (λ _ ↦ PropTrunc_isprop)
+  Local Definition covered@{t +} (z : SetTrunc) : PropTrunc@{t} (∑ a, str a = z) :=
+    simple_ind (λ z ↦ PropTrunc@{t} (∑ a, str a = z)) (λ _ ↦ PropTrunc_isprop)
       (λ a ↦ ptr (@Sig.pair _ (λ t ↦ str t = str a) a (refl _))) z.
 
   Section Elimination.
@@ -138,5 +137,6 @@ End SetReflection.
 Arguments str {A} a.
 Arguments SetTrunc_isSet {A} x y p q.
 Arguments SetTrunc_rect {A} P sets f z.
-Definition SetTrunc_rec {A B : Type} (h : isSet B) (f : A → B) : SetTrunc A → B :=
+Definition SetTrunc_rec@{a b t +} {A : Type@{a}} {B : Type@{b}} (h : isSet B) (f : A → B) :
+  SetTrunc@{t _ _} A → B :=
   SetTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.

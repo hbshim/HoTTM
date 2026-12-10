@@ -9,13 +9,15 @@ Import a subject with `From HoTTM.Mathematics Require Import ModuleName.` The fo
 | Sums, products and sections | DependentSums, Products, FunctionSpaces | `sigma_reindex`, `pair_paths`, `truncated_product` |
 | Truncation and decidability | TruncationLevels, Decidability, Propositions, SetsAndEmbeddings, DecidablePropositions, TruncatedTypes | `index_nat`, `stable_decidable`, `dec_prop_bool_equiv`, `trunc_type_paths` |
 | Families and universes | UnivalentFamilies, SmallTypes, FamiliesAndBundles, UniverseSymmetries | `transport_family_ua`, `small_sigma`, `family_bundle_equiv`, `type_component` |
-| Higher inductive types | Spheres, GraphRealizations, Coequalizers, Pushouts, SequentialColimits, QuotientClasses | `circle_maps_equiv`, `coequalizer_family`, `pushout_family`, `iterate_stage`, `quotient_class` |
+| Higher inductive types | Spheres, GraphRealizations, Coequalizers, Pushouts, SequentialColimits, QuotientClasses | `circle_maps_equiv`, `coequalizer_family`, `pushout_family`, `sequential_maps_equiv`, `iterate_stage`, `quotient_class` |
 
 For `p : x = y`, the forward map of `transport_eq_equiv P p u v` takes an equality at `x` to an equality at `y`. The inverse map goes the other way. Both compute to the identity on an arbitrary proof when `p` is reflexivity. For a family of maps, pass the boundary equality through `EqSq.of_boundary` and `EqSq.of_lift`. The chosen orientation is exposed by `IdentityFamilies.lift_eq_between_maps_boundary`. [Equality clients](../Tests/Integration/NativeMathematics.v)
 
 For a descent datum, the family computes on point constructors. Transport along a generating edge applies its given equivalence. The graph, coequalizer and pushout proofs compose `transport_compose`, the recursor's propositional computation rule, and `UnivalentFamilies.transport_ua`. Each factor can use its own universe instance. [Graph realizations](../Mathematics/GraphRealizations.v) · [Coequalizers](../Mathematics/Coequalizers.v) · [Pushouts](../Mathematics/Pushouts.v)
 
 `small_sigma@{i j h}` takes the levels of the small representatives, the given types and a common upper bound. `locally_small@{i j h d}` gives the natural number counting iterations its own level `d`. Computing `index_nat@{i j}` produces a natural number at level `j` from a truncation index at `i`. The foundational predicate `truncated` takes its index at `Set`. [Small types](../Mathematics/SmallTypes.v) · [Truncation levels](../Mathematics/TruncationLevels.v)
+
+For a sequence of types, a cocone in `B` supplies a map `φ n : X n → B` at each stage and an equality `φ n x = φ (Nat.succ n) (f n x)` for each transition. The equivalence `sequential_maps_equiv` sends this data to a map out of the colimit. Its inverse restricts a map along `incl` and applies it to `eq_cocone`. The target may be any type. When it is a proposition, `colimit_maps_to_prop` needs only the stage maps. [Sequential colimits](../Mathematics/SequentialColimits.v)
 
 Digit operations live in `HoTTM.Infra.DecimalDigits` and `HoTTM.Infra.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
 

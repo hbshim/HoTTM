@@ -2,7 +2,6 @@
 From HoTTM.Mathematics.Topology Require Export Spaces.
 From HoTTM.Infra Require Import Predicates.
 From HoTTM.Mathematics Require Import SmallTypes.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 (** The interior is the largest open subset. A general existential over

@@ -3,6 +3,14 @@ From HoTTM.Foundation Require Import HigherInductives.
 (* The one-step witnesses stay in the carrier universe of the approximation. *)
 Definition prop_truncation_levels@{u i | u < i} := @PropTrunc_isprop@{u i}.
 
+(* A small carrier can be reflected in a strictly larger universe. *)
+Definition prop_rec_above@{a b t | a < t, b <= t} := @PropTrunc_rec@{a b t t}.
+Definition merely_above@{i j k | i < j, j < k} (A : Type@{i}) : hProp@{j} := merely@{i j k} A.
+Definition set_rec_above@{a b t i j | a < t, b <= t, t < i, i < j} :=
+  @SetTrunc_rec@{a b t i j t i}.
+Definition truncation_ump_above@{a b t h | a < t, b <= t, t < h} :=
+  @PropTrunc_ump@{a b t t t t h}.
+
 Section Squares.
   Context {A : Type} (B : A → Type) (f : ∏ a, B a) {a a0 : A} (p : a = a0).
   Definition section_lift : Sig.lift B p (f a) (f a0) := apd f p.
@@ -26,8 +34,8 @@ Section QuotientProjection.
   Local Notation Q := (SetQuotient same_first).
   Definition project : Q → A := SetQuotient_rec same_first A setA Sig.pr1 (λ _ _ p ↦ p).
   Example project_point (p : A × B) : project (quot p) = p.1 := refl _.
-  Example project_path (p q : A × B) (r : same_first p q) : ap project (quot_glue r) = r :=
-    SetQuotient_rec_beta_glue same_first A setA Sig.pr1 (λ _ _ t ↦ t) p q r.
+  Example project_path (p q : A × B) (r : same_first p q) : ap project (quotient_eq_cocone r) = r :=
+    SetQuotient_rec_beta_eq_cocone same_first A setA Sig.pr1 (λ _ _ t ↦ t) p q r.
   Context (op : A → A → A).
   Definition descend : Q → Q → A := quotient_descend2 setA (λ p q ↦ op p.1 q.1)
     (λ p p' e q ↦ ap (λ a ↦ op a q.1) e) (λ p q q' e ↦ ap (op p.1) e).
@@ -64,14 +72,14 @@ Section QuotientEffectiveness.
     (quotient_effective R e a a).1 (refl (quot a)) =
     reflexivity (eqv_refl e) a := refl _.
   Example effective_on_relation (a b : A) (r : R a b) :
-    (quotient_effective R e a b).2 r = quot_glue r := refl _.
+    (quotient_effective R e a b).2 r = quotient_eq_cocone r := refl _.
 End QuotientEffectiveness.
 
 Section DependentQuotientOperation.
   Context {A : Type} {R : A → A → Type} (T : SetQuotient R → SetQuotient R → Type)
     (h : ∏ x y, isSet (T x y)) (f : ∏ a b, T (quot a) (quot b))
-    (l : ∏ a c b (r : R a c), Sig.lift (λ x ↦ T x (quot b)) (quot_glue r) (f a b) (f c b))
-    (k : ∏ a b c (r : R b c), Sig.lift (T (quot a)) (quot_glue r) (f a b) (f a c)).
+    (l : ∏ a c b (r : R a c), Sig.lift (λ x ↦ T x (quot b)) (quotient_eq_cocone r) (f a b) (f c b))
+    (k : ∏ a b c (r : R b c), Sig.lift (T (quot a)) (quotient_eq_cocone r) (f a b) (f a c)).
   Example dependent_descent_computes a b : SetQuotient_rect2 R T h f l k (quot a) (quot b) = f a b := refl _.
 End DependentQuotientOperation.
 

@@ -69,6 +69,9 @@ let run preview input =
       List.iter (fun n -> Declare.check_exists (Names.Id.of_string n)) public;
       let owner = name ^ "_HIT" in
       let export = "Export " ^ owner ^ " (" ^ String.concat ", " public ^ ")" in
+      (* The Prop-valued induction rules and their beta rules call Type-valued
+         machinery. Specialize the auxiliary levels for this generated module.
+         The public Type-valued motives retain their declared universe. *)
       let commands = ["Module " ^ owner; "Local Set Universe Polymorphism";
         "Local Set Universe Minimization ToSet"; "Local Unset Elimination Schemes";
         "Local Unset Case Analysis Schemes"; "Local Unset Implicit Arguments";

@@ -1,6 +1,5 @@
 (** * Relative opens, neighborhoods, closure, and pasting *)
 From HoTTM.Mathematics.Topology Require Export Maps Neighborhoods.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition closure_image {X Y} {T : Topology X} {S : Topology Y} (I : Interiors T) (K : Interiors S)

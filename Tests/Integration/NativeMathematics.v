@@ -33,6 +33,20 @@ Definition small_sigma_levels@{i j h | i <= h, j <= h} := @small_sigma@{i j h}.
 Definition iterate_large_index@{i j | j < i} := @iterate_stage@{i j i}.
 Definition iterate_large_fiber@{i j | i < j} := @iterate_stage@{i j j}.
 Definition iterate_separate@{i j h | i <= h, j <= h} := @iterate_stage@{i j h}.
+Definition addition_larger_left@{i j | j < i} := nat_add@{i j}.
+Definition addition_larger_right@{i j | i < j} := nat_add@{i j}.
+Example addition_on_zero@{i j |} (m : Nat@{j}) : nat_add@{i j} Nat.zero m = m := refl _.
+Example addition_on_succ@{i j |} (n : Nat@{i}) (m : Nat@{j}) :
+  nat_add@{i j} (Nat.succ n) m = Nat.succ (nat_add@{i j} n m) := refl _.
+
+Section SequentialMaps.
+  Context {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n)) (B : Type)
+    (φ : ∏ n, X n → B) (d : ∏ n x, φ n x = φ (Nat.succ n) (f n x)).
+  Example extend_leg n x : sequential_maps_equiv f B (φ,d) (incl n x) = φ n x := refl _.
+  Example restrict_cocone (k : colimit X f → B) n x :
+    (eqvInv (sequential_maps_equiv f B) k).2 n x = ap k (eq_cocone n x) := refl _.
+End SequentialMaps.
+
 Section Iteration.
   Universes i j h.
   Constraint i <= h. Constraint j <= h.
@@ -40,7 +54,7 @@ Section Iteration.
   Context (s : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}).
   Example iterate_zero : iterate_stage@{i j h} step s Nat.zero = s := refl _.
   Example iterate_succ : iterate_stage@{i j h} step s (Nat.succ k) =
-    Sequential.next@{h} X step (iterate_stage@{i j h} step s k) := refl _.
+    Sequential.F@{h} X step (iterate_stage@{i j h} step s k) := refl _.
 End Iteration.
 
 Section CubicalBoundary.

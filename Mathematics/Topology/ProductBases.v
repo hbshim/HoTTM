@@ -1,6 +1,5 @@
 (** * Finite cylinders and neighborhood bases in a product *)
 From HoTTM.Mathematics.Topology Require Export Products.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Section Cylinders.

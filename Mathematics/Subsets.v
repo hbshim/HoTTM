@@ -2,7 +2,6 @@
 From HoTTM.Foundation Require Export RelationalComposition.
 From HoTTM.Mathematics Require Export Propositions.
 From HoTTM.Mathematics Require Import MapRelations SetsAndEmbeddings.
-Local Set Universe Minimization ToSet.
 
 Definition Subset@{x p |} (X : Type@{x}) := X → hProp@{p}.
 

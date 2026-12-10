@@ -1,13 +1,17 @@
 # Doing mathematics in HoTTM
 
-Start with the object you want to construct and the type of observation you want to make of it. To compute a function on residue classes, specify it on numbers and prove that it respects the relation. To compute a function on a pushout, specify it on both summands **and** prescribe the path on the overlap. These two constructions both identify points. Their elimination principles give different answers to the question “what data define a map out?”
+Start with the object you want to construct and the type of observation you want to make of it. To compute a function on residue classes, specify it on numbers and prove that it respects the relation. To compute a function on a pushout, specify it on both summands **and** give the equality between their values at each point of the overlap. These two constructions both identify points. Their elimination principles give different answers to the question “what data define a map out?”
+
+Dependent type theory supplies an internal language of objects, families, maps and equalities. HoTTM uses its categorical content to choose statements. A cocone supplies maps to a common target and compatibilities along the diagram arrows. The colimit’s universal property explains how these data extend to a map. A geometric realization can motivate the construction. Reasoning internally uses the equalities and elimination rule available for that particular object. The [terminology dictionary](terminology.md) gives both the familiar HoTT vocabulary and the mathematical role of each HoTTM declaration.
+
+When two representations describe one object, first seek its identity principle. For types, `ua e : A = B` allows substitution in an arbitrary family, including families of operations and laws. For structured objects one must also identify the transported structure. For example, `topology_ext` compares two topologies on an already fixed carrier by mutual inclusion of their open sets. When the map itself is data, as in a universal property, an explicit equivalence records both directions. Trocq can reuse a result across representations through a registered equality and its underlying equivalence. [Topology](../Mathematics/Topology/Spaces.v) · [Worked transfer](#transfer)
 
 | To develop… | Start here |
 | --- | --- |
 | A proof that changes an index, function or representation | [Substitution](#substitution) |
 | A bundle with operations and laws, or a predicate on an existing operation | [Structures](#structures) |
 | A set quotient, a descended operation, or a proof about two quotient variables | [Quotients](#quotients) |
-| A space presented by points and paths | [Presentations](#presentations) |
+| A type presented by objects and generating equalities | [Presentations](#presentations) |
 | A commuting square, a category of maps, or a pullback | [Categories](#categories) |
 | A proof with a difficult motive or long path composite | [Proofs](#proofs) |
 | A declaration that must work at specified levels | [Universes](#universes) |
@@ -25,11 +29,11 @@ From HoTTM.Foundation Require Import HigherInductives.
 From HoTTM.Infra Require Import Predicates.
 ```
 
-`HigherInductives` brings in equality, equivalence, logic, truncations, quotients, squares, cubes and the standard higher inductive presentations. Its cumulative exports include `NaturalNumber.natAdd` for the running example. `Predicates` makes the structure declaration command available. A project that only needs paths can start with `From HoTTM.Foundation Require Import Equality.` In the signatures below `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter.
+`HigherInductives` brings in equality, equivalence, logic, truncations, quotients, squares, cubes and the standard higher inductive presentations. Its cumulative exports include `NaturalNumber.nat_add` for the running example. `Predicates` makes the structure declaration command available. A project that only needs paths can start with `From HoTTM.Foundation Require Import Equality.` In the signatures below `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter.
 
 ## Substitution
 
-A path `p : x = y` belongs to HoTTM's identity type in `Type`. Write `refl x` for its constructor. Read `(p · q)%_eq` from left to right and `p⁻¹%_eq` from the displayed target back to the source. Three operations cover most substitutions.
+An equality `p : x = y` belongs to the identity type in `Type`. The HoTT literature also calls it a path. Write `refl x` for the reflexive equality at `x`. Read `(p · q)%_eq` from left to right and `p⁻¹%_eq` from the displayed target back to the source. Three operations cover most substitutions.
 
 | What varies | Operation | Result |
 | --- | --- | --- |
@@ -263,7 +267,7 @@ Proof.
   - elim c using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one).
 Defined.
 
-Definition parity_add (n m : ℕ) : parity (natAdd n m) = bit_add (parity n) (parity m).
+Definition parity_add (n m : ℕ) : parity (nat_add n m) = bit_add (parity n) (parity m).
 Proof.
   elim n using Nat.Nat_rect.
   - exact (refl (parity m)).
@@ -283,12 +287,12 @@ Definition class_of : ℕ → Q := @quot ℕ same.
 Definition one := Nat.succ Nat.zero.
 Definition three := Nat.succ (Nat.succ one).
 Example three_is_one : class_of three = class_of one :=
-  @quot_glue ℕ same three one (refl Two.one).
+  @quotient_eq_cocone ℕ same three one (refl Two.one).
 ```
 
-There are two presentations of the same relation here. `same n m` is a type, which suffices to form `Q` and `quot_glue`. `parity_relation n m` also records that this type is a proposition. Reflexivity, symmetry and transitivity of `same` come from reflexivity, inversion and composition of paths between bits. We use this bundle only at the step which recovers the original relation. Forming the quotient does not require those three proofs.
+There are two presentations of the same relation here. `same n m` is a type, which suffices to form `Q` and `quotient_eq_cocone`. `parity_relation n m` also records that this type is a proposition. Reflexivity, symmetry and transitivity of `same` come from reflexivity, inversion and composition of paths between bits. We use this bundle only at the step which recovers the original relation. Forming the quotient does not require those three proofs.
 
-The reduction of `parity three` and `parity one` makes `refl Two.one` a *relation witness*. Applying `quot_glue` turns it into a path of classes. For a relation with generators in only one direction, paths of classes can also be reversed or composed. This explains why a general typed relation has no decoder back to its original witness type.
+The reduction of `parity three` and `parity one` makes `refl Two.one` a *relation witness*. Applying `quotient_eq_cocone` turns it into a path of classes. For a relation with generators in only one direction, paths of classes can also be reversed or composed. This explains why a general typed relation has no decoder back to its original witness type.
 
 ### Define an observable, then decode equality
 
@@ -299,8 +303,8 @@ Definition read_bit : Q → Two :=
   SetQuotient_rec same Two bit_set parity (λ n m r ↦ r).
 Example read_point (n : ℕ) : read_bit (class_of n) = parity n := refl _.
 Example read_edge (n m : ℕ) (r : same n m) :
-  ap read_bit (@quot_glue ℕ same n m r) = r :=
-  SetQuotient_rec_beta_glue same Two bit_set parity (λ a b s ↦ s) n m r.
+  ap read_bit (@quotient_eq_cocone ℕ same n m r) = r :=
+  SetQuotient_rec_beta_eq_cocone same Two bit_set parity (λ a b s ↦ s) n m r.
 
 Definition recover (n m : ℕ) (p : class_of n = class_of m) : same n m :=
   (quotient_effective parity_relation parity_equivalence n m).1 p.
@@ -316,9 +320,9 @@ The factorization theorem `quotient_ump` packages the same map-out construction 
 
 ### Descend a family or prove a property
 
-If a value above `[n]` lives in `P ([n])`, values at `n` and `m` need not have the same type. Use `SetQuotient_rect R P sets k respect`. Give `sets : ∏ x, isSet (P x)` and a lift `Sig.lift P (quot_glue r) (k n) (k m)` for each generator. The point rule is judgmental and `SetQuotient_rect_beta_glue` computes `apd` on a generator propositionally.
+If a value above `[n]` lives in `P ([n])`, values at `n` and `m` need not have the same type. Use `SetQuotient_rect R P sets k respect`. Give `sets : ∏ x, isSet (P x)` and a lift `Sig.lift P (quotient_eq_cocone r) (k n) (k m)` for each generator. The point rule is judgmental and `SetQuotient_rect_beta_eq_cocone` computes `apd` on a generator propositionally.
 
-Take a palette `B` depending on the observed bit. An assignment on representatives may put even and odd numbers in completely different types. Its compatibility can be proved over equality of *bits*, where the palette is defined. `read_edge` and `lift_reindex_eq_equiv` re-express this compatibility over the path between *classes*. For an ordinary proposition about classes, the simpler `quotient_ind_prop` asks just for the proof at each representative. Its proposition witness supplies coherence on every glue.
+Take a palette `B` depending on the observed bit. An assignment on representatives may put even and odd numbers in completely different types. Its compatibility can be proved over equality of *bits*, where the palette is defined. `read_edge` and `lift_reindex_eq_equiv` re-express this compatibility over the path between *classes*. For an ordinary proposition about classes, the simpler `quotient_ind_prop` asks just for the proof at each representative. Its proposition witness supplies coherence on every relation witness.
 
 ```rocq
 Definition descend_colors (B : Two → Type) (sets : ∏ b, isSet (B b))
@@ -344,15 +348,15 @@ A putative addition `[n] + [m] := [n+m]` must respect replacement of either inpu
 
 ```rocq
 Definition congr_left (n n' : ℕ) (r : same n n') (m : ℕ) :
-  same (natAdd n m) (natAdd n' m) :=
+  same (nat_add n m) (nat_add n' m) :=
   (parity_add n m · ap (λ b ↦ bit_add b (parity m)) r · (parity_add n' m)⁻¹)%_eq.
 Definition congr_right (n m m' : ℕ) (r : same m m') :
-  same (natAdd n m) (natAdd n m') :=
+  same (nat_add n m) (nat_add n m') :=
   (parity_add n m · ap (bit_add (parity n)) r · (parity_add n m')⁻¹)%_eq.
 
 Definition plus : Q → Q → Q :=
-  quotient_binary_operation (R := same) natAdd congr_left congr_right.
-Example plus_point (n m : ℕ) : plus (class_of n) (class_of m) = class_of (natAdd n m) :=
+  quotient_binary_operation (R := same) nat_add congr_left congr_right.
+Example plus_point (n m : ℕ) : plus (class_of n) (class_of m) = class_of (nat_add n m) :=
   refl _.
 ```
 
@@ -366,8 +370,8 @@ For a genuinely varying codomain, fix `P : Q → Q → Type`. To give a term of 
 | --- | --- |
 | `h x y` | The fiber $P(x,y)$ is a set. |
 | `d a b` | A value in $P([a],[b])$. |
-| `l a a' b r` | Transport `d a b` in $x\mapsto P(x,[b])$ along `quot_glue r` to `d a' b`. The witness `r` relates `a` to `a'`. |
-| `k a b b' r` | Transport `d a b` in $y\mapsto P([a],y)$ along `quot_glue r` to `d a b'`. Here `r` relates `b` to `b'`. |
+| `l a a' b r` | Transport `d a b` in $x\mapsto P(x,[b])$ along `quotient_eq_cocone r` to `d a' b`. The witness `r` relates `a` to `a'`. |
+| `k a b b' r` | Transport `d a b` in $y\mapsto P([a],y)$ along `quotient_eq_cocone r` to `d a b'`. Here `r` relates `b` to `b'`. |
 
 There is a consistency question where both representatives change. After one descent the remaining compatibility is an equality in a set fiber, hence a proposition. The library extends that compatibility by proposition-valued induction. This is why the interface needs the two directional lifts and no separately supplied square.
 
@@ -384,9 +388,9 @@ Definition answer (x y : Q) : (read_bit x = read_bit y) → Two :=
     (λ u v ↦ forall_is_set (λ _ ↦ bit_set))
     (λ n m _ ↦ parity n)
     (λ n n' m r ↦ lift_answer (λ z ↦ read_bit z = parity m)
-      (@quot_glue ℕ same n n' r) r)
+      (@quotient_eq_cocone ℕ same n n' r) r)
     (λ n m m' r ↦ lift_answer (λ z ↦ parity n = read_bit z)
-      (@quot_glue ℕ same m m' r) (refl (parity n))) x y.
+      (@quotient_eq_cocone ℕ same m m' r) (refl (parity n))) x y.
 
 Example answer_point (n m : ℕ) (p : parity n = parity m) :
   answer (class_of n) (class_of m) p = parity n := refl _.
@@ -398,7 +402,7 @@ End ModTwo.
 
 ## Presentations
 
-### Describe a space by how it maps out
+### Describe a presented type by its maps out
 
 Use `Higher Inductive` for points and specified paths between those points. Put the point declarations in a brace block, separate alternatives with a vertical bar, then list the named path constructors. Each endpoint is a fully applied declared point constructor, possibly applied to external expressions. Parameters such as `(A : Type) (B : A → Type)` are allowed. Point and path arguments can depend on earlier external arguments. Use `:> Carrier` to make the type of the endpoint equality explicit. Declare the presentation at file or module level. [Command syntax](higher-inductives.md#declaring-a-type) · [Checked input forms](../Tests/HIT/Syntax.v)
 
@@ -494,7 +498,7 @@ Example color_edge (n : ℕ) : ap color (identify n) = periodic n :=
 
 Compare this construction with `ModTwo.Q`. The coequalizer specifies identifications $n=n+2$ and admits maps into arbitrary types carrying specified witnesses. Our quotient specifies equality of observed parities and includes a proof of sethood. Identifying these two *presentations* after a suitable truncation would itself be a theorem. The map `color` needs only the coequalizer eliminator.
 
-### Glue a span
+### Form the pushout of a span
 
 For $A\xleftarrow{f}C\xrightarrow{g}B$, keep a copy of each leg's codomain and connect the two copies at every $c:C$.
 
@@ -683,6 +687,8 @@ End ProofChoices.
 
 ## Universes
 
+The foundation leaves minimization to `Set` disabled. Compare discharged types at strictly ordered levels when a universe matters to a mathematical interface. [Universe policy and measurements](universe-minimization.md)
+
 Leave universes inferred in most proofs. In `read_bit`, the representative type, codomain, relation and sethood witness determine the instance needed at that use. Make levels explicit at a *boundary* you intend other developments to use, for example a square that must stay in the universe of its vertices, an eliminator with a motive above that universe, or a quotient whose relation is larger than its representatives.
 
 ```rocq
@@ -737,7 +743,7 @@ When Rocq says two universe levels are inconsistent, inspect the *carrier, store
 
 ### Residues
 
-We now finish the specification of $\mathbb N/2$. The class of zero is the identity, addition descends, and for all $x,y,z$ we want $(x+y)+z=x+(y+z)$. Each law is a path in the set `Q`, hence a proposition. It suffices to prove these paths at representatives. The left unit computes because `natAdd` recurses on its first argument. The right unit and associativity require induction on that argument. The statement `adding_odd_twice` applies the resulting *bundled* operation to $[1]$ and $[3]$.
+We now finish the specification of $\mathbb N/2$. The class of zero is the identity, addition descends, and for all $x,y,z$ we want $(x+y)+z=x+(y+z)$. Each law is a path in the set `Q`, hence a proposition. It suffices to prove these paths at representatives. The left unit computes because `nat_add` recurses on its first argument. The right unit and associativity require induction on that argument. The statement `adding_odd_twice` applies the resulting *bundled* operation to $[1]$ and $[3]$.
 
 ```rocq
 Module ResidueAlgebra.
@@ -752,13 +758,13 @@ Prod Inductive Monoid (A : Type) := make {
   assoc : ∏ x y z, op (op x y) z = op x (op y z)
 }.
 
-Definition add_zero (n : ℕ) : natAdd n Nat.zero = n.
+Definition add_zero (n : ℕ) : nat_add n Nat.zero = n.
 Proof.
   elim n using Nat.Nat_rect. exact (refl Nat.zero).
   intros k ih. exact (ap Nat.succ ih).
 Defined.
 
-Definition add_assoc (n m k : ℕ) : natAdd (natAdd n m) k = natAdd n (natAdd m k).
+Definition add_assoc (n m k : ℕ) : nat_add (nat_add n m) k = nat_add n (nat_add m k).
 Proof.
   elim n using Nat.Nat_rect. exact (refl _).
   intros a ih. exact (ap Nat.succ ih).
@@ -775,14 +781,14 @@ Definition residues : Monoid Q :=
       (λ n m k ↦ ap class_of (add_assoc n m k))).
 
 Example adding_odd_twice : Monoid.op residues (class_of one) (class_of three) = zero_class :=
-  @quot_glue ℕ same (natAdd one three) Nat.zero (refl Two.zero).
+  @quotient_eq_cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
 
 Definition pick : Two → ℕ := Two.Two_rect (λ _ ↦ ℕ) Nat.zero one.
 Definition read_pick (b : Two) : parity (pick b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
-    (λ n ↦ @quot_glue ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
+    (λ n ↦ @quotient_eq_cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
   qinvmap_to_equiv {| qim_map := read_bit; qim_inv := λ b ↦ class_of (pick b);
                      qim_unit := representative; qim_counit := read_pick |}.
@@ -791,7 +797,7 @@ End ResidueAlgebra.
 
 The `Monoid` in this example includes its carrier's sethood, two unit laws, and associativity. Its multiplication happens to be addition, so the identity field is named `zero`. `quotient_ind_prop3` lifts the associativity proof. At a triple of representatives the obligation is the image of `add_assoc` under `class_of`. No proof about arbitrary representatives is hidden in the constructor of `residues`.
 
-Finally `pick` chooses zero or one according to the bit. The counit of `classification` follows by the two cases of a bit. The unit on an arbitrary class follows by quotient induction, using `quot_glue` and `read_pick` at representatives. Thus $Q\simeq\mathbf 2$ as **types**, with explicit maps both ways. It gives a usable normal form and the choice of a representative particular to this quotient. The distinctness proof in [Quotients](#quotients) uses the more generally applicable effectiveness theorem.
+Finally `pick` chooses zero or one according to the bit. The counit of `classification` follows by the two cases of a bit. The unit on an arbitrary class follows by quotient induction, using `quotient_eq_cocone` and `read_pick` at representatives. Thus $Q\simeq\mathbf 2$ as **types**, with explicit maps both ways. It gives a usable normal form and the choice of a representative particular to this quotient. The distinctness proof in [Quotients](#quotients) uses the more generally applicable effectiveness theorem.
 
 ### Pushouts
 
@@ -1073,7 +1079,7 @@ The logical path of each foundational source is `HoTTM.Foundation` followed by i
 | `∏ x : A, B x`, `A → B`, `λ x ↦ t`, `id A`, `(g ∘ f)%_function` | Dependent product, function, abstraction, identity and composition. `function_scope` also contains `f ∼ g`. |
 | `∑ x : A, B x`, `∃ x, B x`, `A × B`, `(a,b)`, `s.1`, `s.2` | HoTTM dependent sum, witness-carrying existential, product, pairing and projections. The constructors and type expressions use `type_scope`, projections use `core_scope`. |
 | `A + B`, `Sum.inl a`, `Sum.inr b`, `A ↔ B` | Sum and its alternatives. `↔` is a pair of implications. `A ≃ B` includes inverse laws and coherence. |
-| `0%type`, `1%type`, `2%type`, `ℕ` | Empty type, unit type, two-element type and unary naturals. `Two.zero` and `Two.one` are inhabitants. `3%nat` uses unary numeral syntax, `10%binNat` the binary datatype. Use `(n + m)%nat` or `natAdd n m` for unary addition. |
+| `0%type`, `1%type`, `2%type`, `ℕ` | Empty type, unit type, two-element type and unary naturals. `Two.zero` and `Two.one` are inhabitants. `3%nat` uses unary numeral syntax, `10%binNat` the binary datatype. Use `(n + m)%nat` or `nat_add n m` for unary addition. |
 | `¬ A`, `(n ≤ m)%nat`, `(n ≤ m)%nat_compare`, `0xA%hexnat` | Negation maps into the empty type. The natural-number scopes give different comparisons. The first ≤ is a witness of an additive difference and the second is a strict comparison or equality. The hexadecimal scope reads unary naturals with the numeral import. |
 | `x = y :> A`, `refl x`, `(p · q)%_eq`, `p⁻¹%_eq` | HoTTM equality with an explicit carrier, reflexivity, path composition and inverse. `eq_scope` also contains whiskering `·ₗ`, `·ᵣ` and horizontal composition `·₂` of 2-paths. |
 | `(d ∘ e)%_equiv`, `e⁻¹%_equiv`, `h⁻¹%_hmtp` | Equivalence composition and inverse, and pointwise inverse of a homotopy. The operation selected by notation depends on the scope. |
@@ -1089,8 +1095,8 @@ The logical path of each foundational source is `HoTTM.Foundation` followed by i
 | A construction over an equivalent carrier | `eqv`, `eqvInv`, `equiv_rect e P d`, `transport P (ua e)` |
 | A parameterized structure and its fields | `Prod Inductive`, `S.f`, `S.f_pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
 | A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` or `H_ind` for a section. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
-| A map out of a graph or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `Sequential.incl`, `Sequential.glue`, `Sequential.rect` and `Sequential.rect_beta_glue`. [Sequential colimits](../Foundation/Sequential.v) |
-| A map from classes to a set | `SetQuotient R`, `quot a`, `quot_glue r`, `SetQuotient_rec R B hB f respect`, `quotient_ump` |
+| A map out of a graph or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `Sequential.incl`, `Sequential.eq_cocone`, `Sequential.rect` and `Sequential.rect_beta_eq_cocone`. [Sequential colimits](../Foundation/Sequential.v) |
+| A map from classes to a set | `SetQuotient R`, `quot a`, `quotient_eq_cocone r`, `SetQuotient_rec R B hB f respect`, `quotient_ump` |
 | A section or a proof on classes | `SetQuotient_rect` for a family of sets. `quotient_ind_prop`, `quotient_ind_prop2`, `quotient_ind_prop3` for families of propositions |
 | A binary map from classes | `quotient_descend2` for a fixed target set. `quotient_binary_operation` for an internal operation. `SetQuotient_rect2` for a family of sets |
 | Information about representatives from class equality | `quotient_effective R e a b` or `quotient_path_equiv R e a b` |
@@ -1112,7 +1118,7 @@ Check (λ n m : ℕ ↦ (n ≤ m)%nat_compare).
 Check (λ (A B C : Type) (e : A ≃ B) (d : B ≃ C) ↦ (d ∘ e)%_equiv).
 Check @eq_dom_rect.
 Check @eq_cod_based_rect.
-Check @SetQuotient_rect_beta_glue.
+Check @SetQuotient_rect_beta_eq_cocone.
 Check @quotient_ump.
 Check @quotient_ind_prop2.
 Check @quotient_map_compose.

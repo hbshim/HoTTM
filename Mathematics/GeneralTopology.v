@@ -1,7 +1,6 @@
 (** * General topology on sets *)
 From HoTTM.Mathematics.Topology Require Export ProductBases ProjectionExample Attaching.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
-Local Set Universe Minimization ToSet.
 
 Definition discrete_space (X : Type) (s : isSet X) : TopologicalSpace :=
   {| points := X; points_set := s; topology := discrete X |}.

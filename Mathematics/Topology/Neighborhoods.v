@@ -1,6 +1,5 @@
 (** * Neighborhood systems and local bases *)
 From HoTTM.Mathematics.Topology Require Export Operators Bases.
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
 
 Definition set_neighborhood {X} (T : Topology X) (A N : Subset X) : hProp :=
@@ -66,8 +65,8 @@ Definition local_base_member {X J} {T : Topology X} {x : X} {B : J → Subset X}
   (base : is_neighborhood_base T x B) (i : J) : neighborhood T x (B i) :=
   (base.2 _).2 (basic_intro B i (base.1 i) (subset_refl _)).
 
-Definition local_base_inhabited {X J} {T : Topology X} {x : X} {B : J → Subset X}
-  (base : is_neighborhood_base T x B) : PropTrunc J.
+Definition local_base_inhabited@{j t +} {X} {J : Type@{j}} {T : Topology X} {x : X} {B : J → Subset X}
+  (base : is_neighborhood_base T x B) : PropTrunc@{t} J.
 Proof.
   refine '(PropTrunc_rec PropTrunc_isprop _ ((base.2 full).1 (open_neighborhood T (open_full T) (x := x) One.pt))).
   intros [i w]. exact (ptr i).
@@ -156,9 +155,10 @@ Section System.
 End System.
 
 Section LocalBases.
-  Context {X : Type} {J : X → Type} (B : ∏ x, J x → Subset X).
+  Universes j t.
+  Context {X : Type} {J : X → Type@{j}} (B : ∏ x, J x → Subset X).
   Let N x U := basic_neighborhood (B x) x U.
-  Context (inhabited : ∏ x, PropTrunc (J x)) (center : ∏ x i, B x i x)
+  Context (inhabited : ∏ x, PropTrunc@{t} (J x)) (center : ∏ x i, B x i x)
     (inter : ∏ x i j, N x (B x i ∩ B x j))
     (locality : ∏ x i, PropTrunc (∑ j : J x, ∏ y, B x j y → N y (B x i))).
 

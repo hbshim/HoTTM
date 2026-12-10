@@ -2,6 +2,12 @@
 
 HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. It builds from identity types, transport and equivalences to higher inductive types, truncations and set quotients. Two arithmetic experiments and an incremental development of general topology put these foundations to use in ordinary mathematics. [Doing mathematics in HoTTM](docs/HoTTM-manual.md)
 
+## Mathematical perspective
+
+HoTTM uses dependent type theory as a language for doing mathematics. An equality belongs to the theory and permits substitution in every dependent construction. A geometric model can interpret it as a path. A topological space, by contrast, carries an explicitly specified topology. The distinction matters when choosing what data to ask for in a theorem.
+
+A universal property often explains a construction more directly than its generators alone. For a sequential colimit, the stage inclusions form a cocone. To define a map out, give maps from the stages and an equality making each transition commute. For an identification of types, an equivalence gives an equality by univalence. A single substitution can then carry a construction and its laws across that identification. Trocq supports transfer along registered correspondences, including cases where the actual maps matter. [Mathematical terminology](docs/terminology.md) · [Substitution and structures](docs/HoTTM-manual.md#substitution) · [Transfer](docs/trocq-tutorial.md)
+
 ## Mathematical developments
 
 ### Arithmetic experiments (work in progress)
@@ -26,7 +32,7 @@ Example discrete_interior_example {X : Type} (A : Subset X) :
 
 ## Foundations and proof tools
 
-The modules in `Foundation/` form a cumulative chain. Import the stage a proof needs, or import `HoTTM.Foundation.HigherInductives` for the whole chain and the standard higher inductive constructions. The modules in `Mathematics/` build on that chain and cover path algebra, families, smallness, truncation levels, pushouts and sequential colimits. [Foundational order](docs/HoTTM-manual.md#foundational-order) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
+The modules in `Foundation/` form a cumulative chain. Import the stage a proof needs, or import `HoTTM.Foundation.HigherInductives` for the whole chain and the standard higher inductive constructions. The modules in `Mathematics/` build on that chain and cover equality algebra, families, smallness, truncation levels, pushouts and sequential colimits. [Foundational order](docs/HoTTM-manual.md#foundational-order) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
 The manual’s examples can be stepped through in Proof General. They show how to choose an elimination motive, descend operations to a quotient and verify computation rules. When writing a proof, `eq_elim? p.` displays the path-induction rules available for `p` in the current context. [Manual examples](docs/examples/Manual.v) · [Equality elimination](docs/equality-elimination.md) · [Proof tactics](docs/tactics.md)
 

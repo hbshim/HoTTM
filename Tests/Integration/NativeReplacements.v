@@ -204,7 +204,7 @@ Proof. exact (eqv (id_equiv (z=quot b))). Qed.
 
 Example check_seq_pair_shift {X : Nat.Nat@{Set} → Type}
   (s : ∏ n, X n → X (Nat.succ n)) (p : ∑ n, X n) : ∑ n, X n.
-Proof. exact (Sequential.next X s p). Qed.
+Proof. exact (Sequential.F X s p). Qed.
 
 Example check_path_forall_1@{i j k u | i <= k, j <= k, k < u}
   {A : Type@{i}} {P : A → Type@{j}} (f : ∏ a, P a) :
