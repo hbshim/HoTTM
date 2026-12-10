@@ -6,7 +6,7 @@ Section SequentialRules.
   Universe u.
   Context (X : Nat@{u} → Type@{u}) (f : ∏ n, X n → X (Nat.succ n)).
   Local Notation i := (@Sequential.incl X f).
-  Local Notation e := (@Sequential.eq_cocone X f).
+  Local Notation e := (@Sequential.cocone X f).
 
   Example transition_pair n (x : X n) :
     Sequential.F X f (n,x) = (Nat.succ n,f n x) := refl _.
@@ -20,7 +20,7 @@ Section SequentialRules.
     (d : ∏ n x, Sig.lift P (e n x) (φ n x) (φ (Nat.succ n) (f n x))).
   Example seq_incl_computes n x : Sequential.rect P φ d (i n x) = φ n x := refl _.
   Example seq_cocone_computes n x : apd (Sequential.rect P φ d) (e n x) = d n x :=
-    Sequential.rect_beta_eq_cocone X f P φ d n x.
+    Sequential.rect_beta_cocone X f P φ d n x.
   Fail Definition seq_cocone_judgmental n x :
     apd (Sequential.rect P φ d) (e n x) = d n x := refl _.
 
@@ -28,7 +28,7 @@ Section SequentialRules.
     (h : ∏ n x, k n x = k (Nat.succ n) (f n x)).
   Example seq_rec_incl n x : Sequential.rec B k h (i n x) = k n x := refl _.
   Example seq_rec_cocone n x : ap (Sequential.rec B k h) (e n x) = h n x :=
-    Sequential.rec_beta_eq_cocone X f B k h n x.
+    Sequential.rec_beta_cocone X f B k h n x.
 End SequentialRules.
 
 Section PublicRules.
@@ -71,9 +71,9 @@ Section CoequalizerRules.
     (h : forall a, c (f a) = c (g a)).
   Definition coeq_computes (b : B) :
     @Coequalizer_rec A B f g C c h (coeq b) = c b := refl (c b).
-  Definition coequalizer_eq_cocone_computes (a : A) :
-    ap (@Coequalizer_rec A B f g C c h) (coequalizer_eq_cocone a) = h a :=
-    @Coequalizer_rec_beta_coequalizer_eq_cocone A B f g C c h a.
+  Definition coequalizer_cocone_computes (a : A) :
+    ap (@Coequalizer_rec A B f g C c h) (coequalizer_cocone a) = h a :=
+    @Coequalizer_rec_beta_coequalizer_cocone A B f g C c h a.
 End CoequalizerRules.
 
 Section PushoutRules.
@@ -82,6 +82,6 @@ Section PushoutRules.
   Local Notation rec := (@Pushout_rec A B C f g M l r h).
   Definition pushl_computes (a : A) : rec (pushl a) = l a := refl (l a).
   Definition pushr_computes (b : B) : rec (pushr b) = r b := refl (r b).
-  Definition pushout_eq_cocone_computes (c : C) : ap rec (pushout_eq_cocone c) = h c :=
-    @Pushout_rec_beta_pushout_eq_cocone A B C f g M l r h c.
+  Definition pushout_cocone_computes (c : C) : ap rec (pushout_cocone c) = h c :=
+    @Pushout_rec_beta_pushout_cocone A B C f g M l r h c.
 End PushoutRules.

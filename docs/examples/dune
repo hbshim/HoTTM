@@ -9,6 +9,6 @@
 
 (rule
  (alias runtest)
- (deps Manual.vo)
+ (deps Manual.vo ../terminology.md)
  (action
   (run python3 %{dep:check_examples.py} %{dep:../HoTTM-manual.md} %{dep:Manual.v})))

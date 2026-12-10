@@ -345,11 +345,11 @@ Local Definition integer_law3 (f g : Integer → Integer → Integer → Integer
   quotient_ind_prop3 (λ x y z ↦ Build_hProp _ (integer_set (f x y z) (g x y z))) d.
 
 Local Ltac2 Notation "balance" :=
-  apply (@quotient_eq_cocone Difference balanced); unfold balanced;
+  apply (@quotient_cocone Difference balanced); unfold balanced;
   cbn [sum_pair product_pair neg_pair Sig.pr1 Sig.pr2]; polynomial.
 
 Definition integer_add_comm : ∏ x y, x ⊕ y = y ⊕ x.
-Proof. apply integer_law2. intros a b. exact (quotient_eq_cocone (sum_commutes a b)). Defined.
+Proof. apply integer_law2. intros a b. exact (quotient_cocone (sum_commutes a b)). Defined.
 Definition integer_add_assoc : ∏ x y z, (x ⊕ y) ⊕ z = x ⊕ (y ⊕ z).
 Proof. apply integer_law3. intros a b c. balance. Defined.
 Definition integer_add_zero : ∏ x, x ⊕ of_nat 0 = x.
@@ -357,7 +357,7 @@ Proof. apply integer_law1. intro a. balance. Defined.
 Definition integer_add_neg : ∏ x, x ⊕ integer_neg x = (of_nat 0).
 Proof. apply integer_law1. intro a. balance. Defined.
 Definition integer_mul_comm : ∏ x y, x ⊗ y = y ⊗ x.
-Proof. apply integer_law2. intros a b. exact (quotient_eq_cocone (product_commutes a b)). Defined.
+Proof. apply integer_law2. intros a b. exact (quotient_cocone (product_commutes a b)). Defined.
 Definition integer_mul_assoc : ∏ x y z, (x ⊗ y) ⊗ z = x ⊗ (y ⊗ z).
 Proof. apply integer_law3. intros a b c. balance. Defined.
 Definition integer_mul_one : ∏ x, x ⊗ of_nat 1 = x.
@@ -495,7 +495,7 @@ Proof.
     + intros k row [|a].
       * exact (negative k,refl _).
       * exists (row a).1. refine '((row a).2 · _)%_eq.
-        apply (@quotient_eq_cocone Difference balanced). exact (add_succ a k).
+        apply (@quotient_cocone Difference balanced). exact (add_succ a k).
 Defined.
 
 Definition absolute (z : Integer) := magnitude (integer_normal_form z).1.
@@ -698,7 +698,7 @@ Local Definition negative_division (n d : N) :
 Proof.
   elim (natural_division n d) using Sig.Sig_rect. intros q [r [eqn [t bound]]].
   exists (integer_neg (of_nat (Nat.succ q))). exists t. apply Sig.pair.
-  - apply (@quotient_eq_cocone Difference balanced).
+  - apply (@quotient_cocone Difference balanced).
     unfold balanced. cbn [product_pair sum_pair neg_pair Sig.pr1 Sig.pr2].
     change ((0+((Nat.succ d)*(Nat.succ q)+0*0+0)) = ((Nat.succ d)*0+0*(Nat.succ q)+t)+Nat.succ n).
     along (mul_succ (Nat.succ d) q). along eqn.

@@ -44,7 +44,7 @@ Section SequentialMaps.
     (φ : ∏ n, X n → B) (d : ∏ n x, φ n x = φ (Nat.succ n) (f n x)).
   Example extend_leg n x : sequential_maps_equiv f B (φ,d) (incl n x) = φ n x := refl _.
   Example restrict_cocone (k : colimit X f → B) n x :
-    (eqvInv (sequential_maps_equiv f B) k).2 n x = ap k (eq_cocone n x) := refl _.
+    (eqvInv (sequential_maps_equiv f B) k).2 n x = ap k (cocone n x) := refl _.
 End SequentialMaps.
 
 Section Iteration.

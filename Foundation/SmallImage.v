@@ -27,7 +27,7 @@ Section SmallImage.
   (* Realize a code between two representatives at the next stage, then
      use the cocone equalities to return to their original images. *)
   Definition image_eq_of_code {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
-    (eq_cocone O a · ap (@incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (eq_cocone O b)⁻¹)%_eq.
+    (cocone O a · ap (@incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (cocone O b)⁻¹)%_eq.
 
   Section PropElimination.
     Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
@@ -36,7 +36,7 @@ Section SmallImage.
       match n return ∏ x : X n, P (incl n x) with
       | Nat.zero => k
       | Nat.succ m => FreeEqGrpdRel_rect (λ z ↦ P (incl (S m) z))
-        (λ x ↦ transport P (eq_cocone m x) (extend m x)) (λ _ ↦ h _ _ _)
+        (λ x ↦ transport P (cocone m x) (extend m x)) (λ _ ↦ h _ _ _)
       end.
     Definition image_rect_prop : ∏ z, P z := rect P extend (λ _ _ ↦ h _ _ _).
   End PropElimination.
@@ -52,7 +52,7 @@ Section SmallImage.
     Local Notation V := (total_stage step D).
     Local Notation t := (total_f step D).
     Local Notation i := (total_incl step D).
-    Local Notation g := (total_eq_cocone step D).
+    Local Notation g := (total_cocone step D).
     Local Fixpoint center n : V n :=
       match n with Nat.zero => (a,crefl (f a)) | Nat.succ k => t k (center k) end.
     Local Definition null n (v : V n) : t n v = center (S n).

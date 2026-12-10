@@ -18,7 +18,7 @@ Section Construction.
       match n return ∏ x : approximation n, P (incl n x) with
       | Nat.zero => f
       | Nat.succ k => FreeEqGrpdRel_rect (λ y ↦ P (incl (S k) y))
-        (λ x ↦ transport P (eq_cocone k x) (extend k x)) (λ _ ↦ h _ _ _)
+        (λ x ↦ transport P (cocone k x) (extend k x)) (λ _ ↦ h _ _ _)
       end.
     Definition PropTrunc_rect : ∏ z, P z := rect P extend (λ n x ↦ h _ _ _).
   End Eliminate.

@@ -482,7 +482,7 @@ Section LeftCosets.
   Definition coset_at (x : G) : Hs ≃ coset_fiber (coset x).
   Proof.
     pose (f := λ h : Hs ↦ @Sig.pair _ (λ y ↦ coset x=coset y) (x ⋆ h.1)
-      (@quotient_eq_cocone _ (λ a b ↦ hprop (coset_relation a b)) x _ (h,refl _))).
+      (@quotient_cocone _ (λ a b ↦ hprop (coset_relation a b)) x _ (h,refl _))).
     pose (w := λ v : coset_fiber (coset x) ↦ (quotient_effective coset_relation coset_laws x v.1).1 v.2).
     apply (equivalence_from_inverses f (λ v ↦ (w v).1)).
     - intro h. apply (subtype_path (λ a ↦ isprop (Subgroup.member H a))).
@@ -905,7 +905,7 @@ Section Remainders.
     apply (equivalence_from_inverses residue_index (λ i ↦ residue m (of_nat (fin_value i)))).
     - refine '(quotient_ind_prop (λ z ↦ Build_hProp (z=residue m (of_nat (fin_value (residue_index z)))) (quotient_isSet _ _ _)) _).
       intro a. pose (v := standard_remainder a).
-      exact (quotient_eq_cocone v.2.2 · ap (λ k ↦ residue m (of_nat k)) (bounded_value _ _ v.2.1)⁻¹%_eq)%_eq.
+      exact (quotient_cocone v.2.2 · ap (λ k ↦ residue m (of_nat k)) (bounded_value _ _ v.2.1)⁻¹%_eq)%_eq.
     - intro i. pose (v := standard_remainder (of_nat (fin_value i))). apply fin_value_injective.
       exact (bounded_value m v.1 v.2.1 · bounded_residue_unique m _ _ v.2.1 (fin_bound i)
               (modular_sym m _ _ v.2.2))%_eq.

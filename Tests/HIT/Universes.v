@@ -15,11 +15,11 @@ Definition relation_rec_below@{h o a m | o <= h, a <= h, m < h} := @FreeEqGrpdRe
 
 (* The diagram, indices and colimit share u. The motive may live independently. *)
 Definition seq_incl_levels@{u |} := @Sequential.incl@{u}.
-Definition seq_eq_cocone_levels@{u |} := @Sequential.eq_cocone@{u}.
+Definition seq_cocone_levels@{u |} := @Sequential.cocone@{u}.
 Definition seq_rect_levels@{u m k | u <= k, m <= k} := @Sequential.rect@{u m k}.
-Definition seq_rec_above@{u m | u < m} := @Sequential.rec_beta_eq_cocone@{u m m}.
-Definition seq_rec_below@{u m | m < u} := @Sequential.rec_beta_eq_cocone@{u m u}.
-Definition seq_eq_cocone_beta_levels@{u m k | u <= k, m <= k} := @Sequential.rect_beta_eq_cocone@{u m k}.
+Definition seq_rec_above@{u m | u < m} := @Sequential.rec_beta_cocone@{u m m}.
+Definition seq_rec_below@{u m | m < u} := @Sequential.rec_beta_cocone@{u m u}.
+Definition seq_cocone_beta_levels@{u m k | u <= k, m <= k} := @Sequential.rect_beta_cocone@{u m k}.
 
 Section SequentialLevels.
   Universes s h.
@@ -40,7 +40,7 @@ Definition circle_levels@{h m k | h <= k, m <= k} := @Circle_rec_beta_loop@{h m 
 Definition suspension_levels@{h a m k | a <= h, h <= k, m <= k} := @Suspension_rect@{h a m k}.
 Definition relation_realization_levels@{h v e m k | v <= h, e <= h, h <= k, m <= k} := @FreeEqGrpdRel_compt1@{h v e m k}.
 Definition coeq_levels@{h a b m k | a <= h, b <= h, h <= k, m <= k} := @Coequalizer_rec@{h a b m k}.
-Definition pushout_levels@{h a b c m k | a <= h, b <= h, c <= h, h <= k, m <= k} := @Pushout_rec_beta_pushout_eq_cocone@{h a b c m k}.
+Definition pushout_levels@{h a b c m k | a <= h, b <= h, c <= h, h <= k, m <= k} := @Pushout_rec_beta_pushout_cocone@{h a b c m k}.
 
 Definition eliminate_up@{h m | h < m} := @Interval_rect@{h m m}.
 Definition eliminate_down@{h m | m < h} := @Interval_rect@{h m h}.

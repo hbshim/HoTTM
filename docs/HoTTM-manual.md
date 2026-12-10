@@ -2,9 +2,48 @@
 
 Start with the object you want to construct and the type of observation you want to make of it. To compute a function on residue classes, specify it on numbers and prove that it respects the relation. To compute a function on a pushout, specify it on both summands **and** give the equality between their values at each point of the overlap. These two constructions both identify points. Their elimination principles give different answers to the question “what data define a map out?”
 
-Dependent type theory supplies an internal language of objects, families, maps and equalities. HoTTM uses its categorical content to choose statements. A cocone supplies maps to a common target and compatibilities along the diagram arrows. The colimit’s universal property explains how these data extend to a map. A geometric realization can motivate the construction. Reasoning internally uses the equalities and elimination rule available for that particular object. The [terminology dictionary](terminology.md) gives both the familiar HoTT vocabulary and the mathematical role of each HoTTM declaration.
+Dependent type theory supplies an internal language of objects, families, maps and equalities. HoTTM uses its categorical content to choose statements. A cocone supplies maps to a common target and compatibilities along the diagram arrows. The colimit’s universal property explains how these data extend to a map. A geometric realization can motivate the construction. Reasoning internally uses the equalities and elimination rule available for that particular object. For a sequential diagram, `Sequential.incl` gives the canonical legs and `Sequential.cocone` gives their compatibility.
 
 When two representations describe one object, first seek its identity principle. For types, `ua e : A = B` allows substitution in an arbitrary family, including families of operations and laws. For structured objects one must also identify the transported structure. For example, `topology_ext` compares two topologies on an already fixed carrier by mutual inclusion of their open sets. When the map itself is data, as in a universal property, an explicit equivalence records both directions. Trocq can reuse a result across representations through a registered equality and its underlying equivalence. [Topology](../Mathematics/Topology/Spaces.v) · [Worked transfer](#transfer)
+
+## Mathematical language
+
+Read the table from the left to interpret a type-theoretic expression, or start in the middle with a familiar mathematical object. For instance, choosing one element in every fiber gives a section. Keeping one base point together with one element above it gives a point of the total object. The third column connects each reading to HoTTM. The full dictionary develops these examples, distinguishes internal constructions from their models, and continues with fibers, descent, limits, and colimits. [Mathematical terminology](terminology.md)
+
+| Conventional type-theoretic terminology | Categorical or ordinary mathematical interpretation | HoTTM terminology, notation and declarations |
+| --- | --- | --- |
+| Type | A mathematical object. Its elements may themselves have nontrivial equalities. | `A : Type` |
+| Term inhabiting a type | An element of an object. In a context of parameters it is an element depending on those parameters. | `a : A` |
+| Function | A morphism between types. It takes elements to elements and respects equality. | `f : A → B`, `id A`, `g ∘ f` |
+| Type family | An indexed family of objects, with a fiber over each point of the base. | `P : A → Type`, `P a` |
+| Dependent function | A section of a family. At every point it gives an element of the corresponding fiber. | `s : ∏ x : A, P x`, `s a` |
+| Dependent sum | The total object of a family. An element is a base point together with an element of its fiber. | `∑ x : A, P x`, `Sig.pair`, `Sig.pr1`, `Sig.pr2` |
+| Dependent product | The object of all sections of an indexed family. Evaluation at a point takes a section to its value there. | `∏ x : A, P x` |
+| Product type | The categorical product. A map into it amounts to a pair of maps with a common source. | `A × B`, `(a,b)`, `z.1`, `z.2` |
+| Sum type | The coproduct or disjoint sum. A map out amounts to a map out of each summand. | `A + B`, `Sum.inl`, `Sum.inr`, `Sum.Sum_rect` |
+| Unit type | A terminal object. From each object there is an essentially unique map to it. | `One`, `One.pt` |
+| Empty type | An initial object. From it there is an essentially unique map to each object. | `Zero`, `Zero_rect` |
+| Identity type | The object of equalities between two specified elements. Its own equalities can carry information. | `x = y`, `eq x y` |
+| Reflexivity | The identity morphism of an element in its equality groupoid. | `refl x` |
+| Path concatenation | Composition of equality morphisms, first from $x$ to $y$, then from $y$ to $z$. | `Eq.concat p q`, `(p · q)%_eq` |
+| Path inversion | Inversion of an equality morphism, interchanging its source and target. | `Eq.inv p`, `p⁻¹%_eq` |
+| Transport | Substitution along an equality. A family carries a value in the source fiber to the target fiber. | `transport P p u` |
+| Action on paths | A map acts functorially on equality morphisms. A section gives a lift over the base equality. | `ap f p`, `apd s p` |
+| Dependent path | A lift with specified fiber endpoints over a **specified** base equality. | `Sig.lift P p u v` |
+| Homotopy | Pointwise equality of two maps or sections. | `f ∼ g`, `homotopy f g` |
+| Inductive type | An object freely generated by the stated constructors. For natural numbers this gives an initial algebra for adjoining a point and a successor. | `Nat`, `Nat.zero`, `Nat.succ` |
+| Induction principle | A dependent universal property where applicable. Compatible data on the generators extend to a section of a family. | `Nat.Nat_rect`, `FreeEqGrpd_rect`, `Sequential.rect` |
+| Recursion principle | A mapping property. Data in a fixed target extend to a map from the generated object. | `FreeEqGrpd_rec`, `Sequential.rec` |
+| Computation rule | Compatibility of the extension with each generating constructor. A rule can hold by reduction or by a specified equality. | `Sequential.rec_beta_incl`, `Sequential.rec_beta_cocone` |
+| Propositional truncation | Reflection into propositions. Maps into a proposition remember only whether the input is inhabited. | `PropTrunc`, `ptr`, `PropTrunc_ump` |
+| Set truncation | Reflection into sets. Every map from the input to a set factors through its set reflection. | `SetTrunc`, `str`, `SetTrunc_rec` |
+| Graph quotient | Free generation of an equality groupoid in the higher sense. Each arrow of a graph gives an equality between the images of its endpoints. | `Graph`, `FreeEqGrpd`, `FreeEqGrpd.obj`, `FreeEqGrpd.mor` |
+| Path square | An equality square. A filler witnesses the commutativity of a diagram of four equalities. | `EqSq`, `EqSq.boundary`, `EqSq.of_boundary` |
+| Path cube | An equality cube. A filler gives a higher coherence between six compatible square faces. | `EqCube`, `DepEqCube` |
+| Sequential colimit glue | Compatibility of the canonical cocone. At each stage it identifies a point's image with the image of its successor-stage representative. | Legs `Sequential.incl`, compatibility `Sequential.cocone` |
+| Univalence | Identification through equivalence. An equivalence between types in a common universe supplies an equality along which one can substitute. | `idtoequiv`, `ua`, `univalence_equiv` |
+
+## Using the manual
 
 | To develop… | Start here |
 | --- | --- |
@@ -18,7 +57,7 @@ When two representations describe one object, first seek its identity principle.
 | A complete algebra, universal property, coherence argument, or transfer | [Developments](#developments) |
 | An import, notation, or command while editing | [Reference](#reference) |
 
-The Rocq blocks in this manual form one file in reading order. Open the [companion](examples/Manual.v) to step through them in Proof General. Run the following from the repository root to compile it and compare every displayed Rocq block with the file. The examples use the project's Rocq 9.1.1 environment and HoTTM's `-noinit` setup. [Build environment](build-portability.md)
+The Rocq blocks in this manual form one file in reading order. Open the [companion](examples/Manual.v) to step through them in Proof General. Run the following from the repository root to compile it, compare every displayed Rocq block with the file and check the introductory table against the dictionary. The examples use the project's Rocq 9.1.1 environment and HoTTM's `-noinit` setup. [Build environment](build-portability.md)
 
 ```sh
 nix develop --command dune build @docs/examples/runtest
@@ -287,12 +326,12 @@ Definition class_of : ℕ → Q := @quot ℕ same.
 Definition one := Nat.succ Nat.zero.
 Definition three := Nat.succ (Nat.succ one).
 Example three_is_one : class_of three = class_of one :=
-  @quotient_eq_cocone ℕ same three one (refl Two.one).
+  @quotient_cocone ℕ same three one (refl Two.one).
 ```
 
-There are two presentations of the same relation here. `same n m` is a type, which suffices to form `Q` and `quotient_eq_cocone`. `parity_relation n m` also records that this type is a proposition. Reflexivity, symmetry and transitivity of `same` come from reflexivity, inversion and composition of paths between bits. We use this bundle only at the step which recovers the original relation. Forming the quotient does not require those three proofs.
+There are two presentations of the same relation here. `same n m` is a type, which suffices to form `Q` and `quotient_cocone`. `parity_relation n m` also records that this type is a proposition. Reflexivity, symmetry and transitivity of `same` come from reflexivity, inversion and composition of paths between bits. We use this bundle only at the step which recovers the original relation. Forming the quotient does not require those three proofs.
 
-The reduction of `parity three` and `parity one` makes `refl Two.one` a *relation witness*. Applying `quotient_eq_cocone` turns it into a path of classes. For a relation with generators in only one direction, paths of classes can also be reversed or composed. This explains why a general typed relation has no decoder back to its original witness type.
+The reduction of `parity three` and `parity one` makes `refl Two.one` a *relation witness*. Applying `quotient_cocone` turns it into a path of classes. For a relation with generators in only one direction, paths of classes can also be reversed or composed. This explains why a general typed relation has no decoder back to its original witness type.
 
 ### Define an observable, then decode equality
 
@@ -303,8 +342,8 @@ Definition read_bit : Q → Two :=
   SetQuotient_rec same Two bit_set parity (λ n m r ↦ r).
 Example read_point (n : ℕ) : read_bit (class_of n) = parity n := refl _.
 Example read_edge (n m : ℕ) (r : same n m) :
-  ap read_bit (@quotient_eq_cocone ℕ same n m r) = r :=
-  SetQuotient_rec_beta_eq_cocone same Two bit_set parity (λ a b s ↦ s) n m r.
+  ap read_bit (@quotient_cocone ℕ same n m r) = r :=
+  SetQuotient_rec_beta_cocone same Two bit_set parity (λ a b s ↦ s) n m r.
 
 Definition recover (n m : ℕ) (p : class_of n = class_of m) : same n m :=
   (quotient_effective parity_relation parity_equivalence n m).1 p.
@@ -320,7 +359,7 @@ The factorization theorem `quotient_ump` packages the same map-out construction 
 
 ### Descend a family or prove a property
 
-If a value above `[n]` lives in `P ([n])`, values at `n` and `m` need not have the same type. Use `SetQuotient_rect R P sets k respect`. Give `sets : ∏ x, isSet (P x)` and a lift `Sig.lift P (quotient_eq_cocone r) (k n) (k m)` for each generator. The point rule is judgmental and `SetQuotient_rect_beta_eq_cocone` computes `apd` on a generator propositionally.
+If a value above `[n]` lives in `P ([n])`, values at `n` and `m` need not have the same type. Use `SetQuotient_rect R P sets k respect`. Give `sets : ∏ x, isSet (P x)` and a lift `Sig.lift P (quotient_cocone r) (k n) (k m)` for each generator. The point rule is judgmental and `SetQuotient_rect_beta_cocone` computes `apd` on a generator propositionally.
 
 Take a palette `B` depending on the observed bit. An assignment on representatives may put even and odd numbers in completely different types. Its compatibility can be proved over equality of *bits*, where the palette is defined. `read_edge` and `lift_reindex_eq_equiv` re-express this compatibility over the path between *classes*. For an ordinary proposition about classes, the simpler `quotient_ind_prop` asks just for the proof at each representative. Its proposition witness supplies coherence on every relation witness.
 
@@ -370,8 +409,8 @@ For a genuinely varying codomain, fix `P : Q → Q → Type`. To give a term of 
 | --- | --- |
 | `h x y` | The fiber $P(x,y)$ is a set. |
 | `d a b` | A value in $P([a],[b])$. |
-| `l a a' b r` | Transport `d a b` in $x\mapsto P(x,[b])$ along `quotient_eq_cocone r` to `d a' b`. The witness `r` relates `a` to `a'`. |
-| `k a b b' r` | Transport `d a b` in $y\mapsto P([a],y)$ along `quotient_eq_cocone r` to `d a b'`. Here `r` relates `b` to `b'`. |
+| `l a a' b r` | Transport `d a b` in $x\mapsto P(x,[b])$ along `quotient_cocone r` to `d a' b`. The witness `r` relates `a` to `a'`. |
+| `k a b b' r` | Transport `d a b` in $y\mapsto P([a],y)$ along `quotient_cocone r` to `d a b'`. Here `r` relates `b` to `b'`. |
 
 There is a consistency question where both representatives change. After one descent the remaining compatibility is an equality in a set fiber, hence a proposition. The library extends that compatibility by proposition-valued induction. This is why the interface needs the two directional lifts and no separately supplied square.
 
@@ -388,9 +427,9 @@ Definition answer (x y : Q) : (read_bit x = read_bit y) → Two :=
     (λ u v ↦ forall_is_set (λ _ ↦ bit_set))
     (λ n m _ ↦ parity n)
     (λ n n' m r ↦ lift_answer (λ z ↦ read_bit z = parity m)
-      (@quotient_eq_cocone ℕ same n n' r) r)
+      (@quotient_cocone ℕ same n n' r) r)
     (λ n m m' r ↦ lift_answer (λ z ↦ parity n = read_bit z)
-      (@quotient_eq_cocone ℕ same m m' r) (refl (parity n))) x y.
+      (@quotient_cocone ℕ same m m' r) (refl (parity n))) x y.
 
 Example answer_point (n m : ℕ) (p : parity n = parity m) :
   answer (class_of n) (class_of m) p = parity n := refl _.
@@ -781,14 +820,14 @@ Definition residues : Monoid Q :=
       (λ n m k ↦ ap class_of (add_assoc n m k))).
 
 Example adding_odd_twice : Monoid.op residues (class_of one) (class_of three) = zero_class :=
-  @quotient_eq_cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
+  @quotient_cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
 
 Definition pick : Two → ℕ := Two.Two_rect (λ _ ↦ ℕ) Nat.zero one.
 Definition read_pick (b : Two) : parity (pick b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
-    (λ n ↦ @quotient_eq_cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
+    (λ n ↦ @quotient_cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
   qinvmap_to_equiv {| qim_map := read_bit; qim_inv := λ b ↦ class_of (pick b);
                      qim_unit := representative; qim_counit := read_pick |}.
@@ -797,7 +836,7 @@ End ResidueAlgebra.
 
 The `Monoid` in this example includes its carrier's sethood, two unit laws, and associativity. Its multiplication happens to be addition, so the identity field is named `zero`. `quotient_ind_prop3` lifts the associativity proof. At a triple of representatives the obligation is the image of `add_assoc` under `class_of`. No proof about arbitrary representatives is hidden in the constructor of `residues`.
 
-Finally `pick` chooses zero or one according to the bit. The counit of `classification` follows by the two cases of a bit. The unit on an arbitrary class follows by quotient induction, using `quotient_eq_cocone` and `read_pick` at representatives. Thus $Q\simeq\mathbf 2$ as **types**, with explicit maps both ways. It gives a usable normal form and the choice of a representative particular to this quotient. The distinctness proof in [Quotients](#quotients) uses the more generally applicable effectiveness theorem.
+Finally `pick` chooses zero or one according to the bit. The counit of `classification` follows by the two cases of a bit. The unit on an arbitrary class follows by quotient induction, using `quotient_cocone` and `read_pick` at representatives. Thus $Q\simeq\mathbf 2$ as **types**, with explicit maps both ways. It gives a usable normal form and the choice of a representative particular to this quotient. The distinctness proof in [Quotients](#quotients) uses the more generally applicable effectiveness theorem.
 
 ### Pushouts
 
@@ -807,7 +846,7 @@ $$
 (Z\to Y)\ \simeq\ \sum_{l:A\to Y}\ \sum_{r:B\to Y}\ \prod_{c:C} l(f(c))=r(g(c)).
 $$
 
-The path component matters even after the two functions are fixed. Restricting `k : Z → Y` evaluates it on each inclusion and applies it to every seam. Extending a cocone runs the generated recursor with precisely those three pieces of data.
+Here the local notation `target_cocones` denotes the type of triples of two legs and their agreement. In the standard pushout, `pushout_cocone c` denotes the compatibility at one overlap point. That component matters even after the two functions are fixed. Restricting `k : Z → Y` evaluates it on each inclusion and applies it to every seam. Extending a cocone runs the generated recursor with precisely those three pieces of data.
 
 ```rocq
 Module PushoutMaps.
@@ -816,20 +855,20 @@ Section Span.
   Context {A B C : Type} (f : C → A) (g : C → B) (Y : Type).
   Local Notation Z := (JoinSpan A B C f g).
   Local Notation line := (@seam A B C f g).
-  Local Notation cocone := (∑ l : A → Y, ∑ r : B → Y, ∏ c, l (f c) = r (g c)).
-  Definition restrict (k : Z → Y) : cocone :=
+  Local Notation target_cocones := (∑ l : A → Y, ∑ r : B → Y, ∏ c, l (f c) = r (g c)).
+  Definition restrict (k : Z → Y) : target_cocones :=
     (λ a ↦ k (incl_l a), (λ b ↦ k (incl_r b), λ c ↦ ap k (line c))).
-  Definition extend (d : cocone) : Z → Y :=
+  Definition extend (d : target_cocones) : Z → Y :=
     @JoinSpan_rec A B C f g Y d.1 d.2.1 d.2.2.
-  Definition seam_rule (d : cocone) (c : C) : ap (extend d) (line c) = d.2.2 c :=
+  Definition seam_rule (d : target_cocones) (c : C) : ap (extend d) (line c) = d.2.2 c :=
     @JoinSpan_rec_beta_seam A B C f g Y d.1 d.2.1 d.2.2 c.
-  Example left_rule (d : cocone) (a : A) : extend d (incl_l a) = d.1 a := refl _.
-  Example right_rule (d : cocone) (b : B) : extend d (incl_r b) = d.2.1 b := refl _.
+  Example left_rule (d : target_cocones) (a : A) : extend d (incl_l a) = d.1 a := refl _.
+  Example right_rule (d : target_cocones) (b : B) : extend d (incl_r b) = d.2.1 b := refl _.
 
-  Definition restrict_extend (d : cocone) : restrict (extend d) = d.
+  Definition restrict_extend (d : target_cocones) : restrict (extend d) = d.
   Proof.
     elim d using Sig.Sig_rect. intros l v. elim v using Sig.Sig_rect. intros r w.
-    apply (ap (λ k : ∏ c, l (f c) = r (g c) ↦ ((l, (r, k)) : cocone))).
+    apply (ap (λ k : ∏ c, l (f c) = r (g c) ↦ ((l, (r, k)) : target_cocones))).
     exact (funext_equiv _ _ (seam_rule (l, (r, w)))).
   Defined.
 
@@ -844,7 +883,7 @@ Section Span.
     - simplify_concat. exact (refl _).
   Defined.
 
-  Definition mapping_out : (Z → Y) ≃ cocone :=
+  Definition mapping_out : (Z → Y) ≃ target_cocones :=
     qinvmap_to_equiv {| qim_map := restrict; qim_inv := extend;
                        qim_unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
                        qim_counit := restrict_extend |}.
@@ -1095,8 +1134,8 @@ The logical path of each foundational source is `HoTTM.Foundation` followed by i
 | A construction over an equivalent carrier | `eqv`, `eqvInv`, `equiv_rect e P d`, `transport P (ua e)` |
 | A parameterized structure and its fields | `Prod Inductive`, `S.f`, `S.f_pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
 | A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` or `H_ind` for a section. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
-| A map out of a graph or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `Sequential.incl`, `Sequential.eq_cocone`, `Sequential.rect` and `Sequential.rect_beta_eq_cocone`. [Sequential colimits](../Foundation/Sequential.v) |
-| A map from classes to a set | `SetQuotient R`, `quot a`, `quotient_eq_cocone r`, `SetQuotient_rec R B hB f respect`, `quotient_ump` |
+| A map out of a graph or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `Sequential.incl`, `Sequential.cocone`, `Sequential.rect` and `Sequential.rect_beta_cocone`. [Sequential colimits](../Foundation/Sequential.v) |
+| A map from classes to a set | `SetQuotient R`, `quot a`, `quotient_cocone r`, `SetQuotient_rec R B hB f respect`, `quotient_ump` |
 | A section or a proof on classes | `SetQuotient_rect` for a family of sets. `quotient_ind_prop`, `quotient_ind_prop2`, `quotient_ind_prop3` for families of propositions |
 | A binary map from classes | `quotient_descend2` for a fixed target set. `quotient_binary_operation` for an internal operation. `SetQuotient_rect2` for a family of sets |
 | Information about representatives from class equality | `quotient_effective R e a b` or `quotient_path_equiv R e a b` |
@@ -1118,7 +1157,7 @@ Check (λ n m : ℕ ↦ (n ≤ m)%nat_compare).
 Check (λ (A B C : Type) (e : A ≃ B) (d : B ≃ C) ↦ (d ∘ e)%_equiv).
 Check @eq_dom_rect.
 Check @eq_cod_based_rect.
-Check @SetQuotient_rect_beta_eq_cocone.
+Check @SetQuotient_rect_beta_cocone.
 Check @quotient_ump.
 Check @quotient_ind_prop2.
 Check @quotient_map_compose.

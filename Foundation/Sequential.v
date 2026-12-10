@@ -28,13 +28,12 @@ Section SequentialColimit.
   Definition colimit :=
     FreeEqGrpd@{u u u} 𝒳.
 
-  (* universal map0: 𝒳 → colimit *)
+  (* The legs of the canonical cocone. *)
   Definition incl (n: Nat@{u}) (x: X n): colimit :=
     @FreeEqGrpd.obj@{u u u} 𝒳 (pair@{u} n x).
 
-  (* universal map1: 𝒳 → colimit *)
-  (* rename: eq_cocone *)
-  Definition eq_cocone (n: Nat@{u}) (x: X n) :=
+  (* Compatibility of the legs with a transition, evaluated at x. *)
+  Definition cocone (n: Nat@{u}) (x: X n) :=
     @FreeEqGrpd.mor@{u u u} 𝒳 (pair@{u} n x)
       : (eq@{u} (incl n x) (incl (Nat.succ@{u} n) (f n x))).
 
@@ -47,7 +46,7 @@ Section SequentialColimit.
                 P (incl n x)).
 
     Context (coherence: ∏ (n:Nat@{u}) (x:X n),
-                Sig.lift P (eq_cocone n x) (φ n x)
+                Sig.lift P (cocone n x) (φ n x)
                   (φ (succ@{u} n) (f n x))).
 
     Local Definition obj_method (v: TotX):
@@ -70,8 +69,8 @@ Section SequentialColimit.
 
     Definition rect_beta_incl n x: rect (incl n x) = φ n x := refl _.
 
-    Definition rect_beta_eq_cocone n x:
-      apd rect (eq_cocone n x) = coherence n x :=
+    Definition rect_beta_cocone n x:
+      apd rect (cocone n x) = coherence n x :=
       FreeEqGrpd_compt1 P obj_method mor_method (pair@{u} n x).
   End Elimination.
 
@@ -82,22 +81,22 @@ Section SequentialColimit.
 
     Definition rec : colimit → B :=
       rect (λ _ ↦ B) φ (λ n x ↦
-        (transportconst (eq_cocone n x) (φ n x) · coherence n x)%_eq).
+        (transportconst (cocone n x) (φ n x) · coherence n x)%_eq).
 
     Definition rec_beta_incl n x : rec (incl n x) = φ n x := refl _.
 
-    Definition rec_beta_eq_cocone n x : ap rec (eq_cocone n x) = coherence n x.
+    Definition rec_beta_cocone n x : ap rec (cocone n x) = coherence n x.
     Proof.
-      apply (Eq.lcancel (transportconst (eq_cocone n x) (φ n x))).
-      lhs (apd rec (eq_cocone n x)).
-      - inverse. exact (lower_beta rec (eq_cocone n x)).
-      - exact (rect_beta_eq_cocone (λ _ ↦ B) φ _ n x).
+      apply (Eq.lcancel (transportconst (cocone n x) (φ n x))).
+      lhs (apd rec (cocone n x)).
+      - inverse. exact (lower_beta rec (cocone n x)).
+      - exact (rect_beta_cocone (λ _ ↦ B) φ _ n x).
     Defined.
   End Recursion.
 End SequentialColimit.
 
 Arguments incl {X f} n x.
-Arguments eq_cocone {X f} n x.
+Arguments cocone {X f} n x.
 Arguments rect {X f} P φ coherence z.
 Arguments rec {X f} B φ coherence z.
 
@@ -147,7 +146,7 @@ Defined.
 Definition contract_null_sequence@{u |} {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
   (a : ∏ n, X n) (h : ∏ n x, f n x = a (Nat.succ n)) : contr_pred (colimit X f).
 Proof.
-  pose (i := @incl X f). pose (g := @eq_cocone X f).
+  pose (i := @incl X f). pose (g := @cocone X f).
   refine '(@Sig.pair _ (λ c ↦ ∏ z, c = z) (i Nat.zero (a Nat.zero))
     (λ z ↦ (rect (λ t ↦ t = i Nat.zero (a Nat.zero)) (stage_contraction f i g a h) _ z)⁻¹%_eq)).
   exact (λ n x ↦ lift_eq_to_center (g n x) (stage_contraction_natural f i g a h n x)).
@@ -163,22 +162,23 @@ Section FiberInduction.
     (P : colimit@{h} X f → Type).
   Definition total_stage n := ∑ x : X n, P (@incl@{h} X f n x).
   Definition total_f n (v : total_stage n) : total_stage (Nat.succ n) :=
-    (f n v.1, transport P (eq_cocone n v.1) v.2).
+    (f n v.1, transport P (cocone n v.1) v.2).
   Definition total_incl n (v : total_stage n) : ∑ z, P z :=
     (@incl@{h} X f n v.1,v.2).
-  Definition total_eq_cocone n (v : total_stage n) :
+  (* Compatibility of the total-space legs over the base cocone. *)
+  Definition total_cocone n (v : total_stage n) :
     total_incl n v = total_incl (Nat.succ n) (total_f n v) :=
-    Sig.path (eq_cocone n v.1) (refl _).
+    Sig.path (cocone n v.1) (refl _).
   Definition total_rect (Q : (∑ z, P z) → Type)
     (point : ∏ n v, Q (total_incl n v))
-    (coherence : ∏ n v, Sig.lift Q (total_eq_cocone n v) (point n v) (point (Nat.succ n) (total_f n v)))
+    (coherence : ∏ n v, Sig.lift Q (total_cocone n v) (point n v) (point (Nat.succ n) (total_f n v)))
     (v : ∑ z, P z) : Q v.
   Proof.
     elim v using Sig.Sig_rect. intro z.
     refine '(@rect X f (λ t ↦ ∏ r : P t, Q (t,r)) _ _ z).
     - intros n x r. exact (point n (x,r)).
-    - intros n x. apply (eqv (lift_forall_equiv (B:=P) (C:=Q) (p:=eq_cocone n x))).
-      intros r s d. change (transport P (eq_cocone n x) r = s) in d.
+    - intros n x. apply (eqv (lift_forall_equiv (B:=P) (C:=Q) (p:=cocone n x))).
+      intros r s d. change (transport P (cocone n x) r = s) in d.
       elim d using eq_dom_rect.
       exact (coherence n (x,r)).
   Defined.

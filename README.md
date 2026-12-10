@@ -6,7 +6,9 @@ HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. 
 
 HoTTM uses dependent type theory as a language for doing mathematics. An equality belongs to the theory and permits substitution in every dependent construction. A geometric model can interpret it as a path. A topological space, by contrast, carries an explicitly specified topology. The distinction matters when choosing what data to ask for in a theorem.
 
-A universal property often explains a construction more directly than its generators alone. For a sequential colimit, the stage inclusions form a cocone. To define a map out, give maps from the stages and an equality making each transition commute. For an identification of types, an equivalence gives an equality by univalence. A single substitution can then carry a construction and its laws across that identification. Trocq supports transfer along registered correspondences, including cases where the actual maps matter. [Mathematical terminology](docs/terminology.md) · [Substitution and structures](docs/HoTTM-manual.md#substitution) · [Transfer](docs/trocq-tutorial.md)
+A universal property often explains a construction more directly than its generators alone. For a sequential colimit, the stage inclusions are the legs of the canonical cocone. Inside the colimit, the inclusion of $x$ at stage $n$ equals the inclusion of its transition image at stage $n+1$. To define a map out, give maps from the stages and an equality making each transition commute. For an identification of types, an equivalence gives an equality by univalence. A single substitution can then carry a construction and its laws across that identification. Trocq supports transfer along registered correspondences, including cases where the actual maps matter. [Substitution and structures](docs/HoTTM-manual.md#substitution) · [Transfer](docs/trocq-tutorial.md)
+
+The introductory dictionary starts with types and elements, indexed families, sections and total objects. Its first two columns translate between the languages of dependent type theory, HoTT, category theory and ordinary mathematics. The third gives the corresponding HoTTM notation and declarations. The entry for a sequential colimit, for example, distinguishes its canonical legs and their compatibility from the complete cocone. [Mathematical terminology](docs/terminology.md) · [Introductory table in the manual](docs/HoTTM-manual.md#mathematical-language)
 
 ## Mathematical developments
 
@@ -52,7 +54,7 @@ For individual checks, enter `nix develop` and run the matching target.
 | --- | --- |
 | `make -j8 foundations` | Build the foundational chain through `HigherInductives`. |
 | `make -j8 integration` | Check public imports, computation rules, tactics and the general topology client. |
-| `dune build @docs/examples/runtest` | Compile the manual examples and compare them with the text. |
+| `dune build @docs/examples/runtest` | Compile the manual examples and check the shared introductory table. |
 | `make -j8 trocq` | Build the core and install the vendored Trocq backend in the local cache. |
 | `make -j8 check-isolated` | Build and test Trocq with a private installation and check its compiled proofs. |
 

@@ -29,8 +29,8 @@ Section Attaching.
   Definition attach_left (x : X) := q (Sum.inl x).
   Definition attach_right (y : Y) := q (Sum.inr y).
   (* The two canonical maps agree on the attaching subspace. *)
-  Definition attach_eq_cocone (a : ∑ x, A x) : attach_left a.1 = attach_right (f a) :=
-    quotient_eq_cocone (attach_edge f a).
+  Definition attach_cocone (a : ∑ x, A x) : attach_left a.1 = attach_right (f a) :=
+    quotient_cocone (attach_edge f a).
   Definition attach_outside (z : ∑ x, complement A x) := attach_left z.1.
 
   (** Compatible predicates descend to the set quotient. Their restrictions
@@ -75,7 +75,7 @@ Section Attaching.
     { apply subset_ext.
       - refine '(quotient_ind_prop (λ z ↦ forall_hprop (λ _ : D z ↦ image_pred attach_right z)) _).
         intros [x|y].
-        + intro a. exact (ptr {| Fiber.pt := f (x,a); Fiber.eq := (attach_eq_cocone (x,a))⁻¹%_eq |}).
+        + intro a. exact (ptr {| Fiber.pt := f (x,a); Fiber.eq := (attach_cocone (x,a))⁻¹%_eq |}).
         + intro u. exact (ptr {| Fiber.pt := y; Fiber.eq := refl _ |}).
       - intros z e. refine '(PropTrunc_rec (isprop (D z)) _ e). intros [y t].
         exact (transport (λ w ↦ hprop (D w)) t One.pt). }

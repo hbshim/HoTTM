@@ -17,7 +17,7 @@ For a descent datum, the family computes on point constructors. Transport along 
 
 `small_sigma@{i j h}` takes the levels of the small representatives, the given types and a common upper bound. `locally_small@{i j h d}` gives the natural number counting iterations its own level `d`. Computing `index_nat@{i j}` produces a natural number at level `j` from a truncation index at `i`. The foundational predicate `truncated` takes its index at `Set`. [Small types](../Mathematics/SmallTypes.v) · [Truncation levels](../Mathematics/TruncationLevels.v)
 
-For a sequence of types, a cocone in `B` supplies a map `φ n : X n → B` at each stage and an equality `φ n x = φ (Nat.succ n) (f n x)` for each transition. The equivalence `sequential_maps_equiv` sends this data to a map out of the colimit. Its inverse restricts a map along `incl` and applies it to `eq_cocone`. The target may be any type. When it is a proposition, `colimit_maps_to_prop` needs only the stage maps. [Sequential colimits](../Mathematics/SequentialColimits.v)
+For a sequence of types, a cocone in `B` supplies a map `φ n : X n → B` at each stage and an equality `φ n x = φ (Nat.succ n) (f n x)` for each transition. The equivalence `sequential_maps_equiv` sends this data to a map out of the colimit. Its inverse restricts a map `k` along `incl` and records `ap k (Sequential.cocone n x)` as the compatibility of the restricted legs. The target may be any type. When it is a proposition, `colimit_maps_to_prop` needs only the stage maps. [Sequential colimits](../Mathematics/SequentialColimits.v)
 
 Digit operations live in `HoTTM.Infra.DecimalDigits` and `HoTTM.Infra.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
 

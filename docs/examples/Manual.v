@@ -175,14 +175,14 @@ Definition class_of : ℕ → Q := @quot ℕ same.
 Definition one := Nat.succ Nat.zero.
 Definition three := Nat.succ (Nat.succ one).
 Example three_is_one : class_of three = class_of one :=
-  @quotient_eq_cocone ℕ same three one (refl Two.one).
+  @quotient_cocone ℕ same three one (refl Two.one).
 
 Definition read_bit : Q → Two :=
   SetQuotient_rec same Two bit_set parity (λ n m r ↦ r).
 Example read_point (n : ℕ) : read_bit (class_of n) = parity n := refl _.
 Example read_edge (n m : ℕ) (r : same n m) :
-  ap read_bit (@quotient_eq_cocone ℕ same n m r) = r :=
-  SetQuotient_rec_beta_eq_cocone same Two bit_set parity (λ a b s ↦ s) n m r.
+  ap read_bit (@quotient_cocone ℕ same n m r) = r :=
+  SetQuotient_rec_beta_cocone same Two bit_set parity (λ a b s ↦ s) n m r.
 
 Definition recover (n m : ℕ) (p : class_of n = class_of m) : same n m :=
   (quotient_effective parity_relation parity_equivalence n m).1 p.
@@ -227,9 +227,9 @@ Definition answer (x y : Q) : (read_bit x = read_bit y) → Two :=
     (λ u v ↦ forall_is_set (λ _ ↦ bit_set))
     (λ n m _ ↦ parity n)
     (λ n n' m r ↦ lift_answer (λ z ↦ read_bit z = parity m)
-      (@quotient_eq_cocone ℕ same n n' r) r)
+      (@quotient_cocone ℕ same n n' r) r)
     (λ n m m' r ↦ lift_answer (λ z ↦ parity n = read_bit z)
-      (@quotient_eq_cocone ℕ same m m' r) (refl (parity n))) x y.
+      (@quotient_cocone ℕ same m m' r) (refl (parity n))) x y.
 
 Example answer_point (n m : ℕ) (p : parity n = parity m) :
   answer (class_of n) (class_of m) p = parity n := refl _.
@@ -477,14 +477,14 @@ Definition residues : Monoid Q :=
       (λ n m k ↦ ap class_of (add_assoc n m k))).
 
 Example adding_odd_twice : Monoid.op residues (class_of one) (class_of three) = zero_class :=
-  @quotient_eq_cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
+  @quotient_cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
 
 Definition pick : Two → ℕ := Two.Two_rect (λ _ ↦ ℕ) Nat.zero one.
 Definition read_pick (b : Two) : parity (pick b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
-    (λ n ↦ @quotient_eq_cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
+    (λ n ↦ @quotient_cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
   qinvmap_to_equiv {| qim_map := read_bit; qim_inv := λ b ↦ class_of (pick b);
                      qim_unit := representative; qim_counit := read_pick |}.
@@ -496,20 +496,20 @@ Section Span.
   Context {A B C : Type} (f : C → A) (g : C → B) (Y : Type).
   Local Notation Z := (JoinSpan A B C f g).
   Local Notation line := (@seam A B C f g).
-  Local Notation cocone := (∑ l : A → Y, ∑ r : B → Y, ∏ c, l (f c) = r (g c)).
-  Definition restrict (k : Z → Y) : cocone :=
+  Local Notation target_cocones := (∑ l : A → Y, ∑ r : B → Y, ∏ c, l (f c) = r (g c)).
+  Definition restrict (k : Z → Y) : target_cocones :=
     (λ a ↦ k (incl_l a), (λ b ↦ k (incl_r b), λ c ↦ ap k (line c))).
-  Definition extend (d : cocone) : Z → Y :=
+  Definition extend (d : target_cocones) : Z → Y :=
     @JoinSpan_rec A B C f g Y d.1 d.2.1 d.2.2.
-  Definition seam_rule (d : cocone) (c : C) : ap (extend d) (line c) = d.2.2 c :=
+  Definition seam_rule (d : target_cocones) (c : C) : ap (extend d) (line c) = d.2.2 c :=
     @JoinSpan_rec_beta_seam A B C f g Y d.1 d.2.1 d.2.2 c.
-  Example left_rule (d : cocone) (a : A) : extend d (incl_l a) = d.1 a := refl _.
-  Example right_rule (d : cocone) (b : B) : extend d (incl_r b) = d.2.1 b := refl _.
+  Example left_rule (d : target_cocones) (a : A) : extend d (incl_l a) = d.1 a := refl _.
+  Example right_rule (d : target_cocones) (b : B) : extend d (incl_r b) = d.2.1 b := refl _.
 
-  Definition restrict_extend (d : cocone) : restrict (extend d) = d.
+  Definition restrict_extend (d : target_cocones) : restrict (extend d) = d.
   Proof.
     elim d using Sig.Sig_rect. intros l v. elim v using Sig.Sig_rect. intros r w.
-    apply (ap (λ k : ∏ c, l (f c) = r (g c) ↦ ((l, (r, k)) : cocone))).
+    apply (ap (λ k : ∏ c, l (f c) = r (g c) ↦ ((l, (r, k)) : target_cocones))).
     exact (funext_equiv _ _ (seam_rule (l, (r, w)))).
   Defined.
 
@@ -524,7 +524,7 @@ Section Span.
     - simplify_concat. exact (refl _).
   Defined.
 
-  Definition mapping_out : (Z → Y) ≃ cocone :=
+  Definition mapping_out : (Z → Y) ≃ target_cocones :=
     qinvmap_to_equiv {| qim_map := restrict; qim_inv := extend;
                        qim_unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
                        qim_counit := restrict_extend |}.
@@ -675,7 +675,7 @@ Check (λ n m : ℕ ↦ (n ≤ m)%nat_compare).
 Check (λ (A B C : Type) (e : A ≃ B) (d : B ≃ C) ↦ (d ∘ e)%_equiv).
 Check @eq_dom_rect.
 Check @eq_cod_based_rect.
-Check @SetQuotient_rect_beta_eq_cocone.
+Check @SetQuotient_rect_beta_cocone.
 Check @quotient_ump.
 Check @quotient_ind_prop2.
 Check @quotient_map_compose.

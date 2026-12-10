@@ -28,7 +28,7 @@ For `Sequential.v`, Rocq checked all 25 transparent functions against the opposi
 
 | Exported declaration | Original levels / constraints | Revised levels / constraints | Meaning |
 | --- | ---: | ---: | --- |
-| `Sequential.eq_cocone` | 1 / 0 | 1 / 0 | The diagram and colimit share the specified level. |
+| `Sequential.cocone` | 1 / 0 | 1 / 0 | The diagram and colimit share the specified level. |
 | `Sequential.rect` | 3 / 2 | 3 / 2 | Carrier and motive have a common upper bound. |
 | `PropTrunc_rec` | 4 / 4 | 4 / 3 | Keeps a separately chosen truncation level and the former upper bound. |
 | `PropTrunc_ump` | 7 / 9 | 7 / 8 | The recursor can use the already available level of its function space. |

@@ -11,8 +11,8 @@ SHAPES = {
     "Circle": (["base"], ["loop"]),
     "Suspension": (["north", "south"], ["merid"]),
     "WitnessPaths": (["obj"], ["mor"]),
-    "Coequalizer": (["coeq"], ["coequalizer_eq_cocone"]),
-    "Pushout": (["pushl", "pushr"], ["pushout_eq_cocone"]),
+    "Coequalizer": (["coeq"], ["coequalizer_cocone"]),
+    "Pushout": (["pushl", "pushr"], ["pushout_cocone"]),
 }
 MOR = "FreeEqGrpd.mor"
 BETA = "FreeEqGrpd_compt1"
@@ -145,7 +145,7 @@ def inspect(directory, evidence):
               "EqCube.fill_left", "EqCube.of_boundary", "DepEqCube.fill_back", "PropTrunc",
               "transportconst", "lower_beta", "Sig.base_change", "Sig.ap_pr1_base_change", "Sig.lift_rect", "Sig.path", "Sig.ap_pr1_path"]
     reflected = ["PropTrunc_isprop", "SetTrunc", "SetTrunc_rect", "SetTrunc_isSet", "SetQuotient",
-                 "SetQuotient_rect", "SetQuotient_rect_beta_eq_cocone", "quotient_effective", "quotient_descend2",
+                 "SetQuotient_rect", "SetQuotient_rect_beta_cocone", "quotient_effective", "quotient_descend2",
                  "SetQuotient_rect2", "quotient_factor_embedding", "quotient_map_compose", "quotient_path_equiv",
                  "rel_comp", "corestrict_surjective", "quotient_surjective"]
     math = dict.fromkeys(closed, frozenset())

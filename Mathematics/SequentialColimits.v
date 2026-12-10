@@ -6,24 +6,25 @@ From HoTTM.Foundation Require Import Sequential.
 From HoTTM.Mathematics Require Import IdentityFamilies.
 
 (** A cocone consists of a map from each stage and a chosen equality for
-    each transition. Precomposition with the canonical cocone recovers both. *)
+    each transition. The pair of [incl] and [cocone] gives the canonical
+    cocone. Restricting a map along it recovers both components. *)
 Definition sequential_maps_equiv {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
   (B : Type) :
   (∑ φ : ∏ n, X n → B, ∏ n x, φ n x = φ (Nat.succ n) (f n x)) ≃ (colimit X f → B).
 Proof.
   apply qinvmap_to_equiv.
   refine '{| qim_map := λ s ↦ rec B s.1 s.2;
-             qim_inv := λ k ↦ (λ n x ↦ k (incl n x), λ n x ↦ ap k (eq_cocone n x));
+             qim_inv := λ k ↦ (λ n x ↦ k (incl n x), λ n x ↦ ap k (cocone n x));
              qim_unit := _; qim_counit := _ |}.
   - intros [φ h]. apply (eqvInv (equiv_sig_eq _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
     apply (eqv (funext_equiv _ _)). intro n.
     apply (eqv (funext_equiv _ _)). intro x.
-    exact ((rec_beta_eq_cocone X f B φ h n x)⁻¹%_eq).
+    exact ((rec_beta_cocone X f B φ h n x)⁻¹%_eq).
   - intro k. apply (eqv (funext_equiv _ _)).
     refine '(rect (λ z ↦ _ = _) (λ _ _ ↦ refl _) _). intros n x.
     apply (eqv (lift_eq_between_maps_boundary _ _ _)).
-    exact (Eq.unit _ · (rec_beta_eq_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.
+    exact (Eq.unit _ · (rec_beta_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.
 Defined.
 
 Definition colimit_maps_to_prop@{i j h +} {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ@{i} n))
