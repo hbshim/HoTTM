@@ -1,0 +1,63 @@
+name: Verify published HoTTM on Linux
+run-name: Ubuntu verification of 706207a
+
+on:
+  push:
+    branches: [verify/linux-706207a]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      HOTTM_REVISION: 706207af9edcda885558b1060a260402022780b6
+    steps:
+      - name: Clone 706207a and verify the empty HoTTM cache
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_KIND" = github-hosted
+          test "$RUNNER_OS/$RUNNER_ARCH" = Linux/X64
+          test -z "$(ls -A .)"
+          git clone --quiet --no-checkout https://github.com/hbshim/HoTTM.git .
+          git checkout --quiet --detach "$HOTTM_REVISION"
+          test "$(git rev-parse HEAD)" = "$HOTTM_REVISION"
+          test -z "$(git status --porcelain)"
+          test -z "$(find . -type f \( -name '*.vo' -o -name '*.vos' -o -name '*.cmxs' \) -print -quit)"
+          build_root=$(mktemp -d "$RUNNER_TEMP/hottm.XXXXXXXX")
+          test -z "$(ls -A "$build_root")"
+          printf 'HOTTM_BUILD_ROOT=%s\n' "$build_root" >> "$GITHUB_ENV"
+          printf 'Tested commit `%s` on %s %s (%s). HoTTM cache was empty.\n' \
+            "$(git rev-parse HEAD)" "$RUNNER_OS" "$RUNNER_ARCH" "$RUNNER_KIND" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Full build
+        run: nix develop --command make -j8 all 2>&1 | tee "$RUNNER_TEMP/hottm.log"
+
+      - name: Integration tests
+        run: nix develop --command make -j8 integration 2>&1 | tee "$RUNNER_TEMP/hottm.log"
+
+      - name: Isolated Trocq checks
+        run: nix develop --command make -j8 check-isolated 2>&1 | tee "$RUNNER_TEMP/hottm.log"
+
+      - name: Verify the source after the build
+        run: |
+          test "$(git rev-parse HEAD)" = "$HOTTM_REVISION"
+          test -z "$(git status --porcelain)"
+          git log -1 --format='%H %s'
+
+      - name: Report a build error
+        if: failure()
+        run: |
+          if [[ -s "$RUNNER_TEMP/hottm.log" ]]; then
+            grep -Em4 -A2 '^(Error:|error:|Fatal error:|Traceback)' "$RUNNER_TEMP/hottm.log" |
+              sed 's/^/::error::/' || true
+          fi
