@@ -233,7 +233,9 @@ Section RelationWitnesses.
   Example bireflexivity_condition :
     BiReflexive_Relation.pred A R = (∏ x y, (x = y) ↔ (R x y)) := refl _.
   Example asymmetry_condition :
-    Assymetric_Relation.pred A R = (∏ x y, R x y → ¬ (R y x)) := refl _.
+    Asymmetric_Relation.pred A R = (∏ x y, R x y → ¬ (R y x)) := refl _.
+  Example asymmetry_witness (h : asymmetric R) :
+    Asymmetric_Relation.asymmetricity (Asymmetric_Relation.Build_Asymmetric_Relation A R h) = h := refl _.
   Example antisymmetry_condition :
     Antisymmetric_Relation.pred A R = (∏ x y, (R x y) × (R y x) → x = y) := refl _.
   Example antitransitivity_condition :

@@ -60,7 +60,7 @@ Section RelationPredicates.
 
   Definition symmetric := (∏ (x y:A), R x y → R y x).
 
-  Definition assymetric := (∏ (x y:A), (R x y) → ¬ (R y x)).
+  Definition asymmetric := (∏ (x y:A), (R x y) → ¬ (R y x)).
 
   Definition antisymmetric := (∏ (x y:A), (R x y) × (R y x) → (x = y)).
 
@@ -114,10 +114,10 @@ Prod Inductive Symmetric_Relation :=
     symmetricity: symmetric relation;
   }.
 
-Prod Inductive Assymetric_Relation :=
+Prod Inductive Asymmetric_Relation :=
   { type: Type;
     relation: Relation type type;
-    assymetricity: assymetric relation;
+    asymmetricity: asymmetric relation;
   }.
 
 Prod Inductive Antisymmetric_Relation :=
@@ -300,7 +300,7 @@ Arguments eqv_trans {A R} e.
 (* Definition eq_eqv {A : Type} : Equivalence (@eq A) :=
      Build_Equivalence (@eq A) (Build_Reflexive (@eq A) refl) _ _. *)
 
-Definition Asymmetric {A:Type} (R: Relation A A) := Assymetric_Relation.pred A R.
+Definition Asymmetric {A:Type} (R: Relation A A) := Asymmetric_Relation.pred A R.
 
 Definition Antisymmetric {A:Type} (R: Relation A A) := Antisymmetric_Relation.pred A R.
 

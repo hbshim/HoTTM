@@ -98,7 +98,7 @@ For an endorelation `R : Relation A A`, each bundle `S` below stores the carrier
 | `coreflexive` | `CoReflexive_Relation` | `coreflexivity` |
 | `bireflexive` | `BiReflexive_Relation` | `bireflexivity` |
 | `symmetric` | `Symmetric_Relation` | `symmetricity` |
-| `assymetric` | `Assymetric_Relation` | `assymetricity` |
+| `asymmetric` | `Asymmetric_Relation` | `asymmetricity` |
 | `antisymmetric` | `Antisymmetric_Relation` | `antisymmetricity` |
 | `transitive` | `Transitive_Relation` | `transitivity` |
 | `antitransitive` | `AntiTransitive_Relation` | `antitransitivity` |
