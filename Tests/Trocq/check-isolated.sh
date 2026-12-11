@@ -11,15 +11,14 @@ mkdir -p "$work/vendor/trocq"
 echo "Isolated Trocq build: $work"
 
 printf '%s\n' "$bootstrap_sources" | rsync -a --files-from=- ./ "$work/"
-rsync -aR Makefile dune-project tools/live-build.py \
+rsync -aR Makefile dune dune-project tools/live-build.py \
   Infra/dune Infra/Tactics.v Infra/Core/dune Infra/Core/*.v \
+  Infra/HIT/plugin/dune Infra/HIT/plugin/*.mlg Infra/HIT/plugin/*.ml \
   Infra/Predicates/plugin/dune Infra/Predicates/plugin/*.mlg Infra/Predicates/plugin/*.ml \
   Infra/Trocq/Bridge.v Infra/Trocq/plugin/dune Infra/Trocq/plugin/*.mlg Infra/Trocq/plugin/*.ml \
   Tests/Trocq/*.v Tests/Trocq/Frozen/*.v Tests/Integration/Predicates.v Tests/Integration/InverseStructures.v \
   Tests/Integration/check-predicate-state.py \
   Tests/Trocq/*.py Tests/Trocq/check-kernel.sh Tests/Trocq/audit/*.mlg "$work/"
-# The source-only fixture owns its own module list and theory closure.
-cp Tests/Trocq/fixture.dune "$work/dune"
 (
   cd vendor/trocq
   rsync -aR --include='*/' --include='/std/generic/inductives' \
@@ -59,6 +58,24 @@ python3 Tests/Trocq/check-backend-handoff.py "$make_command" > "$reports/backend
   exit 1
 }
 echo "Verified same-path Elpi handoff and Trocq reuse. Report: $reports/backend-handoff.log"
+
+# Only this disposable source tree gets the alternate name. A newly started
+# editor must rebuild the native generator before it processes the declaration.
+generator=Infra/Predicates/plugin/derive_predicates.ml
+sed 's/Id.of_string "pred"/Id.of_string "reload_probe"/' "$generator" > "$work/probe.ml.tmp"
+mv "$work/probe.ml.tmp" "$generator"
+cat > "$reports/PluginReload.v" <<'ROCQ'
+From HoTTM.Foundation Require Import BasicTypes.
+Prod Inductive ReloadProbe (A : Type) := make { witness : A }.
+Check ReloadProbe.witness.
+Check ReloadProbe.reload_probe.
+Fail Check ReloadProbe.pred.
+ROCQ
+dune rocq top Foundation/Equality.v -- -batch -l "$reports/PluginReload.v" > "$reports/plugin-reload.log" 2>&1 || {
+  cat "$reports/plugin-reload.log" >&2
+  exit 1
+}
+echo "Verified native predicate rebuild through a fresh Dune toplevel."
 
 # Keep the complete workspace on failure, and only the reports on success.
 cd "$reports"

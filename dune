@@ -8,3 +8,12 @@
  (theories Ltac2 HoTTM.Infra elpi_elpi elpi Trocq)
  (rocqdep_flags (:standard -exclude-dir Core))
  (flags (:standard -exclude-dir Core -emacs -noinit -bytecode-compiler yes)))
+
+; rocq dep reports absolute Findlib paths for an external build directory.
+; Build the native archives before Dune exposes their package metadata.
+(rule
+ (target META.HoTTM.template)
+ (deps %{lib:HoTTM.predicates:hottm_predicates.cmxs}
+       %{lib:HoTTM.ua:hottm_ua.cmxs}
+       %{lib:HoTTM.hits:hottm_hits.cmxs})
+ (action (write-file %{target} "# DUNE_GEN\n")))

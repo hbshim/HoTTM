@@ -19,7 +19,7 @@ Start a Rocq-aware editor in the development shell after the first build. The sh
 dune rocq top Mathematics/MapRelations.v
 ```
 
-After rebuilding an OCaml plugin, restart the Rocq process so that it loads the new native library. In the development shell, `ocamlfind query HoTTM.predicates` should resolve to `$DUNE_BUILD_DIR/install/default/lib/HoTTM/predicates`. The live predicate check declares new structures through the same Dune toplevel used by editors. [Predicate check](../Tests/Integration/LivePredicates.v)
+A fresh Dune toplevel rebuilds edited native plugins through their Findlib package metadata. Restart an open prover after an OCaml edit. Before invoking a bare `rocq c` or `rocq repl` after such an edit, run `dune build HoTTM.install` or the usual Make build. In the development shell, `ocamlfind query HoTTM.predicates` should resolve to `$DUNE_BUILD_DIR/install/default/lib/HoTTM/predicates`. The live predicate check declares new structures through the same Dune toplevel used by editors. [Predicate check](../Tests/Integration/LivePredicates.v)
 
 ## Incremental and clean builds
 

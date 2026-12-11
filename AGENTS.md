@@ -90,7 +90,7 @@ Enter `nix develop` at the repository root. Keep the required tools and native d
 
 After a substantial foundation or plugin revision, build and run integration from a source-only checkout with a new, empty build directory. Verify the exact tree intended for publication. Record the systems actually tested and distinguish evaluation of a platform configuration from execution there. Keep the ordinary cache available when investigating incremental behavior.
 
-Check a change to a native generator by declaring fresh objects in a newly started Rocq process and through `dune rocq top`. Compiled libraries retain their original generated constants. For a reported editor discrepancy, compare the library actually opened by the compiler, the editor and Make, together with its resolved path and digest. Compare mathematical behavior across hosts. Keep compiled plugins and Rocq objects outside synchronized sources, including private audit builds.
+Check a change to a native generator by declaring fresh objects in a newly started Rocq process and through `dune rocq top`. Exercise a source edit directly through the Dune toplevel in the disposable isolated workspace. Compiled libraries retain their original generated constants. For a reported editor discrepancy, compare the library actually opened by the compiler, the editor and Make, together with its resolved path and digest. Compare mathematical behavior across hosts. Keep compiled plugins and Rocq objects outside synchronized sources, including private audit builds.
 
 - `make -j8 trocq` builds the core and refreshes the live backend in `.trocq-dev/`.
 - `make -j8 check-isolated` runs regressions against a private installation.
