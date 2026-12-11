@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 
-# One public term (or notation) per stage, including the two aggregate imports.
+# Each stage lists the public terms or notations its clients should see.
 STAGES = [
     ("Notations", "(∏ A : Type, A)"),
     ("BasicTypes", "@Sig.pair"),
@@ -14,8 +14,7 @@ STAGES = [
     ("Homotopy", "@homotopy"),
     ("Equivalence", "@funext_equiv"),
     ("EqSquare", "@DepEqSq"),
-    ("EqCube", "@DepEqCube"),
-    ("CubicalPaths", "@EqCube.fill_left"),
+    ("EqCube", "@DepEqCube", "@EqCube.fill_left"),
     ("Logic", "hProp"),
     ("Set", "@isSet"),
     ("NaturalNumber", "@nat_add"),
@@ -48,7 +47,7 @@ Proof. trocq_path p in x as y. exact y. Defined.
 def main():
     source = Path(__file__).resolve().parents[2] / "Foundation"
     root = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
-    modules = [name for name, _ in STAGES]
+    modules = [stage[0] for stage in STAGES]
     documented = re.findall(r"^\| \d+ \| \[(\w+)\.v\]", (source / "Dependencies.md").read_text(), re.M)
     if documented != modules:
         raise ValueError("Foundation/Dependencies.md and the tested stages differ")
@@ -60,7 +59,7 @@ def main():
              "-Q", root / "Infra/Core", "HoTTM.Infra"]
     with tempfile.TemporaryDirectory() as tmp:
         client = Path(tmp) / "Client.v"
-        for i, (name, _) in enumerate(STAGES):
+        for i, name in enumerate(modules):
             glob = (root / "Foundation" / (name + ".glob")).read_text()
             if re.search(r"^R\d+:\d+ Trocq\.HoTTNotations \S+ .* not$", glob, re.M):
                 raise ValueError(f"{name} resolved mathematical notation through Trocq")
@@ -68,7 +67,7 @@ def main():
             expected = modules[max(0, i - 1):i]
             if requires != expected:
                 raise ValueError(f"{name} directly requires {requires}, expected {expected}")
-            checks = "".join(f"Check {term}.\n" for _, term in STAGES[:i + 1])
+            checks = "".join(f"Check {term}.\n" for stage in STAGES[:i + 1] for term in stage[1:])
             if i >= modules.index("BasicTypes"):
                 checks += PREDICATES
             if i >= modules.index("Logic"):

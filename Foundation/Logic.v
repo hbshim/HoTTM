@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Export CubicalPaths.
+From HoTTM.Foundation Require Export EqCube.
 (* Keep the foundation's equality notation when opening the transfer commands. *)
 From Trocq Require Export -(notations) Trocq.
 From HoTTM.Infra Require Export Datatypes.

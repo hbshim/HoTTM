@@ -48,7 +48,7 @@ Name a namespace for the mathematical object. Use its file module where sufficie
 
 ## Foundational order
 
-Give each mathematical file in `Foundation/` one direct foundational import, exporting its immediate predecessor. Load infrastructure once at the earliest stage that supplies its mathematics. Keep [the foundational order](Foundation/Dependencies.md) and its fresh-client regression current whenever the order or the availability of infrastructure changes.
+Give each mathematical file in `Foundation/` one direct foundational import, exporting its immediate predecessor. Add a stage when it introduces mathematics, notation or infrastructure that later files need. Load infrastructure once at the earliest stage that supplies its mathematics. Keep [the foundational order](Foundation/Dependencies.md) and its fresh-client regression current whenever the order or the availability of infrastructure changes.
 
 ## Source ownership
 

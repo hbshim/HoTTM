@@ -11,19 +11,18 @@ Each file exports the preceding row. Importing a row makes every earlier row ava
 | 5 | [Equivalence.v](Equivalence.v) | Equivalences, univalence and function extensionality. Equivalence tactics. Last mathematical prerequisite for building Trocq. |
 | 6 | [EqSquare.v](EqSquare.v) | Equality squares, dependent squares and their elementary operations. |
 | 7 | [EqCube.v](EqCube.v) | Equality cubes and dependent cubes with specified square faces. |
-| 8 | [CubicalPaths.v](CubicalPaths.v) | Public import for the cumulative square and cube calculus. |
-| 9 | [Logic.v](Logic.v) | Propositions, decidability, classical principles and logical equivalences. Trocq, its univalence bridge, and logic tactics. |
-| 10 | [Set.v](Set.v) | The predicate that a type is a set. |
-| 11 | [NaturalNumber.v](NaturalNumber.v) | Arithmetic, order and numeral interpretation for natural numbers. |
-| 12 | [Relation.v](Relation.v) | Relations, bundled conditions and their witnesses, symmetry, transitivity and equivalence relations. |
-| 13 | [FreeEqGrpd.v](FreeEqGrpd.v) | Graphs, their freely generated equality groupoids, and relation presentations. Graph elimination tactics. |
-| 14 | [TypeSequence.v](TypeSequence.v) | Sequential colimits, their cocone, elimination and computation. |
-| 15 | [PropositionalTruncation.v](PropositionalTruncation.v) | Propositional reflection constructed from a type sequence, with its elimination and computation rules. |
-| 16 | [SmallImage.v](SmallImage.v) | Small images and their factorization. |
-| 17 | [Truncation.v](Truncation.v) | Truncation levels, set reflection, and universal properties. |
-| 18 | [Quotient.v](Quotient.v) | Set quotients of relations, elimination and computation on representatives. |
-| 19 | [RelationalComposition.v](RelationalComposition.v) | Composition of proposition-valued relations, images and quotient factorization. |
-| 20 | [HigherInductives.v](HigherInductives.v) | The `Higher Inductive` command and the standard interval, circle, suspension, coequalizer and pushout. |
+| 8 | [Logic.v](Logic.v) | Propositions, decidability, classical principles and logical equivalences. Trocq, its univalence bridge, and logic tactics. |
+| 9 | [Set.v](Set.v) | The predicate that a type is a set. |
+| 10 | [NaturalNumber.v](NaturalNumber.v) | Arithmetic, order and numeral interpretation for natural numbers. |
+| 11 | [Relation.v](Relation.v) | Relations, bundled conditions and their witnesses, symmetry, transitivity and equivalence relations. |
+| 12 | [FreeEqGrpd.v](FreeEqGrpd.v) | Graphs, their freely generated equality groupoids, and relation presentations. Graph elimination tactics. |
+| 13 | [TypeSequence.v](TypeSequence.v) | Sequential colimits, their cocone, elimination and computation. |
+| 14 | [PropositionalTruncation.v](PropositionalTruncation.v) | Propositional reflection constructed from a type sequence, with its elimination and computation rules. |
+| 15 | [SmallImage.v](SmallImage.v) | Small images and their factorization. |
+| 16 | [Truncation.v](Truncation.v) | Truncation levels, set reflection, and universal properties. |
+| 17 | [Quotient.v](Quotient.v) | Set quotients of relations, elimination and computation on representatives. |
+| 18 | [RelationalComposition.v](RelationalComposition.v) | Composition of proposition-valued relations, images and quotient factorization. |
+| 19 | [HigherInductives.v](HigherInductives.v) | The `Higher Inductive` command and the standard interval, circle, suspension, coequalizer and pushout. |
 
 The predicate plugin links against Rocq’s vernacular API. When a completion needs several fields it uses `Sig.Sig`, and when it needs none it uses `One.One` at `Set`. Both are defined in `BasicTypes`, which loads the plugin once. The optional `HoTTM.Infra.Predicates` entry point also requires that file.
 

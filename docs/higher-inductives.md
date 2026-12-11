@@ -6,7 +6,7 @@ For the command and the mathematical library together, use the following import.
 From HoTTM.Foundation Require Import HigherInductives.
 ```
 
-For relations, images, and quotients, import `HoTTM.Foundation.RelationalComposition`. For the cubical equality algebra, import `HoTTM.Foundation.CubicalPaths`. For both graph presentations, import `HoTTM.Foundation.FreeEqGrpd`. This import is independent of the HIT declaration plugin. All use HoTTM's identity type. The operational tests use the same public imports as clients. [Worked examples](../Tests/Integration/HigherInductives.v)
+For relations, images, and quotients, import `HoTTM.Foundation.RelationalComposition`. For the cubical equality algebra, import `HoTTM.Foundation.EqCube`. For both graph presentations, import `HoTTM.Foundation.FreeEqGrpd`. This import is independent of the HIT declaration plugin. All use HoTTM's identity type. The operational tests use the same public imports as clients. [Worked examples](../Tests/Integration/HigherInductives.v)
 
 A directed graph, its realization and the mapping property of that realization play different mathematical roles. [Mathematical terminology](HoTTM-manual.md#graphs-and-realizations)
 

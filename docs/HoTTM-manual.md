@@ -1101,7 +1101,7 @@ The logical path of each foundational source is `HoTTM.Foundation` followed by i
 | Truncations, quotient recursors and operations, images and effectiveness | `From HoTTM.Foundation Require Import RelationalComposition.` | [Truncation](../Foundation/Truncation.v) · [Quotients](../Foundation/Quotient.v) · [Relations and images](../Foundation/RelationalComposition.v) |
 | Free graph and relation realizations, graph `elim` | `From HoTTM.Foundation Require Import FreeEqGrpd.` | [Graph methods](../Foundation/FreeEqGrpd.v) |
 | HIT vernacular alone, or standard generated presentations | `From HoTTM.HIT Require Import Higher.` or `From HoTTM.HIT Require Import Standard.` | [Generated types](../HIT/Standard.v) |
-| Squares, dependent squares, cubes and dependent cubes | `From HoTTM.Foundation Require Import CubicalPaths.` | [Squares](../Foundation/EqSquare.v) · [Cubes](../Foundation/EqCube.v) |
+| Squares, dependent squares, cubes and dependent cubes | `From HoTTM.Foundation Require Import EqCube.` | [Squares](../Foundation/EqSquare.v) · [Cubes](../Foundation/EqCube.v) |
 | Combined mathematical interface used in this manual | `From HoTTM.Foundation Require Import HigherInductives.` | [Exports](../Foundation/HigherInductives.v) |
 | Structure and predicate commands | `From HoTTM.Foundation Require Import BasicTypes.` | [Examples and restrictions](derive-predicates.md) |
 | Natural number operations and numeral syntax | `From HoTTM.Foundation Require Import NaturalNumber.` and, for unary decimal literals, `From HoTTM.Infra Require Import Number.` | [Natural numbers](../Foundation/NaturalNumber.v) · [Numeral syntax](../Infra/Number.v) |
