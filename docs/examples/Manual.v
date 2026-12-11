@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM Require Import Foundation.
 
 Section Substitution.
   Context {A : Type} {x y : A} (p : x = y)
@@ -571,9 +571,6 @@ Section OnASquare.
 End OnASquare.
 End Naturality.
 
-From Trocq Require Import Trocq.
-From HoTTM.Infra.Trocq Require Import Bridge.
-
 Module ChangeRepresentation.
 Univalence Definition bit_path : ModTwo.Q = Two.
 Proof. ua. exact ResidueAlgebra.classification. Defined.
@@ -624,8 +621,6 @@ Section ChangeGoal.
 End ChangeGoal.
 End TransferChoices.
 
-From Trocq Require Import Relnm TrocqLtac2.
-
 Module TransferTools.
 Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A).
 #[only(trocq_poly)] Elpi derive Packet.
@@ -662,8 +657,6 @@ Fail Higher Inductive Filled := {
   face : edge = edge;
 }.
 End Boundaries.
-
-From HoTTM.Infra Require Import Number.
 
 Module DeskChecks.
 Check (3%nat : ℕ).

@@ -2,7 +2,7 @@
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Basics/Overture.v, theories/Basics/Iff.v, theories/Basics/Classes.v, theories/Basics/Predicate.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require Export Equivalence.
+From HoTTM Require Export Foundation.
 
 (** ** Maps and homotopies *)
 

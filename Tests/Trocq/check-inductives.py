@@ -9,6 +9,7 @@ from audit_contexts import BUILD, OLD_CEILING, REPORTS, ROOT, audit_contexts
 
 TESTS = ROOT / "vendor/trocq/tests/inductives"
 LOAD = ["-Q", str(BUILD / "default/Foundation"), "HoTTM.Foundation",
+        "-Q", str(BUILD / "default/Infra"), "HoTTM.Infra",
         "-Q", str(BUILD / "default/Infra/Core"), "HoTTM.Infra"]
 DATATYPES = ("prod", "list", "option", "sum", "Box", "Tree", "RawTemplate")
 CLOSED_TYPES = ("nat", "Bool", "Empty")

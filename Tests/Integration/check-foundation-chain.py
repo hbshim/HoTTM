@@ -1,4 +1,4 @@
-"""Check the direct compiled dependencies and the exports seen by a fresh client of each stage."""
+"""Check each direct dependency and exercise the cumulative exports in fresh Rocq sessions."""
 import os
 from pathlib import Path
 import re
@@ -6,31 +6,6 @@ import subprocess
 import tempfile
 
 
-# Each stage lists the public terms or notations its clients should see.
-STAGES = [
-    ("Notations", "(∏ A : Type, A)"),
-    ("BasicTypes", "@Sig.pair"),
-    ("Equality", "@transport"),
-    ("Homotopy", "@homotopy"),
-    ("Equivalence", "@funext_equiv"),
-    ("EqSquare", "@DepEqSq"),
-    ("EqCube", "@DepEqCube", "@EqCube.fill_left"),
-    ("Logic", "hProp"),
-    ("Set", "@isSet"),
-    ("NaturalNumber", "@nat_add"),
-    ("Relation", "@Relation"),
-    ("FreeEqGrpd", "@FreeEqGrpd_rect"),
-    ("TypeSequence", "@TypeSequence.colimit"),
-    ("PropositionalTruncation", "@ptr"),
-    ("SmallImage", "@small_image"),
-    ("Truncation", "@SetTrunc_rect"),
-    ("Quotient", "@Quotient.rect"),
-    ("RelationalComposition", "@rel_comp"),
-    ("HigherInductives", "@Circle_rec_beta_loop"),
-]
-
-
-# Exercise the grammar and both of its mathematical dependencies from a new session.
 PREDICATES = """Prod Inductive Triple (A B C : Type) := { seed : A; tag : B; value : C }.
 Definition extras (A B C : Type) (x : A) (y : B) (z : C) : Triple.seed_pred A B C x := (y,z).
 Definition earlier_fields (A B C : Type) (x : A) (y : B) (z : C) : Triple.pred A B C z := (x,y).
@@ -38,48 +13,124 @@ Prod Inductive Single (A : Type) := { entry : A }.
 Derive Completions Single.
 Definition empty_completion (A : Type) (x : A) : entry_completion A x := One.pt.
 """
-
-TRANSFER = """Definition transfer {A B : Type} (p : A = B) (x : A) : B.
-Proof. trocq_path p in x as y. exact y. Defined.
+EQUALITY = """Check @transport.
+Definition native_identity {A : Type} (x y : A) : (x = y) = Equality.eq x y := refl _.
+Goal forall (A : Type) (x0 : A), x0 = x0.
+  intros A x0. exact (refl x0).
+Qed.
 """
+TRANSFER = """Univalence Definition identified {A B : Type} (e : A ≃ B) : A = B.
+Proof. ua. exact e. Defined.
+Example companion {A B : Type} (e : A ≃ B) : identified e = ua (identified_equiv e) := refl _.
+Definition moved {A B : Type} (p : A = B) (x : A) : B.
+Proof. trocq_path p in x as y. exact y. Defined.
+Section Registered.
+  Context (A B : Type) (back : B → A).
+  Local Definition via_B := mkParam01 back.
+  Trocq RelatedWith via_B via_B.
+  Definition moved_back (b : B) : A.
+  Proof. trocq to B with via_B. exact b. Defined.
+  Example computes (b : B) : moved_back b = back b := refl _.
+End Registered.
+"""
+GRAPH = """Definition on_graph {D : Graph} (P : FreeEqGrpd D → Type)
+  (s : ∏ x : D, P (FreeEqGrpd.obj x))
+  (t : ∏ a : Graph.Arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Graph.dom a)) (s (Graph.cod a)))
+  (z : FreeEqGrpd D) : P z.
+Proof. elim z. exact s. exact t. Defined.
+"""
+HIT = """Higher Inductive Segment := {
+  {| left_end : Segment | right_end : Segment };
+  segment_edge : left_end = right_end :> Segment;
+}.
+Example at_left (A : Type) (a b : A) (p : a = b) : Segment_rec A a b p left_end = a := refl _.
+Example at_edge (A : Type) (a b : A) (p : a = b) : ap (Segment_rec A a b p) segment_edge = p :=
+  Segment_rec_beta_segment_edge A a b p.
+"""
+
+# Each entry extends the client of its predecessor.
+STAGES = [
+    ("Infra/Tactics", "Ltac2 Check TacticEnv.term."),
+    ("Foundation/Notations", "Check (∏ A : Type, A)."),
+    ("Foundation/BasicTypes", PREDICATES),
+    ("Infra/Datatypes", "Check @Datatypes.Some."),
+    ("Infra/Number", "Check (10%nat : ℕ). Check (0xA%hexnat : ℕ)."),
+    ("Infra/DecimalDigits", "Check DecimalDigits.digit_count."),
+    ("Infra/HexadecimalDigits", "Check HexadecimalDigits.digit_count."),
+    ("Foundation/Equality", EQUALITY),
+    ("Foundation/Homotopy", "Check @homotopy."),
+    ("Foundation/Equivalence", "Check @funext_equiv."),
+    ("Infra/Trocq/Bridge", TRANSFER),
+    ("Infra/Byte", "Check Byte.Equivbyte_in_bitsHex."),
+    ("Foundation/EqSquare", "Check @DepEqSq. Goal forall (A : Type) (x00 : A), x00 = x00.\n"
+                            "  intros A x00. exact (refl x00). Qed."),
+    ("Foundation/EqCube", "Check @DepEqCube. Check @EqCube.fill_left."),
+    ("Foundation/Logic", "Check hProp."),
+    ("Foundation/Set", "Check @isSet."),
+    ("Foundation/NaturalNumber", "Check @nat_add. Check (10%binNat : BinNat)."),
+    ("Foundation/Relation", "Check @Relation."),
+    ("Foundation/FreeEqGrpd", GRAPH),
+    ("HIT/Higher", HIT),
+    ("Foundation/HigherInductives", """Check Circle.base. Check Circle.loop. Check @Circle_rec_beta_loop. Check @Pushout.cocone.
+Goal forall (A : Type) (base loop : A), A × A.
+  intros A base loop. exact (base,loop).
+Qed."""),
+    ("Foundation/TypeSequence", "Check @TypeSequence.colimit."),
+    ("Foundation/PropositionalTruncation", "Check @ptr."),
+    ("Foundation/SmallImage", "Check @small_image."),
+    ("Foundation/Truncation", "Check @SetTrunc_rect."),
+    ("Foundation/Quotient", "Check @Quotient.rect."),
+    ("Foundation/RelationalComposition", "Check @rel_comp."),
+    ("Foundation", ""),
+]
+
+# These implementations compile separately and enter the public environment here.
+SUPPORT = {"Foundation/FreeEqGrpd": ["HoTTM.Infra.FreeEqGrpdTactics"],
+           "HIT/Higher": ["HoTTM.HIT.Translation"],
+           "Foundation/HigherInductives": ["HoTTM.HIT.Standard"]}
 
 
 def main():
-    source = Path(__file__).resolve().parents[2] / "Foundation"
+    source = Path(__file__).resolve().parents[2]
+    table = source / "Foundation/Dependencies.md"
+    links = re.findall(r"^\| \d+ \| \[[^]]+\]\(([^)]+\.v)\)", table.read_text(), re.M)
+    documented = [(table.parent / path).resolve().relative_to(source).with_suffix("").as_posix()
+                  for path in links]
+    stages = [path for path, _ in STAGES]
+    if documented != stages:
+        raise ValueError("The dependency table and the tested stages differ")
+    files = {f.relative_to(source).with_suffix("").as_posix() for folder in ("Foundation", "Infra", "HIT")
+             for f in (source / folder).rglob("*.v") if not f.is_symlink() and not f.name.startswith(".#")}
+    if files | {"Foundation"} != set(stages) | {"Infra/Core/FreeEqGrpdTactics", "HIT/Translation", "HIT/Standard"}:
+        raise ValueError("The documented stages and their supporting files must cover the source tree")
+
     root = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
-    modules = [stage[0] for stage in STAGES]
-    documented = re.findall(r"^\| \d+ \| \[(\w+)\.v\]", (source / "Dependencies.md").read_text(), re.M)
-    if documented != modules:
-        raise ValueError("Foundation/Dependencies.md and the tested stages differ")
-    sources = {p.relative_to(source).as_posix() for p in source.rglob("*.v")
-               if not p.name.startswith(".#")}
-    if sources != {name + ".v" for name in modules}:
-        raise ValueError("The Foundation directory and the tested stages differ")
-    flags = ["-q", "-noinit", "-batch", "-exclude-dir", "Core", "-R", root, "HoTTM",
+    flags = ["-q", "-noinit", "-exclude-dir", "Core", "-R", root, "HoTTM",
              "-Q", root / "Infra/Core", "HoTTM.Infra"]
+    previous = []
+    examples = []
     with tempfile.TemporaryDirectory() as tmp:
         client = Path(tmp) / "Client.v"
-        for i, name in enumerate(modules):
-            glob = (root / "Foundation" / (name + ".glob")).read_text()
+        for path, example in STAGES:
+            obj = "Infra/Core/Tactics" if path == "Infra/Tactics" else path
+            glob = (root / (obj + ".glob")).read_text()
             if re.search(r"^R\d+:\d+ Trocq\.HoTTNotations \S+ .* not$", glob, re.M):
-                raise ValueError(f"{name} resolved mathematical notation through Trocq")
-            requires = re.findall(r"^R\d+:\d+ HoTTM\.Foundation\.(\w+) <> <> lib$", glob, re.M)
-            expected = modules[max(0, i - 1):i]
-            if requires != expected:
-                raise ValueError(f"{name} directly requires {requires}, expected {expected}")
-            checks = "".join(f"Check {term}.\n" for stage in STAGES[:i + 1] for term in stage[1:])
-            if i >= modules.index("BasicTypes"):
-                checks += PREDICATES
-            if i >= modules.index("Logic"):
-                checks += TRANSFER
-            client.write_text(f"Require Import HoTTM.Foundation.{name}.\n" + checks)
-            subprocess.run(["rocq", "repl", *flags, "-l", client], check=True, stdout=subprocess.DEVNULL)
-        client.write_text("""From HoTTM.Infra Require Import Predicates.
-Polymorphic Prod Inductive Pair (A B : Type) := { left : A; right : B }.
-Definition first_again (A B : Type) (x : A) (y : B) : Pair.pred A B y := x.
-""")
-        subprocess.run(["rocq", "repl", *flags, "-l", client], check=True, stdout=subprocess.DEVNULL)
-    print(f"Verified all {len(STAGES)} foundational imports and their cumulative exports.")
+                raise ValueError(f"{path} resolved mathematical notation through Trocq")
+            requires = re.findall(r"^R\d+:\d+ (HoTTM\.\S+) <> <> lib$", glob, re.M)
+            if requires != previous + SUPPORT.get(path, []):
+                raise ValueError(f"{path} directly requires {requires}")
+            module = "HoTTM." + path.replace("/", ".")
+            use = "From HoTTM Require Import Foundation." if path == "Foundation" else f"Require Import {module}."
+            examples.append(example)
+            client.write_text(use + "\n" + "\n".join(examples))
+            subprocess.run(["rocq", "repl", "-batch", *flags, "-l", client], check=True, stdout=subprocess.DEVNULL)
+            previous = [module]
+        subprocess.run(["rocq", "c", *flags, client], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+        references = client.with_suffix(".glob").read_text()
+        if ("HoTTM.Foundation.Equality <> :::x_'='_x not" not in references or
+                re.search(r"^R\d+:\d+ Trocq\.HoTTNotations \S+ .* not$", references, re.M)):
+            raise ValueError("The public client's equality must resolve to HoTTM.Foundation.Equality")
+    print(f"Verified the direct imports and cumulative interfaces of all {len(STAGES)} stages.")
 
 
 if __name__ == "__main__":

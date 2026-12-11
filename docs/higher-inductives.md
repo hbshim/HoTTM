@@ -3,10 +3,10 @@
 For the command and the mathematical library together, use the following import.
 
 ```coq
-From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM Require Import Foundation.
 ```
 
-For relations, images, and quotients, import `HoTTM.Foundation.RelationalComposition`. For the cubical equality algebra, import `HoTTM.Foundation.EqCube`. For both graph presentations, import `HoTTM.Foundation.FreeEqGrpd`. This import is independent of the HIT declaration plugin. All use HoTTM's identity type. The operational tests use the same public imports as clients. [Worked examples](../Tests/Integration/HigherInductives.v)
+The same import supplies graph elimination, the HIT declaration and preview commands, standard presentations, truncations and quotients. Write `Circle.base` and `Circle.loop` for the circle constructors. [Foundational order](../Foundation/Dependencies.md) · [Worked examples](../Tests/Integration/HigherInductives.v)
 
 A directed graph, its realization and the mapping property of that realization play different mathematical roles. [Mathematical terminology](HoTTM-manual.md#graphs-and-realizations)
 
@@ -15,7 +15,7 @@ A directed graph, its realization and the mapping property of that realization p
 A categorical graph `D : Graph` consists of a type of objects `Graph.Obj D`, a type of generating arrows `Graph.Arrow D`, and two maps `@Graph.dom D` and `@Graph.cod D` from arrows to objects. Build the quadruple with `Graph.make Obj Arrow dom cod`. An arrow has a specified direction and there may be several arrows with the same endpoints. HoTTM allows both types to carry higher paths. Mac Lane calls these data objects and arrows in II.7. Adámek, Herrlich and Strecker use vertices and directed edges for the same incidence data in exercise 3A. Leinster also uses source and target for the boundaries of globular cells in §1.4. [Mac Lane, II.7](https://pages.jh.edu/rrynasi1/FoundationsOFMath/Literature/Textbooks/Mac_Lane1998CategoriesForTheWorkingMathematician.2ndEdition.pdf#page=61) · [Adámek–Herrlich–Strecker, exercise 3A](https://tac.mta.ca/tac/reprints/articles/17/tr17.pdf#page=40) · [Leinster, §1.4](https://arxiv.org/pdf/math/0305049#page=50)
 
 ```coq
-From HoTTM.Foundation Require Import FreeEqGrpd.
+From HoTTM Require Import Foundation.
 
 Section Realization.
   Context (D : Graph).

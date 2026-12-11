@@ -15,6 +15,7 @@ checkout at `fe13a98`. The working two-equality integration is preserved at
 
 | Modified upstream files in this directory | HoTTM changes |
 | --- | --- |
+| `std/_CoqProject`, `examples/std/_CoqProject`, `tests/_CoqProject.std` | The build load path includes the native numeral libraries in the cumulative prefix through equivalences. |
 | `std/Stdlib.v`, `std/Param_arrow.v`, `std/Param_forall.v` | Concrete extensionality, native evaluation, and native Map4 coherence |
 | `std/HoTTNotations.v`, `std/Hierarchy.v`, `std/Common.v`, `std/Param_lemmas.v`, `generic/Trocq.v` | Native paths, sigma types, graph induction and equivalence witnesses |
 | `generic/Param_paths.v`, `Param_sigma.v`, `Param_trans.v`, `Param_vector.v`, `Param_bool.v` | Native evidence for path squares, dependent pairs, composition and stock datatypes |

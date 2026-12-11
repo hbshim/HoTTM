@@ -1,7 +1,6 @@
 Require Export HoTTM.Foundation.Set.
 From Corelib.Init Require Decimal Number.
 From Corelib.Numbers Require BinNums.
-From HoTTM.Infra Require Import Number.
 Import BasicTypes.Nat.
 
 Local Open Scope nat_scope.
@@ -25,7 +24,7 @@ Definition decimalPow2 (n : ℕ) : Decimal.uint :=
 Eval cbv in Corelib.Init.Number.UIntDecimal (decimalPow2 10).
 Compute Corelib.Init.Number.UIntDecimal (decimalPow2 1092).
 Check (123 : ℕ).
-Compute (tail_add 12 30).
+Compute (Number.tail_add 12 30).
 Eval cbv in decimalPow2 20.
 
 Local Notation "'¬' A" := (A → 0%type) : type_scope.

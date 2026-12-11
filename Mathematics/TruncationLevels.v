@@ -2,10 +2,8 @@
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Basics/Trunc.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require Truncation.
 From HoTTM.Mathematics Require Export EquivalenceAlgebra.
-From HoTTM.Infra Require Import Number Datatypes.
-Export Truncation (truncated, truncated_equiv, paths_contr_of_prop, truncated_forall).
+Import Number.
 
 Fixpoint index_raise@{i j |} (k : trunc_index@{i}) (n : Nat.Nat@{j}) : trunc_index@{i} :=
   match n with Nat.zero => k | Nat.succ m => trunc_index_S (index_raise k m) end.

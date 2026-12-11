@@ -1,4 +1,4 @@
-Require Import HoTTM.Foundation.Equivalence.
+From HoTTM.Foundation Require Export BasicTypes.
 
 Inductive option (A:Type) : Type :=
   | Some : A → option A

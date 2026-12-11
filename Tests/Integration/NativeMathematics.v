@@ -1,5 +1,5 @@
 (** Native mathematical clients and closed universe contracts. *)
-From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM Require Import Foundation.
 From HoTTM.Mathematics Require Import SmallTypes IdentityFamilies SequentialColimits Spheres.
 From HoTTM.Mathematics Require Coequalizers GraphRealizations Pushouts.
 
@@ -66,11 +66,11 @@ Section CubicalBoundary.
 End CubicalBoundary.
 
 Example circle_map_on_base (B : Type) (b : B) (p : b=b) :
-  circle_maps_equiv B (b,p) base = b := refl _.
+  circle_maps_equiv B (b,p) Circle.base = b := refl _.
 Example circle_loop_is_propositional (B : Type) (b : B) (p : b=b) :
-  ap (circle_map_of_loop B (b,p)) loop = p := Circle_rec_beta_loop B b p.
+  ap (circle_map_of_loop B (b,p)) Circle.loop = p := Circle_rec_beta_loop B b p.
 Fail Definition circle_loop_is_judgmental (B : Type) (b : B) (p : b=b) :
-  ap (circle_map_of_loop B (b,p)) loop = p := refl _.
+  ap (circle_map_of_loop B (b,p)) Circle.loop = p := refl _.
 
 Definition initial_stage_at_fiber@{i j h | i <= h, j <= h} := @iterate_initial_stage@{i j h j}.
 Definition initial_stage_at_total@{i j h | i <= h, j <= h} := @iterate_initial_stage@{i j h h}.

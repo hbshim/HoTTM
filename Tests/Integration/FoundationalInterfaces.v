@@ -202,7 +202,6 @@ Section SigmaReconstruction.
     eqvInv (equiv_sig_eq (a,u) (b,v)) (p,d) = Sig.path p d := refl _.
 End SigmaReconstruction.
 
-From HoTTM.Infra Require Import Number.
 From HoTTM.Foundation Require Import NaturalNumber.
 Section Numerals.
   Example empty_type : 0%type = Zero := refl _.

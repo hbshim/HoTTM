@@ -13,7 +13,7 @@
 (* Upstream: https://github.com/rocq-prover/rocq                        *)
 (************************************************************************)
 
-Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Datatypes.
+From HoTTM.Infra Require Export Datatypes.
 
 Import BasicTypes.Nat.
 Local Notation O := zero.

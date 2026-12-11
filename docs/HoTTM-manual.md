@@ -71,10 +71,10 @@ nix develop --command dune build @docs/examples/runtest
 ```
 
 ```rocq
-From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM Require Import Foundation.
 ```
 
-`HigherInductives` brings in equality, equivalence, logic, truncations, quotients, squares, cubes and the standard higher inductive presentations. Its cumulative exports include `NaturalNumber.nat_add` for the running example. `Predicates` makes the structure declaration command available. A project that only needs paths can start with `From HoTTM.Foundation Require Import Equality.` In the signatures below `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter.
+The public foundation supplies `Prod Inductive`, numerals, equality, univalence, transfer and higher inductive declarations alongside the mathematical library. It includes `NaturalNumber.nat_add` for the running example. In signatures, `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter. [Foundational order](../Foundation/Dependencies.md)
 
 ## Substitution
 
@@ -192,7 +192,7 @@ A directed edge can become a path in a space, a proof that two classes in a set 
 
 In the graph construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. A relation `R` has a graph with vertices `A` and arrows `rel.make A R a b r`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the graph realization. In the set quotient, two paths between the same classes are themselves equal. [Graph realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
 
-Importing `HigherInductives` makes the graph-aware `elim` available. Reopening `NaturalNumber` later selects its ordinary elimination notation. The first example deliberately reopens it inside a module and uses the named graph eliminator. After the module closes, the second example uses `elim` to obtain the vertex and edge methods. [Limits](#limits)
+Importing `Foundation` makes the graph-aware `elim` available. Reopening `NaturalNumber` later selects its ordinary elimination notation. The first example deliberately reopens it inside a module and uses the named graph eliminator. After the module closes, the second example uses `elim` to obtain the vertex and edge methods. [Limits](#limits)
 
 ```rocq
 Module GraphImports.
@@ -953,9 +953,6 @@ End Naturality.
 Transport in a named family is usually shortest for one substitution. Applying `e` or `eqvInv e` directly is usually shortest for one value. Trocq becomes useful when a representation occurs inside an entire construction, where different occurrences have different variances. Consider increment on the quotient. On bits the input needs decoding into a class and the output needs encoding back into a bit. We want the resulting function to *compute*.
 
 ```rocq
-From Trocq Require Import Trocq.
-From HoTTM.Infra.Trocq Require Import Bridge.
-
 Module ChangeRepresentation.
 Univalence Definition bit_path : ModTwo.Q = Two.
 Proof. ua. exact ResidueAlgebra.classification. Defined.
@@ -1020,8 +1017,6 @@ In `ChangeGoal`, `mkParam01 back` is sufficient because proving `A` from `B` use
 For example, to transfer through a packet that wraps one element, derive the polymorphic relation for the inductive and register its full lifting. `Packet_R` relates two packets by a supplied relation on their contents. `Packet_rel44` lifts the full relation structure needed for transfer in both directions. The final example imports the Ltac2 entry point explicitly and selects a target without a Ltac1 quotation.
 
 ```rocq
-From Trocq Require Import Relnm TrocqLtac2.
-
 Module TransferTools.
 Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A).
 #[only(trocq_poly)] Elpi derive Packet.
@@ -1091,21 +1086,9 @@ Each foundational file exports its predecessor. The ordered table lists the math
 
 ### Imports by purpose
 
-The logical path of each foundational source is `HoTTM.Foundation` followed by its filename stem.
+Use `From HoTTM Require Import Foundation.` for ordinary mathematics. The [foundational dependency table](../Foundation/Dependencies.md) identifies where a construction or tactic first appears. Further imports can name individual mathematical subjects, such as `HoTTM.Mathematics.GeneralTopology`.
 
-| Purpose | Rocq import | Source or working examples |
-| --- | --- | --- |
-| Products, sums, witnesses, functions, identity and transport | `From HoTTM.Foundation Require Import Equality.` | [Basic types](../Foundation/BasicTypes.v) · [Equality](../Foundation/Equality.v) |
-| Homotopies, contractibility, equivalences, univalence, function extensionality | `From HoTTM.Foundation Require Import Equivalence.` | [Homotopy](../Foundation/Homotopy.v) · [Equivalence](../Foundation/Equivalence.v) |
-| Bundled propositions, relations and sets | `From HoTTM.Foundation Require Import Relation.` | [Logic](../Foundation/Logic.v) · [Relations](../Foundation/Relation.v) · [Sets](../Foundation/Set.v) |
-| Truncations, quotient recursors and operations, images and effectiveness | `From HoTTM.Foundation Require Import RelationalComposition.` | [Truncation](../Foundation/Truncation.v) · [Quotients](../Foundation/Quotient.v) · [Relations and images](../Foundation/RelationalComposition.v) |
-| Free graph and relation realizations, graph `elim` | `From HoTTM.Foundation Require Import FreeEqGrpd.` | [Graph methods](../Foundation/FreeEqGrpd.v) |
-| HIT vernacular alone, or standard generated presentations | `From HoTTM.HIT Require Import Higher.` or `From HoTTM.HIT Require Import Standard.` | [Generated types](../HIT/Standard.v) |
-| Squares, dependent squares, cubes and dependent cubes | `From HoTTM.Foundation Require Import EqCube.` | [Squares](../Foundation/EqSquare.v) · [Cubes](../Foundation/EqCube.v) |
-| Combined mathematical interface used in this manual | `From HoTTM.Foundation Require Import HigherInductives.` | [Exports](../Foundation/HigherInductives.v) |
-| Structure and predicate commands | `From HoTTM.Foundation Require Import BasicTypes.` | [Examples and restrictions](derive-predicates.md) |
-| Natural number operations and numeral syntax | `From HoTTM.Foundation Require Import NaturalNumber.` and, for unary decimal literals, `From HoTTM.Infra Require Import Number.` | [Natural numbers](../Foundation/NaturalNumber.v) · [Numeral syntax](../Infra/Number.v) |
-| Transfer | `From Trocq Require Import Trocq.` then `From HoTTM.Infra.Trocq Require Import Bridge.` Add `From Trocq Require Import TrocqLtac2.` for the backend's Ltac2 `trocq` notation. | [Bridge](../Infra/Trocq/Bridge.v) · [Transfer tutorial](trocq-tutorial.md) |
+The two digit libraries share names such as `digit_count`. Use `DecimalDigits.digit_count` and `HexadecimalDigits.digit_count` to distinguish them. The circle’s point and loop are `Circle.base` and `Circle.loop`. [Numeral syntax](../Infra/Number.v) · [Standard higher inductive interface](../Foundation/HigherInductives.v)
 
 ### Notation at the desk
 
@@ -1142,8 +1125,6 @@ The logical path of each foundational source is `HoTTM.Foundation` followed by i
 A useful final check after developing new mathematics is to inspect both its public type and its assumptions. For this companion, Rocq reports that `ModTwo.bit_set` and `Naturality.commutes` are closed under the global context. `ResidueAlgebra.classification` uses `ua`, `ua_counit` and the primitive graph path `FreeEqGrpd.mor`. `PushoutMaps.mapping_out` also uses the graph's dependent edge computation rule `FreeEqGrpd_compt1`. These checks explain which foundational results the examples actually use. [Executable companion](examples/Manual.v)
 
 ```rocq
-From HoTTM.Infra Require Import Number.
-
 Module DeskChecks.
 Check (3%nat : ℕ).
 Check (10%binNat : BinNat).

@@ -95,6 +95,8 @@ Quit.
         source = ROOT / "Foundation"
         for name in ("Notations.v", "BasicTypes.v"):
             compile_source(source / name, core)
+        for name in ("Datatypes.v", "Number.v", "DecimalDigits.v", "HexadecimalDigits.v"):
+            compile_source(ROOT / "Infra" / name, infra)
 
         # Exercise cancel_concat on identical goals on either side of the production ap.
         # The mixed survey runs while eq_rect exists and eq_dom_rect is still absent.

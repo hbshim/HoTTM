@@ -32,7 +32,11 @@ PREFIX = BUILD / ".trocq-dev"
 VENDOR = Path("vendor/trocq")
 BACKEND_RECORD = ".hottm-backend.json"
 # These are the only foundational objects against which the vendor is built.
-BOOTSTRAP_MODULES = ("Notations", "BasicTypes", "Equality", "Homotopy", "Equivalence")
+BOOTSTRAP_SOURCES = (
+    "Infra/Core/Tactics.v", "Foundation/Notations.v", "Foundation/BasicTypes.v",
+    "Infra/Datatypes.v", "Infra/Number.v", "Infra/DecimalDigits.v", "Infra/HexadecimalDigits.v",
+    "Foundation/Equality.v", "Foundation/Homotopy.v", "Foundation/Equivalence.v",
+)
 
 
 def digest(path):
@@ -127,7 +131,8 @@ def load_backend(prefix):
     result = subprocess.run(
         ["rocq", "repl", "-q", "-noinit", "-batch",
          "-Q", external / "elpi_elpi", "elpi_elpi", "-Q", external / "elpi", "elpi",
-         "-Q", FOUNDATION, "HoTTM.Foundation", "-Q", DUNE / "default/Infra/Core", "HoTTM.Infra",
+         "-Q", FOUNDATION, "HoTTM.Foundation", "-Q", DUNE / "default/Infra", "HoTTM.Infra",
+         "-Q", DUNE / "default/Infra/Core", "HoTTM.Infra",
          "-Q", prefix / "Trocq", "Trocq",
          "-require", "elpi.elpi", "-require", "Trocq.generic.Trocq",
          "-require", "Trocq.Common", "-require", "Trocq.TypeWitness", "-require", "Trocq.RelPaths"],
@@ -142,8 +147,8 @@ def load_backend(prefix):
 def backend(command, identity):
     sources = backend_sources()
     key = fingerprint([identity, digest(Path(__file__)), {str(p): digest(p) for p in sources},
-                       {p.name: digest(p) for p in FOUNDATION.glob("*.vo")
-                        if p.stem in BOOTSTRAP_MODULES}])
+                       {name: digest(obj) for name in BOOTSTRAP_SOURCES
+                        if (obj := (DUNE / "default" / name).with_suffix(".vo")).is_file()}])
     record = read_record(PREFIX / BACKEND_RECORD) if not PREFIX.is_symlink() else {}
     if (record.get("inputs") == key and (PREFIX / "Trocq/generic/Trocq.vo").is_file()
             and record.get("files") == installed_files(PREFIX)
@@ -261,8 +266,8 @@ if __name__ == "__main__":
         print(BUILD)
         sys.exit(0)
     if sys.argv[1:] == ["--print-bootstrap-sources"]:
-        for name in BOOTSTRAP_MODULES:
-            print(f"Foundation/{name}.v")
+        for name in BOOTSTRAP_SOURCES:
+            print(name)
         sys.exit(0)
     CACHE.mkdir(parents=True, exist_ok=True)
     with FileLock(str(CACHE / "live.lock")):

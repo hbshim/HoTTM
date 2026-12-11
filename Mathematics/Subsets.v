@@ -1,5 +1,4 @@
 (** * Proposition-valued subsets *)
-From HoTTM.Foundation Require Export RelationalComposition.
 From HoTTM.Mathematics Require Export Propositions.
 From HoTTM.Mathematics Require Import MapRelations SetsAndEmbeddings.
 

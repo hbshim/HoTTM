@@ -1,6 +1,6 @@
 # Mathematical library
 
-Import a subject with `From HoTTM.Mathematics Require Import ModuleName.` The foundational chain ends at `HoTTM.Foundation.HigherInductives`. The modules below sit downstream of the stages they use.
+Use `From HoTTM Require Import Foundation.` for the mathematical environment and `From HoTTM.Mathematics Require Import ModuleName.` for a further subject. [Foundational order](../Foundation/Dependencies.md)
 
 | Subject | Modules | Entry points |
 | --- | --- | --- |

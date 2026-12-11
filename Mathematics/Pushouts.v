@@ -2,7 +2,6 @@
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Colimits/Pushout.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require Import HigherInductives.
 From HoTTM.Mathematics Require Import IdentityFamilies.
 From HoTTM.Mathematics Require UnivalentFamilies.
 

@@ -1,7 +1,6 @@
 (** Lagrange, Euler and Fermat in HoTTM. All cardinalities refer to merely finite types.
     Cosets are left cosets of a subgroup, with no normality hypothesis. *)
-From HoTTM.Foundation Require Import RelationalComposition.
-From HoTTM.Infra Require Import Number.
+From HoTTM Require Import Foundation.
 From HoTTM Require Import FundamentalTheoremOfArithmetic.
 (* Enumerations count with Fin at Set. Without minimization the existing
    explicit Enumeration universe does not close, and auxiliary small indices

@@ -1,7 +1,9 @@
 Require Import Corelib.Init.Ltac.
-From Trocq Require Import Trocq.
-From Trocq Require Export Common TypeWitness RelPaths.
-Require Import HoTTM.Foundation.Equivalence.
+(* Use the native equality notation throughout the public foundation. *)
+From Trocq Require Export -(notations) Trocq.
+From Trocq Require Export Common TypeWitness RelPaths Relnm TrocqLtac2.
+From HoTTM.Foundation Require Export Equivalence.
+Export Datatypes.
 Declare ML Module "HoTTM.ua".
 
 Trocq Register Funext Equivalence.path_from_homotopy happly_funext.
@@ -17,7 +19,7 @@ Export Tactics.UnivalenceTactic.
 Elpi Tactic hottm_path_graph.
 Elpi Accumulate Plugin "hottm-companions".
 Elpi Accumulate lp:{{
-  % The foundation declares the funext pair before the optional bridge loads.
+  % The foundation declares the funext pair before the transfer backend loads.
   pred companion i:gref, o:gref.
   companion P E :- trocq.db.equiv-companion P E, !.
   companion P E :- coq.locate "HoTTM.Foundation.Equivalence.funext" P,

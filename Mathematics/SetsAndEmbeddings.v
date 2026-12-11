@@ -4,7 +4,6 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export Decidability.
 From HoTTM.Mathematics Require Import Propositions.
-Require Import HoTTM.Foundation.Set.
 
 Definition sigma_is_set {A} {B : A → Type} (s : isSet A) (t : ∏ a, isSet (B a)) : isSet (∑ a, B a).
 Proof.

@@ -2,7 +2,6 @@
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Colimits/Quotient.v, theories/Truncations/Core.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require Import RelationalComposition.
 From HoTTM.Mathematics Require Import Decidability.
 
 (** ** Equivalence classes *)

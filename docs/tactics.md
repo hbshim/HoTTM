@@ -1,6 +1,6 @@
 # Tactics before the foundation
 
-`From HoTTM.Infra Require Import Tactics.` makes the public tactics available in Ltac2 proof mode, including in a file that is still defining their mathematical prerequisites. The integration test queries the available eliminators on either side of the declaration of `eq_dom_rect`. After that declaration closes, the same query can also try the based principle. Each call reads the current environment. [Tactic source](../Infra/Tactics.v) · [Foundational proof](../Foundation/Equality.v)
+Ordinary proofs receive the tactics from `From HoTTM Require Import Foundation.` The independent Ltac2 implementation can also run in a file that is still defining its mathematical prerequisites. The integration test queries the available eliminators on either side of the declaration of `eq_dom_rect`. After that declaration closes, the same query can also try the based principle. Each call reads the current environment. [Tactic source](../Infra/Tactics.v) · [Foundational proof](../Foundation/Equality.v)
 
 In proofs of HoTTM identity, `refl.` checks the two endpoints using the tactic’s exact matching rule. `refl (f x).` elaborates the supplied point and checks `refl (f x)` against the goal by conversion. Write the constructor directly for a reflexive path in terms and patterns, including `exact (refl (refl a)).` Rocq’s native `reflexivity` retains its usual behavior. [Regression examples](../Tests/Integration/FoundationalInterfaces.v)
 

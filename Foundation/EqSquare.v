@@ -1,6 +1,8 @@
 (** * Ordinary equality squares *)
 (* Adapted from Coq-HoTT, theories/Cubical/PathSquare.v (Copyright (c) 2012, the HoTT development team, BSD-2-Clause). *)
-From HoTTM.Foundation Require Export Equivalence.
+From HoTTM.Infra Require Export (notations) Byte.
+Export Bridge.
+Export Byte (byte, byte_in_bits, byte_in_bitsToHex, byteToBin, Equivbyte_in_bitsHex).
 Local Open Scope equiv_scope.
 Local Open Scope eq_scope.
 Declare Scope square_scope.

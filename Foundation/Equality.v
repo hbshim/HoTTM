@@ -1,5 +1,6 @@
-From HoTTM.Foundation Require Export BasicTypes.
-From HoTTM.Infra Require Tactics.
+From HoTTM.Infra Require Export (notations) HexadecimalDigits.
+(* Keep digit constructors such as Number.x0 qualified in mathematical proofs. *)
+Export BasicTypes.
 Include Tactics.EqualityTactics.
 Export Tactics.EqualityElimination.
 

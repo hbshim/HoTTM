@@ -1,6 +1,7 @@
 -arg -w -arg +elpi.typechecker
 
 -Q ../../../_build-local/default/Foundation HoTTM.Foundation
+-Q ../../../_build-local/default/Infra HoTTM.Infra
 -Q ../../../_build-local/default/Infra/Core HoTTM.Infra
 -R ../std/ Trocq
 -R ../generic/inductives Trocq

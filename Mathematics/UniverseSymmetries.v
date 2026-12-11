@@ -2,7 +2,6 @@
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Universes/Rigid.v, theories/Universes/Automorphisms.v, theories/Universes/BAut.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require Import PropositionalTruncation.
 From HoTTM.Mathematics Require Export Propositions Decidability.
 From HoTTM.Mathematics Require Import FamiliesAndBundles.
 

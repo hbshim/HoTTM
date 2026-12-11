@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Export Notations.
-From Ltac2 Require Export Ltac2.
 
 #[export] Set Default Proof Mode "Ltac2".
 

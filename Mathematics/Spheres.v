@@ -2,7 +2,6 @@
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/HIT/Interval.v, theories/Spaces/Circle.v, theories/Homotopy/Suspension.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require Import HigherInductives.
 From HoTTM.Mathematics Require Import IdentityFamilies.
 
 (** ** The interval *)
@@ -18,11 +17,11 @@ Definition circle_map_of_loop (P : Type) (s : ∑ b : P, b=b) : Circle → P := 
 Definition circle_maps_equiv (P : Type) : (∑ b : P, b=b) ≃ (Circle → P).
 Proof.
   apply qinvmap_to_equiv. refine '{| qim_map := circle_map_of_loop P;
-    qim_inv := λ g ↦ @Sig.pair P (λ b ↦ b=b) (g base) (ap g loop); qim_unit := _; qim_counit := _ |}.
+    qim_inv := λ g ↦ @Sig.pair P (λ b ↦ b=b) (g Circle.base) (ap g Circle.loop); qim_unit := _; qim_counit := _ |}.
   - intros [b l]. exact (ap (@Sig.pair P (λ x ↦ x=x) b) (Circle_rec_beta_loop P b l)⁻¹%_eq).
-  - intro g. apply (eqv (funext_equiv _ _)). refine '(Circle_rect (λ z ↦ Circle_rec P (g base) (ap g loop) z = g z) (refl _) _).
+  - intro g. apply (eqv (funext_equiv _ _)). refine '(Circle_rect (λ z ↦ Circle_rec P (g Circle.base) (ap g Circle.loop) z = g z) (refl _) _).
     apply (eqv (lift_eq_between_maps_boundary _ _ _)).
-    exact (Eq.unit _ · (Circle_rec_beta_loop P (g base) (ap g loop))⁻¹ · Eq.counit _)%_eq.
+    exact (Eq.unit _ · (Circle_rec_beta_loop P (g Circle.base) (ap g Circle.loop))⁻¹ · Eq.counit _)%_eq.
 Defined.
 
 (** ** Suspensions *)

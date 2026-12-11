@@ -44,7 +44,7 @@ _bootstrap: _plugins
 	fi; dune build --root . Foundation/Equivalence.vo
 
 _foundations:
-	dune build --root . Foundation/HigherInductives.vo
+	dune build --root . Foundation.vo
 
 _plugins:
 	dune build --root . HoTTM.install
@@ -53,7 +53,7 @@ _all:
 	dune build --root .
 
 _integration:
-	dune build --root . Infra/Core/Tactics.vo Infra/Trocq/Bridge.vo Logic.vo Equivalence.vo Foundation/Relation.vo Foundation/HigherInductives.vo \
+	dune build --root . Infra/Core/Tactics.vo Infra/Trocq/Bridge.vo Logic.vo Equivalence.vo Foundation/Relation.vo Foundation.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputGraph.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
 		Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
 		Tests/Integration/FoundationalReduction.vo Tests/Integration/Concatenation.vo Tests/Integration/IdentityAndTruncation.vo \

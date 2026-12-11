@@ -13,7 +13,7 @@ bootstrap_sources=$(python3 tools/live-build.py --print-bootstrap-sources)
 printf '%s\n' "$bootstrap_sources" | rsync -a --files-from=- ./ "$work/"
 rsync -aR Makefile dune-project tools/live-build.py \
   Infra/dune Infra/Tactics.v Infra/Core/dune Infra/Core/*.v \
-  Infra/Predicates.v Infra/Predicates/plugin/dune Infra/Predicates/plugin/*.mlg Infra/Predicates/plugin/*.ml \
+  Infra/Predicates/plugin/dune Infra/Predicates/plugin/*.mlg Infra/Predicates/plugin/*.ml \
   Infra/Trocq/Bridge.v Infra/Trocq/plugin/dune Infra/Trocq/plugin/*.mlg Infra/Trocq/plugin/*.ml \
   Tests/Trocq/*.v Tests/Trocq/Frozen/*.v Tests/Integration/Predicates.v Tests/Integration/InverseStructures.v \
   Tests/Integration/check-predicate-state.py \

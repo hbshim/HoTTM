@@ -48,11 +48,11 @@ Name a namespace for the mathematical object. Use its file module where sufficie
 
 ## Foundational order
 
-Give each mathematical file in `Foundation/` one direct foundational import, exporting its immediate predecessor. Add a stage when it introduces mathematics, notation or infrastructure that later files need. Load infrastructure once at the earliest stage that supplies its mathematics. Keep [the foundational order](Foundation/Dependencies.md) and its fresh-client regression current whenever the order or the availability of infrastructure changes.
+Maintain one cumulative order across mathematical and infrastructure files. Each public stage exports its immediate predecessor and introduces facilities as soon as their mathematical prerequisites exist. Keep implementation modules and external notation behind the stage that exposes them. Ordinary subjects import `HoTTM.Foundation` directly or through a mathematical dependency that exports it. Choose subsequent subject imports by need. Keep [the ordered table](Foundation/Dependencies.md) and its fresh-client regression in step with the compiled dependencies.
 
 ## Source ownership
 
-- The five files from `Foundation/Notations.v` through `Foundation/Equivalence.v` form the stable interface used to bootstrap Trocq. Changes require mathematical justification and explicit authorization.
+- The cumulative prefix through `Foundation/Equivalence.v` is the stable input used to bootstrap Trocq. Its sources, including tactics and numerals, are listed in `tools/live-build.py`. Changes require mathematical justification and explicit authorization.
 - Active mathematics includes `Foundation/{Logic,NaturalNumber,Relation,Set}.v` and `Infra/{Byte,Number}.v`. Preserve unfinished proofs and edit these files only when explicitly tasked.
 - `vendor/trocq/` holds the backend and Elpi rules. `Infra/Trocq/Bridge.v` exposes tactics. `Infra/Trocq/plugin/` handles declarations. Isolate substantial backend work in a separate worktree and preserve uncommitted edits.
 

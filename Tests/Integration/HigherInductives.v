@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM Require Import Foundation.
 
 (* The one-step witnesses stay in the carrier universe of the approximation. *)
 Definition prop_truncation_levels@{u i | u < i} := @PropTrunc_isprop@{u i}.

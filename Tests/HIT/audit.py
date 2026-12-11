@@ -28,7 +28,7 @@ def loadpath(*, kernel=False):
     return result
 
 def check_kernel(evidence):
-    modules = ["HoTTM.Foundation.HigherInductives", "HoTTM.HITTests.InputGraph",
+    modules = ["HoTTM.Foundation", "HoTTM.HITTests.InputGraph",
                "HoTTM.HITTests.Elimination", "HoTTM.HITTests.Protection", "HoTTM.Tests.Integration.HigherInductives",
                "HoTTM.Tests.Integration.FoundationalInterfaces"]
     command = ["rocq", "check", "-silent", "-o", *loadpath(kernel=True), *modules]
@@ -113,7 +113,7 @@ def compare_spellings(directory):
     for block in (f"{{| {fields} }}", f"{{\n    | {fields}\n    | }}"):
         for annotation in (" :> " + carrier, ""):
             signature = f"{name} {parameters} := {{\n    {block};\n    {edge}{annotation};\n}}."
-            script.write_text("\n".join(["From HoTTM.Foundation Require Import HigherInductives.",
+            script.write_text("\n".join(["From HoTTM Require Import Foundation.",
                 "Set Printing Universes.", "Higher Inductive? " + signature, f"Fail Check {name}.",
                 "Higher Inductive " + signature, *queries]) + "\n")
             result = subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", *loadpath(), "-l", str(script)],
@@ -133,10 +133,11 @@ def inspect(directory, evidence):
         qualified = shape in ("Coequalizer", "Pushout")
         if qualified:
             owner = shape + "."
+        constructor_prefix = "Circle." if shape == "Circle" else ""
         rules = {}
         rules[shape] = set()
-        rules.update({name: set() for name in points})
-        rules.update({name: {MOR} for name in paths})
+        rules.update({constructor_prefix + name: set() for name in points})
+        rules.update({constructor_prefix + name: {MOR} for name in paths})
         for kind in ("rect", "rec", "ind"):
             prefix = kind if qualified else f"{shape}_{kind}"
             rules[prefix] = {MOR}
@@ -165,7 +166,7 @@ def inspect(directory, evidence):
     math["PropTrunc_rect"] = {MOR}
     math.update(dict.fromkeys(reflected, frozenset({"ua", "ua_counit", MOR})))
     names = generated | math
-    decls = ["From HoTTM.Foundation Require Import HigherInductives.", "Require HoTTM.HITTests.InputGraph HoTTM.HITTests.Elimination.",
+    decls = ["From HoTTM Require Import Foundation.", "Require HoTTM.HITTests.InputGraph HoTTM.HITTests.Elimination.",
              "Set Printing Universes."]
     # The two eliminators agree by conversion on a relation carrier. Inspect
     # the constants in the completed proofs to verify presentation selection.

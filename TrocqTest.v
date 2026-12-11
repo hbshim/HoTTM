@@ -1,6 +1,4 @@
-From Trocq Require Import Trocq.
-From HoTTM.Foundation Require Import Equivalence.
-From HoTTM.Infra.Trocq Require Import Bridge.
+From HoTTM Require Import Foundation.
 Set Universe Polymorphism.
 
 Section FirstTransfer.
@@ -39,8 +37,6 @@ Section ChooseTranslation.
   Definition choose_C (c:C): A.
   Proof. ltac1:(trocq with via_C). exact c. Defined.
 End ChooseTranslation.
-
-From HoTTM.Foundation Require Logic.
 
 Section DeMorgan.
   Context (P : Type).

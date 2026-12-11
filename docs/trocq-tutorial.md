@@ -6,12 +6,10 @@ Use `trocq to T` when you know how to prove `T` and have a relation that can tak
 
 ## 1. Transfer one value
 
-Load the tactic, HoTTM's mathematics and the usual mathematical registrations. HoTTM selects Ltac2 as its default proof mode. `ltac1:(...)` invokes the Ltac1 notation exported by Trocq.
+Import the foundation once for the mathematics, tactics and registrations. HoTTM selects Ltac2 as its default proof mode. `ltac1:(...)` invokes the Ltac1 notation exported by Trocq.
 
 ```coq
-From Trocq Require Import Trocq.
-From HoTTM.Foundation Require Import Equivalence.
-From HoTTM.Infra.Trocq Require Import Bridge.
+From HoTTM Require Import Foundation.
 Set Universe Polymorphism.
 ```
 
@@ -122,8 +120,6 @@ Print Assumptions choose_C.
 A denial of `P + (P → 0)` is a single function. De Morgan gives a more convenient representation, a pair consisting of a refutation `n : P → 0` and a refutation of that refutation `nn : (P → 0) → 0`. The contradiction in the second representation is just `nn n`.
 
 ```coq
-From HoTTM.Foundation Require Logic.
-
 Section DeMorgan.
   Context (P : Type).
   Local Definition denied_choice := (P + (P → 0)) → 0.
@@ -267,8 +263,6 @@ A type-valued goal alone does not force univalence. The repository's `weak_unive
 For a universe-polymorphic inductive, give Rocq the source definition and request the `trocq_poly` derivation. Here `Box_R` relates two boxes by relating their contents. `box_R` is its constructor. `Box_rel44` lifts a full relation on the contents to a full relation on boxes.
 
 ```coq
-From Trocq Require Import Relnm.
-
 Inductive Box@{u} (A : Type@{u}) : Type@{u} := box (x : A).
 #[only(trocq_poly)] Elpi derive Box.
 Check Box_R.
@@ -358,7 +352,7 @@ Section inputs such as `back`, `pull` and `use_full` become arguments of the fin
 
 ## Reproduce the examples
 
-This tutorial uses the live Logic development. Inside `nix develop`, build its imports, then compile the tutorial and its test-only audit command in a temporary directory. [Live integration target](../Makefile) · [Audit command](../Tests/Trocq/EqualityAudit.v)
+This tutorial uses the public foundation, including its native logic and transfer registrations. Inside `nix develop`, build its imports, then compile the tutorial and its test-only audit command in a temporary directory. [Live integration target](../Makefile) · [Audit command](../Tests/Trocq/EqualityAudit.v)
 
 ```sh
 make -j8 integration

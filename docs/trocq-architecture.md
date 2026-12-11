@@ -21,7 +21,7 @@ Each arrow below points from a prerequisite to a consumer. The Elpi sources part
 
 ```mermaid
 flowchart TD
-    C["HoTTM.Foundation: Notations → BasicTypes → Equality → Homotopy → Equivalence"]
+    C["Bootstrap prefix through HoTTM.Foundation.Equivalence"]
     E["Vendored Elpi generation and registration code"]
     H["Trocq.Stdlib, Hierarchy and Param_lemmas"]
     G["Trocq.Common: graphs of maps and equivalences"]
@@ -31,7 +31,7 @@ flowchart TD
     T["Param_Type and Param: generated rules and tactic"]
     P["Public Trocq import and datatype rules"]
     B["HoTTM.Infra.Trocq.Bridge: registrations"]
-    U["HoTTM.Foundation.Logic and user developments"]
+    U["Cumulative HoTTM.Foundation and subject libraries"]
     C --> H
     E --> H
     H --> G
@@ -57,9 +57,9 @@ make -j8 all
 make -j8 check
 ```
 
-1. The bootstrap target compiles the five foundational files through `_build-local/default/Foundation/Equivalence.vo`. On a fresh build Dune can resolve the Trocq theory name against a source-only view of the vendor tree while it scans dependencies. These five files use the independent tactics and predicate plugin. [Build rules](../Makefile) · [Dune theory](../dune)
+1. The bootstrap target compiles the cumulative prefix through `_build-local/default/Foundation/Equivalence.vo`. On a fresh build Dune can resolve the Trocq theory name against a source-only view of the vendor tree while it scans dependencies. The prefix includes the Ltac2 tactics, the product command and numeral infrastructure. The compiled prefix participates in the backend cache key. [Build rules](../Makefile) · [Dune theory](../dune)
 2. `make trocq` checks those foundation objects and the installed backend. When a rebuild is needed it stages the working vendor sources, runs the vendor Makefile's `std` installation and publishes it in `.trocq-dev`. The `.v` sources import the core directly. The build keeps universe polymorphism and uses the pinned toolchain without Coq-HoTT or `-indices-matter`. At this stage the generic strong rules can already be type-checked with explicit arguments for the mathematical witnesses. [Artifact compatibility](build-portability.md) · [Vendor build](../vendor/trocq/Makefile) · [Source and load-path manifest](../vendor/trocq/std/_CoqProject)
-3. `make foundations` builds through `HoTTM.Foundation.HigherInductives` with the installed backend. `make` or `make all` builds the full live HoTTM development. The optional `make integration` checks the live bridge, Logic and the two flat imports. [Root theory](../dune) · [Live export checks](../Tests/Integration/Exports.v)
+3. `make foundations` builds the public `HoTTM.Foundation` with the installed backend. `make` or `make all` builds the full live HoTTM development. The optional `make integration` checks the live bridge, Logic and the two flat imports. [Root theory](../dune) · [Live export checks](../Tests/Integration/Exports.v)
 4. `make check-isolated` (also `make check`) stages only the canonical core, vendored backend and tests, bridge, and test-owned fixtures. It repeats the foundation build and backend installation in a fresh workspace, then builds the Dune alias `@Tests/Trocq/default` there. The source list excludes live mathematical modules before Dune dependency analysis. The tests share the backend’s compiled `HoTTM.Foundation` objects. [Build script](../Tests/Trocq/check-isolated.sh) · [Frozen example](../Tests/Trocq/Frozen/DeMorgan.v)
 
 ## The mathematical contracts
@@ -118,7 +118,7 @@ The directional source relations are `Trocq.Param_arrow.R_arrow` and `Trocq.Para
 ## A registration's path to the kernel
 
 1. **Compile the generic rule.** Elpi combines the two directional records into a Rocq declaration. For example, `Param44_forall_ext` abstracts over `Trocq.Stdlib.FunextPath@{i j k}`, a second `FunextPath@{i k k}` and `FunextBeta@{i j k} ext`. A strong sort rule abstracts over `Trocq.TypeWitness.RelationPath@{i j}` and, for 4, `RelationSection@{i j} code`. For function rules, `i` is the domain level, `j` is the fiber level and `k` accommodates the function path, with `i,j ≤ k`. For the sort rule, `i < j` allows small types to occur as endpoints of a path in their universe. Rocq type-checks each generated declaration. [Function signatures](../vendor/trocq/std/Stdlib.v) · [Proof argument selection](../vendor/trocq/elpi/generation/funext.elpi) · [Sort generator](../vendor/trocq/elpi/generation/param-type.elpi)
-2. **Import the bridge.** `Trocq Register Funext Equivalence.path_from_homotopy happly_funext.` checks beta against that particular extension. `Trocq Register RelationPaths relation_path path_relation_section.` checks the decoder section against that particular encoder and explicitly checks both declarations are polymorphic. `trocq.db` retains the declaration references. A request for a strong rule with missing evidence produces a registration error. The separate command `Trocq Use r.` indexes the related heads and input/output classes in the type of `r` and adds available weakenings. [Bridge](../Infra/Trocq/Bridge.v) · [Registration](../vendor/trocq/elpi/vernac.elpi) · [Database](../vendor/trocq/elpi/database.elpi)
+2. **Register native witnesses in the bridge.** `Trocq Register Funext Equivalence.path_from_homotopy happly_funext.` checks beta against that particular extension. `Trocq Register RelationPaths relation_path path_relation_section.` checks the decoder section against that particular encoder and explicitly checks both declarations are polymorphic. `trocq.db` retains the declaration references. A request for a strong rule with missing evidence produces a registration error. The separate command `Trocq Use r.` indexes the related heads and input/output classes in the type of `r` and adds available weakenings. [Bridge](../Infra/Trocq/Bridge.v) · [Registration](../vendor/trocq/elpi/vernac.elpi) · [Database](../vendor/trocq/elpi/database.elpi)
 3. **Translate a goal.** For goal `G` the tactic requests `Param01.Rel G G'`. It annotates subterms, translates constants via registered witnesses and binders via related variables, and solves the resulting class constraints. `data.elpi` calls `coq.env.global` on a stored reference where a term is needed. For a polymorphic declaration the result is a reference with a fresh universe instance (`pglobal`). Thus the two uses of the registered extension function can have different instances while beta is constrained to the inner use. A full sort occurrence becomes `Param44_Type44 (@relation_path) (@path_relation_section)`. Rocq checks constraints from the applications. [Translator](../vendor/trocq/elpi/param.elpi) · [Witness lookups](../vendor/trocq/elpi/data.elpi)
 4. **Finish the proof.** The tactic refines with `@comap G G' r (_ : G')`, elaborates it and checks its type against the original goal. Filling the hole gives an ordinary Rocq term. Naming a different proof for a field can leave term construction intact while changing the term's transitive assumptions. [Tactic](../vendor/trocq/elpi/tactic.elpi)
 

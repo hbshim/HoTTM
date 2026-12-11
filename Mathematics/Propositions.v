@@ -4,7 +4,6 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export TruncationLevels.
 From HoTTM.Mathematics Require Import EquivalenceIdentity.
-From HoTTM.Foundation Require Logic.
 
 Definition stable_unit_equiv@{a z h t | a <= t, z <= t, t < h}
   {A : Type@{a}} (p : ∏ x y : A, x = y) (s : ((A → Zero@{z}) → Zero@{z}) → A) :
@@ -106,7 +105,6 @@ Proof.
 Defined.
 
 (** ** Families of propositions and changes of universe *)
-Import Logic.
 
 Definition forall_hprop {I : Type} (P : I → hProp) : hProp :=
   Build_hProp (∏ i, P i) (λ f g ↦ funext_equiv _ _ (λ i ↦ isprop (P i) (f i) (g i))).

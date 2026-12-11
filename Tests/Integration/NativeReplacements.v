@@ -2,7 +2,7 @@
 (* Mathematical references and adapted statements from Coq-HoTT.
    Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
    See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM Require Import Foundation.
 From HoTTM.Mathematics Require DecidablePropositions.
 From HoTTM.Mathematics Require Import IdentityFamilies FunctionSpaces UniverseSymmetries QuotientClasses SequentialColimits.
 Import HoTTM.Foundation.Equivalence.

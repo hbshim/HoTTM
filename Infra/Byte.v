@@ -13,7 +13,7 @@
 
 (** * Bytes *)
 
-Require Import HoTTM.Foundation.Equivalence.
+From HoTTM.Infra.Trocq Require Export Bridge.
 
 Declare ML Module "rocq-runtime.plugins.number_string_notation".
 

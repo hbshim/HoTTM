@@ -1,6 +1,5 @@
 (* Unique factorization in the ring of formal differences of natural numbers. *)
-From HoTTM.Foundation Require Import RelationalComposition.
-From HoTTM.Infra Require Import Number.
+From HoTTM Require Import Foundation.
 
 (* Integer balance uses a single small instance of natural addition in
    the arithmetic normalizer and its equations (integer_add_assoc). *)

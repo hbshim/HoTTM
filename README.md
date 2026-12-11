@@ -2,13 +2,27 @@
 
 HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. It builds from identity types, transport and equivalences to higher inductive types, truncations and set quotients. Two arithmetic experiments and an incremental development of general topology put these foundations to use in ordinary mathematics. [Doing mathematics in HoTTM](docs/HoTTM-manual.md)
 
-## Mathematical perspective
+## Motivation and foundational philosophy
 
-HoTTM uses dependent type theory as a language for doing mathematics. An equality belongs to the theory and permits substitution in every dependent construction. A geometric model can interpret it as a path. A topological space, by contrast, carries an explicitly specified topology. The distinction matters when choosing what data to ask for in a theorem.
+**HoTTM’s foundation is a mathematical commitment.** The aim is to do ordinary mathematics in homotopy type theory. Once a principle is accepted, subsequent developments can use it wherever it clarifies a statement or proof. For example, `ua e : A = B` lets one substitution carry a family of operations and its laws from `A` to `B`. Trocq can use the underlying equivalence to compute a transfer. [Univalence](Foundation/Equivalence.v) · [Substitution](docs/HoTTM-manual.md#substitution) · [Worked transfer](docs/trocq-tutorial.md)
 
-A universal property often explains a construction more directly than its generators alone. For a sequential colimit, the stage inclusions are the legs of the canonical cocone. Inside the colimit, the inclusion of $x$ at stage $n$ equals the inclusion of its transition image at stage $n+1$. To define a map out, give maps from the stages and an equality making each transition commute. For an identification of types, an equivalence gives an equality by univalence. A single substitution can then carry a construction and its laws across that identification. Trocq supports transfer along registered correspondences, including cases where the actual maps matter. [Substitution and structures](docs/HoTTM-manual.md#substitution) · [Transfer](docs/trocq-tutorial.md)
+| Aspect | Coq-HoTT | HoTTM |
+| --- | --- | --- |
+| Foundation | Selectable libraries and a broad convenience import | One mathematical environment, `HoTTM.Foundation` |
+| Foundational dependencies | Explicit imports of the files used | Each stage exports its predecessor |
+| Univalence | A typeclass assumption tracked theorem by theorem in the core | An accepted principle from equivalences onward |
+| Infrastructure | Tactics and facilities provided by the chosen imports | Numerals, tactics, transfer and higher inductive commands enter the foundation cumulatively |
+| Mathematical development | Can expose which principles a theorem needs | Can use the accepted foundation throughout an argument |
+| Equality | Identity types, path induction and their homotopical interpretation | Synthetic equality and substitution guide the formulation of results |
+| Terminology | Type-theoretic and homotopical vocabulary | Categorical and ordinary mathematical counterparts, such as *section* and *cocone* |
+| Mathematical structures | [Records and typeclasses](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/Basics/Equivalences.v#L10-L12), including for equivalences | Prefers [flat inductive bundles](docs/derive-predicates.md) with projections and generated predicates |
+| Later mathematical libraries | Selective subject dependencies | Selective subject dependencies |
 
-The two-column dictionary pairs type-theoretic terms with their categorical or ordinary mathematical counterparts. [Terminology dictionary](docs/terminology.md) · [Manual introduction](docs/HoTTM-manual.md#mathematical-language)
+Coq-HoTT asks contributors to “Require exactly what the file uses”. Its style guide says that “imports should not be re-exported, by default” so that dependencies remain visible. [Contributor instructions](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/AGENTS.md#L51-L55) · [Style guide §8](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/doc/STYLE.md#L983-L992)
+
+Coq-HoTT also aims to “keep track of which theorems depend on the axioms”. Its main import preserves “tracking usage of [Univalence] and [Funext] theorem-by-theorem”. For example, `path_universe_uncurried` takes a univalence instance. A downstream library can choose the global instance supplied by `HoTT.Axioms.Univalence`. [Style guide §4](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/doc/STYLE.md#L552-L560) · [Main import](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/HoTT.v#L208-L212) · [Universe paths](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/Types/Universe.v#L37-L45) · [Global instance](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/Axioms/Univalence.v#L3-L6)
+
+Both libraries reason with paths and equivalences. In HoTTM, `equiv_ap` uses univalence to identify two equality types. A geometric model can interpret an internal equality as a path. A theorem about a topological space specifies its topology as additional data. The dictionary gives the categorical reading of constructions such as sequential colimits, where `TypeSequence.incl` supplies the cocone legs and `TypeSequence.cocone` their compatibility. [Equality types](Foundation/Equivalence.v#L167) · [Terminology dictionary](docs/terminology.md) · [Manual introduction](docs/HoTTM-manual.md#mathematical-language) · [Sequential colimits](Foundation/TypeSequence.v)
 
 ## Mathematical developments
 
@@ -34,7 +48,13 @@ Example discrete_interior_example {X : Type} (A : Subset X) :
 
 ## Foundations and proof tools
 
-The modules in `Foundation/` form a cumulative chain. Import the stage a proof needs, or import `HoTTM.Foundation.HigherInductives` for the whole chain and the standard higher inductive constructions. The modules in `Mathematics/` build on that chain and cover equality algebra, families, smallness, truncation levels, pushouts and sequential colimits. [Foundational order and infrastructure](Foundation/Dependencies.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
+Start an ordinary mathematical development with one import.
+
+```coq
+From HoTTM Require Import Foundation.
+```
+
+This provides the mathematical objects, notation and proof tools. Add subject libraries such as general topology as needed. [Foundational order and infrastructure](Foundation/Dependencies.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
 The manual’s examples can be stepped through in Proof General. They show how to choose an elimination motive, descend operations to a quotient and verify computation rules. When writing a proof, `eq_elim? p.` displays the path-induction rules available for `p` in the current context. [Manual examples](docs/examples/Manual.v) · [Equality elimination](docs/equality-elimination.md) · [Proof tactics](docs/tactics.md)
 
@@ -52,7 +72,7 @@ For individual checks, enter `nix develop` and run the matching target.
 
 | Command | Scope |
 | --- | --- |
-| `make -j8 foundations` | Build the foundational chain through `HigherInductives`. |
+| `make -j8 foundations` | Build the public `HoTTM.Foundation` library. |
 | `make -j8 integration` | Check public imports, computation rules, tactics and the general topology client. |
 | `dune build @docs/examples/runtest` | Compile the manual examples and check the shared introductory table. |
 | `make -j8 trocq` | Build the core and install the vendored Trocq backend in the local cache. |

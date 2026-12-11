@@ -2,7 +2,6 @@
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Types/Paths.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
-From HoTTM.Foundation Require EqSquare.
 From HoTTM.Mathematics Require Export EquivalenceAlgebra.
 
 Definition transport_loop {A : Type} {x1 x2 : A} (p : x1 = x2) (q : x1 = x1)

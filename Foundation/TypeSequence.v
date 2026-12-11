@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Export FreeEqGrpd.
+From HoTTM.Foundation Require Export HigherInductives.
 
 Section SequentialColimit.
   Universes u.

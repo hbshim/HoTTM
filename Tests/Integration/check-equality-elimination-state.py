@@ -93,6 +93,7 @@ Abort.
         script = Path(tmp) / "State.v"
         script.write_text(proof, encoding="utf-8")
         paths = ["-Q", build / "Foundation", "HoTTM.Foundation",
+                 "-Q", build / "Infra", "HoTTM.Infra",
                  "-Q", build / "Infra/Core", "HoTTM.Infra",
                  "-Q", build / "Tests/Integration", "HoTTM.Tests.Integration"]
         result = subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", *paths, "-l", script],

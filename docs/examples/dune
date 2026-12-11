@@ -3,7 +3,7 @@
 (rocq.theory
  (name HoTTM.docs.examples)
  (modules Manual)
- (theories HoTTM Trocq)
+ (theories HoTTM)
  (rocqdep_flags (:standard -exclude-dir Core))
  (flags (:standard -exclude-dir Core -noinit)))
 
