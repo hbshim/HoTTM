@@ -39,9 +39,9 @@ Module UnitGraph1758.
   Local Notation i := (@FreeEqGrpdRel.obj One.One R).
   Definition identity_like : Q → Q :=
     FreeEqGrpdRel_rec Q i (@FreeEqGrpdRel.mor One.One R).
-  Definition constant_mor (r : rel R) : i (rel.dom r) = i (rel.cod r).
+  Definition constant_mor (r : rel_hom R) : i (rel_pair.dom r) = i (rel_pair.cod r).
   Proof.
-    elim r using rel.rel_rect. intros x y w.
+    elim r using rel_pair.rel_pair_rect. intros x y w.
     (* Generalizing the incident witness in One_rect adds a universe. *)
     destruct x. destruct y. exact (refl _).
   Defined.

@@ -10,7 +10,7 @@ Section Quotient.
   (* The leg quot and its compatibility on each relation witness form
      the canonical cocone for maps into sets. *)
   Definition cocone {a b : A} (r : R a b) : quot a = quot b :=
-    ap (@str G) (FreeEqGrpdRel.mor (rel.make A R a b r)).
+    ap (@str G) (FreeEqGrpdRel.mor (rel_pair.make A A R a b r)).
   Definition quotient_isSet : isSet SetQuotient := SetTrunc_isSet.
 
   Section Elimination.
@@ -21,7 +21,7 @@ Section Quotient.
     Proof.
       refine '(SetTrunc_rect P hP (@FreeEqGrpdRel_rect A R (λ x ↦ P (str x)) f _)).
       intro edge. elim edge. intros a b r.
-      pose (p := FreeEqGrpdRel.mor (rel.make A R a b r)).
+      pose (p := FreeEqGrpdRel.mor (rel_pair.make A A R a b r)).
       exact (eqvInv (lift_reindex_equiv (@str G) P p) (respect a b r)).
     Defined.
     Definition rect_beta_quot a : rect (quot a) = f a := refl _.

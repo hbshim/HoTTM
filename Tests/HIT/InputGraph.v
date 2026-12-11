@@ -31,11 +31,11 @@ Example interval_cod : @Graph.cod interval_graph One.pt = Two.one := refl _.
 
 Higher Inductive WitnessPaths (A : Type) (R : A → A → Type) := {
   { obj : A → WitnessPaths A R };
-  mor : ∀ r : rel R, obj (rel.dom r) = obj (rel.cod r) :> WitnessPaths A R;
+  mor : ∀ r : rel_hom R, obj (rel_pair.dom r) = obj (rel_pair.cod r) :> WitnessPaths A R;
 }.
 
 Section CheckGeneratedGraph.
-  Context (A : Type) (R : A → A → Type) (B : Type) (f : A → B) (d : ∏ r : rel R, f (rel.dom r) = f (rel.cod r)).
+  Context (A : Type) (R : A → A → Type) (B : Type) (f : A → B) (d : ∏ r : rel_hom R, f (rel_pair.dom r) = f (rel_pair.cod r)).
   Definition point_computes x : @WitnessPaths_rec A R B f d (obj x) = f x := refl _.
   Definition mor_computes := @WitnessPaths_rec_beta_mor A R B f d.
 End CheckGeneratedGraph.
@@ -43,7 +43,7 @@ End CheckGeneratedGraph.
 Section GeneratedIncidence.
   Import WitnessPaths_HIT.
   Context (A : Type) (R : A → A → Type) (x y : A) (r : R x y).
-  Local Notation a := (@hit__arrow_mor A R (rel.make A R x y r)).
+  Local Notation a := (@hit__arrow_mor A R (rel_pair.make A A R x y r)).
   Example generated_dom : hit__dom a = @hit__obj_obj A R x := refl _.
   Example generated_cod : hit__cod a = @hit__obj_obj A R y := refl _.
 End GeneratedIncidence.

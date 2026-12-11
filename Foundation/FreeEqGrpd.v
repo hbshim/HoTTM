@@ -105,27 +105,18 @@ Export FreeEqGrpd (FreeEqGrpd, FreeEqGrpd_rect, FreeEqGrpd_compt0, FreeEqGrpd_co
                    FreeEqGrpd_rec, FreeEqGrpd_comp0, FreeEqGrpd_comp1).
 Export (coercions) FreeEqGrpd.
 
-Prod Inductive rel@{o a h | o<=h, a<=h}
-  {A:Type@{o}} (R:A → A → Type@{a}):Type@{h} :=
-  make { dom:A;
-         cod:A;
-         witness: (R dom cod) }.
-Arguments rel.dom {_ _} _.
-Arguments rel.cod {_ _} _.
-Arguments rel.witness {_ _} _.
-
 Module FreeEqGrpdRel.
 
 Section Relation.
   Universes h o a.
   Constraint o <= h, a <= h.
 
-  (* A relation witness is a generating arrow with the indicated endpoints. *)
+  (* The endpoints and their witnesses both fit in h, with independent levels o and a. *)
   Context (Obj : Type@{o}) (R : Obj → Obj → Type@{a}).
-  Local Notation Mor := (rel@{o a h} R).
+  Local Notation Mor := (rel_hom@{h h} R).
 
-  Local Notation dom := rel.dom.
-  Local Notation cod := rel.cod.
+  Local Notation dom := rel_pair.dom.
+  Local Notation cod := rel_pair.cod.
 
   Local Notation 𝒢 := (Graph.make@{o h} Obj Mor dom cod).
 

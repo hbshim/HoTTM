@@ -84,6 +84,8 @@ For `A : hProp` and `B : A → hProp`, `sigma_is_prop A B : hProp` packages the 
 
 ## Relation witnesses
 
+For `R : Relation A B`, the constructor `rel_pair.make A B R x y w` bundles two endpoints with `w : R x y`. The type `rel_pair.pred A B R x y` computes to `R x y`, and `rel_pair.witness` projects the stored witness. For an endorelation, `rel_hom R` supplies these pairs as generating arrows of the free equality groupoid. [Related pairs](../Foundation/Relation.v) · [Graph realization](../Foundation/FreeEqGrpd.v)
+
 `Reflexive_Relation`, `Irreflexive_Relation`, `Left_Quasi_Reflexive_Relation`, `Right_Quasi_Reflexive_Relation`, `Symmetric_Relation` and `Transitive_Relation` bundle a carrier and a homogeneous relation with its defining witness. For example, `Reflexive_Relation.pred A R` reduces to `∏ x : A, R x x`. The projection `Reflexive_Relation.witness r x` evaluates the stored proof at `x`. Bundled irreflexivity uses `¬ (∑ x : A, R x x)`. The fixed-relation structure below stores the pointwise formulation.
 
 `HoTTM.Foundation.Relation` exports the following inductives for a relation `R : A → A → Type`. Each constructor takes `R` followed by the data shown. Each projection infers `A` and `R` from its explicit witness.

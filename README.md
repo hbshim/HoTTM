@@ -62,9 +62,11 @@ The vendored Trocq backend transfers results across relations and equivalences u
 
 ## Build and check
 
-From the repository root, build HoTTM in its pinned Nix environment. The project uses Rocq 9.1.1 with `-noinit`. The build keeps compiled objects in a machine-local cache. [Toolchain and editor setup](docs/build-portability.md)
+With Git and Nix (flakes enabled), clone the repository and build it in the pinned Rocq 9.1.1 environment. Make keeps compiled objects in a local cache for each checkout. [Installation and verification](docs/build-portability.md)
 
 ```sh
+git clone https://github.com/hbshim/HoTTM.git
+cd HoTTM
 nix develop --command make -j8 all
 ```
 
@@ -73,8 +75,8 @@ For individual checks, enter `nix develop` and run the matching target.
 | Command | Scope |
 | --- | --- |
 | `make -j8 foundations` | Build the public `HoTTM.Foundation` library. |
-| `make -j8 integration` | Check public imports, computation rules, tactics and the general topology client. |
-| `dune build @docs/examples/runtest` | Compile the manual examples and check the shared introductory table. |
+| `make -j8 integration` | Check public imports, computation rules, tactics, topology and the executable guides. |
+| `dune build @docs/examples/runtest` | Compile the mathematical manual and Trocq tutorial and check the shared terminology table. |
 | `make -j8 trocq` | Build the core and install the vendored Trocq backend in the local cache. |
 | `make -j8 check-isolated` | Build and test Trocq with a private installation and check its compiled proofs. |
 

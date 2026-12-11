@@ -610,14 +610,14 @@ Section ChangeGoal.
   Local Definition via_B := mkParam01 back.
   Trocq RelatedWith via_B via_B.
   Definition solve_through (b : B) : A.
-  Proof. ltac1:(trocq to B with via_B). exact b. Defined.
+  Proof. trocq to B with via_B. exact b. Defined.
   Example target_proof (b : B) : solve_through b = back b := refl _.
   Fail Trocq Use via_B.
   Local Definition default_back := mkParam01 back.
   Trocq Use default_back.
   Trocq Print Translations A.
   Definition inferred (b : B) : A.
-  Proof. ltac1:(trocq). exact b. Defined.
+  Proof. trocq. exact b. Defined.
 End ChangeGoal.
 End TransferChoices.
 

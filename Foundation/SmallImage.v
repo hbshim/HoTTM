@@ -13,7 +13,7 @@ Section SmallImage.
   Local Definition diagram_next (d : ∑ X : Type@{u}, X → Y) : ∑ X : Type@{u}, X → Y :=
     @Sig.pair _ (λ X : Type@{u} ↦ X → Y)
       (FreeEqGrpdRel _ (λ x y : d.1 ↦ code (d.2 x) (d.2 y)))
-      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (rel.dom r)) (d.2 (rel.cod r)) (rel.witness r))).
+      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (rel_pair.dom r)) (d.2 (rel_pair.cod r)) (rel_pair.witness r))).
   Local Fixpoint diagram (n : N) : ∑ X : Type@{u}, X → Y :=
     match n with Nat.zero => (A,f) | Nat.succ k => diagram_next (diagram k) end.
   Local Notation X := (λ n ↦ (diagram n).1).
@@ -27,7 +27,7 @@ Section SmallImage.
   (* Realize a code between two representatives at the next stage, then
      use the cocone equalities to return to their original images. *)
   Definition image_eq_of_code {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
-    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (rel.make A (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
+    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (rel_pair.make A A (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
 
   Section PropElimination.
     Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
@@ -59,7 +59,7 @@ Section SmallImage.
     Proof.
       apply (eqvInv (equiv_sig_eq _ _)).
       pose (to_center := ctrans _ _ _ (csym _ _ v.2) (center n).2).
-      pose (edge := rel.make (X n) (λ x y ↦ code (F n x) (F n y))
+      pose (edge := rel_pair.make (X n) (X n) (λ x y ↦ code (F n x) (F n y))
                        v.1 (center n).1 to_center).
       refine '(@Sig.pair _ _ (FreeEqGrpdRel.mor edge) _).
       apply cprop.

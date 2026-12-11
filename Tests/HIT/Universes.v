@@ -7,7 +7,12 @@ Definition free_eq_grpd_levels@{o a h | o <= h, a <= h} := @FreeEqGrpd@{o a h}.
 Fail Definition free_large_arrows@{h a | h < a} := @FreeEqGrpd@{h a h}.
 Definition realization_mor_levels@{v e h | v <= h, e <= h} := @FreeEqGrpd.mor@{v e h}.
 Definition realization_compt_levels@{v e h m k | v <= h, e <= h, h <= k, m <= k} := @FreeEqGrpd_compt1@{v e h m k}.
-Definition flat_witness_levels@{o a h | o <= h, a <= h} := @rel@{o a h}.
+Definition flat_pair_levels@{u h | u <= h} := @rel_pair@{u h}.
+Definition flat_witness_levels@{o a h | o <= h, a <= h}
+  (A : Type@{o}) (R : A → A → Type@{a}) : Type@{h} := rel_hom@{h h} R.
+Definition heterogeneous_pair_levels@{a b w h | a <= h, b <= h, w <= h}
+  (A : Type@{a}) (B : Type@{b}) (R : A → B → Type@{w}) : Type@{h} :=
+  rel_pair@{h h} R.
 Definition graph_rec_above@{o a h m | o <= h, a <= h, h < m} := @FreeEqGrpd_rec@{o a h m m}.
 Definition graph_rec_below@{o a h m | o <= h, a <= h, m < h} := @FreeEqGrpd_comp1@{o a h m h}.
 Definition relation_rec_above@{h o a m | o <= h, a <= h, h < m} := @FreeEqGrpdRel_rec@{h o a m m}.

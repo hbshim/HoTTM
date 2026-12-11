@@ -1,5 +1,6 @@
-"""Check the manual's compiled examples and its introductory terminology table."""
+"""Extract executable Rocq blocks, or check the manual against its companion."""
 
+import argparse
 import difflib
 from pathlib import Path
 import re
@@ -17,8 +18,11 @@ def terminology_table(text: str) -> str:
 
 
 def main() -> int:
-    manual, companion = map(Path, sys.argv[1:])
-    dictionary = manual.with_name("terminology.md")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manual", type=Path)
+    parser.add_argument("companion", nargs="?", type=Path)
+    args = parser.parse_args()
+    manual, companion = args.manual, args.companion
     text = manual.read_text(encoding="utf-8")
     blocks = re.findall(
         r"^```rocq\n(.*?)^```$", text, re.MULTILINE | re.DOTALL
@@ -27,6 +31,10 @@ def main() -> int:
         sys.stderr.write(f"No Rocq blocks in {manual}\n")
         return 1
     displayed = "\n\n".join(block.rstrip("\n") for block in blocks) + "\n"
+    if companion is None:
+        sys.stdout.write(displayed)
+        return 0
+    dictionary = manual.with_name("terminology.md")
     source = companion.read_text(encoding="utf-8")
     dictionary_text = dictionary.read_text(encoding="utf-8")
     table = terminology_table(dictionary_text)

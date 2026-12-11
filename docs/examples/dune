@@ -1,14 +1,20 @@
 (include_subdirs no)
 
+(rule
+ (target TrocqGuide.v)
+ (action
+  (with-stdout-to %{target}
+   (run python3 %{dep:check_examples.py} %{dep:../trocq-tutorial.md}))))
+
 (rocq.theory
  (name HoTTM.docs.examples)
- (modules Manual)
+ (modules Manual TrocqGuide)
  (theories HoTTM)
  (rocqdep_flags (:standard -exclude-dir Core))
  (flags (:standard -exclude-dir Core -noinit)))
 
 (rule
  (alias runtest)
- (deps Manual.vo ../terminology.md)
+ (deps Manual.vo TrocqGuide.vo ../terminology.md)
  (action
   (run python3 %{dep:check_examples.py} %{dep:../HoTTM-manual.md} %{dep:Manual.v})))

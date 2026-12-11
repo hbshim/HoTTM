@@ -2,7 +2,42 @@ From HoTTM.Foundation Require Export NaturalNumber.
 
 Import Sig.
 
-Definition Relation (A:Type) {B:Type} := A → B → Type.
+Definition Relation@{u u0} (A:Type@{u}) (B:Type@{u}) :=
+  A → B → Type@{u0}.
+
+Prod Inductive rel_pair@{u u0 | u <= u0}
+  {A B:Type@{u}} (R: Relation@{u u} A B): Type@{u0} :=
+  make { dom: A;
+         cod: B;
+         witness: (R dom cod) }.
+
+Arguments rel_pair.dom {_ _ _} _.
+Arguments rel_pair.cod {_ _ _} _.
+Arguments rel_pair.witness {_ _ _} _.
+
+Definition rel_hom@{u u0 | u <= u0}
+  {A:Type@{u}} (R: Relation@{u u} A A): Type@{u0} :=
+  @rel_pair@{u u0} A A R.
+
+Section RelationPredicates.
+
+  Context {A:Type} (R: @Relation A A).
+
+  Definition quasi_reflexive := (∏ (x y:A), (R x y) → (R x x) × (R y y)).
+
+  Definition co_reflexive := (∏ (x y:A), (R x y) → (x = y)).
+
+  Definition bi_reflexive := ∏ (x y:A), (x = y) ↔ (R x y).
+
+  Definition assymetric := (∏ (x y:A), (R x y) → ¬ (R y x)).
+
+  Definition antisymmetric := (∏ (x y:A), (R x y) × (R y x) → (x = y)).
+
+  Definition antitransitive := (∏ (x z:A), (∑ (y:A), (R x y) × (R y z)) → ¬(R x z)).
+
+  Definition dense := (∏ (x z:A), (R x z) → ∑ (y:A), (R x y) × (R y z)).
+
+End RelationPredicates.
 
 Prod Inductive Reflexive_Relation := {
   type : Type;
@@ -40,10 +75,12 @@ Prod Inductive Transitive_Relation := {
   witness : ∏ (x y z : type), relation x y → relation y z → relation x z
 }.
 
+
 Section Reflexivity.
 
   Context {A: Type}.
   Context (R: @Relation A A).
+
 
   Inductive Reflexive : Type :=
   | Build_Reflexive (reflexivity : Reflexive_Relation.pred A R).

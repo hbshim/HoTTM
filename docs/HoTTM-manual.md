@@ -67,7 +67,7 @@ When two representations describe one object, first seek its identity principle.
 The Rocq blocks in this manual form one file in reading order. Open the [companion](examples/Manual.v) to step through them in Proof General. Run the following from the repository root to compile it, compare every displayed Rocq block with the file and check the introductory table against the dictionary. The examples use the project's Rocq 9.1.1 environment and HoTTM's `-noinit` setup. [Build environment](build-portability.md)
 
 ```sh
-nix develop --command dune build @docs/examples/runtest
+nix develop --command make -j8 integration
 ```
 
 ```rocq
@@ -190,7 +190,7 @@ A directed edge can become a path in a space, a proof that two classes in a set 
 | `SetQuotient R` | A type `A` and `R : A → A → Type` | A representative map into a set plus equality of outputs for each generator. |
 | Effective quotient of `R` | In addition, `R : PropRelation A A` and an equivalence-relation witness | The same quotient together with a way to decode a path of classes back into `R a b`. |
 
-In the graph construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. A relation `R` has a graph with vertices `A` and arrows `rel.make A R a b r`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the graph realization. In the set quotient, two paths between the same classes are themselves equal. [Graph realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
+In the graph construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. A relation `R` has a graph with vertices `A` and arrows `rel_pair.make A A R a b r : rel_hom R`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the graph realization. In the set quotient, two paths between the same classes are themselves equal. [Graph realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
 
 Importing `Foundation` makes the graph-aware `elim` available. Reopening `NaturalNumber` later selects its ordinary elimination notation. The first example deliberately reopens it inside a module and uses the named graph eliminator. After the module closes, the second example uses `elim` to obtain the vertex and edge methods. [Limits](#limits)
 
@@ -998,23 +998,23 @@ Section ChangeGoal.
   Local Definition via_B := mkParam01 back.
   Trocq RelatedWith via_B via_B.
   Definition solve_through (b : B) : A.
-  Proof. ltac1:(trocq to B with via_B). exact b. Defined.
+  Proof. trocq to B with via_B. exact b. Defined.
   Example target_proof (b : B) : solve_through b = back b := refl _.
   Fail Trocq Use via_B.
   Local Definition default_back := mkParam01 back.
   Trocq Use default_back.
   Trocq Print Translations A.
   Definition inferred (b : B) : A.
-  Proof. ltac1:(trocq). exact b. Defined.
+  Proof. trocq. exact b. Defined.
 End ChangeGoal.
 End TransferChoices.
 ```
 
 Use `trocq_path p using e` with optional `by k` and optional `in H as K`. A certificate identifies `p` with `ua e` or with its inverse, according to orientation. A freshly named `K` preserves the original hypothesis. `trocq_relation r in H as K.` takes a graph directly. When representations are ambiguous, orient the path explicitly and supply the equivalence. A path or a relation can only transfer what its available forward or backward structure supports.
 
-In `ChangeGoal`, `mkParam01 back` is sufficient because proving `A` from `B` uses only the backward map. `Trocq RelatedWith via_B via_B.` registers a labelled choice, and `trocq to B with via_B` selects both the target and label. `Trocq Use default_back.` adds a default rule. `Trocq Print Translations A.` displays what the translator can use for `A`. The `ltac1:(…)` spelling invokes the translator from the project's default Ltac2 proof mode. A separate Ltac2 entry point also accepts `trocq` with optional `to` and `with`. In the event of a registration conflict, see [Limits](#limits). For translation through a new datatype or a statement with dependent parameters, the [Trocq tutorial](trocq-tutorial.md) gives compiling examples of `#[only(trocq_poly)] Elpi derive`, labelled registrations, variance, and inspecting the generated proof.
+In `ChangeGoal`, `mkParam01 back` is sufficient because proving `A` from `B` uses only the backward map. `Trocq RelatedWith via_B via_B.` registers a labelled choice, and `trocq to B with via_B` selects both the target and label. `Trocq Use default_back.` adds a default rule. `Trocq Print Translations A.` displays what the translator can use for `A`. The public foundation supplies the Ltac2 forms of `trocq`, including `to` and `with`. In the event of a registration conflict, see [Limits](#limits). For translation through a new datatype or a statement with dependent parameters, the [Trocq tutorial](trocq-tutorial.md) gives compiling examples of datatype derivation, labelled registrations, variance, and computation on constructors.
 
-For example, to transfer through a packet that wraps one element, derive the polymorphic relation for the inductive and register its full lifting. `Packet_R` relates two packets by a supplied relation on their contents. `Packet_rel44` lifts the full relation structure needed for transfer in both directions. The final example imports the Ltac2 entry point explicitly and selects a target without a Ltac1 quotation.
+For example, to transfer through a packet that wraps one element, derive the polymorphic relation for the inductive and register its full lifting. `Packet_R` relates two packets by a supplied relation on their contents. `Packet_rel44` lifts the full relation structure needed for transfer in both directions. The final example selects a target using the same foundational import.
 
 ```rocq
 Module TransferTools.
@@ -1041,7 +1041,7 @@ The tested mathematical interfaces can be used directly for set quotients, depen
 
 | Situation | Current behavior and practical consequence |
 | --- | --- |
-| `elim z.` on a graph after reopening `NaturalNumber` | Reopening this earlier stage selects ordinary elimination. Use the named `FreeEqGrpd_rect`, or reopen `HoTTM.Foundation.FreeEqGrpd` for graph-aware `elim`. Importing just the cumulative `HigherInductives` already selects graph elimination. |
+| `elim z.` on a graph after reopening `NaturalNumber` | Reopening this earlier stage selects ordinary elimination. Use the named `FreeEqGrpd_rect`, or reopen `HoTTM.Foundation.FreeEqGrpd` for graph-aware `elim`. The public `Foundation` import selects graph elimination. |
 | Registering the *same* Trocq witness in the labelled and default databases | In `TransferChoices` the second registration attempts to create an existing weakened witness. Use the labelled option directly or give the default witness its own local name as shown. |
 | A warning about the `only` attribute during polymorphic datatype derivation | In this Rocq/Elpi combination, the packet example emits a warning and still generates `Packet_R` and `Packet_rel44`. Check the generated declarations before registering the lifting. |
 | Namespaced structures inside a Rocq `Section` | `Prod Inductive` creates a module and is rejected there. Put the parameters on the declaration at module level, or declare an ordinary single-constructor inductive and run `Derive Predicates` inside the section. |

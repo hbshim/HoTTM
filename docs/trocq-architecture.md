@@ -49,18 +49,12 @@ flowchart TD
     B --> U
 ```
 
-Run these commands from the repository root. Nix supplies Rocq 9.1.1, Rocq-Elpi 3.4.0 and Elpi 3.7.1. The build directories below are relative to the machine-local cache for this checkout. The default shell puts its writable Trocq prefix and the pinned Elpi libraries on `ROCQPATH`. [Flake](../flake.nix) · [Root Makefile](../Makefile)
-
-```sh
-nix develop
-make -j8 all
-make -j8 check
-```
+Use the standard development shell and run `make -j8 all integration` for the mathematical library or `make -j8 check-isolated` for the backend fixtures. [Build instructions](build-portability.md)
 
 1. The bootstrap target compiles the cumulative prefix through `_build-local/default/Foundation/Equivalence.vo`. On a fresh build Dune can resolve the Trocq theory name against a source-only view of the vendor tree while it scans dependencies. The prefix includes the Ltac2 tactics, the product command and numeral infrastructure. The compiled prefix participates in the backend cache key. [Build rules](../Makefile) · [Dune theory](../dune)
 2. `make trocq` checks those foundation objects and the installed backend. When a rebuild is needed it stages the working vendor sources, runs the vendor Makefile's `std` installation and publishes it in `.trocq-dev`. The `.v` sources import the core directly. The build keeps universe polymorphism and uses the pinned toolchain without Coq-HoTT or `-indices-matter`. At this stage the generic strong rules can already be type-checked with explicit arguments for the mathematical witnesses. [Artifact compatibility](build-portability.md) · [Vendor build](../vendor/trocq/Makefile) · [Source and load-path manifest](../vendor/trocq/std/_CoqProject)
-3. `make foundations` builds the public `HoTTM.Foundation` with the installed backend. `make` or `make all` builds the full live HoTTM development. The optional `make integration` checks the live bridge, Logic and the two flat imports. [Root theory](../dune) · [Live export checks](../Tests/Integration/Exports.v)
-4. `make check-isolated` (also `make check`) stages only the canonical core, vendored backend and tests, bridge, and test-owned fixtures. It repeats the foundation build and backend installation in a fresh workspace, then builds the Dune alias `@Tests/Trocq/default` there. The source list excludes live mathematical modules before Dune dependency analysis. The tests share the backend’s compiled `HoTTM.Foundation` objects. [Build script](../Tests/Trocq/check-isolated.sh) · [Frozen example](../Tests/Trocq/Frozen/DeMorgan.v)
+3. `make foundations` builds the public `HoTTM.Foundation` with the installed backend. `make` or `make all` builds the full live HoTTM development. `make integration` checks the cumulative import, graph eliminators and the executable transfer guide. [Root theory](../dune) · [Live export checks](../Tests/Integration/Exports.v)
+4. `make check-isolated` (also `make check`) stages only the canonical core, vendored backend and tests, bridge, and test-owned fixtures. It repeats the foundation build and backend installation in a fresh workspace, then builds the Dune alias `@Tests/Trocq/default` there. The source list excludes live mathematical modules before Dune dependency analysis. The tests use the same compiled foundation prefix as their private backend. [Build script](../Tests/Trocq/check-isolated.sh) · [Frozen example](../Tests/Trocq/Frozen/DeMorgan.v)
 
 ## The mathematical contracts
 

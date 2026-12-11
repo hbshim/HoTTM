@@ -14,23 +14,23 @@ Notation vertex_family := GraphDescent.vertex_family (only parsing).
 Notation edge_equiv := GraphDescent.edge_equiv (only parsing).
 
 Definition realize_family {A : Type} {R : A → A → Type} (d : @GraphDescent A R) : FreeEqGrpdRel A R → Type :=
-  @FreeEqGrpdRel_rec A R Type (vertex_family d) (λ r ↦ ua (edge_equiv d (rel.dom r) (rel.cod r) (rel.witness r))).
+  @FreeEqGrpdRel_rec A R Type (vertex_family d) (λ r ↦ ua (edge_equiv d (rel_pair.dom r) (rel_pair.cod r) (rel_pair.witness r))).
 
 Definition restrict_family {A : Type} {R : A → A → Type} (P : FreeEqGrpdRel A R → Type) : @GraphDescent A R :=
   {| vertex_family := λ a ↦ P (@FreeEqGrpdRel.obj A R a);
-     edge_equiv := λ a b r ↦ EquivalenceAlgebra.transport_equiv P (FreeEqGrpdRel.mor (rel.make A R a b r)) |}.
+     edge_equiv := λ a b r ↦ EquivalenceAlgebra.transport_equiv P (FreeEqGrpdRel.mor (rel_pair.make A A R a b r)) |}.
 
 (** Keep the universe of the recursor family independent of the one used to
     apply the edge equivalence. Each factor can be instantiated separately. *)
-Definition transport_edge {A : Type} {R : A → A → Type}
-  (d : @GraphDescent A R) (r : rel R) (v : vertex_family d (rel.dom r)) :
+Definition transport_edge@{o a f h +} {A : Type@{o}} {R : A → A → Type@{a}}
+  (d : @GraphDescent@{o a f} A R) (r : rel_hom@{h h} R) (v : vertex_family d (rel_pair.dom r)) :
   transport (realize_family d) (FreeEqGrpdRel.mor r) v =
-  edge_equiv d (rel.dom r) (rel.cod r) (rel.witness r) v :=
+  edge_equiv d (rel_pair.dom r) (rel_pair.cod r) (rel_pair.witness r) v :=
   (transport_compose (λ T : Type ↦ T) (realize_family d) (FreeEqGrpdRel.mor r) v ·
    ap (λ p ↦ transport (λ T : Type ↦ T) p v)
      (@FreeEqGrpdRel_comp1 A R Type (vertex_family d)
-       (λ w ↦ ua (edge_equiv d (rel.dom w) (rel.cod w) (rel.witness w))) r) ·
-   UnivalentFamilies.transport_ua (edge_equiv d (rel.dom r) (rel.cod r) (rel.witness r)) v)%_eq.
+       (λ w ↦ ua (edge_equiv d (rel_pair.dom w) (rel_pair.cod w) (rel_pair.witness w))) r) ·
+   UnivalentFamilies.transport_ua (edge_equiv d (rel_pair.dom r) (rel_pair.cod r) (rel_pair.witness r)) v)%_eq.
 
 Prod Inductive GraphDescentSection {A : Type} {R : A → A → Type} (d : @GraphDescent A R) := {
   vertex_section : ∏ x, vertex_family d x;
@@ -41,28 +41,28 @@ Notation vertex_section := GraphDescentSection.vertex_section (only parsing).
 Notation section_edge := GraphDescentSection.section_edge (only parsing).
 
 Definition realize_section {A : Type} {R : A → A → Type} {d : @GraphDescent A R} (s : @GraphDescentSection A R d) : ∏ z, realize_family d z :=
-  @FreeEqGrpdRel_rect A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (rel.dom w) (rel.cod w) (rel.witness w))%_eq).
+  @FreeEqGrpdRel_rect A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (rel_pair.dom w) (rel_pair.cod w) (rel_pair.witness w))%_eq).
 
 Definition realize_section_edge {A : Type} {R : A → A → Type} {d : @GraphDescent A R} (s : @GraphDescentSection A R d) a b (r : R a b) :
-  apd (realize_section s) (FreeEqGrpdRel.mor (rel.make A R a b r)) = (transport_edge d (rel.make A R a b r) _ · section_edge s a b r)%_eq :=
-  @FreeEqGrpdRel_compt1 A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (rel.dom w) (rel.cod w) (rel.witness w))%_eq) (rel.make A R a b r).
+  apd (realize_section s) (FreeEqGrpdRel.mor (rel_pair.make A A R a b r)) = (transport_edge d (rel_pair.make A A R a b r) _ · section_edge s a b r)%_eq :=
+  @FreeEqGrpdRel_compt1 A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (rel_pair.dom w) (rel_pair.cod w) (rel_pair.witness w))%_eq) (rel_pair.make A A R a b r).
 
 Definition total_vertex {A : Type} {R : A → A → Type} (d : @GraphDescent A R) (a : A) (x : vertex_family d a) : ∑ z, realize_family d z := (@FreeEqGrpdRel.obj A R a,x).
 
 Definition total_edge {A : Type} {R : A → A → Type} (d : @GraphDescent A R) a b (r : R a b) (x : vertex_family d a) (y : vertex_family d b)
   (q : edge_equiv d a b r x=y) : total_vertex d a x=total_vertex d b y :=
-  Sig.path (P:=realize_family d) (FreeEqGrpdRel.mor (rel.make A R a b r)) (transport_edge d (rel.make A R a b r) x · q)%_eq.
+  Sig.path (P:=realize_family d) (FreeEqGrpdRel.mor (rel_pair.make A A R a b r)) (transport_edge d (rel_pair.make A A R a b r) x · q)%_eq.
 
 Definition realization_map {A B} (f : A → B) {R : A → A → Type} {S : B → B → Type}
   (d : ∏ a b, R a b → S (f a) (f b)) : FreeEqGrpdRel A R → FreeEqGrpdRel B S :=
-  FreeEqGrpdRel_rec _ (λ a ↦ @FreeEqGrpdRel.obj B S (f a)) (λ w ↦ FreeEqGrpdRel.mor (rel.make B S (f (rel.dom w)) (f (rel.cod w))
-      (d (rel.dom w) (rel.cod w) (rel.witness w)))).
+  FreeEqGrpdRel_rec _ (λ a ↦ @FreeEqGrpdRel.obj B S (f a)) (λ w ↦ FreeEqGrpdRel.mor (rel_pair.make B B S (f (rel_pair.dom w)) (f (rel_pair.cod w))
+      (d (rel_pair.dom w) (rel_pair.cod w) (rel_pair.witness w)))).
 
 Definition realization_map_edge {A B} (f : A → B) {R : A → A → Type} {S : B → B → Type}
   (d : ∏ a b, R a b → S (f a) (f b)) a b (r : R a b) :
-  ap (realization_map f d) (FreeEqGrpdRel.mor (rel.make A R a b r)) =
-    FreeEqGrpdRel.mor (rel.make B S (f a) (f b) (d a b r)) :=
-  @FreeEqGrpdRel_comp1 A R _ _ _ (rel.make A R a b r).
+  ap (realization_map f d) (FreeEqGrpdRel.mor (rel_pair.make A A R a b r)) =
+    FreeEqGrpdRel.mor (rel_pair.make B B S (f a) (f b) (d a b r)) :=
+  @FreeEqGrpdRel_comp1 A R _ _ _ (rel_pair.make A A R a b r).
 
 Definition realization_map_id {A} (R : A → A → Type) : realization_map (id A) (λ a b ↦ id (R a b)) ∼ id _.
 Proof.

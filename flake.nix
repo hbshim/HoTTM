@@ -1,5 +1,5 @@
 {
-  description = "Rocq with Trocq";
+  description = "HoTTM mathematical development environment";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -35,7 +35,7 @@
               ] ++ lib.optionals stdenv.hostPlatform.isDarwin [ apple-sdk ];
             in pkgs.mkShell {
               name = "hottm";
-              packages = tools ++ extras;
+              packages = tools ++ [ pkgs.gitMinimal ] ++ extras;
               # Store paths identify all transitive inputs, including native ABI and SDK.
               HOTTM_TOOLCHAIN_ID = builtins.hashString "sha256" (lib.concatMapStringsSep "\n" toString tools);
               ROCQLIB = "${rocq}/lib/coq";

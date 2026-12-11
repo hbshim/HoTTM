@@ -48,14 +48,17 @@ with tempfile.TemporaryDirectory() as directory:
         vendor = Path("vendor/trocq")
         (vendor / "Makefile.common").touch()
         (vendor / "Makefile.local.common").touch()
-        (vendor / "std/generic/Trocq.v").write_text("Require elpi.elpi.\n")
-        for name in ("Common", "TypeWitness", "RelPaths"):
+        (vendor / "std/generic/Trocq.v").write_text("")
+        # Only the Ltac2 entry point depends on the provider that will change.
+        (vendor / "std/generic/TrocqLtac2.v").write_text("Require elpi.elpi.\n")
+        for name in ("Common", "TypeWitness", "RelPaths", "Relnm"):
             (vendor / f"std/{name}.v").write_text("Require Trocq.generic.Trocq.\n")
         (vendor / "Makefile").write_text(
             "install-std:\n"
             "\tmkdir -p install/Trocq\n"
             "\tcp -R std/. install/Trocq/\n"
             "\tcd install && rocq c -q -noinit -Q Trocq Trocq Trocq/generic/Trocq.v\n"
+            "\tcd install && rocq c -q -noinit -Q Trocq Trocq Trocq/generic/TrocqLtac2.v\n"
             "\tcd install && for file in Trocq/*.v; do "
             "rocq c -q -noinit -Q Trocq Trocq \"$$file\" || exit 1; done\n"
         )

@@ -53,6 +53,7 @@ _all:
 	dune build --root .
 
 _integration:
+	dune build --root . @docs/examples/runtest
 	dune build --root . Infra/Core/Tactics.vo Infra/Trocq/Bridge.vo Logic.vo Equivalence.vo Foundation/Relation.vo Foundation.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputGraph.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
 		Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \

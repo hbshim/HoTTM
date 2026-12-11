@@ -135,7 +135,8 @@ def load_backend(prefix):
          "-Q", DUNE / "default/Infra/Core", "HoTTM.Infra",
          "-Q", prefix / "Trocq", "Trocq",
          "-require", "elpi.elpi", "-require", "Trocq.generic.Trocq",
-         "-require", "Trocq.Common", "-require", "Trocq.TypeWitness", "-require", "Trocq.RelPaths"],
+         "-require", "Trocq.Common", "-require", "Trocq.TypeWitness", "-require", "Trocq.RelPaths",
+         "-require", "Trocq.Relnm", "-require", "Trocq.generic.TrocqLtac2"],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
     if result.returncode:

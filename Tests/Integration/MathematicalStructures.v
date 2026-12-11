@@ -1,5 +1,14 @@
 From HoTTM.Foundation Require Import Relation.
 
+Section RelatedEndpoints.
+  Context {A B : Type} (R : Relation A B) (x : A) (y : B) (w : R x y).
+  Let pair := rel_pair.make A B R x y w.
+  Example domain_computes : rel_pair.dom pair = x := refl _.
+  Example codomain_computes : rel_pair.cod pair = y := refl _.
+  Example witness_computes : rel_pair.witness pair = w := refl _.
+  Example pair_condition : rel_pair.pred A B R x y = R x y := refl _.
+End RelatedEndpoints.
+
 Fail Print Instances hProp.
 Fail Print Instances Reflexive.
 Fail Print Instances Irreflexive.

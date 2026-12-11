@@ -50,7 +50,7 @@ Proof.
   pose (s := symmetricity (eqv_sym e)).
   pose (t := transitivity (eqv_trans e)).
   pose (lift := @FreeEqGrpdRel_rec A (λ x y ↦ hprop (R x y)) hProp (R a)
-    (λ w ↦ let x := rel.dom w in let y := rel.cod w in let l := rel.witness w in
+    (λ w ↦ let x := rel_pair.dom w in let y := rel_pair.cod w in let l := rel_pair.witness w in
       hprop_ext (R a x) (R a y) (λ m ↦ t a x y m l, λ m ↦ t a y x m (s x y l)))).
   refine '(_, λ l ↦ Quotient.cocone l).
   intro p. refine '(PropTrunc_rec (isprop (R a b)) _ (SetTrunc_path _ _ _ p)).

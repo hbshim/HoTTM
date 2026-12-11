@@ -27,8 +27,6 @@ Check (123 : ℕ).
 Compute (Number.tail_add 12 30).
 Eval cbv in decimalPow2 20.
 
-Local Notation "'¬' A" := (A → 0%type) : type_scope.
-
 Fixpoint nat_add n m :=
   match n with
   | zero => m
@@ -38,7 +36,7 @@ where "n + m" := (nat_add n m) : nat_scope.
 
 Definition NatLE (n m: ℕ) : Type := ∑ (l:ℕ), ((nat_add n l) = m).
 Infix "≤" := NatLE : nat_scope.
-Notation "n > m" := (¬ NatLE n m) : nat_scope.
+Notation "n > m" := (NatLE n m → 0%type) : nat_scope.
 
 Local Definition pred (n : ℕ) := match n with zero => zero | succ m => m end.
 Local Definition succ_nonzero {n : ℕ} (p : succ n = zero) : 0 :=
@@ -48,7 +46,7 @@ Local Definition le_succ {n m} (w : NatLE n m) : NatLE (succ n) (succ m) :=
 Local Definition le_pred {n m} (w : NatLE (succ n) (succ m)) : NatLE n m :=
   (w.1, ap pred w.2).
 
-Fixpoint natLE (n : ℕ) : ∏ m, Sum.Sum (NatLE n m) (¬ NatLE n m).
+Fixpoint natLE (n : ℕ) : ∏ m, Sum.Sum (NatLE n m) (NatLE n m → 0%type).
 Proof.
   refine '(match n with zero => _ | succ k => _ end).
   - intro m. exact (Sum.inl (m, refl m)).
@@ -83,7 +81,7 @@ Local Definition compare_pred {n m} (w : strict_or_equal (succ n) (succ m)) : st
 
 Local Definition absurd {X : Type} (z : 0) : X := match z with end.
 
-Fixpoint not_le_iff_gt (n : ℕ) : ∏ m, (¬ strict_or_equal n m) ↔ NatLT m n.
+Fixpoint not_le_iff_gt (n : ℕ) : ∏ m, (strict_or_equal n m → 0%type) ↔ NatLT m n.
 Proof.
   refine '(match n with zero => _ | succ k => _ end).
   - intros [|m].

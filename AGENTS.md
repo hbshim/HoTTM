@@ -86,7 +86,9 @@ Axiomatic `ua` propositionally identifies `transport (λ T : Type ↦ T) (ua e) 
 
 ## Build and test
 
-Enter `nix develop` at the repository root.
+Enter `nix develop` at the repository root. Keep the required tools and native dependencies in the pinned environment. Encapsulate platform-specific provisioning in the flake. Use source inputs and a machine-local cache throughout.
+
+After a substantial foundation or plugin revision, build and run integration from a source-only checkout with a new, empty build directory. Verify the exact tree intended for publication. Record the systems actually tested and distinguish evaluation of a platform configuration from execution there. Keep the ordinary cache available when investigating incremental behavior.
 
 - `make -j8 trocq` builds the core and refreshes the live backend in `.trocq-dev/`.
 - `make -j8 check-isolated` runs regressions against a private installation.
@@ -97,7 +99,7 @@ Keep `Tests/Trocq/` independent of active mathematics. Refresh `Tests/Trocq/Froz
 
 ## Documentation and publication
 
-At the end of each assignment, update public mathematical interfaces, examples, attributions and build instructions in the repository. Maintain the corresponding Codex-authored HoTTM study notes in the registered default Obsidian vault. Use those notes for motivation, mathematical relationships, design decisions and reading guides. Check their declaration names, examples, source references, overview notes and internal links. Mark historical results with the revision they describe. Respect handwritten notes and keep private vault content outside Git.
+At the end of each assignment, update public mathematical interfaces, examples, attributions and build instructions in the repository. Describe the currently supported proof interfaces and one installation workflow for independent readers. Reconsider complete examples when new tactics or mathematical interfaces simplify the argument, and compile the code displayed in the guides. Keep personal environment procedures in the private vault. Maintain the corresponding Codex-authored HoTTM study notes in the registered default Obsidian vault. Use those notes for motivation, mathematical relationships, design decisions and reading guides. Check their declaration names, examples, source references, overview notes and internal links. Mark historical results with the revision they describe. Respect handwritten notes and keep private vault content outside Git.
 
 Publish completed, verified assignments to the existing GitHub repository unless the user explicitly directs otherwise. Use the existing Git remote and default branch or the branch requested by the user. The following procedure applies when several machines share the repository.
 
