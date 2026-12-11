@@ -48,12 +48,16 @@ _foundations:
 
 _plugins:
 	dune build --root . HoTTM.install
+	@package=$$(ocamlfind query HoTTM.predicates) && \
+		test "$$package" -ef "$(DUNE_BUILD_DIR)/install/default/lib/HoTTM/predicates" || \
+		{ echo "Expected HoTTM.predicates in the active Dune installation, found: $$package" >&2; exit 1; }
 
 _all:
 	dune build --root .
 
 _integration:
 	dune build --root . @docs/examples/runtest
+	dune rocq top --root . Tests/Integration/LivePredicates.v -- -batch -l "$(CURDIR)/Tests/Integration/LivePredicates.v"
 	dune build --root . Infra/Core/Tactics.vo Infra/Trocq/Bridge.vo Logic.vo Equivalence.vo Foundation/Relation.vo Foundation.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputGraph.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
 		Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \

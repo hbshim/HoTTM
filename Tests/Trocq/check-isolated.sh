@@ -3,13 +3,13 @@
 # only, including working-tree edits to the backend. No installed .vo is copied.
 set -eu
 make_command=$1
+bootstrap_sources=$(python3 tools/live-build.py --print-bootstrap-sources)
 mkdir -p "$HOTTM_BUILD_ROOT/_build-trocq"
 reports=$(mktemp -d "$HOTTM_BUILD_ROOT/_build-trocq/run.XXXXXX")
 work=$reports/work
 mkdir -p "$work/vendor/trocq"
 echo "Isolated Trocq build: $work"
 
-bootstrap_sources=$(python3 tools/live-build.py --print-bootstrap-sources)
 printf '%s\n' "$bootstrap_sources" | rsync -a --files-from=- ./ "$work/"
 rsync -aR Makefile dune-project tools/live-build.py \
   Infra/dune Infra/Tactics.v Infra/Core/dune Infra/Core/*.v \

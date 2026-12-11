@@ -13,15 +13,18 @@ from filelock import FileLock
 
 
 def build_root():
-    # The isolated suite provides its private workspace as the root.
-    if root := os.environ.get("HOTTM_BUILD_ROOT"):
-        return Path(root).resolve()
-    cache = Path(os.environ.get("XDG_CACHE_HOME") or "")
-    if not cache.is_absolute():
-        cache = Path.home() / ".cache"
     checkout = Path(__file__).resolve().parents[1]
-    key = hashlib.sha256(os.fsencode(checkout)).hexdigest()[:24]
-    return cache / "hottm" / key
+    if override := os.environ.get("HOTTM_BUILD_ROOT"):
+        root = Path(override).resolve()
+    else:
+        cache = Path(os.environ.get("XDG_CACHE_HOME") or "")
+        if not cache.is_absolute():
+            cache = Path.home() / ".cache"
+        key = hashlib.sha256(os.fsencode(checkout)).hexdigest()[:24]
+        root = (cache / "hottm" / key).resolve()
+    if root.is_relative_to(checkout):
+        sys.exit(f"Choose a machine-local HoTTM build directory outside {checkout}: {root}")
+    return root
 
 
 BUILD = build_root()

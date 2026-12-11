@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as directory:
     original = Path.cwd()
     checkout = Path(directory) / "checkout"
     checkout.mkdir()
-    cache = Path(directory) / "cache"
+    cache = Path(directory).resolve() / "cache"
     try:
         os.chdir(checkout)
         os.environ.pop("HOTTM_BUILD_ROOT", None)

@@ -54,7 +54,7 @@
                   root=$(dirname "$root")
                 done
                 if [ "$root" != / ]; then
-                  build_root=$(python3 "$root/tools/live-build.py" --print-build-root)
+                  build_root=$(python3 "$root/tools/live-build.py" --print-build-root) || exit 1
                   export DUNE_BUILD_DIR="$build_root/_build-local"
                   export TROCQ_PREFIX="$build_root/.trocq-dev"
                   export OCAMLPATH="$DUNE_BUILD_DIR/install/default/lib''${OCAMLPATH:+:$OCAMLPATH}"
@@ -63,6 +63,13 @@
                   unset TROCQ_PREFIX
                 fi
                 unset root build_root
+                # Editors can retain this environment after nix develop removes its scratch directory.
+                for temp_var in TMPDIR TMP TEMP TEMPDIR; do
+                  if [[ -n "''${NIX_BUILD_TOP:-}" && "''${!temp_var:-}" = "$NIX_BUILD_TOP" ]]; then
+                    export "$temp_var=$(dirname -- "$NIX_BUILD_TOP")"
+                  fi
+                done
+                unset temp_var
               '';
             };
         in lib.optionalAttrs

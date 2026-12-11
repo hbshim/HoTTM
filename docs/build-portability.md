@@ -19,6 +19,8 @@ Start a Rocq-aware editor in the development shell after the first build. The sh
 dune rocq top Mathematics/MapRelations.v
 ```
 
+After rebuilding an OCaml plugin, restart the Rocq process so that it loads the new native library. In the development shell, `ocamlfind query HoTTM.predicates` should resolve to `$DUNE_BUILD_DIR/install/default/lib/HoTTM/predicates`. The live predicate check declares new structures through the same Dune toplevel used by editors. [Predicate check](../Tests/Integration/LivePredicates.v)
+
 ## Incremental and clean builds
 
 Make stores compiled objects and generated Makefiles in a local cache for each checkout. Dune tracks the mathematical source dependencies. Before reusing Trocq, the build checks the compiled foundation, the installation contents and the libraries loaded by the bridge. Concurrent invocations of Make share the checkout’s build lock. [Build driver](../tools/live-build.py)
@@ -29,7 +31,7 @@ To verify the current sources independently, leave the ordinary cache in place a
 HOTTM_BUILD_ROOT="$(mktemp -d)" nix develop --command make -j8 all integration check-isolated
 ```
 
-Share source files and the lockfile across checkouts. Each machine builds its own Rocq objects and native plugins. To locate a checkout’s ordinary cache, run `nix develop --command python3 tools/live-build.py --print-build-root`.
+Share source files and the lockfile across checkouts. Each machine builds its own Rocq objects and native plugins. Keep any `HOTTM_BUILD_ROOT` override on local storage outside the source tree. To locate a checkout’s ordinary cache, run `nix develop --command python3 tools/live-build.py --print-build-root`.
 
 ## Troubleshooting
 

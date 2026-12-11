@@ -60,6 +60,8 @@ The generator keeps the structure parameters needed by each family. For standalo
 
 ## Structure-owned names
 
+In a newly declared `Reflexive_Relation`, the nonterminal families are `type_pred` and `relation_pred`. The terminal family is `pred`, and `witness` projects the stored proof. The same position rule gives `PointedRelation.pred` for the final field `property` below. If a fresh declaration yields `witness_pred`, check the native plugin selected by the current Rocq process. Previously compiled structures already contain their generated constants. [Build and editor setup](build-portability.md#editing-a-proof) · [Executable checks](../Tests/Integration/LivePredicates.v)
+
 Write the structure name once. The type, fields, and generated families can then appear together in ordinary definitions and theorems.
 
 ```coq
