@@ -3,7 +3,6 @@
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export TruncationLevels.
-From HoTTM.Infra Require Import Predicates.
 
 Definition decidable (A : Type) := A + (A → 0).
 
@@ -47,7 +46,9 @@ Prod Inductive Collapsible (A : Type) := {
   collapse : A → A;
   collapse_constant : weakly_constant collapse
 }.
-Include Collapsible.
+Export Collapsible (Collapsible(..), collapse_pred).
+Notation collapse := Collapsible.collapse (only parsing).
+Notation collapse_constant := Collapsible.collapse_constant (only parsing).
 Arguments collapse {A} _.
 Arguments collapse_constant {A} _.
 

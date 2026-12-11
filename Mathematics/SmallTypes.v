@@ -3,13 +3,14 @@
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export UnivalentFamilies.
-From HoTTM.Infra Require Import Predicates.
 
 Prod Inductive Small@{i j h | i <= h, j <= h} (X : Type@{j}) := {
   small_carrier : Type@{i};
   small_equiv : Equiv@{i j h} small_carrier X
 }.
-Include Small.
+Export Small (Small(..), small_carrier_pred).
+Notation small_carrier := Small.small_carrier (only parsing).
+Notation small_equiv := Small.small_equiv (only parsing).
 Arguments small_carrier {X} _.
 Arguments small_equiv {X} _.
 

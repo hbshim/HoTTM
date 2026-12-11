@@ -5,13 +5,14 @@
 From HoTTM.Foundation Require Import HigherInductives.
 From HoTTM.Mathematics Require Import IdentityFamilies.
 From HoTTM.Mathematics Require UnivalentFamilies.
-From HoTTM.Infra Require Import Predicates.
 
 Prod Inductive GraphDescent {A : Type} {R : A → A → Type} := {
   vertex_family : A → Type;
   edge_equiv : ∏ a b (r : R a b), vertex_family a ≃ vertex_family b
 }.
-Include GraphDescent.
+Export GraphDescent (GraphDescent(..), vertex_family_pred).
+Notation vertex_family := GraphDescent.vertex_family (only parsing).
+Notation edge_equiv := GraphDescent.edge_equiv (only parsing).
 
 Definition realize_family {A : Type} {R : A → A → Type} (d : @GraphDescent A R) : FreeEqGrpdRel A R → Type :=
   @FreeEqGrpdRel_rec A R Type (vertex_family d) (λ r ↦ ua (edge_equiv d (rel.dom r) (rel.cod r) (rel.witness r))).
@@ -36,7 +37,9 @@ Prod Inductive GraphDescentSection {A : Type} {R : A → A → Type} (d : @Graph
   vertex_section : ∏ x, vertex_family d x;
   section_edge : ∏ a b (r : R a b), edge_equiv d a b r (vertex_section a) = vertex_section b
 }.
-Include GraphDescentSection.
+Export GraphDescentSection (GraphDescentSection(..), vertex_section_pred).
+Notation vertex_section := GraphDescentSection.vertex_section (only parsing).
+Notation section_edge := GraphDescentSection.section_edge (only parsing).
 
 Definition realize_section {A : Type} {R : A → A → Type} {d : @GraphDescent A R} (s : @GraphDescentSection A R d) : ∏ z, realize_family d z :=
   @FreeEqGrpdRel_rect A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (rel.dom w) (rel.cod w) (rel.witness w))%_eq).

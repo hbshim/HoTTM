@@ -3,10 +3,11 @@
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export UnivalentFamilies.
-From HoTTM.Infra Require Import Predicates.
 
 Prod Inductive PointedType := { pointed_carrier : Type; point : pointed_carrier }.
-Include PointedType.
+Export PointedType (PointedType(..), pointed_carrier_pred).
+Notation pointed_carrier := PointedType.pointed_carrier (only parsing).
+Notation point := PointedType.point (only parsing).
 
 Definition family_sections_equiv {B : Type} (Q : Type → Type) :
   (B → ∑ X : Type, Q X) ≃ (∑ P : B → Type, ∏ b, Q (P b)).
@@ -29,7 +30,9 @@ Prod Inductive Bundle@{i |} (B : Type@{i}) := {
   bundle_total : Type@{i};
   bundle_map : bundle_total → B
 }.
-Include Bundle.
+Export Bundle (Bundle(..), bundle_total_pred).
+Notation bundle_total := Bundle.bundle_total (only parsing).
+Notation bundle_map := Bundle.bundle_map (only parsing).
 Arguments bundle_total {B} _.
 Arguments bundle_map {B} _.
 
@@ -50,7 +53,11 @@ Prod Inductive PointedBundle@{i |} (B : Type@{i}) (b : B) := {
   total_point : pointed_total;
   point_over : pointed_map total_point = b
 }.
-Include PointedBundle.
+Export PointedBundle (PointedBundle(..), pointed_total_pred, pointed_map_pred, total_point_pred).
+Notation pointed_total := PointedBundle.pointed_total (only parsing).
+Notation pointed_map := PointedBundle.pointed_map (only parsing).
+Notation total_point := PointedBundle.total_point (only parsing).
+Notation point_over := PointedBundle.point_over (only parsing).
 Arguments pointed_total {B b} _.
 Arguments pointed_map {B b} _.
 Arguments total_point {B b} _.

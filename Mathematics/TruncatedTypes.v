@@ -4,13 +4,14 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export UnivalentFamilies.
 From HoTTM.Mathematics Require Import Propositions.
-From HoTTM.Infra Require Import Predicates.
 
 Prod Inductive TruncatedType@{u |} (n : trunc_index@{Set}) := {
   trunc_carrier : Type@{u};
   carrier_truncated : truncated n trunc_carrier
 }.
-Include TruncatedType.
+Export TruncatedType (TruncatedType(..), trunc_carrier_pred).
+Notation trunc_carrier := TruncatedType.trunc_carrier (only parsing).
+Notation carrier_truncated := TruncatedType.carrier_truncated (only parsing).
 Arguments trunc_carrier {n} _.
 Arguments carrier_truncated {n} _.
 

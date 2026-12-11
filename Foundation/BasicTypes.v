@@ -1,4 +1,5 @@
-Require Export Ltac2.Ltac2 HoTTM.Foundation.Notations.
+From HoTTM.Foundation Require Export Notations.
+From Ltac2 Require Export Ltac2.
 
 #[export] Set Default Proof Mode "Ltac2".
 
@@ -107,3 +108,5 @@ Module BasicTypeNotations.
   Bind Scope nat_scope with Nat.
 End BasicTypeNotations.
 Export BasicTypeNotations.
+
+Declare ML Module "HoTTM.predicates".

@@ -50,7 +50,7 @@ let declare atts decls =
   in
   let begin_owner = stage (VernacSynterp (VernacDefineModule (None, name, [], Declaremods.Check [], []))) in
   let fields = stage ~attrs:atts (inductive decls) ~after:(fun () ->
-    Derive_predicates.derive Predicate reference;
+    Derive_predicates.derive ~structure:true Predicate reference;
     projection_arguments reference) in
   let end_owner = stage (VernacSynterp (VernacEndSegment name)) in
   let export cats filter =

@@ -1,9 +1,8 @@
-Require Import Corelib.Init.Ltac.
-From Trocq Require Import Trocq.
 From HoTTM.Foundation Require Export CubicalPaths.
-Require Export HoTTM.Infra.Datatypes.
-Require Import HoTTM.Infra.Predicates.
-Require Import HoTTM.Infra.Trocq.Bridge.
+(* Keep the foundation's equality notation when opening the transfer commands. *)
+From Trocq Require Export -(notations) Trocq.
+From HoTTM.Infra Require Export Datatypes.
+From HoTTM.Infra.Trocq Require Export Bridge.
 
 (*********)
 (* hProp *)
@@ -13,7 +12,10 @@ Prod Inductive hProp := {
   hprop :> Type;
   isprop : ∏ (x y : hprop), x = y
 }.
-Include hProp. (* Preserve the existing Logic.hprop and Logic.isprop interface. *)
+Export hProp (hProp(..), hprop_pred).
+Notation hprop := hProp.hprop (only parsing).
+Notation isprop := hProp.isprop (only parsing).
+Notation hprop_pred := hProp.hprop_pred (only parsing).
 
 Definition contr_is_hprop (A : Contr) : hProp :=
   Build_hProp A (λ x y ↦ ((iscontr A x)⁻¹ · iscontr A y)%_eq).
@@ -261,7 +263,7 @@ Defined.
 
 Definition DNE := ∏ (P:hProp), (¬ ¬ P) → P.
 
-Theorem lemIsProp : isprop_pred LEM.
+Theorem lemIsProp : hProp.pred LEM.
 Proof.
   intros f g.
   apply (eqv (funext_equiv _ _)).
@@ -269,7 +271,7 @@ Proof.
   exact (isprop (isDec P) (f P) (g P)).
 Defined.
 
-Theorem dneIsProp : isprop_pred DNE.
+Theorem dneIsProp : hProp.pred DNE.
 Proof.
   intros f g.
   apply (eqv (funext_equiv _ _)).

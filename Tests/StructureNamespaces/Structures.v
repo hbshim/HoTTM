@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Import Equality.
-From HoTTM.Infra Require Import Predicates.
 
 Prod Inductive IdempotentFamily (I : Type) := pack {
   type :> Type;

@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Import HigherInductives.
-From HoTTM.Infra Require Import Predicates.
 
 Section Substitution.
   Context {A : Type} {x y : A} (p : x = y)
@@ -42,7 +41,7 @@ Definition iterate_twice {A : Type} (m : FixedMap A) :
 Example complete_step (A : Type) (f : A → A) :
   FixedMap.step_pred A f = (∑ x : A, f x = x) := refl _.
 Example admissible_law (A : Type) (x : A) (f : A → A) :
-  FixedMap.fixed_pred A x f = (f x = x) := refl _.
+  FixedMap.pred A x f = (f x = x) := refl _.
 
 Definition replacement {A : Type} (x : A) (f : A → A) {s t : f x = x} (p : s = t) :
   FixedMap.pack A x f s = FixedMap.pack A x f t := ap (FixedMap.pack A x f) p.

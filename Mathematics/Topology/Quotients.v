@@ -1,6 +1,5 @@
 (** * Quotient spaces, decompositions and disjoint unions *)
 From HoTTM.Mathematics.Topology Require Export Subspaces.
-From HoTTM.Infra Require Import Predicates.
 Local Open Scope subset_scope.
 
 Definition is_quotient_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
@@ -49,7 +48,10 @@ Prod Inductive Decomposition (X J : Type) := {
   unique_block : ∏ x, contr_pred (∑ j, block j x)
 }.
 Local Set Polymorphic Inductive Cumulativity.
-Include Decomposition.
+Export Decomposition (Decomposition(..), block_pred, block_inhabited_pred).
+Notation block := Decomposition.block (only parsing).
+Notation block_inhabited := Decomposition.block_inhabited (only parsing).
+Notation unique_block := Decomposition.unique_block (only parsing).
 Arguments block {X J} _ _.
 Arguments block_inhabited {X J} _ _.
 Arguments unique_block {X J} _ _.

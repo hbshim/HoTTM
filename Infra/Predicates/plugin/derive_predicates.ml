@@ -125,7 +125,7 @@ let declare env sigma ~udecl ~poly name body =
   Lib.add_leaf (explicit_arguments (GlobRef.ConstRef c));
   Declare.definition_message name
 
-let derive mode reference =
+let derive ?(structure=false) mode reference =
   let ind = match Nametab.locate reference with
     | GlobRef.IndRef ind -> ind
     | _ | exception Not_found -> error Pp.(str "expected an inductive, got " ++ Libnames.pr_qualid reference ++ str ".")
@@ -144,10 +144,12 @@ let derive mode reference =
   let params, fields = CList.chop mib.mind_nparams (open_telescope env context) in
   let suffix = match mode with
     | Predicate -> "_pred" | Completion -> "_completion" | Admissibility -> "_admissible" in
+  let terminal = id (CList.last fields) in
   let check_name seen field = match field.label with
     | Anonymous -> error (Pp.str "every constructor field must be named.")
     | Name label ->
-      let name = Nameops.add_suffix label suffix in
+      let terminal_pred = structure && Id.equal (id field) terminal in
+      let name = if terminal_pred then Id.of_string "pred" else Nameops.add_suffix label suffix in
       if Id.Set.mem name seen then error Pp.(str "duplicate generated name " ++ Id.print name ++ str ".");
       Declare.check_exists name;
       Id.Set.add name seen, (name, field)

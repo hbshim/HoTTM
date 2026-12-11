@@ -1,5 +1,4 @@
-Require Export HoTTM.Foundation.Equality.
-Local Declare ML Module "HoTTM.predicates".
+From HoTTM.Foundation Require Export Equality.
 
 Declare Scope homotopy_scope.
 Delimit Scope homotopy_scope with hmtp.
@@ -59,14 +58,18 @@ Inductive QuasiInverse {A B: Type} (f: A → B) := {
 Derive Predicates QuasiInverse.
 Arguments qinv {A B} f {_}.
 
-(* These previously published fields also have flat paths such as Homotopy.qim_map. *)
+(* The enclosing file also exposes the published projection spellings, such as Homotopy.qim_map. *)
 Prod Inductive QInvMap (A B : Type) := {
   qim_map : A → B;
   qim_inv : B → A;
   qim_unit : unit qim_map qim_inv;
   qim_counit : counit qim_map qim_inv
 }.
-Include QInvMap.
+Export QInvMap (QInvMap(..), qim_map_pred, qim_inv_pred, qim_unit_pred).
+Notation qim_map := QInvMap.qim_map (only parsing).
+Notation qim_inv := QInvMap.qim_inv (only parsing).
+Notation qim_unit := QInvMap.qim_unit (only parsing).
+Notation qim_counit := QInvMap.qim_counit (only parsing).
 Arguments qim_map {A B} _.
 Arguments qim_inv {A B} _.
 Arguments qim_unit {A B} _.
@@ -77,7 +80,10 @@ Prod Inductive SplitMono (A B : Type) := {
   smono_inv : B → A;
   smono_unit : unit smono_map smono_inv
 }.
-Include SplitMono.
+Export SplitMono (SplitMono(..), smono_map_pred, smono_inv_pred).
+Notation smono_map := SplitMono.smono_map (only parsing).
+Notation smono_inv := SplitMono.smono_inv (only parsing).
+Notation smono_unit := SplitMono.smono_unit (only parsing).
 Arguments smono_map {A B} _.
 Arguments smono_inv {A B} _.
 Arguments smono_unit {A B} _.
@@ -87,7 +93,10 @@ Prod Inductive SplitEpi (A B : Type) := {
   sepi_inv : B → A;
   sepi_counit : counit sepi_map sepi_inv
 }.
-Include SplitEpi.
+Export SplitEpi (SplitEpi(..), sepi_map_pred, sepi_inv_pred).
+Notation sepi_map := SplitEpi.sepi_map (only parsing).
+Notation sepi_inv := SplitEpi.sepi_inv (only parsing).
+Notation sepi_counit := SplitEpi.sepi_counit (only parsing).
 Arguments sepi_map {A B} _.
 Arguments sepi_inv {A B} _.
 Arguments sepi_counit {A B} _.
@@ -363,7 +372,11 @@ Prod Inductive Contr :=
   { contr: Type;
     contr_base: contr;
     iscontr: ∏ (x : contr), contr_base = x }.
-Include Contr.
+Export Contr (Contr(..), contr_pred, contr_base_pred).
+Notation contr := Contr.contr (only parsing).
+Notation contr_base := Contr.contr_base (only parsing).
+Notation iscontr := Contr.iscontr (only parsing).
+Notation contr_pred := Contr.contr_pred (only parsing).
 (* `contr:>Type` does not automatically coerce `Contr >-> Sortclass` *)
 Coercion contr: Contr >-> Sortclass.
 

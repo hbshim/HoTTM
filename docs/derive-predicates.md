@@ -2,7 +2,6 @@
 
 ```coq
 From HoTTM.Foundation Require Import Equality.
-From HoTTM.Infra Require Import Predicates.
 
 Prod Inductive hProp := {
   hprop :> Type;
@@ -10,11 +9,11 @@ Prod Inductive hProp := {
 }.
 ```
 
-`Prod Inductive` creates the owner module, declares Rocq's ordinary inductive and its predicates inside it, and exports the short type name. Write `P : hProp` and `hProp.isprop P` to extract the witness. The completion `hProp.hprop_pred A` and the witness type `hProp.isprop_pred A` both reduce to `∏ (x y : A), x = y`. Their carrier argument is explicit. [Foundation declaration](../Foundation/Logic.v)
+`Prod Inductive` creates the owner module, declares Rocq's ordinary inductive and its predicates inside it, and exports the short type name. Write `P : hProp` and `hProp.isprop P` to extract the witness. The completion `hProp.hprop_pred A` and the witness type `hProp.pred A` both reduce to `∏ (x y : A), x = y`. Their carrier argument is explicit. [Foundation declaration](../Foundation/Logic.v)
 
 ## Declaration syntax
 
-After importing `HoTTM.Infra.Predicates`, prefix an `Inductive` declaration with `Prod`. Both brace fields and named constructor binders use Rocq's own grammar. For example, `Prod Inductive Pair (A B : Type) := pair (left : A) (right : B).` generates `Pair.pair`, `Pair.left_pred` and `Pair.right_pred`. Use brace syntax when the fields should also have projections. Declaration attributes precede `Prod`, as in `Monomorphic Prod Inductive`. Universe binders, constructor names, field attributes, and `:>` occupy their usual positions.
+From `HoTTM.Foundation.BasicTypes` onward, prefix an `Inductive` declaration with `Prod`. Both brace fields and named constructor binders use Rocq's own grammar. For example, `Prod Inductive Pair (A B : Type) := pair (left : A) (right : B).` generates `Pair.pair`, `Pair.left_pred` and `Pair.pred`. Use brace syntax when the fields should also have projections. Declaration attributes precede `Prod`, as in `Monomorphic Prod Inductive`. Universe binders, constructor names, field attributes, and `:>` occupy their usual positions.
 
 The owner module, structure, predicates, and exports share one vernacular transaction. A derivation error releases all their names. Interactive `Back.` undoes the whole command. `Reset S.` returns to the state before the declaration of `S`. Standalone `Derive Predicates S.` still accepts an existing eligible inductive and declares its results in the calling module. [Undo and import tests](../Tests/Integration/check-predicate-state.py)
 
@@ -30,8 +29,8 @@ For an independent field, completion presents the fiber of projection to its can
 
 | Command | Constants generated | Arguments and result |
 | --- | --- | --- |
-| `Prod Inductive S … .` | `S.f_pred` | Completion when a field remains. Admissibility when the candidate and its dependencies account for every field. |
-| `Derive Predicates S.` | `f_pred` | The same calculation, in the calling module. |
+| `Prod Inductive S … .` | `S.f_pred` for nonfinal fields, `S.pred` for the last | Completion on its candidate when fields remain, otherwise the declared type on its dependencies. |
+| `Derive Predicates S.` | `f_pred` | Completion when fields remain, otherwise admissibility, for every field in the calling module. |
 | `Derive Completions S.` | `f_completion` | Dependencies and candidate, returning the remaining data. |
 | `Derive Admissibilities S.` | `f_admissible` | Dependencies, returning the field's declared type. |
 
@@ -39,7 +38,7 @@ The role-specific commands give uniform access to both operations on every field
 
 ## Examples
 
-The table uses the short names from standalone derivation in a section. For a structure declared with `Prod Inductive S`, qualify its generated predicates as `S.f_pred`.
+The table uses the short names from standalone derivation in a section. A `Prod Inductive` declaration uses the same calculation, naming the final predicate `S.pred`.
 
 | Fields | Application | Reduces to |
 | --- | --- | --- |
@@ -51,7 +50,7 @@ The table uses the short names from standalone derivation in a section. For a st
 | same | `c_pred x y` or `c_admissible x y` | `C x y` |
 | same | `c_completion x y z` | `1` |
 
-For a sparse example, take `carrier : Type`, `tag : I`, `family : carrier → Type`, `point : carrier`, and `result : family point`. The last field mentions `family` and `point`. Their types require `carrier`. Thus `result_admissible T F x` reduces to `F x`, while `result_pred T F x w` reduces to the missing `I`. The integration suite checks these applications with `refl`, including calls after nested sections close. [Reduction and argument tests](../Tests/Integration/Predicates.v)
+For a sparse example, take `carrier : Type`, `tag : I`, `family : carrier → Type`, `point : carrier`, and `result : family point`. The last field mentions `family` and `point`. Their types require `carrier`. The field’s declared type is `result_admissible T F x = F x`. Both `S.pred T F x w` and standalone `result_completion T F x w` return the type `I` of the missing tag. The integration suite checks these applications with `refl`, including calls after nested sections close. [Reduction and argument tests](../Tests/Integration/Predicates.v)
 
 ## Scope
 
@@ -74,11 +73,24 @@ Theorem diagonal {A} (r : PointedRelation A) (x : A) :
   PointedRelation.operation r x x.
 Proof. exact (PointedRelation.property r x). Defined.
 
+Derive Admissibilities PointedRelation.
+Example field_type (A : Type) (R : A → A → Type) :
+  property_admissible A R = (∏ x : A, R x x) := refl _.
+
+Example terminal_predicate (A : Type) (R : A → A → Type) (h : ∏ x : A, R x x) :
+  PointedRelation.pred A R h = A := refl _.
+
+Derive Completions PointedRelation.
+Example remaining_point (A : Type) (R : A → A → Type) (h : ∏ x : A, R x x) :
+  property_completion A R h = A := refl _.
+
 Example completion (A : Type) (R : A → A → Type) :
   PointedRelation.operation_pred A R = (∑ _ : A, ∏ x : A, R x x) := refl _.
 ```
 
 The command performs the equivalent of `Export PointedRelation(PointedRelation).` and exports the owner's coercions so a `:>` field works on import. A projection infers the structure parameters from its explicit receiver and keeps the binding conventions of any further field arguments. The automatic predicate families take their retained parameters explicitly. Unrelated structures can reuse every field name. [Declarations](../Tests/StructureNamespaces/Structures.v) · [Compiled clients](../Tests/StructureNamespaces/Client.v)
+
+Use `witness` for a new final field that stores a defining condition. For example, `Reflexive_Relation.pred A R` expresses reflexivity and `Reflexive_Relation.witness r x` supplies the diagonal witness. Final position determines the name `pred`.
 
 The default constructor here is `PointedRelation.Build_PointedRelation`, and the dependent eliminator is `PointedRelation.PointedRelation_rect`. An explicit `:= pack { … }` names the constructor `PointedRelation.pack`. A client can opt into the short constructor and elimination names with `Import PointedRelation(PointedRelation(..)).` Fields and generated predicates stay qualified under this import.
 

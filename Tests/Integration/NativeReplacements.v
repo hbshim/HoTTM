@@ -3,6 +3,7 @@
    Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
    See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Foundation Require Import HigherInductives.
+From HoTTM.Mathematics Require DecidablePropositions.
 From HoTTM.Mathematics Require Import IdentityFamilies FunctionSpaces UniverseSymmetries QuotientClasses SequentialColimits.
 Import HoTTM.Foundation.Equivalence.
 
@@ -351,7 +352,7 @@ Example check_trunc_carrier_member {n X} (h : truncated n X) (Z : type_component
 Proof. exact (component_carrier_truncated h Z). Qed.
 
 Example check_equiv_iff_prop {A B : Type} (h : ∏ x y : A, x = y) (k : ∏ x y : B, x = y) (d : A ↔ B) : A ≃ B :=
-  Logic.iff_hprop_eq_equiv (Logic.Build_hProp A h) (Logic.Build_hProp B k) d.
+  Logic.iff_hprop_eq_equiv (Logic.hProp.Build_hProp A h) (Logic.hProp.Build_hProp B k) d.
 
 Example check_pack_prod {A B} (P : A × B → Type) (s : A × B) : P s → P (s.1,s.2) :=
   transport P (sigma_eta s).
@@ -366,3 +367,11 @@ Example check_eta3_sigma {A} {B : A → Type} {C : ∏ a, B a → Type}
   {P : ∏ a b, C a b → Type} (s : ∑ a, ∑ b, ∑ c, P a b c) :
   (s.1,(s.2.1,(s.2.2.1,s.2.2.2))) = s :=
   (ap (Sig.pair s.1) (ap (Sig.pair s.2.1) (sigma_eta s.2.2)⁻¹ · (sigma_eta s.2)⁻¹) · (sigma_eta s)⁻¹)%_eq.
+
+Module DecisionCompletion.
+  Derive Completions DecidablePropositions.DecidableProp.DecidableProp.
+  Example remaining_law (A : Type) (d : Decidability.decidable A) :
+    dec_value_completion A d = DecidablePropositions.DecidableProp.pred A d := refl _.
+  Example completed_decision (A : Type) (d : Decidability.decidable A) :
+    DecidablePropositions.DecidableProp.pred A d = Logic.hProp.pred A := refl _.
+End DecisionCompletion.

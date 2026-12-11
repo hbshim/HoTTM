@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Import Equality.
-From HoTTM.Infra Require Import Predicates.
 From HoTTMNamespaceTests Require Import Public.
 
 (* The re-export opens the type names and the carrier coercion. *)
@@ -143,15 +142,15 @@ Module ComparePredicates.
   Example both_families_compute@{u v | u < v} :
     @Equality.eq@{v} (Type@{u} → Type@{u}) type_pred@{u} isprop_pred@{u} := refl _.
   Example predicate_computes@{u v | u < v} :
-    @Equality.eq@{v} (Type@{u} → Type@{u}) isprop_pred@{u} ishProp@{u} := refl _.
+    @Equality.eq@{v} (Type@{u} → Type@{u}) isprop_pred@{u} hProp.pred@{u} := refl _.
   Example imported_witness (P : hProp) (x y : P) : x = y := hProp.isprop P x y.
 End ComparePredicates.
-Fail Check hProp.type_pred.
+Check hProp.type_pred.
 Fail Check hProp.isprop_pred.
-Fail Check hProp.ishProp.
+Fail Check PointedRelation.property_pred.
 
 Module CompareCompletions.
   Derive Completions PointedRelation.
   Example remaining_point (A : Type) (R : A → A → Type) (h : ∏ x : A, R x x) :
-    property_completion A R h = PointedRelation.property_pred A R h := refl _.
+    property_completion A R h = PointedRelation.pred A R h := refl _.
 End CompareCompletions.

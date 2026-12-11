@@ -8,14 +8,14 @@ Section Fields.
   Example qim_inv_pred_computes :
     qim_inv_pred A B g = (∑ h : A → B, unit h g × counit h g) := refl _.
   Example qim_unit_pred_computes : qim_unit_pred A B f g eta = counit f g := refl _.
-  Example qim_counit_pred_computes : qim_counit_pred A B f g eps = unit f g := refl _.
+  Example qim_final_completion : QInvMap.pred A B f g eps = unit f g := refl _.
 
   Example smono_map_pred_computes : smono_map_pred A B f = (∑ k : B → A, unit f k) := refl _.
   Example smono_inv_pred_computes : smono_inv_pred A B g = (∑ h : A → B, unit h g) := refl _.
-  Example smono_unit_pred_computes : smono_unit_pred A B f g = unit f g := refl _.
+  Example smono_final_condition : SplitMono.pred A B f g = unit f g := refl _.
   Example sepi_map_pred_computes : sepi_map_pred A B f = (∑ k : B → A, counit f k) := refl _.
   Example sepi_inv_pred_computes : sepi_inv_pred A B g = (∑ h : A → B, counit h g) := refl _.
-  Example sepi_counit_pred_computes : sepi_counit_pred A B f g = counit f g := refl _.
+  Example sepi_final_condition : SplitEpi.pred A B f g = counit f g := refl _.
 
   Example linv_pred_computes : linv_pred A B f g = unit f g := refl _.
   Example islinv_pred_computes : islinv_pred A B f g = unit f g := refl _.

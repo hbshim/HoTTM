@@ -11,7 +11,7 @@ Definition stable_unit_equiv@{a z h t | a <= t, z <= t, t < h}
   Equiv@{a t t} A ((A → Zero@{z}) → Zero@{z}).
 Proof.
   refine '(Logic.iff_hprop_eq_equiv@{a t t h}
-    (Logic.Build_hProp@{a} _ p) (Logic.Build_hProp@{t} _ _) (λ x n ↦ n x, s)).
+    (Logic.hProp.Build_hProp@{a} _ p) (Logic.hProp.Build_hProp@{t} _ _) (λ x n ↦ n x, s)).
   intros f g. apply (eqv (funext_equiv@{t z t h} f g)).
   intro n. exact (match f n with end).
 Defined.
@@ -63,7 +63,7 @@ Defined.
 Definition hprop_iff_equiv {A B : Type} (h : ∏ x y : A, x = y) (k : ∏ x y : B, x = y) :
   (A ↔ B) ≃ (A ≃ B).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := Logic.iff_hprop_eq_equiv (Logic.Build_hProp _ h) (Logic.Build_hProp _ k); qim_inv := iff_equiv;
+  apply qinvmap_to_equiv. refine '{| qim_map := Logic.iff_hprop_eq_equiv (Logic.hProp.Build_hProp _ h) (Logic.hProp.Build_hProp _ k); qim_inv := iff_equiv;
     qim_unit := _; qim_counit := _ |}.
   - intros [f g]. exact (refl _).
   - intro e. apply (eqvInv (equiv_map_paths _ _)). exact (refl _).
@@ -94,8 +94,8 @@ Defined.
 Definition stable_unit_characterization (A : Type) :
   isequiv (λ (a : A) (n : A → 0) ↦ n a) ≃ ((((A → 0) → 0) → A) × truncated (trunc_index_S minus_two) A).
 Proof.
-  apply (Logic.iff_hprop_eq_equiv (Logic.Build_hProp _ (λ a b ↦ hae_unique a b))
-    (Logic.Build_hProp _ stable_prop_proof_unique)). refine '(_, _).
+  apply (Logic.iff_hprop_eq_equiv (Logic.hProp.Build_hProp _ (λ a b ↦ hae_unique a b))
+    (Logic.hProp.Build_hProp _ stable_prop_proof_unique)). refine '(_, _).
   - intro h. pose (e := equiv_sigma_isequiv _ _ ((λ (a : A) (n : A → 0) ↦ n a), h)).
     refine '(eqvInv e, _). apply paths_contr_of_prop. intros a b.
     apply (equiv_injective e).

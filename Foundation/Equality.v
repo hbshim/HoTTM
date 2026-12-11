@@ -1,4 +1,4 @@
-Require Export HoTTM.Foundation.BasicTypes.
+From HoTTM.Foundation Require Export BasicTypes.
 From HoTTM.Infra Require Tactics.
 Include Tactics.EqualityTactics.
 Export Tactics.EqualityElimination.

@@ -72,7 +72,6 @@ nix develop --command dune build @docs/examples/runtest
 
 ```rocq
 From HoTTM.Foundation Require Import HigherInductives.
-From HoTTM.Infra Require Import Predicates.
 ```
 
 `HigherInductives` brings in equality, equivalence, logic, truncations, quotients, squares, cubes and the standard higher inductive presentations. Its cumulative exports include `NaturalNumber.nat_add` for the running example. `Predicates` makes the structure declaration command available. A project that only needs paths can start with `From HoTTM.Foundation Require Import Equality.` In the signatures below `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter.
@@ -145,7 +144,7 @@ Definition iterate_twice {A : Type} (m : FixedMap A) :
 Example complete_step (A : Type) (f : A → A) :
   FixedMap.step_pred A f = (∑ x : A, f x = x) := refl _.
 Example admissible_law (A : Type) (x : A) (f : A → A) :
-  FixedMap.fixed_pred A x f = (f x = x) := refl _.
+  FixedMap.pred A x f = (f x = x) := refl _.
 
 Definition replacement {A : Type} (x : A) (f : A → A) {s t : f x = x} (p : s = t) :
   FixedMap.pack A x f s = FixedMap.pack A x f t := ap (FixedMap.pack A x f) p.
@@ -170,7 +169,7 @@ End FixedPoints.
 
 `FixedMap.pack A x f s` builds an instance. Each brace field becomes a projection on a receiver, so the type of `FixedMap.fixed m` already mentions `FixedMap.step m` and `FixedMap.point m`. In `iterate_twice`, applying the endomorphism to its fixed-point path produces the first half of the proof. `FixedMap.FixedMap_rect` exposes the three fields in order. Namespaced projections allow another structure to have a field called `point`. A coercion field uses `:>`, as the carrier of `hProp` does. Without an explicit constructor name the default here would be `FixedMap.Build_FixedMap`. [Structure declarations](mathematical-structures.md)
 
-**Use the generated predicate to ask what is missing.** `FixedMap.step_pred A f` computes to $\sum_{x:A} f(x)=x$. A term of it completes `f` to the structure. `FixedMap.fixed_pred A x f` computes to the type of the law, so a proof of it is an admissible final field. The two `refl` examples make those statements judgmental. The rule examines a field's transitive dependencies. If other fields remain after fixing the dependencies and candidate, `_pred` returns their completion in declaration order, including an earlier independent field. If all fields are accounted for, `_pred` gives the field's admissible type. There is no need to define or keep a second predicate in sync. [Predicate generation](derive-predicates.md)
+**Use the generated predicate to ask what is missing.** `FixedMap.step_pred A f` computes to $\sum_{x:A} f(x)=x$. A term of it completes `f` to the structure. `FixedMap.pred A x f` computes to the type of the law, so a proof of it is an admissible final field. The two `refl` examples make those statements judgmental. The rule examines a field's transitive dependencies. If other fields remain after fixing the dependencies and candidate, `_pred` returns their completion in declaration order, including an earlier independent field. When the dependencies and candidate account for every field, the predicate gives the field’s declared type. This rule also governs the final `S.pred`. There is no need to define or keep a second predicate in sync. [Predicate generation](derive-predicates.md)
 
 `Derive Completions S.` and `Derive Admissibilities S.` request one interpretation for every field and place the names in the calling module. A completion with several remaining fields is a right-nested dependent sum, with one field it is that field's type, and with none it is `One.One`. `Derive Predicates S.` gives the standard `_pred` choice for an existing eligible inductive. With named constructor binders in place of brace fields, the generator still builds predicates. Use braces when clients also need projections. See [Limits](#limits) for declarations inside a section.
 
@@ -1088,17 +1087,7 @@ Use `From HoTTM.Mathematics Require Import SmallTypes.` for small representative
 
 ### Foundational order
 
-The files in `Foundation/` form one chain. Each file exports the preceding file. Importing `HoTTM.Foundation.HigherInductives` opens the whole chain and the standard higher inductive presentations.
-
-| In order | Mathematical development |
-| --- | --- |
-| `Notations` → `BasicTypes` → `Equality` → `Homotopy` → `Equivalence` | Primitive types, identity and transport, homotopies, equivalences and univalence |
-| `EqSquare` → `EqCube` → `CubicalPaths` | Ordinary and dependent squares, then cubes with square faces. `CubicalPaths` is the public import for the completed cubical algebra. |
-| `Logic` → `Set` → `NaturalNumber` → `Relation` | Propositions, sets, natural-number arithmetic and order, then general relations |
-| `FreeEqGrpd` → `TypeSequence` → `PropositionalTruncation` → `SmallImage` | Freely realize a graph, form sequential colimits, and use them to construct propositional truncation and small images |
-| `Truncation` → `Quotient` → `RelationalComposition` → `HigherInductives` | Truncation levels and set reflection, set quotients, composition of proposition-valued relations, and the standard HIT presentations |
-
-The independent tactic library is available while equality is being defined. The vendored Trocq backend is built against the prefix through `Equivalence` and supplies the transfer commands used in `Logic`. The `Higher Inductive` command uses the graph implementation and is exported at the final stage. [Build details](build-portability.md) · [HIT commands](higher-inductives.md)
+Each foundational file exports its predecessor. The ordered table lists the mathematics and the first stage for each infrastructure command. [Foundational dependency order](../Foundation/Dependencies.md)
 
 ### Imports by purpose
 
@@ -1114,7 +1103,7 @@ The logical path of each foundational source is `HoTTM.Foundation` followed by i
 | HIT vernacular alone, or standard generated presentations | `From HoTTM.HIT Require Import Higher.` or `From HoTTM.HIT Require Import Standard.` | [Generated types](../HIT/Standard.v) |
 | Squares, dependent squares, cubes and dependent cubes | `From HoTTM.Foundation Require Import CubicalPaths.` | [Squares](../Foundation/EqSquare.v) · [Cubes](../Foundation/EqCube.v) |
 | Combined mathematical interface used in this manual | `From HoTTM.Foundation Require Import HigherInductives.` | [Exports](../Foundation/HigherInductives.v) |
-| Structure and predicate commands | `From HoTTM.Infra Require Import Predicates.` | [Examples and restrictions](derive-predicates.md) |
+| Structure and predicate commands | `From HoTTM.Foundation Require Import BasicTypes.` | [Examples and restrictions](derive-predicates.md) |
 | Natural number operations and numeral syntax | `From HoTTM.Foundation Require Import NaturalNumber.` and, for unary decimal literals, `From HoTTM.Infra Require Import Number.` | [Natural numbers](../Foundation/NaturalNumber.v) · [Numeral syntax](../Infra/Number.v) |
 | Transfer | `From Trocq Require Import Trocq.` then `From HoTTM.Infra.Trocq Require Import Bridge.` Add `From Trocq Require Import TrocqLtac2.` for the backend's Ltac2 `trocq` notation. | [Bridge](../Infra/Trocq/Bridge.v) · [Transfer tutorial](trocq-tutorial.md) |
 
@@ -1139,7 +1128,7 @@ The logical path of each foundational source is `HoTTM.Foundation` followed by i
 | A section over `x = y` | `elim p using eq_rect.`, `eq_dom_rect`, `eq_cod_based_rect`. Preview a motive with `eq_elim? p.` |
 | A path of functions or pairs | `funext_equiv f g h`, `happly`, `Sig.path p q` or `equiv_sig_eq` |
 | A construction over an equivalent carrier | `eqv`, `eqvInv`, `equiv_rect e P d`, `transport P (ua e)` |
-| A parameterized structure and its fields | `Prod Inductive`, `S.f`, `S.f_pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
+| A parameterized structure and its fields | `Prod Inductive`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
 | A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` or `H_ind` for a section. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
 | A map out of a graph or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `TypeSequence.incl`, `TypeSequence.cocone`, `TypeSequence.rect` and `TypeSequence.rect_beta_cocone`. [Sequential colimits](../Foundation/TypeSequence.v) |
 | A map from classes to a set | `SetQuotient R`, `quot a`, `Quotient.cocone r`, `Quotient.rec R B hB f respect`, `Quotient.maps_equiv` |

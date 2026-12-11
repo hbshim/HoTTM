@@ -1,7 +1,6 @@
 (** * Continuous maps and induced topologies *)
 From HoTTM.Mathematics.Topology Require Export Interior Bases.
 From HoTTM.Mathematics Require Import MapRelations.
-From HoTTM.Infra Require Import Predicates.
 Local Open Scope subset_scope.
 
 Definition continuous {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
@@ -98,7 +97,10 @@ Prod Inductive Homeomorphism {X Y : Type} (T : Topology X) (S : Topology Y) := {
   homeo_continuous : continuous T S (eqv homeo_equiv);
   homeo_inverse_continuous : continuous S T (eqvInv homeo_equiv)
 }.
-Include Homeomorphism.
+Export Homeomorphism (Homeomorphism(..), homeo_equiv_pred, homeo_continuous_pred).
+Notation homeo_equiv := Homeomorphism.homeo_equiv (only parsing).
+Notation homeo_continuous := Homeomorphism.homeo_continuous (only parsing).
+Notation homeo_inverse_continuous := Homeomorphism.homeo_inverse_continuous (only parsing).
 Arguments homeo_equiv {X Y T S} _.
 Arguments homeo_continuous {X Y T S} _ _ _.
 Arguments homeo_inverse_continuous {X Y T S} _ _ _.

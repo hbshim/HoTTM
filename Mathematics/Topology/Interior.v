@@ -1,6 +1,5 @@
 (** * Interior, closure, and boundary *)
 From HoTTM.Mathematics.Topology Require Export Spaces.
-From HoTTM.Infra Require Import Predicates.
 From HoTTM.Mathematics Require Import SmallTypes.
 Local Open Scope subset_scope.
 
@@ -15,7 +14,9 @@ Prod Inductive Interiors@{x p o +} {X : Type@{x}} (T : Topology@{x o p _ _ _ _ _
   interior_spec : ∏ (A : Subset X) x, interior A x ↔ neighborhood T x A
 }.
 Local Set Polymorphic Inductive Cumulativity.
-Include Interiors.
+Export Interiors (Interiors(..), interior_pred).
+Notation interior := Interiors.interior (only parsing).
+Notation interior_spec := Interiors.interior_spec (only parsing).
 Arguments interior {X T} _ _.
 Arguments interior_spec {X T} _ _ _.
 

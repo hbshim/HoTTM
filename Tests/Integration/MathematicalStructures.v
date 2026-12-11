@@ -1,6 +1,4 @@
-From Trocq Require Import Trocq.
 From HoTTM.Foundation Require Import Relation.
-From HoTTM.Infra.Trocq Require Import Bridge.
 
 Fail Print Instances hProp.
 Fail Print Instances Reflexive.
@@ -21,7 +19,7 @@ Section Contractibility.
 
   Example contr_pred_computes : contr_pred A = (∑ c : A, ∏ x : A, c = x) := refl _.
   Example contr_base_pred_computes : contr_base_pred A a = (∏ x : A, a = x) := refl _.
-  Example iscontr_pred_computes : iscontr_pred A a = (∏ x : A, a = x) := refl _.
+  Example contraction_final_condition : Contr.pred A a = (∏ x : A, a = x) := refl _.
 
   Let C := Build_Contr A a h.
   Example contr_carrier_computes : (C : Type) = A := refl _.
@@ -57,17 +55,17 @@ Example hprop_cumulative@{u v | u < v} (P : hProp@{u}) : hProp@{v} := P.
 Example hprop_pred_computes@{u v | u < v} (A : Type@{u}) :
   @Equality.eq@{v} Type@{u} (hprop_pred@{u} A) (∏ (x y : A), x = y) := refl _.
 
-Example isprop_pred_computes@{u v | u < v} (A : Type@{u}) :
-  @Equality.eq@{v} Type@{u} (isprop_pred@{u} A) (∏ (x y : A), x = y) := refl _.
+Example hprop_final_condition@{u v | u < v} (A : Type@{u}) :
+  @Equality.eq@{v} Type@{u} (hProp.pred@{u} A) (∏ (x y : A), x = y) := refl _.
 
-Example hprop_witness_computes (A : Type) (p : isprop_pred A) :
+Example hprop_witness_computes (A : Type) (p : hProp.pred A) :
   isprop (Build_hProp A p) = p := refl _.
 
 Example hprop_rebuild (P : hProp) : Build_hProp (hprop P) (isprop P) = P.
 Proof. elim P using hProp.hProp_rect. intros X h. exact (refl _). Defined.
 
 Example hprop_eliminator_computes (F : hProp → Type)
-    (k : ∏ (A : Type) (p : isprop_pred A), F (Build_hProp A p)) (A : Type) (p : isprop_pred A) :
+    (k : ∏ (A : Type) (p : hProp.pred A), F (Build_hProp A p)) (A : Type) (p : hProp.pred A) :
   hProp_rect F k (Build_hProp A p) = k A p := refl _.
 
 Example neg_zero_carrier_computes : ((¬ 0) : Type) = (0 → 0) := refl _.
@@ -193,11 +191,23 @@ Section NegatedProduct.
   Example negPi_path_computes : prop_NegPi_eq_SigmaNeg lem A B = ua (prop_NegPi_eq_SigmaNeg_equiv lem A B) := refl _.
 End NegatedProduct.
 
+Definition reflexivity_at_levels@{i j |} (A : Type@{i}) (R : A → A → Type@{j})
+    (h : ∏ x : A, R x x) : Reflexive_Relation.pred@{i j} A R := h.
+
 Section RelationWitnesses.
   Universe i j.
   Context {A : Type@{i}} (R : A → A → Type@{j}).
 
-  Example reflexivity_computes (f : isRefl R) : reflexivity (Build_Reflexive R f) = f := refl _.
+  Example bundled_reflexivity : Reflexive_Relation.pred A R = (∏ x : A, R x x) := refl _.
+  Example bundled_witness (h : ∏ x : A, R x x) (x : A) :
+    Reflexive_Relation.witness (Reflexive_Relation.Build_Reflexive_Relation A R h) x = h x := refl _.
+  Example bundled_irreflexivity : Irreflexive_Relation.pred A R = (¬ (∑ x : A, R x x)) := refl _.
+
+  Example bundled_symmetry : Symmetric_Relation.pred A R = (∏ x y : A, R x y → R y x) := refl _.
+  Example bundled_transitivity :
+    Transitive_Relation.pred A R = (∏ x y z : A, R x y → R y z → R x z) := refl _.
+
+  Example reflexivity_computes (f : Reflexive_Relation.pred A R) : reflexivity (Build_Reflexive R f) = f := refl _.
 
   Example irreflexivity_computes (f : ∏ x, ¬ (R x x)) :
     irreflexivity (Build_Irreflexive R f) = f := refl _.

@@ -1,6 +1,5 @@
 (** * Open sets and neighborhoods *)
 From HoTTM.Mathematics Require Export Subsets.
-From HoTTM.Infra Require Import Predicates.
 Local Open Scope subset_scope.
 
 (** Some member of the family contains x and lies in U. The witness is
@@ -31,7 +30,11 @@ Prod Inductive Topology (X : Type) := {
   open_local : ∏ U : Subset X, (∏ x, U x → local_member is_open U x) → is_open U
 }.
 Local Set Polymorphic Inductive Cumulativity.
-Include Topology.
+Export Topology (Topology(..), is_open_pred, open_full_pred, open_meet_pred).
+Notation is_open := Topology.is_open (only parsing).
+Notation open_full := Topology.open_full (only parsing).
+Notation open_meet := Topology.open_meet (only parsing).
+Notation open_local := Topology.open_local (only parsing).
 Arguments is_open {X} _ _.
 Arguments open_full {X} _.
 Arguments open_meet {X} _ {U V} _ _.
@@ -42,7 +45,10 @@ Prod Inductive TopologicalSpace := {
   points_set : isSet points;
   topology : Topology points
 }.
-Include TopologicalSpace.
+Export TopologicalSpace (TopologicalSpace(..), points_pred, points_set_pred).
+Notation points := TopologicalSpace.points (only parsing).
+Notation points_set := TopologicalSpace.points_set (only parsing).
+Notation topology := TopologicalSpace.topology (only parsing).
 
 Definition coarser {X} (T S : Topology X) := ∏ U, is_open T U → is_open S U.
 Definition topology_ext {X} (T S : Topology X) (f : coarser T S) (g : coarser S T) : T = S.

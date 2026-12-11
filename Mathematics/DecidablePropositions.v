@@ -4,14 +4,16 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export Decidability Propositions.
 From HoTTM.Mathematics Require Import UnivalentFamilies.
-From HoTTM.Infra Require Import Predicates.
 
 Prod Inductive DecidableProp := {
   dec_carrier : Type;
   dec_carrier_prop : ∏ x y : dec_carrier, x = y;
   dec_value : decidable dec_carrier
 }.
-Include DecidableProp.
+Export DecidableProp (DecidableProp(..), dec_carrier_pred, dec_carrier_prop_pred).
+Notation dec_carrier := DecidableProp.dec_carrier (only parsing).
+Notation dec_carrier_prop := DecidableProp.dec_carrier_prop (only parsing).
+Notation dec_value := DecidableProp.dec_value (only parsing).
 
 Definition true_prop : DecidableProp :=
   {| dec_carrier := 1; dec_carrier_prop := λ x y ↦ ((one_contr.2 x)⁻¹ · one_contr.2 y)%_eq;

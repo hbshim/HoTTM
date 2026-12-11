@@ -1,6 +1,5 @@
 (** * Characterizations by open and closed operators *)
 From HoTTM.Mathematics.Topology Require Export Interior.
-From HoTTM.Infra Require Import Predicates.
 Local Open Scope subset_scope.
 
 Definition mem_path {X} {A B : Subset X} (p : A = B) : A ⊆ B :=
@@ -86,7 +85,12 @@ Prod Inductive InteriorOperator (X : Type) := {
   int_meet : ∏ A B, int_op (A ∩ B) = int_op A ∩ int_op B;
   int_full : int_op full = full
 }.
-Include InteriorOperator.
+Export InteriorOperator (InteriorOperator(..), int_op_pred, int_below_pred, int_idem_pred, int_meet_pred).
+Notation int_op := InteriorOperator.int_op (only parsing).
+Notation int_below := InteriorOperator.int_below (only parsing).
+Notation int_idem := InteriorOperator.int_idem (only parsing).
+Notation int_meet := InteriorOperator.int_meet (only parsing).
+Notation int_full := InteriorOperator.int_full (only parsing).
 Arguments int_op {X} _ _.
 Arguments int_below {X} _ _.
 Arguments int_idem {X} _ _.
@@ -135,7 +139,12 @@ Prod Inductive ClosureOperator (X : Type) := {
   cl_empty : cl_op empty = empty
 }.
 Local Set Polymorphic Inductive Cumulativity.
-Include ClosureOperator.
+Export ClosureOperator (ClosureOperator(..), cl_op_pred, cl_above_pred, cl_idem_pred, cl_join_pred).
+Notation cl_op := ClosureOperator.cl_op (only parsing).
+Notation cl_above := ClosureOperator.cl_above (only parsing).
+Notation cl_idem := ClosureOperator.cl_idem (only parsing).
+Notation cl_join := ClosureOperator.cl_join (only parsing).
+Notation cl_empty := ClosureOperator.cl_empty (only parsing).
 Arguments cl_op {X} _ _.
 Arguments cl_above {X} _ _.
 Arguments cl_idem {X} _ _.

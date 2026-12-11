@@ -34,7 +34,7 @@ Example discrete_interior_example {X : Type} (A : Subset X) :
 
 ## Foundations and proof tools
 
-The modules in `Foundation/` form a cumulative chain. Import the stage a proof needs, or import `HoTTM.Foundation.HigherInductives` for the whole chain and the standard higher inductive constructions. The modules in `Mathematics/` build on that chain and cover equality algebra, families, smallness, truncation levels, pushouts and sequential colimits. [Foundational order](docs/HoTTM-manual.md#foundational-order) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
+The modules in `Foundation/` form a cumulative chain. Import the stage a proof needs, or import `HoTTM.Foundation.HigherInductives` for the whole chain and the standard higher inductive constructions. The modules in `Mathematics/` build on that chain and cover equality algebra, families, smallness, truncation levels, pushouts and sequential colimits. [Foundational order and infrastructure](Foundation/Dependencies.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
 The manual’s examples can be stepped through in Proof General. They show how to choose an elimination motive, descend operations to a quotient and verify computation rules. When writing a proof, `eq_elim? p.` displays the path-induction rules available for `p` in the current context. [Manual examples](docs/examples/Manual.v) · [Equality elimination](docs/equality-elimination.md) · [Proof tactics](docs/tactics.md)
 

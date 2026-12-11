@@ -24,13 +24,13 @@ For `A : Type@{u}` and `B : Type@{v}`, all three bundled structures live in `Typ
 | `qim_map_pred A B f` | `∑ g : B → A, unit f g × counit f g` |
 | `qim_inv_pred A B g` | `∑ f : A → B, unit f g × counit f g` |
 | `qim_unit_pred A B f g eta`, `islqinv_pred A B f g eta` | `counit f g` |
-| `qim_counit_pred A B f g eps`, `isrqinv_pred A B f g eps` | `unit f g` |
+| `QInvMap.pred A B f g eps`, `isrqinv_pred A B f g eps` | `unit f g` |
 | `smono_map_pred A B f` | `∑ g : B → A, unit f g` |
 | `smono_inv_pred A B g` | `∑ f : A → B, unit f g` |
-| `smono_unit_pred A B f g`, `linv_pred A B f g`, `islinv_pred A B f g` | `unit f g` |
+| `SplitMono.pred A B f g`, `linv_pred A B f g`, `islinv_pred A B f g` | `unit f g` |
 | `sepi_map_pred A B f` | `∑ g : B → A, counit f g` |
 | `sepi_inv_pred A B g` | `∑ f : A → B, counit f g` |
-| `sepi_counit_pred A B f g`, `rinv_pred A B f g`, `isrinv_pred A B f g` | `counit f g` |
+| `SplitEpi.pred A B f g`, `rinv_pred A B f g`, `isrinv_pred A B f g` | `counit f g` |
 | `qinv_pred A B f g` | `unit f g × counit f g` |
 
 Use `split_mono_left_inverse`, `split_epi_right_inverse`, and `qinvmap_quasi_inverse` to recover witnesses for a fixed map. The corresponding bundling functions are `split_mono_of_left_inverse`, `split_epi_of_right_inverse`, and `qinvmap_of_quasi_inverse`. The former Sigma representation of `QInvMap` has a different inductive head. Convert explicitly with `qinvmap_to_sigma` and `sigma_to_qinvmap`. Both round trips have structural path proofs by constructor elimination. The existing `iff_sigma_qinv_equiv` accepts the Sigma at the Trocq boundary. [Definitions and round trips](../Foundation/Homotopy.v)
@@ -53,7 +53,7 @@ On a goal `w = v`, the Ltac2 tactic `sig_eq_elim.` asks for the component pair a
 
 `HoTTM.Foundation.Homotopy` declares `Prod Inductive Contr`. Given `A : Type`, `a : A`, and `h : ∏ x : A, a = x`, the constructor is `Build_Contr A a h`. Its projections `contr`, `contr_base`, and `iscontr` compute to `A`, `a`, and `h`. The carrier coercion allows a package to be used as a type.
 
-The generated `contr_pred A` reduces to `∑ a : A, ∏ x : A, a = x`. Both `contr_base_pred A a` and `iscontr_pred A a` reduce to `∏ x : A, a = x`. Use either of these explicit families where a caller previously used `contraction A a`. The core loads the OCaml command locally while compiling `Homotopy.v`. Its existing import of `Equality` supplies the mathematical dependencies, including the dependent sum. Consumers of the compiled core receive ordinary Rocq constants. [Declaration](../Foundation/Homotopy.v) · [Use in weak function extensionality](../Foundation/Equivalence.v)
+The generated `contr_pred A` reduces to `∑ a : A, ∏ x : A, a = x`. Both `contr_base_pred A a` and `Contr.pred A a` reduce to `∏ x : A, a = x`. Use either of these explicit families where a caller previously used `contraction A a`. The command is available from `BasicTypes` onward. [Declaration](../Foundation/Homotopy.v) · [Use in weak function extensionality](../Foundation/Equivalence.v)
 
 | Contractible space in `HoTTM.Foundation.Logic` | Center map | Computation |
 | --- | --- | --- |
@@ -64,9 +64,9 @@ For any `f : 0 → A`, `iscontr (InitialMap A) f` proves `initial_to A = f`. The
 
 ## Propositions
 
-`HoTTM.Foundation.Logic` exports the cumulative inductive `hProp@{u} : Type@{u+1}`. Construct a proposition with `Build_hProp A p`, where `A : Type@{u}` and `p : isprop_pred A`. The transparent projections take the package explicitly. `hprop P` returns its carrier in `Type@{u}`, and `isprop P` has type `∏ x y : hprop P, x = y`. On a constructor they reduce to `A` and `p`.
+`HoTTM.Foundation.Logic` exports the cumulative inductive `hProp@{u} : Type@{u+1}`. Construct a proposition with `Build_hProp A p`, where `A : Type@{u}` and `p : hProp.pred A`. The transparent projections take the package explicitly. `hprop P` returns its carrier in `Type@{u}`, and `isprop P` has type `∏ x y : hprop P, x = y`. On a constructor they reduce to `A` and `p`.
 
-`Prod Inductive hProp` generates `hProp.hprop_pred A`, the data needed to complete the carrier, and `hProp.isprop_pred A`, the declared type of the witness. Both reduce to `∏ (x y : A), x = y`. The foundation also retains its published flat names. The decidable-equality construction uses `hprop_pred`, and the proofs for `LEM` and `DNE` use `isprop_pred`. Code using the former `isProp A` API can use `hprop_pred A` directly. [Deriving predicates](derive-predicates.md)
+`Prod Inductive hProp` generates `hProp.hprop_pred A`, the data needed to complete the carrier, and `hProp.pred A`, the declared type of the witness. Both reduce to `∏ (x y : A), x = y`. The decidable-equality construction uses `hprop_pred`, and the proofs for `LEM` and `DNE` use `hProp.pred`. Code using the former `isProp A` API can use `hprop_pred A` directly. [Deriving predicates](derive-predicates.md)
 
 The reversible coercion from `hProp` to `Sortclass` uses `hprop`. For `P Q : hProp`, `P = Q` is a path between packages. Write `(P : Type) = (Q : Type)` for a path between carriers. For example, `((¬ 0) : Type)` reduces to `0 → 0`.
 
@@ -83,6 +83,8 @@ For `A : hProp` and `B : A → hProp`, `sigma_is_prop A B : hProp` packages the 
 `prop_NegPi_eq_SigmaNeg lem A B` is the univalence path from `¬ (∏ x : A, B x)` to `∑ x : A, ¬ (B x)`. The proof applies this construction to `negPi_sigmaNeg_split_mono lem A B` with target proposition `sigma_is_prop A (λ x ↦ ¬ (B x))`. Both maps of its companion `prop_NegPi_eq_SigmaNeg_equiv` compute to those of the split monomorphism. [Proof and companion](../Foundation/Logic.v) · [Computation checks](../Tests/Integration/MathematicalStructures.v)
 
 ## Relation witnesses
+
+`Reflexive_Relation`, `Irreflexive_Relation`, `Left_Quasi_Reflexive_Relation`, `Right_Quasi_Reflexive_Relation`, `Symmetric_Relation` and `Transitive_Relation` bundle a carrier and a homogeneous relation with its defining witness. For example, `Reflexive_Relation.pred A R` reduces to `∏ x : A, R x x`. The projection `Reflexive_Relation.witness r x` evaluates the stored proof at `x`. Bundled irreflexivity uses `¬ (∑ x : A, R x x)`. The fixed-relation structure below stores the pointwise formulation.
 
 `HoTTM.Foundation.Relation` exports the following inductives for a relation `R : A → A → Type`. Each constructor takes `R` followed by the data shown. Each projection infers `A` and `R` from its explicit witness.
 

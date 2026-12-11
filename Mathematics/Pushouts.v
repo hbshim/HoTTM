@@ -5,7 +5,6 @@
 From HoTTM.Foundation Require Import HigherInductives.
 From HoTTM.Mathematics Require Import IdentityFamilies.
 From HoTTM.Mathematics Require UnivalentFamilies.
-From HoTTM.Infra Require Import Predicates.
 
 Definition push {A B C} {f : C → A} {g : C → B} (s : A + B) : Pushout A B C f g :=
   match s with Sum.inl a => Pushout.inl a | Sum.inr b => Pushout.inr b end.
@@ -55,7 +54,10 @@ Prod Inductive PushoutDescent {A B C : Type} {f : C → A} {g : C → B} := {
   right_family : B → Type;
   overlap_equiv : ∏ a : C, left_family (f a) ≃ right_family (g a)
 }.
-Include PushoutDescent.
+Export PushoutDescent (PushoutDescent(..), left_family_pred, right_family_pred).
+Notation left_family := PushoutDescent.left_family (only parsing).
+Notation right_family := PushoutDescent.right_family (only parsing).
+Notation overlap_equiv := PushoutDescent.overlap_equiv (only parsing).
 
 Definition family {A B C : Type} {f : C → A} {g : C → B} (d : @PushoutDescent A B C f g) : Pushout A B C f g → Type :=
   @Pushout.rec A B C f g Type (left_family d) (right_family d) (λ a ↦ ua (overlap_equiv d a)).
@@ -78,7 +80,10 @@ Prod Inductive PushoutDescentSection {A B C : Type} {f : C → A} {g : C → B} 
   right_section : ∏ x, right_family d x;
   section_agreement : ∏ a : C, overlap_equiv d a (left_section (f a)) = right_section (g a)
 }.
-Include PushoutDescentSection.
+Export PushoutDescentSection (PushoutDescentSection(..), left_section_pred, right_section_pred).
+Notation left_section := PushoutDescentSection.left_section (only parsing).
+Notation right_section := PushoutDescentSection.right_section (only parsing).
+Notation section_agreement := PushoutDescentSection.section_agreement (only parsing).
 
 Definition section {A B C : Type} {f : C → A} {g : C → B} {d : @PushoutDescent A B C f g} (s : @PushoutDescentSection A B C f g d) : ∏ z, family d z :=
   @Pushout.rect A B C f g (family d) (left_section s) (right_section s) (λ a ↦ (transport_cocone d a _ · section_agreement s a)%_eq).

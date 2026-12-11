@@ -3,8 +3,8 @@ Require HoTTM.Equivalence HoTTM.Logic.
 Fail Check HoTTM.Foundation.Logic.isProp.
 Fail Check HoTTM.Logic.isProp.
 Fail Check HoTTM.Foundation.Homotopy.contraction.
-Check (HoTTM.Logic.InitialMap : forall A : Type, Homotopy.Contr).
-Check (HoTTM.Logic.TerminalMap : forall A : Type, Homotopy.Contr).
+Check (HoTTM.Logic.InitialMap : forall A : Type, Homotopy.Contr.Contr).
+Check (HoTTM.Logic.TerminalMap : forall A : Type, Homotopy.Contr.Contr).
 Check (fun (A B : Type) (e : HoTTM.Foundation.Equivalence.Equiv A B) =>
   Equality.refl (HoTTM.Equivalence.ua e) :
     Equality.eq (HoTTM.Equivalence.ua e) (HoTTM.Foundation.Equivalence.ua e)).

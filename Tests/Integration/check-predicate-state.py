@@ -6,7 +6,6 @@ import subprocess
 
 
 SESSION = """From HoTTM.Foundation Require Import Equality.
-From HoTTM.Infra Require Import Predicates.
 From HoTTM.Tests.Integration Require Import Predicates.
 Example imported_computes (A : Type) (B : A → Type) (C : ∏ x, B x → Type)
     (x : A) (y : B x) : PredicateTests.b_pred A B C x y = C x y := refl _.
@@ -19,9 +18,11 @@ Fail Check Replay.
 Fail Check replay.
 Fail Check Replay_rect.
 Fail Check Replay.item.
-Fail Check Replay.extra_pred.
+Fail Check Replay.pred.
 Prod Inductive Replay := replay { item : 2; extra : 1 }.
 Example replay_computes (t : 2) : Replay.item_pred t = 1 := refl _.
+Example replay_final (u : 1) : Replay.pred u = 2 := refl _.
+Fail Check Replay.extra_pred.
 Reset Replay.
 Fail Import Replay.
 Fail Check Replay.item_pred.
@@ -37,6 +38,8 @@ Fail Check Retry.early_pred.
 Prod Inductive Retry := retry { early : 2; reserved : 1 }.
 Example retry_computes (t : 2) : Retry.early_pred t = reserved_pred := refl _.
 
+Fail Prod Inductive PredCollision := { pred : 1 }.
+Fail Check PredCollision.pred.
 Fail Prod Inductive Branch := branch_l (l : 1) | branch_r (r : 2).
 Fail Prod Inductive Chain := link (rest : Chain).
 Quit.
@@ -63,7 +66,8 @@ def main():
                 "imported_computes is defined", "retry_computes is defined")
     if (output.count("Error:") != 1 or "Anomaly" in output
             or any(message not in output for message in expected)
-            or any(output.count(f"{name} is defined") != 2 for name in ("item_pred", "extra_pred"))):
+            or output.count("item_pred is defined\npred is defined\nModule Replay is defined") != 2
+            or "early_pred is defined\npred is defined\nModule Retry is defined" not in output):
         raise ValueError(f"Predicate import, undo or rollback failed. See {report}")
     print(f"Verified compiled predicate imports, declaration feedback, undo and rollback. See {report}")
 

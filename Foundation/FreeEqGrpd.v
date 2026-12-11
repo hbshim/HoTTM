@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Export Relation.
-Local Declare ML Module "HoTTM.predicates".
 
 Prod Inductive Graph@{o a |} :=
   make {   Obj:>Type@{o};

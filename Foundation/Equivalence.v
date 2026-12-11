@@ -1,4 +1,4 @@
-Require Export HoTTM.Foundation.Homotopy.
+From HoTTM.Foundation Require Export Homotopy.
 
 Notation isequiv := HalfAdjointEquivalence.
 (* Notation "f ':' A '≃' B" := (@isequiv A B f) (at level 70, no associativity). *)

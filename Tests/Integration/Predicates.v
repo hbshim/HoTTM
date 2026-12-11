@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Import Equality.
-From HoTTM.Infra Require Import Predicates.
 
 Module PredicateTests.
 
@@ -94,6 +93,10 @@ Example ranked_computes@{i j k | i < j, j < k} (X : Type@{i}) (Y : Type@{j}) (x 
   @Equality.eq@{k} Type@{j} (Ranked.low_pred@{i j} X Y x) Y := refl _.
 Example ranked_admissible@{i j | i < j} (X : Type@{i}) :
   @Equality.eq@{j} Type@{i} (low_admissible@{i j} X) X := refl _.
+Example final_rank@{i j | i < j} (X : Type@{i}) (Y : Type@{j}) (y : Y) :
+  @Equality.eq@{j} Type@{i} (Ranked.pred@{i j} X Y y) X := refl _.
+Fail Check Ranked.pred@{Set Set}.
+Fail Check Ranked.high_pred.
 Fail Check Ranked.low_pred@{Set Set}.
 Fail Check low_admissible@{Set Set}.
 
@@ -126,7 +129,7 @@ Module TwoCarrier.
   Definition T := 2.
 End TwoCarrier.
 Module TwoFields := Fields TwoCarrier.
-Example module_computes (t : TwoCarrier.T) : TwoFields.Pair.second_pred t = TwoCarrier.T := refl _.
+Example module_computes (t : TwoCarrier.T) : TwoFields.Pair.pred t = TwoCarrier.T := refl _.
 
 Module Rejections.
   Definition taken_pred := 1.

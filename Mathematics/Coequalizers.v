@@ -5,7 +5,6 @@
 From HoTTM.Foundation Require Import HigherInductives.
 From HoTTM.Mathematics Require Import IdentityFamilies.
 From HoTTM.Mathematics Require UnivalentFamilies.
-From HoTTM.Infra Require Import Predicates.
 
 Definition rect_prop {A B} {f g : A → B} (P : Coequalizer A B f g → Type)
   (h : ∏ z, ∏ x y : P z, x=y) (d : ∏ b, P (Coequalizer.incl b)) : ∏ z, P z :=
@@ -48,7 +47,9 @@ Prod Inductive CoequalizerDescent {A B : Type} {f g : A → B} := {
   object_family : B → Type;
   relation_equiv : ∏ a : A, object_family (f a) ≃ object_family (g a)
 }.
-Include CoequalizerDescent.
+Export CoequalizerDescent (CoequalizerDescent(..), object_family_pred).
+Notation object_family := CoequalizerDescent.object_family (only parsing).
+Notation relation_equiv := CoequalizerDescent.relation_equiv (only parsing).
 
 Definition family {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) : Coequalizer A B f g → Type :=
   @Coequalizer.rec A B f g Type (object_family d) (λ a ↦ ua (relation_equiv d a)).
@@ -70,7 +71,9 @@ Prod Inductive CoequalizerDescentSection {A B : Type} {f g : A → B} (d : @Coeq
   object_section : ∏ x, object_family d x;
   section_relation : ∏ a : A, relation_equiv d a (object_section (f a)) = object_section (g a)
 }.
-Include CoequalizerDescentSection.
+Export CoequalizerDescentSection (CoequalizerDescentSection(..), object_section_pred).
+Notation object_section := CoequalizerDescentSection.object_section (only parsing).
+Notation section_relation := CoequalizerDescentSection.section_relation (only parsing).
 
 Definition section {A B : Type} {f g : A → B} {d : @CoequalizerDescent A B f g} (s : @CoequalizerDescentSection A B f g d) : ∏ z, family d z :=
   @Coequalizer.rect A B f g (family d) (object_section s) (λ a ↦ (transport_cocone d a _ · section_relation s a)%_eq).

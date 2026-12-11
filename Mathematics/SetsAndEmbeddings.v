@@ -55,8 +55,8 @@ Definition set_of_reflexive_prop_relation {A : Type} (R : A → A → Type)
 Definition reflexive_prop_relation_paths {A : Type} (R : A → A → Type)
   (r : ∏ x, R x x) (h : ∏ x y (s t : R x y), s = t) (f : ∏ x y, R x y → x = y)
   (x y : A) : R x y ≃ (x = y) :=
-  Logic.iff_hprop_eq_equiv (Logic.Build_hProp _ (h x y))
-    (Logic.Build_hProp _ (set_of_reflexive_prop_relation R r h f x y))
+  Logic.iff_hprop_eq_equiv (Logic.hProp.Build_hProp _ (h x y))
+    (Logic.hProp.Build_hProp _ (set_of_reflexive_prop_relation R r h f x y))
     (f x y, λ p ↦ transport (R x) p (r x)).
 
 Definition monic {A B : Type} (f : A → B) :=
