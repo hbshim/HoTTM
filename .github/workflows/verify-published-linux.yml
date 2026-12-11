@@ -1,9 +1,9 @@
 name: Verify published HoTTM on Linux
-run-name: Ubuntu verification of baa85ef
+run-name: Ubuntu verification of 4ef75f1
 
 on:
   push:
-    branches: [verify/linux-baa85ef]
+    branches: [verify/linux-4ef75f1]
 
 permissions:
   contents: read
@@ -16,9 +16,9 @@ jobs:
       run:
         shell: bash
     env:
-      HOTTM_REVISION: baa85ef2902d5ca76923fd16724a7317456f6ca5
+      HOTTM_REVISION: 4ef75f1aff2286bbd2d08d09448f920b86d17ba1
     steps:
-      - name: Clone baa85ef and verify the empty HoTTM cache
+      - name: Clone 4ef75f1 and verify the empty HoTTM cache
         env:
           RUNNER_KIND: ${{ runner.environment }}
         run: |
