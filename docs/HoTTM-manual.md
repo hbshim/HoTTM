@@ -175,6 +175,8 @@ End FixedPoints.
 
 **Compare bundles at the right level.** `replacement` gives a path of bundles from a path between two proofs of the fixed-point law. In an arbitrary type $A$ those proofs can carry data. For a general comparison, `as_pairs` identifies the structure with a dependent sum. The forward direction exposes a completion of its endomorphism. The inverse packages it, and the two induction proofs check the round trips. Apply `ap` or `equiv_injective` along this equivalence and use `equiv_sig_eq` to compare data and transported laws. An equivalence between the underlying carrier types of two structured objects requires an additional comparison of their operations and laws to give a structure-preserving map. The declaration command itself supplies the projections and predicates. The [residue monoid](#residues) shows how to put independently proved laws into the same interface.
 
+A reflexive relation bundles a carrier, a relation, and a witness on the diagonal. For a fixed relation `R : Relation A A`, the type of such witnesses is `Reflexive_Relation.pred A R`. The bundle `Relation.Eq A` takes equality as its relation, so `Reflexive_Relation.witness (Relation.Eq A) x` computes to `refl x`. [Relation laws and their proof projections](mathematical-structures.md#relation-witnesses)
+
 ## Quotients
 
 ### Decide what the identifications should mean

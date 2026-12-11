@@ -21,7 +21,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 15 | [Logic.v](Logic.v) | Bundled propositions, logical equivalences, classical principles and their relationships. |
 | 16 | [Set.v](Set.v) | The predicate that a type is a set. |
 | 17 | [NaturalNumber.v](NaturalNumber.v) | Natural arithmetic, order and binary numeral syntax. |
-| 18 | [Relation.v](Relation.v) | Binary relations, witnessed pairs `rel_pair`, endorelation arrows `rel_hom`, and relational predicates and structures. |
+| 18 | [Relation.v](Relation.v) | Binary relations, witnessed pairs `rel_pair`, endorelation arrows `rel_hom`, the bundled equality relation `Relation.Eq`, and laws of endorelations. |
 | 19 | [FreeEqGrpd.v](FreeEqGrpd.v) | Free equality groupoids, graph and relation presentations. Loads [graph elimination tactics](../Infra/Core/FreeEqGrpdTactics.v) after their rules exist. |
 | 20 | [Higher.v](../HIT/Higher.v) | `Higher Inductive` and its preview, using the [Elpi translator](../HIT/Translation.v) and the free groupoid. |
 | 21 | [HigherInductives.v](HigherInductives.v) | [Standard presentations](../HIT/Standard.v) of the interval, circle, suspension, coequalizer and pushout. Use `Circle.base` and `Circle.loop`. |

@@ -19,19 +19,52 @@ Definition rel_hom@{u u0 | u <= u0}
   {A:Type@{u}} (R: Relation@{u u} A A): Type@{u0} :=
   @rel_pair@{u u0} A A R.
 
+Prod Inductive Reflexive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    witness: (∏ (x:type), relation x x);
+  }.
+
+Definition Eq: Type → Reflexive_Relation.
+Proof.
+  intros A.
+  construct.
+  - exact A.
+  - unfold Relation. exact (@eq A).
+  - intros. simpl. refl x.
+Defined.
+
+(* Equality between types is the instance on a universe. *)
+Check (refl (Eq Type) :
+  Eq Type = {| Reflexive_Relation.type := Type;
+               Reflexive_Relation.relation := @eq Type;
+               Reflexive_Relation.witness := fun X => refl X |}).
+
 Section RelationPredicates.
 
   Context {A:Type} (R: @Relation A A).
 
+  Definition reflexive := Reflexive_Relation.pred A R.
+
+  Definition irreflexive := (¬ (∑ (x:A), R x x)).
+
+  Definition left_quasi_reflexive := (∏ (x:A), (∑ (y:A), R x y) → R x x).
+
+  Definition right_quasi_reflexive := (∏ (y:A), (∑ (x:A), R x y) → R y y).
+
   Definition quasi_reflexive := (∏ (x y:A), (R x y) → (R x x) × (R y y)).
 
-  Definition co_reflexive := (∏ (x y:A), (R x y) → (x = y)).
+  Definition coreflexive := (∏ (x y:A), (R x y) → (x = y)).
 
-  Definition bi_reflexive := ∏ (x y:A), (x = y) ↔ (R x y).
+  Definition bireflexive := ∏ (x y:A), (x = y) ↔ (R x y).
+
+  Definition symmetric := (∏ (x y:A), R x y → R y x).
 
   Definition assymetric := (∏ (x y:A), (R x y) → ¬ (R y x)).
 
   Definition antisymmetric := (∏ (x y:A), (R x y) × (R y x) → (x = y)).
+
+  Definition transitive := (∏ (x y z:A), (R x y) → (R y z) → (R x z)).
 
   Definition antitransitive := (∏ (x z:A), (∑ (y:A), (R x y) × (R y z)) → ¬(R x z)).
 
@@ -39,42 +72,77 @@ Section RelationPredicates.
 
 End RelationPredicates.
 
-Prod Inductive Reflexive_Relation := {
-  type : Type;
-  relation : @Relation type type;
-  witness : ∏ (x : type), relation x x
-}.
+Prod Inductive Irreflexive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    irreflexivity: irreflexive relation;
+  }.
 
-Prod Inductive Irreflexive_Relation := {
-  type : Type;
-  relation : @Relation type type;
-  witness : ¬ (∑ (x : type), relation x x)
-}.
+Prod Inductive Left_Quasi_Reflexive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    left_quasi_reflexivity: left_quasi_reflexive relation;
+  }.
 
-Prod Inductive Left_Quasi_Reflexive_Relation := {
-  type : Type;
-  relation : @Relation type type;
-  witness : ∏ (x : type), (∑ (y : type), relation x y) → relation x x
-}.
+Prod Inductive Right_Quasi_Reflexive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    right_quasi_reflexivity: right_quasi_reflexive relation;
+  }.
 
-Prod Inductive Right_Quasi_Reflexive_Relation := {
-  type : Type;
-  relation : @Relation type type;
-  witness : ∏ (y : type), (∑ (x : type), relation x y) → relation y y
-}.
+Prod Inductive Quasi_Reflexive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    quasireflexivity: quasi_reflexive relation;
+  }.
 
-Prod Inductive Symmetric_Relation := {
-  type : Type;
-  relation : @Relation type type;
-  witness : ∏ (x y : type), relation x y → relation y x
-}.
+Prod Inductive CoReflexive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    coreflexivity: coreflexive relation;
+  }.
 
-Prod Inductive Transitive_Relation := {
-  type : Type;
-  relation : @Relation type type;
-  witness : ∏ (x y z : type), relation x y → relation y z → relation x z
-}.
+Prod Inductive BiReflexive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    bireflexivity: bireflexive relation;
+  }.
 
+Prod Inductive Symmetric_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    symmetricity: symmetric relation;
+  }.
+
+Prod Inductive Assymetric_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    assymetricity: assymetric relation;
+  }.
+
+Prod Inductive Antisymmetric_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    antisymmetricity: antisymmetric relation;
+  }.
+
+Prod Inductive Transitive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    transitivity: transitive relation;
+  }.
+
+Prod Inductive AntiTransitive_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    antitransitivity: antitransitive relation;
+  }.
+
+Prod Inductive Dense_Relation :=
+  { type: Type;
+    relation: Relation type type;
+    density: dense relation;
+  }.
 
 Section Reflexivity.
 
@@ -107,7 +175,7 @@ Section Reflexivity.
     match r with Build_RightQuasiReflexive f => f end.
 
   Inductive QuasiReflexive : Type :=
-  | Build_QuasiReflexive (quasi_reflexivity : ∏ (x y:A), R x y → (R x x) × (R y y)).
+  | Build_QuasiReflexive (quasi_reflexivity : Quasi_Reflexive_Relation.pred A R).
 
   Definition quasi_reflexivity (r : QuasiReflexive) :=
     match r with Build_QuasiReflexive f => f end.
@@ -136,13 +204,13 @@ Section Reflexivity.
   Defined.
 
   Inductive CoReflexive : Type :=
-  | Build_CoReflexive (coreflexivity : ∏ (x y:A), R x y → x = y).
+  | Build_CoReflexive (coreflexivity : CoReflexive_Relation.pred A R).
 
   Definition coreflexivity (r : CoReflexive) :=
     match r with Build_CoReflexive f => f end.
 
   Inductive BiReflexive : Type :=
-  | Build_BiReflexive (bireflexivity : ∏ (x y:A), (x = y) ↔ (R x y)).
+  | Build_BiReflexive (bireflexivity : BiReflexive_Relation.pred A R).
 
   Definition bireflexivity (r : BiReflexive) :=
     match r with Build_BiReflexive f => f end.
@@ -175,8 +243,6 @@ Arguments bireflexivity {A R} r.
 
 (* Coreflexivity alone does not imply bireflexivity: the empty relation on
    an inhabited type is coreflexive but is not reflexive. *)
-Goal ∏ {A : Type} (R : @Relation A A), CoReflexive R → BiReflexive R.
-Abort.
 
 Section Symmetricity.
 
@@ -234,11 +300,9 @@ Arguments eqv_trans {A R} e.
 (* Definition eq_eqv {A : Type} : Equivalence (@eq A) :=
      Build_Equivalence (@eq A) (Build_Reflexive (@eq A) refl) _ _. *)
 
-Definition Asymmetric {A:Type} (R: @Relation A A)
-  := ∏ (x y:A), (R x y) → ¬ (R y x).
+Definition Asymmetric {A:Type} (R: Relation A A) := Assymetric_Relation.pred A R.
 
-Definition Antisymmetric {A:Type} (R: @Relation A A)
-  := ∏ (x y:A), (R x y) × (R y x) → (x = y).
+Definition Antisymmetric {A:Type} (R: Relation A A) := Antisymmetric_Relation.pred A R.
 
 (* Goal ∏ {A:Type} (R: @Relation A A), (Asymmetric R) → (Irreflexive R). *)
 (*   intros A R. cbv delta beta. *)
@@ -251,11 +315,9 @@ Definition Antisymmetric {A:Type} (R: @Relation A A)
 (* Transitivity *)
 (****************)
 
-Definition Dense {A:Type} (R: @Relation A A)
-  := ∏ (x z:A), (R x z) → ∑ (y:A), (R x y) × (R y z).
+Definition Dense {A:Type} (R: Relation A A) := Dense_Relation.pred A R.
 
-Definition Antitransitive {A:Type} (R: @Relation A A)
-  := ∏ (x z:A), (∑ (y:A), (R x y) × (R y z)) → ¬(R x z).
+Definition Antitransitive {A:Type} (R: Relation A A) := AntiTransitive_Relation.pred A R.
 
 (* transitivity of incomparibility *)
 

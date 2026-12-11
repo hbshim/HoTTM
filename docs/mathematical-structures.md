@@ -86,7 +86,27 @@ For `A : hProp` and `B : A → hProp`, `sigma_is_prop A B : hProp` packages the 
 
 For `R : Relation A B`, the constructor `rel_pair.make A B R x y w` bundles two endpoints with `w : R x y`. The type `rel_pair.pred A B R x y` computes to `R x y`, and `rel_pair.witness` projects the stored witness. For an endorelation, `rel_hom R` supplies these pairs as generating arrows of the free equality groupoid. [Related pairs](../Foundation/Relation.v) · [Graph realization](../Foundation/FreeEqGrpd.v)
 
-`Reflexive_Relation`, `Irreflexive_Relation`, `Left_Quasi_Reflexive_Relation`, `Right_Quasi_Reflexive_Relation`, `Symmetric_Relation` and `Transitive_Relation` bundle a carrier and a homogeneous relation with its defining witness. For example, `Reflexive_Relation.pred A R` reduces to `∏ x : A, R x x`. The projection `Reflexive_Relation.witness r x` evaluates the stored proof at `x`. Bundled irreflexivity uses `¬ (∑ x : A, R x x)`. The fixed-relation structure below stores the pointwise formulation.
+For an endorelation `R : Relation A A`, each bundle `S` below stores the carrier, the relation and one law. Its generated `S.pred A R` computes to the named law applied to `R`. The projection reads the stored proof from a bundle.
+
+| Law on `R` | Bundle `S` | Proof projection in `S` |
+| --- | --- | --- |
+| `reflexive` | `Reflexive_Relation` | `witness` |
+| `irreflexive` | `Irreflexive_Relation` | `irreflexivity` |
+| `left_quasi_reflexive` | `Left_Quasi_Reflexive_Relation` | `left_quasi_reflexivity` |
+| `right_quasi_reflexive` | `Right_Quasi_Reflexive_Relation` | `right_quasi_reflexivity` |
+| `quasi_reflexive` | `Quasi_Reflexive_Relation` | `quasireflexivity` |
+| `coreflexive` | `CoReflexive_Relation` | `coreflexivity` |
+| `bireflexive` | `BiReflexive_Relation` | `bireflexivity` |
+| `symmetric` | `Symmetric_Relation` | `symmetricity` |
+| `assymetric` | `Assymetric_Relation` | `assymetricity` |
+| `antisymmetric` | `Antisymmetric_Relation` | `antisymmetricity` |
+| `transitive` | `Transitive_Relation` | `transitivity` |
+| `antitransitive` | `AntiTransitive_Relation` | `antitransitivity` |
+| `dense` | `Dense_Relation` | `density` |
+
+For example, `Reflexive_Relation.pred A R` is `∏ x : A, R x x`. The bundle `Relation.Eq A` has carrier `A`, relation `@eq A`, and witness `refl`. For a universe, `Reflexive_Relation.relation (Relation.Eq Type) X Y` computes to the equality of the types `X` and `Y`. Bundled irreflexivity uses `¬ (∑ x : A, R x x)`. The fixed-relation structure below stores `∏ x : A, ¬ (R x x)`. [Definitions](../Foundation/Relation.v) · [Computation checks](../Tests/Integration/MathematicalStructures.v)
+
+The standalone names `co_reflexive` and `bi_reflexive` became `coreflexive` and `bireflexive`. For a bundled symmetric relation `s`, use `Symmetric_Relation.symmetricity s x y p` to reverse `p`.
 
 `HoTTM.Foundation.Relation` exports the following inductives for a relation `R : A → A → Type`. Each constructor takes `R` followed by the data shown. Each projection infers `A` and `R` from its explicit witness.
 

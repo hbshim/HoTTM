@@ -203,9 +203,19 @@ End NegatedProduct.
 Definition reflexivity_at_levels@{i j |} (A : Type@{i}) (R : A → A → Type@{j})
     (h : ∏ x : A, R x x) : Reflexive_Relation.pred@{i j} A R := h.
 
+Example equality_on_a_universe@{u v | u < v} : Reflexive_Relation@{v v} :=
+  Relation.Eq@{v} Type@{u}.
+
 Section RelationWitnesses.
   Universe i j.
   Context {A : Type@{i}} (R : A → A → Type@{j}).
+
+  Example equality_carrier : Reflexive_Relation.type (Relation.Eq A) = A := refl _.
+  Example equality_relation (x y : A) :
+    Reflexive_Relation.relation (Relation.Eq A) x y = (x = y) := refl _.
+  Example equality_witness (x : A) : Reflexive_Relation.witness (Relation.Eq A) x = refl x := refl _.
+  Example equality_relation_predicate :
+    Reflexive_Relation.relation_pred A (@eq A) = Reflexive_Relation.pred A (@eq A) := refl _.
 
   Example bundled_reflexivity : Reflexive_Relation.pred A R = (∏ x : A, R x x) := refl _.
   Example bundled_witness (h : ∏ x : A, R x x) (x : A) :
@@ -215,6 +225,26 @@ Section RelationWitnesses.
   Example bundled_symmetry : Symmetric_Relation.pred A R = (∏ x y : A, R x y → R y x) := refl _.
   Example bundled_transitivity :
     Transitive_Relation.pred A R = (∏ x y z : A, R x y → R y z → R x z) := refl _.
+
+  Example quasi_reflexivity_condition :
+    Quasi_Reflexive_Relation.pred A R = (∏ x y, R x y → (R x x) × (R y y)) := refl _.
+  Example coreflexivity_condition :
+    CoReflexive_Relation.pred A R = (∏ x y, R x y → x = y) := refl _.
+  Example bireflexivity_condition :
+    BiReflexive_Relation.pred A R = (∏ x y, (x = y) ↔ (R x y)) := refl _.
+  Example asymmetry_condition :
+    Assymetric_Relation.pred A R = (∏ x y, R x y → ¬ (R y x)) := refl _.
+  Example antisymmetry_condition :
+    Antisymmetric_Relation.pred A R = (∏ x y, (R x y) × (R y x) → x = y) := refl _.
+  Example antitransitivity_condition :
+    AntiTransitive_Relation.pred A R = (∏ x z, (∑ y, (R x y) × (R y z)) → ¬ (R x z)) := refl _.
+  Example density_condition :
+    Dense_Relation.pred A R = (∏ x z, R x z → ∑ y, (R x y) × (R y z)) := refl _.
+
+  Example symmetry_witness (h : symmetric R) :
+    Symmetric_Relation.symmetricity (Symmetric_Relation.Build_Symmetric_Relation A R h) = h := refl _.
+  Example density_witness (h : Dense_Relation.pred A R) :
+    Dense_Relation.density (Dense_Relation.Build_Dense_Relation A R h) = h := refl _.
 
   Example reflexivity_computes (f : Reflexive_Relation.pred A R) : reflexivity (Build_Reflexive R f) = f := refl _.
 
@@ -259,3 +289,9 @@ Section RelationWitnesses.
     (left_quasi_reflexivity sides.1 x (y, p), right_quasi_reflexivity sides.2 y (x, p)) =
       ((quasi_reflexivity q x y p).1, (quasi_reflexivity q x y p).2) := refl _.
 End RelationWitnesses.
+
+(* The empty relation on the unit type separates coreflexivity from bireflexivity. *)
+Example empty_relation_coreflexive : CoReflexive_Relation.pred One (λ _ _ ↦ Zero) :=
+  λ x y w ↦ Zero_rect (λ _ ↦ x = y) w.
+Example empty_relation_not_bireflexive (h : BiReflexive_Relation.pred One (λ _ _ ↦ Zero)) : Zero :=
+  (h One.pt One.pt).1 (refl One.pt).
