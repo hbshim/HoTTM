@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Proof General probes a Rocq CLI and starts its editor with "top -emacs".
+# Dune supplies the theory's own -topfile, flags, dependencies and load paths.
+if [ "$1" = top ] && [ "$2" = -emacs ]; then
+    shift 2
+    if [ "$1" = -topfile ]; then
+        shift 2
+    fi
+    exec dune rocq top "${HOTTM_PG_DUNE_FILE:?Missing Proof General source file}" -- -emacs "$@"
+fi
+exec rocq "$@"

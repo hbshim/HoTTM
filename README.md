@@ -56,6 +56,8 @@ From HoTTM Require Import Foundation.
 
 This provides the mathematical objects, notation and proof tools. Add subject libraries such as general topology as needed. [Foundational order and infrastructure](Foundation/Dependencies.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
+The optional Emacs module supplies live Rocq type information, named-field insertion, source navigation and Dune-backed Proof General sessions. [Installation and editing commands](Infra/Emacs/README.md)
+
 The manual’s examples can be stepped through in Proof General. They show how to choose an elimination motive, descend operations to a quotient and verify computation rules. When writing a proof, `eq_elim? p.` displays the path-induction rules available for `p` in the current context. [Manual examples](docs/examples/Manual.v) · [Equality elimination](docs/equality-elimination.md) · [Proof tactics](docs/tactics.md)
 
 The vendored Trocq backend transfers results across relations and equivalences using HoTTM’s equality. Its tutorial starts with transferring a single value. The developer reference covers registration, universe audits and kernel checks. [Trocq tutorial](docs/trocq-tutorial.md) · [Developer reference](docs/trocq-architecture.md)
