@@ -3,7 +3,7 @@ From elpi.apps.derive.elpi Extra Dependency "derive_hook.elpi" as derive_hook.
 From Trocq.Elpi.inductives Extra Dependency "injK.elpi" as injK.
 From Trocq Require Export injection_lemmas. 
 
-From Trocq Require Import DeriveLib HoTTNotations Stdlib Hierarchy.
+From Trocq Require Import HoTTNotations Stdlib Hierarchy.
 
 Unset Uniform Inductive Parameters. 
 Unset Universe Minimization ToSet.

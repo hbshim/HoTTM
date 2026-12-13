@@ -11,17 +11,16 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From Trocq Require Import Relnm. 
+From Trocq Require Import Hierarchy Common.
+Import HoTTNotations.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
-Inductive prod_R (A1 A2 : Type) (A_R : A1 -> A2 -> Type) (B1 B2 : Type) (B_R : B1 -> B2 -> Type)
-: prod A1 B1 -> prod A2 B2 -> Type :=
-  pair_R : forall (a1 : A1) (a2 : A2),
-A_R a1 a2 -> forall (b3 : B1) (b4 : B2),
-B_R b3 b4 -> prod_R A1 A2 A_R B1 B2 B_R (@pair A1 B1 a1 b3) (@pair A2 B2 a2 b4).
-
-Elpi derive.param2.register "prod" "prod_R".
-Elpi derive.param2.register "pair" "pair_R".
-#[only(trocq_poly)] Elpi derive prod.
+(* For independent factors, two forward maps suffice. A dependent second
+   component instead takes its input from the relation on the first factor. *)
+Definition prod_rel10 (A A' : Type) (r : Param10.Rel A A')
+  (B B' : Type) (s : Param10.Rel B B') :
+  Param10.Rel (BasicTypes.product A B) (BasicTypes.product A' B') :=
+  mkParam10 (fun p => BasicTypes.Sig.pair (map r (BasicTypes.Sig.pr1 p))
+                                           (map s (BasicTypes.Sig.pr2 p))).

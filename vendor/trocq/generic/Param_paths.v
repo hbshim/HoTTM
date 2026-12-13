@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
-Require Import Stdlib Hierarchy Param_lemmas.
+From Trocq Require Import Stdlib Hierarchy Param_lemmas.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
@@ -29,7 +28,7 @@ Definition paths_map@{i}
   (x : A) (x' : A') (xR : AR x x')
   (y : A) (y' : A') (yR : AR y y') :
     x = y -> x' = y' :=
-  fun e => (R_in_map AR x x' xR)^ @ Equality.ap (map AR) e @ (R_in_map AR y y' yR).
+  Equality.ap_with_endpoints (map AR) (R_in_map AR x x' xR) (R_in_map AR y y' yR).
 
 (* At the identity square, the two vertical sides p,q have common
    endpoints. Closing the square at q=p and then opening it computes to
@@ -116,7 +115,7 @@ Definition Map2a_paths
   A A' (AR : Param40.Rel A A') (x : A) (x' : A') (xR : AR x x')(y : A) (y' : A') (yR : AR y y') :
     Map2a.Has (pathsR A A' AR x x' xR y y' yR).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (paths_map A A' AR x x' xR y y' yR).
   - exact (paths_map_in_R A A' AR x x' xR y y' yR).
 Defined.
@@ -125,7 +124,7 @@ Definition Map2b_paths
   A A' (AR : Param2b0.Rel A A') (x : A) (x' : A') (xR : AR x x')(y : A) (y' : A') (yR : AR y y') :
     Map2b.Has (pathsR A A' AR x x' xR y y' yR).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (paths_map A A' AR x x' xR y y' yR).
   - exact (paths_R_in_map A A' AR x x' xR y y' yR).
 Defined.
@@ -134,7 +133,7 @@ Definition Map3_paths
   A A' (AR : Param40.Rel A A') (x : A) (x' : A') (xR : AR x x')(y : A) (y' : A') (yR : AR y y') :
     Map3.Has (pathsR A A' AR x x' xR y y' yR).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (paths_map A A' AR x x' xR y y' yR).
   - exact (paths_map_in_R A A' AR x x' xR y y' yR).
   - exact (paths_R_in_map A A' AR x x' xR y y' yR).
@@ -144,7 +143,7 @@ Definition Map4_paths
   A A' (AR : Param40.Rel A A') (x : A) (x' : A') (xR : AR x x')(y : A) (y' : A') (yR : AR y y') :
     Map4.Has (pathsR A A' AR x x' xR y y' yR).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (paths_map A A' AR x x' xR y y' yR).
   - exact (paths_map_in_R A A' AR x x' xR y y' yR).
   - exact (paths_R_in_map A A' AR x x' xR y y' yR).
@@ -159,9 +158,9 @@ Definition pathsR_sym@{i} :
     pathsR A' A (sym_rel AR) a1' a1 a1R a2' a2 a2R e' e.
 Proof.
   intros A A' AR a1 a1' a1R a2 a2' a2R e' e.
-  unshelve econstructor.
+  construct.
   - intros []; apply idpathR.
-  - unshelve econstructor.
+  - construct.
     + intros []; apply idpathR.
     + intros []; exact idpath.
 Defined.
@@ -171,7 +170,7 @@ Definition Param01_paths@{i}
   (a1 : A) (a1' : A') (a1R : AR a1 a1') (a2 : A) (a2' : A') (a2R : AR a2 a2') :
     Param01.Rel@{i} (a1 = a2) (a1' = a2').
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (pathsR A A' AR a1 a1' a1R a2 a2' a2R).
   - exact (Map0_paths A A' AR a1 a1' a1R a2 a2' a2R).
   - apply (@eq_Map1 _ _ _ _ (pathsR_sym A A' AR a1 a1' a1R a2 a2' a2R)).
@@ -183,7 +182,7 @@ Definition Param10_paths@{i}
   (a1 : A) (a1' : A') (a1R : AR a1 a1') (a2 : A) (a2' : A') (a2R : AR a2 a2') :
     Param10.Rel@{i} (a1 = a2) (a1' = a2').
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (pathsR A A' AR a1 a1' a1R a2 a2' a2R).
   - exact (Map1_paths A A' AR a1 a1' a1R a2 a2' a2R).
   - constructor.

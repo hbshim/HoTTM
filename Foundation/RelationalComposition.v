@@ -3,7 +3,7 @@ From HoTTM.Foundation Require Export Quotient.
 Definition PropRelation (A B : Type) := A → B → hProp.
 Definition exists_merely {A : Type} (P : A → Type) : hProp := merely (∑ a, P a).
 Definition rel_comp {A B C : Type} (R : PropRelation A B) (S : PropRelation B C) : PropRelation A C :=
-  λ a c ↦ exists_merely (λ b ↦ R a b × S b c).
+  λ a c ↦ merely (relation_composite (λ x y ↦ hProp.type (R x y)) (λ y z ↦ hProp.type (S y z)) a c).
 Definition rel_comp_intro {A B C : Type} {R : PropRelation A B} {S : PropRelation B C}
   {a b c} (r : R a b) (s : S b c) : rel_comp R S a c :=
   ptr (@Sig.pair _ (λ b ↦ R a b × S b c) b (r,s)).

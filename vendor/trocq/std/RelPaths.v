@@ -3,26 +3,7 @@ From Trocq Require Import Hierarchy Param_lemmas TypeWitness.
 Require Import HoTTM.Foundation.Equivalence.
 Import HoTTNotations.NativePathNotation.
 
-(* A quasi-inverse specifies the map definitionally. HoTTM's adjointification
-   supplies the right triangle for the resulting half-adjoint equivalence. *)
-Local Definition adjointify {X Y : Type} (f : X → Y) (g : Y → X)
-  (s : ∏ x, x = g (f x)) (t : ∏ y, f (g y) = y) : X ≃ Y :=
-  (iff_sigma_qinv_equiv.1)
-    (f, {| qinv := g; islqinv := s; isrqinv := t |}).
-
-(* HoTTM contracts fibres written y = e x. Invert the fibre paths to
-   compare the two sections of Map4, whose field is written e x = y. *)
-Local Lemma fiber_unique {X Y : Type} (e : X ≃ Y) :
-  ∏ y (u v : ∑ x : X, e x = y), u = v.
-Proof.
-  intros y [x p] [z q].
-  pose (c := Equivalence.contractible_equiv_fiber e y).
-  pose (back := fun w : ∑ x : X, y = e x => (w.1, (w.2)⁻¹%_eq) : ∑ x : X, e x = y).
-  exact ((ap (Sig.pair x) (Eq.invol p))⁻¹
-       · ap back ((c.2 (x, p⁻¹%_eq))⁻¹ · c.2 (z, q⁻¹%_eq))%_eq
-       · ap (Sig.pair z) (Eq.invol q))%_eq.
-Defined.
-
+(* Map4 uses the forward-oriented fibre of its comparison map. *)
 Section MapFields.
   Context {A B : Type} (R : A → B → Type).
 
@@ -40,7 +21,7 @@ Section MapFields.
   Proof.
     destruct s as [f k].
     refine '(ap (fun t => Sig.pair f t) _).
-    apply (eqv (funext_equiv _ _)). intro a. apply (eqv (funext_equiv _ _)). intro b. apply (eqv (funext_equiv _ _)). intro p.
+    apply (funext_equiv _ _). intro a. apply (funext_equiv _ _). intro b. apply (funext_equiv _ _). intro p.
     revert b p. apply (eq_dom_rect (f a)). exact (refl _).
   Defined.
 
@@ -69,14 +50,15 @@ Section MapFields.
 
   Local Lemma fields_unique (s : representation) (k l : fields s) : k = l.
   Proof.
-    apply (eqv (funext_equiv _ _)). intro a. apply (eqv (funext_equiv _ _)). intro b. apply (eqv (funext_equiv _ _)). intro r.
+    apply (funext_equiv _ _). intro a. apply (funext_equiv _ _). intro b. apply (funext_equiv _ _). intro r.
     pose (back := fun x y z => (k x y z).1).
     pose (section := fun x y z => (k x y z).2).
     pose (other := RmmRK A B R s.1 s.2 back section).
-    pose (e := adjointify (s.2 a b) (back a b)
-      (fun p => (other a b p)⁻¹%_eq)
-      (section a b)).
-    exact (fiber_unique e r (k a b r) (l a b r)).
+    pose (e := qinvmap_to_equiv
+      {| QuasiInvertibleMap.map := s.2 a b; QuasiInvertibleMap.inv := back a b;
+         QuasiInvertibleMap.unit := λ p ↦ (other a b p)⁻¹%_eq; QuasiInvertibleMap.counit := section a b |}).
+    pose (c := contractible_fiber e r).
+    exact ((c.2 (k a b r))⁻¹ · c.2 (l a b r))%_eq.
   Defined.
 
   Lemma map4_unique (m n : Map4.Has R) : m = n.
@@ -101,9 +83,10 @@ Proof.
 Defined.
 
 Definition relation_equivalence {A B} (r : Param44.Rel A B) : A ≃ B :=
-  adjointify (map r) (comap r)
-    (fun a => (R_in_comap r _ _ (map_in_R r _ _ (refl _)))⁻¹%_eq)
-    (fun b => R_in_map r _ _ (comap_in_R r _ _ (refl _))).
+  qinvmap_to_equiv
+    {| QuasiInvertibleMap.map := map r; QuasiInvertibleMap.inv := comap r;
+       QuasiInvertibleMap.unit := λ a ↦ (R_in_comap r _ _ (map_in_R r _ _ (refl _)))⁻¹%_eq;
+       QuasiInvertibleMap.counit := λ b ↦ R_in_map r _ _ (comap_in_R r _ _ (refl _)) |}.
 
 Definition relation_path {A B} (r : Param44.Rel A B) : A = B :=
   ua (relation_equivalence r).
@@ -124,11 +107,13 @@ Defined.
 Lemma path_relation_section {A B : Type} (r : Param44.Rel A B) :
   path_relation (relation_path r) = r.
 Proof.
-  apply param44_ext. apply (eqv (funext_equiv _ _)). intro a. apply (eqv (funext_equiv _ _)). intro b.
+  apply param44_ext. apply (funext_equiv _ _). intro a. apply (funext_equiv _ _). intro b.
   refine '(path_relation_graph (relation_path r) a b · _)%_eq.
   refine '(ap (fun e : A ≃ B => (Equality.eq (e a) b : Type))
              (ua_counit (relation_equivalence r)) · _)%_eq.
-  refine '(ua (adjointify (map_in_R r a b) (R_in_map r a b) _ _)).
+  apply ua. equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := map_in_R r a b; QuasiInvertibleMap.inv := R_in_map r a b;
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro p. apply Eq.inv.
     exact (RmmRK A B _ _ _ _ (R_in_mapK r) a b p).
   - intro z. exact (R_in_mapK r a b z).
@@ -136,5 +121,7 @@ Defined.
 
 Definition relation_path_equiv@{i j +} (A B : Type@{i}) :
   Param44.Rel@{i} A B ≃ @Equality.eq@{j} Type@{i} A B :=
-  adjointify relation_path path_relation
-    (fun r => (path_relation_section r)⁻¹%_eq) relation_path_section.
+  qinvmap_to_equiv
+    {| QuasiInvertibleMap.map := relation_path; QuasiInvertibleMap.inv := path_relation;
+       QuasiInvertibleMap.unit := λ r ↦ (path_relation_section r)⁻¹%_eq;
+       QuasiInvertibleMap.counit := relation_path_section |}.

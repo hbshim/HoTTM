@@ -11,13 +11,15 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Export elpi.
 From Trocq Require Export
   Database Hierarchy Vernac Param Common
-  Param_arrow Param_Type Param_forall Param_prod Param_sigma
-  Param_Empty Param_option Param_sum Param_trans Param_paths Param_vector
-  Param_nat Param_list Param_bool Param_lemmas.
+  Param_arrow Param_Type Param_forall Param_prod Param_sigma Param_trans Param_paths
+  Param_Empty Param_bool Param_nat Param_sum Param_option Param_list Param_vector
+  Param_lemmas TrocqLtac2.
 
+(* Keep native datatype rule names qualified, including Nat and Sum. *)
+From Trocq Require Param_native.
+Export Param_native.One.
 Export HoTTNotations.NativePathNotation.
 
 (* TODO: should we also export some variant-specific files, such as Param_Prop.v? *)

@@ -2,7 +2,7 @@
 
 ## Naming a Sigma bundle
 
-Use a flat `Prod Inductive` when a Sigma bundle denotes a named mathematical structure. Put each map, witness, and coherence path in its own field. The constructor accepts those fields directly, and the predicate generator reads the checked field types. A dependent pair such as `∑ x : A, ¬ (B x)` still uses an ordinary Sigma because it expresses a witness and its fiber. [Project guidelines](../AGENTS.md) · [Predicate generation and supported inductives](derive-predicates.md)
+Use a flat `Prod Inductive` when a Sigma bundle denotes a named mathematical structure. Put each map, witness, and coherence path in its own field. The constructor accepts those fields directly, and the predicate generator reads the checked field types. A dependent pair such as `∑ x : A, ¬ (B x)` still uses an ordinary Sigma because it expresses a witness and its fiber. [Predicate generation and supported inductives](derive-predicates.md)
 
 ### Inverse structures
 
@@ -33,7 +33,7 @@ For `A : Type@{u}` and `B : Type@{v}`, all three bundled structures live in `Typ
 | `SplitEpi.pred A B f g`, `rinv_pred A B f g`, `isrinv_pred A B f g` | `counit f g` |
 | `qinv_pred A B f g` | `unit f g × counit f g` |
 
-Use `split_mono_left_inverse`, `split_epi_right_inverse`, and `qinvmap_quasi_inverse` to recover witnesses for a fixed map. The corresponding bundling functions are `split_mono_of_left_inverse`, `split_epi_of_right_inverse`, and `qinvmap_of_quasi_inverse`. The former Sigma representation of `QuasiInvertibleMap` has a different inductive head. Convert explicitly with `qinvmap_to_sigma` and `sigma_to_qinvmap`. Both round trips have structural path proofs by constructor elimination. The existing `iff_sigma_qinv_equiv` accepts the Sigma at the Trocq boundary. [Definitions and round trips](../Foundation/Homotopy.v)
+Use `split_mono_left_inverse`, `split_epi_right_inverse`, and `qinvmap_quasi_inverse` to recover witnesses for a fixed map. The corresponding bundling functions are `split_mono_of_left_inverse`, `split_epi_of_right_inverse`, and `qinvmap_of_quasi_inverse`. The former Sigma representation of `QuasiInvertibleMap` has a different inductive head. Convert explicitly with `qinvmap_to_sigma` and `sigma_to_qinvmap`. Both round trips have structural path proofs by constructor elimination. The existing `iff_sigma_qinv_equiv` compares this Sigma presentation with equivalences. Trocq packages its maps and homotopies directly as a `QuasiInvertibleMap`. [Definitions and round trips](../Foundation/Homotopy.v)
 
 `split_mono_to_epi` and `split_epi_to_mono` exchange the maps and reverse the stored paths pointwise. Reversing twice gives back the original homotopy by path involution and function extensionality. These round trips establish `split_mono_epi_equiv : SplitMono A B ≃ SplitEpi B A`. Separately, `qinvmap_to_equiv` adjointifies quasi-inverse data, retaining both maps by reduction and supplying the triangle law. `equiv_to_qinvmap` forgets that coherence. [Duality and adjointification](../Foundation/Equivalence.v)
 
@@ -47,7 +47,7 @@ sig_eq w v : (w = v) = (∑ p : w.1 = v.1, transport P p w.2 = v.2)
 
 `sig_eq w v` is `ua (equiv_sig_eq w v)`. Path induction constructs both maps and their inverse laws before function extensionality. The forward map takes `refl w` to `(refl w.1, refl w.2)`. The inverse takes `(refl x, q)` between pairs over `x` to `ap (Sig.pair x) q`. Both computations hold by `refl`. The existing axiom `ua_counit` identifies `idtoequiv (sig_eq w v)` with the original equivalence. [Core definitions](../Foundation/Equivalence.v)
 
-On a goal `w = v`, the Ltac2 tactic `sig_eq_elim.` asks for the component pair and transports it back along `(sig_eq w v)⁻¹%_eq`. This is available in the core. During the Trocq build, `map4_unique` uses this tactic and `row_contracts` uses `eqvInv (equiv_sig_eq _ _)` to keep its row contraction axiom-free. After importing the bridge, `trocq_path (sig_eq w v) using (equiv_sig_eq w v).` performs the same goal transformation with the computational inverse map. [Trocq consumers](../vendor/trocq/std/RelPaths.v) · [Regression examples](../Tests/Trocq/PathTactic.v)
+On a goal `w = v`, the Ltac2 tactic `sig_eq_elim.` asks for the component pair and transports it back along `(sig_eq w v)⁻¹%_eq`. This is available in the core. During the Trocq build, `map4_unique` uses this tactic and `row_contracts` uses `eqvInv (equiv_sig_eq _ _)` to keep its row contraction axiom-free. After importing the bridge, `rewrite (sig_eq w v).` performs the same goal transformation with the computational inverse map. [Trocq consumers](../vendor/trocq/std/RelPaths.v) · [Regression examples](../Tests/Trocq/PathTactic.v)
 
 ## Contractible types and canonical maps
 
@@ -78,7 +78,7 @@ For `A : hProp` and `B : Type`, write `N = ¬ (A × B)` and `S = (¬ A) + (¬ B)
 
 ## Negation of a dependent product
 
-For `A : hProp` and `B : A → hProp`, `sigma_is_prop A B : hProp` packages the dependent sum with its proof of propositionality. Trocq transfers the Sigma-path goal using `sig_eq` and its equivalence. The resulting witness computes to the inverse map applied to the base path and the path in the target fiber. Given `Y : hProp` and `m : SplitMono X Y`, `split_mono_to_qinvmap` reuses both maps and the unit and fills the counit with `hProp.witness Y`.
+For `A : hProp` and `B : A → hProp`, `sigma_is_prop A B : hProp` packages the dependent sum with its proof of propositionality. Rewriting along `sig_eq` changes the equality of pairs into the type of compatible component equalities. The resulting witness computes to the inverse map applied to the base path and the path in the target fiber. Given `Y : hProp` and `m : SplitMono X Y`, `split_mono_to_qinvmap` reuses both maps and the unit and fills the counit with `hProp.witness Y`.
 
 `prop_NegPi_eq_SigmaNeg A B` is the univalence path from `¬ (∏ x : A, B x)` to `∑ x : A, ¬ (B x)`. The proof applies this construction to `negPi_sigmaNeg_split_mono A B` with target proposition `sigma_is_prop A (λ x ↦ ¬ (B x))`. Both maps of its companion `prop_NegPi_eq_SigmaNeg_equiv` compute to those of the split monomorphism. [Proof and companion](../Foundation/Logic.v) · [Computation checks](../Tests/Integration/MathematicalStructures.v)
 

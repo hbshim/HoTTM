@@ -18,7 +18,7 @@ Section StrongArrow.
 
   Definition strong_arrow_transfer (target : Observe' (A' → B')) : Observe (A → B).
   Proof.
-    ltac1:(trocq to (Observe' (A' -> B'))).
+    trocq to (Observe' (A' -> B')).
     exact target.
   Defined.
 End StrongArrow.

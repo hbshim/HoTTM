@@ -9,13 +9,13 @@ Section FirstTransfer.
 
   Definition first_transfer (b:B) : A.
   Proof.
-    ltac1:(trocq to B).
+    trocq to B.
     exact b.
   Defined.
 
   Definition inferred_transfer (b:B):A.
   Proof.
-    ltac1:(trocq).
+    trocq.
     exact b.
   Defined.
 
@@ -35,7 +35,7 @@ Section ChooseTranslation.
   Trocq RelatedWith via_C via_C.
 
   Definition choose_C (c:C): A.
-  Proof. ltac1:(trocq with via_C). exact c. Defined.
+  Proof. trocq with via_C. exact c. Defined.
 End ChooseTranslation.
 
 Section DeMorgan.
@@ -54,7 +54,7 @@ Section DeMorgan.
 
   Definition refute_denial: denied_choice → answer.
   Proof.
-    ltac1:(trocq to (two_refutations → answer)).
+    trocq to (two_refutations → answer).
     exact (λ h ↦ h.2 h.1).
   Defined.
 End DeMorgan.

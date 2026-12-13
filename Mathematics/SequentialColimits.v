@@ -17,10 +17,10 @@ Proof.
              QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [φ h]. apply (eqvInv (equiv_sig_eq _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
-    trocq_path (funext _ _). intro n.
-    trocq_path (funext _ _). intro x.
+    rewrite <- (funext _ _). intro n.
+    rewrite <- (funext _ _). intro x.
     exact ((TypeSequence.rec_beta_cocone X f B φ h n x)⁻¹%_eq).
-  - intro k. trocq_path (funext _ _).
+  - intro k. rewrite <- (funext _ _).
     refine '(TypeSequence.rect (λ z ↦ _ = _) (λ _ _ ↦ refl _) _). intros n x.
     apply (eqv (lift_eq_between_maps_boundary _ _ _)).
     exact (Eq.unit _ · (TypeSequence.rec_beta_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.

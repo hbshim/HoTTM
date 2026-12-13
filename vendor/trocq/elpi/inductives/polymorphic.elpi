@@ -105,14 +105,18 @@ trocq.binary I _ Clauses :-
 trocq.binary I Prefix Clauses :- derive.param2.main (indt I) Prefix Clauses.
 
 func trocq.tags inductive, string -> list prop.
-trocq.tags I _ [] :- (pi msg\ stop msg :- !, fail) ==> derive.exists-indc I (k\ isK-db k _), !.
 trocq.tags I Prefix Tags :-
   coq.env.global (indt I) Head, coq.env.indt I _ N _ Arity Ks _,
   if (not (coq.env.univpoly? (indt I) _), N > 0, trocq.parameter-sorts Head N Sorts)
      (trocq.applied-arity Head Arity Sorts [] A) (A = Arity),
-  Name is Prefix ^ "is_",
-  (@keepunivs! ==> std.map Ks (derive.isK.main-K Name Head A) Tags),
-  std.forall Tags (tag\ coq.elpi.accumulate _ "derive.isK.db" (clause _ (before "isK-db:fail") tag)).
+  @keepunivs! ==> std.map Ks (k\cl\ sigma skeleton body ty name c\
+    coq.bind-ind-arity Head A (_\vs\ts\r\
+      derive.algo-utils.tag-value k {std.last vs} {std.last ts} r) skeleton,
+    std.assert-ok! (coq.elaborate-skeleton skeleton ty body) "Trocq constructor classifier",
+    name is Prefix ^ "is_" ^ {coq.gref->id (indc k)},
+    coq.env.add-const {coq.ensure-fresh-global-id name} body ty _ c,
+    cl = trocq.tag k (const c),
+    coq.elpi.accumulate _ "derive.mR.db" (clause _ _ cl)) Tags.
 
 func trocq.poly inductive, string -> list prop.
 trocq.poly I Prefix Clauses :- @univpoly! ==> (

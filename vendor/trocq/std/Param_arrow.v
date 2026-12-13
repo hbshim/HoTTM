@@ -11,9 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Import elpi.
-Require Import ssreflect.
-Require Import Stdlib Hierarchy Database Param_lemmas.
+From Trocq Require Import Stdlib Hierarchy Database Param_lemmas.
 
 From Trocq.Elpi.generation Extra Dependency "param-arrow.elpi" as param_arrow_generation.
 
@@ -55,7 +53,7 @@ Definition Map2a_arrow@{i j k}
     Map2a.Has@{k} (R_arrow PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow@{i j k} PA PB)).
-  move=> f f' /= e a a' aR; apply (map_in_R@{j} PB).
+  intros f f' e a a' aR. apply (map_in_R@{j} PB).
   exact (Equality.ap@{k} (fun x => map PB (f x)) (R_in_comap PA a' a aR)^
          @ Homotopy.happly e a').
 Defined.
@@ -68,7 +66,7 @@ Definition Map2b_arrow_ext@{i j k}
     Map2b.Has@{k} (R_arrow PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow PA PB)).
-  move=> f f' /= fR; apply (ext _ _) => a'.
+  intros f f' fR. apply (ext _ _). intro a'.
   exact (R_in_map PB _ _ (fR _ a' (comap_in_R PA _ _ idpath))).
 Defined.
 
@@ -80,8 +78,8 @@ Definition Map3_arrow_ext@{i j k}
     Map3.Has@{k} (R_arrow PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow PA PB)).
-  - exact: (Map2a.map_in_R _ (Map2a_arrow PA PB)).
-  - move=> f f' /= fR; apply (ext _ _) => a'.
+  - exact (Map2a.map_in_R _ (Map2a_arrow PA PB)).
+  - intros f f' fR. apply (ext _ _). intro a'.
     exact (R_in_map PB _ _ (fR _ a' (comap_in_R PA _ _ idpath))).
 Defined.
 
@@ -96,13 +94,13 @@ Proof.
     (Map1.map@{k} _ (Map1_arrow PA PB))
     (Map2a.map_in_R _ (Map2a_arrow PA PB))
     (Map2b.R_in_map _ (Map2b_arrow_ext PA PB ext)).
-  (***)
-  move=> f f' fR /=.
-  apply (outer _ _) => a.
-  apply (outer _ _) => a'.
-  apply (ext _ _) => aR /=.
-  elim/(ind_comap PA): _ aR / _.
-  set h := (fun x => R_in_map PB _ _ (fR _ x (comap_in_R PA _ _ idpath))).
+  intros f f' fR.
+  apply (outer _ _). intro a.
+  apply (outer _ _). intro a'.
+  apply (ext _ _). intro aR.
+  cbn [Map2a_arrow Map2a.map_in_R Map2b_arrow_ext Map2b.R_in_map Map1_arrow Map1.map].
+  pattern a, aR, (R_in_comap PA a' a aR). apply (ind_comap PA a').
+  pose (h := fun x => R_in_map PB _ _ (fR _ x (comap_in_R PA _ _ idpath))).
   exact (Equality.ap (map_in_R PB _ _)
            (Equality.Eq.unit _ @ Homotopy.happly (beta _ _ _ _ h) a')
          @ R_in_mapK PB _ _ _).

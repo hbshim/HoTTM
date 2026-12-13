@@ -123,9 +123,9 @@ with-fixed-families [pr F (prod N C (_\ sort S))|Fs] Types K :-
      with-fixed F (aprod N AC (_\ asort S (pc map4 map4))) FR (with-fixed-families Fs Types K))
     (with-fixed-families Fs Types K).
 
-% Translate H's type at class 10, then pose the forward map in the original
-% goal. The marked occurrences of Source always use the supplied witness.
-solve (goal Ctx Raw GoalTy Ev [str "forward", trm R, trm H, tac Pose]) NewGoals :- !,
+% Translate H's type at class 10 and return the transported term.
+% The caller chooses its name in the original proof context.
+solve (goal Ctx _ _ _ [str "forward", trm R, trm H] as Goal) NewGoals :- !,
   coq.typecheck R RTy ok,
   if (coq.reduction.lazy.whd RTy (app [Rel, Source, Target]),
       trocq.db.rel Class {coq.term->gref Rel} _ _ _ _)
@@ -158,7 +158,7 @@ solve (goal Ctx Raw GoalTy Ev [str "forward", trm R, trm H, tac Pose]) NewGoals 
   ),
   std.assert-ok! (coq.elaborate-skeleton {{ @map lp:HT lp:HT' lp:HR lp:H }} HT' Value)
     "Could not apply the translated forward map",
-  coq.ltac.call-ltac1 Pose (goal Ctx Raw GoalTy Ev [trm Value]) NewGoals ok.
+  refine.typecheck Value Goal NewGoals.
 
 solve InitialGoal NewGoals :- std.do! [
   parse-goal InitialGoal G Ty G' GRArgs,

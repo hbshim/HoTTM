@@ -1,10 +1,9 @@
 (** Register HoTTM's funext and univalence witnesses and expose Trocq transfer along equalities. *)
-Require Import Corelib.Init.Ltac.
+From Ltac2 Require Import Printf.
 (* Use the native equality notation throughout the public foundation. *)
 From Trocq Require Export -(notations) Trocq.
 From Trocq Require Export Common TypeWitness RelPaths Relnm TrocqLtac2.
 From HoTTM.Foundation Require Export Equivalence.
-Export Datatypes.
 Declare ML Module "HoTTM.ua".
 
 Trocq Register Funext Equivalence.path_from_homotopy happly_funext.
@@ -14,6 +13,80 @@ Definition id_to_param {A B : Type} (p : A = B) : Param44.Rel A B :=
   path_relation p.
 
 Export HoTTM.Infra.Tactics.ua.
+
+(** A structural action of equivalences computes substitution along univalence
+    if it computes the identity action. Both directions include the specified
+    equality witness. These criteria apply, in particular, to Trocq's maps
+    on function types. *)
+Definition substitution_realization (P : Type → Type)
+  (action : ∏ A B (e : A ≃ B), P A → P B)
+  (identity : ∏ A x, x = action A A (id_equiv A) x)
+  {A B} (e : A ≃ B) (x : P A) :
+  eq_dom_rect A (λ X _ ↦ P X) x B (ua e) = action A B e x.
+Proof.
+  refine '(Eq.concat _ (ap (λ k ↦ action A B k x) (ua_counit e))).
+  generalize (ua e). intro p. revert x. destruct p. apply identity.
+Defined.
+
+Definition inverse_substitution_realization (P : Type → Type)
+  (action : ∏ A B (e : A ≃ B), P B → P A)
+  (identity : ∏ A x, x = action A A (id_equiv A) x)
+  {A B} (e : A ≃ B) (x : P B) :
+  eq_cod_rect B (λ X _ ↦ P X) x A (ua e) = action A B e x.
+Proof.
+  refine '(Eq.concat _ (ap (λ k ↦ action A B k x) (ua_counit e))).
+  generalize (ua e). intro p. revert x. destruct p. apply identity.
+Defined.
+
+(* Recover the motive from Rocq's selected occurrences. Trocq's arrow rule
+   already implements covariance, contravariance and conjugation. Only use
+   its graph when the whole motive has the certified shape. *)
+Local Ltac2 rec substitution_graph p :=
+  lazy_match! p with
+  | @Eq.inv _ _ _ ?q =>
+    let (e, direct) := substitution_graph q in (e, Bool.neg direct)
+  | _ =>
+    let code := eval hnf in $p in
+    lazy_match! code with @Equivalence.ua _ _ ?e => (e, true) end
+  end.
+
+Local Ltac2 substitution_map f e forward :=
+  let typ := Constr.type e in
+  lazy_match! typ with
+  | @Equivalence.Equiv ?a _ =>
+    let universe := match Constr.Unsafe.kind f with
+      | Constr.Unsafe.Lambda binder _ => Constr.Binder.type binder
+      | _ => Control.zero Match_failure
+      end in
+    let variable := constr:(fun X : $universe => X) in
+    Control.once_plus (fun () => Std.unify f variable;
+      if forward then constr:(eqv $e) else constr:(eqvInv $e))
+    (fun _ =>
+      let at_a := eval cbv beta in ($f $a) in
+      lazy_match! at_a with
+      | ?dom -> ?cod =>
+        let graph := constr:(mkParam11 (eqv $e) (eqvInv $e)) in
+        let pick ty := Control.once_plus (fun () => Std.unify ty a; (variable,graph))
+          (fun _ => (constr:(fun _ : $universe => $ty), constr:(mkParam11 (id $ty) (id $ty)))) in
+        let (d, rd) := pick dom in let (c, rc) := pick cod in
+        Std.unify f constr:(fun X : $universe => $d X -> $c X);
+        let r := constr:(Param11_arrow _ _ $rd _ _ $rc) in
+        if forward then constr:(Param11.map _ _ $r) else constr:(Param11.comap _ _ $r)
+      end)
+  end.
+
+Ltac2 Set SyntheticRewrite.computation := fun p f forward =>
+  (* An equality between numbers or other elements can have an expensive
+     transparent proof. Only inspect the proof of an equality between types. *)
+  lazy_match! Constr.type p with
+  | @Equality.eq ?carrier _ _ =>
+    match Constr.Unsafe.kind (eval hnf in $carrier) with
+    | Constr.Unsafe.Sort _ => ()
+    | _ => Control.zero Match_failure
+    end
+  end;
+  let (e, direct) := substitution_graph p in
+  substitution_map f e (Bool.equal direct forward).
 
 (* Resolve the registered constant at this occurrence's universe instance.
    Check conversion again after section discharge or module substitution. *)
@@ -64,86 +137,69 @@ Elpi Accumulate lp:{{
     refine.typecheck R Goal Goals.
 }}.
 
-Local Ltac transfer_under r body :=
-  elpi trocq "using" ltac_term:(r) ltac_term:(body).
+(* Elpi consults the companion registry at the universe instance of the path. *)
+Local Ltac2 select_graph (p : constr) (fallback : constr) (subject : constr) :=
+  ltac1:(p r s |- elpi hottm_path_graph ltac_term:(p) ltac_term:(r) ltac_term:(s))
+    (Ltac1.of_constr p) (Ltac1.of_constr fallback) (Ltac1.of_constr subject).
 
-Local Ltac trocq_goal_under r :=
-  lazymatch type of r with
+Local Ltac2 path_graph p subject :=
+  let fallback := constr:(id_to_param $p) in
+  constr:((ltac2:(select_graph p fallback subject)) : Param44.Rel _ _).
+
+Ltac2 Type exn ::= [ EndpointsUnify ].
+(* Roll back instantiations made while checking either orientation. *)
+Local Ltac2 matches_endpoint x y :=
+  Control.once_plus (fun () => Std.unify x y; Control.zero EndpointsUnify)
+    (fun ex => match ex with EndpointsUnify => true | _ => false end).
+
+Local Ltac2 goal_under relation :=
+  let goal := Control.goal () in
+  lazy_match! Constr.type relation with
   | Param44.Rel ?src ?dst =>
-    lazymatch goal with |- ?g =>
-      (* Prefer a convertible whole goal before abstracting any subterms. *)
-      tryif unify g src then
-        let s := type of src in
-        let body := constr:(fun T : s => T) in
-        transfer_under r body
-      else tryif unify g dst then
-        fail 0 "trocq_path expected the left endpoint" src
-               "but the goal is the right endpoint" dst
-      else
-        let body :=
-          match goal with
-          | _ => let patterned := eval pattern src in g in
-                 lazymatch patterned with ?body _ => body end
-          | _ => fail 0 "trocq_path could not abstract" src "in goal" g
-                        "for transfer to" dst
-          end in
-        transfer_under r body
-    end
-  end.
-
-Local Ltac path_graph p subject :=
-  let default := constr:(id_to_param p) in
-  constr:(ltac:(elpi hottm_path_graph ltac_term:(p) ltac_term:(default)
-                  ltac_term:(subject)) : Param44.Rel _ _).
-
-Local Ltac trocq_path_with arg :=
-  let p := open_constr:(arg) in
-  lazymatch goal with |- ?g =>
-    (* An already elaborated input can contain a goal evar. Only newly omitted
-       arguments need inference from a whole endpoint before subterm search. *)
-    tryif has_evar p then
-      tryif (let known := constr:(arg) in idtac) then idtac
-      else lazymatch type of p with
-      | @Equality.eq _ ?src ?dst =>
-        (tryif assert_succeeds (unify src g) then
-          tryif assert_succeeds (unify dst g) then
-            fail 0 "Both endpoints match the goal. Supply the arguments explicitly."
-          else unify src g
-        else unify dst g);
-        tryif has_evar p then fail 0 "The goal does not determine all equality arguments."
-        else idtac
+    if matches_endpoint src goal then
+      let sort := Constr.type src in TrocqLtac2.under relation constr:(fun T : $sort => T)
+    else if matches_endpoint dst goal then
+      Control.zero (Tactic_failure (Some (fprintf "trocq_path expected the left endpoint %t." src)))
+    else
+      let abstracted := eval pattern $src in $goal in
+      lazy_match! abstracted with
+      | ?body _ => TrocqLtac2.under relation body
+      | _ => Control.zero (Tactic_failure (Some (fprintf "The goal contains no occurrence of %t." src)))
       end
-    else idtac;
-    let r := path_graph p g in trocq_goal_under r
   end.
 
-Tactic Notation "trocq_path" uconstr(p) := trocq_path_with p.
-Ltac2 Notation "trocq_path" p(preterm) :=
-  ltac1:(p |- trocq_path_with p) (Ltac1.of_preterm p).
+Local Ltac2 goal_path arg :=
+  let p := Control.once_plus (fun () => Constr.pretype arg) (fun _ =>
+    let p := Constr.Pretype.pretype Constr.Pretype.Flags.open_constr_flags_with_tc
+      Constr.Pretype.expected_without_type_constraint arg in
+    let goal := Control.goal () in
+    lazy_match! Constr.type p with
+    | @Equality.eq _ ?src ?dst =>
+      if matches_endpoint src goal then
+        if matches_endpoint dst goal then
+          Control.zero (Tactic_failure (Some (Message.of_string "Both endpoints match. Supply the path arguments.")))
+        else Std.unify src goal
+      else Std.unify dst goal
+    end;
+    if Constr.has_evar p then
+      Control.zero (Tactic_failure (Some (Message.of_string "The goal does not determine all equality arguments.")))
+    else p) in
+  goal_under (path_graph p (Control.goal ())).
 
-Local Ltac trocq_forward r h name :=
-  (* The structural rules are polymorphic skeletons. Hold the user's witness
-     at its supplied instance while Elpi elaborates those rules. *)
-  let witness := fresh name "_relation" in
-  pose (witness := r);
-  elpi trocq "forward" ltac_term:(witness) ltac_term:(h)
-    ltac_tactic:(fun value => pose (name := value));
-  subst witness.
+Local Ltac2 forward_under relation h name :=
+  let witness := Fresh.in_goal @transfer_relation in
+  Std.pose (Some witness) relation;
+  let r := Control.hyp witness in
+  let value := constr:(ltac2:(TrocqLtac2.forward r h)) in
+  Std.pose (Some name) value;
+  Std.subst [witness].
 
-Tactic Notation "trocq_path" uconstr(p) "in" hyp(h) "as" ident(name) :=
-  let p := constr:(p) in
-  let t := type of h in
-  let r := path_graph p t in trocq_forward r h name.
+Ltac2 Notation "trocq_path" p(preterm) := Control.enter (fun () => goal_path p).
 Ltac2 Notation "trocq_path" p(preterm) "in" h(ident) "as" name(ident) :=
-  let p := Constr.pretype p in
-  ltac1:(p h name |- trocq_path p in h as name)
-    (Ltac1.of_constr p) (Ltac1.of_constr (Control.hyp h)) (Ltac1.of_ident name).
-
-Tactic Notation "trocq_relation" constr(r) "in" hyp(h) "as" ident(name) :=
-  trocq_forward r h name.
-Ltac2 Notation "trocq_relation" r(constr) "in" h(ident) "as" name(ident) :=
-  ltac1:(r h name |- trocq_forward r h name)
-    (Ltac1.of_constr r) (Ltac1.of_constr (Control.hyp h)) (Ltac1.of_ident name).
+  Control.enter (fun () =>
+    let h := Control.hyp h in forward_under (path_graph (Constr.pretype p) (Constr.type h)) h name).
+Ltac2 Notation "trocq_relation" r(thunk(constr)) "in" h(ident) "as" name(ident) :=
+  Control.enter (fun () => forward_under (r ()) (Control.hyp h) name).
 
 (* The constructive graph used by ordinary transfers also represents ua e. *)
 Lemma equiv_to_param_graph {A B : Type} (e : A ≃ B) :
@@ -159,9 +215,7 @@ Lemma path_relation_inverse {A B : Type} (p : A = B) :
 Proof.
   revert B p. apply (eq_dom_rect A).
   apply param44_ext. refine '(funext_equiv _ _ _). intro x. refine '(funext_equiv _ _ _). intro y.
-  apply Equivalence.ua. equiv_from_qinv.
-  exact {| QuasiInvertibleMap.map := @Eq.inv A x y; QuasiInvertibleMap.inv := @Eq.inv A y x;
-           QuasiInvertibleMap.unit := fun q => (Eq.invol q)⁻¹%_eq; QuasiInvertibleMap.counit := fun q => Eq.invol q |}.
+  exact (eq_inversion x y).
 Defined.
 
 Definition equiv_to_param_inverse_graph {A B : Type} (e : A ≃ B) :
@@ -175,45 +229,27 @@ Definition equiv_to_param_path {A B : Type} (e : A ≃ B) :
 (* Read the path and its computational graph from the existing bridge theorem.
    The compatibility proof is checked here. Only the chosen relation goes to
    the translator, including when compatibility itself is opaque. *)
-Local Ltac with_explicit_graph p e compatibility use :=
-  tryif has_evar compatibility then fail 0 "trocq_path needs a compatibility proof without holes"
+Local Ltac2 explicit_graph p e k :=
+  if Constr.has_evar k then
+    Control.zero (Tactic_failure (Some (Message.of_string "Supply a compatibility proof without holes.")))
   else
-    let certificate := constr:(equiv_to_param_graph e) in
-    lazymatch type of certificate with
+    lazy_match! Constr.type constr:(equiv_to_param_graph $e) with
     | @Equality.eq _ (@path_relation _ _ ?code) ?graph =>
-      let kt := type of compatibility in
-      let checks q := let expected := constr:(p = q) in unify kt expected in
-      tryif checks code then use graph
-      else tryif checks (code⁻¹%_eq) then
-        let reversed := constr:(Param44_sym _ _ graph) in use reversed
-      else fail 0 "trocq_path expected a path equal to ua of the equivalence or its inverse."
-                  "Use 'by' with a proof of that equality."
+      let cert := Constr.type k in
+      Control.once_plus (fun () => Std.unify cert constr:($p = $code); graph)
+        (fun _ => Control.once_plus
+          (fun () => Std.unify cert constr:($p = ($code)⁻¹%_eq); constr:(Param44_sym _ _ $graph))
+          (fun _ => Control.zero (Tactic_failure (Some (Message.of_string
+            "Supply an equality with ua of the equivalence or its inverse.")))))
     end.
 
-Local Ltac trocq_path_using p e k h name :=
-  with_explicit_graph p e k ltac:(fun r => trocq_forward r h name).
-Local Ltac trocq_goal_using p e k :=
-  with_explicit_graph p e k ltac:(fun r => trocq_goal_under r).
-
-Tactic Notation "trocq_path" uconstr(p) "using" constr(e) "by" constr(k) :=
-  let p := constr:(p) in trocq_goal_using p e k.
-Tactic Notation "trocq_path" uconstr(p) "using" constr(e) :=
-  let p := constr:(p) in let k := constr:(refl p) in trocq_goal_using p e k.
-Tactic Notation "trocq_path" uconstr(p) "using" constr(e) "by" constr(k)
-    "in" hyp(h) "as" ident(name) :=
-  let p := constr:(p) in trocq_path_using p e k h name.
-Tactic Notation "trocq_path" uconstr(p) "using" constr(e) "in" hyp(h) "as" ident(name) :=
-  let p := constr:(p) in
-  let k := constr:(refl p) in trocq_path_using p e k h name.
-Ltac2 Notation "trocq_path" p(preterm) "using" e(constr) k(opt(seq("by", constr)))
+Ltac2 Notation "trocq_path" p(preterm) "using" e(thunk(constr)) k(thunk(opt(seq("by", constr))))
     location(opt(seq("in", ident, "as", ident))) :=
-  let p := Constr.pretype p in
-  let k := match k with Some k => k | None => constr:(refl $p) end in
-  let p := Ltac1.of_constr p in let e := Ltac1.of_constr e in let k := Ltac1.of_constr k in
-  match location with
-  | None => ltac1:(p e k |- trocq_goal_using p e k) p e k
-  | Some loc =>
-    let (h, name) := loc in
-    ltac1:(p e k h name |- trocq_path_using p e k h name)
-      p e k (Ltac1.of_constr (Control.hyp h)) (Ltac1.of_ident name)
-  end.
+  Control.enter (fun () =>
+    let p := Constr.pretype p in
+    let k := match k () with Some k => k | None => constr:(refl $p) end in
+    let r := explicit_graph p (e ()) k in
+    match location with
+    | None => goal_under r
+    | Some loc => let (h, name) := loc in forward_under r (Control.hyp h) name
+    end).

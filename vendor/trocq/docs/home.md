@@ -45,7 +45,7 @@ and readable code with respect to a sequent-style theoretical presentation.
 
 ## Building and installation instructions
 
-See the [INSTALL.md file](https://github.com/coq-community/trocq/blob/master/INSTALL.md) of the repository.
+For this adaptation build the HoTTM checkout with its pinned toolchain. [Build instructions](../INSTALL.md)
 
 ## Documentation
 
@@ -58,4 +58,4 @@ More theoretical details are available and implementation issues are discussed i
 
 2. A showcase of all the features of **Trocq** is available in the [examples](https://github.com/coq-community/trocq/tree/master/examples/) directory of the repository, and some of them are explained in the [tutorial](https://github.com/coq-community/trocq/blob/master/artifact-doc/TUTORIAL.md).
 
-3. A quick start guide for complete beginners, written with practical utility in mind, is available on [this website](quick-start.md).
+3. The [HoTTM quick start](quick-start.md) connects equality substitution, directed transfer and native applications to the [executable tutorial](../../../docs/trocq-tutorial.md).

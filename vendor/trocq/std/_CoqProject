@@ -19,7 +19,6 @@ Param_forall.v
 Param_lemmas.v
 Stdlib.v
 
-generic/inductives/DeriveLib.v
 generic/inductives/sym.v
 generic/inductives/symK.v
 generic/inductives/RsymK.v
@@ -33,6 +32,7 @@ generic/inductives/map4.v
 generic/inductives/mapn.v
 generic/inductives/Relnm.v
 
+Param_native.v
 generic/Database.v
 generic/Param_Empty.v
 generic/Param_bool.v

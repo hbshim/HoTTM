@@ -11,16 +11,13 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From Trocq Require Import Relnm. 
-From Trocq Require Import HoTTNotations.
+From Trocq Require Import Relnm.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
-#[prefix="Bool_", only(trocq_poly)] Elpi derive Bool.
-(* Derive the remaining stock utilities after the relation hierarchy is registered. *)
-#[prefix="Bool_"] Elpi derive Bool.
+#[only(trocq_poly)] Elpi derive BasicTypes.Two.Two.
 
-Notation BoolR := bool_R.
-Definition trueR := true_R.
-Definition Param44_Bool := Bool_rel44.
+Notation BoolR := Two_R.
+Definition trueR := one_R.
+Definition Param44_Bool := Two_rel44.

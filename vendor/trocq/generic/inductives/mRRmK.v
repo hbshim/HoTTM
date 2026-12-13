@@ -2,8 +2,6 @@ From elpi.apps.derive.elpi Extra Dependency "derive_hook.elpi" as derive_hook.
 From Trocq.Elpi.inductives Extra Dependency "mRRmK.elpi" as mRRmK.
 From Trocq Require Export mymap injK mR Rm.
 
-From elpi Require Import elpi.
-From elpi.apps Require Export derive.param2.
 From Trocq Require Import Hierarchy.
 Unset Uniform Inductive Parameters. 
 

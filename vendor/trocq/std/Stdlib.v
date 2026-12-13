@@ -10,8 +10,9 @@
 (*                        |_| * GNU Lesser General Public License Version 3  *)
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
+From HoTTM.Infra.Tactics Require Export All.
 From Trocq Require Import HoTTNotations.
-From elpi Require Export elpi.
+#[export] Set Default Proof Mode "Ltac2".
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.

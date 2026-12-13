@@ -1,6 +1,6 @@
 # Primitive case analysis and named elimination
 
-In ordinary proofs, start with the named mathematical rule or HoTTM tactic that expresses the argument. A `destruct` proof is appropriate when its constructor cases make the argument substantially simpler and the dependencies remain clear. When implementing an eliminator, its universe context and its judgmental computation on a variable input are part of the interface. The examples use HoTTM's Rocq 9.1.1, universe polymorphism, cumulative inductives and `-noinit`. [Project guardrails](../AGENTS.md#choosing-an-elimination-rule) · [Checked examples](../Tests/Integration/PrimitiveElimination.v)
+In ordinary proofs, start with the named mathematical rule or HoTTM tactic that expresses the argument. A `destruct` proof is appropriate when its constructor cases make the argument substantially simpler and the dependencies remain clear. When implementing an eliminator, its universe context and its judgmental computation on a variable input are part of the interface. The examples use HoTTM's Rocq 9.1.1, universe polymorphism, cumulative inductives and `-noinit`. [Equality elimination](equality-elimination.md) · [Checked examples](../Tests/Integration/PrimitiveElimination.v)
 
 ## Implementing a foundational interface
 

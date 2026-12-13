@@ -63,9 +63,9 @@ Trocq Use Nappend.
         (v1 : T n1) (v2 : T n2),
         P (append v1 v2).
         trocq.
-        enough (x : forall {n1 n2 : N}
+        enough (x : forall (n1 n2 : N)
             (v1 : T' n1) (v2 : T' n2),
-            P' (append' v1 v2)) by exact x.
+            @P' (ad n1 n2) (@append' n1 n2 v1 v2)) by exact @x.
     Abort.
 
 End N.

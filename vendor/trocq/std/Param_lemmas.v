@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
-Require Import Stdlib Hierarchy.
+From Trocq Require Import Stdlib Hierarchy.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
@@ -70,7 +69,7 @@ Lemma weak_ind_map@{i j +} {A A' : Type@{i}} (AR : Param40.Rel@{i} A A') a
   (P : forall a', AR a a' -> Type@{j}) :
   (P (map AR a) (map_in_R AR a (map AR a) (Equality.refl _))) ->
   forall a' aR, P a' aR.
-Proof. by move=> P1 a' aR; elim/(ind_map AR): aR / _. Defined.
+Proof. exact (ind_map AR a (fun b r _ => P b r)). Defined.
 
 Lemma ind_comap@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
   (P : forall a, AR a a' -> comap AR a' = a -> Type@{j}) :
@@ -99,19 +98,25 @@ Lemma weak_ind_comap@{i j +} {A A' : Type@{i}} (AR : Param04.Rel@{i} A A') a'
   (P : forall a, AR a a' -> Type@{j}) :
   (P (comap AR a') (comap_in_R AR a' (comap AR a') (Equality.refl _))) ->
   forall a aR, P a aR.
-Proof. by move=> P1 a aR; elim/(ind_comap AR): aR / _. Defined.
+Proof. exact (ind_comap AR a' (fun a r _ => P a r)). Defined.
 
 Definition map_ind@{i j +} {A A' : Type@{i}} {PA : Param40.Rel@{i} A A'}
     (a : A) (a' : A') (aR : PA a a')
     (P : forall (a' : A'), PA a a' -> Type@{j})  :
    P a' aR -> P (map PA a) (map_in_R PA a (map PA a) idpath).
-Proof. by elim/(ind_map PA): _ aR / _. Defined.
+Proof.
+  exact (weak_ind_map PA a (fun b r => P b r -> P _ (map_in_R PA a _ idpath))
+           (fun x => x) a' aR).
+Defined.
 
 Definition comap_ind@{i j +} {A A' : Type@{i}} {PA : Param04.Rel@{i} A A'}
     (a : A) (a' : A') (aR : PA a a')
     (P : forall (a : A), PA a a' -> Type@{j})  :
    P a aR -> P (comap PA a') (comap_in_R PA a' (comap PA a') idpath).
-Proof. by elim/(ind_comap PA): _ aR / _. Defined.
+Proof.
+  exact (weak_ind_comap PA a' (fun b r => P b r -> P _ (comap_in_R PA a' _ idpath))
+           (fun x => x) a aR).
+Defined.
 
 (* A section of the pointwise comparison suffices even at Map4. *)
 Section ChangeRelation.
@@ -180,18 +185,18 @@ Section propRel.
 
   Lemma AR_irrel a b (r1 r2 : AR a b) : r1 = r2.
   Proof.
-    pose proof (AR_eqb _ _ r1) as p. revert r1 r2.
-    refine (Equality.transport (fun b => forall r1 r2 : AR a b, r1 = r2) p _).
+    assert (p : a = b) by exact (AR_eqb a b r1). revert r1 r2.
+    refine '(Equality.transport (fun b => forall r1 r2 : AR a b, r1 = r2) p _).
     intros u v. exact (rel_refl_uniq a u @ (rel_refl_uniq a v)^).
   Defined.
 
   Lemma Map4_AR : Map4.Has AR.
   Proof.
-    unshelve econstructor.
-    - by exact idmap.
-    - by apply eqb_AR.
-    - by apply AR_eqb.
-    - by intros; apply AR_irrel.
+    construct.
+    - exact idmap.
+    - apply eqb_AR.
+    - apply AR_eqb.
+    - intros. apply AR_irrel.
   Qed.
 
   Lemma AR_sym : forall a1 a2, AR a1 a2 -> AR a2 a1.
@@ -199,15 +204,15 @@ Section propRel.
 
   Lemma AR_sym_R : forall (a1 a2 : A), sym_rel AR a1 a2 <->> AR a1 a2.
   Proof.
-    move=> a1 a2; unshelve eexists _,_ .
-    - by apply AR_sym.
-    - by apply AR_sym.
-    - by move=> r; apply AR_irrel.
+    intros a1 a2. refine '(BasicTypes.Sig.pair _ {| Homotopy.rinv := _; Homotopy.isrinv := _ |}).
+    - apply AR_sym.
+    - apply AR_sym.
+    - intro r. apply AR_irrel.
   Qed.
 
   Lemma Param44_AR : Param44.Rel A A.
   Proof.
-    unshelve econstructor.
+    construct.
     - exact AR.
     - exact Map4_AR.
     - apply (fun e => @eq_Map4 _ _ (sym_rel AR) AR e Map4_AR).
@@ -291,7 +296,7 @@ Section thm722.
     Lemma uip_a (x y : A) (p q : x = y) : p = q.
     Proof. 
     apply (UIP_MA A A R (fun x : A => x) rrefl' imp).
-    by move=> e ?; apply mereR.
+    intros. apply mereR.
     Qed.
 
 End thm722.

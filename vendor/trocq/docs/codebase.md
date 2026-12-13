@@ -22,7 +22,7 @@ a foundation declaration.
 | Path induction, transport, action of a function on a path | `Equality.eq_dom_rect`, `transport`, `ap` |
 | Inversion, concatenation, cancellation and involution | `Equality.Eq` |
 | Pointwise paths and evaluation | `Homotopy.homotopy` and `happly` |
-| Pairs, relation composition and split maps | `BasicTypes.Sig.Sig`, `Homotopy.LeftInverse` and `RightInverse` |
+| Pairs, relation composition and split maps | `BasicTypes.Sig.Sig`, `Graphs.relation_composite`, `Homotopy.LeftInverse` and `RightInverse` |
 | Graph of an equivalence | `Common.equiv_to_param` uses `eqvInv`, `eqvUnit`, `eqvCounit` and `eqvRCoh` |
 | Equality of full relation records | `RelPaths.param44_ext` uses native sigma paths, contractibility of equivalence fibres and the forward map of `funext_equiv` |
 
@@ -41,9 +41,10 @@ paths are in `j` and its function path is in `k`, with `i, j ≤ k`.
 Map4 additionally takes extensionality for the outer family and the native
 evaluation law. The bridge registers the internal forward function of `funext_equiv` and its evaluation law `happly_funext`.
 The two calls in a strong rule instantiate the former declaration independently.
-The equality registries used by inductive derivation obtain their globals
-from the foundation. Rocq-Elpi's discriminator calls `ap` with six explicit
-arguments, so `DeriveLib.derive_ap` exposes exactly that argument convention.
+Trocq discriminates distinct constructors by mapping them into HoTTM’s
+two-element type and eliminating the resulting impossible equality. The Elpi
+dispatcher, constructor projection and binary registration still use Rocq-Elpi’s
+derivation API. [Dependency inventory](../../../docs/external-dependencies.md)
 
 The arrow and dependent-product generators instantiate each directional
 constructor with `coq.env.global`, then generalize the universes of the
@@ -57,8 +58,8 @@ Corelib's `eq_sym` and `eq_trans` use the global
 `Logic_lemmas.equality.u0`. The native rules can be instantiated strictly
 above it, as checked by `UniverseTest.above_core_equality`.
 
-A full relation supplies a map, an inverse and both homotopies. HoTTM
-adjointifies these data and `ua` gives `relation_path`. In the other direction,
+A full relation supplies a map, an inverse and both homotopies. HoTTM packages these data in `QuasiInvertibleMap` and
+adjointifies them and `ua` gives `relation_path`. In the other direction,
 `path_relation` transports the identity relation along a native path.
 `relation_path_section` follows by path induction and `ua_unit`. The other
 section is more substantial. For a fixed relation, the first two Map4 fields
@@ -86,13 +87,15 @@ The weak dispatcher takes only the two inner class tags. `param.elpi`
 checks source and target sort convertibility, including when separately
 written occurrences of `Type` have fresh universe variables.
 
-### Scope of the Corelib dependency
+### Kernel and metaprogramming dependencies
 
-Rocq's tactics, Rocq-Elpi, the sort `Prop`, and the optional relations
-on Rocq's `False`, `bool`, `nat`, `option`, `sum`, `prod` and `list`
-still use Rocq facilities. A relation on `list` still relates Rocq lists.
-Its maps and section laws use native paths. The split graph, relation
-composition, and dependent-pair rule use HoTTM's types directly.
+The sort `Prop` belongs to Rocq’s kernel. The proof and tactic language, Elpi
+registries, and generated native proof terms have different dependencies.
+The published Trocq mathematical relations use HoTTM datatypes throughout.
+Corelib inputs are supplied explicitly by the separate interoperability
+fixture. The ordinary backend has no Corelib datatype registration. The
+kernel audit follows constants through definitions, opaque proofs and
+generated declarations. [Audit and inventory](../../../docs/external-dependencies.md)
 
 The stock Rocq-Elpi 3.4.0 binary registry constructs a `global` for a
 registered inductive such as `prod_R`. The local registry clauses in
@@ -112,17 +115,12 @@ use the same applied arity. The guard accepts non-record datatypes with
 uniform type parameters and no indices. A fixed parameter in a mixed template
 keeps its original bound. [Rocq's template metadata](https://github.com/rocq-prover/rocq/blob/V9.1.1/kernel/declarations.mli#L18-L43)
 
-The function, universe, path and tested inductive rules use independently
-instantiated polymorphic declarations. The standalone upstream
-paper examples are separate from `test-std`. Several still use the former
-`Iso.Build` or `SplitSurj.Build` APIs, and the modular-arithmetic examples
-also require MathComp. The adapted `nat_ind.v` and `list_option.v` build with
-the pinned toolchain.
+The function, universe, equality and inductive rules instantiate polymorphic declarations independently. Eleven standalone examples use Ltac2 with the pinned backend. The four original Mathematical Components examples remain separate upstream references. The integration suite checks the corresponding HoTTM mathematical applications. [Case studies](quick-start.md)
 
 ## Elpi
 
 [Elpi](https://github.com/LPCIC/elpi/tree/master) is a logic programming language which is extensively used in Trocq.
-Using a [Rocq-Elpi API](github.com/LPCIC/coq-elpi), we are able to manipulate Rocq terms and apply our inferences rules to it.
+Using a [Rocq-Elpi API](https://github.com/LPCIC/coq-elpi), we are able to manipulate Rocq terms and apply our inferences rules to it.
 All elpi code from this project is in `elpi/` subfolder.
 
 ### Guidelines
@@ -156,7 +154,4 @@ Technically, only `constraints.elpi` is needed for typing, but the other files c
 
 ## Website
 
-This website is generated by Jekyll using GitHub's "Pages" service.
-
-If you want to test your modifications locally, you can move to the folder `docs/`, and use the command,
-`jekyll serve`, and go to http://127.0.0.1:4000 on your browser.
+The vendored documentation uses Docsify. To preview it from the repository root, serve the sources with `python3 -m http.server` inside the development shell and open `/vendor/trocq/docs/` on the local server. This also makes the links to the HoTTM source and guides available.

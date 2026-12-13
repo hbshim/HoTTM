@@ -11,26 +11,18 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From Trocq Require Import Relnm. 
+From Trocq Require Import Relnm.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
-#[only(trocq_poly)] Elpi derive nat.
-(* Derive the remaining stock utilities after the relation hierarchy is registered. *)
-Elpi derive nat.
-Notation natR := nat_R.
-Definition OR := O_R.
-Definition SR := S_R.
+#[only(trocq_poly)] Elpi derive BasicTypes.Nat.Nat.
 
-Definition Param2a0_nat := nat_rel2a0.
+Definition Param2a0_nat := Nat_rel2a0.
 
-Definition Param_add :
-  forall (n1 n1' : nat) (n1R : natR n1 n1') (n2 n2' : nat) (n2R : natR n2 n2'),
-    natR (n1 + n2) (n1' + n2').
+Definition Param_add (n n' : BasicTypes.Nat.Nat) (r : Nat_R n n')
+  (m m' : BasicTypes.Nat.Nat) (s : Nat_R m m') :
+  Nat_R (BasicTypes.Nat.add n m) (BasicTypes.Nat.add n' m').
 Proof.
-  intros n1 n1' n1R n2 n2' n2R.
-  induction n1R as [|n1 n1' n1R IHn1R].
-  - simpl. exact n2R.
-  - simpl. apply SR. exact IHn1R.
-Defined. 
+  induction r as [|x y t ih] > [exact s | exact (succ_R _ _ ih)].
+Defined.

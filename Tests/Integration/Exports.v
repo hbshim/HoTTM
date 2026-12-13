@@ -47,5 +47,5 @@ Module TacticExports.
 
   Import HoTTM.Infra.TrocqBridge.
   Example classic_ua (A B : Type) (e : A ≃ B) : A = B.
-  Proof. ltac1:(ua). exact e. Defined.
+  Proof. ua. exact e. Defined.
 End TacticExports.

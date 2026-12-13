@@ -1,7 +1,7 @@
 accumulate "Trocq.Elpi.inductives/common_algo".
 accumulate "Trocq.Elpi.inductives/utils".
 accumulate "Trocq.Elpi.inductives/injection_lemmas".
-accumulate "elpi.apps.derive.elpi/discriminate".
+
 
 shorten derive.common-algo.{mk-mR-type-mR}.
 shorten derive.algo-utils.{cmp-indt}.
@@ -129,9 +129,14 @@ matrix YTy TyParamNo K1 TyArgs1 KArgs1 ArgTys1 K2 TyArgs2 KArgs2 ArgTys2 E ETy _
   apply-indR YTy TyParamNo 1 K1 KR TyArgs1 KArgs1 ArgTys1 TyArgs2 KArgs2 ArgTys2 LHS RHS E ETy TyParamNo R.
 
 matrix _ _ _ _ _ _ _ _ _ _ E ETy G R :- !,
-  derive.algo-utils.constructor-path ETy GR Args K _ Other A B, not(K = Other),
-  isK-db K Stored, derive.algo-utils.fresh-db-term Stored IsK,
-  isK-db K IsK =!=> ltac.discriminate! E G R GR Args K A B.
+  derive.algo-utils.constructor-path ETy _ Args K _ Other A B, not(K = Other),
+  whd ETy [] _ [Ty,_,_],
+  if (trocq.tag K Ref) (coq.mk-app {coq.env.global Ref} Args Tag)
+     (Tag = (fun `z` Ty z\ (V z)),
+      @pi-decl `z` Ty z\ derive.algo-utils.tag-value K z Ty (V z)),
+  coq.mk-app {{ lib:@trocq.ap }} [Ty, {{ BasicTypes.Two.Two }}, Tag, A, B, E] FalseEq,
+  coq.mk-app {{ Equality.two_one_ne_zero }} [FalseEq] Absurd,
+  coq.mk-app {{ @BasicTypes.Zero_rect }} [(fun `_` {{ BasicTypes.Zero }} _\ G), Absurd] R.
 
 pred implement-mR i:int, i:int, i:term, o:term.
 % all TyParams processed,

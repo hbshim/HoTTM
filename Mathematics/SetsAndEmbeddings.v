@@ -26,15 +26,15 @@ Proof.
   equiv_from_qinv.
   refine '{| QuasiInvertibleMap.map := λ (h : ∏ (x y : A) (p q : x = y), p = q) (x : A) (p : x = x) ↦ h x x p (refl x);
              QuasiInvertibleMap.inv := λ k ↦ set_of_loop_contraction k; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - intro h. trocq_path (funext _ _). intro x. trocq_path (funext _ _). intro y. exact ((Logic.hProp.witness (Logic.hPropEq_is_hProp _)) (h x y) _).
-  - intro k. trocq_path (funext _ _). intro x. trocq_path (funext _ _). intro p.
+  - intro h. rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro y. exact ((Logic.hProp.witness (Logic.hPropEq_is_hProp _)) (h x y) _).
+  - intro k. rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro p.
     pose (c := paths_contr (refl x, λ r ↦ (k x r)⁻¹%_eq) p (refl x)).
     exact ((c.2 _)⁻¹ · c.2 _)%_eq.
 Defined.
 
 Definition loop_contraction_unique (A : Type) (k l : loop_contraction A) : k = l.
 Proof.
-  trocq_path (funext _ _). intro x. trocq_path (funext _ _). intro p.
+  rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro p.
   pose (c := paths_contr (refl x, λ q ↦ (k x q)⁻¹%_eq) p (refl x)).
   exact ((c.2 _)⁻¹ · c.2 _)%_eq.
 Defined.

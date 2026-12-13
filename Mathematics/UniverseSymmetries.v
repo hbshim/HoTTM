@@ -85,7 +85,7 @@ Definition paths_to_rigid_type {A X : Type} (r : rigid A) (p q : X = A) : p = q.
 Proof.
   apply (equiv_injective (univalence_equiv X A)).
   pose (e := idtoequiv p). pose (d := idtoequiv q).
-  apply (eqvInv (equiv_map_paths e d)). trocq_path (funext _ _). intro x.
+  apply (eqvInv (equiv_map_paths e d)). rewrite <- (funext _ _). intro x.
   exact ((r (equiv_compose (equiv_inverse e) d) (id_equiv A) (e x))⁻¹ · ap (eqv d) (eqvUnit e x)⁻¹%_eq)%_eq.
 Defined.
 

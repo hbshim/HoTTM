@@ -11,6 +11,8 @@ Use `From HoTTM Require Import Foundation.` for the mathematical environment and
 | Families and universes | UnivalentFamilies, SmallTypes, FamiliesAndBundles, UniverseSymmetries | `transport_family_ua`, `small_sigma`, `family_bundle_equiv`, `type_component` |
 | Higher inductive types | Spheres, GraphRealizations, Coequalizers, Pushouts, SequentialColimits, QuotientClasses | `circle_maps_equiv`, `Coequalizers.family`, `Pushouts.family`, `SequentialColimits.maps_equiv`, `iterate_stage`, `quotient_class` |
 
+The fibre of a projection recovers the indexed object. The total family of fibres of a map recovers its domain. The explicit equivalences `fiber_projection` and `total_fibers` use `Fiber.projection` and `Fiber.decomposition` from base change, so the inverse laws are proved once. [Base change](../Foundation/BaseChange.v) · [Dependent sums](../Mathematics/DependentSums.v)
+
 For `p : x = y`, the forward map of `transport_eq_equiv P p u v` takes an equality at `x` to an equality at `y`. The inverse map goes the other way. Both compute to the identity on an arbitrary proof when `p` is reflexivity. For a family of maps, pass the boundary equality through `EqSq.of_boundary` and `EqSq.of_lift`. The chosen orientation is exposed by `IdentityFamilies.lift_eq_between_maps_boundary`. [Equality clients](../Tests/Integration/NativeMathematics.v)
 
 For a descent datum, the family computes on point constructors. Transport along a generating edge applies its given equivalence. The graph, coequalizer and pushout proofs compose `transport_compose`, the recursor's propositional computation rule, and `UnivalentFamilies.transport_ua`. Each factor can use its own universe instance. [Graph realizations](../Mathematics/GraphRealizations.v) · [Coequalizers](../Mathematics/Coequalizers.v) · [Pushouts](../Mathematics/Pushouts.v)
@@ -19,9 +21,9 @@ For a descent datum, the family computes on point constructors. Transport along 
 
 For a sequence of types, a cocone in `B` supplies a map `φ n : X n → B` at each stage and an equality `φ n x = φ (Nat.succ n) (f n x)` for each transition. The equivalence `SequentialColimits.maps_equiv` sends this data to a map out of the colimit. Its inverse restricts a map `k` along `TypeSequence.incl` and records `ap k (TypeSequence.cocone n x)` as the compatibility of the restricted legs. The target may be any type. When it is a proposition, `SequentialColimits.maps_to_prop` needs only the stage maps. [Sequential colimits](../Mathematics/SequentialColimits.v)
 
-Digit operations live in `HoTTM.Infra.RocqNumberBridge.DecimalDigits` and `HoTTM.Infra.RocqNumberBridge.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
+Signed numeral readers return the native `RocqNumberBridge.option`, with constructors `Some` and `None`. Digit operations live in `HoTTM.Infra.RocqNumberBridge.DecimalDigits` and `HoTTM.Infra.RocqNumberBridge.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
 
-The general topology library uses the native set quotients, propositional truncations and equivalences. Its public import, universe conventions and reduction rules are documented in the [general topology guide](general-topology.md).
+The experimental general topology development uses the native set quotients, propositional truncations and equivalences. Its public import, universe conventions and reduction rules are documented in the [general topology guide](general-topology.md).
 
 ## Source and attribution
 
@@ -32,3 +34,5 @@ The decimal and hexadecimal digit algorithms descend from the Coq Proof Assistan
 The declaration index records the former qualified name, its current owner, provenance and the reason for each specialization. The two transport transpositions and the square presentation of a dependent equality are native constructions. The componentwise product equivalence and the bundle classifier retain proofs adapted through the earlier comparison. The digit modules carry their separate source notice. [Old-to-new declaration index](native-declarations.tsv)
 
 The regression clients give typed witnesses for the comparison formulas expressed in the current interfaces. They can be compiled with `make integration`. [Computations and universes](../Tests/Integration/NativeMathematics.v) · [Former statements](../Tests/Integration/NativeReplacements.v)
+
+Fixed-width words have two computational enumerations. In `binary_word_indices` the first bit selects a block of indices. In `little_endian_word_indices` the first bit has weight one. Reversing the tuple relates the conventions in every width. At width eight both enumerate `Fin 256`. [Word equivalences](../FermatLittleTheorem.v) · [Octet computations](../Tests/Integration/ModularTransfer.v)

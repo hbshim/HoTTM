@@ -1,5 +1,3 @@
-From elpi Require Import elpi.
-From elpi.apps Require Import derive.param2.
 From Trocq Require Import sym symK.
 Require Import coverage.
 

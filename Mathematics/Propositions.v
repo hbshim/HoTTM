@@ -104,7 +104,7 @@ Proof.
   - intro h. pose (e := equiv_sigma_isequiv _ _ ((λ (a : A) (n : A → 0) ↦ n a), h)).
     refine '(eqvInv e, _). apply paths_contr_of_prop. intros a b.
     apply (equiv_injective e).
-    trocq_path (funext _ _).
+    rewrite <- (funext _ _).
     intro n.
     elim (n a) using Zero_rect.
   - intros [s h]. exact ((eqvInv (equiv_sigma_isequiv _ _) (stable_unit_equiv (prop_of_paths_contr h) s)).2).

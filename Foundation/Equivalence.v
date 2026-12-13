@@ -104,7 +104,7 @@ Definition equiv_to_qinvmap {A B : Type} (e : A ≃ B) : QuasiInvertibleMap A B 
   {| QuasiInvertibleMap.map := eqv e; QuasiInvertibleMap.inv := eqvInv e;
      QuasiInvertibleMap.unit := eqvUnit e; QuasiInvertibleMap.counit := eqvCounit e |}.
 
-(* The vendored Trocq interface takes the original dependent pair. *)
+(* Separate a quasi-invertible map into its function and inverse data. *)
 Definition iff_sigma_qinv_equiv {A B : Type} : (∑ f : A → B, QuasiInverse f) ↔ (A ≃ B) :=
   (λ s ↦ qinvmap_to_equiv (sigma_to_qinvmap s),
    λ e ↦ qinvmap_to_sigma (equiv_to_qinvmap e)).

@@ -1,4 +1,5 @@
-(** * General topology on sets *)
+(** * General topology on sets
+    Experimental development. This file collects the constructions currently available. *)
 From HoTTM.Mathematics.Topology Require Export ProductBases ProjectionExample Attaching.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
 

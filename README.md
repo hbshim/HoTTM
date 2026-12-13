@@ -1,6 +1,8 @@
 # HoTTM
 
-HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. It builds from identity types, transport and equivalences to higher inductive types, truncations and set quotients. Two arithmetic experiments and an incremental development of general topology put these foundations to use in ordinary mathematics. [Doing mathematics in HoTTM](docs/HoTTM-manual.md)
+HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. It builds from identity types, transport and equivalences to higher inductive types, truncations and set quotients. [Doing mathematics in HoTTM](docs/HoTTM-manual.md)
+
+**Development status.** HoTTM is a research project under continuous development, including its Foundation. Public commits are snapshots for mathematical review. The two arithmetic developments and general topology are experimental. When citing a definition or relying on its interface, identify the commit. Notation, statements and proofs can change.
 
 ## Motivation and foundational philosophy
 
@@ -40,18 +42,18 @@ Coq-HoTT also aims to “keep track of which theorems depend on the axioms”. I
 
 Tracking hypotheses explicitly is valuable when the strength of a theorem is the subject of study. HoTTM makes that inquiry possible through proof inspection while keeping the statements of ordinary mathematics focused on the objects at hand.
 
-## Mathematical developments
+## Experimental mathematical developments
 
-### Arithmetic experiments (work in progress)
+### Arithmetic
 
-Both arithmetic files are **work in progress**. They test how well HoTTM’s foundations support sustained mathematical arguments, from constructing integers to computing with residue classes.
+The two arithmetic files test how well HoTTM’s foundations support sustained mathematical arguments, from constructing integers to computing with residue classes.
 
 - **The fundamental theorem of arithmetic.** The development constructs the integers from formal differences of natural numbers. It studies what it takes to express unique factorization in the integer ring and recover uniqueness of prime factors for a natural number up to reordering. [FundamentalTheoremOfArithmetic.v](FundamentalTheoremOfArithmetic.v)
-- **Fermat’s little theorem.** This file builds on the first. It explores how to count a finite type given the mere existence of an enumeration, relate the orders of a finite group and a subgroup using cosets, and prove congruences in residue rings. [FermatLittleTheorem.v](FermatLittleTheorem.v)
+- **Fermat’s little theorem.** This file builds on the first. It explores how to count a finite type given the mere existence of an enumeration, relate the orders of a finite group and a subgroup using cosets, and prove congruences in residue rings. The equivalence with finite indices supplies the computational maps for rewriting modular operations. The worked examples classify squares and cubes modulo seven and give the obstruction to three nonzero cubes modulo nine. [FermatLittleTheorem.v](FermatLittleTheorem.v)
 
 ### General topology
 
-The topology library covers open sets, neighborhoods, bases, continuity, subspaces, products, quotients and attachments. Its unbundled interface lets several topologies share a carrier. For example, the classical closure theorem identifies the complement of the interior of the complement with the intersection of all closed supersets. [General topology guide](docs/general-topology.md) · [Public module](Mathematics/GeneralTopology.v)
+The experimental topology development covers open sets, neighborhoods, bases, continuity, subspaces, products, quotients and attachments. Its unbundled interface lets several topologies share a carrier. For example, the classical closure theorem identifies the complement of the interior of the complement with the intersection of all closed supersets. [General topology guide](docs/general-topology.md) · [Public module](Mathematics/GeneralTopology.v)
 
 For example, the interior of a subset of a discrete space computes to the subset itself. Reflexivity proves this directly.
 
@@ -76,9 +78,11 @@ This provides the mathematical objects, notation and proof tools. Add subject li
 
 The optional Emacs module supplies live Rocq type information, named-field insertion, source navigation and Dune-backed Proof General sessions. [Installation and editing commands](Infra/emacs/README.md)
 
+The mathematical backend uses HoTTM’s native datatypes and equality. The dependency inventory distinguishes the libraries loaded by Rocq’s tools from the constants appearing in mathematical proofs. [External dependencies and kernel audit](docs/external-dependencies.md)
+
 The manual’s examples can be stepped through in Proof General. They show how to choose an elimination motive, descend operations to a quotient and verify computation rules. When writing a proof, `eq_elim? p.` displays the path-induction rules available for `p` in the current context. [Manual examples](docs/examples/Manual.v) · [Equality elimination](docs/equality-elimination.md) · [Proof tactics](docs/tactics.md)
 
-The vendored Trocq backend transfers results across relations and equivalences using HoTTM’s equality. Its tutorial starts with transferring a single value. The developer reference covers registration, universe audits and kernel checks. [Trocq tutorial](docs/trocq-tutorial.md) · [Developer reference](docs/trocq-architecture.md)
+The vendored Trocq backend transfers results across relations and equivalences using HoTTM’s equality. Ordinary `rewrite` performs synthetic substitution and computes conjugation along a transparent univalent identification. Trocq also transfers judgements across one-way relations. The developer reference covers registration, universe audits and kernel checks. [Trocq tutorial](docs/trocq-tutorial.md) · [Developer reference](docs/trocq-architecture.md)
 
 ## Build and check
 
@@ -95,7 +99,7 @@ For individual checks, enter `nix develop` and run the matching target.
 | Command | Scope |
 | --- | --- |
 | `make -j8 foundations` | Build the public `HoTTM.Foundation` library. |
-| `make -j8 integration` | Check public imports, computation rules, tactics, topology and the executable guides. |
+| `make -j8 integration` | Check public imports, computation rules, rewriting, modular transfer, topology and the executable guides. |
 | `make -j8 check-kernel` | Build the project and independently recheck every compiled project library with Rocq. |
 | `dune build @docs/examples/runtest` | Compile the mathematical manual and Trocq tutorial and check the shared terminology table. |
 | `make -j8 trocq` | Build the core and install the vendored Trocq backend in the local cache. |

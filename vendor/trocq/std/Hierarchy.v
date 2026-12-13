@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import Stdlib Database.
-From elpi Require Import elpi.
+From Trocq Require Import Stdlib Database.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
@@ -98,7 +97,9 @@ Register Map4.Has as trocq.map4.
 Register Map4.R_in_mapK as trocq.map4.r_in_mapk.
 Elpi Query lp:{{register-map-classes}}.
 
-Definition sym_rel@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := fun b a => R a b.
+Definition sym_rel@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) :=
+  Graphs.relation_converse@{i i i} R.
+Arguments sym_rel {A B} R b a : rename.
 
 Register sym_rel as trocq.sym_rel.
 
@@ -220,35 +221,35 @@ Proof. constructor. exact idmap. Defined.
 
 Definition id_Map2a {A : Type} : Map2a.Has (@paths A).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun a b e => e).
 Defined.
 
 Definition id_Map2a_sym {A : Type} : Map2a.Has (sym_rel (@paths A)).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun A B e => e^).
 Defined.
 
 Definition id_Map2b {A : Type} : Map2b.Has (@paths A).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun a b e => e).
 Defined.
 
 Definition id_Map2b_sym {A : Type} : Map2b.Has (sym_rel (@paths A)).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun A B e => e^).
 Defined.
 
 Definition id_Map3 {A : Type} : Map3.Has (@paths A).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun a b e => e).
   - exact (fun a b e => e).
@@ -256,7 +257,7 @@ Defined.
 
 Definition id_Map3_sym {A : Type} : Map3.Has (sym_rel (@paths A)).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun A B e => e^).
   - exact (fun A B e => e^).
@@ -264,7 +265,7 @@ Defined.
 
 Definition id_Map4 {A : Type} : Map4.Has (@paths A).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun a b e => e).
   - exact (fun a b e => e).
@@ -273,7 +274,7 @@ Defined.
 
 Definition id_Map4_sym {A : Type} : Map4.Has (sym_rel (@paths A)).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact idmap.
   - exact (fun A B e => e^).
   - exact (fun A B e => e^).

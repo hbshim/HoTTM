@@ -3,7 +3,6 @@
     the declarations and their computation rules. Trocq transfer registrations
     enter the foundation earlier, in [TrocqBridge]. *)
 From HoTTM.Foundation Require Export FreeEqGrpd.
-From elpi Require Import elpi.
 
 Elpi Command hottm.hit.
 Elpi Accumulate lp:{{

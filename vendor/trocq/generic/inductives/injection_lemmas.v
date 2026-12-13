@@ -1,9 +1,8 @@
 From elpi.apps.derive.elpi Extra Dependency "derive_hook.elpi" as derive_hook.
 From Trocq.Elpi.inductives Extra Dependency "injection_lemmas.elpi" as injections.
 
-From elpi.apps Require Export derive.
 From elpi.apps Require Export derive.projK. 
-From Trocq Require Export DeriveLib.
+From Trocq Require Export Stdlib.
 
 Unset Uniform Inductive Parameters. 
 Unset Universe Minimization ToSet.

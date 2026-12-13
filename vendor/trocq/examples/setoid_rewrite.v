@@ -11,31 +11,16 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import Prelude Setoid Morphisms.
+From HoTTM Require Import Foundation.
 
-(* what it can do *)
-Section Test.
-Declare Scope int_scope.
-Delimit Scope int_scope with int.
-Context (int : Set) (zero : int) (add : int -> int -> int).
-Context (eqmodp : int -> int -> Prop).
-Hypothesis eqmodp_equiv : Equivalence eqmodp.
-Existing Instance eqmodp_equiv.
+Section Addition.
+  Context (A : Type) (R : Relation A A) (add : A → A → A).
+  Context (reflexive : ReflexiveRelation.pred R).
+  Context (preserves : ∏ x x' y y', R x x' → R y y' → R (add x y) (add x' y')).
 
-Hypothesis add_proper : Proper (eqmodp ==> eqmodp ==> eqmodp) add.
-Existing Instance add_proper.
-
-Notation "x == y" := (eqmodp x y) (format "x  ==  y", at level 70) : int_scope.
-Notation "x + y" := (add x%int y%int) : int_scope.
-
-Goal (forall x y : int, x + y == y + x)%int ->
-     forall x y z, (x + y + z == y + x + z)%int.
-Proof.
-intros addC x y z.
-rewrite (addC x y).
-reflexivity.
-Qed.
-
-End Test.
-
-(* what it cannot do : handle heterogenous relations *)
+  Theorem add_commutes_on_left (commutes : ∏ x y, R (add x y) (add y x)) :
+    ∏ x y z, R (add (add x y) z) (add (add y x) z).
+  Proof.
+    intros x y z. exact (preserves _ _ _ _ (commutes x y) (reflexive z)).
+  Qed.
+End Addition.

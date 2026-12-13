@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Import elpi.
-Require Import ssreflect.
+From HoTTM Require Import Foundation.
 From Trocq Require Import Stdlib Trocq.
 
 Set Universe Polymorphism.

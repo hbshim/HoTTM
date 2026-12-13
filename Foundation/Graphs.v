@@ -3,6 +3,19 @@ From HoTTM.Foundation Require Export Homotopy.
 Definition Relation@{u u0} (A:Type@{u}) (B:Type@{u}) :=
   A → B → Type@{u0}.
 
+(** The graph of a map and the converse and composite of type-valued
+    relations. A composite retains the middle object and both witnesses. *)
+Definition relation_graph@{a b |} {A : Type@{a}} {B : Type@{b}} (f : A → B) :=
+  λ (x : A) (y : B) ↦ eq@{b} (f x) y.
+
+Definition relation_converse@{a b r |} {A : Type@{a}} {B : Type@{b}}
+  (R : A → B → Type@{r}) := λ (y : B) (x : A) ↦ R x y.
+
+Definition relation_composite@{a b c r s k t | r <= k, s <= k, b <= t, k <= t}
+  {A : Type@{a}} {B : Type@{b}} {C : Type@{c}}
+  (R : A → B → Type@{r}) (S : B → C → Type@{s}) (x : A) (z : C) :=
+  Sig.Sig@{t} B (λ y ↦ Sig.Sig@{k} (R x y) (λ _ ↦ S y z)).
+
 Prod Inductive rel_pair@{u u0 | u <= u0}
   {A B:Type@{u}} (R: Relation@{u u} A B): Type@{u0} :=
   make { dom: A;
@@ -93,7 +106,7 @@ Module GraphMorphism.
 End GraphMorphism.
 
 Definition opposite_graph (G : IndexedGraph) : IndexedGraph :=
-  {| IndexedGraph.obj := G; IndexedGraph.hom := λ a b ↦ IndexedGraph.hom G b a |}.
+  {| IndexedGraph.obj := G; IndexedGraph.hom := relation_converse (IndexedGraph.hom G) |}.
 Definition opposite_graph_map {G H : IndexedGraph} (f : GraphMap G H) : GraphMap (opposite_graph G) (opposite_graph H) :=
   @GraphMap.Build_GraphMap (opposite_graph G) (opposite_graph H) (GraphMap.obj f)
     (λ a b k ↦ @GraphMap.hom G H f b a k).

@@ -78,10 +78,10 @@ Section SetReflection.
     λ b ↦ ((d b).1 ∘ (e b).1, (e b).2 ∘ (d b).2).
   Local Definition cprop (P Q : Y) (r s : code P Q) : r = s.
   Proof.
-    trocq_path (funext _ _). intro b.
+    rewrite <- (funext _ _). intro b.
     apply (eqvInv (equiv_sig_eq (r b) (s b))).
     refine '(@Sig.pair _ _ (funext_equiv _ _ (λ x ↦ hProp.witness (Q b) _ _)) _).
-    trocq_path (funext _ _). intro y. exact (hProp.witness (P b) _ _).
+    rewrite <- (funext _ _). intro y. exact (hProp.witness (P b) _ _).
   Defined.
 
   Definition SetTrunc : Type@{u} := small_image class_of code realize.

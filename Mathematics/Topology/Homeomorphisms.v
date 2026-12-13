@@ -15,8 +15,8 @@ Definition inverse_continuous_iff_open {X Y} (T : Topology X) (S : Topology Y) (
   continuous S T (eqvInv e) ↔ open_map T S e.
 Proof.
   refine '(_, _).
-  - intros c U u. exact (transport (λ V ↦ hProp.type (is_open S V)) (equiv_image e U)⁻¹%_eq (c U u)).
-  - intros o U u. exact (transport (λ V ↦ hProp.type (is_open S V)) (equiv_image e U) (o U u)).
+  - intros c U u. change (hProp.type (is_open S (direct_image e U))). rewrite (equiv_image e U). exact (c U u).
+  - intros o U u. change (hProp.type (is_open S (preimage (eqvInv e) U))). rewrite <- (equiv_image e U). exact (o U u).
 Defined.
 
 Definition closed_of_inverse_continuous {X Y} {T : Topology X} {S : Topology Y} (e : X ≃ Y)
@@ -75,6 +75,12 @@ Definition homeomorphism_opens {X Y} {T : Topology X} {S : Topology Y} (H : Home
   (∑ U, is_open T U) ≃ (∑ V, is_open S V) :=
   sigma_map_equiv (equiv_subsets (homeo_equiv H)) (λ U ↦ iff_hprop_eq_equiv _ _
     ((homeomorphism_iff_opens T S (homeo_equiv H)).1 (homeo_continuous H,homeo_inverse_continuous H) U)).
+
+(** A homeomorphism identifies the types of open subsets. The witness on
+    sets is direct image, with openness supplied by both continuity laws. *)
+Definition homeomorphism_open_sets_identity {X Y} {T : Topology X} {S : Topology Y}
+  (H : Homeomorphism T S) : (∑ U, is_open T U) = (∑ V, is_open S V) :=
+  ua (homeomorphism_opens H).
 
 Definition homeomorphism_closed_sets {X Y} {T : Topology X} {S : Topology Y}
   (H : Homeomorphism T S) : (∑ U, closed T U) ≃ (∑ V, closed S V).

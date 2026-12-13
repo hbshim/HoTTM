@@ -21,6 +21,70 @@ Definition equivalence_from_inverses {A B : Type} (f : A → B) (g : B → A)
   (u : ∏ x, x=g (f x)) (v : ∏ y, f (g y)=y) : A ≃ B :=
   qinvmap_to_equiv {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inv := g; QuasiInvertibleMap.unit := u; QuasiInvertibleMap.counit := v |}.
 
+(** Unary and binary representations of a natural number. The digit reader
+    uses only constructors and arithmetic; the identification belongs here. *)
+Module BinaryNaturals.
+  Import RocqNumberBridge.BinaryDigits.
+
+  Fixpoint positive_value (p : BinPositive) : ℕ :=
+    match p with
+    | binOne => 1
+    | binEven q => positive_value q + positive_value q
+    | binOdd q => Nat.succ (positive_value q + positive_value q)
+    end.
+
+  Definition value (x : BinNat) : ℕ :=
+    match x with binZero => 0 | binPos p => positive_value p end.
+
+  Fixpoint of_natural (n : ℕ) : BinNat :=
+    match n with Nat.zero => binZero | Nat.succ m => successor (of_natural m) end.
+
+  Local Definition double (x : BinNat) :=
+    match x with binZero => binZero | binPos p => binPos (binEven p) end.
+
+  Lemma of_natural_double (n : ℕ) : of_natural (n+n) = double (of_natural n).
+  Proof.
+    induction n as [|n ih].
+    - exact (refl _).
+    - change (successor (of_natural (n + Nat.succ n)) = double (successor (of_natural n))).
+      rewrite (add_succ n n).
+      change (successor (successor (of_natural (n+n))) = double (successor (of_natural n))).
+      rewrite ih. destruct (of_natural n); exact (refl _).
+  Defined.
+
+  Lemma positive_successor_value (p : BinPositive) :
+    positive_value (positive_succ p) = Nat.succ (positive_value p).
+  Proof.
+    induction p as [|p ih|p ih].
+    - exact (refl _).
+    - exact (refl _).
+    - cbn. rewrite ih. exact (ap Nat.succ (add_succ _ _)).
+  Defined.
+
+  Lemma value_of_natural (n : ℕ) : value (of_natural n) = n.
+  Proof.
+    induction n as [|n ih].
+    - exact (refl _).
+    - refine '(Eq.concat _ (ap Nat.succ ih)).
+      change (value (successor (of_natural n)) = Nat.succ (value (of_natural n))).
+      destruct (of_natural n) as [|p] > [exact (refl _) | exact (positive_successor_value p)].
+  Defined.
+
+  Lemma of_natural_value (x : BinNat) : of_natural (value x) = x.
+  Proof.
+    destruct x as [|p].
+    - exact (refl _).
+    - induction p as [|p ih|p ih].
+      + exact (refl _).
+      + exact ((of_natural_double (positive_value p) · ap double ih)%_eq).
+      + exact (ap successor ((of_natural_double (positive_value p) · ap double ih)%_eq)).
+  Defined.
+
+  Definition encoding : ℕ ≃ BinNat :=
+    equivalence_from_inverses of_natural value (λ n ↦ (value_of_natural n)⁻¹%_eq) of_natural_value.
+  Definition carrier_identity : ℕ = BinNat := ua encoding.
+End BinaryNaturals.
+
 (* Reindexing an enumeration keeps its Fin indices in Set when the two carriers
    or the supplied equivalence live in different universes. *)
 Definition reindex_enumeration@{a b k +} {A : Type@{a}} {B : Type@{b}}
@@ -74,7 +138,7 @@ Definition fin_value {n : ℕ} (i : Fin n) : ℕ :=
 Definition fin_value_injective : ∏ n (i j : Fin n), fin_value i = fin_value j → i=j.
 Proof.
   refine '(Nat.Nat_rect (λ n ↦ ∏ i j : Fin n, fin_value i = fin_value j → i=j) _ _).
-  - intros i. exact (disprove (FundamentalTheoremOfArithmetic.fin_empty i)).
+  - intros i. exact (disprove (Nat.fin_empty i)).
   - intros n ih. refine '(FundamentalTheoremOfArithmetic.fin_cases _ _ _).
     + refine '(FundamentalTheoremOfArithmetic.fin_cases _ _ _).
       * exact (λ _ ↦ refl _).
@@ -158,7 +222,7 @@ Definition finite_injection_bound : ∏ n m : ℕ, ∏ f : Fin n → Fin m, Inje
 Proof.
   refine '(Nat.Nat_rect (λ n ↦ ∏ m, ∏ f : Fin n → Fin m, Injective f → NatLE n m) _ _).
   - intros m f h. exact (m,refl m).
-  - intros n ih [|m] f h. exact (disprove (FundamentalTheoremOfArithmetic.fin_empty (f Nat.first))).
+  - intros n ih [|m] f h. exact (disprove (Nat.fin_empty (f Nat.first))).
     pose (e := transposition (fin_decides_equality _) (f Nat.first) Nat.first).
     pose (g := λ i ↦ e (f (Nat.next i))).
     assert (away : ∏ i, unequal (g i) Nat.first).
@@ -204,8 +268,8 @@ Defined.
 Definition fin_sum : ∏ n m : ℕ, Sum (Fin n) (Fin m) ≃ Fin (n+m).
 Proof.
   refine '(Nat.Nat_rect (λ n ↦ ∏ m, Sum (Fin n) (Fin m) ≃ Fin (n+m)) _ _).
-  - intro m. apply (equivalence_from_inverses (Sum.Sum_rect _ _ _ (λ i ↦ disprove (FundamentalTheoremOfArithmetic.fin_empty i)) (id (Fin m))) Sum.inr).
-    + intros [i|j]. exact (disprove (FundamentalTheoremOfArithmetic.fin_empty i)). exact (refl _).
+  - intro m. apply (equivalence_from_inverses (Sum.Sum_rect _ _ _ (λ i ↦ disprove (Nat.fin_empty i)) (id (Fin m))) Sum.inr).
+    + intros [i|j]. exact (disprove (Nat.fin_empty i)). exact (refl _).
     + intro j. exact (refl _).
   - intros n ih m. pose (e := ih m).
     pose (insert := sum_map (@Nat.next n) (id (Fin m))).
@@ -225,10 +289,68 @@ Proof.
       exact (s _ · ap Nat.next (eqvCounit e k))%_eq.
 Defined.
 
+(** A finite tuple is equivalently a function on a finite index type.
+    Both maps compute at the first index and at a successor. *)
+Fixpoint finite_tuple (A : Type) (n : ℕ) : Type :=
+  match n with Nat.zero => One | Nat.succ k => A × finite_tuple A k end.
+
+Fixpoint tabulate {A : Type} (n : ℕ) : (Fin n → A) → finite_tuple A n :=
+  match n with
+  | Nat.zero => λ _ ↦ One.pt
+  | Nat.succ k => λ f ↦ (f Nat.first, tabulate k (λ i ↦ f (Nat.next i)))
+  end.
+
+Fixpoint tuple_entry {A : Type} (n : ℕ) : finite_tuple A n → Fin n → A :=
+  match n with
+  | Nat.zero => λ _ i ↦ disprove (Nat.fin_empty i)
+  | Nat.succ k => λ t ↦ FundamentalTheoremOfArithmetic.fin_cases (λ _ ↦ A) t.1 (tuple_entry k t.2)
+  end.
+
+Definition entry_tabulate {A : Type} : ∏ n (f : Fin n → A) i, tuple_entry n (tabulate n f) i = f i.
+Proof.
+  induction n as [|n ih].
+  - intros f i. exact (disprove (Nat.fin_empty i)).
+  - intro f. refine '(FundamentalTheoremOfArithmetic.fin_cases
+      (λ i ↦ tuple_entry (Nat.succ n) (tabulate (Nat.succ n) f) i = f i) (refl _) _).
+    intro i. exact (ih (λ j ↦ f (Nat.next j)) i).
+Defined.
+
+Definition tabulate_entry {A : Type} : ∏ n (t : finite_tuple A n), tabulate n (tuple_entry n t) = t.
+Proof.
+  induction n as [|n ih].
+  - intros [ ]. exact (refl _).
+  - intros [x xs]. exact (ap (λ s : finite_tuple A n ↦ @Sig.pair _ (λ _ : A ↦ finite_tuple A n) x s) (ih xs)).
+Defined.
+
+Definition finite_tuple_equiv (A : Type) (n : ℕ) : finite_tuple A n ≃ (Fin n → A) :=
+  equivalence_from_inverses (tuple_entry n) (tabulate n)
+    (λ t ↦ (tabulate_entry n t)⁻¹%_eq) (λ f ↦ funext_equiv _ _ (entry_tabulate n f)).
+
+Definition finite_tuple_identity (A : Type) (n : ℕ) : finite_tuple A n = (Fin n → A) :=
+  ua (finite_tuple_equiv A n).
+
+Definition update_entry {A : Type} {n : ℕ} (f : Fin n → A) (i : Fin n) (x : A) (j : Fin n) : A :=
+  match fin_decides_equality n i j with Sum.inl _ => x | Sum.inr _ => f j end.
+
+Theorem updated_entry {A : Type} {n : ℕ} (f : Fin n → A) (i : Fin n) (x : A) :
+  update_entry f i x i = x.
+Proof.
+  unfold update_entry. destruct (fin_decides_equality n i i) as [p|absent].
+  - exact (refl x).
+  - exact (disprove (absent (refl i))).
+Defined.
+
+Definition append_entries {A : Type} {m n : ℕ} (f : Fin m → A) (g : Fin n → A) (i : Fin (m+n)) : A :=
+  Sum.Sum_rect _ _ (λ _ ↦ A) f g (eqvInv (fin_sum m n) i).
+
+Definition append_constant_entries {A : Type} (m n : ℕ) (x : A) (i : Fin (m+n)) :
+  append_entries (λ _ ↦ x) (λ _ ↦ x) i = x.
+Proof. unfold append_entries. destruct (eqvInv (fin_sum m n) i); exact (refl x). Defined.
+
 Definition sigma_fin_zero (P : Fin 0 → Type) : (∑ i, P i) ≃ Fin 0 :=
-  equivalence_from_inverses Sig.pr1 (λ i ↦ disprove (FundamentalTheoremOfArithmetic.fin_empty i))
-    (λ u ↦ disprove (FundamentalTheoremOfArithmetic.fin_empty u.1))
-    (λ i ↦ disprove (FundamentalTheoremOfArithmetic.fin_empty i)).
+  equivalence_from_inverses Sig.pr1 (λ i ↦ disprove (Nat.fin_empty i))
+    (λ u ↦ disprove (Nat.fin_empty u.1))
+    (λ i ↦ disprove (Nat.fin_empty i)).
 Definition sigma_fin_succ {n : ℕ} (P : Fin (Nat.succ n) → Type) :
   (∑ i, P i) ≃ Sum (P Nat.first) (∑ i, P (Nat.next i)).
 Proof.
@@ -260,7 +382,7 @@ Definition finite_choice_fin : ∏ n (P : Fin n → Type),
   (∏ i, PropTrunc (P i)) → PropTrunc (∏ i, P i).
 Proof.
   refine '(Nat.Nat_rect (λ n ↦ ∏ P : Fin n → Type, (∏ i, PropTrunc (P i)) → PropTrunc (∏ i, P i)) _ _).
-  - intros P h. exact (ptr (λ i ↦ disprove (FundamentalTheoremOfArithmetic.fin_empty i))).
+  - intros P h. exact (ptr (λ i ↦ disprove (Nat.fin_empty i))).
   - intros n ih P h. refine '(PropTrunc_rec PropTrunc_isprop _ (h Nat.first)). intro x.
     refine '(PropTrunc_rec PropTrunc_isprop _ (ih (λ i ↦ P (Nat.next i)) (λ i ↦ h (Nat.next i)))).
     intro t. exact (ptr (FundamentalTheoremOfArithmetic.fin_cases P x t)).
@@ -278,7 +400,7 @@ Defined.
 Definition search_fin : ∏ n (P : Fin n → Type), (∏ i, Decides (P i)) → Decides (∑ i, P i).
 Proof.
   refine '(Nat.Nat_rect (λ n ↦ ∏ P : Fin n → Type, (∏ i, Decides (P i)) → Decides (∑ i, P i)) _ _).
-  - intros P h. exact (Sum.inr (λ w ↦ FundamentalTheoremOfArithmetic.fin_empty w.1)).
+  - intros P h. exact (Sum.inr (λ w ↦ Nat.fin_empty w.1)).
   - intros n ih P h. elim (h Nat.first) using Sum.Sum_rect.
     + intro x. exact (Sum.inl (Nat.first,x)).
     + intro absent. elim (ih (λ i ↦ P (Nat.next i)) (λ i ↦ h (Nat.next i))) using Sum.Sum_rect.
@@ -297,11 +419,11 @@ Proof.
   elim d using Sum.Sum_rect.
   - intro p. exists 1. apply (equivalence_from_inverses (λ _ ↦ Nat.first) (λ _ ↦ p)).
     + intro x. apply (hProp.witness P).
-    + refine '(FundamentalTheoremOfArithmetic.fin_cases (λ i : Fin 1 ↦ Nat.first=i) (refl _) _). intro i. exact (disprove (FundamentalTheoremOfArithmetic.fin_empty i)).
+    + refine '(FundamentalTheoremOfArithmetic.fin_cases (λ i : Fin 1 ↦ Nat.first=i) (refl _) _). intro i. exact (disprove (Nat.fin_empty i)).
   - intro h. exists 0. apply (equivalence_from_inverses (λ x ↦ disprove (h x))
-                            (λ i ↦ disprove (FundamentalTheoremOfArithmetic.fin_empty i))).
+                            (λ i ↦ disprove (Nat.fin_empty i))).
     + intro x. exact (disprove (h x)).
-    + intro i. exact (disprove (FundamentalTheoremOfArithmetic.fin_empty i)).
+    + intro i. exact (disprove (Nat.fin_empty i)).
 Defined.
 Definition finite_subset {A} (f : Finite A) (P : A → hProp) (d : ∏ a, Decides (P a)) :
   Finite (∑ a, P a) := finite_sigma f _ (λ a ↦ ptr (prop_enumeration (P a) (d a))).
@@ -316,13 +438,6 @@ Proof.
   - intros [x y]. exact (refl _).
 Defined.
 
-Definition reindex_total {A B} (e : A ≃ B) (P : B → Type) :
-  (∑ x : A, P (e x)) ≃ (∑ y : B, P y).
-Proof.
-  revert P. revert e. refine '(equiv_path_ind A B
-    (λ k ↦ ∏ P : B → Type, (∑ x : A, P (k x)) ≃ (∑ y : B, P y)) _).
-  intro p. elim p using eq_rect. intros X Q. exact (id_equiv _).
-Defined.
 Definition cardinal_sigma@{a b t +} {A : Type@{a}} {n : ℕ} (e : Fin n ≃ A) (P : A → Type@{b})
   (h : ∏ x, Finite@{b} (P x)) (total : Finite@{t} (Sig.Sig@{t} A P)) :
   cardinal total = finite_sum n (λ i ↦ cardinal (h (e i))).
@@ -331,7 +446,7 @@ Proof.
     (finite_choice_fin n (λ i ↦ P (e i) ≃ Fin (cardinal (h (e i))))
        (λ i ↦ (finite_cardinal_description (h (e i))).2))).
   intro w. apply cardinal_of_enumeration.
-  exact (reindex_enumeration (equiv_inverse (reindex_total e P))
+  exact (reindex_enumeration (equiv_inverse (Equivalence.reindex_total e P))
     (reindex_enumeration (repack_total (λ i ↦ P (e i)))
       (enumerate_sigma_fin n (λ i ↦ P (e i)) (λ i ↦ (cardinal (h (e i)),w i))))).
 Defined.
@@ -568,6 +683,65 @@ Definition bounded_naturals (n : ℕ) : Fin n ≃ (∑ k : ℕ, NatLT k n) :=
     (λ w ↦ @subtype_path ℕ (λ k ↦ NatLT k n) (λ k ↦ nat_le_prop (Nat.succ k) n) (@Sig.pair _ (λ k ↦ NatLT k n) (fin_value (bounded_index n w.1 w.2)) (fin_bound (bounded_index n w.1 w.2))) w (bounded_value n w.1 w.2)).
 
 (** A first successful test records all preceding failures. *)
+(** Fixed-width binary words enumerate the natural numbers below 2ⁿ.
+    The leading bit selects one of two consecutive blocks. *)
+Fixpoint binary_capacity (n : ℕ) : ℕ :=
+  match n with Nat.zero => 1 | Nat.succ k => binary_capacity k + binary_capacity k end.
+
+Definition two_blocks (A : Type) : (Two × A) ≃ Sum A A.
+Proof.
+  apply (equivalence_from_inverses
+    (λ s : Two × A ↦ match s.1 with Two.zero => Sum.inl s.2 | Two.one => Sum.inr s.2 end)
+    (Sum.Sum_rect _ _ (λ _ ↦ Two × A) (λ a ↦ (Two.zero,a)) (λ a ↦ (Two.one,a)))).
+  - intros [[|] a]; exact (refl _).
+  - intros [a|a]; exact (refl _).
+Defined.
+
+Definition binary_word_indices : ∏ n, finite_tuple Two n ≃ Fin (binary_capacity n).
+Proof.
+  induction n as [|n ih].
+  - apply (equivalence_from_inverses (λ _ : One ↦ @Nat.first 0) (λ _ ↦ One.pt)).
+    + intros [ ]. exact (refl _).
+    + refine '(FundamentalTheoremOfArithmetic.fin_cases (λ i ↦ Nat.first=i) (refl _) _).
+      intro i. exact (disprove (Nat.fin_empty i)).
+  - refine '(equiv_compose (two_blocks _) _).
+    refine '(equiv_compose _ (fin_sum (binary_capacity n) (binary_capacity n))).
+    apply (equivalence_from_inverses
+      (Sum.Sum_rect _ _ (λ _ ↦ _) (λ a ↦ Sum.inl (ih a)) (λ a ↦ Sum.inr (ih a)))
+      (Sum.Sum_rect _ _ (λ _ ↦ _) (λ i ↦ Sum.inl (eqvInv ih i)) (λ i ↦ Sum.inr (eqvInv ih i)))).
+    + intros [a|a] > [exact (ap Sum.inl (eqvUnit ih a)) | exact (ap Sum.inr (eqvUnit ih a))].
+    + intros [i|i] > [exact (ap Sum.inl (eqvCounit ih i)) | exact (ap Sum.inr (eqvCounit ih i))].
+Defined.
+
+(** Move the first entry of a nonempty tuple to the end. *)
+Definition rotate_tuple (A : Type) : ∏ n, finite_tuple A (Nat.succ n) ≃ finite_tuple A (Nat.succ n).
+Proof.
+  induction n as [|n ih].
+  - exact (id_equiv _).
+  - pose (swap := λ t : A × (A × finite_tuple A n) ↦
+      ((t.2.1,(t.1,t.2.2)) : A × (A × finite_tuple A n))).
+    assert (twice : ∏ t, swap (swap t) = t).
+    { intros [x [y xs]]. exact (refl _). }
+    exact (equiv_compose (equivalence_from_inverses swap swap (λ t ↦ (twice t)⁻¹%_eq) twice)
+      (sigma_fiber_equiv (λ _ : A ↦ ih))).
+Defined.
+
+Definition reverse_tuple (A : Type) : ∏ n, finite_tuple A n ≃ finite_tuple A n.
+Proof.
+  induction n as [|n ih].
+  - exact (id_equiv _).
+  - exact (equiv_compose (sigma_fiber_equiv (λ _ : A ↦ ih)) (rotate_tuple A n)).
+Defined.
+
+(** The first bit now has weight one. At width eight this is the bit order
+    of the eight-bit product in Rocq's [Byte.of_bits] and [Byte.to_bits]. *)
+Definition little_endian_word_indices n : finite_tuple Two n ≃ Fin (binary_capacity n) :=
+  equiv_compose (reverse_tuple Two n) (binary_word_indices n).
+
+Definition bounded_word_equiv n : finite_tuple Two n ≃ (∑ k : ℕ, NatLT k (binary_capacity n)) :=
+  equiv_compose (binary_word_indices n) (bounded_naturals (binary_capacity n)).
+
+
 Definition First (P : ℕ → Type) (n : ℕ) := P n × (∏ k, NatLT k n → P k → Zero).
 Definition first_below (P : ℕ → Type) (d : ∏ i, Decides (P i)) :
   ∏ n, Sum (∑ i, NatLT i n × First P i) ((∑ i, NatLT i n × P i) → Zero).
@@ -736,19 +910,6 @@ End CyclicOrder.
     A nonzero modulus makes the cofactor unique by integer cancellation. *)
 Local Infix "⊕" := integer_add (at level 50, left associativity).
 Local Infix "⊗" := integer_mul (at level 40, left associativity).
-(* The arithmetic tactic has file-local visibility. Use its path substitution rule here. *)
-Local Ltac2 path_rewrite (p : constr) :=
-  cbv beta;
-  let ty := Constr.type p in
-  let ty := eval hnf in $ty in
-  lazy_match! ty with
-  | @eq _ ?x _ =>
-    pattern $x;
-    lazy_match! Control.goal () with
-    | ?m _ => refine '(transport $m (Eq.inv $p) _); cbv beta
-    end
-  end.
-Local Ltac2 Notation "along" p(constr) := path_rewrite p.
 (* Use the proved integer ring laws in symbolic calculations. *)
 Local Opaque integer_add integer_neg integer_mul of_nat absolute.
 Definition integer_subtract (a b : Integer) := a ⊕ integer_neg b.
@@ -766,8 +927,8 @@ Defined.
 Definition reverse_shift m a b (k : Integer) (p : a=b ⊕ of_nat m ⊗ k) :
   b=a ⊕ of_nat m ⊗ integer_neg k.
 Proof.
-  along p. along (mul_neg (of_nat m) k). along (integer_add_assoc b (of_nat m ⊗ k) (integer_neg (of_nat m ⊗ k))).
-  along (integer_add_neg (of_nat m ⊗ k)). exact (integer_add_zero b)⁻¹%_eq.
+  rewrite p. rewrite (mul_neg (of_nat m) k). rewrite (integer_add_assoc b (of_nat m ⊗ k) (integer_neg (of_nat m ⊗ k))).
+  rewrite (integer_add_neg (of_nat m ⊗ k)). exact (integer_add_zero b)⁻¹%_eq.
 Defined.
 Definition modular_refl m a : modular_congruence m a a :=
   (congruence_shift _ _ _).2 (of_nat 0,((integer_add_zero a)⁻¹ ·
@@ -800,24 +961,24 @@ Definition residue_effective m (nz : unequal m 0) a b :
 Definition add_respects_congruence m a b (h : modular_congruence m a b) c :
   modular_congruence m (a ⊕ c) (b ⊕ c).
 Proof. elim ((congruence_shift _ _ _).1 h) using Sig.Sig_rect. intros k p. apply (congruence_shift _ _ _).2. exists k.
-  along p. along (integer_add_assoc b c (of_nat m ⊗ k)). along (integer_add_assoc b (of_nat m ⊗ k) c).
+  rewrite p, (integer_add_assoc b c (of_nat m ⊗ k)), (integer_add_assoc b (of_nat m ⊗ k) c).
   exact (ap (integer_add b) (integer_add_comm _ _)).
 Defined.
 Definition mul_respects_congruence m a b (h : modular_congruence m a b) c :
   modular_congruence m (a ⊗ c) (b ⊗ c).
 Proof. elim ((congruence_shift _ _ _).1 h) using Sig.Sig_rect. intros k p. apply (congruence_shift _ _ _).2. exists (k ⊗ c).
-  along p. exact (FundamentalTheoremOfArithmetic.integer_distrib_right _ _ _ ·
+  rewrite p. exact (FundamentalTheoremOfArithmetic.integer_distrib_right _ _ _ ·
     ap (integer_add (b ⊗ c)) (integer_mul_assoc _ _ _))%_eq.
 Defined.
 Definition commuted_congruence m (op : Integer → Integer → Integer) (comm : ∏ x y, op x y=op y x)
   (left : ∏ a b, modular_congruence m a b → ∏ c, modular_congruence m (op a c) (op b c)) :
   ∏ c a b, modular_congruence m a b → modular_congruence m (op c a) (op c b).
-Proof. intros c a b h. along (comm c a). along (comm c b). exact (left a b h c). Defined.
+Proof. intros c a b h. rewrite (comm c a). rewrite (comm c b). exact (left a b h c). Defined.
 Definition neg_as_product (x : Integer) : integer_neg x=x ⊗ integer_neg (of_nat 1) :=
   (ap integer_neg (integer_mul_one x)⁻¹%_eq · (mul_neg x _)⁻¹)%_eq.
 Definition neg_respects_congruence m a b (h : modular_congruence m a b) :
   modular_congruence m (integer_neg a) (integer_neg b).
-Proof. along (neg_as_product a). along (neg_as_product b). exact (mul_respects_congruence m a b h _). Defined.
+Proof. rewrite (neg_as_product a). rewrite (neg_as_product b). exact (mul_respects_congruence m a b h _). Defined.
 
 Definition residue_add m : Residue m → Residue m → Residue m :=
   quotient_binary_operation integer_add (add_respects_congruence m)
@@ -912,6 +1073,14 @@ Section Remainders.
   Definition finite_residues : Finite (Residue m) := ptr (m,residue_indices).
   Definition residue_cardinal : cardinal finite_residues=m := refl _.
 End Remainders.
+
+(** Identification of underlying types. The residue ring operations are defined on
+    Residue m. The chosen equivalence computes the two representative maps. *)
+Definition residue_index_type m (nz : unequal m 0) : Residue m = Fin m :=
+  ua (residue_indices m nz).
+
+Definition residue_decides_equality m (nz : unequal m 0) : DecidesEquality (Residue m).
+Proof. rewrite (residue_index_type m nz). exact (fin_decides_equality m). Defined.
 
 Definition standard_representative (m : ℕ) (nz : unequal m 0) (q : Residue m) :
   ∑ r : ℕ, NatLT r m × ((residue m (of_nat r)=q) ×
@@ -1164,6 +1333,10 @@ Section Fermat.
   Theorem fermat_little_nondivisible (a : Integer) (h : divides integer_ring (of_nat p) a → Zero) :
     modular_congruence p (ring_power integer_ring a (nat_pred p)) (of_nat 1).
   Proof.
+    (* On Rocq 9.1.1, [rewrite <- totient_prime] here asks for an inferred
+       universe to lie in Set. Supplying the exponent family to [transport]
+       fixes its small natural-number instance. Revisit this substitution
+       when reviewing universe inference for [rewrite]. *)
     exact (transport (λ n ↦ modular_congruence p (ring_power integer_ring a n) (of_nat 1)) totient_prime
       (euler_theorem p nz a (prime_coprime p pr a h))).
   Defined.
@@ -1188,3 +1361,195 @@ Proof. apply (equiv_injective (residue_indices 5 (λ p ↦ succ_ne_zero p))). ex
 Example two_to_the_fourth_mod_five :
   modular_congruence 5 (ring_power integer_ring (of_nat 2) 4) (of_nat 1).
 Proof. apply (congruence_shift _ _ _).2. exact (of_nat 3,refl _). Defined.
+
+(** Reduction modulo a positive integer. All bounded representatives below
+    refer to the quotient ring constructed above. *)
+Definition residue_natural m (n : ℕ) := residue m (of_nat n).
+
+Definition residue_representatives {m} (nz : unequal m 0) (P : Residue m → Type)
+  (h : ∏ i : Fin m, P (residue_natural m (fin_value i))) (z : Residue m) : P z :=
+  let e := residue_indices m nz in transport P (eqvUnit e z)⁻¹%_eq (h (e z)).
+
+Definition residue_section {m} (nz : unequal m 0) : RightInverse (residue m) :=
+  {| rinv := λ z ↦ of_nat (standard_representative m nz z).1;
+     isrinv := λ z ↦ (standard_representative m nz z).2.2.1 |}.
+
+Definition residue_congruence_reduction {m n} (multiple : natural_divides m n) a b :
+  modular_congruence n a b → modular_congruence m a b :=
+  divides_trans integer_ring (of_nat m) (of_nat n) _
+    (of_nat multiple.1,(ap of_nat multiple.2 · of_nat_mul _ _)%_eq).
+Definition residue_reduction {m n} (multiple : natural_divides m n) : Residue n → Residue m :=
+  quotient_map _ _ (id Integer) (residue_congruence_reduction multiple).
+
+(** Divisibility of the moduli makes reduction a ring homomorphism. The
+    operations commute with reduction on representatives by computation. *)
+Definition residue_reduction_hom {m n} (d : natural_divides m n) :
+  RingHom (residue_ring n) (residue_ring m).
+Proof.
+  pose (f := residue_reduction d).
+  refine '(@RingHom.Build_RingHom (residue_ring n) (residue_ring m) f (refl _) (refl _) _ _ _).
+  - exact (quotient_ind_prop2 (λ x y ↦ {| hProp.type := f (residue_add n x y) = residue_add m (f x) (f y);
+      hProp.witness := quotient_isSet _ _ _ |}) (λ _ _ ↦ refl _)).
+  - exact (quotient_ind_prop (λ x ↦ {| hProp.type := f (residue_neg n x) = residue_neg m (f x);
+      hProp.witness := quotient_isSet _ _ _ |}) (λ _ ↦ refl _)).
+  - exact (quotient_ind_prop2 (λ x y ↦ {| hProp.type := f (residue_mul n x y) = residue_mul m (f x) (f y);
+      hProp.witness := quotient_isSet _ _ _ |}) (λ _ _ ↦ refl _)).
+Defined.
+
+Definition residue_remainder m n q r (division : n = r + m*q) :
+  residue_natural m n = residue_natural m r :=
+  Quotient.cocone ((congruence_shift m _ _).2
+    (of_nat q, (ap of_nat division · of_nat_add r (m*q) ·
+      ap (integer_add (of_nat r)) (of_nat_mul m q))%_eq)).
+
+Definition residue_square m (x : Residue m) := residue_mul m x x.
+Definition residue_cube m (x : Residue m) := residue_mul m (residue_square m x) x.
+
+Definition square_remainder m i q r (h : i*i = r + m*q) :
+  residue_square m (residue_natural m i) = residue_natural m r :=
+  ((ap (residue m) (of_nat_mul i i))⁻¹ · residue_remainder m _ q r h)%_eq.
+Definition cube_remainder m i q r (h : (i*i)*i = r + m*q) :
+  residue_cube m (residue_natural m i) = residue_natural m r :=
+  (ap (λ z ↦ residue_mul m z (residue_natural m i)) (ap (residue m) (of_nat_mul i i))⁻¹%_eq ·
+   (ap (residue m) (of_nat_mul (i*i) i))⁻¹ · residue_remainder m _ q r h)%_eq.
+
+Definition bounded_residue_injective {m} (nz : unequal m 0) {r s}
+  (hr : NatLT r m) (hs : NatLT s m) :
+  residue_natural m r = residue_natural m s → r = s :=
+  λ p ↦ bounded_residue_unique m r s hr hs ((residue_effective m nz _ _).1 p).
+
+(** Congruences checked on the quotient apply to integer representatives. *)
+Definition integer_square_reduction m
+  (square_fixed : ∏ x : Residue m, residue_square m x = x) (a b : Integer)
+  (p : a = b ⊗ b) : residue m a = residue m b :=
+  (ap (residue m) p · square_fixed (residue m b))%_eq.
+
+(* Expose the cases of a concrete Fin n in their numerical order. *)
+Local Ltac2 rec finite_cases () :=
+  first [ exact (λ i ↦ disprove (Nat.fin_empty i))
+        | refine '(FundamentalTheoremOfArithmetic.fin_cases _ _ _);
+          Control.focus 2 2 finite_cases ].
+
+Definition square_residues_seven (x : Residue 7) :
+  Sum (residue_square 7 x = residue_natural 7 0)
+    (Sum (residue_square 7 x = residue_natural 7 1)
+      (Sum (residue_square 7 x = residue_natural 7 2) (residue_square 7 x = residue_natural 7 4))).
+Proof.
+  revert x. apply (residue_representatives succ_ne_zero). finite_cases ().
+  - exact (Sum.inl (square_remainder 7 0 0 0 (refl _))).
+  - exact (Sum.inr (Sum.inl (square_remainder 7 1 0 1 (refl _)))).
+  - exact (Sum.inr (Sum.inr (Sum.inr (square_remainder 7 2 0 4 (refl _))))).
+  - exact (Sum.inr (Sum.inr (Sum.inl (square_remainder 7 3 1 2 (refl _))))).
+  - exact (Sum.inr (Sum.inr (Sum.inl (square_remainder 7 4 2 2 (refl _))))).
+  - exact (Sum.inr (Sum.inr (Sum.inr (square_remainder 7 5 3 4 (refl _))))).
+  - exact (Sum.inr (Sum.inl (square_remainder 7 6 5 1 (refl _)))).
+Defined.
+
+Definition cube_residues_seven (x : Residue 7) :
+  Sum (residue_cube 7 x = residue_natural 7 0)
+    (Sum (residue_cube 7 x = residue_natural 7 1) (residue_cube 7 x = residue_natural 7 6)).
+Proof.
+  revert x. apply (residue_representatives succ_ne_zero). finite_cases ().
+  - exact (Sum.inl (cube_remainder 7 0 0 0 (refl _))).
+  - exact (Sum.inr (Sum.inl (cube_remainder 7 1 0 1 (refl _)))).
+  - exact (Sum.inr (Sum.inl (cube_remainder 7 2 1 1 (refl _)))).
+  - exact (Sum.inr (Sum.inr (cube_remainder 7 3 3 6 (refl _)))).
+  - exact (Sum.inr (Sum.inl (cube_remainder 7 4 9 1 (refl _)))).
+  - exact (Sum.inr (Sum.inr (cube_remainder 7 5 17 6 (refl _)))).
+  - exact (Sum.inr (Sum.inr (cube_remainder 7 6 30 6 (refl _)))).
+Defined.
+
+(* Distinct bounded numerals determine distinct residue classes. *)
+Local Ltac2 distinct_residues m r s p dr ds :=
+  let h := open_constr:(@bounded_residue_injective $m succ_ne_zero $r $s ($dr, refl _) ($ds, refl _) $p) in
+  let rec cancel h := first [ exact (disprove (succ_ne_zero $h)) |
+    exact (disprove (succ_ne_zero (Eq.inv $h))) | cancel constr:(ap nat_pred $h) ] in cancel h.
+
+Theorem square_and_cube_mod_seven (m n p : Integer) (s : m = n ⊗ n) (c : m = (p ⊗ p) ⊗ p) :
+  Sum (residue 7 m = residue_natural 7 0) (residue 7 m = residue_natural 7 1).
+Proof.
+  pose (hs := ap (residue 7) s). pose (hc := ap (residue 7) c).
+  destruct (square_residues_seven (residue 7 n)) as [z|[o|t]].
+  - exact (Sum.inl (hs · z)%_eq).
+  - exact (Sum.inr (hs · o)%_eq).
+  - destruct (cube_residues_seven (residue 7 p)) as [z|[o|six]].
+    + exact (Sum.inl (hc · z)%_eq).
+    + exact (Sum.inr (hc · o)%_eq).
+    + destruct t as [two|four].
+      * distinct_residues constr:(7) constr:(2) constr:(6) constr:(((hs · two)⁻¹ · hc · six)%_eq) constr:(4) constr:(0).
+      * distinct_residues constr:(7) constr:(4) constr:(6) constr:(((hs · four)⁻¹ · hc · six)%_eq) constr:(2) constr:(0).
+Defined.
+(** Cubes modulo nine of integers prime to three have residues 1 or 8. *)
+Definition reduce_nine_to_three : Residue 9 → Residue 3 :=
+  @residue_reduction 3 9 (3,refl _).
+
+Definition cube_residues_nine (x : Residue 9) :
+  Sum (reduce_nine_to_three x = residue_natural 3 0)
+    (Sum (residue_cube 9 x = residue_natural 9 1) (residue_cube 9 x = residue_natural 9 8)).
+Proof.
+  revert x. apply (residue_representatives succ_ne_zero). finite_cases ().
+  - exact (Sum.inl (residue_remainder 3 0 0 0 (refl _))).
+  - exact (Sum.inr (Sum.inl (cube_remainder 9 1 0 1 (refl _)))).
+  - exact (Sum.inr (Sum.inr (cube_remainder 9 2 0 8 (refl _)))).
+  - exact (Sum.inl (residue_remainder 3 3 1 0 (refl _))).
+  - exact (Sum.inr (Sum.inl (cube_remainder 9 4 7 1 (refl _)))).
+  - exact (Sum.inr (Sum.inr (cube_remainder 9 5 13 8 (refl _)))).
+  - exact (Sum.inl (residue_remainder 3 6 2 0 (refl _))).
+  - exact (Sum.inr (Sum.inl (cube_remainder 9 7 38 1 (refl _)))).
+  - exact (Sum.inr (Sum.inr (cube_remainder 9 8 56 8 (refl _)))).
+Defined.
+
+Definition zero_residue_product m a b (h : residue m a = residue_natural m 0) :
+  residue m (a ⊗ b) = residue_natural m 0 :=
+  (ap (λ z ↦ residue_mul m z (residue m b)) h ·
+   ap (residue m) (integer_mul_comm (of_nat 0) b · integer_mul_zero b)%_eq)%_eq.
+
+Definition unit_cube_mod_nine (a : Integer) (nonzero_class : unequal (residue 3 a) (residue_natural 3 0)) :
+  Sum (residue_cube 9 (residue 9 a) = residue_natural 9 1) (residue_cube 9 (residue 9 a) = residue_natural 9 8).
+Proof. destruct (cube_residues_nine (residue 9 a)) as [zero|h] > [exact (disprove (nonzero_class zero)) | exact h]. Defined.
+
+Definition sum_remainder m a b q r (h : a+b = r + m*q) :
+  residue_add m (residue_natural m a) (residue_natural m b) = residue_natural m r :=
+  ((ap (residue m) (of_nat_add a b))⁻¹ · residue_remainder m _ q r h)%_eq.
+
+Local Lemma sum_of_unit_cubes (u v w : Residue 9)
+  (a : Sum (u = residue_natural 9 1) (u = residue_natural 9 8))
+  (b : Sum (v = residue_natural 9 1) (v = residue_natural 9 8))
+  (c : Sum (w = residue_natural 9 1) (w = residue_natural 9 8)) :
+  unequal (residue_add 9 u v) w.
+Proof.
+  destruct a as [a|a]; destruct b as [b|b]; destruct c as [c|c].
+  all: intro h.
+  all: pose (k := ((ap (λ z ↦ residue_add 9 z v) a · ap (residue_add 9 _) b)⁻¹ · h · c)%_eq).
+  - distinct_residues constr:(9) constr:(2) constr:(1)
+      constr:(((sum_remainder 9 1 1 0 2 (refl _))⁻¹ · k)%_eq) constr:(6) constr:(7).
+  - distinct_residues constr:(9) constr:(2) constr:(8)
+      constr:(((sum_remainder 9 1 1 0 2 (refl _))⁻¹ · k)%_eq) constr:(6) constr:(0).
+  - distinct_residues constr:(9) constr:(0) constr:(1)
+      constr:(((sum_remainder 9 1 8 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(7).
+  - distinct_residues constr:(9) constr:(0) constr:(8)
+      constr:(((sum_remainder 9 1 8 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(0).
+  - distinct_residues constr:(9) constr:(0) constr:(1)
+      constr:(((sum_remainder 9 8 1 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(7).
+  - distinct_residues constr:(9) constr:(0) constr:(8)
+      constr:(((sum_remainder 9 8 1 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(0).
+  - distinct_residues constr:(9) constr:(7) constr:(1)
+      constr:(((sum_remainder 9 8 8 1 7 (refl _))⁻¹ · k)%_eq) constr:(1) constr:(7).
+  - distinct_residues constr:(9) constr:(7) constr:(8)
+      constr:(((sum_remainder 9 8 8 1 7 (refl _))⁻¹ · k)%_eq) constr:(1) constr:(0).
+Defined.
+
+Theorem fermat_cube_obstruction (a b c : Integer)
+  (nonzero : unequal (residue 3 ((a ⊗ b) ⊗ c)) (residue_natural 3 0)) :
+  unequal (((a ⊗ a) ⊗ a) ⊕ ((b ⊗ b) ⊗ b)) ((c ⊗ c) ⊗ c).
+Proof.
+  assert (za : unequal (residue 3 a) (residue_natural 3 0)).
+  { intro h. exact (nonzero (zero_residue_product 3 _ c (zero_residue_product 3 a b h))). }
+  assert (zb : unequal (residue 3 b) (residue_natural 3 0)).
+  { intro h. apply nonzero. apply (zero_residue_product 3 _ c).
+    exact (ap (residue 3) (integer_mul_comm a b) · zero_residue_product 3 b a h)%_eq. }
+  assert (zc : unequal (residue 3 c) (residue_natural 3 0)).
+  { intro h. exact (nonzero (ap (residue 3) (integer_mul_comm _ c) · zero_residue_product 3 c _ h)%_eq). }
+  intro p. exact (sum_of_unit_cubes _ _ _ (unit_cube_mod_nine a za)
+    (unit_cube_mod_nine b zb) (unit_cube_mod_nine c zc) (ap (residue 9) p)).
+Defined.

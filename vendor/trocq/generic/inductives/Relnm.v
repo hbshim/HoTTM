@@ -3,7 +3,6 @@ From Trocq.Elpi.inductives Extra Dependency "polymorphic.elpi" as polymorphic.
 From Trocq Require Import sym symK RsymK Param_lemmas mapn map4. 
 Import HoTTNotations.
 
-From elpi.apps Require Import derive derive.param2.
 
 From Trocq Require Export Stdlib Hierarchy Param_lemmas.
 Unset Uniform Inductive Parameters. 

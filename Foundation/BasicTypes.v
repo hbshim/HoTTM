@@ -33,6 +33,15 @@ Module Sum.
 End Sum.
 Export Sum (Sum).
 
+Module List.
+  Inductive List@{u} (A : Type@{u}) : Type@{u} :=
+  | nil : List A
+  | cons : A → List A → List A.
+
+  Arguments nil {A}.
+  Arguments cons {A} _ _.
+End List.
+
 Inductive Zero: Type := .
 Bind Scope type_scope with Zero.
 
@@ -56,13 +65,24 @@ Module Nat.
   | zero: Nat
   | succ: Nat → Nat.
 
+  Fixpoint add (n m : Nat) : Nat :=
+    match n with zero => m | succ k => succ (add k m) end.
+
   Inductive Fin : Nat → Type :=
   | first {n:Nat} : Fin (succ n)
   | next {n:Nat} : Fin n → Fin (succ n).
 
+  Definition fin_empty (i : Fin zero) : Zero :=
+    @Fin_rect (λ n _ ↦ Nat_rect (λ _ ↦ Type) Zero (λ _ _ ↦ One) n)
+      (λ _ ↦ One.pt) (λ _ _ _ ↦ One.pt) zero i.
+
 End Nat.
 Export Nat (Nat).
 Export Nat (Fin).
+
+(* A constant family presents the ordinary product. Its named head also
+   distinguishes a componentwise map from a map of dependent sums. *)
+Definition product@{u} (A B : Type@{u}) : Type@{u} := Sig.Sig@{u} A (λ _ ↦ B).
 
 Module BasicTypeNotations.
   Notation "'id' A" := (fun x : A => x)
@@ -78,7 +98,7 @@ Module BasicTypeNotations.
     (Sig.Sig _ (fun x => .. (Sig.Sig _ (fun y => B)) .. )) (only parsing) : type_scope.
 
   Notation "A '×' B" :=
-    (Sig.Sig A (fun (_:A) => B)): type_scope.
+    (product A B): type_scope.
 
   Notation "x .1" :=
     (Sig.pr1 x) : core_scope.

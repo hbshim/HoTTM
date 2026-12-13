@@ -11,7 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect Setoid.
+From HoTTM Require Import Foundation.
 From Trocq Require Import Stdlib Trocq.
 
 Set Universe Polymorphism.
@@ -20,17 +20,14 @@ Declare Scope int_scope.
 Delimit Scope int_scope with int.
 
 Axiom (int : Type) (zero : int) (add : int -> int -> int) (p : int).
-Axiom (eqmodp : int -> int -> Prop).
+Axiom (eqmodp : int -> int -> Type).
 Notation "x + y" := (add x%int y%int) : int_scope.
 Notation "x == y" := (eqmodp x%int y%int)
   (format "x  ==  y", at level 70) : int_scope.
 
-#[local] Axiom (eqp_refl : Reflexive eqmodp).
-Existing Instance eqp_refl.
-#[local] Axiom (eqp_sym : Symmetric eqmodp).
-Existing Instance eqp_sym.
-#[local] Axiom (eqp_trans : Transitive eqmodp).
-Existing Instance eqp_trans.
+#[local] Axiom (eqp_refl : ReflexiveRelation.pred eqmodp).
+#[local] Axiom (eqp_sym : SymmetricRelation.pred eqmodp).
+#[local] Axiom (eqp_trans : TransitiveRelation.pred eqmodp).
 
 #[local] Axiom add_morph :
   forall m m' : int, (m == m')%int ->
@@ -42,8 +39,8 @@ Definition eqmodp_morph :
   forall n n' : int, (n == n')%int ->
   (m' == n')%int -> (m == n)%int.
 Proof.
-move=> m m' Rm n n' Rn Rmn.
-exact (eqp_trans _ _ _ Rm (eqp_trans _ _ _ Rmn (eqp_sym _ _ Rn))).
+  intros m m' Rm n n' Rn Rmn.
+  exact (eqp_trans _ _ _ Rm (eqp_trans _ _ _ Rmn (eqp_sym _ _ Rn))).
 Qed.
 
 Lemma eqmodp01 :
@@ -51,10 +48,10 @@ Lemma eqmodp01 :
   forall n n' : int, (n == n')%int ->
   Param01.Rel (m == n)%int (m' == n')%int.
 Proof.
-move=> m m' Rm n n' Rn.
-apply: (@Param01.BuildRel (m == n)%int (m' == n')%int (fun _ _ => unit)).
+  intros m m' Rm n n' Rn.
+  apply (@Param01.BuildRel (m == n)%int (m' == n')%int (fun _ _ => BasicTypes.One.One)).
 - constructor.
-- by constructor => mn; apply (eqmodp_morph _ _ Rm _ _ Rn).
+- constructor. intro mn. exact (eqmodp_morph _ _ Rm _ _ Rn mn).
 Qed.
 
 Trocq Use eqmodp01 add_morph.

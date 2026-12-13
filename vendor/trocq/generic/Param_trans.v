@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
-Require Import Stdlib Hierarchy Common Param_lemmas.
+From Trocq Require Import Stdlib Hierarchy Common Param_lemmas.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
@@ -23,8 +22,12 @@ Import HoTTNotations.
  * makes some proofs easier cf example in Vector_tuple.v
  *)
 
-Definition R_trans {A B C : Type} (R1 : A -> B -> Type) (R2 : B -> C -> Type) : A -> C -> Type :=
-  fun a c => BasicTypes.Sig.Sig B (fun b => BasicTypes.Sig.Sig (R1 a b) (fun _ => R2 b c)).
+(* Preserve the public universe instance. The middle object and its two
+   witnesses inhabit the indicated dependent-sum universes. *)
+Definition R_trans@{a b c r s out total pair | b <= total, r <= pair, s <= pair, total <= out, pair <= total}
+  {A : Type@{a}} {B : Type@{b}} {C : Type@{c}}
+  (R1 : A -> B -> Type@{r}) (R2 : B -> C -> Type@{s}) : A -> C -> Type@{out} :=
+  Graphs.relation_composite@{a b c r s pair total} R1 R2.
 
 Definition map_trans {A B C : Type} (R1 : Param10.Rel A B) (R2 : Param10.Rel B C) : A -> C :=
   map R2 o map R1.
@@ -34,23 +37,23 @@ Definition map_in_R_trans {A B C : Type} (R1 : Param2a0.Rel A B) (R2 : Param2a0.
 Proof.
   intros a c e; exists (map R1 a); split.
   - apply (map_in_R R1); exact idpath.
-  - apply (map_in_R R2); exact: e.
+  - apply (map_in_R R2); exact e.
 Defined.
 
 Definition R_in_map_trans {A B C : Type} (R1 : Param2b0.Rel A B) (R2 : Param2b0.Rel B C) :
   forall (a : A) (c : C), R_trans R1 R2 a c -> map_trans R1 R2 a = c.
 Proof.
   intros a c [b [r1 r2]]; apply R_in_map.
-  exact: (Equality.transport (fun x => R2 x c) (R_in_map R1 a b r1)^).
+  exact (Equality.transport (fun x => R2 x c) (R_in_map R1 a b r1)^ r2).
 Defined.
 
 Definition R_in_mapK_trans {A B C : Type} (R1 : Param40.Rel A B) (R2 : Param40.Rel B C) :
   forall (a : A) (c : C) (r : R_trans R1 R2 a c),
     map_in_R_trans R1 R2 a c (R_in_map_trans R1 R2 a c r) = r.
 Proof.
-  move=> a c [b [ab bc]].
-  rewrite /map_in_R_trans /R_in_map_trans.
-  elim /(ind_map R1): _ in bc *.
+  intros a c [b [ab bc]].
+  unfold map_in_R_trans, R_in_map_trans.
+  revert bc. pattern b, ab, (R_in_map R1 a b ab). apply (ind_map R1 a). intro bc.
   cbn [Equality.Eq.inv Equality.transport].
   exact (Equality.ap (fun z => (map R1 a; (map_in_R R1 a _ idpath; z)))
              (R_in_mapK R2 _ _ bc)).
@@ -67,7 +70,7 @@ Proof. constructor. exact (map_trans R1 R2). Defined.
 Definition Map2a_trans {A B C : Type} (R1 : Param2a0.Rel A B) (R2 : Param2a0.Rel B C) :
   Map2a.Has (R_trans R1 R2).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (map_trans R1 R2).
   - exact (map_in_R_trans R1 R2).
 Defined.
@@ -75,7 +78,7 @@ Defined.
 Definition Map2b_trans {A B C : Type} (R1 : Param2b0.Rel A B) (R2 : Param2b0.Rel B C) :
   Map2b.Has (R_trans R1 R2).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (map_trans R1 R2).
   - exact (R_in_map_trans R1 R2).
 Defined.
@@ -83,7 +86,7 @@ Defined.
 Definition Map3_trans {A B C : Type} (R1 : Param30.Rel A B) (R2 : Param30.Rel B C) :
   Map3.Has (R_trans R1 R2).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (map_trans R1 R2).
   - exact (map_in_R_trans R1 R2).
   - exact (R_in_map_trans R1 R2).
@@ -92,7 +95,7 @@ Defined.
 Definition Map4_trans {A B C : Type} (R1 : Param40.Rel A B) (R2 : Param40.Rel B C) :
   Map4.Has (R_trans R1 R2).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (map_trans R1 R2).
   - exact (map_in_R_trans R1 R2).
   - exact (R_in_map_trans R1 R2).
@@ -105,7 +108,7 @@ Definition R_trans_sym {A B C : Type} (R1 : Param00.Rel A B) (R2 : Param00.Rel B
 Proof.
   intros c a.
   unfold sym_rel, R_trans.
-  unshelve eexists _, _.
+  refine '(BasicTypes.Sig.pair _ {| Homotopy.rinv := _; Homotopy.isrinv := _ |}).
   - intros [b [r2 r1]]. exact (b; (r1; r2)).
   - intros [b [r1 r2]]. exact (b; (r2; r1)).
   - intros [b [r2 r1]]; exact idpath.
@@ -114,10 +117,10 @@ Defined.
 Definition Param44_trans {A B C : Type} : Param44.Rel A B -> Param44.Rel B C -> Param44.Rel A C.
 Proof.
   intros R1 R2.
-  unshelve econstructor.
+  construct.
   - exact (R_trans R1 R2).
   - exact (Map4_trans R1 R2).
-  - unshelve eapply (@eq_Map4 _ _ (sym_rel (R_trans R1 R2)) (R_trans (sym_rel R2) (sym_rel R1))).
+  - refine '(@eq_Map4 _ _ (sym_rel (R_trans R1 R2)) (R_trans (sym_rel R2) (sym_rel R1)) _ _).
     + exact (R_trans_sym R1 R2).
     + exact (Map4_trans (Param44_sym B C R2) (Param44_sym A B R1)).
 Defined.
@@ -126,10 +129,10 @@ Definition Param42b_trans {A B C : Type} :
   Param42b.Rel A B -> Param42b.Rel B C -> Param42b.Rel A C.
 Proof.
   intros R1 R2.
-  unshelve econstructor.
+  construct.
   - exact (R_trans R1 R2).
   - exact (@Map4_trans A B C R1 R2).
-  - unshelve eapply (@eq_Map2b _ _ (sym_rel (R_trans R1 R2)) (R_trans (sym_rel R2) (sym_rel R1))).
+  - refine '(@eq_Map2b _ _ (sym_rel (R_trans R1 R2)) (R_trans (sym_rel R2) (sym_rel R1)) _ _).
     + exact (R_trans_sym R1 R2).
     + exact (Map2b_trans (Param02b_sym B C R2) (Param02b_sym A B R1)).
 Defined.

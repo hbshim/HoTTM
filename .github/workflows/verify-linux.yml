@@ -29,6 +29,8 @@ jobs:
           git checkout --quiet --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain)"
+          test -z "$(git ls-files -- '**/.DS_Store' '**/.rocq-documentation.el' '**/.gitignore' '**/AGENTS.md' \
+            '.DS_Store' '.rocq-documentation.el' '.gitignore' 'AGENTS.md')"
           test -z "$(find . -type f \( -name '*.vo' -o -name '*.cmxs' \) -print -quit)"
           build_root=$(mktemp -d "$RUNNER_TEMP/hottm.XXXXXXXX")
           test -z "$(ls -A "$build_root")"

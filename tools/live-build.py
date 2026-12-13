@@ -39,9 +39,9 @@ BOOTSTRAP_SOURCES = (
     *("Infra/Tactics/" + name + ".v" for name in (
         "TacticEnv", "Concat", "refl", "lhs", "rhs", "inverse", "construct",
         "pathelim", "sig_eq_elim", "contradiction", "ua", "cancel_concat",
-        "simplify_concat", "eq_elim", "All",
+        "simplify_concat", "eq_elim", "rewrite", "All",
     )),
-    "Foundation/Notations.v", "Foundation/BasicTypes.v", "Infra/Datatypes.v",
+    "Foundation/Notations.v", "Foundation/BasicTypes.v",
     "Infra/RocqNumberBridge.v", "Foundation/Equality.v", "Foundation/Homotopy.v",
     "Foundation/Graphs.v", "Foundation/Categories.v", "Foundation/GroupoidAlgebra.v",
     "Foundation/BaseChange.v", "Foundation/EqualityAlgebra.v", "Foundation/DependentEquality.v",

@@ -11,7 +11,6 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Import elpi.
 From Trocq Require Import Param.
 
 From Trocq.Elpi Extra Dependency "vernac.elpi" as vernac.

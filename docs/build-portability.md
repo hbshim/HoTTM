@@ -37,6 +37,8 @@ unset HOTTM_BUILD_ROOT
 
 Share source files and the lockfile across checkouts. Each machine builds its own Rocq objects and native plugins. Keep any `HOTTM_BUILD_ROOT` override on local storage outside the source tree. To locate a checkout’s ordinary cache, run `nix develop --command python3 tools/live-build.py --print-build-root`.
 
+The integration target exercises the native modular arithmetic and finite tuple examples. The four original Mathematical Components case studies are preserved as upstream references. HoTTM’s verification environment builds their native counterparts using the pinned foundation. [Mathematical applications](../Tests/Integration/ModularTransfer.v)
+
 The GitHub-hosted Linux job checks out the triggering commit in an empty working directory and uses a fresh HoTTM cache. Its kernel step rechecks the compiled mathematics, plugins’ Rocq clients, regressions and executable guides. The isolated Trocq suite checks its private installation separately. The same workflow runs on `verify/candidate-*` branches and on `main`. [Linux verification](../.github/workflows/verify-linux.yml) · [Kernel check](../Tests/Integration/check-libraries.py)
 
 ## Troubleshooting
@@ -44,3 +46,5 @@ The GitHub-hosted Linux job checks out the triggering commit in an empty working
 - A missing declaration after a source edit also merits a source check. Verify the defining module and its consumers are from the same revision. A fresh build reproduces a removed name even if a previous checkout compiled.
 - If Dune reports a split external-theory path, choose a machine-local `HOTTM_BUILD_ROOT` without spaces. The source checkout itself may contain spaces.
 - The flake exposes shells where the locked packages provide a native OCaml compiler, Findlib and Rocq-Elpi. On systems without a shell, `nix develop` reports the missing platform output. For an independently provisioned compatible toolchain, Make accepts `TROCQ_BUILD_ROCQPATH` and `TROCQ_BUILD_OCAMLPATH` for the external Rocq and Findlib installations. [Makefile](../Makefile)
+
+The independent kernel check also compiles the maintained Trocq examples in a temporary directory and checks foreign references in types, transparent bodies and opaque proofs. [Dependency inventory](external-dependencies.md)

@@ -1,5 +1,4 @@
 From HoTTM.Foundation Require Import Equality.
-Require Corelib.Init.Logic.
 
 Section BasicInterfaces.
   Universes u v.
@@ -57,11 +56,6 @@ Section Reflexivity.
     match p with refl z => z end.
   Example pattern_computes : from_pattern (refl a) = a := refl a.
 End Reflexivity.
-
-Module NativeReflexivity.
-  Example native_reflexivity (A : Type) (a : A) : @Corelib.Init.Logic.eq A a a.
-  Proof. Fail refl. Fail refl a. reflexivity. Qed.
-End NativeReflexivity.
 
 From HoTTM.Foundation Require Import DependentEquality.
 
@@ -210,6 +204,10 @@ Section Numerals.
   Example unit_point : 1%type := One.pt.
   Example bit_pair : 2%type × 2%type := (0_2, 1_2).
   Example natural_two : 2%nat = Nat.succ (Nat.succ Nat.zero) := refl _.
+  Example binary_zero : 0%binNat = binZero := refl _.
+  Example binary_decimal_hex : 0xFFFFFFFFFFFFFFFF%binNat = 18446744073709551615%binNat := refl _.
+  Example binary_roundtrip : RocqNumberBridge.BinaryDigits.read (RocqNumberBridge.BinaryDigits.write 65537%binNat) = 65537%binNat := refl _.
+  Fail Definition negative_binary : BinNat := (-1)%binNat.
   Example finite_two : Fin 2%nat := Nat.next Nat.first.
   Example natural_sum : (1 + 1)%nat = 2%nat := refl _.
   Example type_sum : (1 + 1)%type := Sum.inl One.pt.

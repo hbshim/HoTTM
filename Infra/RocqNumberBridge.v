@@ -1,13 +1,14 @@
 (** Rocq reads a numeral as a decimal or hexadecimal digit representation.
     The registrations below give its parser the digit constructors under [-noinit].
     [Number Notation] supplies the conversions between those representations and
-    HoTTM's [Nat]. The scope selects decimal or hexadecimal printing. *)
+    HoTTM’s unary and binary naturals. The scope selects the output format.
+    These readers and printers precede equality and univalence. *)
 (************************************************************************)
 (* Portions derived from The Rocq Prover.                               *)
 (* Copyright INRIA, CNRS and contributors.                              *)
 (* See the upstream version history and CREDITS for authors and dates.  *)
 (*                                                                      *)
-(* HoTTM modifications, 2026-12-09 and 2026-12-12.                      *)
+(* HoTTM modifications, 2026-12-09 through 2026-12-13.                      *)
 (* Adapted numeral registrations and conversions for HoTTM's Nat and    *)
 (* integrated decimal and hexadecimal digit operations.                 *)
 (*                                                                      *)
@@ -17,7 +18,15 @@
 (* Upstream: https://github.com/rocq-prover/rocq                        *)
 (************************************************************************)
 
-From HoTTM.Infra Require Export Datatypes.
+From HoTTM.Foundation Require Export BasicTypes.
+
+(** The signed digit readers return [Some n] or [None] under [-noinit]. *)
+Inductive option (A:Type) : Type :=
+  | Some : A → option A
+  | None : option A.
+
+Arguments Some {A} a.
+Arguments None {A}.
 
 Import BasicTypes.Nat.
 Local Notation O := zero.
@@ -217,6 +226,16 @@ Definition strip_signed_trailing_zeros d : int × ℕ :=
   | dNeg d => let (r, n) := strip_trailing_zeros d in Sig.pair (dNeg r) n
   end.
 
+Fixpoint successor (d:uint) :=
+  match d with
+  | DNil => D1 DNil
+  | D0 d => D1 d | D1 d => D2 d
+  | D2 d => D3 d | D3 d => D4 d
+  | D4 d => D5 d | D5 d => D6 d
+  | D6 d => D7 d | D7 d => D8 d
+  | D8 d => D9 d | D9 d => D0 (successor d)
+  end.
+
 Fixpoint double d :=
   match d with
   | DNil => DNil
@@ -406,65 +425,58 @@ End HexadecimalDigits.
   to_num_int:                        ℕ → num_int
 *)
 
-Definition of_uint (d:uint) :=
-  let fix of_uint_acc (d:uint)(acc:ℕ) :=
-    let ten := (S (S (S (S (S (S (S (S (S (S O)))))))))) in
-    match d with
-    | DNil => acc
-    | D0 d => of_uint_acc d (tail_mul ten acc)
-    | D1 d => of_uint_acc d (S (tail_mul ten acc))
-    | D2 d => of_uint_acc d (S (S (tail_mul ten acc)))
-    | D3 d => of_uint_acc d (S (S (S (tail_mul ten acc))))
-    | D4 d => of_uint_acc d (S (S (S (S (tail_mul ten acc)))))
-    | D5 d => of_uint_acc d (S (S (S (S (S (tail_mul ten acc))))))
-    | D6 d => of_uint_acc d (S (S (S (S (S (S (tail_mul ten acc)))))))
-    | D7 d => of_uint_acc d (S (S (S (S (S (S (S (tail_mul ten acc))))))))
-    | D8 d => of_uint_acc d (S (S (S (S (S (S (S (S (tail_mul ten acc)))))))))
-    | D9 d => of_uint_acc d (S (S (S (S (S (S (S (S (S (tail_mul ten acc))))))))))
-    end in
-  (of_uint_acc d O).
+Fixpoint fold_uint {A : Type} (shift next : A → A) (acc : A) (d : uint) : A :=
+  match d with
+  | DNil => acc
+  | D0 rest => fold_uint shift next (shift acc) rest
+  | D1 rest => fold_uint shift next (next (shift acc)) rest
+  | D2 rest => fold_uint shift next (next (next (shift acc))) rest
+  | D3 rest => fold_uint shift next (next (next (next (shift acc)))) rest
+  | D4 rest => fold_uint shift next (next (next (next (next (shift acc))))) rest
+  | D5 rest => fold_uint shift next (next (next (next (next (next (shift acc)))))) rest
+  | D6 rest => fold_uint shift next (next (next (next (next (next (next (shift acc))))))) rest
+  | D7 rest => fold_uint shift next (next (next (next (next (next (next (next (shift acc)))))))) rest
+  | D8 rest => fold_uint shift next (next (next (next (next (next (next (next (next (shift acc))))))))) rest
+  | D9 rest => fold_uint shift next (next (next (next (next (next (next (next (next (next (shift acc)))))))))) rest
+  end.
+
+Definition of_uint (d : uint) : ℕ :=
+  let ten := S (S (S (S (S (S (S (S (S (S (O)))))))))) in
+  fold_uint (tail_mul ten) S O d.
 
 Fixpoint to_uint_little (n:ℕ) (acc:uint) :=
-  let fix succ (d:uint) :=
-    match d with
-    | DNil => D1 DNil
-    | D0 d => D1 d | D1 d => D2 d
-    | D2 d => D3 d | D3 d => D4 d
-    | D4 d => D5 d | D5 d => D6 d
-    | D6 d => D7 d | D7 d => D8 d
-    | D8 d => D9 d | D9 d => D0 (succ d)
-    end in
   match n with
   | O => acc
-  | S n => to_uint_little n (succ acc)
+  | S n => to_uint_little n (DecimalDigits.successor acc)
   end.
 
 Definition to_uint (n:ℕ) : uint :=
   DecimalDigits.reverse_digits (to_uint_little n (D0 DNil)).
 
-Definition of_hexadecimal_uint (d:hexadecimal_uint) :=
-  let fix of_hexadecimal_uint_acc (d:hexadecimal_uint)(acc:ℕ) :=
-    let sixteen := (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S O)))))))))))))))) in
-    match d with
-    | xNil => acc
-    | x0 d => of_hexadecimal_uint_acc d (tail_mul sixteen acc)
-    | x1 d => of_hexadecimal_uint_acc d (S (tail_mul sixteen acc))
-    | x2 d => of_hexadecimal_uint_acc d (S (S (tail_mul sixteen acc)))
-    | x3 d => of_hexadecimal_uint_acc d (S (S (S (tail_mul sixteen acc))))
-    | x4 d => of_hexadecimal_uint_acc d (S (S (S (S (tail_mul sixteen acc)))))
-    | x5 d => of_hexadecimal_uint_acc d (S (S (S (S (S (tail_mul sixteen acc))))))
-    | x6 d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (tail_mul sixteen acc)))))))
-    | x7 d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (tail_mul sixteen acc))))))))
-    | x8 d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (tail_mul sixteen acc)))))))))
-    | x9 d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (S (tail_mul sixteen acc))))))))))
-    | xa d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (S (S (tail_mul sixteen acc)))))))))))
-    | xb d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (S (S (S (tail_mul sixteen acc))))))))))))
-    | xc d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (S (S (S (S (tail_mul sixteen acc)))))))))))))
-    | xd d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (S (S (S (S (S (tail_mul sixteen acc))))))))))))))
-    | xe d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (S (S (S (S (S (S (tail_mul sixteen acc)))))))))))))))
-    | xf d => of_hexadecimal_uint_acc d (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (tail_mul sixteen acc))))))))))))))))
-    end in
-  (of_hexadecimal_uint_acc d O).
+Fixpoint fold_hexadecimal_uint {A : Type} (shift next : A → A) (acc : A) (d : hexadecimal_uint) : A :=
+  match d with
+  | xNil => acc
+  | x0 rest => fold_hexadecimal_uint shift next (shift acc) rest
+  | x1 rest => fold_hexadecimal_uint shift next (next (shift acc)) rest
+  | x2 rest => fold_hexadecimal_uint shift next (next (next (shift acc))) rest
+  | x3 rest => fold_hexadecimal_uint shift next (next (next (next (shift acc)))) rest
+  | x4 rest => fold_hexadecimal_uint shift next (next (next (next (next (shift acc))))) rest
+  | x5 rest => fold_hexadecimal_uint shift next (next (next (next (next (next (shift acc)))))) rest
+  | x6 rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (shift acc))))))) rest
+  | x7 rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (shift acc)))))))) rest
+  | x8 rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (shift acc))))))))) rest
+  | x9 rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (next (shift acc)))))))))) rest
+  | xa rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (next (next (shift acc))))))))))) rest
+  | xb rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (next (next (next (shift acc)))))))))))) rest
+  | xc rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (next (next (next (next (shift acc))))))))))))) rest
+  | xd rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (next (next (next (next (next (shift acc)))))))))))))) rest
+  | xe rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (next (next (next (next (next (next (shift acc))))))))))))))) rest
+  | xf rest => fold_hexadecimal_uint shift next (next (next (next (next (next (next (next (next (next (next (next (next (next (next (next (shift acc)))))))))))))))) rest
+  end.
+
+Definition of_hexadecimal_uint (d : hexadecimal_uint) : ℕ :=
+  let sixteen := S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (O)))))))))))))))) in
+  fold_hexadecimal_uint (tail_mul sixteen) S O d.
 
 Fixpoint to_hexadecimal_uint_little (n:ℕ) (acc:hexadecimal_uint): hexadecimal_uint :=
   let fix succ (d:hexadecimal_uint): hexadecimal_uint :=
@@ -541,6 +553,75 @@ Delimit Scope hex_nat_scope with hexnat.
 
 Number Notation Nat    of_num_uint            to_num_hex_uint
   (abstract after 5000) : hex_nat_scope.
+
+Inductive BinPositive : Type :=
+| binOne : BinPositive
+| binEven : BinPositive → BinPositive (* p ↦ 2p *)
+| binOdd : BinPositive → BinPositive. (* p ↦ 2p+1 *)
+
+Inductive BinNat : Type :=
+| binZero : BinNat
+| binPos : BinPositive → BinNat.
+
+Declare Scope binNat_scope.
+Delimit Scope binNat_scope with binNat.
+Bind Scope binNat_scope with BinNat.
+
+(* Rocq can read a total conversion on HoTTM's registered unsigned digit
+   strings. Decimal and hexadecimal input both accumulate directly in binary. *)
+Module BinaryDigits.
+  Fixpoint positive_succ (p : BinPositive) : BinPositive :=
+    match p with
+    | binOne => binEven binOne
+    | binEven q => binOdd q
+    | binOdd q => binEven (positive_succ q)
+    end.
+
+  Fixpoint positive_add (p q : BinPositive) : BinPositive :=
+    match p, q with
+    | binOne, _ => positive_succ q
+    | _, binOne => positive_succ p
+    | binEven x, binEven y => binEven (positive_add x y)
+    | binEven x, binOdd y | binOdd x, binEven y => binOdd (positive_add x y)
+    | binOdd x, binOdd y => binEven (positive_succ (positive_add x y))
+    end.
+
+  Definition successor (n : BinNat) : BinNat :=
+    match n with binZero => binPos binOne | binPos p => binPos (positive_succ p) end.
+
+  Definition times_ten (n : BinNat) : BinNat :=
+    match n with
+    | binZero => binZero
+    | binPos p => binPos (binEven (positive_add p (binEven (binEven p))))
+    end.
+
+  Definition times_sixteen (n : BinNat) : BinNat :=
+    match n with
+    | binZero => binZero
+    | binPos p => binPos (binEven (binEven (binEven (binEven p))))
+    end.
+
+  Definition read (d : num_uint) : BinNat :=
+    match d with
+    | UIntDecimal ds => fold_uint times_ten successor binZero ds
+    | UIntHexadecimal ds => fold_hexadecimal_uint times_sixteen successor binZero ds
+    end.
+
+  Fixpoint little_decimal (p : BinPositive) : uint :=
+    match p with
+    | binOne => D1 DNil
+    | binEven q => DecimalDigits.double (little_decimal q)
+    | binOdd q => DecimalDigits.double_succ (little_decimal q)
+    end.
+
+  Definition write (n : BinNat) : num_uint :=
+    UIntDecimal (match n with
+                 | binZero => D0 DNil
+                 | binPos p => DecimalDigits.reverse_digits (little_decimal p)
+                 end).
+End BinaryDigits.
+
+Number Notation BinNat BinaryDigits.read BinaryDigits.write : binNat_scope.
 
 (* Arguments of_uint             d%_uint_scope. *)
 (* Definition num_uint_of_num_uint (i:num_uint) := i. *)

@@ -2,4 +2,4 @@
 From Ltac2 Require Export Ltac2.
 From HoTTM.Infra.Tactics Require Export
   refl lhs rhs inverse construct pathelim sig_eq_elim contradiction ua
-  cancel_concat simplify_concat eq_elim.
+  cancel_concat simplify_concat eq_elim rewrite.

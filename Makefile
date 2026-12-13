@@ -63,7 +63,7 @@ _integration:
 		Tests/Integration/CategoricalAlgebra.vo Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
 		Tests/Integration/FoundationalReduction.vo Tests/Integration/Concatenation.vo Tests/Integration/IdentityAndTruncation.vo \
 		Tests/Integration/FunctionExtensionality.vo Tests/Integration/NativeMathematics.vo Tests/Integration/NativeReplacements.vo \
-		Tests/Integration/GeneralTopology.vo Tests/TrocqTest.vo
+		Tests/Integration/GeneralTopology.vo Tests/Integration/ModularTransfer.vo Tests/Integration/SyntheticRewrite.vo Tests/TrocqTest.vo
 	rocq repl -q -noinit -batch -R "$(DUNE_BUILD_DIR)/default" HoTTM \
 		-l Tests/Integration/Exports.v -l Tests/Integration/MathematicalStructures.v \
 		-l Tests/Integration/Predicates.v -l Tests/Integration/InverseStructures.v \
@@ -74,7 +74,7 @@ _integration:
 	python3 Tests/HIT/audit.py
 
 _check-kernel: _all
-	python3 Tests/Integration/check-libraries.py
+	python3 -B Tests/Integration/check-libraries.py
 
 check: check-isolated
 

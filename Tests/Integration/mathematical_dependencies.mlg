@@ -1,0 +1,58 @@
+DECLARE PLUGIN "hottm-term-audit.plugin"
+
+{
+open Names
+open Declarations
+
+(* Inspect the compiled types, constructor types and bodies, including opaque proofs.
+   Cases and primitive projections also carry a global reference outside their subterms. *)
+let report ~opaque_access =
+  let env = Global.env () in
+  let out = open_out (Sys.getenv "HOTTM_TERM_REFERENCES") in
+  let own s = List.exists (fun p -> String.starts_with ~prefix:p s) (String.split_on_char ':' (Sys.getenv "HOTTM_TERM_ROOTS")) in
+  let constant c = KerName.to_string (Constant.canonical c) in
+  let name (m,i) ctor =
+    let p = (Environ.lookup_mind m env).mind_packets.(i) in
+    let label = match ctor with None -> p.mind_typename | Some k -> p.mind_consnames.(k-1) in
+    ModPath.to_string (KerName.modpath (MutInd.canonical m)) ^ "." ^ Id.to_string label in
+  let references term =
+    let refs = ref GlobRef.Set_env.empty in
+    let add r = refs := GlobRef.Set_env.add r !refs in
+    let rec visit t =
+      let open Constr in
+      (match kind t with
+       | Const (c,_) -> add (GlobRef.ConstRef c)
+       | Ind (i,_) -> add (GlobRef.IndRef i)
+       | Construct (c,_) -> add (GlobRef.ConstructRef c)
+       | Case (ci,_,_,_,_,_,_) -> add (GlobRef.IndRef ci.ci_ind)
+       | Proj (p,_,_) -> add (GlobRef.ConstRef (Projection.constant p))
+       | _ -> ());
+      iter visit t in
+    visit term;
+    GlobRef.Set_env.elements !refs |> List.map (function
+      | GlobRef.ConstRef c -> constant c
+      | GlobRef.IndRef i -> name i None
+      | GlobRef.ConstructRef (i,k) -> name i (Some k)
+      | GlobRef.VarRef x -> Id.to_string x) in
+  let emit owner what term =
+    Printf.fprintf out "%s\t%s\t%s\n" owner what (String.concat " " (references term)) in
+  Fun.protect ~finally:(fun () -> close_out out) (fun () ->
+    Environ.fold_constants (fun c d () ->
+      let owner = constant c in
+      if own owner then begin
+        emit owner "type" d.const_type;
+        match Global.body_of_constant_body opaque_access d with
+        | None -> ()
+        | Some (body,_,_) -> emit owner (if Declareops.is_opaque d then "opaque" else "body") body
+      end) env ();
+    Environ.fold_inductives (fun m d () ->
+      Array.iteri (fun i p ->
+        let owner = name (m,i) None in
+        if own owner then begin
+          emit owner "inductive" p.mind_user_arity;
+          Array.iteri (fun k ty -> emit (name (m,i) (Some (k+1))) "constructor" ty) p.mind_user_lc
+        end) d.mind_packets) env ())
+}
+VERNAC COMMAND EXTEND InspectTermReferences CLASSIFIED AS QUERY STATE opaque_access
+| [ "Inspect" "Term" "References" ] -> { report }
+END

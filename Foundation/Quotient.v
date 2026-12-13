@@ -42,10 +42,11 @@ Arguments cocone {A R a b} r.
 Definition prop_is_set {A : Type} (h : isProp A) : isSet A :=
   λ x y ↦ hProp.witness (contr_is_hprop (@eq_in_contr (Build_Contr A x (h x)) x y)).
 
-Definition forall_is_set {A : Type} {B : A → Type} (h : ∏ x, isSet (B x)) : isSet (∏ x, B x).
+Definition forall_is_set@{i j k u | i <= k, j <= k, k < u} {A : Type@{i}} {B : A → Type@{j}}
+  (h : ∏ x, isSet@{j} (B x)) : isSet@{k} (∏ x, B x).
 Proof.
-  intros f g p q. apply (equiv_injective (Equivalence.happly_equivalence f g)).
-  trocq_path (funext (happly p) (happly q)). intro x. apply h.
+  intros f g p q. apply (equiv_injective (Equivalence.happly_equivalence@{i j k u} f g)).
+  rewrite <- (funext@{i j k u} (happly p) (happly q)). intro x. apply h.
 Defined.
 
 Definition quotient_ind_prop {A} {R : A → A → Type} (P : SetQuotient R → hProp)

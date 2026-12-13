@@ -53,8 +53,10 @@ STAGES = [
     ("Infra/Tactics/All", "Ltac2 Check TacticEnv.term."),
     ("Foundation/Notations", "Check (∏ A : Type, A)."),
     ("Foundation/BasicTypes", PREDICATES),
-    ("Infra/Datatypes", "Check @Datatypes.Some."),
-    ("Infra/RocqNumberBridge", "Check (10%nat : ℕ). Check (0xA%hexnat : ℕ). "
+    ("Infra/RocqNumberBridge", "Check (10%nat : ℕ). Check (0xA%hexnat : ℕ). Check (0xA%binNat : BinNat). "
+                              "Definition optional {A : Type} (x : option A) : RocqNumberBridge.option A := x. "
+                              "Check (fun A (a : A) => (Some a : RocqNumberBridge.option A)). "
+                              "Check (@None : forall A : Type, RocqNumberBridge.option A). Check @option_rect. "
                               "Check RocqNumberBridge.DecimalDigits.digit_count. "
                               "Check RocqNumberBridge.HexadecimalDigits.digit_count."),
     ("Foundation/Equality", EQUALITY),
@@ -94,7 +96,7 @@ Qed."""),
 
 # These implementations compile separately and enter the public environment here.
 EARLY_TACTICS = ("refl lhs rhs inverse construct pathelim sig_eq_elim contradiction ua "
-                "cancel_concat simplify_concat eq_elim").split()
+                "cancel_concat simplify_concat eq_elim rewrite").split()
 SUPPORT = {"Infra/Tactics/All": ["HoTTM.Infra.Tactics." + name for name in EARLY_TACTICS],
            "Foundation/FreeEqGrpd": ["HoTTM.Infra.Tactics.elim"]}
 
@@ -138,7 +140,14 @@ def main():
             module = "HoTTM." + path.replace("/", ".")
             use = "From HoTTM Require Import Foundation." if path == "Foundation" else f"Require Import {module}."
             examples.append(example)
-            client.write_text(use + "\n" + "\n".join(examples))
+            boundary = ""
+            if path == "Infra/RocqNumberBridge":
+                boundary = """Fail Check Equality.eq.
+Fail Check Equivalence.ua.
+Check (fun P : BinNat -> Type => fun h : P 0xFFFFFFFFFFFFFFFF%binNat =>
+  (h : P (BinaryDigits.read (BinaryDigits.write 18446744073709551615%binNat)))).
+"""
+            client.write_text(use + "\n" + boundary + "\n".join(examples))
             subprocess.run(["rocq", "repl", "-batch", *flags, "-l", client], check=True, stdout=subprocess.DEVNULL)
             previous = [module]
         subprocess.run(["rocq", "c", *flags, client], cwd=tmp, check=True, stdout=subprocess.DEVNULL)

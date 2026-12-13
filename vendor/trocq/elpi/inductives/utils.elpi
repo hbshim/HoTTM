@@ -1,6 +1,6 @@
 namespace derive.algo-utils {
 
-% projK-db and isK-db in Rocq-Elpi 3.x store [global Ref] even for a
+% Projector entries in Rocq-Elpi 3.x store [global Ref] even for a
 % polymorphic declaration. Read that database encoding before constructing a
 % Rocq term, so each use gets its own valid universe instance.
 func fresh-db-term term -> term.
@@ -15,6 +15,15 @@ constructor-path Ty I Args K KArgs L A B :-
   whd T [] Head Args, coq.term->gref Head (indt I),
   whd A [] Left KArgs, coq.term->gref Left (indc K),
   whd B [] Right _, coq.term->gref Right Ref, Ref = indc L.
+
+% A constructor classifies a value by an element of HoTTM's two-element type.
+func tag-value constructor, term, term -> term.
+tag-value K X Ty Tag :-
+  coq.build-match X Ty (_\ _\ _\ out\ out = {{ BasicTypes.Two.Two }})
+    (ctor\ _\ _\ _\ out\ sigma hd ref\
+      coq.safe-dest-app ctor hd _, coq.term->gref hd ref,
+      if (ref = indc K) (out = {{ BasicTypes.Two.one }})
+                                       (out = {{ BasicTypes.Two.zero }})) Tag.
 
 func names12 name -> name, name.
 names12 N N1 N2 :- !,

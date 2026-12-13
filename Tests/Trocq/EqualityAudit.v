@@ -1,6 +1,6 @@
 Require HoTTM.Foundation.Equivalence.
-From elpi Require Import elpi.
 From Trocq Require Import Trocq TypeWitness RelPaths Param_Prop.
+From Trocq Require Param_prod Param_sum Param_bool Param_nat Param_Empty Param_option.
 
 Check (fun (A : Type) (x y : A) (p : x = y) => p : @Equality.eq A x y).
 
@@ -38,7 +38,7 @@ Elpi audit_paths "modules" "Trocq.Stdlib" "Trocq.Hierarchy" "Trocq.Common" "Troc
   "Trocq.Param_arrow" "Trocq.Param_forall" "Trocq.generic.Param_paths" "Trocq.generic.Param_trans"
   "Trocq.generic.Param_sigma" "Trocq.generic.Param_vector" "Trocq.generic.Param_Empty"
   "Trocq.generic.Param_bool" "Trocq.generic.Param_nat" "Trocq.generic.Param_list"
-  "Trocq.generic.Param_option" "Trocq.generic.Param_prod" "Trocq.generic.Param_sum" "Trocq.DeriveLib".
+  "Trocq.generic.Param_option" "Trocq.generic.Param_prod" "Trocq.generic.Param_sum".
 Elpi audit_paths "Map2a.Has" "HoTTM.Foundation.Equality.eq".
 Elpi audit_paths "Map2b.Has" "HoTTM.Foundation.Equality.eq".
 Elpi audit_paths "Map3.Has" "HoTTM.Foundation.Equality.eq".

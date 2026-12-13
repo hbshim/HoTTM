@@ -128,7 +128,7 @@ Lemma bireflexivity_is_prop@{i w j k | i <= k, j <= k, k < w}
 Proof.
   intros f g.
   pose (back := coreflexivity_is_prop R (λ x y ↦ (f x y).2) (λ x y ↦ (g x y).2)).
-  trocq_path (funext f g). intro x. trocq_path (funext (f x) (g x)). intro y.
+  rewrite <- (funext f g). intro x. rewrite <- (funext (f x) (g x)). intro y.
   pose (forward := prop_valued_pi_is_prop@{i j k w}
     (λ _ ↦ hProp.witness (R x y)) (f x y).1 (g x y).1).
   assert (components : ∑ p : (f x y).1 = (g x y).1,
@@ -309,17 +309,17 @@ Proof.
   - (* QuasiInvertibleMap.unit *)
     intros [lqrefl rqrefl].
     refine '(Sig.path _ (Sig.lift_const _)).
-    + trocq_path (funext _ _). intro x.
-      trocq_path (funext _ _). intros [y r].
+    + rewrite <- (funext _ _). intro x.
+      rewrite <- (funext _ _). intros [y r].
       exact (refl (lqrefl x (y,r))).
-    + trocq_path (funext _ _). intro y.
-      trocq_path (funext _ _). intros [x r].
+    + rewrite <- (funext _ _). intro y.
+      rewrite <- (funext _ _). intros [x r].
       exact (refl (rqrefl y (x,r))).
   - (* QuasiInvertibleMap.counit *)
     intro q.
-    trocq_path (funext _ _). intro x.
-    trocq_path (funext _ _). intro y.
-    trocq_path (funext _ _). intro r.
+    rewrite <- (funext _ _). intro x.
+    rewrite <- (funext _ _). intro y.
+    rewrite <- (funext _ _). intro r.
     exact ((sigma_eta (q x y r))⁻¹%_eq).
 Defined.
 
@@ -493,7 +493,7 @@ Proof.
              EquivalenceRelation.reflexivity := _;
              EquivalenceRelation.symmetricity := incomparable_symmetric R;
              EquivalenceRelation.transitivity := t |}.
-  trocq_path (incomparable_reflexivity_eq_irreflexivity R). exact i.
+  rewrite (incomparable_reflexivity_eq_irreflexivity R). exact i.
 Defined.
 
 Univalence Theorem incomparability_equivalence_laws {A : Type} (R : Relation A A) :
@@ -507,7 +507,7 @@ Proof.
       (λ _ ↦ {| hProp.type := _; hProp.witness := transitive_incomparability_is_prop R |}))).
   refine '(_, _).
   - intro laws. assert (i : IrReflexiveRelation.pred R).
-    { trocq_path ((incomparable_reflexivity_eq_irreflexivity R)⁻¹%_eq). exact laws.1. }
+    { rewrite <- (incomparable_reflexivity_eq_irreflexivity R). exact laws.1. }
     exact (i, laws.2.2).
   - intro laws. pose (e := incomparability_equivalence_relation R laws.1 laws.2).
     exact (EquivalenceRelation.reflexivity e,

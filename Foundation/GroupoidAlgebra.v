@@ -145,7 +145,7 @@ End Cell.
     composites. Respect for the associator identifies the prewhiskered faces. *)
 Module CubeImage.
   Local Definition image {X Y : Type} (m : X → Y) {x y : X} {a b : Y}
-    (l : m x = a) (r : m y = b) (p : x = y) := l⁻¹ · ap m p · r.
+    (l : m x = a) (r : m y = b) (p : x = y) := ap_with_endpoints m l r p.
 
   Local Definition join {X Y : Type} (m : X → Y) {x y z : X} {a b c : Y}
     (l : m x = a) (k : m y = b) (r : m z = c) (p : x=y) (q : y=z) :

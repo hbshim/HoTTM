@@ -11,7 +11,7 @@ Section NativePathTransfer.
 
   Definition native_path_transfer : ∏ (x y : source), x = y → x = y.
   Proof.
-    ltac1:(trocq to (forall (x y : target), x = y → x = y)).
+    trocq to (forall (x y : target), x = y → x = y).
     exact (λ x y p ↦ p).
   Defined.
 End NativePathTransfer.
@@ -33,7 +33,7 @@ Section RegisteredRefutation.
 
   Example refute_denial : denied → empty_result.
   Proof.
-    ltac1:(trocq to (split → empty_result)).
+    trocq to (split → empty_result).
     exact (λ h ↦ h.2 h.1).
   Defined.
 End RegisteredRefutation.
@@ -46,7 +46,7 @@ Section EqualityTransfer.
   Trocq Use myRelation.
 
   Example transfer_along_equality (b : B) : A.
-  Proof. ltac1:(trocq to B). exact b. Defined.
+  Proof. trocq to B. exact b. Defined.
 
   Example recovered_graph : myRelation = equiv_to_param e :=
     equiv_to_param_graph e.

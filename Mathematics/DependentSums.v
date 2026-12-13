@@ -159,7 +159,7 @@ Proof.
   equiv_from_qinv.
   refine '{| QuasiInvertibleMap.map := λ f s ↦ match s as t return P t with Sig.pair a b => f a b end;
     QuasiInvertibleMap.inv := λ g a b ↦ g (a,b); QuasiInvertibleMap.unit := λ f ↦ refl f; QuasiInvertibleMap.counit := _ |}.
-  intro g. trocq_path (funext _ _). intros [a b]. exact (refl _).
+  intro g. rewrite <- (funext _ _). intros [a b]. exact (refl _).
 Defined.
 
 Definition pair_sections {X} {A : X → Type} (P : ∏ x, A x → Type)
@@ -171,7 +171,7 @@ Proof.
   equiv_from_qinv. refine '{| QuasiInvertibleMap.map := pair_sections P;
     QuasiInvertibleMap.inv := λ g ↦ (λ x ↦ (g x).1, λ x ↦ (g x).2); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [f g]. exact (refl _).
-  - intro g. trocq_path (funext _ _). intro x. exact ((sigma_eta (g x))⁻¹%_eq).
+  - intro g. rewrite <- (funext _ _). intro x. exact ((sigma_eta (g x))⁻¹%_eq).
 Defined.
 
 Definition disjoint_sigma_is_prop {A} {P : A → Type} (h : ∏ a, ∏ x y : P a, x=y)
@@ -201,32 +201,11 @@ Definition subtype_path_base {A} {P : A → Type} (h : ∏ a, ∏ x y : P a, x=y
 Definition fiber_projection {A : Type} (P : A → Type) (a : A) :
   Fiber.Fiber (@Sig.pr1 A P) a ≃ P a.
 Proof.
-  equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ w : Fiber.Fiber (@Sig.pr1 A P) a ↦
-      transport P (Fiber.eq w) (Fiber.pt w).2;
-    QuasiInvertibleMap.inv := λ v : P a ↦ {| Fiber.pt := @Sig.pair A P a v; Fiber.eq := refl a |};
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ v ↦ refl v |}.
-  intros [[x u] p]. cbn in p. revert a p.
-  apply (eq_dom_rect x). exact (refl _).
+  exact (equiv_inverse (qinvmap_to_equiv (Fiber.projection P a))).
 Defined.
 
-Local Definition singleton_contract@{i |} {B : Type@{i}} {a b : B} (p : a = b) :
-  @Sig.pair B (λ y ↦ a = y) b p = (a, refl a).
-Proof.
-  elim p using eq_rect. clear a b p. intros x. exact (refl _).
-Defined.
-
-Definition total_fibers {A B : Type} (f : A → B) : (∑ y : B, Fiber.Fiber f y) ≃ A.
-Proof.
-  equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ w : ∑ y : B, Fiber.Fiber f y ↦ Fiber.pt w.2;
-    QuasiInvertibleMap.inv := λ x : A ↦ @Sig.pair B (Fiber.Fiber f) (f x)
-      {| Fiber.pt := x; Fiber.eq := refl (f x) |};
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ x ↦ refl x |}.
-  intros [y [x p]].
-  exact (ap (λ s : ∑ y : B, f x = y ↦ @Sig.pair B (Fiber.Fiber f) s.1
-    {| Fiber.pt := x; Fiber.eq := s.2 |}) (singleton_contract p)).
-Defined.
+Definition total_fibers {A B : Type} (f : A → B) : (∑ y : B, Fiber.Fiber f y) ≃ A :=
+  equiv_inverse (qinvmap_to_equiv (Fiber.decomposition f)).
 
 Definition fiber_sigma {A B : Type} (f : A → B) (y : B) :
   (∑ x : A, f x = y) ≃ Fiber.Fiber f y.

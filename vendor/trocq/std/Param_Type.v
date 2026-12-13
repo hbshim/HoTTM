@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Import elpi.
-Require Import Stdlib Hierarchy Database TypeWitness.
+From Trocq Require Import Stdlib Hierarchy Database TypeWitness.
 
 From Trocq.Elpi.generation Extra Dependency "param-type.elpi" as param_type_generation.
 

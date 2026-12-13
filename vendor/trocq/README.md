@@ -1,7 +1,6 @@
 # Trocq for HoTTM
 
-This subtree builds the HoTTM backend with concrete function extensionality and
-universe relations. [Local build](INSTALL.md) · [Modification notice](MODIFICATIONS.md)
+This subtree contains HoTTM’s adaptation of the Trocq translation and its relational hierarchy. It uses HoTTM equality, fibres and equivalences, with native datatype registrations. The isolated test suite also derives rules on Rocq datatypes supplied as inputs. [Local build](INSTALL.md) · [Modification notice](MODIFICATIONS.md)
 
 <!---
 This file was generated from `meta.yml`, please do not edit manually.
@@ -53,7 +52,7 @@ The plugin is implemented in Coq-Elpi and the code of the
 parametricity translation is fairly close to a pen-and-paper
 sequent-style presentation.
 
-## Meta
+## Upstream project and attribution
 
 - Author(s):
   - Samy Avrillon

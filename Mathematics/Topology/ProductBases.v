@@ -71,7 +71,6 @@ Local Definition fin_cases {n} (P : Fin (Nat.succ n) → Type)
   | Nat.next j => λ Q _ g ↦ g j
   end P a b.
 
-Local Definition fin_absurd (i : Fin Nat.zero) : 0 := match i with end.
 
 Definition finite_intersection_open {X} (T : Topology X) (n : Nat) :
   ∏ U : Fin n → Subset X, (∏ i, is_open T (U i)) → is_open T (indexed_intersection U).
@@ -79,7 +78,7 @@ Proof.
   elim n using Nat.Nat_rect.
   - intros U o. apply (open_local T). intros x a.
     exact (local_intro (U := indexed_intersection U) (open_full T) One.pt
-      (λ _ _ i ↦ initial_to _ (fin_absurd i))).
+      (λ _ _ i ↦ initial_to _ (Nat.fin_empty i))).
   - intros k ih U o. apply (open_local T). intros x a.
     pose (tail := λ i : Fin k ↦ U (Nat.next i)).
     exact (local_intro (U := indexed_intersection U) (open_meet T (o Nat.first) (ih tail (λ i ↦ o (Nat.next i))))
@@ -94,7 +93,7 @@ Local Definition finite_cylinder_box (n : Nat) : ∏ (Y : Fin n → Type)
     (∏ z : ∏ i, Y i, box V z ↔ U (z j)).
 Proof.
   elim n using Nat.Nat_rect.
-  - intros Y T j. exact (initial_to _ (fin_absurd j)).
+  - intros Y T j. exact (initial_to _ (Nat.fin_empty j)).
   - intros k ih Y T. refine '(@fin_cases k (λ j ↦ ∏ U : Subset (Y j), is_open (T j) U →
       ∑ V : ∏ i, Subset (Y i), (∏ i, is_open (T i) (V i)) ×
         (∏ z : ∏ i, Y i, box V z ↔ U (z j))) _ _).

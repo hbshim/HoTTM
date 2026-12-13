@@ -8,17 +8,17 @@ From HoTTM Require Import Foundation.
 
 ## Transfer along an equality
 
-The denial of a coproduct is a pair of refutations. HoTTM already provides this as an equality of types. Give that equality to `trocq_path` to use a hypothesis in its other representation.
+The denial of a coproduct is a pair of refutations. HoTTM already provides this as an equality of types. Rewrite the hypothesis along this equality.
 
 ```rocq
 Definition refute_denial (P : Type) (denied : ¬ (P + (¬ P))) : Zero.
 Proof.
-  trocq_path (Logic.deMorgan_NegCoprod P (¬ P)) in denied as parts.
-  exact (parts.2 parts.1).
+  rewrite (Logic.deMorgan_NegCoprod P (¬ P)) in denied.
+  exact (denied.2 denied.1).
 Defined.
 ```
 
-Here `parts.1` refutes `P` and `parts.2` refutes that refutation. The same argument occurs in HoTTM’s identification of excluded middle with double-negation elimination. [Logical equivalences](../Foundation/Logic.v)
+After substitution, `denied.1` refutes `P` and `denied.2` refutes that refutation. The same argument occurs in HoTTM’s identification of excluded middle with double-negation elimination. [Logical equivalences](../Foundation/Logic.v)
 
 A named equality proved by `ua.` can carry its computational equivalence. For an operation, Trocq uses the inverse on the input and the forward map on the output. The following equation holds even for a variable operation.
 
@@ -27,13 +27,13 @@ Univalence Definition representation {A B : Type} (e : A ≃ B) : A = B.
 Proof. ua. exact e. Defined.
 
 Definition change_operation {A B : Type} (e : A ≃ B) (f : A → A) : B → B.
-Proof. trocq_path (representation e) in f as g. exact g. Defined.
+Proof. rewrite (representation e) in f. exact f. Defined.
 
 Example change_operation_computes {A B : Type} (e : A ≃ B) (f : A → A) (b : B) :
   change_operation e f b = e (f (eqvInv e b)) := refl _.
 ```
 
-`Univalence Definition` registers `representation_equiv` when the proof closes with `Defined.`. For an existing transparent definition with a body of the form `ua e`, use `Trocq Derive Equiv` in its declaring module. For a particular `e`, write `trocq_path (ua e) using e` directly. If a path is opaque, give the comparison with `ua e` as well. A goal and a hypothesis use the map in opposite directions. [Computational transfer tests](../Tests/Trocq/ComputationalTransfer.v)
+`Univalence Definition` registers `representation_equiv` when the proof closes with `Defined.`. For an existing transparent definition with a body of the form `ua e`, use `Trocq Derive Equiv` in its declaring module. For a particular `e`, use `rewrite (ua e) in H.` for direct substitution. If a path is opaque, give the comparison with `ua e` as well. A goal and a hypothesis use the map in opposite directions. [Computational transfer tests](../Tests/Trocq/ComputationalTransfer.v)
 
 ```rocq
 Example move_hypothesis {A B : Type} (p : A = B) (e : A ≃ B)
@@ -41,18 +41,18 @@ Example move_hypothesis {A B : Type} (p : A = B) (e : A ≃ B)
 Proof. trocq_path p using e by k in a as b. exact b. Defined.
 
 Example change_goal {A B : Type} (p : A = B) (b : B) : A.
-Proof. trocq_path p. exact b. Defined.
+Proof. rewrite p. exact b. Defined.
 ```
 
-Function extensionality identifies pointwise equality with equality of dependent functions. Applied to the goal below, Trocq asks for `f ∼ g`. The proof computes to `funext_equiv f g h` on a variable `h`.
+Function extensionality identifies pointwise equality with equality of dependent functions. Rewriting the goal backwards asks for `f ∼ g`. The proof computes to `funext_equiv f g h` on a variable `h`.
 
 ```rocq
 Definition equal_sections {A : Type} {B : A → Type}
   (f g : ∏ x, B x) (h : f ∼ g) : f = g.
-Proof. trocq_path (funext f g). exact h. Defined.
+Proof. rewrite <- (funext f g). exact h. Defined.
 ```
 
-Use `trocq_path (funext _ _)` when the goal determines both functions. If an argument is determined only by a subexpression, supply it explicitly.
+Use `rewrite <- (funext _ _)` when the goal determines both functions. If an argument is determined only by a subexpression, supply it explicitly.
 
 ## Substitute in a family
 
@@ -120,7 +120,7 @@ End Sections.
 
 ## Transfer through a datatype
 
-Derive the relation for a new datatype and register the lifting you need. After this one declaration, the same `trocq_path` used for functions can act on a box. The constructor example checks the resulting computation.
+Derive the relation for a new datatype and register the lifting you need. The derived rule lets the relational translator act on a box and compute on its constructor. The constructor example checks the resulting computation.
 
 ```rocq
 Inductive Box@{u} (A : Type@{u}) : Type@{u} := box (value : A).

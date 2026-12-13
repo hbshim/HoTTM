@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
-Require Import Stdlib Hierarchy Param_nat Param_lemmas.
+From Trocq Require Import Stdlib Hierarchy Param_native Param_lemmas.
 Set Asymmetric Patterns.
 
 Set Universe Polymorphism.
@@ -21,10 +20,18 @@ Unset Universe Minimization ToSet.
 Import HoTTNotations.
 
 Module Vector.
+Import Param_native.Nat.
+Local Notation nat := BasicTypes.Nat.Nat.
+Local Notation O := BasicTypes.Nat.zero.
+Local Notation S := BasicTypes.Nat.succ.
+Local Infix "+" := BasicTypes.Nat.add.
+Local Notation natR := Nat_R.
+Local Notation OR := zero_R.
+Local Notation SR := succ_R.
 
 (* the standard vector type *)
 Inductive t (A : Type) : nat -> Type :=
-  | nil : t A 0
+  | nil : t A O
   | cons : forall (n : nat), A -> t A n -> t A (S n).
 Arguments nil {_}.
 Arguments cons {_ _}.
@@ -96,8 +103,8 @@ Definition map :
   fun A A' AR =>
     fix F n n' nR :=
       match nR with
-      | O_R => fun _ => nil
-      | S_R m m' mR => fun v => cons (map AR (hd v)) (F m m' mR (tail v))
+      | zero_R => fun _ => nil
+      | succ_R m m' mR => fun v => cons (map AR (hd v)) (F m m' mR (tail v))
       end.
 
 Definition t0 {A} (v : t A O) : v = nil := match v in t _ m return
@@ -118,7 +125,7 @@ Definition t0P A P (v : t A O) : P nil -> P v := match v in t _ m return
    with nil => idmap | cons _ _ _ => BasicTypes.One.pt end.
 
 Definition tSP A n P : (forall a (v : t A n), P (cons a v)) -> forall v, P v.
-Proof. by move=> Pn v; apply (Equality.transport P (tE _)^); apply Pn. Defined.
+Proof. intros step v. exact (Equality.transport P (tE v)^ (step (hd v) (tail v))). Defined.
 
 Definition map_in_R :
   forall
@@ -126,13 +133,14 @@ Definition map_in_R :
     (v : t A n) (v' : t A' n'),
       map A A' AR n n' nR v = v' -> tR A A' AR n n' nR v v'.
 Proof.
-intros A A' AR n n'.
-elim=> [{n n'}|{n'}n n' nR IHn]/=.
-  - by elim/t0P; elim/t0P; constructor.
-  - elim/tSP => a v; elim/tSP => a' v' e.
+  intros A A' AR n n' nR. induction nR as [|n n' nR ih].
+  - intro v. pattern v. apply (t0P A _ v).
+    intro v'. pattern v'. apply (t0P A' _ v'). intro e. constructor.
+  - intro u. pattern u. apply (tSP A n). intros a v.
+    intro u'. pattern u'. apply (tSP A' n'). intros a' v' e.
     constructor.
-    + by have@ /(Equality.ap hd)/(map_in_R AR) := e.
-    + by have@ /(Equality.ap tail)/IHn := e.
+    + exact (Hierarchy.map_in_R AR a a' (Equality.ap hd e)).
+    + exact (ih v v' (Equality.ap tail e)).
 Defined.
 
 Local Definition cons_path {A n} {a b : A} {v w : t A n}
@@ -153,8 +161,8 @@ Definition R_in_map :
     (v : t A n) (v' : t A' n'),
       tR A A' AR n n' nR v v' -> map A A' AR n n' nR v = v'.
 Proof.
-  intros A A' AR n n' nR v v'.
-  elim => [|{}n {}n' {}nR a a' aR {}v {}v' vR q].
+  intros A A' AR n n' nR v v' r.
+  induction r as [|n n' nR a a' aR v v' vR q].
   - exact idpath.
   - exact (cons_path (R_in_map AR _ _ aR) q).
 Defined.
@@ -164,8 +172,8 @@ Definition R_in_mapK : forall
     (v : t A n) (v' : t A' n') (vR : tR A A' AR n n' nR v v'),
       map_in_R A A' AR n n' nR v v' (R_in_map A A' AR n n' nR v v' vR) = vR.
 Proof.
-  move=> A A' AR n n' nR v v'.
-  elim=> [|{}n {}n' {}nR a a' aR {}v {}v' vR ih].
+  intros A A' AR n n' nR v v' r.
+  induction r as [|n n' nR a a' aR v v' vR ih].
   - exact idpath.
   - pose (p := Hierarchy.R_in_map AR _ _ aR).
     pose (q := R_in_map A A' AR n n' nR v v' vR).
@@ -178,23 +186,26 @@ Qed.
 
 Definition tR_sym_f {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR n n')
   {v : t A n} {v' : t A' n'} :
-      sym_rel (tR A A' AR n n' nR) v' v -> tR A' A (sym_rel AR) n' n (nat_sym _ _ nR) v' v.
-Proof. by elim=> //=; constructor. Defined.
+      sym_rel (tR A A' AR n n' nR) v' v -> tR A' A (sym_rel AR) n' n (Nat_sym _ _ nR) v' v.
+Proof.
+  intro r. induction r.
+  - apply nilR.
+  - exact (consR A' A (sym_rel AR) _ _ _ _ _ aR _ _ IHr).
+Defined.
 
 Definition tR_sym_t {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : natR n n')
    {v' : t A' n'} {v : t A n} :
-    tR A A' AR n n' (nat_sym _ _ (nat_sym _ _ nR)) v v' -> tR A A' AR n n' nR v v'.
+    tR A A' AR n n' (Nat_sym _ _ (Nat_sym _ _ nR)) v v' -> tR A A' AR n n' nR v v'.
 Proof.
-apply: (Equality.transport (fun nR => tR _ _ _ _ _ nR _ _)).
-  exact: nat_symK.
+  exact (Equality.transport (fun r => tR A A' AR n n' r v v') (Nat_symK n n' nR)).
 Defined.
 
 (* The symmetry of successor indices transports the equality of predecessors
-   under S_R. Transporting a cons witness along it acts on the tail. *)
+   under succ_R. Transporting a cons witness along it acts on the tail. *)
 Local Lemma transport_cons {A A' AR n n'} {h k : natR n n'} (p : h = k)
   a a' aR v v' (w : tR A A' AR n n' h v v') :
   Equality.transport (fun z => tR A A' AR _ _ z (cons a v) (cons a' v'))
-    (Equality.transport (fun z => S_R n n' z = S_R n n' k) p^ idpath)
+    (Equality.transport (fun z => succ_R n n' z = succ_R n n' k) p^ idpath)
     (consR A A' AR n n' h a a' aR v v' w) =
   consR A A' AR n n' k a a' aR v v'
     (Equality.transport (fun z => tR A A' AR n n' z v v') p w).
@@ -206,24 +217,24 @@ Definition tR_sym_fK {A A' : Type} (AR : A -> A' -> Type) {n n' : nat} (nR : nat
 Proof.
   induction vR.
   - exact idpath.
-  - exact (transport_cons (nat_symK n n' nR) a a' aR v v' _
+  - exact (transport_cons (Nat_symK n n' nR) a a' aR v v' _
            @ Equality.ap (consR A A' AR n n' nR a a' aR v v') IHvR).
 Defined.
 
 Definition tR_sym  (A A' : Type) (AR : A -> A' -> Type) (n n' : nat) (nR : natR n n')
    (v' : t A' n') (v : t A n) :
-      sym_rel (tR A A' AR n n' nR) v' v <->> tR A' A (sym_rel AR) n' n (nat_sym _ _ nR) v' v.
+      sym_rel (tR A A' AR n n' nR) v' v <->> tR A' A (sym_rel AR) n' n (Nat_sym _ _ nR) v' v.
 Proof.
-  unshelve eexists _, _.
-  - move/tR_sym_f/tR_sym_t; exact.
-  - exact: tR_sym_f.
+  refine '(BasicTypes.Sig.pair _ {| Homotopy.rinv := _; Homotopy.isrinv := _ |}).
+  - intro r. exact (tR_sym_t AR nR (tR_sym_f (sym_rel AR) _ r)).
+  - apply tR_sym_f.
   - intro vR. exact (tR_sym_fK AR nR v v' vR).
 Defined.
 
 Definition Map4 (A A' : Type) (AR : Param44.Rel A A') (n n' : nat) (nR : natR n n') :
   Map4.Has (tR A A' AR n n' nR).
 Proof.
-  unshelve econstructor.
+  construct.
   - exact (map A A' AR n n' nR).
   - exact (map_in_R A A' AR n n' nR).
   - exact (R_in_map A A' AR n n' nR).
@@ -235,15 +246,14 @@ Definition Param44 :
     Param44.Rel (t A n) (t A' n').
 Proof.
   intros A A' AR n n' nR.
-  unshelve econstructor.
+  construct.
   - exact (@tR A A' AR n n' nR).
   - exact (Map4 A A' AR n n' nR).
-  - unshelve eapply
-      (@eq_Map4 _ _
+  - refine '(@eq_Map4 _ _
         (sym_rel (tR A A' AR n n' nR))
-        (tR A' A (sym_rel AR) n' n (nat_sym _ _ nR))).
+        (tR A' A (sym_rel AR) n' n (Nat_sym _ _ nR)) _ _).
     + exact (tR_sym A A' AR n n' nR).
-    + exact (Map4 A' A (Param44_sym A A' AR) n' n (nat_sym _ _ nR)).
+    + exact (Map4 A' A (Param44_sym A A' AR) n' n (Nat_sym _ _ nR)).
 Defined.
 
 (* append ~ append *)

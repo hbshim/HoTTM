@@ -312,6 +312,5 @@ Proof.
   assert (r : Two.one@{i} = Two.zero@{i}).
   { exact (ap (λ e : Two.Two@{i} ≃ Two.Two@{i} ↦ e Two.zero@{i})
       ((ua_counit s)⁻¹ · ap (@idtoequiv (Two.Two@{i}) (Two.Two@{i})) p)%_eq). }
-  exact (@transport@{i} (Two.Two@{i})
-    (λ b ↦ match b with 0_2 => Zero@{Set} | 1_2 => One.One@{Set} end) _ _ r One.pt@{Set}).
+  exact (two_one_ne_zero r).
 Defined.

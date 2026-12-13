@@ -1,7 +1,7 @@
 From elpi.apps.derive.elpi Extra Dependency "derive_hook.elpi" as derive_hook.
 From Trocq.Elpi.inductives Extra Dependency "sym.elpi" as sym.
 
-From elpi.apps Require Export derive derive.param2.
+From elpi.apps Require Export derive.param2.
 From Trocq Require Export Hierarchy Stdlib.
 Unset Uniform Inductive Parameters. 
 

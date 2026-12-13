@@ -14,10 +14,10 @@ Section BeforeRegistration.
   Universe h.
   Constraint h < i.
   Goal P Type@{i}.
-    Fail ltac1:(trocq to (Q Type@{h})).
+    Fail trocq to (Q Type@{h}).
   Abort.
   Definition weak_universe (target : Q Type@{i}) : P Type@{i}.
-  Proof. ltac1:(trocq to (Q Type@{i})). exact target. Defined.
+  Proof. trocq to (Q Type@{i}). exact target. Defined.
 End BeforeRegistration.
 
 Section MissingProof.
@@ -29,7 +29,7 @@ Section MissingProof.
     mkParam01 (strong X Y r).
   Trocq Use observe_strong.
   Goal P Type@{i}.
-    Fail ltac1:(trocq to (Q Type@{i})).
+    Fail trocq to (Q Type@{i}).
   Abort.
 End MissingProof.
 
@@ -55,7 +55,7 @@ Section Coherence.
                              (fun x y r => R_in_comapK R y x r)).
   Trocq Use observe_coherence.
   Definition universe_coherence (target : Q Type) : P Type.
-  Proof. ltac1:(trocq to (Q Type)). exact target. Defined.
+  Proof. trocq to (Q Type). exact target. Defined.
 End Coherence.
 
 Section Nested.
@@ -68,7 +68,7 @@ Section Nested.
       x y (r : R x y) := mkParam01 (consume X Y R x y r).
   Trocq Use observe_element.
   Definition nested_universes (target : Q Type@{j} Type@{i}) : P Type@{j} Type@{i}.
-  Proof. ltac1:(trocq to (Q Type@{j} Type@{i})). exact target. Defined.
+  Proof. trocq to (Q Type@{j} Type@{i}). exact target. Defined.
 End Nested.
 
 Section DependentSections.
@@ -86,7 +86,7 @@ Section DependentSections.
   Definition transfer_sections (target : Q (∏ (Y : Type@{i}) (y : Y), G Y y)) :
       P (∏ (X : Type@{i}) (x : X), F X x).
   Proof.
-    ltac1:(trocq to (Q (forall (Y : Type@{i}) (y : Y), G Y y))).
+    trocq to (Q (forall (Y : Type@{i}) (y : Y), G Y y)).
     exact target.
   Defined.
 End DependentSections.
@@ -103,7 +103,7 @@ Section AboveCoreEquality.
     mkParam01 (consume X Y r).
   Trocq Use observe_above.
   Definition above_core_equality (target : Q Type@{i}) : P Type@{i}.
-  Proof. ltac1:(trocq to (Q Type@{i})). exact target. Defined.
+  Proof. trocq to (Q Type@{i}). exact target. Defined.
 End AboveCoreEquality.
 
 Print Assumptions equiv_to_param.

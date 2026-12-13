@@ -1,5 +1,7 @@
 # General topology
 
+General topology is an experimental part of HoTTM. The constructions and their interfaces evolve together with the foundation. This guide describes the sources at the same revision.
+
 ```coq
 From HoTTM.Mathematics Require Import GeneralTopology.
 Local Open Scope subset_scope.
@@ -20,5 +22,6 @@ A `Topology X` specifies which predicates on `X` are open. A `TopologicalSpace` 
 
 Use `final_universal` to test a map out of a quotient and `product_universal` to test a map into a product. Openness for the final topology reduces to openness of a preimage. The forward map from the quotient by the fibers of a surjection computes to that surjection on representatives. The predicate descended by `attached_subset` computes on both summands. [Maps](../Mathematics/Topology/Maps.v) · [Quotients](../Mathematics/Topology/Quotients.v) · [Computation checks](../Tests/Integration/GeneralTopology.v)
 
+A homeomorphism identifies the types of open sets. The equivalence sends an open set to its direct image, and continuity of the inverse proves this image open. The equality `homeomorphism_open_sets_identity` permits substitution in families of open sets. The proof of `inverse_continuous_iff_open` rewrites the direct image as the inverse map’s preimage. [Homeomorphisms](../Mathematics/Topology/Homeomorphisms.v)
 
 For the attachment of a span, `Attaching.cocone` gives the compatibility of the two canonical maps along the attaching map. For the indexed product, continuity into the product is detected by the projections. These are the two directions of the universal properties. [Attachment](../Mathematics/Topology/Attaching.v) · [Product topology](../Mathematics/Topology/Maps.v) · [Terminology](HoTTM-manual.md#colimits-limits-and-quotients)

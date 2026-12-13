@@ -1,10 +1,12 @@
 # Doing mathematics in HoTTM
 
+This manual accompanies a working revision of HoTTM. The foundation, proof tools and downstream mathematics continue to evolve. The two arithmetic developments and general topology are experimental.
+
 Start with the object you want to construct and the type of observation you want to make of it. To compute a function on residue classes, specify it on numbers and prove that it respects the relation. To compute a function on a pushout, specify it on both summands **and** give the equality between their values at each point of the overlap. These two constructions both identify points. Their elimination principles give different answers to the question “what data define a map out?”
 
 Dependent type theory supplies an internal language of objects, families, maps and equalities. HoTTM uses its categorical content to choose statements. A cocone supplies maps to a common target and compatibilities along the diagram arrows. The colimit’s universal property explains how these data extend to a map. A geometric realization can motivate the construction. Reasoning internally uses the equalities and elimination rule available for that particular object. For a sequential diagram, `TypeSequence.incl` gives the canonical legs and `TypeSequence.cocone` gives their compatibility.
 
-When two representations describe one object, first seek its identity principle. For types, `ua e : A = B` allows substitution in an arbitrary family, including families of operations and laws. For structured objects one must also identify the transported structure. For example, `topology_ext` compares two topologies on an already fixed carrier by mutual inclusion of their open sets. When the map itself is data, as in a universal property, an explicit equivalence records both directions. Trocq can reuse a result across representations through a registered equality and its underlying equivalence. [Topology](../Mathematics/Topology/Spaces.v) · [Worked transfer](#transfer)
+When two representations describe one object, first seek its identity principle. For types, `ua e : A = B` allows substitution in an arbitrary family, including families of operations and laws. For structured objects one must also identify the transported structure. For example, `topology_ext` compares two topologies on an already fixed carrier by mutual inclusion of their open sets. When the map itself is data, as in a universal property, an explicit equivalence records both directions. Ordinary `rewrite` substitutes along an identification. For a representation with a specified equivalence, computations can use its forward and inverse maps. Trocq also treats relations that supply only the direction a theorem needs. [Topology](../Mathematics/Topology/Spaces.v) · [Worked transfer](#transfer)
 
 ## Mathematical language
 
@@ -120,7 +122,8 @@ Section Substitution.
   Context {A : Type} {x y : A} (p : x = y)
           (B : A → Type) (u : B x) (v : B y).
 
-  Definition carry : B y := transport B p u.
+  Definition carry : B y.
+  Proof. rewrite p in u. exact u. Defined.
   Definition join_pairs (q : Sig.lift B p u v) :
     (x, u) = (y, v) :> (∑ a, B a) := Sig.path p q.
   Definition inspect_pairs (z w : ∑ a, B a) (q : z = w) :=
@@ -131,7 +134,8 @@ End Substitution.
 
 Section SubstitutingFunctions.
   Context {A : Type} {B : A → Type} (f g : ∏ a, B a) (h : f ∼ g).
-  Definition same_function : f = g := funext_equiv f g h.
+  Definition same_function : f = g.
+  Proof. rewrite <- (funext f g). exact h. Defined.
   Definition same_observations : happly same_function = h := happly_funext f h.
   Definition change_goal_type : (f ∼ g) = (f = g) := funext f g.
 End SubstitutingFunctions.
@@ -142,7 +146,7 @@ Definition pull_property {A B : Type} (e : A ≃ B) (P : Type → Type) : P A �
   transport P (ua e).
 ```
 
-In `carry_back`, `u` lives in the fiber over the source of `p`. Moving it into the goal lets `eq_rect` vary that source and bring the corresponding element along. The base case asks for $t=t$ in the fiber over an arbitrary `a`. With a fixed source `x` and motive `P : ∏ y, x = y → Type`, use `eq_dom_rect x P d y p`. With fixed target `x` and motive `P : ∏ y, y = x → Type`, use `eq_cod_based_rect x P d y p`. `eq_unbased_rect` is a parsing alias for `eq_rect`. [Equality principles](../Foundation/Equality.v)
+In `carry`, rewriting the hypothesis gives an element of the new fibre by based equality elimination. In `carry_back`, `u` lives in the fiber over the source of `p`. Moving it into the goal lets `eq_rect` vary that source and bring the corresponding element along. The base case asks for $t=t$ in the fiber over an arbitrary `a`. With a fixed source `x` and motive `P : ∏ y, x = y → Type`, use `eq_dom_rect x P d y p`. With fixed target `x` and motive `P : ∏ y, y = x → Type`, use `eq_cod_based_rect x P d y p`. `eq_unbased_rect` is a parsing alias for `eq_rect`. [Equality principles](../Foundation/Equality.v)
 
 For functions, a homotopy `h : f ∼ g` supplies one path per argument. `funext_equiv f g` is an equivalence whose forward map sends `h` to a path between functions. `happly` evaluates a path between functions pointwise. `happly_funext f h` and `funext_happly f p` give the two round trips. Use `funext f g` when the *types of evidence themselves* need to be identified. The `same_function` and `change_goal_type` declarations show the difference in their results. [Function extensionality](../Foundation/Equivalence.v)
 
@@ -721,6 +725,7 @@ End ProofChoices.
 | --- | --- | --- |
 | Prove an identity at the displayed endpoint | `refl.` or `refl a.` | The first uses exact endpoint matching. The second elaborates `refl a` and checks it by conversion. `exact_endpoint` demonstrates when the explicit form helps. |
 | Insert an intermediate endpoint `m` into `x = y` | `lhs m.` or `rhs m.` | `lhs` asks first for `x = m` and then `m = y`. `rhs` presents the second goal first. A convertible endpoint can be changed directly. |
+| Substitute an equality | `rewrite p.`, `rewrite <- p in H.`, `rewrite p at 2.` | Rocq selects the indicated occurrences. Their replacement must form a well-typed family. |
 | Reverse a goal | `inverse.` | Prove `y = x` to obtain `x = y`. |
 | Remove a shared path context | `cancel_concat?.` then `cancel_concat.` | Cancel a maximal shared prefix, then suffix, on the two sides. At least one side must contain a concatenation. Solve the residual equality, even if it is reflexive. |
 | Cancel inside a hypothesis | `cancel_concat? in h.` or `cancel_concat in h.` | The latter replaces `h` by its residual equality. If later types depend on the proof `h`, copy it first and cancel in the copy. Internal common factors cannot be cut across different boundaries. |
@@ -884,7 +889,7 @@ Section Span.
 
   Definition extend_restrict (k : Z → Y) : extend (restrict k) = k.
   Proof.
-    trocq_path (funext _ _).
+    rewrite <- (funext _ _).
     refine '(@JoinSpan_rect A B C f g (λ z ↦ extend (restrict k) z = k z)
       (λ a ↦ refl (k (incl_l a))) (λ b ↦ refl (k (incl_r b))) _).
     intro c. refine '(lift_eq_maps_equiv (f := extend (restrict k)) (g := k) (line c) _ _ _).
@@ -954,7 +959,7 @@ End Naturality.
 
 ### Transfer
 
-Transport in a named family is usually shortest for one substitution. Applying `e` or `eqvInv e` directly is usually shortest for one value. Trocq becomes useful when a representation occurs inside an entire construction, where different occurrences have different variances. Consider increment on the quotient. On bits the input needs decoding into a class and the output needs encoding back into a bit. We want the resulting function to *compute*.
+Consider increment on residue classes modulo two. A bit represents a class. Rewriting the type of increment along that identification gives a function on bits. Its input is decoded and its output encoded. Both maps come from the same equivalence.
 
 ```rocq
 Module ChangeRepresentation.
@@ -966,8 +971,7 @@ Definition increment (x : ModTwo.Q) := ModTwo.plus x (ModTwo.class_of ModTwo.one
 Definition bit_increment : Two → Two.
 Proof.
   pose (op := increment).
-  trocq_path bit_path in op as lifted.
-  exact lifted.
+  rewrite bit_path in op. exact op.
 Defined.
 Example lookup (b : Two) :
   bit_increment b = ModTwo.read_bit (increment (ModTwo.class_of (ResidueAlgebra.pick b))) :=
@@ -976,15 +980,17 @@ Example zero_goes_to_one : bit_increment Two.zero = Two.one := refl _.
 Example one_goes_to_zero : bit_increment Two.one = Two.zero := refl _.
 
 Definition transfer_input {A B C : Type} (e : A ≃ B) (f : A → C) : B → C.
-Proof. trocq_path (ua e) using e in f as k. exact k. Defined.
+Proof. rewrite (ua e) in f. exact f. Defined.
 Example input_rule {A B C : Type} (e : A ≃ B) (f : A → C) :
   transfer_input e f = (λ b ↦ f (eqvInv e b)) := refl _.
 End ChangeRepresentation.
 ```
 
-`Univalence Definition bit_path` saves a type equality with a registered computational companion `bit_path_equiv`. `ua.` reduces the proof obligation to the desired equivalence. `trocq_path bit_path in op as lifted.` retains `op` and adds `lifted` at the translated type. In `lookup`, the forward map of the classifier acts on the result and its inverse on the argument. Both concrete bit values reduce by `refl`. `transfer_input` illustrates the contravariant input alone with a completely variable equivalence.
+`Univalence Definition bit_path` saves a type equality with a registered computational companion `bit_path_equiv`. `ua.` reduces the proof obligation to the desired equivalence. `rewrite bit_path in op.` gives `op` the type `Two → Two` and realizes the substitution by conjugation. In `lookup`, the forward map of the classifier acts on the result and its inverse on the argument. Both concrete bit values reduce by `refl`. `transfer_input` illustrates the contravariant input alone with a completely variable equivalence.
 
-For a transparent existing definition whose proof reduces to `ua e`, run `Trocq Derive Equiv name.` in its declaring module. The `Univalence Definition`, `Univalence Lemma` and `Univalence Theorem` proof forms do this when the transparent proof is finished. For a variable equality `p : A = B`, `trocq_path p.` changes a goal from `A` to `B` when that direction applies. It uses the backward map to turn the eventual proof into one at the original goal. In a hypothesis the forward map is needed. With a registered companion the bridge can lift through compound types. For an unregistered or opaque equality, stating which equivalence to use and, when needed, proving its compatibility gives control over computation. A bare `ua e` used only as a path can leave transport blocked on univalence.
+Use `rewrite p` for substitution in a goal and `rewrite p in H` in a hypothesis. For `p := ua e`, rewriting an endomorphism computes to conjugation. For a residue ring the equality `residue_index_type m nz` identifies its carrier with the finite index type. The equivalence `residue_indices m nz` still gives the actual remainder and representative maps. Preservation of ring operations under reduction is a separate theorem, `residue_reduction_hom`. [Substitution examples](../Tests/Integration/SyntheticRewrite.v) · [Modular applications](../Tests/Integration/ModularTransfer.v)
+
+A variable equality supports the same syntax by ordinary transport. An opaque equality can also have a known computational interpretation. In `certified`, the comparison `k : p = ua e` tells Trocq exactly which maps realize substitution. A theorem can also transfer along a relation carrying just the required direction of implication.
 
 ```rocq
 Module TransferChoices.
@@ -1046,12 +1052,14 @@ The tested mathematical interfaces can be used directly for set quotients, depen
 | Situation | Current behavior and practical consequence |
 | --- | --- |
 | `elim z.` on a graph after reopening `NaturalNumber` | Reopening this earlier stage selects ordinary elimination. Use the named `FreeEqGrpd_rect`, or reopen `HoTTM.Foundation.FreeEqGrpd` for graph-aware `elim`. The public `Foundation` import selects graph elimination. |
+| Selecting part of a dependent expression | The selected occurrences must abstract to a well-typed motive. Rewriting a hypothesis reindexes the later data that depend on it. |
+| Substitution at an opaque type identification | Ordinary transport is available. For computation use a comparison with the univalent image of a chosen equivalence, as in `TransferChoices.certified`. |
 | Registering the *same* Trocq witness in the labelled and default databases | In `TransferChoices` the second registration attempts to create an existing weakened witness. Use the labelled option directly or give the default witness its own local name as shown. |
 | A warning about the `only` attribute during polymorphic datatype derivation | In this Rocq/Elpi combination, the packet example emits a warning and still generates `Packet_R` and `Packet_rel44`. Check the generated declarations before registering the lifting. |
 | Namespaced structures inside a Rocq `Section` | `Prod Inductive` creates a module and is rejected there. Put the parameters on the declaration at module level, or declare an ordinary single-constructor inductive and run `Derive Predicates` inside the section. |
 | Non-product structures | The generator expects a single nonrecursive, unindexed inductive with one constructor, unrestricted elimination and at least one named field. Mutual blocks, anonymous or let-bound fields, and template-polymorphic inductives are outside this interface. |
 | Recursively generated points, faces between generating paths, or an indexed family of new carriers | The HIT command does not implement these signatures. A parameter may itself be a dependent family already in scope. A dependent motive for an existing HIT is also supported. |
-| Arbitrary categories and higher categories | Graph realization gives a higher groupoid of paths. General categorical morphisms, functors, natural transformations and additional coherence require definitions for the intended category, as in `OrdinaryMaps`. |
+| Coherence for general categories | `Category`, `Groupoid`, functors and natural transformations allow arbitrary hom-types. Cube subdivision and the iso-comma constructions carry their stated coherence hypotheses. [Categorical results and open questions](categorical-equality.md) |
 | A reductive computation rule for every generator or for univalence | Use named edge beta theorems, `ua_counit`, and the supplied equivalences. A symbolic proof of agreement need not reduce to reflexivity. |
 
 The short negative declarations below can be replayed together. `Fail` asserts that the enclosed command is rejected. The successful `Plain` declaration in the same section exhibits the available structure workflow. The rejected HITs test recursive points and a proposed face between parallel paths separately.
@@ -1090,7 +1098,9 @@ Each foundational file exports its predecessor. The ordered table lists the math
 
 ### Imports by purpose
 
-Use `From HoTTM Require Import Foundation.` for ordinary mathematics. The [foundational dependency table](../Foundation/Dependencies.md) identifies where a construction or tactic first appears. Further imports can name individual mathematical subjects, such as `HoTTM.Mathematics.GeneralTopology`.
+Use `From HoTTM Require Import Foundation.` for ordinary mathematics. The [foundational dependency table](../Foundation/Dependencies.md) identifies where a construction or tactic first appears. Further imports can name individual mathematical subjects, including the experimental `HoTTM.Mathematics.GeneralTopology`. The experiments in integer factorization and in finite groups and residue rings live in `FundamentalTheoremOfArithmetic.v` and `FermatLittleTheorem.v`.
+
+Binary and unary natural literals share the registered unsigned digit representations. The binary reader accumulates decimal or hexadecimal digits directly in binary. Its printer recovers decimal digits by doubling and adding the next bit. These computation rules are available after `BasicTypes`, before equality or univalence. The arithmetic experiment later identifies an eight-bit word with an element of `Fin 256` by univalence. [Dependency inventory](external-dependencies.md) · [Word enumerations](native-mathematics.md)
 
 The two digit modules in `RocqNumberBridge` share names such as `digit_count`. Use `RocqNumberBridge.DecimalDigits.digit_count` and `RocqNumberBridge.HexadecimalDigits.digit_count` to distinguish them. The circle’s point and loop are `Circle.base` and `Circle.loop`. [Numeral syntax](../Infra/RocqNumberBridge.v) · [Standard higher inductive interface](../Foundation/BasicHigherInductiveTypes.v)
 
@@ -1113,8 +1123,8 @@ The two digit modules in `RocqNumberBridge` share names such as `digit_count`. U
 | When the goal is… | Reach for… |
 | --- | --- |
 | A section over `x = y` | `elim p using eq_rect.`, `eq_dom_rect`, `eq_cod_based_rect`. Preview a motive with `eq_elim? p.` |
-| A path of functions or pairs | `funext_equiv f g h`, `happly`, `Sig.path p q` or `equiv_sig_eq` |
-| A construction over an equivalent carrier | `e a`, `eqvInv e b`, `equiv_rect e P d`, `transport P (ua e)` |
+| A path of functions or pairs | `rewrite <- (funext f g).`, `happly`, `Sig.path p q` or `equiv_sig_eq` |
+| A construction over an equivalent carrier | `rewrite (ua e) in H.`, `e a`, `eqvInv e b`, `equiv_rect e P d`, `transport P (ua e)` |
 | A parameterized structure and its fields | `Prod Inductive`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
 | A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` or `H_ind` for a section. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
 | A map out of a graph or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `TypeSequence.incl`, `TypeSequence.cocone`, `TypeSequence.rect` and `TypeSequence.rect_beta_cocone`. [Sequential colimits](../Foundation/TypeSequence.v) |
@@ -1180,7 +1190,7 @@ These examples relate the terminology to specific constructions, universal prope
 | Set quotient by a relation | Its classes represent points modulo the generated identifications. Its mapping property ranges over sets. | `SetQuotient`, `quot`, `Quotient.cocone`, `Quotient.maps_equiv` |
 | Descent of a family | Compatible fibers over the generators define a family on a realization. Transport recovers the prescribed action. | `GraphDescent`, `realize_family`, `transport_edge` |
 | Product topology | The coordinate projections test continuity of a map into the indexed product. | `product_topology`, `product_universal` |
-| Transfer of a theorem | Substitution carries a theorem across an equality. A suitable relation may also transfer a statement in a specified direction. | `transport`, `Univalence Theorem`, `trocq_path` |
+| Transfer of a theorem | Substitution carries a theorem across an equality. A suitable relation may also transfer a statement in a specified direction. | `rewrite`, `transport`, `trocq_relation` |
 
 The examples below give the hypotheses and the direction of the relevant maps. The source index at the end also supports lookup from a declaration name.
 
@@ -1245,7 +1255,7 @@ A homotopy gives an equality at each argument. Function extensionality makes poi
 
 Identifying structured objects also requires identifying the structure after transport. For types equipped with the same truncation bound, the witness of truncatedness is a proposition. HoTTM proves that equality of the bundled objects is equivalent to equivalence of their carriers. The carrier equality recovered from that identification is the univalent image of the supplied equivalence. [Identity of truncated types](../Mathematics/TruncatedTypes.v)
 
-For additional structure, the law to check depends on the structure. For example, two topologies on a fixed carrier are equal when each open of either is open in the other. Comparing spaces on different carriers additionally involves the carrier correspondence. Trocq can transfer theorems along an identification and retain its registered equivalence for computation. For a weaker relation the available direction of transfer depends on the relation and how it occurs, including contravariant function arguments. [Topology and extensionality](../Mathematics/Topology/Spaces.v) · [Transfer tutorial](trocq-tutorial.md) · [Trocq bridge](../Infra/TrocqBridge.v)
+For additional structure, the law to check depends on the structure. For example, two topologies on a fixed carrier are equal when each open of either is open in the other. Comparing spaces on different carriers additionally involves the carrier correspondence. A homeomorphism identifies the types of open subsets because it and its inverse preserve openness. Similarly, rewriting a modular operation along `residue_index_type` computes with the residue classifier. An identification of rings would also have to account for their operations. For a weaker relation the available direction of transfer depends on the relation and how it occurs, including contravariant function arguments. [Topology and extensionality](../Mathematics/Topology/Spaces.v) · [Transfer tutorial](trocq-tutorial.md) · [Trocq bridge](../Infra/TrocqBridge.v)
 
 ### Declaration index
 
@@ -1265,6 +1275,6 @@ This supplementary index locates the mathematical discussion from a name in sour
 | `PropTrunc`, `SetTrunc`, `SetQuotient`, `Quotient.cocone` | [Truncation and set quotient](#colimits-limits-and-quotients) |
 | `TypeSequence.colimit`, `TypeSequence.incl`, `TypeSequence.cocone`, `SequentialColimits.maps_equiv` | [Sequential colimit, point constructor and glue](#colimits-limits-and-quotients) |
 | `Sig.lift`, `equiv_sig_eq`, `sig_eq` | [Dependent path, identity of dependent pairs](#dependent-and-higher-equalities) |
-| `trocq_path`, `Univalence Theorem` | [Proof transfer along an identification](#equality-equivalence-and-transfer) |
+| `rewrite`, `trocq_relation`, `trocq_path` | [Substitution and relational transfer](#equality-equivalence-and-transfer) |
 | `Sig.Sig`, `Sum.Sum`, `One`, `Zero`, `family_bundle_equiv` | [Families, sums and sections](#objects-families-and-sections) |
 | `Nat.Nat_rect`, `TypeSequence.rect`, `TypeSequence.rec` | [Induction, recursion and computation](#generators-induction-and-computation) |

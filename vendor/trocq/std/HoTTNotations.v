@@ -27,8 +27,8 @@ Export NativePathNotation.
 Notation paths := Equality.eq.
 Notation idpath := (Equality.refl _).
 Notation idmap := (fun x => x).
-Notation Bool := bool.
-Notation Empty := False.
+Notation Bool := BasicTypes.Two.Two.
+Notation Empty := BasicTypes.Zero.
 Notation "f == g" := (Homotopy.homotopy f g).
 Notation "g 'o' f" := (fun x => g (f x)).
 

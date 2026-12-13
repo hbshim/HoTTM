@@ -1,6 +1,5 @@
 (* The registry regression runs this input in fresh Rocq processes, registering
    prod, pair, or both before issuing the actual lookup or derive.param2. *)
-From elpi Require Export elpi.
 From elpi.apps.derive Require Export param2.
 
 Set Universe Polymorphism.

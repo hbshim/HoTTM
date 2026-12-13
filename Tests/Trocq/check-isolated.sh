@@ -15,7 +15,8 @@ rsync -aR Makefile dune dune-project tools/live-build.py \
   Infra/Tactics/dune Infra/TrocqBridge.v \
   Infra/plugin/dune Infra/plugin/*.mlg Infra/plugin/*.ml \
   Tests/Trocq/*.v Tests/Trocq/Frozen/*.v Tests/Integration/Predicates.v Tests/Integration/InverseStructures.v \
-  Tests/Integration/check-predicate-state.py \
+  Tests/Integration/check-predicate-state.py Tests/Integration/mathematical_dependencies.py \
+  Tests/Integration/mathematical_dependencies.mlg \
   Tests/Trocq/*.py Tests/Trocq/check-kernel.sh Tests/Trocq/audit/*.mlg "$work/"
 (
   cd vendor/trocq
@@ -44,8 +45,10 @@ dune build --root . --build-dir _build-local @Tests/Trocq/default \
 rocq check -silent -Q _build-local/default/Foundation HoTTM.Foundation \
   -Q _build-local/default/Infra HoTTM.Infra \
   -Q _build-local/default/Tests/Integration HoTTM.Tests.Integration \
-  HoTTM.Tests.Integration.Predicates HoTTM.Tests.Integration.InverseStructures
+  -Q _build-local/default/Tests/Trocq HoTTM.Tests.Trocq \
+  HoTTM.Tests.Integration.Predicates HoTTM.Tests.Integration.InverseStructures HoTTM.Tests.Trocq.NativeBackend
 python3 Tests/Integration/check-predicate-state.py
+python3 -B Tests/Integration/mathematical_dependencies.py
 cp _build-local/default/.HoTTM.theory.d "$reports/fixture-dependencies.d"
 python3 Tests/Trocq/check-funext.py
 python3 Tests/Trocq/check-univalence.py

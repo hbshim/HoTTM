@@ -56,7 +56,7 @@ End First.
 Module Second.
   (* An ordinary proof can explicitly request generation after Defined. *)
   Definition named {A B : Type} (e : A ≃ B) : B = A.
-  Proof. ltac1:(ua). exact (relation_equivalence (Param44_sym A B (equiv_to_param e))). Defined.
+  Proof. ua. exact (relation_equivalence (Param44_sym A B (equiv_to_param e))). Defined.
   Trocq Derive Equiv named.
 End Second.
 
@@ -240,7 +240,7 @@ Section FunctionExtensionality.
     intro h.
     Fail trocq_path (@refl Type _).
     Fail trocq_path (tagged_funext _).
-    ltac1:(trocq_path (funext _ _)). exact h.
+    trocq_path (funext _ _). exact h.
   Qed.
 
   Definition evaluate_path (p : f = g) : f ∼ g.

@@ -11,10 +11,10 @@ Prod Inductive hProp := {
 Notation isProp := hProp.pred.
 Export hProp (hProp_rect, hProp_rec, hProp_ind, hProp_sind).
 
-Theorem prop_valued_pi_is_prop {X : Type} {P : X → Type}
-  (h : ∏ x, isProp (P x)) : isProp (∏ x, P x).
+Theorem prop_valued_pi_is_prop@{i j k u | i <= k, j <= k, k < u}
+  {X : Type@{i}} {P : X → Type@{j}} (h : ∏ x, isProp (P x)) : isProp (∏ x, P x).
 Proof.
-  intros f g. trocq_path (funext f g). exact (λ x ↦ h x (f x) (g x)).
+  intros f g. rewrite <- (funext@{i j k u} f g). exact (λ x ↦ h x (f x) (g x)).
 Defined.
 
 Definition contr_is_hprop (A : Contr) : hProp :=
@@ -26,8 +26,8 @@ Definition contr_pred_is_hprop (A : Type) : hProp :=
 Definition hPropEq_is_hProp (A : Type) : hProp.
 Proof.
   refine '{| hProp.type := ∏ x y : A, x = y; hProp.witness := _ |}.
-  intros h k. trocq_path (funext h k). intro x.
-  trocq_path (funext (h x) (k x)). intro y.
+  intros h k. rewrite <- (funext h k). intro x.
+  rewrite <- (funext (h x) (k x)). intro y.
   exact (hProp.witness (contr_is_hprop (@eq_in_contr (Build_Contr A x (h x)) x y)) _ _).
 Defined.
 
@@ -62,7 +62,7 @@ Proof.
   construct.
   - exact (0 → A).
   - exact (fun (false : 0) => (Zero_rect (fun _ : 0 => A) false)).
-  - intros f. trocq_path (funext _ _). intros zero. elim zero.
+  - intros f. rewrite <- (funext _ _). intros zero. elim zero.
 Defined.
 
 Definition initial_to (A:Type) : 0 → A := contr_base (InitialMap A).
@@ -72,7 +72,7 @@ Proof.
   construct.
   - exact (A → 1).
   - exact (λ (_:A) ↦ One.pt).
-  - intros f. trocq_path (funext _ _). intros x.
+  - intros f. rewrite <- (funext _ _). intros x.
     exact (hProp.witness hPropOne One.pt (f x)).
 Defined.
 
@@ -87,7 +87,7 @@ Include HoTTM.Infra.Tactics.contradiction.
 Theorem sigma_is_prop (A:hProp) (B:A→hProp): hProp.
 Proof.
   refine '{| hProp.type := ∑ (x:A), B x; hProp.witness := _ |}.
-  intros u v. trocq_path (sig_eq u v) using (equiv_sig_eq u v).
+  intros u v. rewrite (sig_eq u v).
   exact (hProp.witness A u.1 v.1, hProp.witness (B v.1) _ v.2).
 Defined.
 
@@ -139,7 +139,7 @@ Theorem negProp : Type → hProp.
 Proof.
   intros A. refine '{| hProp.type := A→0; hProp.witness := _ |}.
   intros notA notA0.
-  trocq_path (funext _ _).
+  rewrite <- (funext _ _).
   intros a.
   contradiction (notA a).
 Defined.
@@ -277,7 +277,7 @@ Defined.
 Theorem lemIsProp : isProp LEM.
 Proof.
   intros f g.
-  trocq_path (funext _ _).
+  rewrite <- (funext _ _).
   intro P.
   exact (hProp.witness (isDec P) (f P) (g P)).
 Defined.
@@ -301,9 +301,8 @@ Proof.
     + intros p _. exact p.
     + intros np nnp. exact (initial_to P (nnp np)).
   - intros d P. apply (d (isDec P)). intro denied.
-    trocq_path (deMorgan_NegCoprod P (¬ P)) in denied as parts.
-      (* using (equiv_neg_coprod P (¬ P)) in denied as parts. *)
-    exact (parts.2 parts.1).
+    rewrite (deMorgan_NegCoprod P (¬ P)) in denied.
+    exact (denied.2 denied.1).
   - intro l. exact (lemIsProp _ _).
   - intro d. exact (dneIsProp _ _).
 Defined.

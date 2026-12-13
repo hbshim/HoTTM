@@ -11,19 +11,22 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
+From HoTTM Require Import Foundation.
 From Trocq Require Import Trocq HoTTNotations.
 From Trocq Require Import Param_trans Param_list.
 
+Import BasicTypes.List.
+Import RocqNumberBridge (option(..)).
+
 Set Universe Polymorphism.
 
-Definition option_to_list {A : Type} (xo : option A) : list A :=
+Definition option_to_list {A : Type} (xo : option A) : BasicTypes.List.List A :=
   match xo with
   | None => nil
   | Some x => cons x nil
   end.
 
-Definition list_to_option {A : Type} (l : list A) : option A :=
+Definition list_to_option {A : Type} (l : BasicTypes.List.List A) : option A :=
   match l with
   | nil => None
   | cons x _ => Some x
@@ -32,14 +35,14 @@ Definition list_to_option {A : Type} (l : list A) : option A :=
 Theorem option_to_listR (A : Type) (xo : option A) : list_to_option (option_to_list xo) = xo.
 Proof. destruct xo; exact idpath. Qed.
 
-Definition Param_option_list_d (A : Type) : Param42b.Rel (option A) (list A) :=
+Definition Param_option_list_d (A : Type) : Param42b.Rel (option A) (BasicTypes.List.List A) :=
   SplitInj.toParam {| Homotopy.linv := @list_to_option A;
     Homotopy.islinv := fun x => (option_to_listR A x)^ |}.
 
 Definition Param42b_option_list (A A' : Type) (AR : Param42b.Rel A A') :
-  Param42b.Rel (option A) (list A').
+  Param42b.Rel (option A) (BasicTypes.List.List A').
 Proof.
-  apply (@Param42b_trans _ (list A)).
+  apply (@Param42b_trans _ (BasicTypes.List.List A)).
   - apply Param_option_list_d.
   - apply (Param42b_list A A' AR).
 Defined.
@@ -51,7 +54,7 @@ Definition omap {A B : Type} (f : A -> B) (xo : option A) : option B :=
   | Some x => Some (f x)
   end.
 
-Definition map {A B : Type} (f : A -> B) : list A -> list B :=
+Definition map {A B : Type} (f : A -> B) : BasicTypes.List.List A -> BasicTypes.List.List B :=
   fix F l :=
     match l with
     | nil => nil
@@ -62,13 +65,12 @@ Definition mapR
   (A A' : Type) (AR : Param00.Rel A A')
   (B B' : Type) (BR : Param00.Rel B B')
   (f : A -> B) (f' : A' -> B') (fR : R_arrow AR BR f f')
-  (l : list A) (l' : list A') (lR : listR A A' AR l l') :
+  (l : BasicTypes.List.List A) (l' : BasicTypes.List.List A') (lR : listR A A' AR l l') :
     listR B B' BR (map f l) (map f' l').
 Proof.
-  elim: lR=> /= [| a1 a2 a_R l1 l2 lr].
+  induction lR as [|a a' r xs xs' rs ih].
   - apply nilR.
-  - apply consR.
-    + apply (fR a1 a2 a_R).
+  - apply consR > [exact (fR a a' r) | exact ih].
 Defined.
 
 Lemma option_to_list_map_morph (A B : Type) (f : A -> B) (xo : option A) :
@@ -79,11 +81,11 @@ Definition omap_map_R
   (A A' : Type) (AR : Param42b.Rel A A')
   (B B' : Type) (BR : Param42b.Rel B B')
   (f : A -> B) (f' : A' -> B') (fR : R_arrow AR BR f f')
-  (xo : option A) (l' : list A') (r : Param42b_option_list A A' AR xo l') :
+  (xo : option A) (l' : BasicTypes.List.List A') (r : Param42b_option_list A A' AR xo l') :
     Param42b_option_list B B' BR (omap f xo) (map f' l').
 Proof.
   destruct r as [l [r lR]].
-  unshelve econstructor.
+  construct.
   - exact (map f l).
   - split.
     + exact (option_to_list_map_morph A B f xo @ Equality.ap (map f) r).
@@ -93,7 +95,7 @@ Trocq Use omap_map_R.
 
 Trocq Use Param01_paths.
 
-Theorem map_compose (A B C : Type) (l : list A) (f : A -> B) (g : B -> C) :
+Theorem map_compose (A B C : Type) (l : BasicTypes.List.List A) (f : A -> B) (g : B -> C) :
   map g (map f l) = map (fun x => g (f x)) l.
 Proof.
   induction l; simpl.

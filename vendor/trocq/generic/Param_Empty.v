@@ -11,18 +11,12 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From Trocq Require Import HoTTNotations Relnm. 
+From Trocq Require Import Relnm.
 
 Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
-(* The binary relation on False eliminates into Type at the requested level. *)
-Inductive EmptyR : Empty -> Empty -> Type := .
-Elpi derive.param2.register "False" "EmptyR".
+#[only(trocq_poly)] Elpi derive BasicTypes.Zero.
 
-#[prefix="Empty_", only(trocq_poly)] Elpi derive Empty.
-(* Derive the remaining stock utilities after the relation hierarchy is registered. *)
-#[prefix="Empty_"] Elpi derive Empty.
-Definition Param01_Empty := Empty_rel01.
-Definition Param10_Empty := Empty_rel10.
-
+Definition Param01_Empty := Zero_rel01.
+Definition Param10_Empty := Zero_rel10.

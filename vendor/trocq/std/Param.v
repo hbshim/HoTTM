@@ -11,7 +11,6 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Import elpi.
 Require Export Database.
 Require Import Hierarchy.
 Require Export Param_Type Param_arrow Param_forall.
@@ -46,11 +45,6 @@ Elpi Accumulate Db trocq.db.
 Elpi Accumulate File tactic.
 
 Elpi Export trocq.
-
-Tactic Notation "trocq" := elpi trocq.
-Tactic Notation "trocq" "to" constr(g) := elpi trocq "to" ltac_term:(g).
-Tactic Notation "trocq" "with" ident_list(l) := elpi trocq "with" ltac_string_list:(l).
-Tactic Notation "trocq" "to" constr(g) "with" ident_list(l) := elpi trocq "to" ltac_term:(g) "with" ltac_string_list:(l).
 
 Declare ML Module "rocq-elpi.coercion".
 Elpi Tactic trocqoercion.

@@ -24,7 +24,7 @@ Section Coverage.
 
     Definition transfer_arrow_2b0 (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_2b0.
@@ -40,7 +40,7 @@ Section Coverage.
 
     Definition transfer_arrow_30 (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_30.
@@ -56,7 +56,7 @@ Section Coverage.
 
     Definition transfer_arrow_40 (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_40.
@@ -72,7 +72,7 @@ Section Coverage.
 
     Definition transfer_arrow_02b (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_02b.
@@ -88,7 +88,7 @@ Section Coverage.
 
     Definition transfer_arrow_03 (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_03.
@@ -104,7 +104,7 @@ Section Coverage.
 
     Definition transfer_arrow_04 (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_04.
@@ -120,7 +120,7 @@ Section Coverage.
 
     Definition transfer_arrow_2b3 (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_2b3.
@@ -140,7 +140,7 @@ Section Coverage.
 
     Definition transfer_arrow_44 (target : P' (A' → B')) : P (A → B).
     Proof.
-      ltac1:(trocq to (P' (A' -> B'))).
+      trocq to (P' (A' -> B')).
       exact target.
     Defined.
   End Check_arrow_44.
@@ -156,7 +156,7 @@ Section Coverage.
 
     Definition transfer_forall_2b0 (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_2b0.
@@ -172,7 +172,7 @@ Section Coverage.
 
     Definition transfer_forall_30 (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_30.
@@ -188,7 +188,7 @@ Section Coverage.
 
     Definition transfer_forall_40 (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_40.
@@ -204,7 +204,7 @@ Section Coverage.
 
     Definition transfer_forall_02b (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_02b.
@@ -220,7 +220,7 @@ Section Coverage.
 
     Definition transfer_forall_03 (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_03.
@@ -236,7 +236,7 @@ Section Coverage.
 
     Definition transfer_forall_04 (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_04.
@@ -252,7 +252,7 @@ Section Coverage.
 
     Definition transfer_forall_2b3 (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_2b3.
@@ -272,7 +272,7 @@ Section Coverage.
 
     Definition transfer_forall_44 (target : P' (∏ x : A', F' x)) : P (∏ x : A, F x).
     Proof.
-      ltac1:(trocq to (P' (forall x : A', F' x))).
+      trocq to (P' (forall x : A', F' x)).
       exact target.
     Defined.
   End Check_forall_44.

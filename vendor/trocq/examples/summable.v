@@ -11,7 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
+From HoTTM Require Import Foundation.
 From Trocq Require Import Stdlib Trocq.
 
 Import HoTTNotations.
@@ -48,7 +48,7 @@ Definition add_xnnR (re1 re2 : xnnR) : xnnR :=
   end.
 Notation "x + y" := (add_xnnR x%xnnR y%xnnR) : xnnR_scope.
 
-Definition seq_xnnR := nat -> xnnR.
+Definition seq_xnnR := BasicTypes.Nat.Nat -> xnnR.
 Identity Coercion seq_xnnR_id : seq_xnnR >-> Funclass.
 Declare Scope seq_xnnR_scope.
 Delimit Scope seq_xnnR_scope with seq_xnnR.
@@ -58,7 +58,7 @@ Definition add_seq_xnnR (u v : seq_xnnR) : seq_xnnR :=
   fun n => (u n + v n)%xnnR.
 Infix "+" := add_seq_xnnR : seq_xnnR_scope.
 
-Definition seq_nnR := nat -> nnR.
+Definition seq_nnR := BasicTypes.Nat.Nat -> nnR.
 Identity Coercion seq_nnR_id : seq_nnR >-> Funclass.
 
 (* here we axiomatise the sequence sum and the distributivity lemma *)
@@ -70,7 +70,7 @@ Axiom sum_xnnR_add :
   forall u v : seq_xnnR, (Σ (u + v))%xnnR = (Σ u + Σ v)%xnnR.
 
 Definition isFin (re : xnnR) : Bool:=
-  match re with Fin _ => true | _ => false end.
+  match re with Fin _ => BasicTypes.Two.one | _ => BasicTypes.Two.zero end.
 
 (* summability is defined in terms of infinite sums *)
 Definition isSummable (u : seq_nnR) := isFin (Σ (Fin o u))%xnnR.
@@ -87,13 +87,13 @@ Definition truncate (re : xnnR) : nnR :=
   end.
 
 Record summable :=
-  { to_seq :> seq_nnR; isSummableP : isSummable to_seq = true }.
+  { to_seq :> seq_nnR; isSummableP : isSummable to_seq = BasicTypes.Two.one }.
 Declare Scope summable_scope.
 Delimit Scope summable_scope with summable.
 Bind Scope summable_scope with summable.
 
 Axiom summable_add :
-  forall u v : summable, isSummable (fun n => u n + v n)%nnR = true.
+  forall u v : summable, isSummable (fun n => u n + v n)%nnR = BasicTypes.Two.one.
 
 Definition add_summable (u v : summable) :=
   Build_summable _ (summable_add u v).
@@ -108,35 +108,39 @@ Notation "'Σ' u" := (sum_nnR u) (at level 35) : nnR_scope.
 Definition R_nnR (r : nnR) (re : xnnR) : Type := extend r = re.
 
 Definition truncate_extend : forall (r : nnR), truncate (extend r) = r.
-Proof. reflexivity. Defined.
+Proof. intros. exact (Equality.refl _). Defined.
 
 (* in this way, the composition is an identity only conditionally *)
 (* this is why truncate_in_R_nnR is not provable and the maximum provable class is (4,2b) *)
 Definition extend_truncate :
-  forall (re : xnnR), isFin re = true -> extend (truncate re) = re.
-Proof. by case => //=; discriminate. Defined.
+  forall (re : xnnR), isFin re = BasicTypes.Two.one -> extend (truncate re) = re.
+Proof.
+  intros re h. destruct re as [r|].
+  - exact (Equality.refl _).
+  - exact (BasicTypes.Zero_rect (fun _ => extend (truncate Inf) = Inf) (Equality.two_one_ne_zero (Equality.Eq.inv h))).
+Defined.
 
 Definition extend_in_R_nnR (r : nnR) (re : xnnR) (e : extend r = re) : R_nnR r re := e.
 Definition R_in_extend_nnR (r : nnR) (re : xnnR) (w : R_nnR r re) : extend r = re := w.
 Definition R_in_extendK_nnR (r : nnR) (re : xnnR) (w : R_nnR r re) :
   extend_in_R_nnR r re (R_in_extend_nnR r re w) = w.
-Proof. reflexivity. Defined.
+Proof. intros. exact (Equality.refl _). Defined.
 Definition truncate_in_R_nnR (r : nnR) (re : xnnR) (e : truncate re = r) : R_nnR r re.
-Proof. rewrite <- e; unfold R_nnR. apply extend_truncate. Abort.
+Proof. rewrite <- e. apply extend_truncate. Abort.
 Definition R_in_truncate_nnR (re : xnnR) (r : nnR) (w : R_nnR r re) : truncate re = r.
-Proof. rewrite <- w. apply truncate_extend. Defined.
+Proof. exact (Equality.ap truncate (Equality.Eq.inv w)). Defined.
 
 (* maximum witness between non negative reals and their extended version *)
 Definition Param42b_nnR : Param42b.Rel nnR xnnR.
 Proof.
-  unshelve econstructor.
+  construct.
   - exact R_nnR.
-  - unshelve econstructor.
+  - construct.
     + exact extend.
     + exact extend_in_R_nnR.
     + exact R_in_extend_nnR.
     + exact R_in_extendK_nnR.
-  - unshelve econstructor.
+  - construct.
     + exact truncate.
     + exact R_in_truncate_nnR.
 Defined.
@@ -154,19 +158,19 @@ Definition R_in_extend_rseq
   (r : summable) (re : seq_xnnR) (w : Rrseq r re) : seq_extend r = re := w.
 Definition R_in_extendK_rseq (r : summable) (re : seq_xnnR) (w : Rrseq r re) :
   extend_in_Rrseq r re (R_in_extend_rseq r re w) = w.
-Proof. reflexivity. Defined.
+Proof. intros. exact (Equality.refl _). Defined.
 
 (* we could go up to Param42b, but no further *)
 Definition Param40_rseq : Param40.Rel summable seq_xnnR.
 Proof.
-  unshelve econstructor.
+  construct.
   - exact Rrseq.
-  - unshelve econstructor.
+  - construct.
     + exact seq_extend.
     + exact extend_in_Rrseq.
     + exact R_in_extend_rseq.
     + exact R_in_extendK_rseq.
-  - unshelve econstructor.
+  - construct.
 Defined.
 Trocq RelatedWith Rrseq Param40_rseq.
 
@@ -176,24 +180,22 @@ Definition R_add_xnnR :
   forall (r1 : nnR) (re1 : xnnR), R_nnR r1 re1 ->
   forall (r2 : nnR) (re2 : xnnR), R_nnR r2 re2 ->
     R_nnR (r1 + r2) (re1 + re2).
-Proof. by do 2! move=> ? ? <-. Qed.
+Proof. intros r s h t v k. unfold R_nnR in *. exact (Equality.Eq.concat (Equality.ap (fun z => add_xnnR z (extend t)) h) (Equality.ap (add_xnnR s) k)). Qed.
 
 Definition seq_nnR_add :
   forall (r1 : summable) (re1 : seq_xnnR), Rrseq r1 re1 ->
   forall (r2 : summable) (re2 : seq_xnnR), Rrseq r2 re2 ->
   Rrseq (r1 + r2) (re1 + re2).
 Proof.
-move=> [r1 r1cv] re1 <-.
-by move=> [r2 r2cv] re2 <-.
+  intros u s h v t k. exact (Equality.Eq.concat (Equality.ap (fun z => add_seq_xnnR z (seq_extend v)) h) (Equality.ap (add_seq_xnnR s) k)).
 Qed.
 
 Definition R_sum_xnnR :
   forall (u : summable) (ue : seq_xnnR),
      Rrseq u ue -> R_nnR (Σ u) (Σ ue).
 Proof.
-rewrite /Rrseq /seq_extend /R_nnR /sum_nnR.
-move=> u _ <-; rewrite extend_truncate//.
-by apply isSummableP.
+  intros u v h. exact (Equality.Eq.concat (extend_truncate _ (isSummableP u))
+    (Equality.ap sum_xnnR h)).
 Qed.
 
 Trocq RelatedWith R_nnR  R_sum_xnnR R_sum_xnnR R_add_xnnR.
@@ -202,6 +204,6 @@ Trocq RelatedWith Rrseq seq_nnR_add.
 (* we get a proof over non negative reals for free,
    from the analogous proof over the extended ones *)
 Lemma sum_nnR_add : forall (u v : summable), (Σ (u + v) = Σ u + Σ v)%nnR.
-Proof. trocq with R_nnR Rrseq; exact: sum_xnnR_add. Qed.
+Proof. trocq with R_nnR Rrseq; exact sum_xnnR_add. Qed.
 
 Print Assumptions sum_nnR_add.

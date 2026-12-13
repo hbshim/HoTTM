@@ -6,6 +6,14 @@ In proofs of HoTTM identity, `refl.` checks the two endpoints using the tactic�
 
 On a goal `A ≃ B`, `equiv_from_qinv.` applies `qinvmap_to_equiv` and leaves the goal `QuasiInvertibleMap A B`. Supply the forward map, inverse, unit, and counit in that order. [Equivalence](../Foundation/Equivalence.v)
 
+## Rewriting synthetic equalities
+
+For `p : a = b`, use `rewrite p.` in the goal or `rewrite p in H.` in a hypothesis. Use `<-` for the inverse direction. For example, `rewrite p at 2.` selects the second occurrence and `rewrite p, q.` makes two successive substitutions. A conditional lemma can leave proof obligations, or discharge them with `by`. The notation uses Rocq’s occurrence abstraction and lemma instantiation. Its mathematical rules are HoTTM’s based equality eliminators. Substitution along reflexivity computes even in an arbitrary family. [Implementation](../Infra/Tactics/rewrite.v) · [Examples](../Tests/Integration/SyntheticRewrite.v)
+
+A hypothesis can occur in the types of later hypotheses and in the goal. Rewriting it reindexes those dependent uses together. An explicit partial selection must form a well-typed motive. The tactic reports an incompatible selection. For a type identification `ua e`, rewriting a value can compute by the maps of `e`. On an endomorphism it computes by conjugation. Other families admit substitution by equality elimination. A split surjection or a relation between independently supplied operations can support transfer without identifying the carriers. Use `trocq_relation` or a registered Trocq translation in those cases. [Mathematical bridge](../Infra/TrocqBridge.v) · [Transfer guide](trocq-tutorial.md)
+
+Rewriting a local definition acts on its type. A value-only clause such as `in (value of H)` is unsupported for synthetic equality. Under a binder, explicitly instantiating the lemma can resolve a match that depends on the bound variable. When inference gives the wrong universe to a dependent motive, state the family in `transport`. The proof of `fermat_little_nondivisible` records one such case. [Fermat’s little theorem](../FermatLittleTheorem.v)
+
 ## Foundational reduction
 
 `simpl` and `cbn` compute a fully applied identity or composition, path action on reflexivity, and transport of an element along reflexivity. The terms `id A` and `g ∘ f` elaborate directly to lambdas. Beta reduction suffices when either is applied. Concatenation computes when both path arguments reduce to constructors. With either path held variable, its name remains visible. For `Sig.lift_concat`, the analogous simplification requires constructors for both base paths and both fiber paths. Use the path unit laws or `simplify_concat` when reasoning about a symbolic path. [Checked examples](../Tests/Integration/FoundationalReduction.v)
@@ -21,7 +29,7 @@ revert q r h.
 elim p using eq_rect. intros x q r h.
 ```
 
-`eq_elim?` previews applicable principles in the current context. `eq_elim` applies a unique applicable principle. The author decides which hypotheses to generalize. For a recursive datatype, inspect whether the argument needs a constructor case or a recursive hypothesis before choosing a scheme. [Equality elimination](equality-elimination.md) · [Proof guidelines](../AGENTS.md)
+`eq_elim?` previews applicable principles in the current context. `eq_elim` applies a unique applicable principle. The author decides which hypotheses to generalize. For a recursive datatype, inspect whether the argument needs a constructor case or a recursive hypothesis before choosing a scheme. [Equality elimination](equality-elimination.md) · [Choosing eliminators](primitive-elimination.md)
 
 ## Concatenation of equality paths
 
@@ -95,18 +103,14 @@ The independent [tactic theory](../Infra/Tactics/dune) builds against Ltac2. Eac
 | Cancellation and simplification, including previews | [cancel_concat](../Infra/Tactics/cancel_concat.v), [simplify_concat](../Infra/Tactics/simplify_concat.v) |
 | Construction and empty elimination | [construct](../Infra/Tactics/construct.v), [contradiction](../Infra/Tactics/contradiction.v) |
 | Equivalence induction, equality of dependent pairs, univalence | [pathelim](../Infra/Tactics/pathelim.v), [sig_eq_elim](../Infra/Tactics/sig_eq_elim.v), [ua](../Infra/Tactics/ua.v) |
+| Substitution along synthetic equality | [rewrite](../Infra/Tactics/rewrite.v) |
 | Equality elimination and its preview | [eq_elim](../Infra/Tactics/eq_elim.v) |
 | Free equality groupoid elimination, available from `FreeEqGrpd.v` | [elim](../Infra/Tactics/elim.v) |
 
 [TacticEnv.v](../Infra/Tactics/TacticEnv.v) resolves the declarations in the current proof. [Concat.v](../Infra/Tactics/Concat.v) supplies the two word tactics with their common operations on composites.
 
-### Tactics with a narrower scope
+### Trocq and the proof language
 
-| Location and names | Reason for retaining the implementation there |
-| --- | --- |
-| In the bridge, `hottm_path_graph`, `path_graph`, `trocq_path_with`, `transfer_under`, `trocq_goal_under` | The Elpi tactic reads Trocq’s companion database and dynamically locates the graph, inverse and univalence heads. The local Ltac wrappers build and check `Param44.Rel` witnesses using the bridge’s `id_to_param`, then invoke the installed translator. |
-| In the bridge, `trocq_forward`, `with_explicit_graph`, `trocq_path_using`, `trocq_goal_using`, and the Ltac1/Ltac2 `trocq_path` and `trocq_relation` notations | The `in … as …` forms call the forward translator. The `using … [by …]` forms check `equiv_to_param_graph`, path orientation and the supplied compatibility proof before transfer. Their static Ltac1 and Elpi entry points and checked graph certificates belong to the foundational Trocq bridge. [Bridge source](../Infra/TrocqBridge.v) |
-| `trocq` with optional `to` and `with`, Ltac2 `transfer`, and `trocqoercion` in vendored `Param.v` and `TrocqLtac2.v` | These are the backend’s public translator, local argument adapters and coercion hook. They require its generated relation hierarchy, Elpi program and database. Declaration commands for predicates and univalence companions are vernacular plugins. [Backend architecture](trocq-architecture.md) |
-| `expect_rules`, `same_hyp`, `check_query` in `Tests/Integration/EqualityElimination.v`, and the vendored Ltac2 test helper `by_label` | These assert selector results or exercise backend arguments within their own tests. |
+An explicit motive can carry useful universe information. In the experimental arithmetic, `fermat_little_nondivisible` substitutes the prime totient formula into a congruence. With the small natural-number instance inferred at this declaration, bare `rewrite <- totient_prime` is rejected by Rocq’s universe checker. The proof supplies the exponent family to `transport`. The integer polynomial normalizers and the residue and open-set examples use ordinary rewriting. [Fermat](../FermatLittleTheorem.v) · [Integer factorization](../FundamentalTheoremOfArithmetic.v) · [Homeomorphisms](../Mathematics/Topology/Homeomorphisms.v)
 
-The migration started with exact lookup and the independent Ltac2 build, then moved construction and path tactics, then equivalence, logic and univalence tactics. The equality selector uses the same resolver. Run `nix develop --command make -j8 integration` for its proof-state snapshots, scoped-name tests and fresh compilation of the real `ap` scenario. Run `nix develop --command make -j8 all` for the live library and `nix develop --command make -j8 check-isolated` for the private Trocq build and kernel audits.
+Maintained proof scripts use Ltac2, including the vendored mathematical backend. The bridge checks companion equivalences, orientation and explicit certificates before calling the translator. Rocq-Elpi exposes its tactic grammar through Ltac1, so five small quotations marshal names or terms into Elpi. Goal selection, proof construction and validation are in Ltac2 or Elpi. The four original Mathematical Components examples retain their upstream proof language. [Bridge](../Infra/TrocqBridge.v) · [Elpi argument adapters](../vendor/trocq/generic/TrocqLtac2.v) · [Native arithmetic applications](../Tests/Integration/ModularTransfer.v)

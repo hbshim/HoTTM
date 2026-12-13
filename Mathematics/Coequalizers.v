@@ -28,7 +28,7 @@ Proof.
   equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s ↦ Coequalizer.rec P s.1 s.2; QuasiInvertibleMap.inv := restrict_map;
     QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ h ↦ (rec_eta h)⁻¹%_eq |}.
   intros [k d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
-  trocq_path (funext _ _). intro a. exact ((Coequalizer.rec_beta_cocone P k d a)⁻¹%_eq).
+  rewrite <- (funext _ _). intro a. exact ((Coequalizer.rec_beta_cocone P k d a)⁻¹%_eq).
 Defined.
 
 Definition map {A B A' B'} {f g : A → B} {f' g' : A' → B'} (h : A → A') (k : B → B')

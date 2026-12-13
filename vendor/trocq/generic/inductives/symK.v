@@ -3,7 +3,6 @@ From elpi.apps.derive.elpi Extra Dependency "derive_hook.elpi" as derive_hook.
 From Trocq.Elpi.inductives Extra Dependency "symK.elpi" as symK.
 From Trocq Require Import sym. 
 
-From elpi.apps Require Import derive derive.param2.
 
 From Trocq Require Export Hierarchy Stdlib.
 Unset Uniform Inductive Parameters. 

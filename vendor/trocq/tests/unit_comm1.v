@@ -73,9 +73,9 @@ Section N.
         (v1 : T A n1) (v2 : T A n2) (a : A),
         P (cons a (append v1 v2)).
         trocq.
-        enough (x : forall {A' : Type} {n1' n2' : N}
+        enough (x : forall (A' : Type) (n1' n2' : N)
             (v1' : T' A' n1') (v2' : T' A' n2') (a' : A'),
-            P' (cons' a' (append' v1' v2'))) by exact x.
+            @P' A' (S (ad n1' n2')) (@cons' A' (ad n1' n2') a' (@append' A' n1' n2' v1' v2'))) by exact @x.
     Abort.
 
 End N.

@@ -96,7 +96,7 @@ Section Case_{c}.
     mkParam01 (consume X Y r).
   Trocq Use observe_{c}.
   Definition type_{c} (target : Q Type@{{i}}) : P Type@{{i}}.
-  Proof. ltac1:(trocq to (Q Type@{{i}})). exact target. Defined.
+  Proof. trocq to (Q Type@{{i}}). exact target. Defined.
 End Case_{c}.
 """
 

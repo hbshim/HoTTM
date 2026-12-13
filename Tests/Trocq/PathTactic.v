@@ -96,12 +96,12 @@ Section ExistingRegistration.
   Trocq Use via_C.
 
   Example local_choice (p : A = B) (b : B) : A.
-  Proof. ltac1:(trocq_path p). exact b. Defined.
+  Proof. trocq_path p. exact b. Defined.
 
   Example original_choice (c : C) : A.
   Proof.
-    Fail ltac1:(trocq to B).
-    ltac1:(trocq).
+    Fail trocq to B.
+    trocq.
     exact c.
   Defined.
 
@@ -132,8 +132,8 @@ Proof.
   pose (source := A).
   pose (H := (a : source)).
   pose (path_type := A = B).
-  ltac1:(trocq_path (p : path_type) in H as moved).
-  Fail ltac1:(trocq to B).
+  trocq_path (p : path_type) in H as moved.
+  Fail trocq to B.
   exact (transport (fun T : Type => T) (p⁻¹%_eq) moved).
 Defined.
 

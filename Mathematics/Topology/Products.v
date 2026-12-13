@@ -150,7 +150,7 @@ Section Evaluation.
     - intros sep x z p. apply (dne {| hProp.type := _; hProp.witness := sx x z |}). intro n.
       refine '(PropTrunc_rec (hProp.witness hPropZero) _ (sep x z n)). intros [j k]. exact (k (happly p j)).
     - intros inj x z n. apply (dne (exists_merely (λ j ↦ (f j x = f j z) → 0))). intro no.
-      apply n. apply inj. trocq_path (funext _ _). intro j.
+      apply n. apply inj. rewrite <- (funext _ _). intro j.
       apply (dne {| hProp.type := _; hProp.witness := sy j (f j x) (f j z) |}). intro k.
       exact (no (ptr (@Sig.pair _ (λ i ↦ (f i x = f i z) → 0) j k))).
   Defined.

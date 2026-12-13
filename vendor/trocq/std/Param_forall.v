@@ -11,9 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Import elpi.
-Require Import ssreflect.
-Require Import Stdlib Hierarchy Database Param_lemmas.
+From Trocq Require Import Stdlib Hierarchy Database Param_lemmas.
 
 From Trocq.Elpi.generation Extra Dependency "param-forall.elpi" as param_forall_generation.
 
@@ -58,8 +56,8 @@ Definition Map2a_forall@{i j k +}
     Map2a.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_forall@{i j k} PA PB)).
-  move=> f f' /= e a a' aR; apply (map_in_R@{j} (PB _ _ _)).
-  elim/(ind_comap PA): _ aR / _.
+  intros f f' e a a' aR. apply (map_in_R@{j} (PB _ _ _)).
+  revert a aR. apply (weak_ind_comap PA a').
   exact (Homotopy.happly e a').
 Defined.
 
@@ -72,8 +70,8 @@ Definition Map2b_forall_ext@{i j k}
     Map2b.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_forall PA PB)).
-  - move=> f f' fR; apply (ext _ _) => a'.
-    apply (R_in_map (PB _ _ _)); exact: fR.
+  - intros f f' fR. apply (ext _ _). intro a'.
+    apply (R_in_map (PB _ _ _)). apply fR.
 Defined.
 
 (* (04, 30) + funext -> 30 *)
@@ -85,9 +83,9 @@ Definition Map3_forall_ext@{i j k +}
     Map3.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_forall PA PB)).
-  - exact: (Map2a.map_in_R _ (Map2a_forall PA PB)).
-  - move=> f f' fR; apply (ext _ _) => a'.
-    apply (R_in_map (PB _ _ _)); exact: fR.
+  - exact (Map2a.map_in_R _ (Map2a_forall PA PB)).
+  - intros f f' fR. apply (ext _ _). intro a'.
+    apply (R_in_map (PB _ _ _)). apply fR.
 Defined.
 
 (* (04, 40) + funext -> 40 *)
@@ -102,11 +100,15 @@ Proof.
     (Map1.map@{k} _ (Map1_forall PA PB))
     (Map3.map_in_R _ (Map3_forall_ext PA PB ext))
     (Map3.R_in_map _ (Map3_forall_ext PA PB ext)).
-  move=> f f' fR /=.
-  apply (outer _ _) => a.
-  apply (outer _ _) => a'.
-  apply (ext _ _) => aR.
-  elim/(ind_comapP PA): _ => {a aR}.
+  intros f f' fR.
+  apply (outer _ _). intro a.
+  apply (outer _ _). intro a'.
+  apply (ext _ _). intro aR.
+  cbn [Map3_forall_ext Map3.map_in_R Map3.R_in_map Map2a_forall Map2a.map_in_R
+       Map1_forall Map1.map weak_ind_comap].
+  refine '(ind_comapP PA a'
+    (fun b r _ => map (PB b a' r) (f b) = f' a') _
+    (fun b r _ q => map_in_R (PB b a' r) _ _ q = fR b a' r) _ a aR).
   exact (Equality.ap (map_in_R (PB _ _ _) _ _)
            (Homotopy.happly (beta _ _ _ _ _) a')
          @ R_in_mapK (PB _ _ _) _ _ _).

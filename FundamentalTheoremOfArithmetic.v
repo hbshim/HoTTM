@@ -8,20 +8,6 @@ Local Notation N := Nat.Nat@{Set}.
 Local Open Scope nat_scope.
 Local Infix "+" := nat_add.
 
-(* Substitute a specified HoTTM path in the goal. The motive is the goal
-   abstracted over the indicated endpoint. *)
-Local Ltac2 path_rewrite (p : constr) :=
-  cbv beta;
-  let ty := Constr.type p in
-  let ty := eval hnf in $ty in
-  lazy_match! ty with
-  | @eq _ ?x _ =>
-    pattern $x;
-    lazy_match! Control.goal () with
-    | ?m _ => refine '(transport $m (Eq.inv $p) _); cbv beta
-    end
-  end.
-Local Ltac2 Notation "along" p(constr) := path_rewrite p.
 
 (** Arithmetic of the natural numbers *)
 
@@ -63,8 +49,8 @@ Defined.
 
 Definition add_swap (a b c : N) : a + (b + c) = b + (a + c).
 Proof.
-  along (add_assoc a b c)⁻¹%_eq.
-  along (add_comm a b).
+  rewrite <- (add_assoc a b c).
+  rewrite (add_comm a b).
   exact (add_assoc b a c).
   (* elim c. *)
   (* - lhs (a + b). { apply (ap (λ x ↦ a + x)). exact (add_zero b). } *)
@@ -144,8 +130,8 @@ Defined.
 
 Definition add_mul (a b c : N) : a * (b + c) = a*b + a*c.
 Proof.
-  along (mul_comm a (b+c)). along (mul_add b c a).
-  along (mul_comm b a). along (mul_comm c a). exact (refl _).
+  rewrite (mul_comm a (b+c)). rewrite (mul_add b c a).
+  rewrite (mul_comm b a). rewrite (mul_comm c a). exact (refl _).
 Defined.
 
 Definition mul_assoc (a b c : N) : (a*b)*c = a*(b*c).
@@ -236,15 +222,15 @@ Local Ltac2 rec align_terms op view comm swap atom x y :=
 
 Local Ltac2 expand_polynomial () :=
   repeat (lazy_match! goal with
-    | [ |- context [(?a + ?b) * ?c] ] => path_rewrite constr:(mul_add $a $b $c)
-    | [ |- context [?a * (?b + ?c)] ] => path_rewrite constr:(add_mul $a $b $c)
-    | [ |- context [(?a * ?b) * ?c] ] => path_rewrite constr:(mul_assoc $a $b $c)
-    | [ |- context [(?a + ?b) + ?c] ] => path_rewrite constr:(add_assoc $a $b $c)
-    | [ |- context [?a * 0] ] => path_rewrite constr:(mul_zero $a)
+    | [ |- context [(?a + ?b) * ?c] ] => rewrite (mul_add $a $b $c)
+    | [ |- context [?a * (?b + ?c)] ] => rewrite (add_mul $a $b $c)
+    | [ |- context [(?a * ?b) * ?c] ] => rewrite (mul_assoc $a $b $c)
+    | [ |- context [(?a + ?b) + ?c] ] => rewrite (add_assoc $a $b $c)
+    | [ |- context [?a * 0] ] => rewrite (mul_zero $a)
     | [ |- context [0 * _] ] => cbn [nat_mul Nat.Nat_rect]
-    | [ |- context [?a * 1] ] => path_rewrite constr:(mul_one $a)
-    | [ |- context [1 * ?a] ] => path_rewrite constr:(add_zero $a : 1 * $a = $a)
-    | [ |- context [?a + 0] ] => path_rewrite constr:(add_zero $a)
+    | [ |- context [?a * 1] ] => rewrite (mul_one $a)
+    | [ |- context [1 * ?a] ] => rewrite (add_zero $a : 1 * $a = $a)
+    | [ |- context [?a + 0] ] => rewrite (add_zero $a)
     | [ |- context [0 + _] ] => cbn [nat_add]
     end; cbv beta).
 Local Ltac2 Notation "polynomial" :=
@@ -269,8 +255,8 @@ Definition balance_transitive (a b c : Difference) :
 Proof.
   intros p q. unfold balanced in p, q |- *.
   apply (cancel_add b.2). lhs ((a.1+b.2)+c.2). polynomial.
-  along p. lhs ((b.1+c.2)+a.2). polynomial.
-  along q. polynomial.
+  rewrite p. lhs ((b.1+c.2)+a.2). polynomial.
+  rewrite q. polynomial.
 Defined.
 
 Definition balance_equivalence : EquivalenceRelation.relation_pred balanced :=
@@ -297,7 +283,7 @@ Definition sum_respects (a b : Difference) (p : balanced a b) (c : Difference) :
   balanced (sum_pair a c) (sum_pair b c).
 Proof.
   unfold balanced in p |- *. cbn [sum_pair Sig.pr1 Sig.pr2].
-  lhs ((a.1+b.2)+(c.1+c.2)). polynomial. along p. polynomial.
+  lhs ((a.1+b.2)+(c.1+c.2)). polynomial. rewrite p. polynomial.
 Defined.
 
 Definition product_respects (a b : Difference) (p : balanced a b) (c : Difference) :
@@ -450,10 +436,10 @@ Proof.
     pose (v := smaller k below). exists (Nat.succ v.1). exists v.2.1.
     apply Sig.pair.
     + refine '(p⁻¹ · ap (nat_add (Nat.succ d)) v.2.2.1 · _)%_eq.
-      along (mul_succ (Nat.succ d) v.1). polynomial.
+      rewrite (mul_succ (Nat.succ d) v.1). polynomial.
     + exact v.2.2.2.
   - intro h. exists 0. exists n. apply Sig.pair.
-    + along (mul_zero (Nat.succ d)). exact (refl _).
+    + rewrite (mul_zero (Nat.succ d)). exact (refl _).
     + exact h.
 Defined.
 
@@ -525,17 +511,17 @@ Definition mul_neg (x y : Integer) : x ⊗ integer_neg y = integer_neg (x ⊗ y)
 Local Definition abs_nat_product (a : N) : ∏ y, absolute (of_nat a ⊗ y) = a * absolute y.
 Proof.
   refine '(integer_sign_cases (λ y ↦ absolute (of_nat a ⊗ y) = a * absolute y) _ _).
-  - intro b. along (abs_nat b). exact (ap absolute (of_nat_mul a b)⁻¹%_eq · abs_nat (a*b))%_eq.
-  - intro b. along (mul_neg (of_nat a) (of_nat b)). along (abs_neg (of_nat a ⊗ of_nat b)).
-    along (abs_neg_nat b). exact (ap absolute (of_nat_mul a b)⁻¹%_eq · abs_nat (a*b))%_eq.
+  - intro b. rewrite (abs_nat b). exact (ap absolute (of_nat_mul a b)⁻¹%_eq · abs_nat (a*b))%_eq.
+  - intro b. rewrite (mul_neg (of_nat a) (of_nat b)). rewrite (abs_neg (of_nat a ⊗ of_nat b)).
+    rewrite (abs_neg_nat b). exact (ap absolute (of_nat_mul a b)⁻¹%_eq · abs_nat (a*b))%_eq.
 Defined.
 
 Definition abs_mul : ∏ x y, absolute (x ⊗ y) = absolute x * absolute y.
 Proof.
   refine '(integer_sign_cases (λ x ↦ ∏ y, absolute (x ⊗ y) = absolute x * absolute y) _ _).
-  - intros a y. along (abs_nat a). exact (abs_nat_product a y).
-  - intros a y. along (neg_mul (of_nat a) y). along (abs_neg (of_nat a ⊗ y)).
-    along (abs_neg_nat a). exact (abs_nat_product a y).
+  - intros a y. rewrite (abs_nat a). exact (abs_nat_product a y).
+  - intros a y. rewrite (neg_mul (of_nat a) y). rewrite (abs_neg (of_nat a ⊗ y)).
+    rewrite (abs_neg_nat a). exact (abs_nat_product a y).
 Defined.
 
 (** Divisibility in a commutative ring. A divisibility witness records the
@@ -597,8 +583,8 @@ Defined.
 Definition difference_zero (x y : Integer) (p : x ⊕ integer_neg y = (of_nat 0)) : x=y.
 Proof.
   refine '((integer_add_zero x)⁻¹ · ap (integer_add x) (integer_add_neg y)⁻¹%_eq · _)%_eq.
-  along (integer_add_comm y (integer_neg y)). along (integer_add_assoc x (integer_neg y) y)⁻¹%_eq.
-  along p. exact (integer_add_comm (of_nat 0) y · integer_add_zero y)%_eq.
+  rewrite (integer_add_comm y (integer_neg y)). rewrite <- (integer_add_assoc x (integer_neg y) y).
+  rewrite p. exact (integer_add_comm (of_nat 0) y · integer_add_zero y)%_eq.
 Defined.
 
 Definition integer_cancel (a : Integer) (nz : (a=of_nat 0) → Zero) (x y : Integer)
@@ -660,7 +646,7 @@ Definition cancel_integer_add (x y z : Integer) (p : x ⊕ y = x ⊕ z) : y=z.
 Proof.
   assert (undo : ∏ t, integer_neg x ⊕ (x ⊕ t) = t).
   { intro t. refine '((integer_add_assoc _ _ _)⁻¹ · _)%_eq.
-    along (integer_add_comm (integer_neg x) x). along (integer_add_neg x).
+    rewrite (integer_add_comm (integer_neg x) x). rewrite (integer_add_neg x).
     exact (integer_add_comm _ _ · integer_add_zero t)%_eq. }
   exact ((undo y)⁻¹ · ap (integer_add (integer_neg x)) p · undo z)%_eq.
 Defined.
@@ -698,8 +684,8 @@ Proof.
   - apply (@Quotient.cocone Difference balanced).
     unfold balanced. cbn [product_pair sum_pair neg_pair Sig.pr1 Sig.pr2].
     change ((0+((Nat.succ d)*(Nat.succ q)+0*0+0)) = ((Nat.succ d)*0+0*(Nat.succ q)+t)+Nat.succ n).
-    along (mul_succ (Nat.succ d) q). along eqn.
-    along (add_succ (((Nat.succ d)*0+0*(Nat.succ q))+t) ((Nat.succ d)*q+r)).
+    rewrite (mul_succ (Nat.succ d) q). rewrite eqn.
+    rewrite (add_succ (((Nat.succ d)*0+0*(Nat.succ q))+t) ((Nat.succ d)*q+r)).
     change (Nat.succ (d + (Nat.succ d)*q + 0*0 + 0) = Nat.succ ((((Nat.succ d)*0+0*(Nat.succ q))+t) + ((Nat.succ d)*q+r))).
     apply (ap Nat.succ). lhs ((r+t)+(Nat.succ d)*q).
     + exact (ap (λ u ↦ u + (Nat.succ d)*q + 0*0 + 0) (ap nat_pred bound)⁻¹%_eq ·
@@ -731,13 +717,13 @@ Proof.
     ∑ q : Integer, ∑ r : N, (a=b ⊗ q ⊕ of_nat r) × NatLT r (absolute b)) _ _).
   - intros [|d] h.
     + exact (initial_to _ (h (refl _))).
-    + along (abs_nat (Nat.succ d)). exact (division_by_positive a d).
+    + rewrite (abs_nat (Nat.succ d)). exact (division_by_positive a d).
   - intros [|d] h.
     + exact (initial_to _ (h (refl _))).
-    + along (abs_neg_nat (Nat.succ d)). elim (division_by_positive a d) using Sig.Sig_rect.
+    + rewrite (abs_neg_nat (Nat.succ d)). elim (division_by_positive a d) using Sig.Sig_rect.
       intros q [r [p bound]]. exists (integer_neg q). exists r. apply Sig.pair.
-      * along (neg_mul (of_nat (Nat.succ d)) (integer_neg q)). along (mul_neg (of_nat (Nat.succ d)) q).
-        along (neg_neg (of_nat (Nat.succ d) ⊗ q)). exact p.
+      * rewrite (neg_mul (of_nat (Nat.succ d)) (integer_neg q)). rewrite (mul_neg (of_nat (Nat.succ d)) q).
+        rewrite (neg_neg (of_nat (Nat.succ d) ⊗ q)). exact p.
       * exact bound.
 Defined.
 
@@ -746,8 +732,8 @@ Local Definition integer_add_swap x y z : x ⊕ (y ⊕ z) = y ⊕ (x ⊕ z) :=
 Local Definition integer_mul_swap x y z : x ⊗ (y ⊗ z) = y ⊗ (x ⊗ z) :=
   ((integer_mul_assoc x y z)⁻¹ · ap (λ t ↦ t ⊗ z) (integer_mul_comm x y) · integer_mul_assoc y x z)%_eq.
 Local Definition integer_distrib_right x y z : (x ⊕ y) ⊗ z = x ⊗ z ⊕ y ⊗ z.
-Proof. along (integer_mul_comm (x ⊕ y) z). along (integer_distrib z x y).
-  along (integer_mul_comm z x). along (integer_mul_comm z y). exact (refl _). Defined.
+Proof. rewrite (integer_mul_comm (x ⊕ y) z). rewrite (integer_distrib z x y).
+  rewrite (integer_mul_comm z x). rewrite (integer_mul_comm z y). exact (refl _). Defined.
 Local Definition zero_add x := (integer_add_comm (of_nat 0) x · integer_add_zero x)%_eq.
 Local Definition zero_mul x := (integer_mul_comm (of_nat 0) x · integer_mul_zero x)%_eq.
 Local Definition one_mul x := (integer_mul_comm (of_nat 1) x · integer_mul_one x)%_eq.
@@ -759,16 +745,16 @@ Local Ltac2 integer_product_view t :=
 Local Ltac2 Notation "ring_identity" :=
   cbn [CommutativeRing.add CommutativeRing.mul CommutativeRing.one CommutativeRing.zero integer_ring]; cbv beta;
   repeat (lazy_match! goal with
-    | [ |- context [(?a ⊕ ?b) ⊗ ?c] ] => path_rewrite constr:(integer_distrib_right $a $b $c)
-    | [ |- context [?a ⊗ (?b ⊕ ?c)] ] => path_rewrite constr:(integer_distrib $a $b $c)
-    | [ |- context [(?a ⊗ ?b) ⊗ ?c] ] => path_rewrite constr:(integer_mul_assoc $a $b $c)
-    | [ |- context [(?a ⊕ ?b) ⊕ ?c] ] => path_rewrite constr:(integer_add_assoc $a $b $c)
-    | [ |- context [?a ⊗ (of_nat 0)] ] => path_rewrite constr:(integer_mul_zero $a)
-    | [ |- context [of_nat 0 ⊗ ?a] ] => path_rewrite constr:(zero_mul $a)
-    | [ |- context [?a ⊗ (of_nat 1)] ] => path_rewrite constr:(integer_mul_one $a)
-    | [ |- context [of_nat 1 ⊗ ?a] ] => path_rewrite constr:(one_mul $a)
-    | [ |- context [?a ⊕ (of_nat 0)] ] => path_rewrite constr:(integer_add_zero $a)
-    | [ |- context [of_nat 0 ⊕ ?a] ] => path_rewrite constr:(zero_add $a)
+    | [ |- context [(?a ⊕ ?b) ⊗ ?c] ] => rewrite (integer_distrib_right $a $b $c)
+    | [ |- context [?a ⊗ (?b ⊕ ?c)] ] => rewrite (integer_distrib $a $b $c)
+    | [ |- context [(?a ⊗ ?b) ⊗ ?c] ] => rewrite (integer_mul_assoc $a $b $c)
+    | [ |- context [(?a ⊕ ?b) ⊕ ?c] ] => rewrite (integer_add_assoc $a $b $c)
+    | [ |- context [?a ⊗ (of_nat 0)] ] => rewrite (integer_mul_zero $a)
+    | [ |- context [of_nat 0 ⊗ ?a] ] => rewrite (zero_mul $a)
+    | [ |- context [?a ⊗ (of_nat 1)] ] => rewrite (integer_mul_one $a)
+    | [ |- context [of_nat 1 ⊗ ?a] ] => rewrite (one_mul $a)
+    | [ |- context [?a ⊕ (of_nat 0)] ] => rewrite (integer_add_zero $a)
+    | [ |- context [of_nat 0 ⊕ ?a] ] => rewrite (zero_add $a)
     end; cbv beta);
   lazy_match! Control.goal () with
   | @eq _ ?x ?y =>
@@ -810,9 +796,9 @@ Proof.
   - exact (transport (divides integer_ring g) p⁻¹%_eq (divides_sum g _ r (divides_multiple g b q h) k)).
   - refine '(BezoutGCD.identity d · _)%_eq.
     change (b ⊗ s ⊕ r ⊗ t = a ⊗ t ⊕ b ⊗ (s ⊕ integer_neg (q ⊗ t))).
-    along p. along (integer_distrib b s (integer_neg (q ⊗ t))). along (mul_neg b (q ⊗ t)).
+    rewrite p. rewrite (integer_distrib b s (integer_neg (q ⊗ t))). rewrite (mul_neg b (q ⊗ t)).
     lhs ((b ⊗ s ⊕ r ⊗ t) ⊕ (b ⊗ (q ⊗ t) ⊕ integer_neg (b ⊗ (q ⊗ t)))).
-    + along (integer_add_neg (b ⊗ (q ⊗ t))). exact (integer_add_zero _)⁻¹%_eq.
+    + rewrite (integer_add_neg (b ⊗ (q ⊗ t))). exact (integer_add_zero _)⁻¹%_eq.
     + ring_identity.
 Defined.
 
@@ -821,7 +807,7 @@ Proof.
   refine '(nat_strong_induction (λ n ↦ ∏ x y, absolute y=n → BezoutGCD integer_ring x y)
     _ (absolute b) a b (refl _)).
   intros [|n] smaller x y measure.
-  - along (abs_zero y measure). refine '(BezoutGCD.Build_BezoutGCD _ _ _ x
+  - rewrite (abs_zero y measure). refine '(BezoutGCD.Build_BezoutGCD _ _ _ x
       (divides_refl _ x) _ (of_nat 1) (of_nat 0) _).
     + exists (of_nat 0). exact (integer_mul_zero x)⁻¹%_eq.
     + change (x = x ⊗ of_nat 1 ⊕ of_nat 0 ⊗ (of_nat 0)). ring_identity.
@@ -872,7 +858,7 @@ Proof.
   refine '(@Sig.pair _ _ h.1 (@Sig.pair _ _ h.2.1 _)). intros a b eqn.
   assert (cofactor : ∏ x y, p=x ⊗ y → p ∣ x → unit integer_ring y).
   { intros x y e [k path]. exists k. apply (integer_cancel p h.1).
-    change (p ⊗ of_nat 1 = p ⊗ (y ⊗ k)). along (integer_mul_one p).
+    change (p ⊗ of_nat 1 = p ⊗ (y ⊗ k)). rewrite (integer_mul_one p).
     refine '(e · ap (λ t ↦ t ⊗ y) path · _)%_eq. ring_identity. }
   elim (h.2.2 a b (CommutativeRing.one integer_ring,(eqn⁻¹ · (integer_mul_one p)⁻¹)%_eq))
     using Sum.Sum_rect.
@@ -1002,7 +988,7 @@ Proof.
     ap (integer_mul (u ⊗ product integer_ring xs)) (Factorization.evaluates g) · _)%_eq.
   change ((u ⊗ product integer_ring xs) ⊗ (v ⊗ product integer_ring ys) =
     (u ⊗ v) ⊗ product integer_ring (append_factors xs ys)).
-  along (product_append integer_ring xs ys). ring_identity.
+  rewrite (product_append integer_ring xs ys). ring_identity.
 Defined.
 
 Local Definition below (P : N → Type) (n : N) := ∑ k, NatLT k n × P k.
@@ -1090,7 +1076,7 @@ Proof.
     (Factorization.factors f) (Factorization.irreducibles f)
     (ap integer_neg (Factorization.evaluates f) · (neg_mul _ _)⁻¹)%_eq).
   exists (integer_neg h.1). change (of_nat 1=integer_neg u ⊗ integer_neg h.1).
-  along (neg_mul u (integer_neg h.1)). along (mul_neg u h.1). along (neg_neg (u ⊗ h.1)).
+  rewrite (neg_mul u (integer_neg h.1)). rewrite (mul_neg u h.1). rewrite (neg_neg (u ⊗ h.1)).
   exact h.2.
 Defined.
 
@@ -1181,10 +1167,6 @@ Defined.
 
 (** Reading a matching as a bijection of the existing finite index types. *)
 
-Local Definition fin_empty (i : Fin 0) : Zero :=
-  @Nat.Fin_rect (λ n _ ↦ Nat.Nat_rect (λ _ ↦ Type) Zero (λ _ _ ↦ One) n)
-    (λ _ ↦ One.pt) (λ _ _ _ ↦ One.pt) 0 i.
-
 Local Definition fin_cases {n : N} (P : Fin (Nat.succ n) → Type)
   (head : P Nat.first) (tail : ∏ i, P (Nat.next i)) (i : Fin (Nat.succ n)) : P i :=
   @Nat.Fin_rect (λ k j ↦ Nat.Nat_rect (λ k ↦ Fin k → Type) (λ _ ↦ One)
@@ -1192,7 +1174,7 @@ Local Definition fin_cases {n : N} (P : Fin (Nat.succ n) → Type)
     (λ _ _ h _ ↦ h) (λ _ j _ _ _ t ↦ t j) (Nat.succ n) i P head tail.
 
 Definition factor_at {A} (xs : Factors A) : Fin (factor_count xs) → A :=
-  Factors_rect A (λ xs ↦ Fin (factor_count xs) → A) (λ i ↦ initial_to A (fin_empty i))
+  Factors_rect A (λ xs ↦ Fin (factor_count xs) → A) (λ i ↦ initial_to A (Nat.fin_empty i))
     (λ x _ tail ↦ fin_cases (λ _ ↦ A) x tail) xs.
 
 Local Definition extend_indices {n m} (f : Fin n → Fin m) : Fin (Nat.succ n) → Fin (Nat.succ m) :=
@@ -1241,7 +1223,7 @@ Definition matching_bijection {A B} {r : A → B → Type} {xs ys} (m : Matching
   IndexMatching r xs ys.
 Proof.
   elim m using Matching_rect.
-  - exists (id_equiv _). intro i. exact (initial_to _ (fin_empty i)).
+  - exists (id_equiv _). intro i. exact (initial_to _ (Nat.fin_empty i)).
   - intros x y ts us vs h d _ ih. exact (follow_matching (extend_matching h ih) (removal_indices d)).
 Defined.
 

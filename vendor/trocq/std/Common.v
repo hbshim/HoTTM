@@ -17,7 +17,8 @@ Set Universe Polymorphism.
 
 Import HoTTNotations.
 
-Definition graph@{i} {A B : Type@{i}} (f : A -> B) := fun a => @Equality.eq@{i} B (f a).
+Definition graph@{i} {A B : Type@{i}} (f : A -> B) := Graphs.relation_graph@{i i} f.
+Arguments graph {A B} f a _ : rename.
 
 Module Fun.
 Section Fun.
@@ -126,13 +127,13 @@ Definition mkParam11@{i} {X Y : Type@{i}} (f : X -> Y) (g : Y -> X) : Param11.Re
   := Param11.BuildRel X Y (fun _ _ => BasicTypes.One.One@{i}) (Map1.BuildHas X Y _ f) (Map1.BuildHas Y X _ g).
 
 Definition mkParam2a0 {X Y : Type} (f : X -> Y) : Param2a0.Rel X Y
-  := Param2a0.BuildRel X Y (fun x y => f x = y) (Map2a.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
+  := Param2a0.BuildRel X Y (graph f) (Map2a.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
 
 Definition mkParam2b0 {X Y : Type} (f : X -> Y) : Param2b0.Rel X Y
-  := Param2b0.BuildRel X Y (fun x y => f x = y) (Map2b.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
+  := Param2b0.BuildRel X Y (graph f) (Map2b.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
 
 Definition mkParam30 {X Y : Type} (f : X -> Y) : Param30.Rel X Y
-  := Param30.BuildRel X Y (fun x y => f x = y) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)) (Map0.BuildHas Y X _).
+  := Param30.BuildRel X Y (graph f) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)) (Map0.BuildHas Y X _).
 
 Definition mkParam03 {X Y : Type} (f : X -> Y) : Param03.Rel Y X
-  := Param03.BuildRel Y X (fun y x => f x = y) (Map0.BuildHas Y X _) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)).
+  := Param03.BuildRel Y X (sym_rel (graph f)) (Map0.BuildHas Y X _) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)).

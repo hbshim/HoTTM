@@ -1,9 +1,8 @@
 From elpi.apps.derive.elpi Extra Dependency "derive_hook.elpi" as derive_hook.
 From Trocq.Elpi.inductives Extra Dependency "mR.elpi" as mR.
 
-From elpi Require Import elpi.
-From elpi.apps Require Export derive.param2 derive.isK. (* for isK db required by discriminate *)
-From Trocq Require Export DeriveLib mymap injection_lemmas. 
+From elpi.apps Require Export derive.param2.
+From Trocq Require Export mymap injection_lemmas.
 
 From Trocq Require Export Hierarchy Param_lemmas Stdlib.
 Unset Uniform Inductive Parameters. 
@@ -19,6 +18,9 @@ Elpi Db derive.mR.db lp:{{
   % [mR-done T] mean T was already derived
   pred mR-done o:inductive.
 
+  % Constructor classifiers returning the native two-element type.
+  pred trocq.tag i:constructor, o:gref.
+
   % refactor db dispatchers
   mR-db I _ R :-
     coq.env.global (indt GRI) I,
@@ -28,7 +30,6 @@ Elpi Db derive.mR.db lp:{{
 
 Elpi Command derive.mR.
 Elpi Accumulate Db Header derive.param2.db.
-Elpi Accumulate Db Header derive.isK.db.
 Elpi Accumulate Db Header derive.mymap.db.
 Elpi Accumulate Db Header derive.injections.db.
 Elpi Accumulate Db Header derive.mR.db.
@@ -36,7 +37,6 @@ Elpi Accumulate File derive_hook.
 Elpi Accumulate File mR.
 Elpi Accumulate Db derive.param2.db.
 Elpi Accumulate Db derive.mymap.db.
-Elpi Accumulate Db derive.isK.db.
 Elpi Accumulate Db derive.injections.db.
 Elpi Accumulate Db derive.mR.db.
 Elpi Accumulate lp:{{
@@ -59,7 +59,6 @@ Elpi Accumulate derive Db derive.mR.db.
   dep1 "mR" "param2".
   dep1 "mR" "mymap".
   dep1 "mR" "injections".
-  dep1 "mR" "isK".
 }}.
 
 Elpi Accumulate derive lp:{{

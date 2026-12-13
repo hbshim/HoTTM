@@ -3,7 +3,6 @@ From HoTTM.Foundation Require Import Equivalence.
 From HoTTM.Infra Require Import TrocqBridge.
 From HoTTM.Tests.Trocq Require Import EqualityAudit PathTactic.
 From HoTTM.Tests.Trocq.Frozen Require Import DeMorgan LowBit.
-From Corelib.Init Require Datatypes.
 
 Section ExplicitGraph.
   Context (A B : Type) (e : A ≃ B).
@@ -32,7 +31,7 @@ Section ExplicitGraph.
     certified_map p k a = eqv e a := refl _.
 
   Example certified_inverse (p : B = A) (k : p = (ua e)⁻¹%_eq) (b : B) : A.
-  Proof. ltac1:(trocq_path p using e by k in b as a). exact a. Defined.
+  Proof. trocq_path p using e by k in b as a. exact a. Defined.
 
   Example certified_inverse_computes (p : B = A) (k : p = (ua e)⁻¹%_eq) (b : B) :
     certified_inverse p k b = eqvInv e b := refl _.
@@ -43,8 +42,8 @@ Section ExplicitGraph.
     Fail trocq_path (ua other) using e in a as b.
     Fail trocq_path (ua other) using e by (refl (ua other)) in a as b.
     Fail trocq_path (ua other) using e by (_ : ua other = ua e) in a as b.
-    Fail ltac1:(let hole := open_constr:(_ : ua other = ua e) in
-                trocq_path (ua other) using e by hole in a as b).
+    Fail let hole := open_constr:(_ : ua other = ua e) in
+      trocq_path (ua other) using e by $hole in a as b.
     exact a.
   Defined.
 
@@ -52,7 +51,7 @@ Section ExplicitGraph.
   Proof.
     intro a.
     trocq_path (ua e) using e in a as b.
-    Fail ltac1:(trocq to B).
+    Fail trocq to B.
     exact a.
   Defined.
 
@@ -111,7 +110,7 @@ Example relation_map_computes (A B : Type) (r : Param44.Rel A B) (a : A) :
   relation_map A B r a = map r a := refl _.
 
 Definition weak_map (A B C : Type) (r : Param10.Rel A B) (f : C → A) : C → B.
-Proof. ltac1:(trocq_relation r in f as g). exact g. Defined.
+Proof. trocq_relation r in f as g. exact g. Defined.
 
 Example weak_map_computes (A B C : Type) (r : Param10.Rel A B) (f : C → A) :
   weak_map A B C r f = (fun c => map r (f c)) := refl _.
@@ -155,18 +154,16 @@ Section RegisteredFibers.
 End RegisteredFibers.
 
 Section RegisteredDatatypes.
-  Trocq Use prod_rel10 sum_rel10.
+  Trocq Use prod_rel10 Param_native.Sum.Sum_rel10.
 
   Definition map_choices (A B C : Type) (r : Param10.Rel A B)
-      (H : Datatypes.prod A (Datatypes.sum C A)) : Datatypes.prod B (Datatypes.sum C B).
+      (H : A × (C + A)) : B × (C + B).
   Proof. trocq_relation r in H as moved. exact moved. Defined.
 
   Example map_right (A B C : Type) (r : Param10.Rel A B) (a : A) :
-    map_choices A B C r (Datatypes.pair a (Datatypes.inr a)) =
-      Datatypes.pair (map r a) (Datatypes.inr (map r a)) := refl _.
-  Example keep_left (A B C : Type) (r : Param10.Rel A B) (a : A) (c : C) :
-    map_choices A B C r (Datatypes.pair a (Datatypes.inl c)) =
-      Datatypes.pair (map r a) (Datatypes.inl c) := refl _.
+    map_choices A B C r (a, Sum.inr a) = (map r a, Sum.inr (map r a)) := refl _.
+  Example map_left (A B C : Type) (r : Param10.Rel A B) (a : A) (c : C) :
+    map_choices A B C r (a, Sum.inl c) = (map r a, Sum.inl c) := refl _.
 End RegisteredDatatypes.
 
 Section RegisteredFamily.
@@ -218,6 +215,6 @@ Elpi audit_paths "weak_map" "map" "Param10_arrow".
 Elpi audit_paths "dependent_map" "Param10_forall" "Param10_arrow" "Param10_paths" "Param01_paths".
 Elpi audit_paths "fixed_fibers" "Param10_forall" "equiv_to_param" "path_relation" "ap".
 Elpi audit_paths "forward_section" "Param10_forall" "fiber_rule".
-Elpi audit_paths "map_choices" "prod_rel10" "sum_rel10".
+Elpi audit_paths "map_choices" "prod_rel10" "Param_native.Sum.Sum_rel10".
 Elpi audit_paths "map_family" "family_rule" "map".
 Elpi audit_paths "high_computational_map" "map" "equiv_to_param".

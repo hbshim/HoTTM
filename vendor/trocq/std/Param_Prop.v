@@ -11,8 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From elpi Require Import elpi.
-Require Import Stdlib Hierarchy Database.
+From Trocq Require Import Stdlib Hierarchy Database.
 
 From Trocq.Elpi.generation Extra Dependency "param-prop.elpi" as param_prop_generation.
 

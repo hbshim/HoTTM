@@ -11,8 +11,11 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-Require Import ssreflect.
+From HoTTM Require Import Foundation.
 From Trocq Require Import Trocq Param_list.
+
+Import BasicTypes.List.
+Import RocqNumberBridge (option(..)).
 
 Set Universe Polymorphism.
 
@@ -42,18 +45,18 @@ Axiom (modp : int -> Zmodp) (reprp : Zmodp -> int)
 
 Definition eqmodp (x y : int) := modp x = modp y.
 
-Definition Rp := SplitSurj.toParamSym (SplitSurj.Build reprpK).
+Definition Rp := SplitSurj.toParamSym {| Homotopy.rinv := reprp; Homotopy.isrinv := reprpK |}.
 
 Axiom Rzero : Rp zerop zero.
 Axiom Radd : binop_param Rp Rp Rp addp add.
-Axiom paths_to_eqmodp : binop_param Rp Rp iff eq eqmodp.
+Axiom paths_to_eqmodp : binop_param Rp Rp (fun X Y : Type => BasicTypes.Sig.Sig (X -> Y) (fun _ => Y -> X))%type (@Equality.eq Zmodp) eqmodp.
 
 Trocq Use Rp Param01_paths Param10_paths Radd Rzero Param_cons Param_nil.
 
 Module Stuck.
 
 Trocq Use Param44_list.
-Goal forall (l : list Zmodp), l = l.
+Goal forall (l : BasicTypes.List.List Zmodp), l = l.
 Fail trocq.
 Abort.
 
@@ -62,9 +65,8 @@ End Stuck.
 Module Works.
 
 Trocq Use Param2a4_list.
-Goal forall (l : list Zmodp), l = l.
-trocq.
-reflexivity.
+Goal forall (l : BasicTypes.List.List Zmodp), l = l.
+trocq. intro l. exact (Equality.refl l).
 Qed.
 
 End Works.

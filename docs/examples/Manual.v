@@ -10,7 +10,8 @@ Section Substitution.
   Context {A : Type} {x y : A} (p : x = y)
           (B : A → Type) (u : B x) (v : B y).
 
-  Definition carry : B y := transport B p u.
+  Definition carry : B y.
+  Proof. rewrite p in u. exact u. Defined.
   Definition join_pairs (q : Sig.lift B p u v) :
     (x, u) = (y, v) :> (∑ a, B a) := Sig.path p q.
   Definition inspect_pairs (z w : ∑ a, B a) (q : z = w) :=
@@ -21,7 +22,8 @@ End Substitution.
 
 Section SubstitutingFunctions.
   Context {A : Type} {B : A → Type} (f g : ∏ a, B a) (h : f ∼ g).
-  Definition same_function : f = g := funext_equiv f g h.
+  Definition same_function : f = g.
+  Proof. rewrite <- (funext f g). exact h. Defined.
   Definition same_observations : happly same_function = h := happly_funext f h.
   Definition change_goal_type : (f ∼ g) = (f = g) := funext f g.
 End SubstitutingFunctions.
@@ -493,7 +495,7 @@ Section Span.
 
   Definition extend_restrict (k : Z → Y) : extend (restrict k) = k.
   Proof.
-    trocq_path (funext _ _).
+    rewrite <- (funext _ _).
     refine '(@JoinSpan_rect A B C f g (λ z ↦ extend (restrict k) z = k z)
       (λ a ↦ refl (k (incl_l a))) (λ b ↦ refl (k (incl_r b))) _).
     intro c. refine '(lift_eq_maps_equiv (f := extend (restrict k)) (g := k) (line c) _ _ _).
@@ -559,8 +561,7 @@ Definition increment (x : ModTwo.Q) := ModTwo.plus x (ModTwo.class_of ModTwo.one
 Definition bit_increment : Two → Two.
 Proof.
   pose (op := increment).
-  trocq_path bit_path in op as lifted.
-  exact lifted.
+  rewrite bit_path in op. exact op.
 Defined.
 Example lookup (b : Two) :
   bit_increment b = ModTwo.read_bit (increment (ModTwo.class_of (ResidueAlgebra.pick b))) :=
@@ -569,7 +570,7 @@ Example zero_goes_to_one : bit_increment Two.zero = Two.one := refl _.
 Example one_goes_to_zero : bit_increment Two.one = Two.zero := refl _.
 
 Definition transfer_input {A B C : Type} (e : A ≃ B) (f : A → C) : B → C.
-Proof. trocq_path (ua e) using e in f as k. exact k. Defined.
+Proof. rewrite (ua e) in f. exact f. Defined.
 Example input_rule {A B C : Type} (e : A ≃ B) (f : A → C) :
   transfer_input e f = (λ b ↦ f (eqvInv e b)) := refl _.
 End ChangeRepresentation.

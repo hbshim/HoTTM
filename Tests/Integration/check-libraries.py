@@ -3,6 +3,9 @@
 import os
 from pathlib import Path
 import subprocess
+import tempfile
+
+from mathematical_dependencies import (REFERENCES, ROOT, check_imports, check_terms, inspect_terms)
 
 
 def main():
@@ -19,6 +22,7 @@ def main():
 
     required = {"HoTTM.Foundation", "HoTTM.FundamentalTheoremOfArithmetic",
                 "HoTTM.FermatLittleTheorem", "HoTTM.Tests.Integration.CategoricalAlgebra",
+                "HoTTM.Tests.Integration.SyntheticRewrite", "HoTTM.Tests.Integration.ModularTransfer",
                 "HoTTM.Tests.TrocqTest"}
     missing = required.difference(libraries)
     if missing:
@@ -26,14 +30,28 @@ def main():
 
     # These two Dune test theories have logical roots outside their directory names.
     print(f"Rechecking {len(libraries)} compiled HoTTM libraries", flush=True)
-    subprocess.run([
-        "rocq", "check", "-silent", "-R", build, "HoTTM",
-        "-Q", build / "Tests/HIT", "HoTTM.HITTests",
-        "-Q", build / "Tests/StructureNamespaces", "HoTTMNamespaceTests",
-        "-R", Path(os.environ["TROCQ_PREFIX"]) / "Trocq", "Trocq",
-        "-R", Path(os.environ["TROCQ_BUILD_ROCQPATH"]) / "elpi", "elpi",
-        *libraries,
-    ], check=True)
+    paths = ["-R", build, "HoTTM",
+             "-Q", build / "Tests/HIT", "HoTTM.HITTests",
+             "-Q", build / "Tests/StructureNamespaces", "HoTTMNamespaceTests",
+             "-R", Path(os.environ["TROCQ_PREFIX"]) / "Trocq", "Trocq",
+             "-R", Path(os.environ["TROCQ_BUILD_ROCQPATH"]) / "elpi", "elpi"]
+    subprocess.run(["rocq", "check", "-silent", *paths, *libraries], check=True)
+    check_imports()
+    with tempfile.TemporaryDirectory(prefix="hottm-trocq-examples-") as tmp:
+        output = Path(tmp)
+        example_root = ROOT / "vendor/trocq/examples"
+        examples = sorted(p for p in example_root.rglob("*.v")
+                          if not p.is_symlink() and p.relative_to(ROOT).as_posix() not in REFERENCES)
+        example_paths = [*paths, "-Q", output, "Trocq_examples"]
+        for src in examples:
+            local = output / src.name
+            local.write_bytes(src.read_bytes())
+            subprocess.run(["rocq", "compile", "-q", "-noinit", *example_paths, local], check=True)
+        checked = [*libraries, "Trocq.Param_Prop", *["Trocq_examples." + p.stem for p in examples]]
+        subprocess.run(["rocq", "check", "-silent", *example_paths,
+                        *["Trocq_examples." + p.stem for p in examples]], check=True)
+        check_terms(inspect_terms(checked, example_paths,
+                                  ("HoTTM.", "HoTTMNamespaceTests.", "Trocq.", "Trocq_examples.")))
     print("Kernel recheck passed.")
 
 

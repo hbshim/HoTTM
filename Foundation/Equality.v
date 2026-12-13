@@ -1,6 +1,7 @@
 From HoTTM.Infra Require Export (notations) RocqNumberBridge.
 (* Keep digit constructors such as RocqNumberBridge.x0 qualified in mathematical proofs. *)
 Export BasicTypes.
+Export RocqNumberBridge (option(..), BinPositive(..), BinNat(..)).
 Include HoTTM.Infra.Tactics.refl.
 Include HoTTM.Infra.Tactics.cancel_concat.CancelConcat.
 Include HoTTM.Infra.Tactics.simplify_concat.SimplifyConcat.
@@ -162,6 +163,10 @@ Proof.
 Defined.
 Register ap as trocq.ap.
 
+(** Apply a map to an equality and change both endpoints along the supplied equalities. *)
+Definition ap_with_endpoints {X Y : Type} (m : X → Y) {x y : X} {a b : Y}
+  (l : m x = a) (r : m y = b) (p : x = y) := (l⁻¹ · ap m p · r)%_eq.
+
 Theorem ap_id@{u} {A:Type@{u}} {x y:A} (p: eq@{u} x y):
   (eq@{u} (ap@{u} (id A)  p) p).
 Proof. elim p using eq_rect@{u u}. clear x y p; intros x; simpl.
@@ -248,6 +253,12 @@ Proof.
   exact (id (B x)).
 Defined.
 
+Theorem two_one_ne_zero@{i} (p : @eq@{i} Two.Two@{i} Two.one@{i} Two.zero@{i}) : Zero@{Set}.
+Proof.
+  exact (@transport@{i} Two.Two@{i} (λ b ↦ match b with
+    | Two.zero => Zero@{Set} | Two.one => One.One@{Set} end) _ _ p One.pt@{Set}).
+Defined.
+
 Definition transportconst@{u} {A B:Type@{u}} {x y:A}
   (p:eq@{u} x y) (b:B): (eq@{u} (transport@{u} (λ (_:A) ↦ B) p b) b).
 Proof.
@@ -316,6 +327,14 @@ Defined.
 Arguments eq_cod_rect [A] a Q _ b q.
 Definition eq_cod_based_rect@{u u0 |} := @eq_cod_rect@{u u0}.
 Arguments eq_cod_based_rect [A] a P d y p : rename.
+
+(** Change the domain of a section along an equality of fibres. Its other
+    dependencies continue to refer to the original base. All three
+    universes are independent. *)
+Definition reindex_section@{a i j |} {A : Type@{a}} (P : A → Type@{i})
+  {a b : A} (p : a = b) (C : P a → Type@{j}) :
+  (∏ y : P b, C (eq_cod_rect b (λ z _ ↦ P z) y a p)) → ∏ x : P a, C x.
+Proof. revert C. destruct p. exact (λ C h ↦ h). Defined.
 
 (* Section EqIndEquiv. *)
 

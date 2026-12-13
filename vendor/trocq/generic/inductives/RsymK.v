@@ -4,7 +4,6 @@ From Trocq.Elpi.inductives Extra Dependency "RsymK.elpi" as rsymK.
 From Trocq Require Import sym symK. 
 Import HoTTNotations.
 
-From elpi.apps Require Import derive derive.param2.
 
 From Trocq Require Export Hierarchy.
 Unset Uniform Inductive Parameters. 
