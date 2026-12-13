@@ -508,7 +508,9 @@ def write_reference(ref, root, vault, index, aliases, renames, install_css):
                 "name": name,
                 "annotation": r["annotation"],
             }
-    for address, old in list(former.items()):
+    for address, old in sorted(
+        former.items(), key=lambda item: (item[1]["name"], item[0])
+    ):
         page, anchor = address.split("#^")
         d = current.get(anchor)
         if d and d.page == page:

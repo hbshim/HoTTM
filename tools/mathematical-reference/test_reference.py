@@ -1,10 +1,12 @@
 """Regression checks for annotation ownership, stable anchors and exact rendering."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from generate import migrated_names, publish
+from generate import STATE, migrated_names, publish, write_reference
 from reference import Decl, Reference, escaped, install_ids, wikilink
 
 
@@ -87,6 +89,37 @@ class AnnotationTests(unittest.TestCase):
                     state,
                 )
             self.assertEqual(personal.read_text(), "My question about the square.\n")
+
+    def test_retired_addresses_keep_their_order_on_a_second_update(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reference = Reference([], "Reference", "same-revision")
+            old = {}
+            # Name order and block-address order are deliberately different.
+            for name, ident in (("Legacy.first", "d-fff"), ("Legacy.second", "d-000")):
+                old[name] = {
+                    "id": ident,
+                    "annotation": "Annotations/" + name,
+                    "page": "Legacy",
+                    "signature": "",
+                    "fingerprint": name,
+                }
+            (root / STATE).write_text(json.dumps({"decls": old, "retired": {}}))
+            (root / "docs").mkdir()
+            (root / "docs/declaration-renames.tsv").write_text(
+                "former\tcurrent\tchange\n"
+            )
+            with (
+                patch("generate.ROOT", root),
+                patch("generate.notes", side_effect=lambda *_: ({}, "")),
+                patch("builtins.print"),
+            ):
+                write_reference(reference, root, root, {}, {}, {}, False)
+                first = (root / "Legacy.md").read_bytes()
+                manifest = (root / STATE).read_bytes()
+                write_reference(reference, root, root, {}, {}, {}, False)
+                self.assertEqual((root / "Legacy.md").read_bytes(), first)
+                self.assertEqual((root / STATE).read_bytes(), manifest)
 
     def test_nested_link_cannot_write_to_annotations(self):
         with tempfile.TemporaryDirectory() as tmp:
