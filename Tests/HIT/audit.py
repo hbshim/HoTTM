@@ -35,6 +35,7 @@ def check_kernel(evidence):
     axiom_lines = summary.partition("* Axioms:")[2].partition("* Constants")[0].splitlines()
     axioms = {line.strip() for line in axiom_lines if line.strip()}
     expected = {"HoTTM.Foundation.Equivalence." + name for name in UNIVALENCE}
+    expected.add("HoTTM.Foundation.Logic.lem")
     expected.update("HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd." + name for name in ("mor", BETA))
     trust = ("Set is predicative", "Rewrite rules are not allowed",
              "Constants/Inductives relying on type-in-type: <none>",
@@ -44,7 +45,7 @@ def check_kernel(evidence):
         raise ValueError(summary)
     if evidence:
         evidence.write_text(" ".join(modules) + "\n\n" + summary)
-    print("Kernel checked the public client, generated graph and privacy fixtures with the six expected axioms.")
+    print("Kernel checked the public client, generated graph and privacy fixtures with the seven expected axioms.")
 
 def without_locations(output):
     # Alternative layouts change only the line numbers attached to source declarations.
@@ -161,6 +162,17 @@ def inspect(directory, evidence):
     math[BETA] = {BETA}
     math["PropTrunc_rect"] = {MOR}
     math.update(dict.fromkeys(reflected, frozenset({"ua", "ua_counit", MOR})))
+    # Importing classical logic leaves the constructive direction and the
+    # comparison of the two logical specifications independent of lem.
+    ua_beta = {"ua", "ua_counit"}
+    math.update({
+        "lem": {"lem"},
+        "dne": ua_beta | {"lem"},
+        "lemEqDne": ua_beta,
+        "lemEqDne_equiv": ua_beta,
+        "cotransitivity_implies_negative_transitivity": ua_beta | {MOR},
+        "negative_transitivity_implies_cotransitivity": ua_beta | {MOR, "lem"},
+    })
     names = generated | math
     decls = ["From HoTTM Require Import Foundation.", "Require HoTTM.HITTests.InputGraph HoTTM.HITTests.Elimination.",
              "Set Printing Universes."]

@@ -51,9 +51,9 @@ Definition union_least {X I} (F : I → Subset X) (A : Subset X)
 
 Definition subset_refl {X} (A : Subset X) : A ⊆ A := λ _ a ↦ a.
 
-Definition complement_involution {X} (d : DNE) (A : Subset X) :
+Definition complement_involution {X} (A : Subset X) :
   complement (complement A) = A :=
-  subset_ext _ _ (λ x ↦ d (A x)) (λ x ↦ @DNeg (A x)).
+  subset_ext _ _ (λ x ↦ dne (A x)) (λ x ↦ @DNeg (A x)).
 
 Definition complement_reverse {X} {A B : Subset X} (s : A ⊆ B) :
   complement B ⊆ complement A := λ x n a ↦ n (s x a).

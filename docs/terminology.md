@@ -29,6 +29,8 @@
 | Induction principle | Extension of sections from generators |
 | Recursion principle | Extension from generators |
 | Computation rule | Agreement on generators |
+| Excluded middle for propositions | Every proposition is decidable |
+| Double-negation elimination for propositions | A proposition follows from its double negation |
 | Propositional truncation | Reflection into propositions |
 | Set truncation | Reflection into sets |
 | Graph quotient | Free generation of an equality groupoid |

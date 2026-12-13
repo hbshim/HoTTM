@@ -106,9 +106,9 @@ Section Product.
     Defined.
   End Projection.
 
-  Definition projection_open_classical (l : LEM) (sj : isSet J) (j : J) :
+  Definition projection_open_classical (sj : isSet J) (j : J) :
     open_map T (S j) (λ z : P ↦ z j) :=
-    projection_open j sj (λ i ↦ decide_at l {| hProp.type := j = i; hProp.witness := sj j i |}).
+    projection_open j sj (λ i ↦ lem {| hProp.type := j = i; hProp.witness := sj j i |}).
 End Product.
 
 Definition evaluation {X J} {Y : J → Type} (f : ∏ j, X → Y j) (x : X) (j : J) := f j x.
@@ -143,15 +143,15 @@ Section Evaluation.
   Definition separates_points := ∏ x z : X, ((x = z) → 0) →
     exists_merely (λ j ↦ (f j x = f j z) → 0).
 
-  Definition separates_iff_injective (d : DNE) (sx : isSet X) (sy : ∏ j, isSet (Y j)) :
+  Definition separates_iff_injective (sx : isSet X) (sy : ∏ j, isSet (Y j)) :
     separates_points ↔ injective e.
   Proof.
     refine '(_, _).
-    - intros sep x z p. apply (dne_at d {| hProp.type := _; hProp.witness := sx x z |}). intro n.
+    - intros sep x z p. apply (dne {| hProp.type := _; hProp.witness := sx x z |}). intro n.
       refine '(PropTrunc_rec (hProp.witness hPropZero) _ (sep x z n)). intros [j k]. exact (k (happly p j)).
-    - intros inj x z n. apply (dne_at d (exists_merely (λ j ↦ (f j x = f j z) → 0))). intro no.
+    - intros inj x z n. apply (dne (exists_merely (λ j ↦ (f j x = f j z) → 0))). intro no.
       apply n. apply inj. trocq_path (funext _ _). intro j.
-      apply (dne_at d {| hProp.type := _; hProp.witness := sy j (f j x) (f j z) |}). intro k.
+      apply (dne {| hProp.type := _; hProp.witness := sy j (f j x) (f j z) |}). intro k.
       exact (no (ptr (@Sig.pair _ (λ i ↦ (f i x = f i z) → 0) j k))).
   Defined.
 
@@ -161,18 +161,18 @@ Section Evaluation.
 
   Context (c : ∏ j, continuous T (S j) (f j)).
 
-  Definition separates_closed_iff_basis (d : DNE) :
+  Definition separates_closed_iff_basis :
     separates_closed_sets ↔ is_basis T (initial_subbasis S f).
   Proof.
     refine '(_, _).
     - intros sep U. refine '(_, _).
       + intros o x a. refine '(PropTrunc_rec PropTrunc_isprop _
-          (sep (complement U) (closed_complement d T o) x (λ n ↦ n a))). intros [j n].
+          (sep (complement U) (closed_complement T o) x (λ n ↦ n a))). intros [j n].
         pose (G := interior (K j) (complement (direct_image (f j) (complement U)))).
         pose (g := interior_open (K j) (complement (direct_image (f j) (complement U)))).
         refine '(basic_intro (initial_subbasis S f) (U := U) (@Sig.pair _ _ j (@Sig.pair _ _ G g)) _ _).
-        * exact (dne_at d (G (f j x)) n).
-        * intros y b. apply (dne_at d (U y)). intro nu.
+        * exact (dne (G (f j x)) n).
+        * intros y b. apply (dne (U y)). intro nu.
           exact (interior_below (K j) _ _ b (image_intro (f j) (complement U) y nu)).
       + intro o. apply (open_local T). intros x a.
         refine '(PropTrunc_rec PropTrunc_isprop _ (o x a)). intros [[j [G g]] [b s]].
@@ -185,11 +185,11 @@ Section Evaluation.
       exact (s (Fiber.pt w).1 (transport (λ t ↦ hProp.type (G t)) (Fiber.eq w)⁻¹%_eq a) (Fiber.pt w).2).
   Defined.
 
-  Definition separating_initial (d : DNE) (sep : separates_closed_sets) : coarser T W × coarser W T.
+  Definition separating_initial (sep : separates_closed_sets) : coarser T W × coarser W T.
   Proof.
     refine '(_, _).
     - intros U o. apply (open_local W). intros x a.
-      refine '(PropTrunc_rec PropTrunc_isprop _ (((separates_closed_iff_basis d).1 sep U).1 o x a)).
+      refine '(PropTrunc_rec PropTrunc_isprop _ ((separates_closed_iff_basis.1 sep U).1 o x a)).
       intros [[j [G g]] [b s]]. exact (local_intro (initial_maps_continuous S f j G g) b s).
     - exact (initial_weakest T S f c).
   Defined.
@@ -198,15 +198,15 @@ End Evaluation.
 
 Definition separating_evaluation_embedding {X J} {Y : J → Type} (T : Topology X)
   (S : ∏ j, Topology (Y j)) (f : ∏ j, X → Y j) (K : ∏ j, Interiors (S j))
-  (c : ∏ j, continuous T (S j) (f j)) (d : DNE) (sx : isSet X)
+  (c : ∏ j, continuous T (S j) (f j)) (sx : isSet X)
   (t1 : ∏ z, closed T (singleton sx z)) (sep : separates_closed_sets T S f K) :
   embedding T (product_topology S) (evaluation f).
 Proof.
   apply (evaluation_embedding T S f). refine '(_, _).
-  - intros x z p. apply (dne_at d {| hProp.type := _; hProp.witness := sx x z |}). intro n.
+  - intros x z p. apply (dne {| hProp.type := _; hProp.witness := sx x z |}). intro n.
     refine '(PropTrunc_rec (hProp.witness hPropZero) _ (sep (singleton sx z) (t1 z) x n)). intros [j dis].
     apply dis. refine '(closure_above (K j) _ _ _). apply ptr.
     exact {| Fiber.pt := (z,refl z); Fiber.eq := (happly p j)⁻¹%_eq |}.
-  - exact (separating_initial T S f K c d sep).
+  - exact (separating_initial T S f K c sep).
 Defined.
 

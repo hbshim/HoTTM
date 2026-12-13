@@ -36,14 +36,14 @@ Defined.
 Definition aut_inhabited_empty@{i +} (f : Type@{i} ≃ Type@{i}) (A : Type@{i}) (a : A)
   (swap : f A = Zero@{i}) : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P.
 Proof.
-  assert (dne : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), stable P).
+  assert (stability : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), stable P).
   { intros P h nn.
     assert (neg : f (P × A) → Zero@{i}).
     { intros z. apply nn. intro p.
       exact (transport (λ T : Type@{i} ↦ T) (ap (eqv f) (ua (prop_product_carrier h p)) · swap)%_eq z). }
     pose (q := equiv_injective f (ua (equiv_empty neg) · swap⁻¹)%_eq).
     exact (@Sig.pr1 P (λ _ ↦ A) (eqvInv (idtoequiv q) a)). }
-  intros P h. apply (dne (decidable P) (decidable_prop_unique h)).
+  intros P h. apply (stability (decidable P) (decidable_prop_unique h)).
   intro k. exact (k (Sum.inr (λ p ↦ k (Sum.inl p)))).
 Defined.
 
@@ -89,24 +89,24 @@ Proof.
   exact ((r (equiv_compose (equiv_inverse e) d) (id_equiv A) (e x))⁻¹ · ap (eqv d) (eqvUnit e x)⁻¹%_eq)%_eq.
 Defined.
 
-Definition swap_rigid_types@{i j +} (decision : ∏ P : Type@{j}, (∏ p q : P, p = q) → decidable P)
+Definition swap_rigid_types@{i +}
   (A B : Type@{i}) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) : Type@{i} ≃ Type@{i}.
 Proof.
-  pose (d := λ X : Type@{i} ↦ decision (X = A) (paths_to_rigid_type a)).
-  pose (k := λ X : Type@{i} ↦ decision (X = B) (paths_to_rigid_type b)).
+  pose (d := λ X : Type@{i} ↦ lem {| hProp.type := X = A; hProp.witness := paths_to_rigid_type a |}).
+  pose (k := λ X : Type@{i} ↦ lem {| hProp.type := X = B; hProp.witness := paths_to_rigid_type b |}).
   exact (equiv_involution (swap_decided A B d k) (swap_decided_involution A B (λ p ↦ ne (idtoequiv p)) d k)).
 Defined.
 
-Definition swap_rigid_types_left@{i j +} (decision : ∏ P : Type@{j}, (∏ p q : P, p = q) → decidable P)
+Definition swap_rigid_types_left@{i +}
   (A B : Type@{i}) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) :
-  swap_rigid_types decision A B a b ne A = B :=
+  swap_rigid_types A B a b ne A = B :=
   swap_decided_left A B _ _.
 
 Definition lem_from_aut_unit_empty@{i +} (f : Type@{i} ≃ Type@{i})
   (swap : f One.One@{i} = Zero@{i}) :
   ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P.
 Proof.
-  assert (dne : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), stable P).
+  assert (stability : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), stable P).
   { intros P h nn.
     assert (neg : f P → Zero@{i}).
     { intros z. apply nn. intro p.
@@ -114,7 +114,7 @@ Proof.
         (ap (eqv f) (ua (equiv_inhabited_prop_one h p)) · swap)%_eq z). }
     pose (q := equiv_injective f (ua (equiv_empty neg) · swap⁻¹)%_eq).
     exact (transport (λ T : Type@{i} ↦ T) q⁻¹%_eq One.pt@{i}). }
-  intros P h. apply (dne (decidable P) (decidable_prop_unique h)).
+  intros P h. apply (stability (decidable P) (decidable_prop_unique h)).
   intro k. exact (k (Sum.inr (λ p ↦ k (Sum.inl p)))).
 Defined.
 

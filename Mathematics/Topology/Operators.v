@@ -10,36 +10,36 @@ Definition not_full {X} : @complement X full = empty :=
 Definition not_empty {X} : @complement X empty = full :=
   subset_ext (complement empty) full (λ _ _ ↦ One.pt) (λ _ _ ↦ id _).
 
-Definition not_meet {X} (d : DNE) (A B : Subset X) :
+Definition not_meet {X} (A B : Subset X) :
   complement (A ∩ B) = complement A ∪ complement B.
 Proof.
   apply subset_ext.
-  - intros x n. apply (d ((complement A ∪ complement B) x)). intro no.
+  - intros x n. apply (dne ((complement A ∪ complement B) x)). intro no.
     apply n. refine '(_, _).
-    + apply (d (A x)). intro na. exact (no (ptr (Sum.inl na))).
-    + apply (d (B x)). intro nb. exact (no (ptr (Sum.inr nb))).
+    + apply (dne (A x)). intro na. exact (no (ptr (Sum.inl na))).
+    + apply (dne (B x)). intro nb. exact (no (ptr (Sum.inr nb))).
   - intros x w z. refine '(PropTrunc_rec (hProp.witness hPropZero) _ w). intros [na|nb].
     + exact (na z.1).
     + exact (nb z.2).
 Defined.
 
-Definition closed_meet {X} (d : DNE) (T : Topology X) {A B : Subset X}
+Definition closed_meet {X} (T : Topology X) {A B : Subset X}
   (a : closed T A) (b : closed T B) : closed T (A ∩ B) :=
-  transport (λ V ↦ hProp.type (is_open T V)) (not_meet d A B)⁻¹%_eq (open_join T a b).
+  transport (λ V ↦ hProp.type (is_open T V)) (not_meet A B)⁻¹%_eq (open_join T a b).
 
 Definition open_difference {X} (T : Topology X) {U V : Subset X}
   (u : is_open T U) (v : closed T V) : is_open T (U ∩ complement V) := open_meet T u v.
 
-Definition closed_difference {X} (d : DNE) (T : Topology X) {V U : Subset X}
+Definition closed_difference {X} (T : Topology X) {V U : Subset X}
   (v : closed T V) (u : is_open T U) : closed T (V ∩ complement U) :=
-  closed_meet d T v (closed_complement d T u).
+  closed_meet T v (closed_complement T u).
 
-Definition closed_intersection {X J} (d : DNE) (T : Topology X) (F : J → Subset X)
+Definition closed_intersection {X J} (T : Topology X) (F : J → Subset X)
   (c : ∏ j, closed T (F j)) : closed T (indexed_intersection F).
 Proof.
   unfold closed. apply (open_local T). intros x n.
-  apply (d (neighborhood T x (complement (indexed_intersection F)))). intro no.
-  apply n. intro j. apply (dne_at d (F j x)). intro m.
+  apply (dne (neighborhood T x (complement (indexed_intersection F)))). intro no.
+  apply n. intro j. apply (dne (F j x)). intro m.
   exact (no (local_intro (B := is_open T) (V := complement (F j)) (U := complement (indexed_intersection F)) (c j) m
     (λ y h all ↦ h (all j)))).
 Defined.
@@ -50,22 +50,22 @@ Definition closed_family_intersections {X} (C : Subset X → hProp) :=
   ∏ (F : Subset X → hProp) (W : Subset X),
     (∏ V, F V → C V) → (∏ x, W x ↔ (∏ V, F V → V x)) → C W.
 
-Definition closed_family_of_topology {X} (d : DNE) (T : Topology X) :
+Definition closed_family_of_topology {X} (T : Topology X) :
   closed_family_intersections (closed T).
 Proof.
   intros F W c h. apply (open_local T). intros x n.
-  apply (dne_at d (neighborhood T x (complement W))). intro no. apply n. apply ((h x).2).
-  intros V v. apply (dne_at d (V x)). intro m.
+  apply (dne (neighborhood T x (complement W))). intro no. apply n. apply ((h x).2).
+  intros V v. apply (dne (V x)). intro m.
   exact (no (local_intro (B := is_open T) (V := complement V) (U := complement W)
     (c V v) m (λ y k w ↦ k ((h y).1 w V v)))).
 Defined.
 
-Definition topology_of_closed_family {X} (d : DNE) (C : Subset X → hProp) (e : C empty)
+Definition topology_of_closed_family {X} (C : Subset X → hProp) (e : C empty)
   (unions : ∏ U V, C U → C V → C (U ∪ V)) (intersections : closed_family_intersections C) : Topology X.
 Proof.
   refine '{| is_open := λ U ↦ C (complement U);
     open_full := transport (λ V ↦ hProp.type (C V)) not_full⁻¹%_eq e; open_meet := _; open_local := _ |}.
-  - intros U V u v. exact (transport (λ W ↦ hProp.type (C W)) (not_meet d U V)⁻¹%_eq (unions _ _ u v)).
+  - intros U V u v. exact (transport (λ W ↦ hProp.type (C W)) (not_meet U V)⁻¹%_eq (unions _ _ u v)).
   - intros U l. apply (intersections (λ V ↦ and (C V) (complement U ⊆ V)) (complement U) (λ _ s ↦ s.1)).
     intro x. refine '(_, _).
     + intros n V v. exact (v.2 x n).
@@ -73,10 +73,10 @@ Proof.
       exact (all (complement G) (g,complement_reverse s) b).
 Defined.
 
-Definition closed_family_recovered {X} (d : DNE) (C : Subset X → hProp) e unions intersections (V : Subset X) :
-  closed (topology_of_closed_family d C e unions intersections) V ↔ C V :=
-  (transport (λ W ↦ hProp.type (C W)) (complement_involution d V),
-   transport (λ W ↦ hProp.type (C W)) (complement_involution d V)⁻¹%_eq).
+Definition closed_family_recovered {X} (C : Subset X → hProp) e unions intersections (V : Subset X) :
+  closed (topology_of_closed_family C e unions intersections) V ↔ C V :=
+  (transport (λ W ↦ hProp.type (C W)) (complement_involution V),
+   transport (λ W ↦ hProp.type (C W)) (complement_involution V)⁻¹%_eq).
 
 Prod Inductive InteriorOperator (X : Type) := {
   int_op : Subset X → Subset X;
@@ -151,34 +151,34 @@ Arguments cl_idem {X} _ _.
 Arguments cl_join {X} _ _ _.
 Arguments cl_empty {X} _.
 
-Definition topology_closure_operator {X} (d : DNE) {T : Topology X} (I : Interiors T) : ClosureOperator X :=
+Definition topology_closure_operator {X} {T : Topology X} (I : Interiors T) : ClosureOperator X :=
   {| cl_op := closure I; cl_above := closure_above I; cl_idem := closure_idempotent I;
-     cl_join := closure_join d I; cl_empty := closure_empty I |}.
+     cl_join := closure_join I; cl_empty := closure_empty I |}.
 
-Definition dual_interior {X} (d : DNE) (K : ClosureOperator X) : InteriorOperator X.
+Definition dual_interior {X} (K : ClosureOperator X) : InteriorOperator X.
 Proof.
   refine '{| int_op := λ A ↦ complement (cl_op K (complement A));
-    int_below := λ A x n ↦ d (A x) (λ a ↦ n (cl_above K _ x a)); int_idem := _;
+    int_below := λ A x n ↦ dne (A x) (λ a ↦ n (cl_above K _ x a)); int_idem := _;
     int_meet := _; int_full := _ |}.
   - intro A. exact (ap complement
-      (ap (cl_op K) (complement_involution d _) · cl_idem K _)%_eq).
+      (ap (cl_op K) (complement_involution _) · cl_idem K _)%_eq).
   - intros A B. exact (ap complement
-      (ap (cl_op K) (not_meet d A B) · cl_join K _ _)%_eq · not_join _ _)%_eq.
+      (ap (cl_op K) (not_meet A B) · cl_join K _ _)%_eq · not_join _ _)%_eq.
   - exact (ap complement (ap (cl_op K) not_full · cl_empty K)%_eq · not_empty)%_eq.
 Defined.
 
-Definition topology_of_closure {X} (d : DNE) (K : ClosureOperator X) :=
-  topology_of_interior (dual_interior d K).
+Definition topology_of_closure {X} (K : ClosureOperator X) :=
+  topology_of_interior (dual_interior K).
 
-Definition closure_recovered {X} (d : DNE) (K : ClosureOperator X) (A : Subset X) :
-  closure (interiors_of_operator (dual_interior d K)) A = cl_op K A :=
-  (complement_involution d _ · ap (cl_op K) (complement_involution d A))%_eq.
+Definition closure_recovered {X} (K : ClosureOperator X) (A : Subset X) :
+  closure (interiors_of_operator (dual_interior K)) A = cl_op K A :=
+  (complement_involution _ · ap (cl_op K) (complement_involution A))%_eq.
 
-Definition closure_topology_recovered {X} (d : DNE) {T : Topology X} (I : Interiors T) (U : Subset X) :
-  is_open (topology_of_closure d (topology_closure_operator d I)) U ↔ is_open T U.
+Definition closure_topology_recovered {X} {T : Topology X} (I : Interiors T) (U : Subset X) :
+  is_open (topology_of_closure (topology_closure_operator I)) U ↔ is_open T U.
 Proof.
-  pose (p := (complement_involution d _ · ap (interior I) (complement_involution d U))%_eq :
-    int_op (dual_interior d (topology_closure_operator d I)) U = interior I U).
+  pose (p := (complement_involution _ · ap (interior I) (complement_involution U))%_eq :
+    int_op (dual_interior (topology_closure_operator I)) U = interior I U).
   refine '(_, _).
   - intro h. apply ((interior_topology_recovered I U).1). intros x a. exact (mem_path p x (h x a)).
   - intros u x a. exact (mem_path p⁻¹%_eq x ((interior_topology_recovered I U).2 u x a)).
@@ -197,45 +197,45 @@ Definition open_meets_closure {X} {T : Topology X} (I : Interiors T) {U A : Subs
   (((U ∩ closure I A) ⊆ empty) → 0) → (((U ∩ A) ⊆ empty) → 0) :=
   λ h dis ↦ h (λ x w ↦ (closure_neighborhood I A x).1 w.2 U (open_neighborhood T u w.1) dis).
 
-Definition boundary_closed {X} (d : DNE) {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition boundary_closed {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
   closed T (boundary I A).
 Proof.
-  unfold closed. exact (transport (λ V ↦ hProp.type (is_open T V)) (not_meet d _ _)⁻¹%_eq
-    (open_join T (closure_closed d I A) (closure_closed d I (complement A)))).
+  unfold closed. exact (transport (λ V ↦ hProp.type (is_open T V)) (not_meet _ _)⁻¹%_eq
+    (open_join T (closure_closed I A) (closure_closed I (complement A)))).
 Defined.
 
-Definition closure_union_boundary {X} (d : DNE) {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_union_boundary {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
   closure I A = A ∪ boundary I A.
 Proof.
   apply subset_ext.
-  - intros x c. apply (d ((A ∪ boundary I A) x)). intro no.
+  - intros x c. apply (dne ((A ∪ boundary I A) x)). intro no.
     apply no. apply ptr. apply Sum.inr. refine '(c, _).
-    intro n. exact (no (ptr (Sum.inl (d (A x) (interior_below I _ x n))))).
+    intro n. exact (no (ptr (Sum.inl (dne (A x) (interior_below I _ x n))))).
   - intros x w. refine '(PropTrunc_rec (hProp.witness (closure I A x)) _ w).
     intros [a|b]. exact (closure_above I A x a). exact b.1.
 Defined.
 
-Definition interior_diff_boundary {X} (d : DNE) {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition interior_diff_boundary {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
   interior I A = A ∩ complement (boundary I A).
 Proof.
   apply subset_ext.
   - intros x a. refine '(interior_below I A x a, _). intro b. apply b.2.
     exact (interior_monotone I (A := A) (B := complement (complement A)) (λ _ ↦ DNeg) x a).
-  - intros x w. apply (d (interior I A x)). intro n. apply w.2.
+  - intros x w. apply (dne (interior I A x)). intro n. apply w.2.
     refine '(closure_above I A x w.1, _). intro b.
-    exact (n (interior_monotone I (mem_path (complement_involution d A)) x b)).
+    exact (n (interior_monotone I (mem_path (complement_involution A)) x b)).
 Defined.
 
-Definition boundary_trichotomy {X} (l : LEM) {T : Topology X} (I : Interiors T) (A : Subset X) (x : X) :
+Definition boundary_trichotomy {X} {T : Topology X} (I : Interiors T) (A : Subset X) (x : X) :
   interior I A x + (boundary I A x + interior I (complement A) x).
 Proof.
-  elim (l (interior I A x)) using Sum.Sum_rect.
+  elim (lem (interior I A x)) using Sum.Sum_rect.
   - intro a. exact (Sum.inl a).
-  - intro n. apply Sum.inr. elim (decide_at l (interior I (complement A) x)) using Sum.Sum_rect.
+  - intro n. apply Sum.inr. elim (lem (interior I (complement A) x)) using Sum.Sum_rect.
     + intro c. exact (Sum.inr c).
     + intro k. apply Sum.inl. refine '(k, _). intro b. apply n.
       refine '(interior_monotone I (A := complement (complement A)) (B := A) _ x b).
-      intros y m. elim (decide_at l (A y)) using Sum.Sum_rect.
+      intros y m. elim (lem (A y)) using Sum.Sum_rect.
       * exact (id _).
       * intro na. exact (initial_to _ (m na)).
 Defined.

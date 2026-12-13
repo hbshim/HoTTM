@@ -4,7 +4,23 @@ HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. 
 
 ## Motivation and foundational philosophy
 
-**HoTTM’s foundation is a mathematical commitment.** The aim is to do ordinary mathematics in homotopy type theory. Once a principle is accepted, subsequent developments can use it wherever it clarifies a statement or proof. For example, `ua e : A = B` lets one substitution carry a family of operations and its laws from `A` to `B`. Trocq can use the underlying equivalence to compute a transfer. [Univalence](Foundation/Equivalence.v) · [Substitution](docs/HoTTM-manual.md#substitution) · [Worked transfer](docs/trocq-tutorial.md)
+**HoTTM’s foundation is a mathematical commitment.** The project aims to make a computer a working environment for ordinary mathematics. A topologist proving a closure theorem can use excluded middle, just as they can use substitution or univalence. A single import, `From HoTTM Require Import Foundation.`, supplies the cumulative foundation and its proof tools. Subsequent subjects choose their own mathematical dependencies. Rocq records the axioms that actually occur in each proof. [Foundation order](Foundation/Dependencies.md) · [Mathematical manual](docs/HoTTM-manual.md#classical-logic)
+
+### Classical propositions and higher equality
+
+A proposition is a type in which any two witnesses are equal. HoTTM accepts excluded middle for every such proposition $P$. Either $P$ holds or assuming it yields a contradiction. Consequently a proof of $\neg\neg P$ suffices to prove $P$. An arbitrary type can carry data and distinct equalities between its elements. Its mere inhabitation can be decided as a proposition, but that decision supplies no chosen element of the original type. Choice, uniqueness of identity proofs (UIP), and elimination of double negation into arbitrary types are separate principles. This use of classical logic is the propositional formulation in the HoTT Book. [Logic](Foundation/Logic.v) · [HoTT Book, §§3.2, 3.4, 3.8](https://homotopytypetheory.org/book/)
+
+The distinction is visible in theorems about relations. Cotransitivity says that from $xRz$ one may infer $xRy$ or $yRz$. It implies negative transitivity by applying that disjunction to a pair of refutations. The converse uses double-negation elimination on the proposition expressing the disjunction. Both results are available in the same environment. `Print Assumptions` singles out the converse as using `lem`. [Relation laws](Foundation/RelationalComposition.v)
+
+### Familiar mathematics in a dependent language
+
+HoTTM uses *section*, *fibre*, *lift* and *cocone* when these name the mathematics being expressed. Equality squares and cubes are diagrams in the equality groupoid of a type. A dependent equality is a lift along the projection of a family. Decomposing an arrow into its image and a lift gives equality in a dependent sum. Lifting whole diagrams gives dependent squares and cubes, and passing to the opposite category gives dual laws. A square can thus have group elements as its edges. For example, cancellation on one side in a groupoid gives cancellation on the other through the opposite groupoid. The general theory earns its place by explaining several results with one argument. [Categorical reconstruction](docs/categorical-equality.md) · [Terminology dictionary](docs/terminology.md)
+
+Univalence turns an equivalence of types into an equality. Substitution along that equality carries a family of operations and its laws together. When the maps are the point of a theorem, as in a universal property, HoTTM also gives the explicit equivalence. Its maps can compute on inputs even when transport along the univalent equality agrees with them only by a proved equality. Trocq uses this relationship to transfer mathematical results. [Equality and equivalence](Foundation/Equivalence.v) · [Worked transfer](docs/trocq-tutorial.md)
+
+The size of a family of objects and the size of each member answer different questions. A category can have a large type of objects and small hom-types. HoTTM therefore keeps its object and hom universes independent. A total type of arrows actually stores both endpoints and the arrow, so a universe containing all three is appropriate there. Globally enabling Rocq’s `-indices-matter` would impose size constraints even on inductive families where an index merely specifies the fibre. [Indexed and total graphs](Foundation/Graphs.v) · [Universe policy and example](docs/universe-minimization.md#indices-and-fibres)
+
+### A comparison with Coq-HoTT
 
 | Aspect | Coq-HoTT | HoTTM |
 | --- | --- | --- |
@@ -22,7 +38,7 @@ Coq-HoTT asks contributors to “Require exactly what the file uses”. Its styl
 
 Coq-HoTT also aims to “keep track of which theorems depend on the axioms”. Its main import preserves “tracking usage of [Univalence] and [Funext] theorem-by-theorem”. For example, `path_universe_uncurried` takes a univalence instance. A downstream library can choose the global instance supplied by `HoTT.Axioms.Univalence`. [Style guide §4](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/doc/STYLE.md#L552-L560) · [Main import](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/HoTT.v#L208-L212) · [Universe paths](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/Types/Universe.v#L37-L45) · [Global instance](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/Axioms/Univalence.v#L3-L6)
 
-Both libraries reason with paths and equivalences. In HoTTM, `equiv_ap` uses univalence to identify two equality types. A geometric model can interpret an internal equality as a path. A theorem about a topological space specifies its topology as additional data. The dictionary gives the categorical reading of constructions such as sequential colimits, where `TypeSequence.incl` supplies the cocone legs and `TypeSequence.cocone` their compatibility. [Equality types](Foundation/Equivalence.v#L170) · [Terminology dictionary](docs/terminology.md) · [Manual introduction](docs/HoTTM-manual.md#mathematical-language) · [Sequential colimits](Foundation/TypeSequence.v)
+Tracking hypotheses explicitly is valuable when the strength of a theorem is the subject of study. HoTTM makes that inquiry possible through proof inspection while keeping the statements of ordinary mathematics focused on the objects at hand.
 
 ## Mathematical developments
 
@@ -35,7 +51,7 @@ Both arithmetic files are **work in progress**. They test how well HoTTM’s fou
 
 ### General topology
 
-The topology library covers open sets, neighborhoods, bases, continuity, subspaces, products, quotients and attachments. Its unbundled interface lets several topologies share a carrier. Classical results take explicit hypotheses such as excluded middle or double-negation elimination. [General topology guide](docs/general-topology.md) · [Public module](Mathematics/GeneralTopology.v)
+The topology library covers open sets, neighborhoods, bases, continuity, subspaces, products, quotients and attachments. Its unbundled interface lets several topologies share a carrier. For example, the classical closure theorem identifies the complement of the interior of the complement with the intersection of all closed supersets. [General topology guide](docs/general-topology.md) · [Public module](Mathematics/GeneralTopology.v)
 
 For example, the interior of a subset of a discrete space computes to the subset itself. Reflexivity proves this directly.
 

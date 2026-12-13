@@ -115,13 +115,14 @@ Defined.
 Definition forall_hprop {I : Type} (P : I → hProp) : hProp :=
   {| hProp.type := ∏ i, P i; hProp.witness := λ f g ↦ funext_equiv _ _ (λ i ↦ hProp.witness (P i) (f i) (g i)) |}.
 
-(** Apply a classical hypothesis to a proposition in a lower universe.
-    Rebundling preserves the carrier judgmentally. *)
+(** Rebundling a proposition in a higher universe preserves its carrier judgmentally. *)
 Definition lift_hprop@{i j | i <= j} (P : hProp@{i}) : hProp@{j} :=
   {| hProp.type := (hProp.type P : Type@{j});
      hProp.witness := λ x y ↦ @eq_rect@{i j} (hProp.type P)
        (λ a b _ ↦ @eq@{j} (hProp.type P) a b) (λ a ↦ refl a) x y (hProp.witness P x y) |}.
 
+(** Restrict a given logical principle from level j to level i. Both maps
+    take the large-universe witness as data and are constructive in it. *)
 Definition dne_at@{i j +} (d : DNE) (P : hProp@{i}) : (¬ ¬ P) → P :=
   λ n ↦ d (lift_hprop@{i j} P) (λ k ↦ initial_to _ (n (λ p ↦ initial_to _ (k p)))).
 

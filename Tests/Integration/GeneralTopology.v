@@ -61,8 +61,8 @@ Section ProductWitnessLevels.
     (open_map@{o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _} T (S j) (λ z : ∏ i, Y i ↦ z j)).
   Definition projection_separated j (sj : isSet J) (dec : ∏ i, (j = i) + ((j = i) → 0)) :
     OpenProjection j := projection_open S j sj dec.
-  Definition classical_projection_separated (l : LEM) (sj : isSet J) j :
-    OpenProjection j := projection_open_classical S l sj j.
+  Definition classical_projection_separated (sj : isSet J) j :
+    OpenProjection j := projection_open_classical S sj j.
 End ProductWitnessLevels.
 
 Section Quotients.
@@ -73,7 +73,7 @@ Section Quotients.
 End Quotients.
 
 (** The openness witness can live above the surjectivity witness in the
-    open-map criterion. In the closed case the classical witness can be smaller. *)
+    open-map criterion. In the closed case the topology witness can be smaller. *)
 Section OpenSurjection.
   Universes t o. Constraint t < o.
   Context {X Y : Type} {T : Topology@{_ _ _ o _ _ _ _ _ _} X} {S : Topology Y}
@@ -86,8 +86,8 @@ Section ClosedSurjection.
   Universes t o. Constraint o < t.
   Context {X Y : Type} {T : Topology@{_ _ _ _ _ _ _ _ o _} X} {S : Topology Y}
     {f : X → Y} (onto : surjective@{_ _ _ t} f) (c : continuous T S f).
-  Definition closed_surjection_separated (d : DNE@{_ _ _ o _ _ _ _ _}) (h : closed_map T S f) : is_quotient_map T S f :=
-    closed_surjection_quotient d onto c h.
+  Definition closed_surjection_separated (h : closed_map T S f) : is_quotient_map T S f :=
+    closed_surjection_quotient onto c h.
 End ClosedSurjection.
 
 Section Attaching.

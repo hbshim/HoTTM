@@ -79,8 +79,8 @@ Definition interiors_from_decisions {X} (T : Topology X)
   {| interior := λ A x ↦ decided_truth _ (dec A x);
      interior_spec := λ A x ↦ decided_truth_spec _ (dec A x) |}.
 
-Definition classical_interiors {X} (l : LEM) (T : Topology X) : Interiors T :=
-  interiors_from_decisions T (λ A x ↦ l (neighborhood T x A)).
+Definition classical_interiors {X} (T : Topology X) : Interiors T :=
+  interiors_from_decisions T (λ A x ↦ lem (neighborhood T x A)).
 
 Definition closed_join {X} (T : Topology X) {A B : Subset X}
   (a : closed T A) (b : closed T B) : closed T (A ∪ B).
@@ -88,9 +88,9 @@ Proof.
   exact (transport (λ U ↦ hProp.type (is_open T U)) (not_join A B)⁻¹%_eq (open_meet T a b)).
 Defined.
 
-Definition closed_complement {X} (d : DNE) (T : Topology X) {U : Subset X}
+Definition closed_complement {X} (T : Topology X) {U : Subset X}
   (u : is_open T U) : closed T (complement U).
-Proof. exact (transport (λ V ↦ hProp.type (is_open T V)) (complement_involution d U)⁻¹%_eq u). Defined.
+Proof. exact (transport (λ V ↦ hProp.type (is_open T V)) (complement_involution U)⁻¹%_eq u). Defined.
 
 (** Intersection of all small closed supersets, in the universe of that quantification. *)
 Definition in_closure {X} (T : Topology X) (A : Subset X) (x : X) : hProp :=
@@ -108,27 +108,27 @@ Definition closure_monotone {X} {T : Topology X} (I : Interiors T) {A B : Subset
   (s : A ⊆ B) : closure I A ⊆ closure I B :=
   complement_reverse (interior_monotone I (complement_reverse s)).
 
-Definition closure_closed {X} (d : DNE) {T : Topology X} (I : Interiors T) (A : Subset X) :
-  closed T (closure I A) := closed_complement d T (interior_open I _).
+Definition closure_closed {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+  closed T (closure I A) := closed_complement T (interior_open I _).
 
-Definition closure_least {X} (d : DNE) {T : Topology X} (I : Interiors T) {A V : Subset X}
+Definition closure_least {X} {T : Topology X} (I : Interiors T) {A V : Subset X}
   (v : closed T V) (s : A ⊆ V) : closure I A ⊆ V :=
-  λ x c ↦ d (V x) (λ n ↦ c (interior_greatest I v (complement_reverse s) x n)).
+  λ x c ↦ dne (V x) (λ n ↦ c (interior_greatest I v (complement_reverse s) x n)).
 
-Definition closure_as_intersection {X} (d : DNE) {T : Topology X} (I : Interiors T)
+Definition closure_as_intersection {X} {T : Topology X} (I : Interiors T)
   (A : Subset X) (x : X) :
   closure I A x ↔ in_closure T A x.
 Proof.
   refine '(_, _).
-  - intros c V v s. exact (closure_least d I v s x c).
-  - intro h. exact (h (closure I A) (closure_closed d I A) (closure_above I A)).
+  - intros c V v s. exact (closure_least I v s x c).
+  - intro h. exact (h (closure I A) (closure_closed I A) (closure_above I A)).
 Defined.
 
-Definition closure_fixed {X} (d : DNE) {T : Topology X} (I : Interiors T) (V : Subset X) :
+Definition closure_fixed {X} {T : Topology X} (I : Interiors T) (V : Subset X) :
   closed T V ↔ (closure I V = V).
 Proof.
-  refine '((λ v ↦ subset_ext _ _ (closure_least d I v (subset_refl V)) (closure_above I V)), _).
-  intro p. exact (transport (λ A ↦ hProp.type (closed T A)) p (closure_closed d I V)).
+  refine '((λ v ↦ subset_ext _ _ (closure_least I v (subset_refl V)) (closure_above I V)), _).
+  intro p. exact (transport (λ A ↦ hProp.type (closed T A)) p (closure_closed I V)).
 Defined.
 
 Definition closure_idempotent {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
@@ -140,11 +140,11 @@ Proof.
   - exact (closure_above I (closure I A)).
 Defined.
 
-Definition closure_join {X} (d : DNE) {T : Topology X} (I : Interiors T) (A B : Subset X) :
+Definition closure_join {X} {T : Topology X} (I : Interiors T) (A B : Subset X) :
   closure I (A ∪ B) = closure I A ∪ closure I B.
 Proof.
   apply subset_ext.
-  - apply (closure_least d I (closed_join T (closure_closed d I A) (closure_closed d I B))).
+  - apply (closure_least I (closed_join T (closure_closed I A) (closure_closed I B))).
     intros x w. refine '(PropTrunc_rec PropTrunc_isprop _ w). intros [a|b].
     + exact (ptr (Sum.inl (closure_above I A x a))).
     + exact (ptr (Sum.inr (closure_above I B x b))).

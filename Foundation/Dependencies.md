@@ -24,7 +24,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 18 | [DiagramLifts.v](DiagramLifts.v) | Relative unit and composition laws, lifted squares and the six-face lifting family for cubes. |
 | 19 | [EqSquare.v](EqSquare.v) | Ordinary and dependent equality squares. |
 | 20 | [EqCube.v](EqCube.v) | Ordinary and dependent equality cubes and their fillers. |
-| 21 | [Logic.v](Logic.v) | Bundled propositions `hProp`, their predicate `isProp`, closure under dependent products, logical equivalences and classical principles. |
+| 21 | [Logic.v](Logic.v) | Bundled propositions `hProp`, their predicate `isProp`, closure under dependent products, logical equivalences, propositional excluded middle (`lem`) and derived double-negation elimination (`dne`). |
 | 22 | [Set.v](Set.v) | The predicate that a type is a set. |
 | 23 | [NaturalNumber.v](NaturalNumber.v) | Natural arithmetic, order and binary numeral syntax. |
 | 24 | [Relation.v](Relation.v) | Laws of endorelations, the equality equivalence relation and transitive incomparability. |

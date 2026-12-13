@@ -182,6 +182,7 @@ Proof.
 Defined.
 
 Definition LEM := ∏ (P:hProp), isDec P.
+Axiom lem@{p d s z hd n hn hz} : LEM@{p d s z hd n hn hz}.
 
 Definition hasDecEq (A:Type) (p:∏ (x y:A), isProp (x=y)) :=
   (* Decidable Equality *)
@@ -214,7 +215,7 @@ Proof.
   - exact (notb ab.2).
 Defined.
 
-Theorem prop_SumNeg_eq_NegProd  (lem:LEM) (A:hProp) (B:Type):
+Theorem prop_SumNeg_eq_NegProd (A:hProp) (B:Type):
   SplitEpi ((¬ A) + (¬ B)) (¬ (A × B)).
 Proof.
   construct.
@@ -237,7 +238,7 @@ Proof.
   exact (fun (x:A) (notb : ¬ B x) => (notb (f x))).
 Defined.
 
-Definition negPi_sigmaNeg_split_mono (lem:LEM) (A:hProp) (B:A → hProp) :
+Definition negPi_sigmaNeg_split_mono (A:hProp) (B:A → hProp) :
   SplitMono (¬ (∏ x:A, B x)) (∑ x:A, ¬ (B x)).
 Proof.
   construct.
@@ -248,14 +249,14 @@ Proof.
   - intro n. exact (hProp.witness (¬ (∏ x : A, B x)) n _).
 Defined.
 
-Univalence Theorem prop_NegPi_eq_SigmaNeg (lem:LEM) (A:hProp) (B:A → hProp) :
+Univalence Theorem prop_NegPi_eq_SigmaNeg (A:hProp) (B:A → hProp) :
   (¬(∏ (x:A), B x)) = (∑ (x:A), ¬(B x)) :> Type.
 (* (not (every fiber is possible)) = (there is an impossible fiber) *)
 Proof.
   ua.
   equiv_from_qinv.
   exact (@split_mono_to_qinvmap _ (sigma_is_prop A (λ x ↦ ¬ (B x)))
-           (negPi_sigmaNeg_split_mono lem A B)).
+           (negPi_sigmaNeg_split_mono A B)).
 Defined.
 
 (*******************************)
@@ -263,6 +264,15 @@ Defined.
 (*******************************)
 
 Definition DNE := ∏ (P:hProp), (¬ ¬ P) → P.
+
+(* Use the decision at the universe of the inner negation. The two
+   negations may have different empty types and different carrier levels. *)
+Definition dne@{p nn zn hnn hzn n z hn hz} : DNE@{p nn zn hnn hzn n z hn hz}.
+Proof.
+  intro P. elim (lem@{p n n z hn n hn hz} P) using Sum.Sum_rect@{n nn}.
+  - intros a _. exact a.
+  - intros na nna. elim (nna na) using Zero_rect.
+Defined.
 
 Theorem lemIsProp : isProp LEM.
 Proof.
@@ -287,15 +297,15 @@ Proof.
   ua.
   equiv_from_qinv.
   construct.
-  - intros lem P. elim (lem P) using Sum.Sum_rect.
+  - intros l P. elim (l P) using Sum.Sum_rect.
     + intros p _. exact p.
     + intros np nnp. exact (initial_to P (nnp np)).
-  - intros dne P. apply (dne (isDec P)). intro denied.
+  - intros d P. apply (d (isDec P)). intro denied.
     trocq_path (deMorgan_NegCoprod P (¬ P)) in denied as parts.
       (* using (equiv_neg_coprod P (¬ P)) in denied as parts. *)
     exact (parts.2 parts.1).
-  - intro lem. exact (lemIsProp _ _).
-  - intro dne. exact (dneIsProp _ _).
+  - intro l. exact (lemIsProp _ _).
+  - intro d. exact (dneIsProp _ _).
 Defined.
 
 (**************)

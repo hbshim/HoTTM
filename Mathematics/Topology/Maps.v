@@ -79,11 +79,11 @@ Definition closed_preimages {X Y} {T : Topology X} {S : Topology Y} {f : X → Y
   (c : continuous T S f) (V : Subset Y) (v : closed S V) : closed T (preimage f V) :=
   c (complement V) v.
 
-Definition continuous_of_closed_preimages {X Y} (d : DNE) {T : Topology X} {S : Topology Y}
+Definition continuous_of_closed_preimages {X Y} {T : Topology X} {S : Topology Y}
   {f : X → Y} (c : ∏ V, closed S V → closed T (preimage f V)) : continuous T S f.
 Proof.
   intros U o. exact (transport (λ V ↦ hProp.type (is_open T (preimage f V)))
-    (complement_involution d U) (c _ (closed_complement d S o))).
+    (complement_involution U) (c _ (closed_complement S o))).
 Defined.
 
 Definition open_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=

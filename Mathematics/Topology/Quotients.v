@@ -22,21 +22,20 @@ Proof.
     apply ptr. exact {| Fiber.pt := (x,transport (λ z ↦ hProp.type (V z)) p⁻¹%_eq a); Fiber.eq := p |}.
 Defined.
 
-(** Name the truncation level of surjectivity. In the closed case the
-    double-negation principle has its own witness level. *)
+(** The truncation level of surjectivity is independent of the topology witnesses. *)
 Definition open_surjection_quotient@{t +} {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
   (onto : surjective@{_ _ _ t} f) (c : continuous T S f) (o : open_map T S f) : is_quotient_map T S f :=
   (onto,λ V ↦ (c V,λ v ↦ transport (λ U ↦ hProp.type (is_open S U)) (image_of_preimage f onto V)
     (o (preimage f V) v))).
 
-Definition closed_surjection_quotient@{t o +} {X Y} (d : DNE@{_ _ _ o _ _ _ _ _})
-  {T : Topology X} {S : Topology Y} {f : X → Y}
+Definition closed_surjection_quotient@{t o +} {X Y}
+  {T : Topology@{_ _ _ _ _ _ _ _ o _} X} {S : Topology Y} {f : X → Y}
   (onto : surjective@{_ _ _ t} f) (c : continuous T S f) (k : closed_map T S f) : is_quotient_map T S f.
 Proof.
   refine '(onto, _). intro V. refine '(c V, _). intro v.
   pose (p := image_of_preimage f onto (complement V)).
-  pose (a := k _ (closed_complement d T v)).
-  exact (transport (λ W ↦ hProp.type (is_open S W)) (ap complement p · complement_involution d V)%_eq a).
+  pose (a := k _ (closed_complement T v)).
+  exact (transport (λ W ↦ hProp.type (is_open S W)) (ap complement p · complement_involution V)%_eq a).
 Defined.
 
 (** The unique block is the center of a contractible type. This permits
@@ -152,10 +151,10 @@ Definition saturated {X Y} (f : X → Y) (A : Subset X) :=
 Definition contains_fiber {X Y} (f : X → Y) (y : Y) (U : Subset X) :=
   ∏ x, f x = y → U x.
 
-Definition saturated_fiber {X Y} (l : LEM) {f : X → Y} {A : Subset X} (s : saturated f A) (y : Y) :
+Definition saturated_fiber {X Y} {f : X → Y} {A : Subset X} (s : saturated f A) (y : Y) :
   contains_fiber f y A + contains_fiber f y (complement A).
 Proof.
-  elim (l (direct_image f A y)) using Sum.Sum_rect.
+  elim (lem (direct_image f A y)) using Sum.Sum_rect.
   - intro w. apply Sum.inl. intros z p. refine '(PropTrunc_rec (hProp.witness (A z)) _ w). intros [[x a] q].
     exact (s x z (q · p⁻¹)%_eq a).
   - intro n. apply Sum.inr. intros z p a. exact (n (ptr {| Fiber.pt := (z,a); Fiber.eq := p |})).
@@ -176,18 +175,18 @@ Definition upper_semicontinuous {X Y} (T : Topology X) (f : X → Y) :=
   ∏ y U, is_open T U → contains_fiber f y U →
     PropTrunc (∑ V : Subset X, is_open T V × (saturated f V × (contains_fiber f y V × (V ⊆ U)))).
 
-Definition closed_iff_upper_semicontinuous {X Y} (d : DNE) {T : Topology X} {S : Topology Y}
+Definition closed_iff_upper_semicontinuous {X Y} {T : Topology X} {S : Topology Y}
   {f : X → Y} (q : is_quotient_map T S f) : closed_map T S f ↔ upper_semicontinuous T f.
 Proof.
   refine '(_, _).
   - intros k y U o contains.
     pose (W := complement (direct_image f (complement U))).
-    pose (w := k _ (closed_complement d T o)).
+    pose (w := k _ (closed_complement T o)).
     apply ptr. refine '(@Sig.pair _ _ (preimage f W) _). refine '((q.2 W).1 w, _).
     refine '((λ x z p ↦ transport (λ t ↦ hProp.type (W t)) p), _). refine '(_, _).
     + intros x p t. refine '(PropTrunc_rec (hProp.witness hPropZero) _ t).
       intro u. exact ((Fiber.pt u).2 (contains (Fiber.pt u).1 (Fiber.eq u · p)%_eq)).
-    + intros x n. apply (d (U x)). intro a. exact (n (image_intro f (complement U) x a)).
+    + intros x n. apply (dne (U x)). intro a. exact (n (image_intro f (complement U) x a)).
   - intros h C c. apply ((q.2 (complement (direct_image f C))).2).
     apply (open_local T). intros x n.
     assert (u : contains_fiber f (f x) (complement C)).

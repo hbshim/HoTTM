@@ -86,18 +86,39 @@ Example one_carrier_computes : (hPropOne : Type) = 1 := refl _.
 Example and_carrier_computes (P Q : hProp) : (and P Q : Type) = (P × Q) := refl _.
 Example decision_carrier_computes (P : hProp) : (isDec P : Type) = (P + (¬ P)) := refl _.
 
+(* Every instance of the specifications is available, including independent
+   levels for the two negations. These contexts are closed. *)
+Definition lem_at_spec_levels@{p d s z hd n hn hz |
+  d < hd, z < hz, n < hn, p <= n, z <= n, n <= s, s <= d} :
+  LEM@{p d s z hd n hn hz} := lem@{p d s z hd n hn hz}.
+Definition dne_at_spec_levels@{p nn zn hnn hzn n z hn hz |
+  nn < hnn, zn < hzn, n < hn, z < hz, p <= n, zn <= nn, n <= nn, z <= n} :
+  DNE@{p nn zn hnn hzn n z hn hz} := dne@{p nn zn hnn hzn n z hn hz}.
+
+Section LogicalScope.
+  Context (A : Type).
+  Fail Check (lem A).
+  Fail Check (dne A).
+End LogicalScope.
+
+Example dne_uses_decision (P : hProp) :
+  dne P = match lem P return (¬ ¬ P) → P with
+          | Sum.inl p => fun _ => p
+          | Sum.inr np => fun nnp => Zero_rect (λ _ ↦ hProp.type P) (nnp np)
+          end := refl _.
+
 Example lem_dne_path_computes : lemEqDne = ua lemEqDne_equiv := refl _.
 
-Example lem_dne_forward_computes (lem : LEM) (P : hProp) :
-  eqv lemEqDne_equiv lem P =
-    match lem P return (¬ ¬ P) → P with
+Example lem_dne_forward_computes (l : LEM) (P : hProp) :
+  eqv lemEqDne_equiv l P =
+    match l P return (¬ ¬ P) → P with
     | Sum.inl p => fun _ => p
     | Sum.inr np => fun nnp => initial_to P (nnp np)
     end := refl _.
 
-Example lem_dne_inverse_computes (dne : DNE) (P : hProp) :
-  eqvInv lemEqDne_equiv dne P =
-    dne (isDec P) (fun denied => denied (Sum.inr (fun p => denied (Sum.inl p)))) := refl _.
+Example lem_dne_inverse_computes (d : DNE) (P : hProp) :
+  eqvInv lemEqDne_equiv d P =
+    d (isDec P) (fun denied => denied (Sum.inr (fun p => denied (Sum.inl p)))) := refl _.
 
 (* Use the companion registered by the production proof on both endpoints. *)
 Definition zero_to_not_one (z : 0) : ¬ 1.
@@ -114,10 +135,10 @@ Example not_one_to_zero_computes (f : ¬ 1) : not_one_to_zero f = f One.pt := re
 Example zero_not_one_path_computes : eq_zero_not_one = ua eq_zero_not_one_equiv := refl _.
 
 Section DeMorganRetraction.
-  Context (A : hProp) (B : Type) (lem : LEM).
+  Context (A : hProp) (B : Type).
   Let N : Type := ¬ (A × B).
   Let S : Type := (¬ A) + (¬ B).
-  Let e := prop_SumNeg_eq_NegProd lem A B.
+  Let e := prop_SumNeg_eq_NegProd A B.
   Let m := split_epi_to_mono e.
   Let f := SplitEpi.inv e.
   Let g := SumNeg_to_NegProd A B.
@@ -176,14 +197,14 @@ Proof.
 Defined.
 
 Section NegatedProduct.
-  Context (lem : LEM) (A : hProp) (B : A → hProp).
+  Context (A : hProp) (B : A → hProp).
   Example sigma_is_prop_path_computes (u v : ∑ x : A, B x) :
     hProp.witness (sigma_is_prop A B) u v =
     eqvInv (equiv_sig_eq u v) (hProp.witness A u.1 v.1, hProp.witness (B v.1) _ v.2) := refl _.
 
   Let N : Type := ¬ (∏ x : A, B x).
   Let S := ∑ x : A, ¬ (B x).
-  Let m := negPi_sigmaNeg_split_mono lem A B.
+  Let m := negPi_sigmaNeg_split_mono A B.
   Let P := sigma_is_prop A (λ x ↦ ¬ (B x)).
   Let q := @split_mono_to_qinvmap N P m.
 
@@ -197,10 +218,10 @@ Section NegatedProduct.
   Example negPi_unit_computes : QuasiInvertibleMap.unit q = SplitMono.unit m := refl _.
   Example negPi_counit_computes (s : S) :
     QuasiInvertibleMap.counit q s = hProp.witness P (QuasiInvertibleMap.map q (QuasiInvertibleMap.inv q s)) s := refl _.
-  Example negPi_companion_computes : prop_NegPi_eq_SigmaNeg_equiv lem A B = qinvmap_to_equiv q := refl _.
-  Example negPi_forward_computes (n : N) : eqv (prop_NegPi_eq_SigmaNeg_equiv lem A B) n = SplitMono.map m n := refl _.
-  Example negPi_backward_computes (s : S) : eqvInv (prop_NegPi_eq_SigmaNeg_equiv lem A B) s = SplitMono.inv m s := refl _.
-  Example negPi_path_computes : prop_NegPi_eq_SigmaNeg lem A B = ua (prop_NegPi_eq_SigmaNeg_equiv lem A B) := refl _.
+  Example negPi_companion_computes : prop_NegPi_eq_SigmaNeg_equiv A B = qinvmap_to_equiv q := refl _.
+  Example negPi_forward_computes (n : N) : eqv (prop_NegPi_eq_SigmaNeg_equiv A B) n = SplitMono.map m n := refl _.
+  Example negPi_backward_computes (s : S) : eqvInv (prop_NegPi_eq_SigmaNeg_equiv A B) s = SplitMono.inv m s := refl _.
+  Example negPi_path_computes : prop_NegPi_eq_SigmaNeg A B = ua (prop_NegPi_eq_SigmaNeg_equiv A B) := refl _.
 End NegatedProduct.
 
 Definition reflexivity_at_levels@{i j |} (A : Type@{i}) (R : A → A → Type@{j})

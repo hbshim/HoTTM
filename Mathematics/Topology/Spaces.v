@@ -167,11 +167,11 @@ Defined.
 Definition indiscrete_coarsest {X} (T : Topology X) : coarser (indiscrete X) T :=
   λ U h ↦ open_local T U (λ x a ↦ local_intro (open_full T) One.pt (λ y _ ↦ h x a y)).
 
-Definition indiscrete_classification@{a t +} {X} (l : LEM) (U : Subset X) :
+Definition indiscrete_classification@{a t +} {X} (U : Subset X) :
   is_open (indiscrete X) U ↔ merely@{a t _} ((U = empty) + (U = full)).
 Proof.
   refine '(_, _).
-  - intro o. elim (l (exists_merely (λ x ↦ U x))) using Sum.Sum_rect.
+  - intro o. elim (lem (exists_merely (λ x ↦ U x))) using Sum.Sum_rect.
     + intro w. apply ptr. apply Sum.inr. apply subset_ext.
       * exact (λ _ _ ↦ One.pt).
       * intros x _. refine '(PropTrunc_rec (hProp.witness (U x)) _ w). intros [y a]. exact (o y a x).

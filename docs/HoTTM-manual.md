@@ -37,6 +37,8 @@ When two representations describe one object, first seek its identity principle.
 | Induction principle | Extension of sections from generators |
 | Recursion principle | Extension from generators |
 | Computation rule | Agreement on generators |
+| Excluded middle for propositions | Every proposition is decidable |
+| Double-negation elimination for propositions | A proposition follows from its double negation |
 | Propositional truncation | Reflection into propositions |
 | Set truncation | Reflection into sets |
 | Graph quotient | Free generation of an equality groupoid |
@@ -85,7 +87,21 @@ nix develop --command make -j8 integration
 From HoTTM Require Import Foundation.
 ```
 
-The public foundation supplies `Prod Inductive`, numerals, equality, univalence, transfer and higher inductive declarations alongside the mathematical library. It includes `NaturalNumber.nat_add` for the running example. In signatures, `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter. [Foundational order](../Foundation/Dependencies.md)
+The public foundation supplies `Prod Inductive`, numerals, equality, univalence, propositional excluded middle, transfer and higher inductive declarations alongside the mathematical library. It includes `NaturalNumber.nat_add` for the running example. In signatures, `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter. [Foundational order](../Foundation/Dependencies.md)
+
+## Classical logic
+
+Use `lem P` when an argument splits on a proposition `P : hProp`. It supplies either a witness of `P` or a map from `P` to the empty type. In the first case `dne P` returns that witness. In the second case a witness of `¬ ¬ P` gives a contradiction. Thus `lem` is the accepted axiom and `dne` is a transparent theorem. For an arbitrary type `A`, deciding the proposition `merely A` leaves the inhabitant truncated. Selecting representatives from families of merely inhabited sets would require a further principle. Equality types at higher types still have their full structure. [Logical foundation](../Foundation/Logic.v) · [Propositional reflection](../Foundation/PropositionalTruncation.v) · [HoTT Book, chapter 3](https://homotopytypetheory.org/book/)
+
+```rocq
+Check lem : LEM.
+Check dne : DNE.
+Print Assumptions lemEqDne.
+Print Assumptions cotransitivity_implies_negative_transitivity.
+Print Assumptions negative_transitivity_implies_cotransitivity.
+```
+
+`lemEqDne` identifies two *specifications*. Its proof converts an arbitrary witness of either principle into a witness of the other, independently of the axiom. In the two relation theorems, only the converse uses `lem`. Rocq also lists the older univalence and graph principles on which the terms depend. The same test distinguishes the constructive `projection_open`, which takes decisions for comparison with a fixed index, from `projection_open_classical`, which obtains them from `lem` for a set of indices. [Relation laws](../Foundation/RelationalComposition.v) · [Product projections](../Mathematics/Topology/Products.v)
 
 ## Substitution
 

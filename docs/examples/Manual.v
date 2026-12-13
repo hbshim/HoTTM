@@ -1,5 +1,11 @@
 From HoTTM Require Import Foundation.
 
+Check lem : LEM.
+Check dne : DNE.
+Print Assumptions lemEqDne.
+Print Assumptions cotransitivity_implies_negative_transitivity.
+Print Assumptions negative_transitivity_implies_cotransitivity.
+
 Section Substitution.
   Context {A : Type} {x y : A} (p : x = y)
           (B : A → Type) (u : B x) (v : B y).

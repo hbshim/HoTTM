@@ -180,10 +180,10 @@ Proof.
   - exact p.
 Defined.
 
-Theorem semiconnexity_of_coreflexive_incomparability {A : Type} (R : Relation A A) (d : DNE)
+Theorem semiconnexity_of_coreflexive_incomparability {A : Type} (R : Relation A A)
   (h : CoReflexiveRelation.pred (incomparable R)) : SemiconnexRelation.pred R.
 Proof.
-  intros x y. apply (d (merely ((R x y + R y x) + (x = y)))). intro none.
+  intros x y. apply (dne (merely ((R x y + R y x) + (x = y)))). intro none.
   refine '(none (ptr (Sum.inr (h x y _)))).
   exact ((λ xy ↦ none (ptr (Sum.inl (Sum.inl xy)))), (λ yx ↦ none (ptr (Sum.inl (Sum.inr yx))))).
 Defined.
@@ -195,10 +195,10 @@ Proof.
   intros [xy|yx]. exact (initial_to _ (n xy)). exact yx.
 Defined.
 
-Theorem connexity_of_reverse_on_unrelated_pairs {A : Type} (R : Relation A A) (d : DNE)
+Theorem connexity_of_reverse_on_unrelated_pairs {A : Type} (R : Relation A A)
   (h : ∏ x y, (¬ (R x y)) → R y x) : ConnexRelation.pred R.
 Proof.
-  intros x y. apply (d (merely (R x y + R y x))). intro neither.
+  intros x y. apply (dne (merely (R x y + R y x))). intro neither.
   exact (neither (ptr (Sum.inr (h x y (λ xy ↦ neither (ptr (Sum.inl xy))))))).
 Defined.
 
@@ -253,9 +253,9 @@ Proof.
   intros [xy|yz]. exact (nxy xy). exact (nyz yz).
 Defined.
 
-Theorem negative_transitivity_implies_cotransitivity {A : Type} (R : Relation A A) (d : DNE) :
+Theorem negative_transitivity_implies_cotransitivity {A : Type} (R : Relation A A) :
   TransitiveRelation.pred (λ x y ↦ ¬ (R x y)) → CotransitiveRelation.pred R.
 Proof.
-  intros n x y z xz. apply (d (merely (R x y + R y z))). intro neither.
+  intros n x y z xz. apply (dne (merely (R x y + R y z))). intro neither.
   exact (n x y z (λ xy ↦ neither (ptr (Sum.inl xy))) (λ yz ↦ neither (ptr (Sum.inr yz))) xz).
 Defined.

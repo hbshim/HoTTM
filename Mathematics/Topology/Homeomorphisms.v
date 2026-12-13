@@ -23,12 +23,12 @@ Definition closed_of_inverse_continuous {X Y} {T : Topology X} {S : Topology Y} 
   (c : continuous S T (eqvInv e)) : closed_map T S e :=
   λ V v ↦ transport (λ U ↦ hProp.type (closed S U)) (equiv_image e V)⁻¹%_eq (closed_preimages c V v).
 
-Definition inverse_continuous_iff_closed {X Y} (d : DNE) (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
+Definition inverse_continuous_iff_closed {X Y} (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
   continuous S T (eqvInv e) ↔ closed_map T S e.
 Proof.
   refine '(_, _).
   - exact (closed_of_inverse_continuous e).
-  - intro k. apply (continuous_of_closed_preimages d). intros V v.
+  - intro k. apply continuous_of_closed_preimages. intros V v.
     exact (transport (λ U ↦ hProp.type (closed S U)) (equiv_image e V) (k V v)).
 Defined.
 
@@ -58,17 +58,17 @@ Proof.
     + exact ((inverse_continuous_iff_open T S e).2 (λ U ↦ (h U).1)).
 Defined.
 
-Definition homeomorphism_iff_closed {X Y} (d : DNE) (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
+Definition homeomorphism_iff_closed {X Y} (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
   (continuous T S e × continuous S T (eqvInv e)) ↔
     (∏ V, closed T V ↔ closed S (direct_image e V)).
 Proof.
   pose (E := equiv_subsets e). refine '(_, _).
-  - intros [c back] V. refine '(((inverse_continuous_iff_closed d T S e).1 back V), _).
+  - intros [c back] V. refine '(((inverse_continuous_iff_closed T S e).1 back V), _).
     intro v. exact (transport (λ U ↦ hProp.type (closed T U)) (eqvUnit E V)⁻¹%_eq (closed_preimages c _ v)).
   - intro h. refine '(_, _).
-    + apply (continuous_of_closed_preimages d). intros V v. apply ((h _).2).
+    + apply continuous_of_closed_preimages. intros V v. apply ((h _).2).
       exact (transport (λ U ↦ hProp.type (closed S U)) (eqvCounit E V)⁻¹%_eq v).
-    + exact ((inverse_continuous_iff_closed d T S e).2 (λ V ↦ (h V).1)).
+    + exact ((inverse_continuous_iff_closed T S e).2 (λ V ↦ (h V).1)).
 Defined.
 
 Definition homeomorphism_opens {X Y} {T : Topology X} {S : Topology Y} (H : Homeomorphism T S) :
@@ -86,7 +86,7 @@ Proof.
       (closed_preimages (homeo_continuous H) _ v)).
 Defined.
 
-Definition homeomorphism_iff_closure {X Y} (d : DNE) {T : Topology X} {S : Topology Y}
+Definition homeomorphism_iff_closure {X Y} {T : Topology X} {S : Topology Y}
   (I : Interiors T) (K : Interiors S) (e : X ≃ Y) :
   (continuous T S e × continuous S T (eqvInv e)) ↔
   (∏ A, direct_image e (closure I A) = closure K (direct_image e A)).
@@ -94,12 +94,12 @@ Proof.
   refine '(_, _).
   - intros [c back] A. apply subset_ext.
     + exact (closure_image I K c A).
-    + apply (closure_least d K ((inverse_continuous_iff_closed d T S e).1 back _ (closure_closed d I A))).
+    + apply (closure_least K ((inverse_continuous_iff_closed T S e).1 back _ (closure_closed I A))).
       apply ((image_preimage e _ _).2). intros x a. exact (image_intro e _ x (closure_above I A x a)).
   - intro h. refine '(_, _).
-    + exact (continuous_of_closure_image d I K e (λ A ↦ mem_path (h A))).
-    + apply ((inverse_continuous_iff_closed d T S e).2). intros V v. apply ((closure_fixed d K _).2).
-      exact ((h V)⁻¹ · ap (direct_image e) ((closure_fixed d I V).1 v))%_eq.
+    + exact (continuous_of_closure_image I K e (λ A ↦ mem_path (h A))).
+    + apply ((inverse_continuous_iff_closed T S e).2). intros V v. apply ((closure_fixed K _).2).
+      exact ((h V)⁻¹ · ap (direct_image e) ((closure_fixed I V).1 v))%_eq.
 Defined.
 
 Section Image.

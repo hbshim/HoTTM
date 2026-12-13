@@ -213,11 +213,11 @@ Definition singleton {X} (s : isSet X) (x : X) : Subset X := λ y ↦ {| hProp.t
 Definition derived_set {X} (s : isSet X) {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
   λ x ↦ closure I (A ∩ complement (singleton s x)) x.
 
-Definition closure_derived {X} (s : isSet X) (l : LEM) {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_derived {X} (s : isSet X) {T : Topology X} (I : Interiors T) (A : Subset X) :
   closure I A = A ∪ derived_set s I A.
 Proof.
   apply subset_ext.
-  - intros x c. elim (l (A x)) using Sum.Sum_rect.
+  - intros x c. elim (lem (A x)) using Sum.Sum_rect.
     + intro a. exact (ptr (Sum.inl a)).
     + intro n. apply ptr. apply Sum.inr. refine '(closure_monotone I (A := A)
         (B := A ∩ complement (singleton s x)) _ x c).
