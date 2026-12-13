@@ -19,3 +19,5 @@ Use `witness` for a single defining condition unless its mathematical role suppl
 Use the full names `EqualitySquare` and `EqualityCube` for the types of equality diagrams and their mathematical namespaces. The source files and the elimination rules use those same names. The corresponding dependent types are `DependentEqualitySquare` and `DependentEqualityCube`.
 
 Conventional abbreviations include `LEM`, `DNE` and `EqGrpd`. Trocq’s `ParamMN` and `MapN` hierarchy, generated translation names and upstream public registration interfaces retain the spellings used by its translation machinery and reference examples. Names quoted from conventional sources also keep their original spelling. For existing notes and programmatic references, the migration table gives the former and current fully qualified names. [Declaration migration table](declaration-renames.tsv)
+
+Ordinary mathematical developments import `From HoTTM Require Import Foundation.`. The equivalence declarations belong to `HoTTM.Foundation.Equivalence`. The migration table links names from the former root module to those declarations.

@@ -451,7 +451,7 @@ def current_name(name, table):
     return name
 
 
-def migrated_names(previous, declarations, table, explicit, abbreviations=()):
+def migrated_names(previous, declarations, table, explicit, aliases=()):
     """Follow recorded renames. Keep each ambiguous annotation at its own address."""
     former = previous.get("decls", {}).keys() | previous.get("retired", {}).keys()
     candidates = defaultdict(list)
@@ -462,7 +462,7 @@ def migrated_names(previous, declarations, table, explicit, abbreviations=()):
     claimed = set(explicit.values())
     matched = {}
     for new, owners in candidates.items():
-        primary = [old for old in owners if old not in abbreviations] or owners
+        primary = [old for old in owners if old not in aliases] or owners
         if len(primary) == 1 and new not in claimed:
             matched[primary[0]] = new
     return matched | explicit
@@ -474,8 +474,14 @@ def write_reference(ref, root, vault, index, aliases, renames, install_css):
     with (ROOT / "docs" / "declaration-renames.tsv").open() as table:
         rows = list(csv.DictReader(table, delimiter="\t"))
     changes = {r["former"]: r["current"] for r in rows}
-    abbreviations = {r["former"] for r in rows if r["change"] == "retired abbreviation"}
-    associations = migrated_names(previous, ref.decls, changes, renames, abbreviations)
+    retired_aliases = {
+        r["former"]
+        for r in rows
+        if r["change"] in {"retired abbreviation", "retired module alias"}
+    }
+    associations = migrated_names(
+        previous, ref.decls, changes, renames, retired_aliases
+    )
     records, retired, changed, moved, added = install_ids(
         ref.decls, previous, associations
     )

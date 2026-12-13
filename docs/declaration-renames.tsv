@@ -1,24 +1,120 @@
 former	current	change
-HoTTM.Equivalence.Build_Equiv	HoTTM.Equivalence.Equiv.Build_Equiv	rename
-HoTTM.Equivalence.Equiv	HoTTM.Equivalence.Equiv.Equiv	rename
-HoTTM.Equivalence.Equiv_ind	HoTTM.Equivalence.Equiv.Equiv_ind	rename
-HoTTM.Equivalence.Equiv_rec	HoTTM.Equivalence.Equiv.Equiv_rec	rename
-HoTTM.Equivalence.Equiv_rect	HoTTM.Equivalence.Equiv.Equiv_rect	rename
-HoTTM.Equivalence.Equiv_sind	HoTTM.Equivalence.Equiv.Equiv_sind	rename
-HoTTM.Equivalence.Fiber.equiv_path	HoTTM.Equivalence.Fiber.eq_equiv	rename
-HoTTM.Equivalence.based_path_contr	HoTTM.Equivalence.based_equalities_are_contractible	rename
-HoTTM.Equivalence.equiv_path_ind	HoTTM.Equivalence.equiv_induction_by_eq	rename
-HoTTM.Equivalence.equiv_sig_eq	HoTTM.Equivalence.sigma_eq_equiv	rename
-HoTTM.Equivalence.equiv_to_qinvmap	HoTTM.Equivalence.equiv_to_quasi_invertible_map	rename
-HoTTM.Equivalence.eqv	HoTTM.Equivalence.Equiv.map	rename
-HoTTM.Equivalence.eqvCounit	HoTTM.Equivalence.Equiv.counit	rename
-HoTTM.Equivalence.eqvInv	HoTTM.Equivalence.Equiv.inverse	rename
-HoTTM.Equivalence.eqvRCoh	HoTTM.Equivalence.Equiv.right_coherence	rename
-HoTTM.Equivalence.eqvUnit	HoTTM.Equivalence.Equiv.unit	rename
-HoTTM.Equivalence.iff_sigma_qinv_equiv	HoTTM.Equivalence.sigma_quasi_inverse_iff_equiv	rename
-HoTTM.Equivalence.path_from_homotopy	HoTTM.Equivalence.eq_of_homotopy	rename
-HoTTM.Equivalence.qinvmap_to_equiv	HoTTM.Equivalence.quasi_invertible_map_to_equiv	rename
-HoTTM.Equivalence.sig_eq	HoTTM.Equivalence.sigma_eq_type	rename
+HoTTM.Equivalence.Build_Equiv	HoTTM.Foundation.Equivalence.Equiv.Build_Equiv	retired module alias
+HoTTM.Equivalence.Equiv	HoTTM.Foundation.Equivalence.Equiv.Equiv	retired module alias
+HoTTM.Equivalence.Equiv.Build_Equiv	HoTTM.Foundation.Equivalence.Equiv.Build_Equiv	retired module alias
+HoTTM.Equivalence.Equiv.Equiv	HoTTM.Foundation.Equivalence.Equiv.Equiv	retired module alias
+HoTTM.Equivalence.Equiv.Equiv_ind	HoTTM.Foundation.Equivalence.Equiv.Equiv_ind	retired module alias
+HoTTM.Equivalence.Equiv.Equiv_rec	HoTTM.Foundation.Equivalence.Equiv.Equiv_rec	retired module alias
+HoTTM.Equivalence.Equiv.Equiv_rect	HoTTM.Foundation.Equivalence.Equiv.Equiv_rect	retired module alias
+HoTTM.Equivalence.Equiv.Equiv_sind	HoTTM.Foundation.Equivalence.Equiv.Equiv_sind	retired module alias
+HoTTM.Equivalence.Equiv.counit	HoTTM.Foundation.Equivalence.Equiv.counit	retired module alias
+HoTTM.Equivalence.Equiv.inverse	HoTTM.Foundation.Equivalence.Equiv.inverse	retired module alias
+HoTTM.Equivalence.Equiv.map	HoTTM.Foundation.Equivalence.Equiv.map	retired module alias
+HoTTM.Equivalence.Equiv.right_coherence	HoTTM.Foundation.Equivalence.Equiv.right_coherence	retired module alias
+HoTTM.Equivalence.Equiv.unit	HoTTM.Foundation.Equivalence.Equiv.unit	retired module alias
+HoTTM.Equivalence.Equiv_ind	HoTTM.Foundation.Equivalence.Equiv.Equiv_ind	retired module alias
+HoTTM.Equivalence.Equiv_rec	HoTTM.Foundation.Equivalence.Equiv.Equiv_rec	retired module alias
+HoTTM.Equivalence.Equiv_rect	HoTTM.Foundation.Equivalence.Equiv.Equiv_rect	retired module alias
+HoTTM.Equivalence.Equiv_sind	HoTTM.Foundation.Equivalence.Equiv.Equiv_sind	retired module alias
+HoTTM.Equivalence.Fiber.eq_equiv	HoTTM.Foundation.Equivalence.Fiber.eq_equiv	retired module alias
+HoTTM.Equivalence.Fiber.equiv_path	HoTTM.Foundation.Equivalence.Fiber.eq_equiv	retired module alias
+HoTTM.Equivalence.GraphPresentation.equivalence	HoTTM.Foundation.Equivalence.GraphPresentation.equivalence	retired module alias
+HoTTM.Equivalence.GraphPresentation.same_endpoints	HoTTM.Foundation.Equivalence.GraphPresentation.same_endpoints	retired module alias
+HoTTM.Equivalence.apd_reindex	HoTTM.Foundation.Equivalence.apd_reindex	retired module alias
+HoTTM.Equivalence.apd_reindex_eq	HoTTM.Foundation.Equivalence.apd_reindex_eq	retired module alias
+HoTTM.Equivalence.apd_reindex_eq_inv	HoTTM.Foundation.Equivalence.apd_reindex_eq_inv	retired module alias
+HoTTM.Equivalence.apd_reindex_inv	HoTTM.Foundation.Equivalence.apd_reindex_inv	retired module alias
+HoTTM.Equivalence.based_equalities_are_contractible	HoTTM.Foundation.Equivalence.based_equalities_are_contractible	retired module alias
+HoTTM.Equivalence.based_path_contr	HoTTM.Foundation.Equivalence.based_equalities_are_contractible	retired module alias
+HoTTM.Equivalence.based_section	HoTTM.Foundation.Equivalence.based_section	retired module alias
+HoTTM.Equivalence.contractible_contractions	HoTTM.Foundation.Equivalence.contractible_contractions	retired module alias
+HoTTM.Equivalence.contractible_equiv_fiber	HoTTM.Foundation.Equivalence.contractible_equiv_fiber	retired module alias
+HoTTM.Equivalence.contractible_fiber	HoTTM.Foundation.Equivalence.contractible_fiber	retired module alias
+HoTTM.Equivalence.eq_inversion	HoTTM.Foundation.Equivalence.eq_inversion	retired module alias
+HoTTM.Equivalence.eq_inversion_equiv	HoTTM.Foundation.Equivalence.eq_inversion_equiv	retired module alias
+HoTTM.Equivalence.eq_of_homotopy	HoTTM.Foundation.Equivalence.eq_of_homotopy	retired module alias
+HoTTM.Equivalence.eq_translation	HoTTM.Foundation.Equivalence.eq_translation	retired module alias
+HoTTM.Equivalence.eq_translation_equiv	HoTTM.Foundation.Equivalence.eq_translation_equiv	retired module alias
+HoTTM.Equivalence.equiv_ap	HoTTM.Foundation.Equivalence.equiv_ap	retired module alias
+HoTTM.Equivalence.equiv_ap_equiv	HoTTM.Foundation.Equivalence.equiv_ap_equiv	retired module alias
+HoTTM.Equivalence.equiv_based_rect	HoTTM.Foundation.Equivalence.equiv_based_rect	retired module alias
+HoTTM.Equivalence.equiv_compose	HoTTM.Foundation.Equivalence.equiv_compose	retired module alias
+HoTTM.Equivalence.equiv_contr_fib_section_endo	HoTTM.Foundation.Equivalence.equiv_contr_fib_section_endo	retired module alias
+HoTTM.Equivalence.equiv_eliminate	HoTTM.Foundation.Equivalence.equiv_eliminate	retired module alias
+HoTTM.Equivalence.equiv_induction_by_eq	HoTTM.Foundation.Equivalence.equiv_induction_by_eq	retired module alias
+HoTTM.Equivalence.equiv_injective	HoTTM.Foundation.Equivalence.equiv_injective	retired module alias
+HoTTM.Equivalence.equiv_inverse	HoTTM.Foundation.Equivalence.equiv_inverse	retired module alias
+HoTTM.Equivalence.equiv_left_coherence	HoTTM.Foundation.Equivalence.equiv_left_coherence	retired module alias
+HoTTM.Equivalence.equiv_path_ind	HoTTM.Foundation.Equivalence.equiv_induction_by_eq	retired module alias
+HoTTM.Equivalence.equiv_postcompose	HoTTM.Foundation.Equivalence.equiv_postcompose	retired module alias
+HoTTM.Equivalence.equiv_rect	HoTTM.Foundation.Equivalence.equiv_rect	retired module alias
+HoTTM.Equivalence.equiv_rect_beta	HoTTM.Foundation.Equivalence.equiv_rect_beta	retired module alias
+HoTTM.Equivalence.equiv_sig_eq	HoTTM.Foundation.Equivalence.sigma_eq_equiv	retired module alias
+HoTTM.Equivalence.equiv_sigma_contractible	HoTTM.Foundation.Equivalence.equiv_sigma_contractible	retired module alias
+HoTTM.Equivalence.equiv_sigma_isequiv	HoTTM.Foundation.Equivalence.equiv_sigma_isequiv	retired module alias
+HoTTM.Equivalence.equiv_to_qinvmap	HoTTM.Foundation.Equivalence.equiv_to_quasi_invertible_map	retired module alias
+HoTTM.Equivalence.equiv_to_quasi_invertible_map	HoTTM.Foundation.Equivalence.equiv_to_quasi_invertible_map	retired module alias
+HoTTM.Equivalence.eqv	HoTTM.Foundation.Equivalence.Equiv.map	retired module alias
+HoTTM.Equivalence.eqvCounit	HoTTM.Foundation.Equivalence.Equiv.counit	retired module alias
+HoTTM.Equivalence.eqvInv	HoTTM.Foundation.Equivalence.Equiv.inverse	retired module alias
+HoTTM.Equivalence.eqvRCoh	HoTTM.Foundation.Equivalence.Equiv.right_coherence	retired module alias
+HoTTM.Equivalence.eqvUnit	HoTTM.Foundation.Equivalence.Equiv.unit	retired module alias
+HoTTM.Equivalence.functor_data	HoTTM.Foundation.Equivalence.functor_data	retired module alias
+HoTTM.Equivalence.functor_laws	HoTTM.Foundation.Equivalence.functor_laws	retired module alias
+HoTTM.Equivalence.funext	HoTTM.Foundation.Equivalence.funext	retired module alias
+HoTTM.Equivalence.funext_equiv	HoTTM.Foundation.Equivalence.funext_equiv	retired module alias
+HoTTM.Equivalence.funext_happly	HoTTM.Foundation.Equivalence.funext_happly	retired module alias
+HoTTM.Equivalence.funext_weak	HoTTM.Foundation.Equivalence.funext_weak	retired module alias
+HoTTM.Equivalence.funext_weak_subproof	HoTTM.Foundation.Equivalence.funext_weak_subproof	retired module alias
+HoTTM.Equivalence.happly_equivalence	HoTTM.Foundation.Equivalence.happly_equivalence	retired module alias
+HoTTM.Equivalence.happly_funext	HoTTM.Foundation.Equivalence.happly_funext	retired module alias
+HoTTM.Equivalence.happly_path_from_homotopy	HoTTM.Foundation.Equivalence.happly_path_from_homotopy	retired module alias
+HoTTM.Equivalence.happly_project_section	HoTTM.Foundation.Equivalence.happly_project_section	retired module alias
+HoTTM.Equivalence.id_equiv	HoTTM.Foundation.Equivalence.id_equiv	retired module alias
+HoTTM.Equivalence.idtoequiv	HoTTM.Foundation.Equivalence.idtoequiv	retired module alias
+HoTTM.Equivalence.iff_sigma_qinv_equiv	HoTTM.Foundation.Equivalence.sigma_quasi_inverse_iff_equiv	retired module alias
+HoTTM.Equivalence.lift_arrow_equiv	HoTTM.Foundation.Equivalence.lift_arrow_equiv	retired module alias
+HoTTM.Equivalence.lift_const_equiv	HoTTM.Foundation.Equivalence.lift_const_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_composite_id_equiv	HoTTM.Foundation.Equivalence.lift_eq_composite_id_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_id_composite_equiv	HoTTM.Foundation.Equivalence.lift_eq_id_composite_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_left_equiv	HoTTM.Foundation.Equivalence.lift_eq_left_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_map_left_equiv	HoTTM.Foundation.Equivalence.lift_eq_map_left_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_map_right_equiv	HoTTM.Foundation.Equivalence.lift_eq_map_right_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_maps_equiv	HoTTM.Foundation.Equivalence.lift_eq_maps_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_right_equiv	HoTTM.Foundation.Equivalence.lift_eq_right_equiv	retired module alias
+HoTTM.Equivalence.lift_eq_sections_equiv	HoTTM.Foundation.Equivalence.lift_eq_sections_equiv	retired module alias
+HoTTM.Equivalence.lift_forall_domain_equiv	HoTTM.Foundation.Equivalence.lift_forall_domain_equiv	retired module alias
+HoTTM.Equivalence.lift_forall_equiv	HoTTM.Foundation.Equivalence.lift_forall_equiv	retired module alias
+HoTTM.Equivalence.lift_loop_equiv	HoTTM.Foundation.Equivalence.lift_loop_equiv	retired module alias
+HoTTM.Equivalence.lift_reindex_eq_equiv	HoTTM.Foundation.Equivalence.lift_reindex_eq_equiv	retired module alias
+HoTTM.Equivalence.lift_reindex_equiv	HoTTM.Foundation.Equivalence.lift_reindex_equiv	retired module alias
+HoTTM.Equivalence.lift_sigma_equiv	HoTTM.Foundation.Equivalence.lift_sigma_equiv	retired module alias
+HoTTM.Equivalence.path_from_happly	HoTTM.Foundation.Equivalence.path_from_happly	retired module alias
+HoTTM.Equivalence.path_from_homotopy	HoTTM.Foundation.Equivalence.eq_of_homotopy	retired module alias
+HoTTM.Equivalence.prod_eq	HoTTM.Foundation.Equivalence.prod_eq	retired module alias
+HoTTM.Equivalence.project_section	HoTTM.Foundation.Equivalence.project_section	retired module alias
+HoTTM.Equivalence.qinvmap_to_equiv	HoTTM.Foundation.Equivalence.quasi_invertible_map_to_equiv	retired module alias
+HoTTM.Equivalence.quasi_invertible_map_to_equiv	HoTTM.Foundation.Equivalence.quasi_invertible_map_to_equiv	retired module alias
+HoTTM.Equivalence.reflexive_section	HoTTM.Foundation.Equivalence.reflexive_section	retired module alias
+HoTTM.Equivalence.reindex_total	HoTTM.Foundation.Equivalence.reindex_total	retired module alias
+HoTTM.Equivalence.sig_eq	HoTTM.Foundation.Equivalence.sigma_eq_type	retired module alias
+HoTTM.Equivalence.sigma_eq_equiv	HoTTM.Foundation.Equivalence.sigma_eq_equiv	retired module alias
+HoTTM.Equivalence.sigma_eq_type	HoTTM.Foundation.Equivalence.sigma_eq_type	retired module alias
+HoTTM.Equivalence.sigma_eta	HoTTM.Foundation.Equivalence.sigma_eta	retired module alias
+HoTTM.Equivalence.sigma_fiber_eq	HoTTM.Foundation.Equivalence.sigma_fiber_eq	retired module alias
+HoTTM.Equivalence.sigma_fiber_equiv	HoTTM.Foundation.Equivalence.sigma_fiber_equiv	retired module alias
+HoTTM.Equivalence.sigma_quasi_inverse_iff_equiv	HoTTM.Foundation.Equivalence.sigma_quasi_inverse_iff_equiv	retired module alias
+HoTTM.Equivalence.split_epi_roundtrip	HoTTM.Foundation.Equivalence.split_epi_roundtrip	retired module alias
+HoTTM.Equivalence.split_mono_epi_equiv	HoTTM.Foundation.Equivalence.split_mono_epi_equiv	retired module alias
+HoTTM.Equivalence.split_mono_roundtrip	HoTTM.Foundation.Equivalence.split_mono_roundtrip	retired module alias
+HoTTM.Equivalence.transport_image_refl	HoTTM.Foundation.Equivalence.transport_image_refl	retired module alias
+HoTTM.Equivalence.transport_undo	HoTTM.Foundation.Equivalence.transport_undo	retired module alias
+HoTTM.Equivalence.ua	HoTTM.Foundation.Equivalence.ua	retired module alias
+HoTTM.Equivalence.ua_counit	HoTTM.Foundation.Equivalence.ua_counit	retired module alias
+HoTTM.Equivalence.ua_id_equiv	HoTTM.Foundation.Equivalence.ua_id_equiv	retired module alias
+HoTTM.Equivalence.ua_right_coherence	HoTTM.Foundation.Equivalence.ua_right_coherence	retired module alias
+HoTTM.Equivalence.ua_unit	HoTTM.Foundation.Equivalence.ua_unit	retired module alias
+HoTTM.Equivalence.univalence_equiv	HoTTM.Foundation.Equivalence.univalence_equiv	retired module alias
 HoTTM.FermatLittleTheorem.Coprime	HoTTM.FermatLittleTheorem.coprime	rename
 HoTTM.FermatLittleTheorem.Decides	HoTTM.FermatLittleTheorem.decidable	rename
 HoTTM.FermatLittleTheorem.DecidesEquality	HoTTM.FermatLittleTheorem.equality_decision	rename
