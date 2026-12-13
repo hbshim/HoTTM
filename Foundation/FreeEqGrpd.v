@@ -1,14 +1,5 @@
 From HoTTM.Foundation Require Export Relation.
 
-Prod Inductive Graph@{o a |} :=
-  make {   Obj:>Type@{o};
-         Arrow: Type@{a};
-           dom: Arrow → Obj;
-           cod: Arrow → Obj }.
-
-Arguments Graph.dom {_} _.
-Arguments Graph.cod {_} _.
-
 Module FreeEqGrpd.
   (* This module provides a primitive HIT freely realizing a graph
      as a higher groupoid with identity paths as morphisms.

@@ -63,6 +63,8 @@ Module NativeReflexivity.
   Proof. Fail refl. Fail refl a. reflexivity. Qed.
 End NativeReflexivity.
 
+From HoTTM.Foundation Require Import DependentEquality.
+
 Section ConstantTransport.
   Context {A B : Type} (x : A) (f : A → B) {b c : B} (q : b = c).
   Fail Example open_left_unit : (transportconst (refl x) b · q)%_eq = q := refl q.

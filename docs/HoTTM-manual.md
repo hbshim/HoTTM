@@ -47,6 +47,10 @@ When two representations describe one object, first seek its identity principle.
 | Coequalizer or pushout glue | Cocone compatibility |
 | Equivalence between sets | Bijection |
 | Univalence | Identification of types through equivalence |
+| Indexed morphism type | Arrows with prescribed domain and codomain |
+| Fibre of a morphism map | Lifts with fixed endpoints |
+| Homotopy pullback | Pullback with a specified comparison |
+| Lift of a dependent sum projection | Equality after substitution in the fibre |
 
 [Terminology dictionary](terminology.md) · [Examples and source references](#mathematical-reading-notes)
 
@@ -583,34 +587,20 @@ To paste side by side, the first right edge must match the second left edge. `Eq
 
 ### Pullbacks and dependent sides
 
-A homotopy pullback of $A\xrightarrow f C\xleftarrow g B$ consists of $a:A$, $b:B$ and a chosen path $f(a)=g(b)$. Given a cone depending on $t:T$, the mediating map simply packages the two maps and their comparison. The two projections recover its legs and the inner second projection recovers the comparison itself. The proof of `mapping_in` identifies maps into the pullback with the full dependent sum of cones. Function extensionality reduces one round trip to unpacking and repacking the triple at a single `t`. Unpacking the cone itself proves the other direction. This constructs the universal property from `Sig`.
+For maps $f:A\to C$ and $g:B\to C$, an element of `Pullback.object g f` consists of a pair $(a,b)$ and an equality $f(a)=g(b)$. The universal equivalence `pullback_universal` takes a map into the pullback to its two legs and their pointwise comparison. Its inverse assembles these three data. Pulling back again is governed by `Pullback.paste`. [Base change](../Foundation/BaseChange.v)
 
 For a varying fiber $B(a)$, a section $s$ sends a base path $p$ to `apd s p`. A homotopy of sections therefore has a **dependent square** over the base square. The second example states its full type. The four fiber edges sit over the four base edges in the same order.
 
 ```rocq
 Module Cones.
-Definition pullback {A B C : Type} (f : A → C) (g : B → C) :=
-  ∑ a : A, ∑ b : B, f a = g b.
 Definition mediate {T A B C : Type} {f : A → C} {g : B → C}
-  (l : T → A) (r : T → B) (w : ∏ t, f (l t) = g (r t)) : T → pullback f g :=
-  λ t ↦ (l t, (r t, w t)).
+  (l : T → A) (r : T → B) (w : ∏ t, f (l t) = g (r t)) : T → Pullback.object g f :=
+  @Pullback.assemble T B A C g f (l,(r,w)).
 Example cone_edge {T A B C : Type} {f : A → C} {g : B → C}
   (l : T → A) (r : T → B) (w : ∏ t, f (l t) = g (r t)) (t : T) :
   (mediate l r w t).2.2 = w t := refl _.
-Definition mapping_in (T : Type) {A B C : Type} (f : A → C) (g : B → C) :
-  (T → pullback f g) ≃ (∑ l : T → A, ∑ r : T → B, ∏ t, f (l t) = g (r t)).
-Proof.
-  equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ k ↦ (λ t ↦ (k t).1, (λ t ↦ (k t).2.1, λ t ↦ (k t).2.2));
-             QuasiInvertibleMap.inv := λ d ↦ mediate d.1 d.2.1 d.2.2;
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - intro k. trocq_path (funext _ _). intro t.
-    change (k t = ((k t).1, ((k t).2.1, (k t).2.2))).
-    generalize (k t). intro z. elim z using Sig.Sig_rect. intros a v.
-    elim v using Sig.Sig_rect. intros b w. exact (refl _).
-  - intro d. elim d using Sig.Sig_rect. intros l v.
-    elim v using Sig.Sig_rect. intros r w. exact (refl _).
-Defined.
+Definition mapping_in (T : Type) {A B C : Type} (f : A → C) (g : B → C) :=
+  @pullback_universal T B A C g f.
 End Cones.
 
 Section ADependentSquare.
@@ -625,45 +615,35 @@ End ADependentSquare.
 
 ### Ordinary maps and natural transformations
 
-For an ordinary category one instead chooses a type of arrows for each ordered pair of objects, a sethood proof for each hom, identities, composition and its laws. The current foundation supplies graphs, functions, paths and structure declarations. It has no general bundled category, functor, or natural-transformation library. The following local `CategoryOn` shows how to use it to do ordinary category theory. The local `SetObject` bundles a carrier and its sethood witness. Its `:>` projection lets us write `X → Y` for the arrows between two such objects. A function set is a set by `forall_is_set`. The unit and associativity laws compute, since composition of these functions is lambda composition.
+The bundled `Category` takes an indexed hom-family with identities, composition, two units and associativity. Requiring each hom-type to be a set gives the ordinary case. For an arbitrary type $A$, `EqGrpd A` uses its equality types as homs. For the category of sets below, the morphisms are functions and the homs are sets by function extensionality.
 
-For a fixed type $T$, the assignment $X\mapsto(T\to X)$ defines an endofunctor by postcomposition. Evaluation at a chosen $t:T$ is a natural transformation from this endofunctor to the identity. `post_id`, `post_comp` and `evaluation_natural` are the three mathematical checks.
+For fixed $T$, postcomposition defines the endofunctor $X\mapsto (T\to X)$. Evaluation at $t:T$ is a natural transformation to the identity.
 
 ```rocq
 Module OrdinaryMaps.
-Prod Inductive CategoryOn (O : Type) := make {
-  hom : O → O → Type;
-  hom_set : ∏ x y, isSet (hom x y);
-  identity : ∏ x, hom x x;
-  compose : ∏ x y z, hom y z → hom x y → hom x z;
-  left_id : ∏ x y (f : hom x y), compose x y y (identity y) f = f;
-  right_id : ∏ x y (f : hom x y), compose x x y f (identity x) = f;
-  associative : ∏ x y z w (f : hom x y) (g : hom y z) (h : hom z w),
-    compose x z w h (compose x y z g f) = compose x y w (compose y z w h g) f
-}.
 Prod Inductive SetObject := pack { carrier :> Type; sethood : isSet carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
-Definition sets : CategoryOn SetObject :=
-  CategoryOn.make SetObject arrow (λ X Y ↦ forall_is_set (λ _ ↦ SetObject.sethood Y))
+Definition sets : Category :=
+  @Category.Build_Category {| IndexedGraph.obj := SetObject; IndexedGraph.hom := arrow |}
     (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
-    (λ X Y f ↦ refl f) (λ X Y f ↦ refl f) (λ X Y Z W f g h ↦ refl _).
-
+    (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
 Section Evaluate.
   Context (T : Type) (t : T).
-  Definition power (X : SetObject) : SetObject := SetObject.pack (T → X) (forall_is_set (λ _ ↦ SetObject.sethood X)).
+  Definition power (X : SetObject) : SetObject :=
+    SetObject.pack (T → X) (forall_is_set (λ _ ↦ SetObject.sethood X)).
   Definition post {X Y : SetObject} (f : arrow X Y) : arrow (power X) (power Y) :=
     λ u ↦ (f ∘ u)%_function.
-  Example post_id (X : SetObject) : post (id X) = id (power X) := refl _.
-  Example post_comp {X Y Z : SetObject} (f : arrow X Y) (g : arrow Y Z) :
-    post (g ∘ f)%_function = (post g ∘ post f)%_function := refl _.
-  Definition evaluate (X : SetObject) : arrow (power X) X := λ u ↦ u t.
-  Example evaluation_natural {X Y : SetObject} (f : arrow X Y) :
-    (evaluate Y ∘ post f)%_function = (f ∘ evaluate X)%_function := refl _.
+  Definition powers : Functor sets sets :=
+    @Functor.Build_Functor sets sets (@GraphMap.Build_GraphMap sets sets power (@post))
+      (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+  Definition evaluation : NaturalTransformation powers (Functoriality.identity sets) :=
+    @NaturalTransformation.Build_NaturalTransformation sets sets powers (Functoriality.identity sets)
+      (λ X u ↦ u t) (λ _ _ _ ↦ refl _).
 End Evaluate.
 End OrdinaryMaps.
 ```
 
-The morphisms in `sets` can be noninvertible. The equation in `evaluation_natural` is equality of functions between sets. In the earlier naturality diagram, the arrows themselves were paths in a type. For further higher categorical structure one must specify the relevant morphism types and coherence laws. The square and cube interfaces supply proofs with prescribed boundaries when those boundaries are equalities.
+The naturality witness for evaluation is equality of maps between sets. Specializing the same square construction to `EqGrpd A` gives `EqSq`. [Categorical cells and natural transformations](../Foundation/GroupoidAlgebra.v) · [Equality, diagrams and lifts](categorical-equality.md)
 
 ## Proofs
 
@@ -1209,13 +1189,13 @@ Equality elimination (often called *J* or *path induction*) constructs a depende
 
 ### Dependent and higher equalities
 
-Fix $p:x=y$, $u:P(x)$ and $v:P(y)$. A **lift over** $p$ means that transporting $u$ along this particular $p$ gives $v$. This is the definition of `Sig.lift P p u v`, also called a *dependent path* or *pathover*. Equality between the total points $(x,u)$ and $(y,v)$ allows the base equality to vary. HoTTM first proves an equivalence between this total equality type and the sum over $p:x=y$ of its lifts. Univalence then identifies those **two types**. A section supplies such a lift for each base equality by its dependent action. [Lifts](../Foundation/Equality.v) · [The equivalence and identification](../Foundation/Equivalence.v)
+Fix $p:x=y$, $u:P(x)$ and $v:P(y)$. A **lift over** $p$ means that transporting $u$ along this particular $p$ gives $v$. This is the definition of `Sig.lift P p u v`, also called a *dependent path* or *pathover*. Equality between the total points $(x,u)$ and $(y,v)$ allows the base equality to vary. HoTTM first proves an equivalence between this total equality type and the sum over $p:x=y$ of its lifts. Univalence then identifies those **two types**. A section supplies such a lift for each base equality by its dependent action. [Lifts](../Foundation/DependentEquality.v) · [The equivalence and identification](../Foundation/Equivalence.v)
 
 A square with four specified equality edges has a type of fillers. Taking its boundary gives an equality between the two routes around it. HoTTM proves this operation inverse to filling from such an equality. This comparison is an equivalence. A cube specifies six compatible squares and asks for a higher filler. A dependent square or cube lies over a specified base square or cube. For a commutative square of ordinary functions, composition takes place between functions, and pointwise commutation is a different statement with its own domain and codomain. [Equality squares](../Foundation/EqSquare.v) · [Equality cubes](../Foundation/EqCube.v)
 
 ### Graphs and realizations
 
-A directed graph supplies objects, arrows, a domain and a codomain. To map its realization into $B$, give an image of each object and an equality from the image of each arrow's domain to the image of its codomain. This mapping property describes the homotopy coequalizer of the domain and codomain maps. The graph can also be presented by a family of arrow witnesses indexed by pairs of objects. Realizing with a relation as input is the interface `FreeEqGrpdRel`. The terms *graph quotient* and *typal quotient* occur for this unrestricted construction. Each realized arrow has an inverse as an equality, and the realization retains higher equality information. An ordinary free groupoid has sets of arrows between its objects. [Graph foundation](../Foundation/FreeEqGrpd.v) · [Graph presentations](higher-inductives.md#graphs-and-their-realizations) · [Kraus and von Raumer, §1.2](https://arxiv.org/abs/1901.06022)
+A directed graph supplies objects, arrows, a domain and a codomain. To map its realization into $B$, give an image of each object and an equality from the image of each arrow's domain to the image of its codomain. This mapping property describes the homotopy coequalizer of the domain and codomain maps. The graph can also be presented by a family of arrow witnesses indexed by pairs of objects. Realizing with a relation as input is the interface `FreeEqGrpdRel`. The terms *graph quotient* and *typal quotient* occur for this unrestricted construction. Each realized arrow has an inverse as an equality, and the realization retains higher equality information. An ordinary free groupoid has sets of arrows between its objects. [Indexed and total graphs](../Foundation/Graphs.v) · [Graph realization](../Foundation/FreeEqGrpd.v) · [Graph presentations](higher-inductives.md#graphs-and-their-realizations) · [Kraus and von Raumer, §1.2](https://arxiv.org/abs/1901.06022)
 
 An existing category already specifies identities and composites. Its groupoid completion inverts all arrows while respecting those laws. More generally, a localization has a mapping property for functors that invert specified arrows. Realizing just the underlying graph supplies no generating relations for an existing composition law. A *nerve* records composable strings with face and degeneracy maps. In a simplicial triangle the 1-skeleton contains all three edges. The spine consists of the two consecutive edges and their vertices and degeneracies. A *skeleton of a category* instead chooses a representative of each isomorphism class and the full subcategory on those representatives. Each of these constructions uses different data. [Lurie, *Higher Topos Theory*, §§1.1.2, 1.2.5 and 2.1.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf)
 

@@ -142,7 +142,7 @@ path-at (h-op N Bs _) S :- applied N {args Bs} S.
 func eqty string, string -> string.
 eqty L R S :- call "@HoTTM.Foundation.Equality.eq" ["_",L,R] S.
 func over string, string, string -> string.
-over Path L R S :- call "HoTTM.Foundation.Equality.Sig.lift" ["hit__P",Path,L,R] S.
+over Path L R S :- call "HoTTM.Foundation.DependentEquality.Sig.lift" ["hit__P",Path,L,R] S.
 func displayed h-mode, h-rule -> string.
 displayed constant (h-op _ _ h-carrier) "hit__P" :- !.
 displayed _ (h-op N Bs h-carrier) S :- !, call "hit__P" [{applied N {args Bs} }] S.
@@ -212,8 +212,8 @@ func label-map string, bool, list h-rule -> string.
 label-map N Left Paths S :- V = {applied "hit__Obj" []}, E = {applied "hit__Arrow" []},
   def N {cat ["(hit__a : ",E,")"]} V {cases "hit__a" V Paths (endpoint-label Left)} S.
 func graph-decl -> string.
-graph-decl S :- def "hit__graph" "" "HoTTM.Foundation.FreeEqGrpd.Graph.Graph@{hit__h hit__h}"
-  {call "HoTTM.Foundation.FreeEqGrpd.Graph.make@{hit__h hit__h}"
+graph-decl S :- def "hit__graph" "" "HoTTM.Foundation.Graphs.Graph.Graph@{hit__h hit__h}"
+  {call "HoTTM.Foundation.Graphs.Graph.make@{hit__h hit__h}"
      [{applied "hit__Obj" []},{applied "hit__Arrow" []},{applied "hit__dom" []},{applied "hit__cod" []}]} S.
 func carrier-decl -> string.
 carrier-decl S :- carrier-name H, parameters Ps,
@@ -276,10 +276,10 @@ computation M Ps Es Op S :- Op = h-op _ Bs R, Ops = {std.append Ps Es},
          B = {applied {beta-name dep Op} {std.append {rect-args M Ps Es} {args Bs} } },
          R = h-line Source _,
          T = {call "HoTTM.Foundation.Equality.transportconst" [At,{at-point "hit__on_" Source}]},
-         Lower = {call "HoTTM.Foundation.Equality.lower_beta" [Self,At]},
+         Lower = {call "HoTTM.Foundation.DependentEquality.lower_beta" [Self,At]},
          Law = {call "HoTTM.Foundation.Equality.Eq.concat" [{call "HoTTM.Foundation.Equality.Eq.inv" [Lower]},B]},
          Body = {call "HoTTM.Foundation.Equality.Eq.lcancel" [T,Law]})
-        (L = {call "HoTTM.Foundation.Equality.apd" [Self,At]},
+        (L = {call "HoTTM.Foundation.DependentEquality.apd" [Self,At]},
          if (M = dep)
            (Body = {realization "FreeEqGrpd_compt1" {std.append {graph-methods Ps Es} [{applied {icon Op} {args Bs} }]} })
            (Body = {applied {beta-name dep Op} {std.append {rect-args M Ps Es} {args Bs} } }))),

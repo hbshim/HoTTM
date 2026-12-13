@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Export Homotopy.
+From HoTTM.Foundation Require Export DependentEquality.
 
 Notation isequiv := HalfAdjointEquivalence.
 (* Notation "f ':' A '≃' B" := (@isequiv A B f) (at level 70, no associativity). *)
@@ -329,8 +329,15 @@ Definition apd_reindex_inv {A B : Type} (f : A → B) (P : B → Type)
   : apd g (ap f p) = (lift_reindex_equiv f P p) (apd (fun x => g (f x)) p)
   := apd_reindex_eq_inv f P (refl (ap f p)) g.
 
-Definition equiv_rect {A B : Type} (e : A ≃ B) (P : B → Type) (d : ∏ a, P (e a))
-  (b : B) : P b := transport P (eqvCounit e b) (d (eqvInv e b)).
+Definition equiv_eliminate@{s ; i j k m | i <= k, j <= k}
+  {A : Type@{i}} {B : Type@{j}} (e : Equiv@{i j k} A B)
+  (P : B → Type@{s ; m}) (d : ∏ a, P (e a)) (b : B) : P b :=
+  match eqvCounit e b in eq x y return P x → P y with
+  | refl x => λ v ↦ v
+  end (d (eqvInv e b)).
+
+Definition equiv_rect@{i j k m | i <= k, j <= k} := @equiv_eliminate@{Type ; i j k m}.
+Arguments equiv_rect {A B} e P d b.
 
 Definition equiv_rect_beta {A B : Type} (e : A ≃ B) (P : B → Type)
   (d : ∏ a, P (e a)) (x : A) : equiv_rect e P d (e x) = d x.
@@ -361,6 +368,18 @@ Defined.
 (* SIGMA Identities equivalence *)
 (********************)
 
+(* An equivalence in each fiber induces an equivalence of total spaces. *)
+Definition sigma_fiber_equiv {A : Type} {P Q : A → Type} (e : ∏ x, P x ≃ Q x) :
+  (∑ x : A, P x) ≃ (∑ x : A, Q x).
+Proof.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ s ↦ (s.1, eqv (e s.1) s.2);
+             QuasiInvertibleMap.inv := λ s ↦ (s.1, eqvInv (e s.1) s.2);
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - intro s. elim s using Sig.Sig_rect. intros x u. exact (ap (Sig.pair x) (eqvUnit (e x) u)).
+  - intro s. elim s using Sig.Sig_rect. intros x v. exact (ap (Sig.pair x) (eqvCounit (e x) v)).
+Defined.
+
 Section SigmaIdentity.
 
   Context {A:Type} {B:A→Type}.
@@ -375,18 +394,8 @@ Section SigmaIdentity.
   Theorem equiv_sig_eq (w w' : ∑ x : A, B x) :
     (w = w') ≃ (∑ p : w.1 = w'.1, Sig.lift B p w.2 w'.2).
   Proof.
-    equiv_from_qinv. construct.
-    - intro p. elim p. intro s. exact (refl s.1, refl s.2).
-    - elim w using Sig.Sig_rect. intros x b.
-      elim w' using Sig.Sig_rect. intros y c [p q].
-      exact (Sig.path p q).
-    - intro p; elim p. intro s.
-      elim s using Sig.Sig_rect. intros x b. refl (refl (x,b)).
-    - elim w using Sig.Sig_rect. intros x b.
-      elim w' using Sig.Sig_rect. intros y c [p q].
-      cbn in p, q. revert b c q. elim p. intros a b c q.
-      change (b = c) in q. elim q. intro d.
-      refl (refl a, refl d).
+    exact (equiv_compose (qinvmap_to_equiv (Lift.decomposition (equality_functor (@Sig.pr1 A B)) w w'))
+      (sigma_fiber_equiv (λ p ↦ qinvmap_to_equiv (ProjectionLift.compare B w w' p)))).
   Defined.
 
   Definition sig_eq (w w' : ∑ x : A, B x) :
@@ -394,18 +403,6 @@ Section SigmaIdentity.
     ua (equiv_sig_eq w w').
 
 End SigmaIdentity.
-
-(* An equivalence in each fiber induces an equivalence of total spaces. *)
-Definition sigma_fiber_equiv {A : Type} {P Q : A → Type} (e : ∏ x, P x ≃ Q x) :
-  (∑ x : A, P x) ≃ (∑ x : A, Q x).
-Proof.
-  equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s ↦ (s.1, eqv (e s.1) s.2);
-             QuasiInvertibleMap.inv := λ s ↦ (s.1, eqvInv (e s.1) s.2);
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - intro s. elim s using Sig.Sig_rect. intros x u. exact (ap (Sig.pair x) (eqvUnit (e x) u)).
-  - intro s. elim s using Sig.Sig_rect. intros x v. exact (ap (Sig.pair x) (eqvCounit (e x) v)).
-Defined.
 
 Definition lift_sigma_equiv {A : Type} {B : A → Type}
   {C : Sig.Sig _ B → Type} {x1 x2 : A} {p : x1 = x2}
@@ -426,46 +423,11 @@ Proof.
 Defined.
 
 Module Fiber.
-  Inductive Fiber {A B:Type} (f:A→B) (y:B) :=
-    { pt: A;
-      eq: (f pt) = y
-    }.
-  Arguments pt {A B f y} _.
-  Arguments eq {A B f y} _.
+  Export BaseChange.Fiber.
 
-  Local Definition encode {A B:Type} {f:A→B} {y:B} (u0 u1:Fiber f y)
-    : (u0 = u1) → (∑ (γ:pt u0 = pt u1), (ap f γ · eq u1)%_eq = eq u0).
-  Proof.
-    intros p. elim p. intros u.
-    exact (refl (pt u), Eq.unit (eq u)).
-  Defined.
-
-  Local Definition decode {A B:Type} {f:A→B} {y:B} (u0 u1:Fiber f y)
-    : (∑ (γ:pt u0 = pt u1), (ap f γ · eq u1)%_eq = eq u0) → (u0 = u1).
-  Proof.
-    elim u0. intros x0 e0. elim u1. intros x1 e1.
-    intros data. elim data. clear data. simpl. intros γ.
-    revert e0 e1. elim γ. intros x e0 e1 compatibility.
-    exact (ap (λ e ↦ {| pt := x; eq := e |})
-              ((Eq.unit e1)⁻¹ · compatibility)⁻¹%_eq).
-  Defined.
-
-  Theorem equiv_path {A B:Type} {f:A→B} {y:B} (u0 u1:Fiber f y):
-    (u0 = u1) ≃ (∑ (γ:pt u0 = pt u1), (ap f γ · eq u1)%_eq = eq u0).
-  Proof.
-    equiv_from_qinv.
-    refine '{| QuasiInvertibleMap.map := encode u0 u1; QuasiInvertibleMap.inv := decode u0 u1;
-               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-    - intros p. elim p. intros u. elim u. intros x e.
-      revert e. generalize y. intros z e.
-      elim e using eq_dom_rect. refl (refl _).
-    - elim u0. intros x0 e0. elim u1. intros x1 e1.
-      intros data. elim data. clear data. simpl. intros γ.
-      revert e0 e1. elim γ. intros x e0 e1 compatibility.
-      elim compatibility using eq_dom_rect. clear compatibility e0.
-      revert e1. generalize y. intros z e.
-      elim e using eq_dom_rect. refl _.
-  Defined.
+  Definition equiv_path {A B : Type} {f : A → B} {y : B} (u v : Fiber f y) :
+    (u = v) ≃ (∑ q : pt u = pt v, (ap f q · eq v)%_eq = eq u) :=
+    qinvmap_to_equiv (FiberSquare.fixed f y u v).
 End Fiber.
 
 Theorem equiv_sigma_contractible {A:Type} {B:A→Contr}:
@@ -485,15 +447,36 @@ Proof.
   exact (equiv_postcompose A (@equiv_sigma_contractible A B)).
 Defined.
 
-Local Definition contractible_equiv_fiber@{u +} {A B:Type@{u}} (e:A≃B) (y:B):
+Section ContractibleFibers.
+Local Open Scope eq_scope.
+
+Definition transport_image_refl {X Y : Type} (f : X → Y) {x y : X} (p : x=y) :
+  transport (λ z ↦ f x = f z) p (refl (f x)) = ap f p.
+Proof. destruct p. exact (refl _). Defined.
+
+Definition contractible_equiv_fiber@{u +} {A B:Type@{u}} (e:A≃B) (y:B):
   contr_pred (∑ (x:A), y = e x).
 Proof.
-  revert y. pathelim e. intros p. elim p. intros X y.
-  refine '((y, refl y), _).
-  intro s. elim s. intros x q.
-  change (y = x) in q.
-  elim q using eq_dom_rect. refl (y, refl y).
+  refine '(Sig.pair (eqvInv e y,(eqvCounit e y)⁻¹) _).
+  intros [x p]. elim p using eq_cod_rect.
+  refine '(Eq.inv (Sig.path (eqvUnit e x) _)).
+  exact (transport_image_refl (eqv e) (eqvUnit e x) · eqvRCoh e x).
 Defined.
+
+Definition contractible_fiber {A B : Type} (e : A ≃ B) (y : B) : contr_pred (∑ x : A, e x = y).
+Proof.
+  refine '(Sig.pair (eqvInv e y,eqvCounit e y) _).
+  intros [x p]. elim p using eq_dom_rect.
+  refine '(Eq.inv (Sig.path (eqvUnit e x) _)).
+  (* Changing the source of an equality acts by inverse composition. *)
+  pose (move := λ (a b : A) (q : a=b) ↦
+    (match q in eq a b return transport (λ z ↦ e z = e a) q (refl (e a)) = (ap (eqv e) q)⁻¹
+      with refl z => refl _ end)).
+  exact (move _ _ (eqvUnit e x) · ap Eq.inv (eqvRCoh e x) · Eq.invol (eqvCounit e (e x))).
+Defined.
+
+End ContractibleFibers.
+
 
 Theorem funext_weak@{i j k c +} {A:Type@{i}} {B:A→Contr@{j}}:
   contr_pred@{k} (∏ (x:A), B x).
@@ -509,9 +492,13 @@ Proof.
     : C → (∏ (x:A), B x)).
   refine '(unpack H.1, _).
   intros f.
-  (* Eliminate the path in C at the level of the section space. *)
-  exact (eq_rect@{c k} C (λ s t _ ↦ @eq@{k} _ (unpack s) (unpack t))
-           (λ s ↦ refl (unpack s)) H.1 (pack f) (H.2 (pack f))).
+  (* Only the path between the sections is opaque here. Expanding that
+     contraction in extensionality registration normalizes the half-adjoint
+     data for postcomposition. The centre and the general fibre computation
+     remain transparent. *)
+  refine '(eq_rect@{c k} C (λ s t _ ↦ @eq@{k} _ (unpack s) (unpack t))
+           (λ s ↦ refl (unpack s)) H.1 (pack f) _).
+  abstract (exact (H.2 (pack f))).
 Defined.
 
 Local Definition based_path_contr {A:Type} (x:A) : Contr.
@@ -677,3 +664,63 @@ Definition prod_eq@{a b c d t s | a <= t, b <= t, c <= t, d <= t, t < s}
   @eq@{s} Type@{t} (Sig.Sig@{t} A (λ _ ↦ B)) (Sig.Sig@{t} C (λ _ ↦ D)) :=
   (ap@{s} (λ X : Type@{t} ↦ Sig.Sig@{t} X (λ _ ↦ B)) (ua@{t c s} e) ·
    ap@{s} (λ Y : Type@{t} ↦ Sig.Sig@{t} C (λ _ ↦ Y)) (ua@{t d s} d))%_eq.
+
+Local Open Scope eq_scope.
+Module GraphPresentation.
+
+Definition same_endpoints {A B C : Type} (e : B ≃ C) (d c : B → A) (d' c' : C → A)
+  (left : ∏ t, d t = d' (e t)) (right : ∏ t, c t = c' (e t)) :
+  Graph.make A B d c = Graph.make A C d' c'.
+Proof.
+  revert d c d' c' left right. pathelim e. intros p. elim p using eq_rect.
+  intros X d c d' c' l r.
+  exact (ap (λ v ↦ Graph.make A X v c) (funext_equiv d d' l) ·
+         ap (Graph.make A X d') (funext_equiv c c' r)).
+Defined.
+
+
+Section Presentations.
+  Universes o h. Constraint o <= h.
+  Definition equivalence : IndexedGraph@{o h} ≃ Graph@{o h}.
+  Proof.
+    equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
+      total_graph@{o h h} indexed_graph@{o h h} _ _).
+    - intros [A R]. refine '(ap (@IndexedGraph.Build_IndexedGraph@{o h} A) _).
+      apply (funext_equiv _ _). intro a.
+      apply (funext_equiv _ _). intro b.
+      exact (ua (qinvmap_to_equiv (indexed_roundtrip (@IndexedGraph.Build_IndexedGraph A R) a b))).
+    - intros [A E d c]. exact (same_endpoints
+        (qinvmap_to_equiv (total_roundtrip (@Graph.make A E d c))) d c _ _ (λ t ↦ refl (d t)) (λ t ↦ refl (c t)))⁻¹.
+  Defined.
+End Presentations.
+
+End GraphPresentation.
+
+Definition transport_undo {A : Type} (P : A → Type) {x y : A} (p : x=y) (v : P y) :
+  transport P p (transport P p⁻¹ v) = v.
+Proof. revert v. destruct p as [x]. intro v. exact (refl v). Defined.
+
+Definition reindex_total {X Y : Type} (e : X ≃ Y) (P : Y → Type) :
+  (∑ x : X, P (e x)) ≃ (∑ y : Y, P y).
+Proof.
+  equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
+    (λ s : ∑ x : X, P (e x) ↦ (e s.1,s.2))
+    (λ t : ∑ y : Y, P y ↦ (eqvInv e t.1, transport P (eqvCounit e t.1)⁻¹ t.2)) _ _).
+  - intros [x s]. refine '(Sig.path (eqvUnit e x) _).
+    exact (transport_compose P (eqv e) (eqvUnit e x) s ·
+           ap (λ p ↦ transport P p s) (eqvRCoh e x)).
+  - intros [y t]. exact (Sig.path (eqvCounit e y) (transport_undo P (eqvCounit e y) t)).
+Defined.
+
+Definition functor_laws {C D : Category} (m : GraphMap C D) :=
+  (∏ x : C, GraphMap.hom m (Category.identity C x) = Category.identity D (GraphMap.obj m x)) ×
+  (∏ (x y z : C) (g : IndexedGraph.hom C y z) (f : IndexedGraph.hom C x y),
+    GraphMap.hom m (Category.compose C g f) = Category.compose D (GraphMap.hom m g) (GraphMap.hom m f)).
+Definition functor_data (C D : Category) : Functor C D ≃ (∑ m : GraphMap C D, functor_laws m).
+Proof.
+  equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
+    (λ f : Functor C D ↦ (Functor.graph_map f,(Functor.identity f,@Functor.compose C D f)))
+    (λ q : ∑ m : GraphMap C D, functor_laws m ↦ @Functor.Build_Functor C D q.1 q.2.1 q.2.2) _ _).
+  - intros [m i c]. exact (refl _).
+  - intros [m [i c]]. exact (refl _).
+Defined.

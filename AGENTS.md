@@ -56,6 +56,8 @@ Name a namespace for the mathematical object. Use its file module where sufficie
 
 Maintain one cumulative order across mathematical and infrastructure files. Each public stage exports its immediate predecessor and introduces facilities as soon as their mathematical prerequisites exist. Keep implementation modules and external notation behind the stage that exposes them. Ordinary subjects import `HoTTM.Foundation` directly or through a mathematical dependency that exports it. Choose subsequent subject imports by need. Keep [the ordered table](Foundation/Dependencies.md) and its fresh-client regression in step with the compiled dependencies.
 
+Keep conceptual dependencies distinct from cumulative imports. Formulate diagram algebra for the weakest needed categorical structure, and pull back hom-families along arbitrary maps of object types. Track the witnesses needed for higher pasting and functoriality. Use opposites for dual results when their computations agree. At integration, compare the experimental baseline with subsequent independent mathematical revisions and review their interfaces individually.
+
 ## Source ownership
 
 - The cumulative prefix through `Foundation/Equivalence.v` is the stable input used to bootstrap Trocq. Its sources, including tactics and numerals, are listed in `tools/live-build.py`. Changes require mathematical justification and explicit authorization.

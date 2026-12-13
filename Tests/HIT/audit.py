@@ -204,8 +204,8 @@ def inspect(directory, evidence):
         raise ValueError("Singleton signature previews differ")
     for reference in ("hit__graph", "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd",
                       "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_compt1",
-                      "HoTTM.Foundation.Equality.Sig.lift",
-                      "HoTTM.Foundation.Equality.transportconst", "HoTTM.Foundation.Equality.lower_beta"):
+                      "HoTTM.Foundation.DependentEquality.Sig.lift",
+                      "HoTTM.Foundation.Equality.transportconst", "HoTTM.Foundation.DependentEquality.lower_beta"):
         if reference not in public_preview("first"):
             raise ValueError(f"Missing {reference} from the generated graph or its computation rules")
     report = []

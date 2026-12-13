@@ -1,77 +1,54 @@
 (** * Ordinary equality squares *)
 (* Adapted from Coq-HoTT, theories/Cubical/PathSquare.v (Copyright (c) 2012, the HoTT development team, BSD-2-Clause). *)
-From HoTTM.Infra Require Export TrocqBridge.
+From HoTTM.Foundation Require Export DiagramLifts.
 Local Open Scope equiv_scope.
 Local Open Scope eq_scope.
 Declare Scope square_scope.
 Delimit Scope square_scope with square.
 
-Inductive EqSq@{u} {A:Type@{u}} :
-  forall {a a0 a1 a2:A}, (eq@{u} a a0) → (eq@{u} a a1) → (eq@{u} a0 a2) → (eq@{u} a1 a2) → Type@{u} :=
-  | refl_sq: forall {x:A}, EqSq (refl@{u} x) (refl@{u} x) (refl@{u} x) (refl@{u} x).
+Definition EqSq@{u |} {A : Type@{u}} {a b c d : A}
+  (f : a = b) (g : a = c) (h : b = d) (k : c = d) : Type@{u} :=
+  Cell.square (equality_category A) f g h k.
 
-Arguments refl_sq {A x}.
-Arguments EqSq {A _ _ _ _}.
+Definition refl_sq@{u |} {A : Type@{u}} {x : A} :
+  EqSq (refl x) (refl x) (refl x) (refl x) := refl (refl x).
 Bind Scope square_scope with EqSq.
 
-Module EqSq.
-
-  Definition boundary@{u |} {A : Type@{u}} {a a0 a1 a2 : A}
-    {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
-    (s : EqSq p p' p0 p1) : (p · p0)%_eq = (p' · p1)%_eq.
-  Proof.
-    elim s using (@EqSq_rect A). intro a3. exact (refl (refl a3)).
-  Defined.
-
-  (* With reflexive vertical edges the unit laws identify the boundary
-     with an equality between the two parallel horizontal edges. *)
-  Definition boundary_rect {A : Type}
+Local Definition eliminate_square@{s ; u m |} (A : Type@{u})
     (P : ∏ (a a0 a1 a2 : A) (p : a = a0) (p' : a = a1)
-       (p0 : a0 = a2) (p1 : a1 = a2), (p · p0)%_eq = (p' · p1)%_eq → Type)
+       (p0 : a0 = a2) (p1 : a1 = a2), EqSq p p' p0 p1 → Type@{s ; m})
     (d : ∏ a, P a a a a (refl a) (refl a) (refl a) (refl a) (refl (refl a))) :
     ∏ a a0 a1 a2 p p' p0 p1 α, P a a0 a1 a2 p p' p0 p1 α.
   Proof.
     intros a a0 a1 a2 p p' p0 p1. revert p p1.
-    elim p' using eq_rect. intro a3.
-    elim p0 using eq_rect. intros a4 p p1.
-    refine '(equiv_rect (eq_translation_equiv (Eq.counit p) (Eq.unit p1)⁻¹%_eq) _ _).
-    intro α. elim α using eq_rect. intro r.
-    elim r using eq_rect. intro a5. exact (d a5).
+    destruct p' as [a3].
+    destruct p0 as [a4]. intros p p1.
+    refine '(equiv_eliminate@{s ; u u u m} (eq_translation_equiv@{u} (Eq.counit p) (Eq.unit p1)⁻¹%_eq) _ _).
+    intro α. destruct α as [r].
+    destruct r as [a5]. exact (d a5).
   Defined.
+
+(* Retain each elimination sort and the exported universe instances. *)
+Definition EqSq_rect@{u m |} := @eliminate_square@{Type ; u m}.
+Definition EqSq_rec@{u m |} := @eliminate_square@{Type ; u Set}.
+Definition EqSq_ind@{u |} := @eliminate_square@{Prop ; u Set}.
+Definition EqSq_sind@{u |} := @eliminate_square@{SProp ; u Set}.
+
+
+Module EqSq.
+  Definition boundary@{u |} {A : Type@{u}} {a b c d : A}
+    {f : a = b} {g : a = c} {h : b = d} {k : c = d} (s : EqSq f g h k) :
+    (f · h)%_eq = (g · k)%_eq := s.
+  Definition boundary_rect {A : Type} := EqSq_rect A.
 
   Definition of_boundary@{u |} {A : Type@{u}} {a a0 a1 a2 : A}
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} :
     ((p · p0)%_eq = (p' · p1)%_eq) ≃ EqSq p p' p0 p1.
-  Proof.
-    pose (fill := @boundary_rect A
-      (λ a a0 a1 a2 p p' p0 p1 _ ↦ EqSq p p' p0 p1) (λ a ↦ refl_sq)).
-    equiv_from_qinv.
-    refine '{| QuasiInvertibleMap.map := fill a a0 a1 a2 p p' p0 p1; QuasiInvertibleMap.inv := boundary;
-               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-    - exact (boundary_rect (λ a a0 a1 a2 p p' p0 p1 α ↦
-        α = boundary (fill a a0 a1 a2 p p' p0 p1 α))
-        (λ a ↦ refl (refl (refl a))) a a0 a1 a2 p p' p0 p1).
-    - intro s. elim s using (@EqSq_rect A). intro a3.
-      exact (refl (refl_sq (x:=a3))).
-  Defined.
+  Proof. exact (id_equiv _). Defined.
 
-  Local Definition transpose_cell {A} {a a0 a1 a2 : A}
-    {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
-    (s : EqSq p p' p0 p1) : EqSq p' p p1 p0.
-  Proof.
-    elim s using (@EqSq_rect A). intro a3. exact (refl_sq (x:=a3)).
-  Defined.
-
-  Definition transpose@{u |} {A : Type@{u}} {a a0 a1 a2 : A}
-    {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} :
-    EqSq p p' p0 p1 ≃ EqSq p' p p1 p0.
-  Proof.
-    equiv_from_qinv.
-    refine '{| QuasiInvertibleMap.map := transpose_cell; QuasiInvertibleMap.inv := transpose_cell;
-               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-    - intro s. elim s using (@EqSq_rect A). intro a3. exact (refl (refl_sq (x:=a3))).
-    - intro s. elim s using (@EqSq_rect A). intro a3. exact (refl (refl_sq (x:=a3))).
-  Defined.
+  Definition transpose@{u |} {A : Type@{u}} {a b c d : A}
+    {f : a = b} {g : a = c} {h : b = d} {k : c = d} :
+    EqSq f g h k ≃ EqSq g f k h := eq_inversion_equiv _ _.
 
   Definition boundary_transpose {A} {a a0 a1 a2 : A}
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
@@ -138,6 +115,41 @@ Module EqSq.
     exact (change_edges (refl p) (Eq.counit p') (Eq.counit p0) (refl (refl a5)) s).
   Defined.
 
+  (* The public operations compute on an open left face and a reflexive
+     right face. These comparisons identify that realization with categorical
+     pasting, including when all edges and face witnesses are variables. *)
+  Local Definition horizontal_unit {A} {a a0 a1 a2 : A}
+    {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} (s : EqSq p p' p0 p1) :
+    Cell.horizontal (equality_category A) s (horizontal_id p0) =
+      change_edges (Eq.counit p) (refl p') (refl p0) (Eq.counit p1) s.
+  Proof. elim s using (@EqSq_rect A). intro x. exact (refl _). Defined.
+
+  Definition horizontal_comparison {A} {a a0 a1 a2 a3 a4 : A}
+    {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
+    {p0' : a0 = a3} {p2 : a2 = a4} {p3 : a3 = a4}
+    (s : EqSq p p' p0 p1) (t : EqSq p0' p0 p3 p2) :
+    paste_horizontal s t = Cell.horizontal (equality_category A) s t.
+  Proof.
+    revert p p1 s. elim t using (@EqSq_rect A). intros x p p1 s.
+    exact (horizontal_unit s)⁻¹%_eq.
+  Defined.
+
+  Local Definition vertical_unit {A} {a a0 a1 a2 : A}
+    {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} (s : EqSq p p' p0 p1) :
+    Cell.vertical (equality_category A) s (vertical_id p1) =
+      change_edges (refl p) (Eq.counit p') (Eq.counit p0) (refl p1) s.
+  Proof. elim s using (@EqSq_rect A). intro x. exact (refl _). Defined.
+
+  Definition vertical_comparison {A} {a a0 a1 a2 a3 a4 : A}
+    {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
+    {p1' : a1 = a3} {p2 : a2 = a4} {p3 : a3 = a4}
+    (s : EqSq p p' p0 p1) (t : EqSq p1 p1' p2 p3) :
+    paste_vertical s t = Cell.vertical (equality_category A) s t.
+  Proof.
+    revert p' p0 s. elim t using (@EqSq_rect A). intros x p' p0 s.
+    exact (vertical_unit s)⁻¹%_eq.
+  Defined.
+
   Section HorizontalUnits.
     Context {A} {a a0 a1 a2 : A}
       {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
@@ -154,6 +166,9 @@ Module EqSq.
     Proof.
       elim s using (@EqSq_rect A). intro a3. exact (refl (refl_sq (x:=a3))).
     Defined.
+    Definition paste_vertical_bottom_id : paste_vertical s (vertical_id p1) =
+      change_edges (refl p) (Eq.counit p') (Eq.counit p0) (refl p1) s.
+    Proof. elim s using (@EqSq_rect A). intro x. exact (refl _). Defined.
   End HorizontalUnits.
 
   Definition paste_horizontal_assoc {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
@@ -176,57 +191,27 @@ Module EqSq.
   Definition fill_left {A} {a a0 a1 a2 : A}
     (p : a = a0) (p0 : a0 = a2) (p1 : a1 = a2) :
     contr_pred (∑ p' : a = a1, EqSq p p' p0 p1).
-  Proof.
-    refine '(((p · p0 · p1⁻¹)%_eq, _), _).
-    - revert p0. elim p using eq_rect. intro a3.
-      elim p1 using eq_rect. intros a4 p0. elim p0 using eq_rect. intro a5.
-      exact (refl_sq (x:=a5)).
-    - intro filler. elim filler using Sig.Sig_rect. intros p' s.
-      elim s using (@EqSq_rect A). intro a3. exact (refl (refl a3, refl_sq)).
-  Defined.
+  Proof. exact (SquareFiller.left (EqGrpd A) p p0 p1). Defined.
 
   Definition fill_right {A} {a a0 a1 a2 : A}
     (p : a = a0) (p' : a = a1) (p1 : a1 = a2) :
     contr_pred (∑ p0 : a0 = a2, EqSq p p' p0 p1).
-  Proof.
-    refine '(((p⁻¹ · (p' · p1))%_eq, _), _).
-    - revert p'. elim p using eq_rect. intro a3.
-      elim p1 using eq_rect. intros a4 p'. elim p' using eq_rect. intro a5.
-      exact (refl_sq (x:=a5)).
-    - intro filler. elim filler using Sig.Sig_rect. intros p0 s.
-      elim s using (@EqSq_rect A). intro a3. exact (refl (refl a3, refl_sq)).
-  Defined.
+  Proof. exact (SquareFiller.right (EqGrpd A) p p' p1). Defined.
 
   Definition fill_top {A} {a a0 a1 a2 : A}
     (p' : a = a1) (p0 : a0 = a2) (p1 : a1 = a2) :
     contr_pred (∑ p : a = a0, EqSq p p' p0 p1).
-  Proof.
-    refine '(((p' · p1 · p0⁻¹)%_eq, _), _).
-    - revert p1. elim p' using eq_rect. intro a3.
-      elim p0 using eq_rect. intros a4 p1. elim p1 using eq_rect. intro a5.
-      exact (refl_sq (x:=a5)).
-    - intro filler. elim filler using Sig.Sig_rect. intros p s.
-      elim s using (@EqSq_rect A). intro a3. exact (refl (refl a3, refl_sq)).
-  Defined.
+  Proof. exact (SquareFiller.top (EqGrpd A) p' p0 p1). Defined.
 
   Definition fill_bottom {A} {a a0 a1 a2 : A}
     (p : a = a0) (p' : a = a1) (p0 : a0 = a2) :
     contr_pred (∑ p1 : a1 = a2, EqSq p p' p0 p1).
-  Proof.
-    refine '(((p'⁻¹ · (p · p0))%_eq, _), _).
-    - revert p. elim p' using eq_rect. intro a3.
-      elim p0 using eq_rect. intros a4 p. elim p using eq_rect. intro a5.
-      exact (refl_sq (x:=a5)).
-    - intro filler. elim filler using Sig.Sig_rect. intros p1 s.
-      elim s using (@EqSq_rect A). intro a3. exact (refl (refl a3, refl_sq)).
-  Defined.
+  Proof. exact (SquareFiller.bottom (EqGrpd A) p p' p0). Defined.
 
   Definition map@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j}} (f : A → B)
     {a a0 a1 a2 : A} {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
     (s : EqSq@{i} p p' p0 p1) : EqSq@{j} (ap@{k} f p) (ap@{k} f p') (ap@{k} f p0) (ap@{k} f p1).
-  Proof.
-    elim s using (@EqSq_rect A). intro a3. exact (refl_sq (x:=f a3)).
-  Defined.
+  Proof. exact (Cell.map (equality_functor f) s). Defined.
 
   Definition map_horizontal_id {A B} (f : A → B) {a a0 : A} (p : a = a0) :
     map f (horizontal_id p) = horizontal_id (ap f p).
@@ -308,19 +293,39 @@ End EqSq.
 (** * Dependent equality squares *)
 (* Adapted from Coq-HoTT, theories/Cubical/DPathSquare.v (Copyright (c) 2012, the HoTT development team, BSD-2-Clause). *)
 
+(** Equality over the specified base square between the two composite lifts.
+    The endpoints lie in one small fibre even when the indexing type is large. *)
 Definition DepEqSq@{i j k | i <= k, j <= k}
   {A : Type@{i}} (B : A → Type@{j}) {a a0 a1 a2 : A}
   {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
   (s : EqSq@{i} p p' p0 p1) {b : B a} {b0 : B a0} {b1 : B a1} {b2 : B a2}
   (q : Sig.lift@{k} B p b b0) (q' : Sig.lift@{k} B p' b b1)
-  (q0 : Sig.lift@{k} B p0 b0 b2) (q1 : Sig.lift@{k} B p1 b1 b2) : Type@{j}.
-Proof.
-  revert b b0 b1 b2 q q' q0 q1.
-  (* The type of fiber squares is the value of this case. *)
-  destruct s as [x]. exact (@EqSq@{j} (B x)).
-Defined.
+  (q0 : Sig.lift@{k} B p0 b0 b2) (q1 : Sig.lift@{k} B p1 b1 b2) : Type@{j} :=
+  ProjectionLift.coordinate_type@{k j k}
+    (λ r ↦ ProjectionLift.coordinate_type@{i j k} B r b b2) s
+    (Sig.lift_concat q q0) (Sig.lift_concat q' q1).
 
 Module DepEqSq.
+
+  Definition projection_lifts {A : Type} (B : A → Type) {a b c d : A}
+    {p : a=b} {r : a=c} {s : b=d} {t : c=d} (base : EqSq p r s t)
+    {x : B a} {y : B b} {z : B c} {w : B d}
+    (P : Sig.lift B p x y) (R : Sig.lift B r x z) (S : Sig.lift B s y w) (T : Sig.lift B t z w) :
+    DepEqSq B base P R S T ≃
+    @DiagramLift.square (equality_category (Sig.Sig A B)) (equality_category A)
+      (equality_functor (@Sig.pr1 A B)) (a,x) (b,y) (c,z) (d,w) p r s t base
+      (@ProjectionLift.realize A B (a,x) (b,y) p P) (@ProjectionLift.realize A B (a,x) (c,z) r R)
+      (@ProjectionLift.realize A B (b,y) (d,w) s S) (@ProjectionLift.realize A B (c,z) (d,w) t T).
+  Proof.
+    pose (F := equality_functor (@Sig.pr1 A B)).
+    pose (e := λ n : a=d ↦ equiv_inverse (qinvmap_to_equiv (ProjectionLift.compare B (a,x) (d,w) n))).
+    refine '(equiv_compose (coordinate_equiv e base (Sig.lift_concat P S) (Sig.lift_concat R T)) _).
+    refine '(equiv_compose (eq_translation_equiv (ap (transport (@Lift.arrow _ _ F (a,x) (d,w)) base)
+      (Sig.realize_concat B P S)) (Sig.realize_concat B R T)) _).
+    exact (@DiagramLift.square_coordinate (equality_category (Sig.Sig A B)) (equality_category A)
+      F (a,x) (b,y) (c,z) (d,w) p r s t base _ _ _ _).
+  Defined.
+
 
   Definition horizontal_id {A} {B : A → Type} {a a0 : A} {p : a = a0}
     {b : B a} {b0 : B a0} (q : Sig.lift B p b b0) :
@@ -343,11 +348,7 @@ Module DepEqSq.
     {q0 : Sig.lift B p0 b0 b2} {q1 : Sig.lift B p1 b1 b2} :
     Sig.lift (λ r ↦ Sig.lift B r b b2) α (Sig.lift_concat q q0) (Sig.lift_concat q' q1)
       ≃ DepEqSq B (EqSq.of_boundary α) q q' q0 q1.
-  Proof.
-    revert a a0 a1 a2 p p' p0 p1 α b b0 b1 b2 q q' q0 q1.
-    refine '(@EqSq.boundary_rect A _ _).
-    intros a b b0 b1 b2 q q' q0 q1. exact EqSq.of_boundary.
-  Defined.
+  Proof. exact (id_equiv _). Defined.
 
   Definition map {A} {B : A → Type} (f : ∏ a, B a) {a a0 a1 a2 : A}
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} (s : EqSq p p' p0 p1) :

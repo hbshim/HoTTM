@@ -4,23 +4,19 @@ From HoTTM.Foundation Require Export EqSquare.
 Local Open Scope equiv_scope.
 Local Open Scope eq_scope.
 
-Cumulative Inductive EqCube@{u |} {A : Type@{u}}
-  : forall a {a0 a1 a2 a3 a4 a5 a6 : A}
+Definition EqCube@{u |} {A : Type@{u}} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
   (s_left : EqSq p p' p0' p1) (s_right : EqSq p3 p3' p4' p5)
   (s_top : EqSq p'' p' p3' p1'') (s_bottom : EqSq p0'' p0' p4' p2'')
-  (s_front : EqSq p'' p p3 p0'') (s_back : EqSq p1'' p1 p5 p2''), Type@{u}
-  := refl_cube : forall x, EqCube x refl_sq refl_sq refl_sq refl_sq refl_sq refl_sq.
+  (s_front : EqSq p'' p p3 p0'') (s_back : EqSq p1'' p1 p5 p2'') : Type@{u} :=
+  Cell.cube (equality_category A) s_front s_back s_top s_bottom s_left s_right.
 
-Arguments EqCube {_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _}.
-
-Module EqCube.
-
-(* The opposite faces of a degenerate cube are joined by identity squares. *)
-Local Notation hr := (EqSq.horizontal_id _).
-Local Notation vr := (EqSq.vertical_id _).
+Definition refl_cube@{u |} {A : Type@{u}} (x : A) :
+  @EqCube A x x x x x x x x (refl x) (refl x) (refl x) (refl x)
+    (refl x) (refl x) (refl x) (refl x) (refl x) (refl x) (refl x) (refl x)
+    refl_sq refl_sq refl_sq refl_sq refl_sq refl_sq := refl _.
 
 Local Definition vary_right {A} {x y : A} (p : x=y)
   (P : ∏ q : x=y, EqSq (refl x) p q (refl y) → Type)
@@ -40,29 +36,191 @@ Local Definition vary_bottom {A} {x y : A} (p : x=y)
   (d : P p (@EqSq.horizontal_eq A x y p p (refl p))) : ∏ q s, P q s :=
   equiv_based_rect p (λ q ↦ @EqSq.horizontal_eq A x y p q) P d.
 
-Local Definition vary_top {A} {x y : A} (p : x=y)
-  (P : ∏ q : x=y, EqSq q (refl x) (refl y) p → Type)
-  (d : P p (@EqSq.horizontal_eq A x y p p (refl p))) : ∏ q s, P q s.
+(* With five trivial faces, the second route is whiskering the remaining
+   face by an identity, with explicit unitors. Its normalization is pointed. *)
+Local Definition last_face {A : Type} (x : A)
+  (s : EqSq (refl x) (refl x) (refl x) (refl x)) :
+  Cell.via_132 (equality_category A) s (refl_sq (x:=x)) (refl_sq (x:=x)) = s.
 Proof.
-  intro q. apply (equiv_rect (@EqSq.horizontal_eq A x y q p) (P q)).
-  intro e. elim e using eq_cod_based_rect. exact d.
+  pose (k := ap (λ p : x=x ↦ refl x · p) s).
+  refine '(Eq.unit _ · (Eq.counit _)⁻¹ · Eq.unit k · _).
+  exact (Eq.counit k · naturality (λ p : x=x ↦ Eq.unit p) s · Eq.unit _ · ap_id s).
 Defined.
 
-Local Definition fiber_coordinate {B} (P : B → Type) (center : ∑ x, P x)
-  (h : ∏ z, center = z) (x : B) : (center.1 = x) ≃ P x.
+(* A cube whose initial vertex is fixed has contractible total diagram
+   data. Transport from its centre gives elimination into an independent
+   motive universe, even above or below the universe of the vertices. *)
+Local Definition based_diagrams@{u |} {A : Type@{u}} (a : A) : Type@{u} :=
+  ∑ a0 a1 a2 a3 a4 a5 a6 : A,
+  ∑ p : a = a0,   ∑ p' : a = a1,
+  ∑ p0' : a0 = a2,   ∑ p1 : a1 = a2,
+  ∑ p3 : a3 = a4,   ∑ p3' : a3 = a5,
+  ∑ p4' : a4 = a6,   ∑ p5 : a5 = a6,
+  ∑ p'' : a = a3,   ∑ p0'' : a0 = a4,
+  ∑ p1'' : a1 = a5,   ∑ p2'' : a2 = a6,
+  ∑ s_left : EqSq p p' p0' p1,
+  ∑ s_right : EqSq p3 p3' p4' p5,
+  ∑ s_top : EqSq p'' p' p3' p1'',
+  ∑ s_bottom : EqSq p0'' p0' p4' p2'',
+  ∑ s_front : EqSq p'' p p3 p0'',
+  ∑ s_back : EqSq p1'' p1 p5 p2'',
+    EqCube s_left s_right s_top s_bottom s_front s_back.
+
+Local Definition pack_diagram@{u |} {A : Type@{u}} (a a0 a1 a2 a3 a4 a5 a6 : A)
+  (p : a = a0) (p' : a = a1) (p0' : a0 = a2) (p1 : a1 = a2)
+  (p3 : a3 = a4) (p3' : a3 = a5) (p4' : a4 = a6) (p5 : a5 = a6)
+  (p'' : a = a3) (p0'' : a0 = a4) (p1'' : a1 = a5) (p2'' : a2 = a6)
+  (s_left : EqSq p p' p0' p1) (s_right : EqSq p3 p3' p4' p5)
+  (s_top : EqSq p'' p' p3' p1'') (s_bottom : EqSq p0'' p0' p4' p2'')
+  (s_front : EqSq p'' p p3 p0'') (s_back : EqSq p1'' p1 p5 p2'') (c : EqCube s_left s_right s_top s_bottom s_front s_back) : based_diagrams a := (a0, (a1, (a2, (a3, (a4, (a5, (a6,
+      (p, (p', (p0', (p1, (p3, (p3',
+      (p4', (p5, (p'', (p0'', (p1'', (p2'',
+      (s_left, (s_right, (s_top, (s_bottom, (s_front, (s_back, c))))))))))))))))))))))))).
+
+Local Definition diagram_centre@{u |} {A : Type@{u}} (a : A) := pack_diagram a a a a a a a a
+    (refl a) (refl a) (refl a) (refl a) (refl a) (refl a)
+    (refl a) (refl a) (refl a) (refl a) (refl a) (refl a)
+    refl_sq refl_sq refl_sq refl_sq refl_sq refl_sq (refl_cube a).
+
+Local Definition diagram_contraction@{u +} (A : Type@{u}) (a a0 a1 a2 a3 a4 a5 a6 : A)
+  (p : a = a0) (p' : a = a1) (p0' : a0 = a2) (p1 : a1 = a2)
+  (p3 : a3 = a4) (p3' : a3 = a5) (p4' : a4 = a6) (p5 : a5 = a6)
+  (p'' : a = a3) (p0'' : a0 = a4) (p1'' : a1 = a5) (p2'' : a2 = a6)
+  (s_left : EqSq p p' p0' p1) (s_right : EqSq p3 p3' p4' p5)
+  (s_top : EqSq p'' p' p3' p1'') (s_bottom : EqSq p0'' p0' p4' p2'')
+  (s_front : EqSq p'' p p3 p0'') (s_back : EqSq p1'' p1 p5 p2'') (c : EqCube s_left s_right s_top s_bottom s_front s_back) :
+  diagram_centre a = pack_diagram a a0 a1 a2 a3 a4 a5 a6 p p' p0' p1 p3 p3' p4' p5 p'' p0'' p1'' p2'' s_left s_right s_top s_bottom s_front s_back c.
 Proof.
-  pose (contraction := λ z ↦ ((h center)⁻¹ · h z)%_eq).
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ p ↦ transport P p center.2;
-    QuasiInvertibleMap.inv := λ v ↦ ap (@Sig.pr1 _ P) (contraction (x,v)); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - revert h contraction.
-    elim center using Sig.Sig_rect. intros b w h contraction.
-    cbn in *.
-    revert x.
-    refine '(eq_dom_rect b (λ x p ↦ p = ap (@Sig.pr1 _ P) (contraction (x,transport P p w))) _).
-    exact ((ap (ap (@Sig.pr1 _ P)) (Eq.linv (h (b,w))))⁻¹%_eq).
-  - intro v. pose (r := contraction (x,v)).
-    exact ((transport_compose P (@Sig.pr1 _ P) r center.2)⁻¹ · apd (@Sig.pr2 _ P) r)%_eq.
+  revert s_back c.
+  revert p p1 p3 p5 s_left s_right s_front.
+  elim s_top using (@EqSq_rect A). intro x.
+  elim s_bottom using (@EqSq_rect A). intros y p p1 p3 p5 s_left s_right s_front.
+  revert p1 s_left p3 s_front p5 s_right.
+  refine '(vary_bottom p _ _). refine '(vary_right p _ _). refine '(vary_bottom p _ _).
+  elim p using eq_rect. clear p x. intro x.
+  refine '(equiv_based_rect (refl_sq (x:=x))
+    (λ s ↦ eq_translation_equiv (refl (refl_sq (x:=x))) (last_face x s)⁻¹) _ _).
+  exact (refl _).
 Defined.
+
+Local Definition eliminate_cube@{s ; u m |} (A : Type@{u})
+  (P : ∏ (a a0 a1 a2 a3 a4 a5 a6 : A)
+  (p : a = a0) (p' : a = a1) (p0' : a0 = a2) (p1 : a1 = a2)
+  (p3 : a3 = a4) (p3' : a3 = a5) (p4' : a4 = a6) (p5 : a5 = a6)
+  (p'' : a = a3) (p0'' : a0 = a4) (p1'' : a1 = a5) (p2'' : a2 = a6)
+  (s_left : EqSq p p' p0' p1) (s_right : EqSq p3 p3' p4' p5)
+  (s_top : EqSq p'' p' p3' p1'') (s_bottom : EqSq p0'' p0' p4' p2'')
+  (s_front : EqSq p'' p p3 p0'') (s_back : EqSq p1'' p1 p5 p2''), EqCube s_left s_right s_top s_bottom s_front s_back → Type@{s ; m})
+  (d : ∏ x : A, P x x x x x x x x
+    (refl x) (refl x) (refl x) (refl x) (refl x) (refl x)
+    (refl x) (refl x) (refl x) (refl x) (refl x) (refl x)
+    refl_sq refl_sq refl_sq refl_sq refl_sq refl_sq (refl_cube x)) :
+  ∏ a a0 a1 a2 a3 a4 a5 a6 p p' p0' p1 p3 p3' p4' p5 p'' p0'' p1'' p2'' s_left s_right s_top s_bottom s_front s_back c,
+    P a a0 a1 a2 a3 a4 a5 a6 p p' p0' p1 p3 p3' p4' p5 p'' p0'' p1'' p2'' s_left s_right s_top s_bottom s_front s_back c.
+Proof.
+  intros a a0 a1 a2 a3 a4 a5 a6 p p' p0' p1 p3 p3' p4' p5 p'' p0'' p1'' p2''
+    s_left s_right s_top s_bottom s_front s_back c.
+  pose (family := λ t : based_diagrams a ↦ match t with
+    | (a0, (a1, (a2, (a3, (a4, (a5, (a6,
+      (p, (p', (p0', (p1, (p3, (p3',
+      (p4', (p5, (p'', (p0'', (p1'', (p2'',
+      (s_left, (s_right, (s_top, (s_bottom, (s_front, (s_back, c))))))))))))))))))))))))) => P a a0 a1 a2 a3 a4 a5 a6 p p' p0' p1 p3 p3' p4' p5 p'' p0'' p1'' p2'' s_left s_right s_top s_bottom s_front s_back c
+    end).
+  pose (h := diagram_contraction A a a0 a1 a2 a3 a4 a5 a6 p p' p0' p1 p3 p3' p4' p5
+    p'' p0'' p1'' p2'' s_left s_right s_top s_bottom s_front s_back c).
+  exact (match h in eq x y return family x → family y with refl x => λ v ↦ v end (d a)).
+Defined.
+
+(* Retain each elimination sort and the exported universe instances. *)
+Definition EqCube_rect@{u m |} := @eliminate_cube@{Type ; u m}.
+Definition EqCube_rec@{u m |} := @eliminate_cube@{Type ; u Set}.
+Definition EqCube_ind@{u |} := @eliminate_cube@{Prop ; u Set}.
+Definition EqCube_sind@{u |} := @eliminate_cube@{SProp ; u Set}.
+
+
+(** The action of a composite lateral frame on an equality square agrees
+    with successive transport. Equality elimination supplies this coherence
+    for every type, including types with nontrivial higher equalities. *)
+Definition equality_subdivision_k {A : Type} {a b c d : A}
+  {i0 : a=b} {i1 : c=d} {j0 : a=c} {j1 : b=d} (bottom : EqSq i0 j0 j1 i1) :
+  ∏ {e f g h : A} (k0 : a=e) (k1 : b=f) (k2 : c=g) (k3 : d=h)
+    {i2 : e=f} (p : EqSq i0 k0 k1 i2) {i3 : g=h} (q : EqSq i1 k2 k3 i3)
+    {j2 : e=g} (r : EqSq j0 k0 k2 j2) {j3 : f=h} (s : EqSq j1 k1 k3 j3)
+    {w x y z : A} (l0 : e=w) (l1 : f=x) (l2 : g=y) (l3 : h=z)
+    {i4 : w=x} (p' : EqSq i2 l0 l1 i4) {i5 : y=z} (q' : EqSq i3 l2 l3 i5)
+    {j4 : w=y} (r' : EqSq j2 l0 l2 j4) {j5 : x=z} (s' : EqSq j3 l1 l3 j5),
+    CubeBoundary.subdivision_k (EqGrpd A) p q r s p' q' r' s' bottom.
+Proof.
+  elim bottom using (@EqSq_rect A). intro o.
+  intros e f g h k0 k1 k2 k3. elim k0 using eq_dom_rect. elim k1 using eq_dom_rect.
+  elim k2 using eq_dom_rect. elim k3 using eq_dom_rect.
+  refine '(vary_bottom (refl o) _ _). refine '(vary_bottom (refl o) _ _).
+  refine '(vary_bottom (refl o) _ _). refine '(vary_bottom (refl o) _ _).
+  intros w x y z l0 l1 l2 l3. elim l0 using eq_dom_rect. elim l1 using eq_dom_rect.
+  elim l2 using eq_dom_rect. elim l3 using eq_dom_rect.
+  refine '(vary_bottom (refl o) _ _). refine '(vary_bottom (refl o) _ _).
+  refine '(vary_bottom (refl o) _ _). refine '(vary_bottom (refl o) _ _).
+  exact (refl _).
+Defined.
+
+Definition equality_subdivision_i {A : Type} {a b c d : A}
+  {u0 : a=b} {u1 : c=d} {v0 : a=c} {v1 : b=d} (bottom : EqSq u0 v0 v1 u1) :
+  ∏ {e f g h : A} (m0 : a=e) (m1 : b=f) (m2 : c=g) (m3 : d=h)
+    {u2 : e=f} (p : EqSq m0 u0 u2 m1)
+    {u3 : g=h} (q : EqSq m2 u1 u3 m3)
+    {v2 : e=g} (r : EqSq m0 v0 v2 m2)
+    {v3 : f=h} (s : EqSq m1 v1 v3 m3)
+    {w x y z : A} (n0 : e=w) (n1 : f=x) (n2 : g=y) (n3 : h=z)
+    {u4 : w=x} (p' : EqSq n0 u2 u4 n1)
+    {u5 : y=z} (q' : EqSq n2 u3 u5 n3)
+    {v4 : w=y} (r' : EqSq n0 v2 v4 n2)
+    {v5 : x=z} (s' : EqSq n1 v3 v5 n3),
+    CubeBoundary.subdivision_i (EqGrpd A) p q r s p' q' r' s' bottom.
+Proof.
+  elim bottom using (@EqSq_rect A). intro o.
+  intros e f g h m0 m1 m2 m3. elim m0 using eq_dom_rect. elim m1 using eq_dom_rect.
+  elim m2 using eq_dom_rect. elim m3 using eq_dom_rect.
+  refine '(vary_right (refl o) _ _). refine '(vary_right (refl o) _ _).
+  refine '(vary_right (refl o) _ _). refine '(vary_right (refl o) _ _).
+  intros w x y z n0 n1 n2 n3. elim n0 using eq_dom_rect. elim n1 using eq_dom_rect.
+  elim n2 using eq_dom_rect. elim n3 using eq_dom_rect.
+  refine '(vary_right (refl o) _ _). refine '(vary_right (refl o) _ _).
+  refine '(vary_right (refl o) _ _). refine '(vary_right (refl o) _ _).
+  exact (refl _).
+Defined.
+
+Definition equality_subdivision_j {A : Type} {a b c d : A}
+  {u0 : a=b} {u1 : c=d} {v0 : a=c} {v1 : b=d} (bottom : EqSq u0 v0 v1 u1) :
+  ∏ {e f g h : A} (m0 : a=e) (m1 : b=f) (m2 : c=g) (m3 : d=h)
+    {u2 : e=f} (p : EqSq u0 m0 m1 u2)
+    {u3 : g=h} (q : EqSq u1 m2 m3 u3)
+    {v2 : e=g} (r : EqSq m0 v0 v2 m2)
+    {v3 : f=h} (s : EqSq m1 v1 v3 m3)
+    {w x y z : A} (n0 : e=w) (n1 : f=x) (n2 : g=y) (n3 : h=z)
+    {u4 : w=x} (p' : EqSq u2 n0 n1 u4)
+    {u5 : y=z} (q' : EqSq u3 n2 n3 u5)
+    {v4 : w=y} (r' : EqSq n0 v2 v4 n2)
+    {v5 : x=z} (s' : EqSq n1 v3 v5 n3),
+    CubeBoundary.subdivision_j (EqGrpd A) p q r s p' q' r' s' bottom.
+Proof.
+  elim bottom using (@EqSq_rect A). intro o.
+  intros e f g h m0 m1 m2 m3. elim m0 using eq_dom_rect. elim m1 using eq_dom_rect.
+  elim m2 using eq_dom_rect. elim m3 using eq_dom_rect.
+  refine '(vary_bottom (refl o) _ _). refine '(vary_bottom (refl o) _ _).
+  refine '(vary_right (refl o) _ _). refine '(vary_right (refl o) _ _).
+  intros w x y z n0 n1 n2 n3. elim n0 using eq_dom_rect. elim n1 using eq_dom_rect.
+  elim n2 using eq_dom_rect. elim n3 using eq_dom_rect.
+  refine '(vary_bottom (refl o) _ _). refine '(vary_bottom (refl o) _ _).
+  refine '(vary_right (refl o) _ _). refine '(vary_right (refl o) _ _).
+  exact (refl _).
+Defined.
+
+
+Module EqCube.
+
+(* The opposite faces of a degenerate cube are joined by identity squares. *)
+Local Notation hr := (EqSq.horizontal_id _).
+Local Notation vr := (EqSq.vertical_id _).
 
 Definition fill_left {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -75,17 +233,7 @@ Definition fill_left {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqSq p'' p p3 p0'')
   (s_back : EqSq p1'' p1 p5 p2'')
   : ∑ s_left : EqSq p p' p0' p1, EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  revert p p1 p3 p5 s_right s_front s_back.
-  elim s_top using (@EqSq_rect A). intro x.
-  elim s_bottom using (@EqSq_rect A). intros y p p1 p3 p5 s_right s_front s_back.
-  revert p3 s_front p5 s_right p1 s_back.
-  refine '(vary_right p _ _).
-  refine '(vary_bottom p _ _).
-  refine '(vary_left p _ _).
-  elim p using eq_rect. clear p x. intro x.
-  exact (refl_sq, refl_cube _).
-Defined.
+Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_i (EqGrpd A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_right). Defined.
 
 Definition left_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -95,13 +243,7 @@ Definition left_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqSq p'' p' p3' p1''} {s_bottom : EqSq p0'' p0' p4' p2''}
   {s_front : EqSq p'' p p3 p0''} {s_back : EqSq p1'' p1 p5 p2''} :
   ((fill_left s_right s_top s_bottom s_front s_back).1 = s_left) ≃ EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  refine '(fiber_coordinate (λ t ↦ EqCube t s_right s_top s_bottom s_front s_back) (fill_left s_right s_top s_bottom s_front s_back) _ s_left).
-  intro filler. elim filler using Sig.Sig_rect. intros s c.
-  revert s_left.
-  elim c using (@EqCube_rect A). intros x s_left.
-  exact (refl _).
-Defined.
+Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_i (EqGrpd A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_left s_right). Defined.
 
 Definition fill_right {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -114,17 +256,7 @@ Definition fill_right {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqSq p'' p p3 p0'')
   (s_back : EqSq p1'' p1 p5 p2'')
   : ∑ s_right : EqSq p3 p3' p4' p5, EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  revert p p1 p3 p5 s_left s_front s_back.
-  elim s_top using (@EqSq_rect A). intro x.
-  elim s_bottom using (@EqSq_rect A). intros y p p1 p3 p5 s_left s_front s_back.
-  revert p1 s_left p3 s_front p5 s_back.
-  refine '(vary_bottom p _ _).
-  refine '(vary_right p _ _).
-  refine '(vary_right p _ _).
-  elim p using eq_rect. clear p x. intro x.
-  exact (refl_sq, refl_cube _).
-Defined.
+Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_i (EqGrpd A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_left). Defined.
 
 Definition right_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -134,13 +266,7 @@ Definition right_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqSq p'' p' p3' p1''} {s_bottom : EqSq p0'' p0' p4' p2''}
   {s_front : EqSq p'' p p3 p0''} {s_back : EqSq p1'' p1 p5 p2''} :
   ((fill_right s_left s_top s_bottom s_front s_back).1 = s_right) ≃ EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  refine '(fiber_coordinate (λ t ↦ EqCube s_left t s_top s_bottom s_front s_back) (fill_right s_left s_top s_bottom s_front s_back) _ s_right).
-  intro filler. elim filler using Sig.Sig_rect. intros s c.
-  revert s_right.
-  elim c using (@EqCube_rect A). intros x s_right.
-  exact (refl _).
-Defined.
+Proof. exact ((CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_left s_right). Defined.
 
 Definition fill_top {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -153,17 +279,7 @@ Definition fill_top {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqSq p'' p p3 p0'')
   (s_back : EqSq p1'' p1 p5 p2'')
   : ∑ s_top : EqSq p'' p' p3' p1'', EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  revert p'' p1'' p0'' p2'' s_bottom s_front s_back.
-  elim s_left using (@EqSq_rect A). intro x.
-  elim s_right using (@EqSq_rect A). intros y p'' p1'' p0'' p2'' s_bottom s_front s_back.
-  revert p0'' s_front p2'' s_bottom p1'' s_back.
-  refine '(vary_bottom p'' _ _).
-  refine '(vary_bottom p'' _ _).
-  refine '(vary_top p'' _ _).
-  elim p'' using eq_rect. clear p'' x. intro x.
-  exact (refl_sq, refl_cube _).
-Defined.
+Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_j (EqGrpd A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_bottom). Defined.
 
 Definition top_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -173,13 +289,7 @@ Definition top_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqSq p'' p' p3' p1''} {s_bottom : EqSq p0'' p0' p4' p2''}
   {s_front : EqSq p'' p p3 p0''} {s_back : EqSq p1'' p1 p5 p2''} :
   ((fill_top s_left s_right s_bottom s_front s_back).1 = s_top) ≃ EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  refine '(fiber_coordinate (λ t ↦ EqCube s_left s_right t s_bottom s_front s_back) (fill_top s_left s_right s_bottom s_front s_back) _ s_top).
-  intro filler. elim filler using Sig.Sig_rect. intros s c.
-  revert s_top.
-  elim c using (@EqCube_rect A). intros x s_top.
-  exact (refl _).
-Defined.
+Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_j (EqGrpd A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_top s_bottom). Defined.
 
 Definition fill_bottom {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -192,17 +302,7 @@ Definition fill_bottom {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqSq p'' p p3 p0'')
   (s_back : EqSq p1'' p1 p5 p2'')
   : ∑ s_bottom : EqSq p0'' p0' p4' p2'', EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  revert p'' p1'' p0'' p2'' s_top s_front s_back.
-  elim s_left using (@EqSq_rect A). intro x.
-  elim s_right using (@EqSq_rect A). intros y p'' p1'' p0'' p2'' s_top s_front s_back.
-  revert p1'' s_top p0'' s_front p2'' s_back.
-  refine '(vary_bottom p'' _ _).
-  refine '(vary_bottom p'' _ _).
-  refine '(vary_bottom p'' _ _).
-  elim p'' using eq_rect. clear p'' x. intro x.
-  exact (refl_sq, refl_cube _).
-Defined.
+Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_j (EqGrpd A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_top). Defined.
 
 Definition bottom_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -212,13 +312,7 @@ Definition bottom_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqSq p'' p' p3' p1''} {s_bottom : EqSq p0'' p0' p4' p2''}
   {s_front : EqSq p'' p p3 p0''} {s_back : EqSq p1'' p1 p5 p2''} :
   ((fill_bottom s_left s_right s_top s_front s_back).1 = s_bottom) ≃ EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  refine '(fiber_coordinate (λ t ↦ EqCube s_left s_right s_top t s_front s_back) (fill_bottom s_left s_right s_top s_front s_back) _ s_bottom).
-  intro filler. elim filler using Sig.Sig_rect. intros s c.
-  revert s_bottom.
-  elim c using (@EqCube_rect A). intros x s_bottom.
-  exact (refl _).
-Defined.
+Proof. exact ((CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_top s_bottom). Defined.
 
 Definition fill_front {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -231,17 +325,7 @@ Definition fill_front {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_bottom : EqSq p0'' p0' p4' p2'')
   (s_back : EqSq p1'' p1 p5 p2'')
   : ∑ s_front : EqSq p'' p p3 p0'', EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  revert p p1 p3 p5 s_left s_right s_back.
-  elim s_top using (@EqSq_rect A). intro x.
-  elim s_bottom using (@EqSq_rect A). intros y p p1 p3 p5 s_left s_right s_back.
-  revert p1 s_left p5 s_back p3 s_right.
-  refine '(vary_bottom p _ _).
-  refine '(vary_right p _ _).
-  refine '(vary_top p _ _).
-  elim p using eq_rect. clear p x. intro x.
-  exact (refl_sq, refl_cube _).
-Defined.
+Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_k (EqGrpd A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_back). Defined.
 
 Definition front_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -251,13 +335,7 @@ Definition front_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqSq p'' p' p3' p1''} {s_bottom : EqSq p0'' p0' p4' p2''}
   {s_front : EqSq p'' p p3 p0''} {s_back : EqSq p1'' p1 p5 p2''} :
   ((fill_front s_left s_right s_top s_bottom s_back).1 = s_front) ≃ EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  refine '(fiber_coordinate (λ t ↦ EqCube s_left s_right s_top s_bottom t s_back) (fill_front s_left s_right s_top s_bottom s_back) _ s_front).
-  intro filler. elim filler using Sig.Sig_rect. intros s c.
-  revert s_front.
-  elim c using (@EqCube_rect A). intros x s_front.
-  exact (refl _).
-Defined.
+Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_k (EqGrpd A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_front s_back). Defined.
 
 Definition fill_back {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -270,17 +348,7 @@ Definition fill_back {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_bottom : EqSq p0'' p0' p4' p2'')
   (s_front : EqSq p'' p p3 p0'')
   : ∑ s_back : EqSq p1'' p1 p5 p2'', EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  revert p p1 p3 p5 s_left s_right s_front.
-  elim s_top using (@EqSq_rect A). intro x.
-  elim s_bottom using (@EqSq_rect A). intros y p p1 p3 p5 s_left s_right s_front.
-  revert p1 s_left p3 s_front p5 s_right.
-  refine '(vary_bottom p _ _).
-  refine '(vary_right p _ _).
-  refine '(vary_bottom p _ _).
-  elim p using eq_rect. clear p x. intro x.
-  exact (refl_sq, refl_cube _).
-Defined.
+Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_k (EqGrpd A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_front). Defined.
 
 Definition back_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -290,13 +358,7 @@ Definition back_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqSq p'' p' p3' p1''} {s_bottom : EqSq p0'' p0' p4' p2''}
   {s_front : EqSq p'' p p3 p0''} {s_back : EqSq p1'' p1 p5 p2''} :
   ((fill_back s_left s_right s_top s_bottom s_front).1 = s_back) ≃ EqCube s_left s_right s_top s_bottom s_front s_back.
-Proof.
-  refine '(fiber_coordinate (λ t ↦ EqCube s_left s_right s_top s_bottom s_front t) (fill_back s_left s_right s_top s_bottom s_front) _ s_back).
-  intro filler. elim filler using Sig.Sig_rect. intros s c.
-  revert s_back.
-  elim c using (@EqCube_rect A). intros x s_back.
-  exact (refl _).
-Defined.
+Proof. exact ((CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_front s_back). Defined.
 Local Definition central_left {A} {x : A} (s : EqSq (refl x) (refl x) (refl x) (refl x)) :
   (refl_sq=s) ≃ EqCube s refl_sq refl_sq refl_sq refl_sq refl_sq :=
   left_coordinate (s_left:=s) (s_right:=refl_sq) (s_top:=refl_sq) (s_bottom:=refl_sq) (s_front:=refl_sq) (s_back:=refl_sq).
@@ -553,15 +615,12 @@ Section Concat.
     : EqCube s_left s_far_right (EqSq.paste_horizontal s_top s_top_right) (EqSq.paste_horizontal s_bottom s_bottom_right)
         (EqSq.paste_horizontal s_front s_front_right) (EqSq.paste_horizontal s_back s_back_right).
   Proof.
-    revert p'' p1'' p0'' p2'' s_top s_bottom s_front s_back cube.
-    elim right_cube using (@EqCube_rect A). intros x p'' p1'' p0'' p2'' s_top s_bottom s_front s_back cube.
-    revert p' p0' p p1 s_left s_top s_bottom s_front s_back cube.
-    revert p1'' p0'' p2''.
-    elim p'' using eq_rect. intros v0 p1''.
-    elim p1'' using eq_rect. intros v1 p0''.
-    elim p0'' using eq_rect. intros v2 p2''.
-    elim p2'' using eq_rect. intros v3 p' p0' p p1 s_left s_top s_bottom s_front s_back cube.
-    exact cube.
+    pose (coherence := equality_subdivision_i s_left _ _ _ _ s_front s_back s_top s_bottom
+      _ _ _ _ s_front_right s_back_right s_top_right s_bottom_right).
+    exact (change_faces (refl s_left) (refl s_far_right)
+      (EqSq.horizontal_comparison s_top s_top_right)⁻¹ (EqSq.horizontal_comparison s_bottom s_bottom_right)⁻¹
+      (EqSq.horizontal_comparison s_front s_front_right)⁻¹ (EqSq.horizontal_comparison s_back s_back_right)⁻¹
+      (CubeBoundary.paste_i (EqGrpd A) _ _ _ _ _ _ _ _ coherence cube right_cube)).
   Defined.
 
   Definition paste_front_back
@@ -576,15 +635,13 @@ Section Concat.
     : EqCube (EqSq.paste_vertical s_left s_back_left) (EqSq.paste_vertical s_right s_back_right)
         (EqSq.paste_vertical s_top s_back_top) (EqSq.paste_vertical s_bottom s_back_bottom) s_front s_far_back.
   Proof.
-    revert p' p3' p0' p4' s_left s_right s_top s_bottom cube.
-    elim back_cube using (@EqCube_rect A). intros x p' p3' p0' p4' s_left s_right s_top s_bottom cube.
-    revert p'' p0'' p p3 s_left s_right s_top s_bottom s_front cube.
-    revert p3' p0' p4'.
-    elim p' using eq_rect. intros v0 p3'.
-    elim p3' using eq_rect. intros v1 p0'.
-    elim p0' using eq_rect. intros v2 p4'.
-    elim p4' using eq_rect. intros v3 p'' p0'' p p3 s_left s_right s_top s_bottom s_front cube.
-    exact cube.
+    pose (coherence := equality_subdivision_k s_front _ _ _ _ s_top s_bottom s_left s_right
+      _ _ _ _ s_back_top s_back_bottom s_back_left s_back_right).
+    exact (change_faces (EqSq.vertical_comparison s_left s_back_left)⁻¹
+      (EqSq.vertical_comparison s_right s_back_right)⁻¹
+      (EqSq.vertical_comparison s_top s_back_top)⁻¹
+      (EqSq.vertical_comparison s_bottom s_back_bottom)⁻¹ (refl s_front) (refl s_far_back)
+      (CubeBoundary.paste_k (EqGrpd A) _ _ _ _ _ _ _ _ coherence cube back_cube)).
   Defined.
 
   Definition paste_top_bottom
@@ -599,15 +656,13 @@ Section Concat.
     : EqCube (EqSq.paste_horizontal s_left s_bottom_left) (EqSq.paste_horizontal s_right s_bottom_right)
         s_top s_far_bottom (EqSq.paste_vertical s_front s_bottom_front) (EqSq.paste_vertical s_back s_bottom_back).
   Proof.
-    revert p p1 p3 p5 s_left s_right s_front s_back cube.
-    elim bottom_cube using (@EqCube_rect A). intros x p p1 p3 p5 s_left s_right s_front s_back cube.
-    revert p' p3' p'' p1'' s_left s_right s_top s_front s_back cube.
-    revert p1 p3 p5.
-    elim p using eq_rect. intros v0 p1.
-    elim p1 using eq_rect. intros v1 p3.
-    elim p3 using eq_rect. intros v2 p5.
-    elim p5 using eq_rect. intros v3 p' p3' p'' p1'' s_left s_right s_top s_front s_back cube.
-    exact cube.
+    pose (coherence := equality_subdivision_j s_top _ _ _ _ s_front s_back s_left s_right
+      _ _ _ _ s_bottom_front s_bottom_back s_bottom_left s_bottom_right).
+    exact (change_faces
+      (EqSq.horizontal_comparison s_left s_bottom_left)⁻¹ (EqSq.horizontal_comparison s_right s_bottom_right)⁻¹
+      (refl s_top) (refl s_far_bottom) (EqSq.vertical_comparison s_front s_bottom_front)⁻¹
+      (EqSq.vertical_comparison s_back s_bottom_back)⁻¹
+      (CubeBoundary.paste_j (EqGrpd A) _ _ _ _ _ _ _ _ coherence cube bottom_cube)).
   Defined.
 
 End Concat.
@@ -663,7 +718,8 @@ Defined.
 
 Definition map_uncurry {A B C} (f : A → B → C)
   {a a' : A} (p : a = a') {b b' : B} (q : b = b')
-  : EqCube (EqSq.map (λ z : A × B ↦ f z.1 z.2) (EqSq.product (hr, vr))) (EqSq.map_binary f p q)
+  : EqCube (EqSq.map (λ z : A × B ↦ f z.1 z.2) (EqSq.product (p:=refl a) (p':=p) (p0:=p) (p1:=refl a')
+       (q:=q) (q':=refl b) (q0:=refl b') (q1:=q) (EqSq.horizontal_id p, EqSq.vertical_id q))) (EqSq.map_binary f p q)
     (EqSq.vertical_eq (ap_pair_left f p b)) (EqSq.vertical_eq (ap_pair_left f p b'))
     (EqSq.vertical_eq (ap_pair_right f a q)) (EqSq.vertical_eq (ap_pair_right f a' q)).
 Proof.
@@ -682,10 +738,7 @@ Definition map {A B} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (f : A → B) (c : EqCube s_left s_right s_top s_bottom s_front s_back)
   : EqCube (EqSq.map f s_left) (EqSq.map f s_right) (EqSq.map f s_top)
      (EqSq.map f s_bottom) (EqSq.map f s_front) (EqSq.map f s_back).
-Proof.
-  elim c using (@EqCube_rect A). intro x.
-  exact (refl_cube _).
-Defined.
+Proof. exact (CubeImage.map (equality_functor f) (equality_functor_coherence f) c). Defined.
 
 End EqCube.
 
@@ -720,11 +773,12 @@ Definition DepEqCube@{i j k | i <= k, j <= k}
   (t_front : DepEqSq@{i j k} B s_front q'' q q3 q0'')
   (t_back : DepEqSq@{i j k} B s_back q1'' q1 q5 q2'') : Type@{j}.
 Proof.
-  revert b b0 b1 b2 b3 b4 b5 b6
-    q q' q0' q1 q3 q3' q4' q5 q'' q0'' q1'' q2''
-    t_left t_right t_top t_bottom t_front t_back.
-  destruct cube as [x].
-  exact (@EqCube@{j} (B x)).
+  exact (@DisplayedCell.cube (equality_category@{i} A) (Sig.Sig@{k} A B) (@Sig.pr1 A B) (projection_composition@{i j k} B)
+    (a,b) (a3,b3) (a0,b0) (a4,b4) (a1,b1) (a5,b5) (a2,b2) (a6,b6)
+    p'' p0'' p1'' p2'' p p3 p1 p5 p' p3' p0' p4'
+    s_front s_back s_top s_bottom s_left s_right
+    q'' q0'' q1'' q2'' q q3 q1 q5 q' q3' q0' q4'
+    t_front t_back t_top t_bottom t_left t_right cube).
 Defined.
 
 Module DepEqCube.

@@ -303,28 +303,14 @@ Higher Inductive JoinSpan (A B C : Type) (f : C → A) (g : C → B) := {
 End Presentations.
 
 Module Cones.
-Definition pullback {A B C : Type} (f : A → C) (g : B → C) :=
-  ∑ a : A, ∑ b : B, f a = g b.
 Definition mediate {T A B C : Type} {f : A → C} {g : B → C}
-  (l : T → A) (r : T → B) (w : ∏ t, f (l t) = g (r t)) : T → pullback f g :=
-  λ t ↦ (l t, (r t, w t)).
+  (l : T → A) (r : T → B) (w : ∏ t, f (l t) = g (r t)) : T → Pullback.object g f :=
+  @Pullback.assemble T B A C g f (l,(r,w)).
 Example cone_edge {T A B C : Type} {f : A → C} {g : B → C}
   (l : T → A) (r : T → B) (w : ∏ t, f (l t) = g (r t)) (t : T) :
   (mediate l r w t).2.2 = w t := refl _.
-Definition mapping_in (T : Type) {A B C : Type} (f : A → C) (g : B → C) :
-  (T → pullback f g) ≃ (∑ l : T → A, ∑ r : T → B, ∏ t, f (l t) = g (r t)).
-Proof.
-  equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ k ↦ (λ t ↦ (k t).1, (λ t ↦ (k t).2.1, λ t ↦ (k t).2.2));
-             QuasiInvertibleMap.inv := λ d ↦ mediate d.1 d.2.1 d.2.2;
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - intro k. trocq_path (funext _ _). intro t.
-    change (k t = ((k t).1, ((k t).2.1, (k t).2.2))).
-    generalize (k t). intro z. elim z using Sig.Sig_rect. intros a v.
-    elim v using Sig.Sig_rect. intros b w. exact (refl _).
-  - intro d. elim d using Sig.Sig_rect. intros l v.
-    elim v using Sig.Sig_rect. intros r w. exact (refl _).
-Defined.
+Definition mapping_in (T : Type) {A B C : Type} (f : A → C) (g : B → C) :=
+  @pullback_universal T B A C g f.
 End Cones.
 
 Section ADependentSquare.
@@ -335,34 +321,24 @@ Section ADependentSquare.
 End ADependentSquare.
 
 Module OrdinaryMaps.
-Prod Inductive CategoryOn (O : Type) := make {
-  hom : O → O → Type;
-  hom_set : ∏ x y, isSet (hom x y);
-  identity : ∏ x, hom x x;
-  compose : ∏ x y z, hom y z → hom x y → hom x z;
-  left_id : ∏ x y (f : hom x y), compose x y y (identity y) f = f;
-  right_id : ∏ x y (f : hom x y), compose x x y f (identity x) = f;
-  associative : ∏ x y z w (f : hom x y) (g : hom y z) (h : hom z w),
-    compose x z w h (compose x y z g f) = compose x y w (compose y z w h g) f
-}.
 Prod Inductive SetObject := pack { carrier :> Type; sethood : isSet carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
-Definition sets : CategoryOn SetObject :=
-  CategoryOn.make SetObject arrow (λ X Y ↦ forall_is_set (λ _ ↦ SetObject.sethood Y))
+Definition sets : Category :=
+  @Category.Build_Category {| IndexedGraph.obj := SetObject; IndexedGraph.hom := arrow |}
     (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
-    (λ X Y f ↦ refl f) (λ X Y f ↦ refl f) (λ X Y Z W f g h ↦ refl _).
-
+    (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
 Section Evaluate.
   Context (T : Type) (t : T).
-  Definition power (X : SetObject) : SetObject := SetObject.pack (T → X) (forall_is_set (λ _ ↦ SetObject.sethood X)).
+  Definition power (X : SetObject) : SetObject :=
+    SetObject.pack (T → X) (forall_is_set (λ _ ↦ SetObject.sethood X)).
   Definition post {X Y : SetObject} (f : arrow X Y) : arrow (power X) (power Y) :=
     λ u ↦ (f ∘ u)%_function.
-  Example post_id (X : SetObject) : post (id X) = id (power X) := refl _.
-  Example post_comp {X Y Z : SetObject} (f : arrow X Y) (g : arrow Y Z) :
-    post (g ∘ f)%_function = (post g ∘ post f)%_function := refl _.
-  Definition evaluate (X : SetObject) : arrow (power X) X := λ u ↦ u t.
-  Example evaluation_natural {X Y : SetObject} (f : arrow X Y) :
-    (evaluate Y ∘ post f)%_function = (f ∘ evaluate X)%_function := refl _.
+  Definition powers : Functor sets sets :=
+    @Functor.Build_Functor sets sets (@GraphMap.Build_GraphMap sets sets power (@post))
+      (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+  Definition evaluation : NaturalTransformation powers (Functoriality.identity sets) :=
+    @NaturalTransformation.Build_NaturalTransformation sets sets powers (Functoriality.identity sets)
+      (λ X u ↦ u t) (λ _ _ _ ↦ refl _).
 End Evaluate.
 End OrdinaryMaps.
 

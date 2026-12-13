@@ -2,6 +2,6 @@
 
 (rocq.theory
  (name HoTTM.Tests.Integration)
- (modules HigherInductives FoundationalInterfaces FoundationalReduction Concatenation IdentityAndTruncation FunctionExtensionality NativeMathematics NativeReplacements GeneralTopology LivePredicates)
+ (modules CategoricalAlgebra HigherInductives FoundationalInterfaces FoundationalReduction Concatenation IdentityAndTruncation FunctionExtensionality NativeMathematics NativeReplacements GeneralTopology LivePredicates)
  (theories HoTTM)
  (flags (:standard -noinit)))

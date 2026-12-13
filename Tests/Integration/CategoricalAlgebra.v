@@ -1,0 +1,99 @@
+From HoTTM Require Import Foundation.
+From HoTTM.Mathematics Require Import UnivalentFamilies.
+Local Open Scope eq_scope.
+
+Module CategoricalExamples.
+  (* Automorphisms of a two-element set, presented by their parity. *)
+  Definition add (g f : Two) := match g with Two.zero => f | Two.one =>
+    match f with Two.zero => Two.one | Two.one => Two.zero end end.
+
+  Definition arrows : IndexedGraph :=
+    {| IndexedGraph.obj := One; IndexedGraph.hom := λ _ _ ↦ Two |}.
+  Definition category : Category.
+  Proof.
+    refine '(@Category.Build_Category arrows (λ _ ↦ Two.zero) (λ _ _ _ ↦ add) _ _ _).
+    - intros x y f. exact (refl f).
+    - intros x y f. destruct f; exact (refl _).
+    - intros a b c d h g f. destruct h; destruct g; destruct f; exact (refl _).
+  Defined.
+  Definition groupoid : Groupoid.
+  Proof.
+    refine '(@Groupoid.Build_Groupoid category (λ _ _ f ↦ f) _ _).
+    - intros x y f. destruct f; exact (refl _).
+    - intros x y f. destruct f; exact (refl _).
+  Defined.
+  Local Notation o := One.pt.
+  Local Notation z := Two.zero.
+  Local Notation s := Two.one.
+
+  Example flip_square : @Cell.square category o o o o s z z s := refl s.
+  Example paste_two_flips : @Cell.square category o o o o z z z z :=
+    @Cell.horizontal category o o o o o o s z z s s z s flip_square flip_square.
+  Example parity_cube : @Cell.cube category o o o o o o o o s s s s z z z z z z z z
+    flip_square flip_square flip_square flip_square (refl z) (refl z) := refl _.
+  Example paste_parity_cubes :=
+    @CubeBoundary.paste_k groupoid o o o o o o o o o o o o
+      s s s s s s z z z z z z z z z z z z z z
+      flip_square flip_square (refl z) (refl z) flip_square flip_square (refl z) (refl z)
+      flip_square flip_square flip_square (refl _) parity_cube parity_cube.
+  Example total_indexed (G : IndexedGraph) (a b : G) := indexed_roundtrip G a b.
+  Example indexed_total (D : Graph) := total_roundtrip D.
+  Example pullback_fibre {X Y Z : Type} (f : X → Z) (u : Y → Z) (y : Y) := Pullback.fiber f u y.
+  Example lift_decomposition (A : Type) (G : IndexedGraph) (F : GraphMap (equality_graph A) G) (x y : A) :=
+    Lift.decomposition F x y.
+  Example arbitrary_fibres {E A : Type} (f : E → A) {a b : A} (p : a = b)
+    (u : Fiber.Fiber f a) (v : Fiber.Fiber f b) := FiberSquare.over f p u v.
+  Example projection_fibre {A : Type} (P : A → Type) (x y : ∑ a, P a) (p : x.1 = y.1) :=
+    ProjectionLift.compare P x y p.
+  Example projection_refl {A : Type} (P : A → Type) (a : A) (u : P a) :
+    Fiber.pt (@ProjectionLift.realize A P (a,u) (a,u) (refl a) (refl u)) = refl (a,u) := refl _.
+
+  Definition identity_functor := Functoriality.identity category.
+  Definition identity_coherence := identity_functor_coherence category.
+
+  Definition comma_object (t : Two) : @IsoComma.object groupoid groupoid groupoid identity_functor identity_functor :=
+    (o,(o,t)).
+  Example distinct_comparisons (e : comma_object z = comma_object s) : Zero :=
+    transport (λ x : @IsoComma.object groupoid groupoid groupoid identity_functor identity_functor ↦
+      match x.2.2 with Two.zero => One | Two.one => Zero end) e One.pt.
+  Example comma_arrow : @IsoComma.hom groupoid groupoid groupoid identity_functor identity_functor
+    (comma_object z) (comma_object s) := (z,(s,refl _)).
+
+  Example mapped_parity_cube := CubeImage.map identity_functor identity_coherence parity_cube.
+  Example mapped_refl {A B : Type} (f : A → B) (x : A) :
+    EqCube.map f (refl_cube x) = refl_cube (f x) := refl _.
+
+  Example flip_lift : @Lift.arrow arrows arrows identity_functor o o s :=
+    @canonical_lift arrows arrows identity_functor o o s.
+  Example flip_squared : Fiber.pt (Lift.compose identity_functor flip_lift flip_lift) = z := refl _.
+  Example relative_unit := @LiftLaw.left_unit category category identity_functor identity_coherence o o s flip_lift.
+  Example lifted_flip_square : @DiagramLift.square category category identity_functor o o o o s z z s flip_square
+    flip_lift (canonical_lift identity_functor z) (canonical_lift identity_functor z) flip_lift :=
+    {| Fiber.pt := flip_square; Fiber.eq := refl _ |}.
+  Example fill_parity_face := @GroupoidHorn.fill groupoid o o o o o o o o s s s s z z z z z z z z
+    flip_square flip_square flip_square (refl z) (refl z).
+
+  Example equality_coherence_all_types (A : Type) := equality_coherence A.
+  Example equivalence_of_graph_presentations := GraphPresentation.equivalence.
+  Example dependent_cube_as_fibre := @DisplayedCell.cube_coordinate.
+  Example coherent_iso_comma := @IsoCommaFunctor.universal.
+  Example dependent_square_as_fibre := @DepEqSq.projection_lifts.
+
+  Section Universes.
+    Universes o h i v k. Constraint h <= k. Constraint v <= k.
+    Definition display_levels := @DisplayedComposition@{o h i v k}.
+  End Universes.
+  Section HigherObjects.
+    Universes i j. Constraint i < j.
+    Example nonset_objects :
+      (∏ (A B : EqGrpd@{j} Type@{i}) (p q : IndexedGraph.hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{Set} :=
+      universe_not_set@{i j}.
+    Example distinct_graph_levels : IndexedGraph@{i j} ≃ Graph@{i j} := GraphPresentation.equivalence.
+    Example projection_square_hom := @equality_pullback_hom.
+  End HigherObjects.
+
+  Definition square_into_strict_propositions@{i |} := @EqSq_sind@{i}.
+  Definition cube_into_strict_propositions@{i |} := @EqCube_sind@{i}.
+  Definition square_into_sets@{i m |} := @EqSq_rec@{i m}.
+  Definition cube_into_sets@{i m |} := @EqCube_rec@{i m}.
+End CategoricalExamples.

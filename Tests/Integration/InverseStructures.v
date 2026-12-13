@@ -89,6 +89,6 @@ Example idtoequiv_open@{u h | u < h} {A B : Type@{u}}
   idtoequiv@{u h} p =
   eq_rect@{h u} Type@{u} (fun X Y _ => X ≃ Y) id_equiv A B p := refl _.
 
-Example weak_funext_universes@{i j k c h t | i <= k, j <= k, k <= c, c < h, k < t}
+Example weak_funext_universes@{i j k c t | i <= k, j <= k, k <= c, k < t}
   {A : Type@{i}} {B : A → Contr@{j}} : contr_pred@{k} (∏ x : A, B x) :=
-  @funext_weak@{i j k c h t} A B.
+  @funext_weak@{i j k c t} A B.

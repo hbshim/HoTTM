@@ -39,3 +39,7 @@
 | Coequalizer or pushout glue | Cocone compatibility |
 | Equivalence between sets | Bijection |
 | Univalence | Identification of types through equivalence |
+| Indexed morphism type | Arrows with prescribed domain and codomain |
+| Fibre of a morphism map | Lifts with fixed endpoints |
+| Homotopy pullback | Pullback with a specified comparison |
+| Lift of a dependent sum projection | Equality after substitution in the fibre |

@@ -52,9 +52,10 @@ Section ProductComputation.
   Context {A : Type@{i}} {B : Type@{j}} (a : A) (b : B).
   Let e := @EqSq.product@{i j k} A B a a a a (refl a) (refl a) (refl a) (refl a)
     b b b b (refl b) (refl b) (refl b) (refl b).
-  Example product_forward_at_refl : e (refl_sq, refl_sq) = refl_sq := refl refl_sq.
-  Example product_inverse_at_refl : eqvInv e refl_sq = (refl_sq, refl_sq) :=
-    refl (refl_sq, refl_sq).
+  Let origin : EqSq (refl a) (refl a) (refl a) (refl a) × EqSq (refl b) (refl b) (refl b) (refl b) :=
+    (refl_sq (x:=a), refl_sq (x:=b)).
+  Example product_forward_at_refl : e origin = refl_sq (x:=(a,b)) := refl _.
+  Example product_inverse_at_refl : eqvInv e (refl_sq (x:=(a,b))) = origin := refl _.
 End ProductComputation.
 
 Section SquareElimination.

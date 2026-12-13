@@ -54,6 +54,8 @@ Start an ordinary mathematical development with one import.
 From HoTTM Require Import Foundation.
 ```
 
+The categorical foundation includes type-valued homs, witnessed squares and cubes, pullbacks and lifts of morphisms. Equality-groupoid specialization supplies the ordinary and dependent equality interfaces. [Categorical equality and base change](docs/categorical-equality.md)
+
 This provides the mathematical objects, notation and proof tools. Add subject libraries such as general topology as needed. [Foundational order](Foundation/Dependencies.md) · [Infrastructure files](Infra/README.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
 The optional Emacs module supplies live Rocq type information, named-field insertion, source navigation and Dune-backed Proof General sessions. [Installation and editing commands](Infra/emacs/README.md)

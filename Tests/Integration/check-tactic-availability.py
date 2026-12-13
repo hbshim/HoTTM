@@ -74,8 +74,8 @@ def main():
         tactics = infra / "Tactics"
         tactics.mkdir()
         bootstrap = subprocess.check_output(
-            [sys.executable, ROOT / "tools/live-build.py", "--print-bootstrap-sources"], text=True)
-        for path in bootstrap.splitlines():
+            [sys.executable, ROOT / "tools/live-build.py", "--print-bootstrap-sources"], text=True).splitlines()
+        for path in bootstrap:
             if path.startswith("Infra/Tactics/"):
                 compile_source(ROOT / path, tactics)
         fixture = compile_source(TESTS / "TacticAvailability.v", tests)
@@ -122,7 +122,11 @@ Quit.
                             "No applicable equality eliminator for p. Tried eq_rect.",
                             "Using eq_rect.", "Using eq_dom_rect."))
 
-        compile_source(source / "Homotopy.v", core)
+        # Replay the same foundational prefix as the live backend between our two probes.
+        start = bootstrap.index("Foundation/Equality.v") + 1
+        end = bootstrap.index("Foundation/Equivalence.v")
+        for path in bootstrap[start:end]:
+            compile_source(ROOT / path, root / Path(path).parent)
         equivalence = source / "Equivalence.v"
         compile_source(equivalence, core,
                        insert(equivalence.read_text(), "End SigmaIdentity.", before=SIG_GOAL))

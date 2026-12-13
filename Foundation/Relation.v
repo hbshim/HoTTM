@@ -2,23 +2,6 @@ From HoTTM.Foundation Require Export NaturalNumber.
 
 Import Sig.
 
-Definition Relation@{u u0} (A:Type@{u}) (B:Type@{u}) :=
-  A → B → Type@{u0}.
-
-Prod Inductive rel_pair@{u u0 | u <= u0}
-  {A B:Type@{u}} (R: Relation@{u u} A B): Type@{u0} :=
-  make { dom: A;
-         cod: B;
-         witness: (R dom cod) }.
-
-Arguments rel_pair.dom {_ _ _} _.
-Arguments rel_pair.cod {_ _ _} _.
-Arguments rel_pair.witness {_ _ _} _.
-
-Definition rel_hom@{u u0 | u <= u0}
-  {A:Type@{u}} (R: Relation@{u u} A A): Type@{u0} :=
-  @rel_pair@{u u0} A A R.
-
 Prod Inductive ReflexiveRelation {A:Type} :=
   { relation: Relation A A;
     witness: (∏ (x:A), relation x x);
