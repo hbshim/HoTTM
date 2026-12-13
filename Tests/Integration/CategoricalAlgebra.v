@@ -70,6 +70,16 @@ Module CategoricalExamples.
   Example lifted_flip_square : @DiagramLift.square category category identity_functor o o o o s z z s flip_square
     flip_lift (canonical_lift identity_functor z) (canonical_lift identity_functor z) flip_lift :=
     {| Fiber.pt := flip_square; Fiber.eq := refl _ |}.
+  Definition zero_lift := @canonical_lift arrows arrows identity_functor o o z.
+  Definition zero_square : @DiagramLift.square category category identity_functor o o o o z z z z (refl z)
+    zero_lift zero_lift zero_lift zero_lift := {| Fiber.pt := refl z; Fiber.eq := refl _ |}.
+  Example lift_parity_cube : @DiagramLift.cube category category identity_functor identity_coherence
+    o o o o o o o o s s s s z z z z z z z z
+    flip_square flip_square flip_square flip_square (refl z) (refl z)
+    flip_lift flip_lift flip_lift flip_lift zero_lift zero_lift zero_lift zero_lift zero_lift zero_lift zero_lift zero_lift
+    lifted_flip_square lifted_flip_square lifted_flip_square lifted_flip_square zero_square zero_square parity_cube.
+  Proof. exact {| Fiber.pt := refl _; Fiber.eq := refl _ |}. Defined.
+
   Example fill_parity_face := @GroupoidHorn.fill groupoid o o o o o o o o s s s s z z z z z z z z
     flip_square flip_square flip_square (refl z) (refl z).
 
