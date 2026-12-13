@@ -34,6 +34,11 @@
 | Graph quotient | Free generation of an equality groupoid |
 | Vertex | Object |
 | Edge | Morphism |
+| Type-valued hom-family with identities, composition, unit and associativity laws | Category |
+| Category with inverses and inverse laws | Groupoid |
+| Hom-types small in a universe $U$ | Locally $U$-small category |
+| Object type and hom-types small in $U$ | $U$-small category |
+| Set-truncated hom-types | Category with hom-sets |
 | Sequential colimit point constructor | Cocone leg |
 | Sequential colimit glue | Cocone (compatibility equality) |
 | Coequalizer or pushout glue | Cocone compatibility |

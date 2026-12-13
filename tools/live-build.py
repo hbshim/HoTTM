@@ -259,7 +259,7 @@ def run(command, goals):
         # Reestablish the plugin installation before any Rocq consumer runs.
         # This also recreates the rule DB when trocq is the only goal.
         make(command, "_plugins")
-    for target in ("foundations", "all", "integration"):
+    for target in ("foundations", "all", "integration", "check-kernel"):
         if target in goals:
             make(command, "_" + target)
     db_digest = digest(db)

@@ -28,10 +28,16 @@ Make stores compiled objects and generated Makefiles in a local cache for each c
 To verify the current sources independently, leave the ordinary cache in place and build into an empty directory. Run this from the repository root.
 
 ```sh
-HOTTM_BUILD_ROOT="$(mktemp -d)" nix develop --command make -j8 all integration check-isolated
+export HOTTM_BUILD_ROOT="$(mktemp -d)"
+nix develop --command make -j8 foundations all integration check-kernel
+nix develop --command dune runtest --force
+nix develop --command make -j8 check-isolated
+unset HOTTM_BUILD_ROOT
 ```
 
 Share source files and the lockfile across checkouts. Each machine builds its own Rocq objects and native plugins. Keep any `HOTTM_BUILD_ROOT` override on local storage outside the source tree. To locate a checkout’s ordinary cache, run `nix develop --command python3 tools/live-build.py --print-build-root`.
+
+The GitHub-hosted Linux job checks out the triggering commit in an empty working directory and uses a fresh HoTTM cache. Its kernel step rechecks the compiled mathematics, plugins’ Rocq clients, regressions and executable guides. The isolated Trocq suite checks its private installation separately. The same workflow runs on `verify/candidate-*` branches and on `main`. [Linux verification](../.github/workflows/verify-linux.yml) · [Kernel check](../Tests/Integration/check-libraries.py)
 
 ## Troubleshooting
 

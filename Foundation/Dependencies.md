@@ -1,6 +1,6 @@
 # Foundational dependency order
 
-Start an ordinary development with `From HoTTM Require Import Foundation.` Each stage below exports its predecessor. For example, `Relation` includes `Logic` and the transfer machinery.
+Start an ordinary development with `From HoTTM Require Import Foundation.` Each stage below exports its predecessor. For example, `Relation` includes `Logic` and the transfer machinery. The numbers give the cumulative import order. Mathematically, diagram algebra and base change are parallel developments over indexed hom-types. Their first joint applications here are iso-comma morphisms and lifts of whole diagrams. [Mathematical dependency and specialization](../docs/categorical-equality.md)
 
 | Order | Stage | Mathematics and infrastructure first available |
 | ---: | --- | --- |
@@ -12,15 +12,15 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 6 | [Equality.v](Equality.v) | Synthetic equality, elimination, composition and transport. Digit operations are qualified in ordinary mathematics. |
 | 7 | [Homotopy.v](Homotopy.v) | Pointwise equality, split maps, inverses and contractibility. |
 | 8 | [Graphs.v](Graphs.v) | Type-valued relations, indexed and total graphs, endpoint fibres, graph maps, opposites and reindexing. |
-| 9 | [Categories.v](Categories.v) | Wild categories, groupoids, functors, duality, inverse preservation and finite coherence. |
+| 9 | [Categories.v](Categories.v) | Categories and groupoids with independent object and hom universes, functors, duality, inverse preservation and finite coherence. |
 | 10 | [GroupoidAlgebra.v](GroupoidAlgebra.v) | Witnessed squares, pasting, whiskering and the six-route cube and its image under a coherent functor. |
 | 11 | [BaseChange.v](BaseChange.v) | Fibres, pullbacks, their pasting, and fixed-endpoint morphism lifts. |
 | 12 | [EqualityAlgebra.v](EqualityAlgebra.v) | Equality groupoids, arbitrary-fibre squares and the coordinate equivalence for projection lifts. |
 | 13 | [DependentEquality.v](DependentEquality.v) | Transport coordinates for projection lifts, dependent application and their computation rules. |
 | 14 | [Equivalence.v](Equivalence.v) | Equivalences, univalence, Sigma equality by decomposition of a projection lift, and function extensionality. Last prerequisite of the Trocq backend. |
 | 15 | [TrocqBridge.v](../Infra/TrocqBridge.v) | Trocq registrations, Ltac2 transfer, `trocq_path` and `Univalence Definition`. Equality notation comes from HoTTM. |
-| 16 | [CubePasting.v](CubePasting.v) | Transport between opposite faces, groupoid horns and pasting in all three directions. |
-| 17 | [IsoComma.v](IsoComma.v) | Iso-comma diagrams, maps into them, and the mapping property of pullbacks. |
+| 16 | [CubePasting.v](CubePasting.v) | Transport between opposite faces, groupoid horns and pasting given a subdivision comparison. |
+| 17 | [IsoComma.v](IsoComma.v) | Iso-comma graphs, groupoids under the stated cell hypotheses, and mapping properties for pullbacks and functor cones. |
 | 18 | [DiagramLifts.v](DiagramLifts.v) | Relative unit and composition laws, lifted squares and the six-face lifting family for cubes. |
 | 19 | [EqSquare.v](EqSquare.v) | Ordinary and dependent equality squares. |
 | 20 | [EqCube.v](EqCube.v) | Ordinary and dependent equality cubes and their fillers. |
@@ -40,5 +40,3 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 34 | [Foundation.v](../Foundation.v) | The public import for ordinary mathematics, including all preceding facilities. |
 
 The OCaml plugins and Ltac2 implementation compile independently. Predicate generation needs the dependent pair and unit from `BasicTypes`. Trocq compiles against the prefix through `Equivalence`, then the bridge exports the backend with HoTTM’s equality notation. The higher inductive frontend loads its translator once the graph eliminators exist. [Infrastructure files and their stages](../Infra/README.md)
-
-Groupoid algebra and base change both start mathematically from indexed hom-types and their maps. Their consecutive positions implement the single cumulative import. Base change of maps and the fibre of an arrow map use no commutative-cell constructions. Iso-comma morphisms and lifts of entire diagrams use both branches.

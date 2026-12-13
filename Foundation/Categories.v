@@ -1,8 +1,9 @@
 From HoTTM.Foundation Require Export Graphs.
 Local Open Scope eq_scope.
 
-(** These are wild categories. Unit and associativity fields are specified
-    equalities in a hom-type. No truncation condition is imposed on them. *)
+(** Objects live in o and hom-types in h. The unit and associativity laws
+    are specified equalities. Sethood of hom-types and further coherence
+    can be required separately when a construction uses them. *)
 Prod Inductive Category@{o h |} := {
   graph :> IndexedGraph@{o h};
   identity : ∏ x : graph, IndexedGraph.hom graph x x;
@@ -112,8 +113,8 @@ Definition reindex_groupoid {B : Type} (G : Groupoid) (u : B → G) : Groupoid :
 Definition reindex_functor {B : Type} (C : Category) (u : B → C) : Functor (reindex_category C u) C :=
   @Functor.Build_Functor (reindex_category C u) C (reindex_map C u) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
 
-(** A functor between wild categories has further coherence exactly when
-    its structural 2-cells respect the two unitors and the associator. *)
+(** These three comparisons express how the identity and composition
+    witnesses of a functor respect the two unitors and the associator. *)
 Prod Inductive FunctorCoherence {C D : Category} (F : Functor C D) := {
   left_unit : ∏ {a b : C} (f : IndexedGraph.hom C a b),
     ap (GraphMap.hom F) (Category.left_unit C f) =

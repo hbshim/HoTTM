@@ -56,7 +56,9 @@ Name a namespace for the mathematical object. Use its file module where sufficie
 
 Maintain one cumulative order across mathematical and infrastructure files. Each public stage exports its immediate predecessor and introduces facilities as soon as their mathematical prerequisites exist. Keep implementation modules and external notation behind the stage that exposes them. Ordinary subjects import `HoTTM.Foundation` directly or through a mathematical dependency that exports it. Choose subsequent subject imports by need. Keep [the ordered table](Foundation/Dependencies.md) and its fresh-client regression in step with the compiled dependencies.
 
-Keep conceptual dependencies distinct from cumulative imports. Formulate diagram algebra for the weakest needed categorical structure, and pull back hom-families along arbitrary maps of object types. Track the witnesses needed for higher pasting and functoriality. Use opposites for dual results when their computations agree. At integration, compare the experimental baseline with subsequent independent mathematical revisions and review their interfaces individually.
+Use `Category` and `Groupoid` for the general structures. State hom-set truncation, universe-relative smallness, categorical univalence and the coherence needed by a construction separately.
+
+Keep conceptual dependencies distinct from cumulative imports. Formulate diagram algebra for the weakest needed categorical structure, and pull back hom-families along arbitrary maps of object types. Track the witnesses needed for higher pasting and functoriality. Use opposites for dual results when their computations agree. Keep the subdivision, iso-comma law and mapping-category questions explicit when extending these interfaces. [Categorical mathematics](docs/categorical-equality.md#finite-coherence-and-open-questions)
 
 ## Source ownership
 
@@ -108,6 +110,7 @@ Check a change to a native generator by declaring fresh objects in a newly start
 - `make -j8 check-isolated` runs regressions against a private installation.
 - `make -j8 integration` checks live module exports.
 - `make -j8 all` builds the full development.
+- `make -j8 check-kernel` checks the compiled project libraries in an independent Rocq kernel process.
 
 Keep `Tests/Trocq/` independent of active mathematics. Refresh `Tests/Trocq/Frozen/` fixtures explicitly. Add `*_computes` examples for both directions. Use the kernel and Python audits to check assumptions, universes, and selected relations. For session discrepancies, inspect `ROCQPATH` and the installed backend.
 

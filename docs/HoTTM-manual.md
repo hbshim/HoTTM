@@ -42,6 +42,11 @@ When two representations describe one object, first seek its identity principle.
 | Graph quotient | Free generation of an equality groupoid |
 | Vertex | Object |
 | Edge | Morphism |
+| Type-valued hom-family with identities, composition, unit and associativity laws | Category |
+| Category with inverses and inverse laws | Groupoid |
+| Hom-types small in a universe $U$ | Locally $U$-small category |
+| Object type and hom-types small in $U$ | $U$-small category |
+| Set-truncated hom-types | Category with hom-sets |
 | Sequential colimit point constructor | Cocone leg |
 | Sequential colimit glue | Cocone (compatibility equality) |
 | Coequalizer or pushout glue | Cocone compatibility |
@@ -615,7 +620,7 @@ End ADependentSquare.
 
 ### Ordinary maps and natural transformations
 
-The bundled `Category` takes an indexed hom-family with identities, composition, two units and associativity. Requiring each hom-type to be a set gives the ordinary case. For an arbitrary type $A$, `EqGrpd A` uses its equality types as homs. For the category of sets below, the morphisms are functions and the homs are sets by function extensionality.
+The bundled `Category` takes an indexed hom-family with identities, composition, two units and associativity. The object and hom universes are independent. For a chosen universe $U$, local smallness concerns the size of the hom-types, and smallness of the presentation also concerns its object type. Requiring each hom-type to be a set gives the ordinary hom-set condition. For an arbitrary type $A$, `EqGrpd A` uses its equality types as homs. For the category of sets below, the morphisms are functions and the homs are sets by function extensionality.
 
 For fixed $T$, postcomposition defines the endofunctor $X\mapsto (T\to X)$. Evaluation at $t:T$ is a natural transformation to the identity.
 

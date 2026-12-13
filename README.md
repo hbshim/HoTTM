@@ -22,7 +22,7 @@ Coq-HoTT asks contributors to “Require exactly what the file uses”. Its styl
 
 Coq-HoTT also aims to “keep track of which theorems depend on the axioms”. Its main import preserves “tracking usage of [Univalence] and [Funext] theorem-by-theorem”. For example, `path_universe_uncurried` takes a univalence instance. A downstream library can choose the global instance supplied by `HoTT.Axioms.Univalence`. [Style guide §4](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/doc/STYLE.md#L552-L560) · [Main import](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/HoTT.v#L208-L212) · [Universe paths](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/Types/Universe.v#L37-L45) · [Global instance](https://github.com/HoTT/Coq-HoTT/blob/c28ab3b70f6ad124b94286f0798b3c34d98e8c8f/theories/Axioms/Univalence.v#L3-L6)
 
-Both libraries reason with paths and equivalences. In HoTTM, `equiv_ap` uses univalence to identify two equality types. A geometric model can interpret an internal equality as a path. A theorem about a topological space specifies its topology as additional data. The dictionary gives the categorical reading of constructions such as sequential colimits, where `TypeSequence.incl` supplies the cocone legs and `TypeSequence.cocone` their compatibility. [Equality types](Foundation/Equivalence.v#L167) · [Terminology dictionary](docs/terminology.md) · [Manual introduction](docs/HoTTM-manual.md#mathematical-language) · [Sequential colimits](Foundation/TypeSequence.v)
+Both libraries reason with paths and equivalences. In HoTTM, `equiv_ap` uses univalence to identify two equality types. A geometric model can interpret an internal equality as a path. A theorem about a topological space specifies its topology as additional data. The dictionary gives the categorical reading of constructions such as sequential colimits, where `TypeSequence.incl` supplies the cocone legs and `TypeSequence.cocone` their compatibility. [Equality types](Foundation/Equivalence.v#L170) · [Terminology dictionary](docs/terminology.md) · [Manual introduction](docs/HoTTM-manual.md#mathematical-language) · [Sequential colimits](Foundation/TypeSequence.v)
 
 ## Mathematical developments
 
@@ -54,7 +54,7 @@ Start an ordinary mathematical development with one import.
 From HoTTM Require Import Foundation.
 ```
 
-The categorical foundation includes type-valued homs, witnessed squares and cubes, pullbacks and lifts of morphisms. Equality-groupoid specialization supplies the ordinary and dependent equality interfaces. [Categorical equality and base change](docs/categorical-equality.md)
+HoTTM calls its general structures `Category` and `Groupoid`. The size of a hom-type and the assertion that it is a set are separate properties. Diagram algebra studies squares and cubes of arbitrary arrows. Base change studies pullbacks and the fibres of an arrow map. These constructions meet in the lifting of a specified diagram. Taking the equality groupoid of a type recovers equality diagrams, and lifting along a dependent projection gives Sigma equality. This works for types with higher equalities. The foundation exports both developments in one linear sequence. [Categorical equality and its coherence hypotheses](docs/categorical-equality.md) · [Ordered foundation](Foundation/Dependencies.md)
 
 This provides the mathematical objects, notation and proof tools. Add subject libraries such as general topology as needed. [Foundational order](Foundation/Dependencies.md) · [Infrastructure files](Infra/README.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
@@ -80,6 +80,7 @@ For individual checks, enter `nix develop` and run the matching target.
 | --- | --- |
 | `make -j8 foundations` | Build the public `HoTTM.Foundation` library. |
 | `make -j8 integration` | Check public imports, computation rules, tactics, topology and the executable guides. |
+| `make -j8 check-kernel` | Build the project and independently recheck every compiled project library with Rocq. |
 | `dune build @docs/examples/runtest` | Compile the mathematical manual and Trocq tutorial and check the shared terminology table. |
 | `make -j8 trocq` | Build the core and install the vendored Trocq backend in the local cache. |
 | `make -j8 check-isolated` | Build and test Trocq with a private installation and check its compiled proofs. |

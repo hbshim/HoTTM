@@ -3,7 +3,6 @@
 
 (rocq.theory
  (name HoTTM)
- (modules :standard \ TrocqTest)
  (plugins HoTTM.ua HoTTM.predicates HoTTM.hits)
  (theories Ltac2 HoTTM.Infra.Tactics elpi_elpi elpi Trocq)
  (flags (:standard -emacs -noinit -bytecode-compiler yes)))

@@ -28,8 +28,8 @@ unexport COQPATH
 export DUNE_CACHE := disabled
 
 .DEFAULT_GOAL := all
-live_targets := all foundations trocq integration
-.PHONY: $(live_targets) live check check-isolated _bootstrap _foundations _plugins _all _integration
+live_targets := all foundations trocq integration check-kernel
+.PHONY: $(live_targets) live check check-isolated _bootstrap _foundations _plugins _all _integration _check-kernel
 $(live_targets): live
 live:
 	+python3 tools/live-build.py "$(MAKE)" $(or $(filter $(live_targets),$(MAKECMDGOALS)),all)
@@ -63,7 +63,7 @@ _integration:
 		Tests/Integration/CategoricalAlgebra.vo Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
 		Tests/Integration/FoundationalReduction.vo Tests/Integration/Concatenation.vo Tests/Integration/IdentityAndTruncation.vo \
 		Tests/Integration/FunctionExtensionality.vo Tests/Integration/NativeMathematics.vo Tests/Integration/NativeReplacements.vo \
-		Tests/Integration/GeneralTopology.vo
+		Tests/Integration/GeneralTopology.vo Tests/TrocqTest.vo
 	rocq repl -q -noinit -batch -R "$(DUNE_BUILD_DIR)/default" HoTTM \
 		-l Tests/Integration/Exports.v -l Tests/Integration/MathematicalStructures.v \
 		-l Tests/Integration/Predicates.v -l Tests/Integration/InverseStructures.v \
@@ -72,6 +72,9 @@ _integration:
 	python3 Tests/Integration/check-equality-elimination-state.py
 	python3 Tests/Integration/check-tactic-availability.py
 	python3 Tests/HIT/audit.py
+
+_check-kernel: _all
+	python3 Tests/Integration/check-libraries.py
 
 check: check-isolated
 
