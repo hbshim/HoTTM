@@ -39,8 +39,8 @@ Require Import HoTTM.Infra.TrocqBridge.
 (* Both projections compute to the specified native maps. *)
 Section NativeInterface.
   Context (A B : Type) (r : Param44.Rel A B) (p : @Equality.eq Type A B).
-  Example encode_computes : eqv (relation_path_equiv A B) r = relation_path r := refl _.
-  Example decode_computes : eqvInv (relation_path_equiv A B) p = path_relation p := refl _.
+  Example encode_computes : Equiv.map (relation_path_equiv A B) r = relation_path r := refl _.
+  Example decode_computes : Equiv.inverse (relation_path_equiv A B) p = eq_relation p := refl _.
 End NativeInterface.
 
 (* Consume both Map4 section laws as HoTTM paths. *)
@@ -108,7 +108,7 @@ End AboveCoreEquality.
 
 Print Assumptions equiv_to_param.
 Print Assumptions equiv_to_param_path.
-Print Assumptions path_relation.
+Print Assumptions eq_relation.
 Print Assumptions relation_path.
 Print Assumptions path_relation_section.
 Print Assumptions relation_path_section.

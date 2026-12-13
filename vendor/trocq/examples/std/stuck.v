@@ -45,7 +45,7 @@ Axiom (modp : int -> Zmodp) (reprp : Zmodp -> int)
 
 Definition eqmodp (x y : int) := modp x = modp y.
 
-Definition Rp := SplitSurj.toParamSym {| Homotopy.rinv := reprp; Homotopy.isrinv := reprpK |}.
+Definition Rp := SplitSurj.toParamSym {| Homotopy.RightInverse.inverse := reprp; Homotopy.RightInverse.counit := reprpK |}.
 
 Axiom Rzero : Rp zerop zero.
 Axiom Radd : binop_param Rp Rp Rp addp add.

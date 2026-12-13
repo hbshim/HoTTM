@@ -46,7 +46,7 @@ Module CategoricalExamples.
   Example projection_fibre {A : Type} (P : A → Type) (x y : ∑ a, P a) (p : x.1 = y.1) :=
     ProjectionLift.compare P x y p.
   Example projection_refl {A : Type} (P : A → Type) (a : A) (u : P a) :
-    Fiber.pt (@ProjectionLift.realize A P (a,u) (a,u) (refl a) (refl u)) = refl (a,u) := refl _.
+    Fiber.point (@ProjectionLift.realize A P (a,u) (a,u) (refl a) (refl u)) = refl (a,u) := refl _.
 
   Definition identity_functor := Functoriality.identity category.
   Definition identity_coherence := identity_functor_coherence category.
@@ -61,24 +61,24 @@ Module CategoricalExamples.
 
   Example mapped_parity_cube := CubeImage.map identity_functor identity_coherence parity_cube.
   Example mapped_refl {A B : Type} (f : A → B) (x : A) :
-    EqCube.map f (refl_cube x) = refl_cube (f x) := refl _.
+    EqualityCube.map f (refl_cube x) = refl_cube (f x) := refl _.
 
   Example flip_lift : @Lift.arrow arrows arrows identity_functor o o s :=
     @canonical_lift arrows arrows identity_functor o o s.
-  Example flip_squared : Fiber.pt (Lift.compose identity_functor flip_lift flip_lift) = z := refl _.
+  Example flip_squared : Fiber.point (Lift.compose identity_functor flip_lift flip_lift) = z := refl _.
   Example relative_unit := @LiftLaw.left_unit category category identity_functor identity_coherence o o s flip_lift.
   Example lifted_flip_square : @DiagramLift.square category category identity_functor o o o o s z z s flip_square
     flip_lift (canonical_lift identity_functor z) (canonical_lift identity_functor z) flip_lift :=
-    {| Fiber.pt := flip_square; Fiber.eq := refl _ |}.
+    {| Fiber.point := flip_square; Fiber.eq := refl _ |}.
   Definition zero_lift := @canonical_lift arrows arrows identity_functor o o z.
   Definition zero_square : @DiagramLift.square category category identity_functor o o o o z z z z (refl z)
-    zero_lift zero_lift zero_lift zero_lift := {| Fiber.pt := refl z; Fiber.eq := refl _ |}.
+    zero_lift zero_lift zero_lift zero_lift := {| Fiber.point := refl z; Fiber.eq := refl _ |}.
   Example lift_parity_cube : @DiagramLift.cube category category identity_functor identity_coherence
     o o o o o o o o s s s s z z z z z z z z
     flip_square flip_square flip_square flip_square (refl z) (refl z)
     flip_lift flip_lift flip_lift flip_lift zero_lift zero_lift zero_lift zero_lift zero_lift zero_lift zero_lift zero_lift
     lifted_flip_square lifted_flip_square lifted_flip_square lifted_flip_square zero_square zero_square parity_cube.
-  Proof. exact {| Fiber.pt := refl _; Fiber.eq := refl _ |}. Defined.
+  Proof. exact {| Fiber.point := refl _; Fiber.eq := refl _ |}. Defined.
 
   Example fill_parity_face := @GroupoidHorn.fill groupoid o o o o o o o o s s s s z z z z z z z z
     flip_square flip_square flip_square (refl z) (refl z).
@@ -87,7 +87,7 @@ Module CategoricalExamples.
   Example equivalence_of_graph_presentations := GraphPresentation.equivalence.
   Example dependent_cube_as_fibre := @DisplayedCell.cube_coordinate.
   Example coherent_iso_comma := @IsoCommaFunctor.universal.
-  Example dependent_square_as_fibre := @DepEqSq.projection_lifts.
+  Example dependent_square_as_fibre := @DependentEqualitySquare.projection_lifts.
 
   Section Universes.
     Universes o h i v k. Constraint h <= k. Constraint v <= k.
@@ -102,8 +102,8 @@ Module CategoricalExamples.
     Example projection_square_hom := @equality_pullback_hom.
   End HigherObjects.
 
-  Definition square_into_strict_propositions@{i |} := @EqSq_sind@{i}.
-  Definition cube_into_strict_propositions@{i |} := @EqCube_sind@{i}.
-  Definition square_into_sets@{i m |} := @EqSq_rec@{i m}.
-  Definition cube_into_sets@{i m |} := @EqCube_rec@{i m}.
+  Definition square_into_strict_propositions@{i |} := @EqualitySquare_sind@{i}.
+  Definition cube_into_strict_propositions@{i |} := @EqualityCube_sind@{i}.
+  Definition square_into_sets@{i m |} := @EqualitySquare_rec@{i m}.
+  Definition cube_into_sets@{i m |} := @EqualityCube_rec@{i m}.
 End CategoricalExamples.

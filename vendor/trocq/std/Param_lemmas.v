@@ -159,7 +159,7 @@ Section ChangeRelation.
       (fun a b p => (h a b).1 (into a b p))
       (fun a b r => out a b ((h a b).2 r))
       (fun a b r => Equality.ap (h a b).1 (section a b ((h a b).2 r))
-                    @ Homotopy.isrinv _ (h a b).2 r)).
+                    @ Homotopy.RightInverse.counit _ (h a b).2 r)).
   Defined.
 
 End ChangeRelation.
@@ -204,7 +204,7 @@ Section propRel.
 
   Lemma AR_sym_R : forall (a1 a2 : A), sym_rel AR a1 a2 <->> AR a1 a2.
   Proof.
-    intros a1 a2. refine '(BasicTypes.Sig.pair _ {| Homotopy.rinv := _; Homotopy.isrinv := _ |}).
+    intros a1 a2. refine '(BasicTypes.Sig.pair _ {| Homotopy.RightInverse.inverse := _; Homotopy.RightInverse.counit := _ |}).
     - apply AR_sym.
     - apply AR_sym.
     - intro r. apply AR_irrel.

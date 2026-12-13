@@ -225,8 +225,8 @@ Module Sig.
 
   End LiftGroupoid.
 
-  (* The inverse direction of equiv_sig_eq on two pairs. *)
-  Definition path@{u} {A: Type@{u}} {P: A → Type@{u}}
+  (* The inverse direction of sigma_eq_equiv on two pairs. *)
+  Definition eq_of_lift@{u} {A: Type@{u}} {P: A → Type@{u}}
     {a b: A} {u: P a} {v: P b}
     (p: eq@{u} a b) (d: lift@{u} P p u v):
     (eq@{u} (pair@{u} a u) (pair@{u} b v)).
@@ -234,9 +234,9 @@ Module Sig.
     exact (ProjectionLift.pair_equality P p d).
   Defined.
 
-  Definition ap_pr1_path@{u} {A: Type@{u}} {P: A → Type@{u}}
+  Definition ap_pr1_eq_of_lift@{u} {A: Type@{u}} {P: A → Type@{u}}
     {a b:A} {u: P a} {v: P b} (p: eq@{u} a b) (d: lift@{u} P p u v):
-    (eq@{u} (ap@{u} pr1@{u} (path@{u} p d)) p).
+    (eq@{u} (ap@{u} pr1@{u} (eq_of_lift@{u} p d)) p).
   Proof.
     exact (ProjectionLift.projection_rule P p d).
   Defined.

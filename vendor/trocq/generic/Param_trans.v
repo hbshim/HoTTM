@@ -108,7 +108,7 @@ Definition R_trans_sym {A B C : Type} (R1 : Param00.Rel A B) (R2 : Param00.Rel B
 Proof.
   intros c a.
   unfold sym_rel, R_trans.
-  refine '(BasicTypes.Sig.pair _ {| Homotopy.rinv := _; Homotopy.isrinv := _ |}).
+  refine '(BasicTypes.Sig.pair _ {| Homotopy.RightInverse.inverse := _; Homotopy.RightInverse.counit := _ |}).
   - intros [b [r2 r1]]. exact (b; (r1; r2)).
   - intros [b [r1 r2]]. exact (b; (r2; r1)).
   - intros [b [r2 r1]]; exact idpath.

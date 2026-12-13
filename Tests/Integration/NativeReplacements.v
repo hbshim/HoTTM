@@ -101,7 +101,7 @@ Proof. exact (equiv_inverse (inverse_transport_eq_equiv P p u v)). Qed.
 
 Example check_hset_path_collapsible {A : Type} (c : ∏ x y : A, Collapsible (x = y))
   (x y : A) (p q : x = y) : p = q.
-Proof. exact (based_collapsible_paths x (c x) y p q). Qed.
+Proof. exact (based_collapsible_eq x (c x) y p q). Qed.
 
 Example check_concat_p1_1p {A : Type} {x y : A} (p : x = y)
   : (p · (refl _))%_eq = ((refl _) · p)%_eq.
@@ -121,19 +121,19 @@ Proof. exact (invconcat_to_concatinv p q⁻¹%_eq · rwhisker (Eq.invol q) p⁻�
 
 Example check_inv_VV {A : Type} {x y z : A} (p : y = x) (q : z = y) :
   (p⁻¹ · q⁻¹)⁻¹%_eq = (q · p)%_eq.
-Proof. exact (invconcat_to_concatinv p⁻¹%_eq q⁻¹%_eq · hz2concat (Eq.invol q) (Eq.invol p))%_eq. Qed.
+Proof. exact (invconcat_to_concatinv p⁻¹%_eq q⁻¹%_eq · horizontal_eq_composition (Eq.invol q) (Eq.invol p))%_eq. Qed.
 
 Example check_moveR_Mp {A : Type} {x y z : A} (p : x = z) (q : y = z) (r : y = x) :
   p = (r⁻¹ · q)%_eq → (r · p)%_eq = q.
-Proof. exact (eqv (equiv_map_eq (concat_left_equiv r _) p q)). Qed.
+Proof. exact (Equiv.map (equiv_map_eq (concat_left_equiv r _) p q)). Qed.
 
 Example check_moveR_pM {A : Type} {x y z : A} (p : x = z) (q : y = z) (r : y = x) :
   r = (q · p⁻¹)%_eq → (r · p)%_eq = q.
-Proof. exact (eqv (equiv_map_eq (concat_right_equiv p _) r q)). Qed.
+Proof. exact (Equiv.map (equiv_map_eq (concat_right_equiv p _) r q)). Qed.
 
 Example check_moveR_Vp {A : Type} {x y z : A} (p : x = z) (q : y = z) (r : x = y) :
   p = (r · q)%_eq → (r⁻¹ · p)%_eq = q.
-Proof. exact (eqv (equiv_map_eq (equiv_inverse (concat_left_equiv r _)) p q)). Qed.
+Proof. exact (Equiv.map (equiv_map_eq (equiv_inverse (concat_left_equiv r _)) p q)). Qed.
 
 Example check_moveR_pV {A : Type} {x y z : A} (p : z = x) (q : y = z) (r : y = x) :
   r = (q · p)%_eq → (r · p⁻¹)%_eq = q.
@@ -141,67 +141,67 @@ Proof. exact (@Eq.codiv _ _ _ _ r q p). Qed.
 
 Example check_moveL_Mp {A : Type} {x y z : A} (p : x = z) (q : y = z) (r : y = x) :
   (r⁻¹ · q)%_eq = p → q = (r · p)%_eq.
-Proof. exact (eqv (eq_equiv_map (concat_left_equiv r _) p q)). Qed.
+Proof. exact (Equiv.map (eq_equiv_map (concat_left_equiv r _) p q)). Qed.
 
 Example check_moveL_pM {A : Type} {x y z : A} (p : x = z) (q : y = z) (r : y = x) :
   (q · p⁻¹)%_eq = r → q = (r · p)%_eq.
-Proof. exact (eqv (eq_equiv_map (concat_right_equiv p _) r q)). Qed.
+Proof. exact (Equiv.map (eq_equiv_map (concat_right_equiv p _) r q)). Qed.
 
 Example check_moveL_1M {A : Type} {x y : A} (p q : x = y) :
   (p · q⁻¹)%_eq = (refl _) → p = q.
-Proof. exact (eqv (check_equiv_moveL_1M p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveL_1M p q)). Qed.
 
 Example check_moveL_M1 {A : Type} {x y : A} (p q : x = y) :
   (q⁻¹ · p)%_eq = (refl _) → p = q.
-Proof. exact (eqv (check_equiv_moveL_M1 p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveL_M1 p q)). Qed.
 
 Example check_moveL_1V {A : Type} {x y : A} (p : x = y) (q : y = x) :
   (p · q)%_eq = (refl _) → p = q⁻¹%_eq.
-Proof. exact (eqv (check_equiv_moveL_1V p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveL_1V p q)). Qed.
 
 Example check_moveL_V1 {A : Type} {x y : A} (p : x = y) (q : y = x) :
   (q · p)%_eq = (refl _) → p = q⁻¹%_eq.
-Proof. exact (eqv (check_equiv_moveL_V1 p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveL_V1 p q)). Qed.
 
 Example check_moveR_M1 {A : Type} {x y : A} (p q : x = y) :
   (refl _) = (p⁻¹ · q)%_eq → p = q.
-Proof. exact (eqv (check_equiv_moveR_M1 p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveR_M1 p q)). Qed.
 
 Example check_moveR_1M {A : Type} {x y : A} (p q : x = y) :
   (refl _) = (q · p⁻¹)%_eq → p = q.
-Proof. exact (eqv (check_equiv_moveR_1M p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveR_1M p q)). Qed.
 
 Example check_moveR_1V {A : Type} {x y : A} (p : x = y) (q : y = x) :
   (refl _) = (q · p)%_eq → p⁻¹%_eq = q.
-Proof. exact (eqv (check_equiv_moveR_1V p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveR_1V p q)). Qed.
 
 Example check_moveR_V1 {A : Type} {x y : A} (p : x = y) (q : y = x) :
   (refl _) = (p · q)%_eq → p⁻¹%_eq = q.
-Proof. exact (eqv (check_equiv_moveR_V1 p q)). Qed.
+Proof. exact (Equiv.map (check_equiv_moveR_V1 p q)). Qed.
 
 Example check_moveR_transport_p {A : Type} (P : A → Type) {x y : A}
   (p : x = y) (u : P x) (v : P y)
   : u = (transport P p⁻¹%_eq v) → (transport P p u) = v.
-Proof. exact (eqv (transport_eq_equiv P p u v)). Qed.
+Proof. exact (Equiv.map (transport_eq_equiv P p u v)). Qed.
 
 Example check_moveR_transport_V {A : Type} (P : A → Type) {x y : A}
   (p : y = x) (u : P x) (v : P y)
   : u = (transport P p v) → (transport P p⁻¹%_eq u) = v.
-Proof. exact (eqv (inverse_transport_eq_equiv P p u v)). Qed.
+Proof. exact (Equiv.map (inverse_transport_eq_equiv P p u v)). Qed.
 
 Example check_moveL_transport_V {A : Type} (P : A → Type) {x y : A}
   (p : x = y) (u : P x) (v : P y)
   : (transport P p u) = v → u = (transport P p⁻¹%_eq v).
-Proof. exact (eqvInv (transport_eq_equiv P p u v)). Qed.
+Proof. exact (Equiv.inverse (transport_eq_equiv P p u v)). Qed.
 
 Example check_moveL_transport_p {A : Type} (P : A → Type) {x y : A}
   (p : y = x) (u : P x) (v : P y)
   : (transport P p⁻¹%_eq u) = v → u = (transport P p v).
-Proof. exact (eqvInv (inverse_transport_eq_equiv P p u v)). Qed.
+Proof. exact (Equiv.inverse (inverse_transport_eq_equiv P p u v)). Qed.
 
-Example check_path_in_class_of {A} (R : PropRelation A A) (z : SetQuotient (λ x y ↦ hProp.type (R x y))) (b : A) :
+Example check_path_in_class_of {A} (R : PropRelation A A) (z : SetQuotient (λ x y ↦ HProp.carrier (R x y))) (b : A) :
   quotient_class R z b → z=quot b.
-Proof. exact (eqv (id_equiv (z=quot b))). Qed.
+Proof. exact (Equiv.map (id_equiv (z=quot b))). Qed.
 
 Example check_seq_pair_shift {X : Nat.Nat@{Set} → Type}
   (s : ∏ n, X n → X (Nat.succ n)) (p : ∑ n, X n) : ∑ n, X n.
@@ -313,23 +313,23 @@ Proof. exact (eq_translation_equiv (Eq.unit p)⁻¹%_eq (Eq.counit q)). Qed.
 
 Example check_moveR_moveL_transport_V {A : Type} (P : A → Type) {x y : A}
            (p : x = y) (u : P x) (v : P y) (q : transport P p u = v)
-  : eqv (transport_eq_equiv P p u v) (eqvInv (transport_eq_equiv P p u v) q) = q.
-Proof. exact (eqvCounit (transport_eq_equiv P p u v) q). Qed.
+  : Equiv.map (transport_eq_equiv P p u v) (Equiv.inverse (transport_eq_equiv P p u v) q) = q.
+Proof. exact (Equiv.counit (transport_eq_equiv P p u v) q). Qed.
 
 Example check_moveL_moveR_transport_p {A : Type} (P : A → Type) {x y : A}
            (p : x = y) (u : P x) (v : P y) (q : u = transport P p⁻¹%_eq v)
-  : eqvInv (transport_eq_equiv P p u v) (eqv (transport_eq_equiv P p u v) q) = q.
-Proof. exact ((eqvUnit (transport_eq_equiv P p u v) q)⁻¹%_eq). Qed.
+  : Equiv.inverse (transport_eq_equiv P p u v) (Equiv.map (transport_eq_equiv P p u v) q) = q.
+Proof. exact ((Equiv.unit (transport_eq_equiv P p u v) q)⁻¹%_eq). Qed.
 
 Example check_moveR_moveL_transport_p {A : Type} (P : A → Type) {x y : A}
            (p : y = x) (u : P x) (v : P y) (q : transport P p⁻¹%_eq u = v)
-  : eqv (inverse_transport_eq_equiv P p u v) (eqvInv (inverse_transport_eq_equiv P p u v) q) = q.
-Proof. exact (eqvCounit (inverse_transport_eq_equiv P p u v) q). Qed.
+  : Equiv.map (inverse_transport_eq_equiv P p u v) (Equiv.inverse (inverse_transport_eq_equiv P p u v) q) = q.
+Proof. exact (Equiv.counit (inverse_transport_eq_equiv P p u v) q). Qed.
 
 Example check_moveL_moveR_transport_V {A : Type} (P : A → Type) {x y : A}
            (p : y = x) (u : P x) (v : P y) (q : u = transport P p v)
-  : eqvInv (inverse_transport_eq_equiv P p u v) (eqv (inverse_transport_eq_equiv P p u v) q) = q.
-Proof. exact ((eqvUnit (inverse_transport_eq_equiv P p u v) q)⁻¹%_eq). Qed.
+  : Equiv.inverse (inverse_transport_eq_equiv P p u v) (Equiv.map (inverse_transport_eq_equiv P p u v) q) = q.
+Proof. exact ((Equiv.unit (inverse_transport_eq_equiv P p u v) q)⁻¹%_eq). Qed.
 
 Example check_pr1_path {A} {P : A → Type} {s t : ∑ x, P x} (p : s=t) : s.1=t.1.
 Proof. exact (ap Sig.pr1 p). Qed.
@@ -352,8 +352,8 @@ Example check_trunc_carrier_member {n X} (h : truncated n X) (Z : type_component
 Proof. exact (component_carrier_truncated h Z). Qed.
 
 Example check_equiv_iff_prop {A B : Type} (h : ∏ x y : A, x = y) (k : ∏ x y : B, x = y) (d : A ↔ B) : A ≃ B :=
-  Logic.iff_hprop_eq_equiv {| hProp.type := A; hProp.witness := h |}
-    {| hProp.type := B; hProp.witness := k |} d.
+  Logic.iff_hprop_eq_equiv {| HProp.carrier := A; HProp.witness := h |}
+    {| HProp.carrier := B; HProp.witness := k |} d.
 
 Example check_pack_prod {A B} (P : A × B → Type) (s : A × B) : P s → P (s.1,s.2) :=
   transport P (sigma_eta s).
@@ -372,7 +372,7 @@ Example check_eta3_sigma {A} {B : A → Type} {C : ∏ a, B a → Type}
 Module DecisionCompletion.
   Derive Completions DecidablePropositions.DecidableProp.DecidableProp.
   Example remaining_law (A : Type) (d : Decidability.decidable A) :
-    dec_value_completion A d = DecidablePropositions.DecidableProp.pred A d := refl _.
+    decision_completion A d = DecidablePropositions.DecidableProp.pred A d := refl _.
   Example completed_decision (A : Type) (d : Decidability.decidable A) :
-    DecidablePropositions.DecidableProp.pred A d = Logic.isProp A := refl _.
+    DecidablePropositions.DecidableProp.pred A d = Logic.is_prop A := refl _.
 End DecisionCompletion.

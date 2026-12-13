@@ -8,9 +8,9 @@ Local Definition eq_dom_rect@{i m h | m < h} :=
   typefamily_on_eqs_unbased_to_based@{i m} eq_rect@{i m}.
 Local Arguments eq_dom_rect [A] a Q _ b q.
 
-Local Definition based_path_contr {A:Type} (x:A) : Contr.
+Local Definition based_equalities_are_contractible {A:Type} (x:A) : ContractibleType.
 Proof.
-  refine '{| contr := ∑ (y:A), x = y; contr_base := (x, refl x); iscontr := _ |}.
+  refine '{| ContractibleType.carrier := ∑ (y:A), x = y; ContractibleType.center := (x, refl x); ContractibleType.contraction := _ |}.
   intros s. elim s. intros y p.
   revert y p. apply (eq_dom_rect x). exact (refl _).
 Defined.
@@ -18,7 +18,7 @@ Defined.
 Theorem funext {A:Type} {B:A→Type} {f g: ∏ (x:A), B x}: (f ∼ g) → (f = g).
 Proof.
   intros h.
-  pose (H := @funext_weak A (λ x ↦ based_path_contr (f x))).
+  pose (H := @funext_weak A (λ x ↦ based_equalities_are_contractible (f x))).
   exact (ap (λ (s:∏ (x:A), ∑ (y:B x), f x = y) x ↦ (s x).1)
     ((H.2 (λ x ↦ (f x, refl (f x))))⁻¹ · H.2 (λ x ↦ (g x, h x)))%_eq).
 Defined.
@@ -42,7 +42,7 @@ Section FunctionExtensionality.
   Theorem happly_funext {g : ∏ x : A, B x} (h : f ∼ g) :
     happly (funext h) = h.
   Proof.
-    pose (H := @funext_weak A (λ x ↦ based_path_contr (f x))).
+    pose (H := @funext_weak A (λ x ↦ based_equalities_are_contractible (f x))).
     pose (s := (λ x ↦ (g x, h x)) : based_section).
     exact (happly_project_section s ((H.2 reflexive_section)⁻¹ · H.2 s)%_eq).
   Defined.
@@ -51,13 +51,13 @@ Section FunctionExtensionality.
     funext (happly p) = p.
   Proof.
     revert g p. apply (eq_dom_rect f).
-    pose (H := @funext_weak A (λ x ↦ based_path_contr (f x))).
+    pose (H := @funext_weak A (λ x ↦ based_equalities_are_contractible (f x))).
     exact (ap (ap project_section) (Eq.linv (H.2 reflexive_section))).
   Defined.
 End FunctionExtensionality.
 
 Definition equiv_funext {A : Type} {B : A → Type} (f g : ∏ x, B x) : (f = g) ≃ (f ∼ g) :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := happly; QuasiInvertibleMap.inv := funext;
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := happly; QuasiInvertibleMap.inverse := funext;
                       QuasiInvertibleMap.unit := λ p ↦ (funext_happly f p)⁻¹%_eq; QuasiInvertibleMap.counit := happly_funext f |}.
 
 Definition funext_eq@{i j k h | i <= k, j <= k, k < h}
@@ -72,10 +72,10 @@ Definition sigma_fiber_eq@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h}
 
 (* The two operations in the original sethood proof are checked against
    their frozen definitions in Conversion below. *)
-Definition forall_is_set {A : Type} {B : A → Type} (h : ∏ x, isSet (B x)) : isSet (∏ x, B x).
+Definition forall_is_set {A : Type} {B : A → Type} (h : ∏ x, is_set (B x)) : is_set (∏ x, B x).
 Proof.
   intros f g p q. apply (equiv_injective (Equivalence.happly_equivalence f g)).
-  apply Equivalence.path_from_homotopy. intro x. apply h.
+  apply Equivalence.eq_of_homotopy. intro x. apply h.
 Defined.
 
 End Previous.
@@ -86,10 +86,10 @@ Section Conversion.
   Context {A : Type@{i}} {B : A → Type@{j}} (f g : ∏ x : A, B x).
   Local Notation witness := (funext_equiv@{i j k h} f g).
 
-  Example forward_function : eqv witness = @Previous.funext@{i j k h h} A B f g := refl _.
+  Example forward_function : Equiv.map witness = @Previous.funext@{i j k h h} A B f g := refl _.
   Example forward_open (v : f ∼ g) : witness v = Previous.funext@{i j k h h} v := refl _.
-  Example inverse_function : eqvInv witness = @happly@{i j k} A B f g := refl _.
-  Example inverse_open (p : f = g) : eqvInv witness p = happly@{i j k} p := refl _.
+  Example inverse_function : Equiv.inverse witness = @happly@{i j k} A B f g := refl _.
+  Example inverse_open (p : f = g) : Equiv.inverse witness p = happly@{i j k} p := refl _.
 
   Example evaluation_proof : @happly_funext@{i j k h} A B f g =
     @Previous.happly_funext@{i j k h h} A B f g := refl _.
@@ -121,19 +121,19 @@ Example sigma_families@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h} :
    extensionality witness lies below s. At matching levels the proofs compute
    alike. Uniqueness of sethood compares independently instantiated proofs. *)
 Definition function_sethood_at_outer@{i j s k u | i <= k, j <= k, k <= s, k < u}
-  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, isSet@{j} (B x)) : isSet@{s} (∏ x, B x) :=
+  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, is_set@{j} (B x)) : is_set@{s} (∏ x, B x) :=
   @forall_is_set@{i j k u} A B h.
 
 Example function_sethood@{i j s w | i <= s, j <= s, s < w}
-  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, isSet@{j} (B x)) :
+  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, is_set@{j} (B x)) :
   @forall_is_set@{i j s w} A B h = @Previous.forall_is_set@{i j s s w w} A B h := refl _.
 
 Example function_sethood_independent@{i j s k u w | i <= k, j <= k, k <= s, k < u, s < w}
-  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, isSet@{j} (B x)) :
+  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, is_set@{j} (B x)) :
   @forall_is_set@{i j s w} A B h = @Previous.forall_is_set@{i j s k u w} A B h.
 Proof.
   apply (prop_valued_pi_is_prop (λ f ↦ prop_valued_pi_is_prop
-    (λ g ↦ hProp.witness (hPropEq_is_hProp (f = g))))).
+    (λ g ↦ HProp.witness (propositionality_prop (f = g))))).
 Defined.
 
 (* The outer path level s may exceed both the pointwise level k and the

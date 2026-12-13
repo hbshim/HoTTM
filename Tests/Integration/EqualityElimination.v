@@ -30,7 +30,7 @@ Defined.
 Example selected_ap_id_agrees {A : Type} (x y : A) (p : x = y) :
   selected_ap_id p = ap_id p := refl _.
 
-(* Equivalence.based_path_contr uses the based rule. Here both motives
+(* Equivalence.based_equalities_are_contractible uses the based rule. Here both motives
    check, so the proof explicitly selects the fixed initial endpoint. *)
 Definition selected_contraction {A : Type} (x y : A) (p : x = y) :
   (x, refl x) = (y, p) :> (∑ z : A, x = z).

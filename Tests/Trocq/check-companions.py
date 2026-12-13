@@ -53,7 +53,7 @@ Proof. trocq_path (Producer.selected first second) in x as y. exact y. Defined.
 Example imported_body {{A B : Type}} (first second : A ≃ B) :
   Producer.selected_equiv first second = {witness} := refl _.
 Example imported_computes {{A B : Type}} (first second : A ≃ B) (x : A) :
-  imported first second x = eqv {witness} x := refl _.
+  imported first second x = Equiv.map {witness} x := refl _.
 """)
             print(f"Recompiling Producer and Consumer with the {witness} equivalence.", file=log, flush=True)
             for source in ("Producer.v", "Consumer.v"):

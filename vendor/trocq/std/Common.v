@@ -42,15 +42,15 @@ Module SplitInj.
 Section SplitInj.
 Universe i.
 Context {A B : Type@{i}}.
-Definition fromParam (R : Param2a2b.Rel@{i} A B) : Homotopy.LeftInverse (map R) :=
-  {| Homotopy.linv := comap R;
-     Homotopy.islinv := fun a => (R_in_comap R _ _ (map_in_R R _ _ idpath))^ |}.
+Definition fromParam (R : Param2a2b.Rel@{i} A B) : Homotopy.LeftInverse.LeftInverse (map R) :=
+  {| Homotopy.LeftInverse.inverse := comap R;
+     Homotopy.LeftInverse.unit := fun a => (R_in_comap R _ _ (map_in_R R _ _ idpath))^ |}.
 
 Section to.
-Context {f : A -> B} (s : Homotopy.LeftInverse f).
-Let g := @Homotopy.linv _ _ f s.
+Context {f : A -> B} (s : Homotopy.LeftInverse.LeftInverse f).
+Let g := @Homotopy.LeftInverse.inverse _ _ f s.
 Let section_in_retract b a (p : f a = b) : g b = a :=
-  Equality.transport (fun y => g y = a) p (Homotopy.islinv f s a)^.
+  Equality.transport (fun y => g y = a) p (Homotopy.LeftInverse.unit f s a)^.
 
 Definition toParam : Param42b.Rel@{i} A B :=
   @Param42b.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
@@ -66,15 +66,15 @@ Module SplitSurj.
 Section SplitSurj.
 Universe i.
 Context {A B : Type@{i}}.
-Definition fromParam (R : Param2b2a.Rel@{i} A B) : Homotopy.RightInverse (map R) :=
-  {| Homotopy.rinv := comap R;
-     Homotopy.isrinv := fun b => R_in_map R _ _ (comap_in_R R _ _ idpath) |}.
+Definition fromParam (R : Param2b2a.Rel@{i} A B) : Homotopy.RightInverse.RightInverse (map R) :=
+  {| Homotopy.RightInverse.inverse := comap R;
+     Homotopy.RightInverse.counit := fun b => R_in_map R _ _ (comap_in_R R _ _ idpath) |}.
 
 Section to.
-Context {f : A -> B} (s : Homotopy.RightInverse f).
-Let g := @Homotopy.rinv _ _ f s.
+Context {f : A -> B} (s : Homotopy.RightInverse.RightInverse f).
+Let g := @Homotopy.RightInverse.inverse _ _ f s.
 Let section_in_retract b a (p : g b = a) : f a = b :=
-  Equality.transport (fun x => f x = b) p (Homotopy.isrinv f s b).
+  Equality.transport (fun x => f x = b) p (Homotopy.RightInverse.counit f s b).
 
 Definition toParam : Param42a.Rel@{i} A B :=
   @Param42a.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
@@ -90,21 +90,21 @@ End SplitSurj.
    Its native triangle is exactly what the reverse Map4 section needs. *)
 Section EquivalenceGraph.
   Universe i.
-  Context {A B : Type@{i}} (e : Equivalence.Equiv A B).
-  Let f := Equivalence.eqv e.
-  Let g := Equivalence.eqvInv e.
+  Context {A B : Type@{i}} (e : Equivalence.Equiv.Equiv A B).
+  Let f := Equivalence.Equiv.map e.
+  Let g := Equivalence.Equiv.inverse e.
   Let from_inverse b a (q : g b = a) : f a = b :=
-    Equality.ap f q^ @ Equivalence.eqvCounit e b.
+    Equality.ap f q^ @ Equivalence.Equiv.counit e b.
   Let to_inverse b a (p : f a = b) : g b = a :=
-    Equality.transport (fun y => g y = a) p (Equivalence.eqvUnit e a)^.
+    Equality.transport (fun y => g y = a) p (Equivalence.Equiv.unit e a)^.
 
   Let inverse_section b a (p : f a = b) : from_inverse b a (to_inverse b a p) = p.
   Proof.
     revert b p. apply (Equality.eq_dom_rect (f a)).
-    exact (Equality.ap (fun q => Equality.ap f q @ Equivalence.eqvCounit e (f a))
-                       (Equality.Eq.invol (Equivalence.eqvUnit e a))
-           @ Equality.ap (fun q => q @ Equivalence.eqvCounit e (f a)) (Equivalence.eqvRCoh e a)
-           @ Equality.Eq.linv (Equivalence.eqvCounit e (f a))).
+    exact (Equality.ap (fun q => Equality.ap f q @ Equivalence.Equiv.counit e (f a))
+                       (Equality.Eq.invol (Equivalence.Equiv.unit e a))
+           @ Equality.ap (fun q => q @ Equivalence.Equiv.counit e (f a)) (Equivalence.Equiv.right_coherence e a)
+           @ Equality.Eq.linv (Equivalence.Equiv.counit e (f a))).
   Defined.
 
   Definition equiv_to_param : Param44.Rel@{i} A B :=

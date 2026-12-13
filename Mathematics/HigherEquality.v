@@ -5,7 +5,7 @@
 From HoTTM.Mathematics Require Export Transport.
 
 Definition horizontal_rinv {A : Type} {x y : A} (p q : x = y) (r : p = q) :
-  (hz2concat r (ap Eq.inv r) · Eq.rinv q)%_eq = Eq.rinv p.
+  (horizontal_eq_composition r (ap Eq.inv r) · Eq.rinv q)%_eq = Eq.rinv p.
 Proof.
   elim r using eq_rect.
   clear p q r.
@@ -17,7 +17,7 @@ Proof.
 Defined.
 
 Definition horizontal_linv {A : Type} {x y : A} (p q : x = y) (r : p = q) :
-  (hz2concat (ap Eq.inv r) r · Eq.linv q)%_eq = Eq.linv p.
+  (horizontal_eq_composition (ap Eq.inv r) r · Eq.linv q)%_eq = Eq.linv p.
 Proof.
   elim r using eq_rect.
   clear p q r.
@@ -29,7 +29,7 @@ Proof.
 Defined.
 
 Definition horizontal_emap_rinv {A B : Type} (f : A → B) {x y : A} (p : x = y) (q : f x = f y) (r : ap f p = q) :
-  (ap_right_difference f p p · (hz2concat r (ap Eq.inv r) · Eq.rinv q))%_eq = ap (ap f) (Eq.rinv p).
+  (ap_right_difference f p p · (horizontal_eq_composition r (ap Eq.inv r) · Eq.rinv q))%_eq = ap (ap f) (Eq.rinv p).
 Proof.
   revert q r.
   apply (eq_dom_rect (ap f p)).
@@ -40,7 +40,7 @@ Proof.
 Defined.
 
 Definition horizontal_emap_linv {A B : Type} (f : A → B) {x y : A} (p : x = y) (q : f x = f y) (r : ap f p = q) :
-  (ap_left_difference f p p · (hz2concat (ap Eq.inv r) r · Eq.linv q))%_eq = ap (ap f) (Eq.linv p).
+  (ap_left_difference f p p · (horizontal_eq_composition (ap Eq.inv r) r · Eq.linv q))%_eq = ap (ap f) (Eq.linv p).
 Proof.
   revert q r.
   apply (eq_dom_rect (ap f p)).
@@ -83,7 +83,7 @@ Proof.
 Defined.
 
 Definition horizontal_cancel_left {A : Type} {x y z : A} {p p' : x = y} {q q' : y = z}
-  (a : p = p') (r s : q = q') : hz2concat a r = hz2concat a s → r = s.
+  (a : p = p') (r s : q = q') : horizontal_eq_composition a r = horizontal_eq_composition a s → r = s.
 Proof.
   revert r s.
   elim a using eq_rect.
@@ -98,7 +98,7 @@ Proof.
 Defined.
 
 Definition horizontal_cancel_right {A : Type} {x y z : A} {p p' : x = y} {q q' : y = z}
-  (a b : p = p') (s : q = q') : hz2concat a s = hz2concat b s → a = b.
+  (a b : p = p') (s : q = q') : horizontal_eq_composition a s = horizontal_eq_composition b s → a = b.
 Proof.
   elim s using eq_rect.
   clear q q' s.
@@ -108,7 +108,7 @@ Proof.
   clear y z q.
   intros z.
   intros x p p' a b h.
-  assert (k : ∏ v : p = p', hz2concat v (refl (refl z)) = rwhisker v (refl z)).
+  assert (k : ∏ v : p = p', horizontal_eq_composition v (refl (refl z)) = rwhisker v (refl z)).
   { intro v.
   revert a b h.
   elim v using eq_rect.
@@ -361,7 +361,7 @@ Proof.
 Defined.
 
 Definition apd_two_const {A B : Type} (f : A → B) {x y : A} {p q : x = y} (r : p = q) :
-  apd_congruence f r = (lower_beta f p · hz2concat (transport_constant_congruence r (f x)) (ap (ap f) r)
+  apd_congruence f r = (lower_beta f p · horizontal_eq_composition (transport_constant_congruence r (f x)) (ap (ap f) r)
     · (Eq.assoc _ _ _)⁻¹ · lwhisker (transport_congruence (λ _ : A ↦ B) r (f x)) (lower_beta f q)⁻¹%_eq)%_eq.
 Proof.
   elim r using eq_rect.

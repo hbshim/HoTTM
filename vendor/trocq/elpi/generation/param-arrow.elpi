@@ -119,9 +119,9 @@ generate-param-arrow (pc M N as Class) Ui Uj Li Lj Lk :-
   ),
   BaseName is "Param" ^ MStr ^ NStr ^ "_arrow",
   if (param-class.requires-axiom Class)
-    (coq.locate "FunextPath" Path,
+    (coq.locate "funext_rule" Path,
      if (M = map4 ; N = map4)
-       (coq.locate "FunextBeta" Beta,
+       (coq.locate "funext_beta_rule" Beta,
         Decl = fun `ext` (pglobal Path UIijk) ext\
                fun `outer` (pglobal Path UIikk) outer\
                fun `beta` (app [pglobal Beta UIijk, ext]) beta\

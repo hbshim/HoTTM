@@ -29,7 +29,7 @@ Example encode_is_map : automatic_encode = LowBit.encode := refl _.
 Example decode_is_inverse : automatic_decode = LowBit.decode := refl _.
 Example inverse_is_decode : inverse_decode = LowBit.decode := refl _.
 Example inverse_from_unary : inverse_encode = LowBit.encode := refl _.
-Example checked_inverse : path_relation (LowBit.representation⁻¹%_eq) =
+Example checked_inverse : eq_relation (LowBit.representation⁻¹%_eq) =
     Param44_sym _ _ (equiv_to_param LowBit.representation_equiv) :=
   equiv_to_param_inverse_graph LowBit.representation_equiv.
 Fail Check LowBit.representation_equiv_inv.
@@ -82,7 +82,7 @@ Module UsePaths (S : Endpoints).
   Module Instantiated := Paths S.
   Definition moved (x : S.A) : S.B.
   Proof. trocq_path Instantiated.named in x as y. exact y. Defined.
-  Example substituted_companion (x : S.A) : moved x = eqv S.e x := refl _.
+  Example substituted_companion (x : S.A) : moved x = Equiv.map S.e x := refl _.
 End UsePaths.
 
 Section Direction.
@@ -99,23 +99,23 @@ Section Direction.
   Proof. trocq_path ((First.named e)⁻¹%_eq). exact a. Defined.
   Definition inverse_left_goal (b : B) : A.
   Proof. trocq_path ((First.named e)⁻¹%_eq). exact b. Defined.
-  Example left_is_inverse (b : B) : left_goal b = eqvInv e b := refl _.
-  Example right_is_forward (a : A) : right_goal a = eqv e a := refl _.
-  Example inverse_goal_computes (a : A) : inverse_goal a = eqv e a := refl _.
-  Example inverse_left_computes (b : B) : inverse_left_goal b = eqvInv e b := refl _.
+  Example left_is_inverse (b : B) : left_goal b = Equiv.inverse e b := refl _.
+  Example right_is_forward (a : A) : right_goal a = Equiv.map e a := refl _.
+  Example inverse_goal_computes (a : A) : inverse_goal a = Equiv.map e a := refl _.
+  Example inverse_left_computes (b : B) : inverse_left_goal b = Equiv.inverse e b := refl _.
   Definition arrow_goal (g : B → B) : A → A.
   Proof. trocq_path (First.named e). exact g. Defined.
   Example arrow_goal_computes (g : B → B) :
-    arrow_goal g = (fun a => eqvInv e (g (eqv e a))) := refl _.
+    arrow_goal g = (fun a => Equiv.inverse e (g (Equiv.map e a))) := refl _.
 
   Definition qualified_map (b : B) : A.
   Proof. trocq_path (Second.named e) in b as a. exact a. Defined.
-  Example qualified_computes (b : B) : qualified_map b = eqvInv e b := refl _.
+  Example qualified_computes (b : B) : qualified_map b = Equiv.inverse e b := refl _.
 
   Definition explicit_override (other : A ≃ B) (k : First.named e = ua other) (a : A) : B.
   Proof. trocq_path (First.named e) using other by k in a as b. exact b. Defined.
   Example override_computes (other : A ≃ B) (k : First.named e = ua other) (a : A) :
-    explicit_override other k a = eqv other a := refl _.
+    explicit_override other k a = Equiv.map other a := refl _.
 
   Definition mixed_endpoints (f : A → B) : B → B.
   Proof.
@@ -123,7 +123,7 @@ Section Direction.
     trocq_path (First.named e) using e in f as g. exact g.
   Defined.
   Example override_mixed_computes (f : A → B) :
-    mixed_endpoints f = (fun b => f (eqvInv e b)) := refl _.
+    mixed_endpoints f = (fun b => f (Equiv.inverse e b)) := refl _.
 End Direction.
 
 Section Endomorphism.
@@ -134,10 +134,10 @@ Section Endomorphism.
     Fail trocq_path (First.named e) in a as b.
     trocq_path (First.named e) using e. exact a.
   Defined.
-  Example choose_inverse_computes (a : A) : choose_inverse a = eqvInv e a := refl _.
+  Example choose_inverse_computes (a : A) : choose_inverse a = Equiv.inverse e a := refl _.
   Definition choose_forward (a : A) : A.
   Proof. trocq_path ((First.named e)⁻¹%_eq) using e. exact a. Defined.
-  Example choose_forward_computes (a : A) : choose_forward a = eqv e a := refl _.
+  Example choose_forward_computes (a : A) : choose_forward a = Equiv.map e a := refl _.
 End Endomorphism.
 
 Module Lifecycle.
@@ -189,7 +189,7 @@ Section High.
   Definition high_auto (A : Type@{i}) (B : Type@{j}) (e : A ≃ B) (a : A) : B.
   Proof. trocq_path (high_named A B e) in a as b. exact b. Defined.
   Example high_auto_computes (A : Type@{i}) (B : Type@{j}) (e : A ≃ B) (a : A) :
-    high_auto A B e a = eqv e a := refl _.
+    high_auto A B e a = Equiv.map e a := refl _.
 End High.
 
 Univalence Definition choose_at@{i k + | i < k +}
@@ -203,11 +203,11 @@ Section Instances.
   Proof.
     trocq_path (choose_at@{i k a b u} A B choose) in x as low.
     trocq_path (choose_at@{j k a b u} A B choose) in x as high.
-    Fail assert (same : low = eqv (choose Type@{j}) x) by exact (refl _).
+    Fail assert (same : low = Equiv.map (choose Type@{j}) x) by exact (refl _).
     exact (low, high).
   Defined.
   Example instance_pair_computes (x : A) :
-    instance_pair x = (eqv (choose Type@{i}) x, eqv (choose Type@{j}) x) := refl _.
+    instance_pair x = (Equiv.map (choose Type@{i}) x, Equiv.map (choose Type@{j}) x) := refl _.
 End Instances.
 
 Elpi audit_paths "automatic_split" "equiv_to_param" "DeMorgan.split_refutation_equiv" "map".

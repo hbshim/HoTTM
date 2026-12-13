@@ -25,7 +25,7 @@ Function extensionality uses a common function-space level and a higher level fo
 | Declaration | Universe instance | Constraints |
 | --- | --- | --- |
 | `idtoequiv` | `@{i h}` | i < h |
-| `Fiber.equiv_path` | `@{i j k}` | i, j ≤ k |
+| `Fiber.eq_equiv` | `@{i j k}` | i, j ≤ k |
 | `funext_weak` | `@{i j k c h t}` | i, j ≤ k ≤ c, c < h and k < t |
 | `funext_equiv`, `funext`, `happly_funext`, `funext_happly` | `@{i j k h}` | i, j ≤ k and k < h |
 

@@ -225,7 +225,7 @@ Definition tR_sym  (A A' : Type) (AR : A -> A' -> Type) (n n' : nat) (nR : natR 
    (v' : t A' n') (v : t A n) :
       sym_rel (tR A A' AR n n' nR) v' v <->> tR A' A (sym_rel AR) n' n (Nat_sym _ _ nR) v' v.
 Proof.
-  refine '(BasicTypes.Sig.pair _ {| Homotopy.rinv := _; Homotopy.isrinv := _ |}).
+  refine '(BasicTypes.Sig.pair _ {| Homotopy.RightInverse.inverse := _; Homotopy.RightInverse.counit := _ |}).
   - intro r. exact (tR_sym_t AR nR (tR_sym_f (sym_rel AR) _ r)).
   - apply tR_sym_f.
   - intro vR. exact (tR_sym_fK AR nR v v' vR).

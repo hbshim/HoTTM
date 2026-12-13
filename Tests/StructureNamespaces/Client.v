@@ -138,15 +138,15 @@ From HoTTMNamespaceTests Require Import Naming.
 (* Compare the default outputs in a client of the minimal two-field interface.
    Standalone derivation uses this module, even for an imported inductive. *)
 Module ComparePredicates.
-  Derive Predicates hProp.
+  Derive Predicates HProp.
   Example both_families_compute@{u v | u < v} :
-    @Equality.eq@{v} (Type@{u} → Type@{u}) type_pred@{u} witness_pred@{u} := refl _.
+    @Equality.eq@{v} (Type@{u} → Type@{u}) carrier_pred@{u} witness_pred@{u} := refl _.
   Example predicate_computes@{u v | u < v} :
-    @Equality.eq@{v} (Type@{u} → Type@{u}) witness_pred@{u} hProp.pred@{u} := refl _.
-  Example imported_witness (P : hProp) (x y : P) : x = y := hProp.witness P x y.
+    @Equality.eq@{v} (Type@{u} → Type@{u}) witness_pred@{u} HProp.pred@{u} := refl _.
+  Example imported_witness (P : HProp) (x y : P) : x = y := HProp.witness P x y.
 End ComparePredicates.
-Check hProp.type_pred.
-Fail Check hProp.witness_pred.
+Check HProp.carrier_pred.
+Fail Check HProp.witness_pred.
 Fail Check PointedRelation.property_pred.
 
 Module CompareCompletions.

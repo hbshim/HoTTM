@@ -79,7 +79,7 @@ Fail Higher Inductive Truncated := {
 }.
 Fail Higher Inductive Square := {
   { p : Square }; a : p = p :> Square; b : p = p :> Square;
-  surf : EqSq b a a b :> Square;
+  surf : EqualitySquare b a a b :> Square;
 }.
 Fail Higher Inductive HigherLine := {
   { p : HigherLine }; a : p = p :> HigherLine; cell : a = a :> HigherLine;

@@ -1,0 +1,28 @@
+/* Declaration blocks in mathematical reference notes, including Live Preview. */
+.hottm-math-reference .callout[data-callout="hottm-declaration"] {
+  --callout-color: var(--mono-rgb-100);
+  --callout-icon: none;
+  background: transparent;
+  box-shadow: none;
+  border-inline-start: 2px solid var(--background-modifier-border);
+  padding: .1em .8em;
+  margin-block: .45em;
+}
+.hottm-math-reference .callout[data-callout="hottm-declaration"] .callout-title {
+  font-size: var(--font-smallest);
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+}
+.hottm-math-reference .callout[data-callout="hottm-declaration"] .callout-content {
+  font-family: var(--font-text);
+  font-variant-ligatures: none;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.hottm-math-reference .callout[data-callout="hottm-declaration"] .callout-content p {
+  margin-block: .35em;
+}
+.hottm-math-reference .callout[data-callout="hottm-declaration"] .internal-link {
+  white-space: nowrap;
+}

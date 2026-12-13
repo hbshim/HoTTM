@@ -3,29 +3,29 @@
 From HoTTM.Mathematics.Topology Require Export ProductBases ProjectionExample Attaching.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
 
-Definition discrete_space (X : Type) (s : isSet X) : TopologicalSpace :=
-  {| points := X; points_set := s; topology := discrete X |}.
+Definition discrete_space (X : Type) (s : is_set X) : TopologicalSpace :=
+  {| TopologicalSpace.carrier := X; TopologicalSpace.carrier_set := s; topology := discrete X |}.
 
-Definition indiscrete_space (X : Type) (s : isSet X) : TopologicalSpace :=
-  {| points := X; points_set := s; topology := indiscrete X |}.
+Definition indiscrete_space (X : Type) (s : is_set X) : TopologicalSpace :=
+  {| TopologicalSpace.carrier := X; TopologicalSpace.carrier_set := s; topology := indiscrete X |}.
 
-Definition subspace_of (X : TopologicalSpace) (A : Subset (points X)) : TopologicalSpace :=
-  {| points := ∑ x, A x; points_set := subset_points_set (points_set X) A;
+Definition subspace_of (X : TopologicalSpace) (A : Subset (TopologicalSpace.carrier X)) : TopologicalSpace :=
+  {| TopologicalSpace.carrier := ∑ x, A x; TopologicalSpace.carrier_set := subset_points_set (TopologicalSpace.carrier_set X) A;
      topology := subspace (topology X) A |}.
 
 Definition product_space {J} (X : J → TopologicalSpace) : TopologicalSpace :=
-  {| points := ∏ j, points (X j); points_set := forall_is_set (λ j ↦ points_set (X j));
+  {| TopologicalSpace.carrier := ∏ j, TopologicalSpace.carrier (X j); TopologicalSpace.carrier_set := forall_is_set (λ j ↦ TopologicalSpace.carrier_set (X j));
      topology := product_topology (λ j ↦ topology (X j)) |}.
 
-Definition sum_space {J} (s : isSet J) (X : J → TopologicalSpace) : TopologicalSpace :=
-  {| points := ∑ j, points (X j); points_set := sigma_is_set s (λ j ↦ points_set (X j));
+Definition sum_space {J} (s : is_set J) (X : J → TopologicalSpace) : TopologicalSpace :=
+  {| TopologicalSpace.carrier := ∑ j, TopologicalSpace.carrier (X j); TopologicalSpace.carrier_set := sigma_is_set s (λ j ↦ TopologicalSpace.carrier_set (X j));
      topology := sum_topology (λ j ↦ topology (X j)) |}.
 
-Definition identification_space (X : TopologicalSpace) (R : points X → points X → Type) : TopologicalSpace :=
-  {| points := SetQuotient R; points_set := quotient_isSet R; topology := identification_topology (topology X) R |}.
+Definition identification_space (X : TopologicalSpace) (R : TopologicalSpace.carrier X → TopologicalSpace.carrier X → Type) : TopologicalSpace :=
+  {| TopologicalSpace.carrier := SetQuotient R; TopologicalSpace.carrier_set := quotient_is_set R; topology := identification_topology (topology X) R |}.
 
-Definition attached_space (X Y : TopologicalSpace) (A : Subset (points X)) (f : (∑ x, A x) → points Y) :
+Definition attached_space (X Y : TopologicalSpace) (A : Subset (TopologicalSpace.carrier X)) (f : (∑ x, A x) → TopologicalSpace.carrier Y) :
   TopologicalSpace :=
-  {| points := attaching_space A f; points_set := quotient_isSet (attaching_relation f);
+  {| TopologicalSpace.carrier := attaching_space A f; TopologicalSpace.carrier_set := quotient_is_set (attaching_relation f);
      topology := attaching_topology (topology X) (topology Y) A f |}.
 

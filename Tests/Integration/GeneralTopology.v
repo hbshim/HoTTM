@@ -59,14 +59,14 @@ Section ProductWitnessLevels.
   Let T := product_topology@{_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ b b _ _ _ _ _ _ _} S.
   Local Notation OpenProjection j :=
     (open_map@{o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _} T (S j) (λ z : ∏ i, Y i ↦ z j)).
-  Definition projection_separated j (sj : isSet J) (dec : ∏ i, (j = i) + ((j = i) → 0)) :
+  Definition projection_separated j (sj : is_set J) (dec : ∏ i, (j = i) + ((j = i) → 0)) :
     OpenProjection j := projection_open S j sj dec.
-  Definition classical_projection_separated (sj : isSet J) j :
+  Definition classical_projection_separated (sj : is_set J) j :
     OpenProjection j := projection_open_classical S sj j.
 End ProductWitnessLevels.
 
 Section Quotients.
-  Context {X Y : Type} (sy : isSet Y) (f : X → Y) (onto : surjective f).
+  Context {X Y : Type} (sy : is_set Y) (f : X → Y) (onto : surjective f).
   Example fiber_equivalence_computes (x : X) :
     fiber_decomposition_equiv sy f onto (quot x) = f x := refl _.
   Example fiber_projection_computes (x : X) : decomposition_map (fiber_decomposition sy f onto) x = f x := refl _.

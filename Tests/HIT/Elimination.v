@@ -46,9 +46,9 @@ Section Witnesses.
   Local Notation line := (@FreeEqGrpdRel.mor@{h o a} A R).
   (* The object coercion over the variable A is local to its defining section. *)
   Fail Definition coerce_arbitrary (x : A) : G := x.
-  Definition inferred (w : W) : i (rel_pair.dom w) = i (rel_pair.cod w) :> G := FreeEqGrpdRel.mor w.
+  Definition inferred (w : W) : i (RelationPair.dom w) = i (RelationPair.cod w) :> G := FreeEqGrpdRel.mor w.
   Context (P : G → Type@{m}) (f : ∏ x, P (i x))
-    (d : ∏ w : W, transport P (line w) (f (rel_pair.dom w)) = f (rel_pair.cod w)).
+    (d : ∏ w : W, transport P (line w) (f (RelationPair.dom w)) = f (RelationPair.cod w)).
 
   Definition relation_elim (g : G) : P g.
   Proof. elim g. exact f. exact d. Defined.
@@ -67,7 +67,7 @@ Section Witnesses.
   Example relation_path w : apd relation_elim (line w) = d w := FreeEqGrpdRel_compt1 P f d w.
   Fail Definition relation_path_by_conversion w : apd relation_elim (line w) = d w := refl _.
 
-  Context (B : Type@{m}) (k : A → B) (c : ∏ w : W, k (rel_pair.dom w) = k (rel_pair.cod w)).
+  Context (B : Type@{m}) (k : A → B) (c : ∏ w : W, k (RelationPair.dom w) = k (RelationPair.cod w)).
   Local Notation extend := (@FreeEqGrpdRel_rec A R B k c).
   Example relation_rec_point x : extend (i x) = k x := refl _.
   Example relation_rec_point_rule x : @FreeEqGrpdRel_comp0 A R B k c x = refl (k x) := refl _.
@@ -76,12 +76,12 @@ Section Witnesses.
   Fail Definition match_on_relation (g : G) : A := match g with FreeEqGrpd.obj x => x end.
 
   Context (Q : G → Set) (q : ∏ x, Q (i x))
-    (u : ∏ w : W, transport Q (line w) (q (rel_pair.dom w)) = q (rel_pair.cod w)).
+    (u : ∏ w : W, transport Q (line w) (q (RelationPair.dom w)) = q (RelationPair.cod w)).
   Definition set_motive (g : G) : Q g.
   Proof. elim g. exact q. exact u. Defined.
 
   Context (S : G → Prop) (s : ∏ x, S (i x))
-    (v : ∏ w : W, transport S (line w) (s (rel_pair.dom w)) = s (rel_pair.cod w)).
+    (v : ∏ w : W, transport S (line w) (s (RelationPair.dom w)) = s (RelationPair.cod w)).
   Definition prop_motive (g : G) : S g.
   Proof. elim g. exact s. exact v. Defined.
 End Witnesses.

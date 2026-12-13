@@ -62,7 +62,7 @@ Defined.
 
 Definition transport_move_beta {A : Type} (P : A → Type) {x y : A} (p : x = y) (u : P x) (v : P y)
   (e : transport P p u = v) :
-  (ap (transport P p) (eqvInv (transport_eq_equiv P p u v) e) · transport_counit P p v)%_eq = e.
+  (ap (transport P p) (Equiv.inverse (transport_eq_equiv P p u v) e) · transport_counit P p v)%_eq = e.
 Proof.
   revert v e.
   revert u.
@@ -75,7 +75,7 @@ Defined.
 
 Definition transport_unit_refl {A} (P : A → Type) {x y : A}
            (p : x = y) (u : P x)
-  : (λ P p u v ↦ eqvInv (transport_eq_equiv P p u v)) P p u ((transport P p u)) (refl _) = (transport_unit P p u)⁻¹%_eq.
+  : (λ P p u v ↦ Equiv.inverse (transport_eq_equiv P p u v)) P p u ((transport P p u)) (refl _) = (transport_unit P p u)⁻¹%_eq.
 Proof.
   revert u. elim p using eq_rect. clear x y p. intros x u. exact (refl _).
 Defined.
@@ -348,7 +348,7 @@ Defined.
 
 Definition apd_inverse {A} {P : A → Type} (f : ∏ x, P x)
            {x y : A} (p : x = y)
-  : apd f p⁻¹%_eq = (λ P p u v ↦ eqv (inverse_transport_eq_equiv P p u v)) _ _ _ _ (apd f p)⁻¹%_eq.
+  : apd f p⁻¹%_eq = (λ P p u v ↦ Equiv.map (inverse_transport_eq_equiv P p u v)) _ _ _ _ (apd f p)⁻¹%_eq.
 Proof.
   elim p using eq_rect. clear x y p. intros x. exact (refl _).
 Defined.
@@ -433,7 +433,7 @@ Proof.
 Defined.
 
 Definition horizontal_ap {A B : Type} {u v w : B} (f : A → u = v) (g : A → v = w) {x y : A} (p : x = y) :
-  hz2concat (ap f p) (ap g p) = ap (λ t ↦ (f t · g t)%_eq) p.
+  horizontal_eq_composition (ap f p) (ap g p) = ap (λ t ↦ (f t · g t)%_eq) p.
 Proof.
   elim p using eq_rect. clear x y p. intros x. exact (refl _).
 Defined.

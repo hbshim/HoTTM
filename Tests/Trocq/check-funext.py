@@ -53,7 +53,7 @@ def exhaustive_source():
                  f'Redirect "high-{kind}" Print Assumptions {name}.\n')
     checks = []
     for (kind, relation), name in zip(CASES, names):
-        refs = f'"Param{relation}_{kind}_ext" "HoTTM.Foundation.Equivalence.path_from_homotopy"'
+        refs = f'"Param{relation}_{kind}_ext" "HoTTM.Foundation.Equivalence.eq_of_homotopy"'
         if "4" in relation:
             refs += ' "HoTTM.Foundation.Equivalence.happly_funext"'
         checks.append(
@@ -74,9 +74,9 @@ def verify(log):
         raise RuntimeError("The function transfers inherited a Corelib equality universe")
     for kind, relation in CASES:
         constructor = f"Param{relation}_{kind}_ext"
-        witnesses = r"\(@(?:Equivalence\.)?path_from_homotopy\)"
+        witnesses = r"\(@(?:Equivalence\.)?eq_of_homotopy\)"
         if "4" in relation:
-            witnesses += r"\s*\(@(?:Equivalence\.)?path_from_homotopy\)\s*\(@happly_funext\)"
+            witnesses += r"\s*\(@(?:Equivalence\.)?eq_of_homotopy\)\s*\(@happly_funext\)"
         if not re.search(rf"\({constructor}\s+{witnesses}", log):
             raise RuntimeError(f"Wrong constructor or witnesses for {kind} {relation}")
         name = f"transfer_{kind}_{relation}"
@@ -94,8 +94,8 @@ def verify(log):
     for kind in ("arrow", "forall"):
         if not re.search(
             rf"Param44_{kind}_ext@\{{i j k(?: [^}}]*)?\}}\s*"
-            r"\(@(?:Equivalence\.)?path_from_homotopy@\{i j [^}]+\}\)\s*"
-            r"\(@(?:Equivalence\.)?path_from_homotopy@\{i k [^}]+\}\)",
+            r"\(@(?:Equivalence\.)?eq_of_homotopy@\{i j [^}]+\}\)\s*"
+            r"\(@(?:Equivalence\.)?eq_of_homotopy@\{i k [^}]+\}\)",
             log,
         ):
             raise RuntimeError(f"Missing independent universes for Param44_{kind}_ext")

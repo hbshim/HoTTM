@@ -124,7 +124,7 @@ Section DependentLifting.
   Example inverse_in_fiber {w : P x} (d : u = w) :
     Sig.lift_inv (B:=P) (p:=refl x) d = d⁻¹%_eq := refl _.
   Example path_in_fiber {w : P x} (d : u = w) :
-    Sig.path (P:=P) (refl x) d = ap (Sig.pair x) d := refl _.
+    Sig.eq_of_lift (P:=P) (refl x) d = ap (Sig.pair x) d := refl _.
   Example const_in_fiber {B : Type@{j}} {a b : B} (q : a = b) :
     Sig.lift_const (p:=refl x) q = q := refl _.
   Example const_inverse_in_fiber {B : Type@{j}} {a b : B} (q : a = b) :
@@ -182,8 +182,8 @@ Section EquivalenceScope.
   Example nested_functions (f : A → B) (g : B → C) (h : C → A) :
     (h ∘ g ∘ f)%_function a = h (g (f a)) := refl _.
   Example compose_maps : (d ∘ e)%_equiv a = d (e a) := refl _.
-  Example inverse_map : e⁻¹%_equiv b = eqvInv e b := refl _.
-  Example compose_functions : (eqv d ∘ eqv e)%_function a = d (e a) := refl _.
+  Example inverse_map : e⁻¹%_equiv b = Equiv.inverse e b := refl _.
+  Example compose_functions : (Equiv.map d ∘ Equiv.map e)%_function a = d (e a) := refl _.
 End EquivalenceScope.
 
 Section SigmaReconstruction.
@@ -195,7 +195,7 @@ Section SigmaReconstruction.
   Example eta_agrees (w : ∑ x, P x) : sigma_eta w = Sig.base_change w (refl w.1).
   Proof. elim w using Sig.Sig_rect. intros a u. exact (refl _). Defined.
   Example total_space_inverse {a b : A} {u : P a} {v : P b} (p : a = b) (d : Sig.lift P p u v) :
-    eqvInv (equiv_sig_eq (a,u) (b,v)) (p,d) = Sig.path p d := refl _.
+    Equiv.inverse (sigma_eq_equiv (a,u) (b,v)) (p,d) = Sig.eq_of_lift p d := refl _.
 End SigmaReconstruction.
 
 From HoTTM.Foundation Require Import NaturalNumber.
@@ -211,6 +211,6 @@ Section Numerals.
   Example finite_two : Fin 2%nat := Nat.next Nat.first.
   Example natural_sum : (1 + 1)%nat = 2%nat := refl _.
   Example type_sum : (1 + 1)%type := Sum.inl One.pt.
-  Example natural_le (n m : ℕ) : (n ≤ m)%nat = NatLE n m := refl _.
-  Example comparison_le (n m : ℕ) : (n ≤ m)%nat_compare = (NatLT n m + (n = m))%type := refl _.
+  Example natural_le (n m : ℕ) : (n ≤ m)%nat = nat_le n m := refl _.
+  Example comparison_le (n m : ℕ) : (n ≤ m)%nat_compare = (nat_lt n m + (n = m))%type := refl _.
 End Numerals.

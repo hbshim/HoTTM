@@ -52,17 +52,17 @@ Context (A B C : Type) (e : A ≃ B).
 Definition forward (a:A) : B. Proof. rewrite (ua e) in a. exact a. Defined.
 Example forward_comp a : forward a = e a := refl _.
 Definition backward (b:B) : A. Proof. rewrite <- (ua e) in b. exact b. Defined.
-Example backward_comp b : backward b = eqvInv e b := refl _.
+Example backward_comp b : backward b = Equiv.inverse e b := refl _.
 Definition conjugate (f:A→A) : B→B. Proof. rewrite (ua e) in f. exact f. Defined.
-Example conjugate_comp f : conjugate f = (λ b ↦ e (f (eqvInv e b))) := refl _.
+Example conjugate_comp f : conjugate f = (λ b ↦ e (f (Equiv.inverse e b))) := refl _.
 Definition pre (f:A→C) : B→C. Proof. rewrite (ua e) in f. exact f. Defined.
-Example pre_comp f : pre f = (λ b ↦ f (eqvInv e b)) := refl _.
+Example pre_comp f : pre f = (λ b ↦ f (Equiv.inverse e b)) := refl _.
 Definition post (f:C→A) : C→B. Proof. rewrite (ua e) in f. exact f. Defined.
 Example post_comp f : post f = (λ c ↦ e (f c)) := refl _.
 Example conjugation_agrees (f : A → A) :
   eq_dom_rect A (λ X _ ↦ X → X) f B (ua e) = conjugate f :=
   substitution_realization (λ X ↦ X → X)
-    (λ X Y d g y ↦ d (g (eqvInv d y))) (λ X g ↦ refl _) e f.
+    (λ X Y d g y ↦ d (g (Equiv.inverse d y))) (λ X g ↦ refl _) e f.
 Example dependent_fibre (P : A → Type) (Q : B → Type) (k : ∏ a, P a ≃ Q (e a)) a (x : P a) : Q (e a).
 Proof. rewrite (ua (k a)) in x. exact x. Defined.
 End Univalence.

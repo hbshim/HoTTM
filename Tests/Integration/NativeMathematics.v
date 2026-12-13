@@ -15,9 +15,9 @@ Section Transport.
   Context {A : Type} (P : A → Type) (x : A) (u v : P x) (q : u = v).
 
   Example transport_forward_refl : transport_eq_equiv P (refl x) u v q = q := refl _.
-  Example transport_inverse_refl : eqvInv (transport_eq_equiv P (refl x) u v) q = q := refl _.
+  Example transport_inverse_refl : Equiv.inverse (transport_eq_equiv P (refl x) u v) q = q := refl _.
   Example inverse_transport_forward_refl : inverse_transport_eq_equiv P (refl x) u v q = q := refl _.
-  Example inverse_transport_inverse_refl : eqvInv (inverse_transport_eq_equiv P (refl x) u v) q = q := refl _.
+  Example inverse_transport_inverse_refl : Equiv.inverse (inverse_transport_eq_equiv P (refl x) u v) q = q := refl _.
 End Transport.
 
 Definition transport_large_fiber@{i j | i < j} := @transport_eq_equiv@{i j j}.
@@ -52,7 +52,7 @@ Section SequentialMaps.
     (φ : ∏ n, X n → B) (d : ∏ n x, φ n x = φ (Nat.succ n) (f n x)).
   Example extend_leg n x : SequentialColimits.maps_equiv f B (φ,d) (TypeSequence.incl n x) = φ n x := refl _.
   Example restrict_cocone (k : TypeSequence.colimit X f → B) n x :
-    (eqvInv (SequentialColimits.maps_equiv f B) k).2 n x = ap k (TypeSequence.cocone n x) := refl _.
+    (Equiv.inverse (SequentialColimits.maps_equiv f B) k).2 n x = ap k (TypeSequence.cocone n x) := refl _.
 End SequentialMaps.
 
 Section Iteration.
@@ -70,7 +70,7 @@ Section CubicalBoundary.
   Context (s : (q · ap g p)%_eq = (ap f p · r)%_eq).
   Example boundary_is_square_lift :
     lift_eq_between_maps_boundary p q r s =
-    eqvInv (EqSquare.EqSq.of_lift (f:=f) (g:=g)) (EqSquare.EqSq.of_boundary s⁻¹%_eq) := refl _.
+    Equiv.inverse (EqualitySquare.EqualitySquare.of_lift (f:=f) (g:=g)) (EqualitySquare.EqualitySquare.of_boundary s⁻¹%_eq) := refl _.
 End CubicalBoundary.
 
 Example circle_map_on_base (B : Type) (b : B) (p : b=b) :
@@ -93,7 +93,7 @@ Section ProductDecisions.
 End ProductDecisions.
 
 Example negative_conjunction_computes (Q : DecidableProp) :
-  dec_value (dec_prop_and false_prop Q) = Sum.inr (λ s ↦ (λ a : 0 ↦ a) s.1) := refl _.
+  DecidableProp.decision (dec_prop_and false_prop Q) = Sum.inr (λ s ↦ (λ a : 0 ↦ a) s.1) := refl _.
 
 Module NumeralBridgeComputations.
   Import RocqNumberBridge.

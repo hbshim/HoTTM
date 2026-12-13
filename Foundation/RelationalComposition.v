@@ -1,15 +1,15 @@
 From HoTTM.Foundation Require Export Quotient.
 
-Definition PropRelation (A B : Type) := A → B → hProp.
-Definition exists_merely {A : Type} (P : A → Type) : hProp := merely (∑ a, P a).
+Definition PropRelation (A B : Type) := A → B → HProp.
+Definition exists_merely {A : Type} (P : A → Type) : HProp := merely (∑ a, P a).
 Definition rel_comp {A B C : Type} (R : PropRelation A B) (S : PropRelation B C) : PropRelation A C :=
-  λ a c ↦ merely (relation_composite (λ x y ↦ hProp.type (R x y)) (λ y z ↦ hProp.type (S y z)) a c).
+  λ a c ↦ merely (relation_composite (λ x y ↦ HProp.carrier (R x y)) (λ y z ↦ HProp.carrier (S y z)) a c).
 Definition rel_comp_intro {A B C : Type} {R : PropRelation A B} {S : PropRelation B C}
   {a b c} (r : R a b) (s : S b c) : rel_comp R S a c :=
   ptr (@Sig.pair _ (λ b ↦ R a b × S b c) b (r,s)).
 Definition rel_comp_rec {A B C : Type} {R : PropRelation A B} {S : PropRelation B C} {a c}
-  (P : hProp) (f : ∏ b, R a b → S b c → P) : rel_comp R S a c → P :=
-  PropTrunc_rec (hProp.witness P) (λ x ↦ f x.1 x.2.1 x.2.2).
+  (P : HProp) (f : ∏ b, R a b → S b c → P) : rel_comp R S a c → P :=
+  PropTrunc_rec (HProp.witness P) (λ x ↦ f x.1 x.2.1 x.2.2).
 (* Mere density gives the inclusion from R into its composite. Transitivity
    gives the reverse inclusion because R is proposition-valued. *)
 Theorem transitive_merely_dense_iff_idempotent {A : Type} (R : PropRelation A A) :
@@ -21,10 +21,10 @@ Proof.
     refine '(_, d x z). apply rel_comp_rec. intros y r s. exact (t x y z r s).
   - intro p. refine '(_, _).
     + intros x y z r s.
-      exact (transport (λ S : PropRelation A A ↦ hProp.type (S x z)) p
+      exact (transport (λ S : PropRelation A A ↦ HProp.carrier (S x z)) p
         (@rel_comp_intro A A A R R x y z r s)).
     + intros x z r.
-      exact (transport (λ S : PropRelation A A ↦ hProp.type (S x z)) p⁻¹%_eq r).
+      exact (transport (λ S : PropRelation A A ↦ HProp.carrier (S x z)) p⁻¹%_eq r).
 Defined.
 
 Definition rel_comp_assoc {A B C D} (R : PropRelation A B) (S : PropRelation B C)
@@ -40,53 +40,53 @@ Proof.
     intros c s t. exact (rel_comp_intro (rel_comp_intro r s) t).
 Defined.
 
-Definition image_pred {A B : Type} (f : A → B) (b : B) : hProp := merely (Fiber.Fiber f b).
+Definition image_pred {A B : Type} (f : A → B) (b : B) : HProp := merely (Fiber.Fiber f b).
 Definition image {A B : Type} (f : A → B) := ∑ b : B, image_pred f b.
 Definition corestrict_image {A B : Type} (f : A → B) (a : A) : image f :=
-  (f a,ptr {| Fiber.pt := a; Fiber.eq := refl _ |}).
+  (f a,ptr {| Fiber.point := a; Fiber.eq := refl _ |}).
 Definition surjective {A B : Type} (f : A → B) := ∏ b, image_pred f b.
 Definition image_factor {A B : Type} (f : A → B) (a : A) : (corestrict_image f a).1 = f a := refl _.
 Definition corestrict_surjective {A B : Type} (f : A → B) : surjective (corestrict_image f).
 Proof.
-  intros [b e]. refine '(PropTrunc_rec PropTrunc_isprop _ e).
+  intros [b e]. refine '(PropTrunc_rec prop_trunc_is_prop _ e).
   intro witness. elim witness. intros a p.
-  apply ptr. refine '{| Fiber.pt := a; Fiber.eq := _ |}.
-  apply (eqvInv (equiv_sig_eq _ _)).
-  exact (@Sig.pair _ _ p (PropTrunc_isprop _ _)).
+  apply ptr. refine '{| Fiber.point := a; Fiber.eq := _ |}.
+  apply (Equiv.inverse (sigma_eq_equiv _ _)).
+  exact (@Sig.pair _ _ p (prop_trunc_is_prop _ _)).
 Defined.
 
 Definition quotient_surjective {A} (R : A → A → Type) : surjective (@quot A R) :=
   quotient_ind_prop (image_pred (@quot A R))
-    (λ a ↦ ptr {| Fiber.pt := a; Fiber.eq := refl _ |}).
+    (λ a ↦ ptr {| Fiber.point := a; Fiber.eq := refl _ |}).
 
 Definition quotient_effective {A : Type} (R : PropRelation A A)
-  (e : EquivalenceRelation.relation_pred (λ x y ↦ hProp.type (R x y))) (a b : A) :
-  (@quot A (λ x y ↦ hProp.type (R x y)) a = quot b) ↔ R a b.
+  (e : EquivalenceRelation.relation_pred (λ x y ↦ HProp.carrier (R x y))) (a b : A) :
+  (@quot A (λ x y ↦ HProp.carrier (R x y)) a = quot b) ↔ R a b.
 Proof.
   pose (r := e.1).
   pose (s := e.2.1).
   pose (t := e.2.2).
-  pose (lift := @FreeEqGrpdRel_rec A (λ x y ↦ hProp.type (R x y)) hProp (R a)
-    (λ w ↦ let x := rel_pair.dom w in let y := rel_pair.cod w in let l := rel_pair.witness w in
+  pose (lift := @FreeEqGrpdRel_rec A (λ x y ↦ HProp.carrier (R x y)) HProp (R a)
+    (λ w ↦ let x := RelationPair.dom w in let y := RelationPair.cod w in let l := RelationPair.witness w in
       hprop_ext (R a x) (R a y) (λ m ↦ t a x y m l, λ m ↦ t a y x m (s x y l)))).
   refine '(_, λ l ↦ Quotient.cocone l).
-  intro p. refine '(PropTrunc_rec (hProp.witness (R a b)) _ (SetTrunc_path _ _ _ p)).
-  intro q. exact (transport (λ z ↦ hProp.type (lift z)) q (r a)).
+  intro p. refine '(PropTrunc_rec (HProp.witness (R a b)) _ (mere_eq_of_set_trunc_eq _ _ _ p)).
+  intro q. exact (transport (λ z ↦ HProp.carrier (lift z)) q (r a)).
 Defined.
 
 Definition quotient_binary_operation {A : Type} {R : A → A → Type} (f : A → A → A)
   (l : ∏ a a', R a a' → ∏ b, R (f a b) (f a' b))
   (r : ∏ a b b', R b b' → R (f a b) (f a b')) : SetQuotient R → SetQuotient R → SetQuotient R :=
-  quotient_descend2 (quotient_isSet R) (λ a b ↦ quot (f a b))
+  quotient_descend2 (quotient_is_set R) (λ a b ↦ quot (f a b))
     (λ a a' p b ↦ Quotient.cocone (l a a' p b)) (λ a b b' p ↦ Quotient.cocone (r a b b' p)).
 
-Definition quotient_path_equiv {A : Type} (R : PropRelation A A)
-  (e : EquivalenceRelation.relation_pred (λ x y ↦ hProp.type (R x y))) (a b : A) :
-  hProp.type (R a b) ≃ (@quot A (λ x y ↦ hProp.type (R x y)) a = quot b) :=
-  equiv_inverse (iff_hprop_eq_equiv {| hProp.type := _; hProp.witness := quotient_isSet _ _ _ |} (R a b) (quotient_effective R e a b)).
+Definition quotient_eq_equiv {A : Type} (R : PropRelation A A)
+  (e : EquivalenceRelation.relation_pred (λ x y ↦ HProp.carrier (R x y))) (a b : A) :
+  HProp.carrier (R a b) ≃ (@quot A (λ x y ↦ HProp.carrier (R x y)) a = quot b) :=
+  equiv_inverse (iff_hprop_eq_equiv {| HProp.carrier := _; HProp.witness := quotient_is_set _ _ _ |} (R a b) (quotient_effective R e a b)).
 
 Section QuotientKernel.
-  Context {A B : Type} (hB : isSet B) (f : A → B) (R : A → A → Type)
+  Context {A B : Type} (hB : is_set B) (f : A → B) (R : A → A → Type)
     (sound : ∏ a b, R a b → f a = f b)
     (complete : ∏ a b, f a = f b → R a b).
 
@@ -95,15 +95,15 @@ Section QuotientKernel.
 
   Definition quotient_factor_injective : ∏ x y, quotient_factor_map x = quotient_factor_map y → x = y.
   Proof.
-    refine '(quotient_ind_prop2 (λ x y ↦ {| hProp.type := quotient_factor_map x = quotient_factor_map y → x=y;
-      hProp.witness := λ k l ↦ funext_equiv _ _ (λ p ↦ quotient_isSet R x y (k p) (l p)) |}) _).
+    refine '(quotient_ind_prop2 (λ x y ↦ {| HProp.carrier := quotient_factor_map x = quotient_factor_map y → x=y;
+      HProp.witness := λ k l ↦ funext_equiv _ _ (λ p ↦ quotient_is_set R x y (k p) (l p)) |}) _).
     exact (λ a b p ↦ Quotient.cocone (complete a b p)).
   Defined.
 
   Definition quotient_factor_embedding (b : B) (s t : Fiber.Fiber quotient_factor_map b) : s=t.
   Proof.
-    apply (eqvInv (Fiber.equiv_path s t)).
-    refine '(@Sig.pair _ _ (quotient_factor_injective (Fiber.pt s) (Fiber.pt t) (Fiber.eq s · (Fiber.eq t)⁻¹)%_eq) _).
+    apply (Equiv.inverse (Fiber.eq_equiv s t)).
+    refine '(@Sig.pair _ _ (quotient_factor_injective (Fiber.point s) (Fiber.point t) (Fiber.eq s · (Fiber.eq t)⁻¹)%_eq) _).
     apply hB.
   Defined.
 End QuotientKernel.
@@ -126,35 +126,35 @@ Arguments ConnexRelation.Build_ConnexRelation {A} _ _.
 Arguments ConnexRelation.relation_pred {A} _.
 Arguments ConnexRelation.pred {A} _.
 
-Lemma semiconnexity_is_prop {A : Type} (R : Relation A A) : isProp (SemiconnexRelation.pred R).
+Lemma semiconnexity_is_prop {A : Type} (R : Relation A A) : is_prop (SemiconnexRelation.pred R).
 Proof.
   apply prop_valued_pi_is_prop. intro x. apply prop_valued_pi_is_prop. intro y.
-  exact PropTrunc_isprop.
+  exact prop_trunc_is_prop.
 Defined.
 
-Lemma connexity_is_prop {A : Type} (R : Relation A A) : isProp (ConnexRelation.pred R).
+Lemma connexity_is_prop {A : Type} (R : Relation A A) : is_prop (ConnexRelation.pred R).
 Proof.
   apply prop_valued_pi_is_prop. intro x. apply prop_valued_pi_is_prop. intro y.
-  exact PropTrunc_isprop.
+  exact prop_trunc_is_prop.
 Defined.
 
 Theorem connexity_implies_semiconnexity {A : Type} (R : Relation A A) :
   ConnexRelation.pred R → SemiconnexRelation.pred R.
 Proof.
-  intros c x y. exact (PropTrunc_rec PropTrunc_isprop (λ d ↦ ptr (Sum.inl d)) (c x y)).
+  intros c x y. exact (PropTrunc_rec prop_trunc_is_prop (λ d ↦ ptr (Sum.inl d)) (c x y)).
 Defined.
 
 Theorem connexity_implies_reflexivity {A : Type} (R : PropRelation A A) :
   ConnexRelation.pred R → ReflexiveRelation.pred R.
 Proof.
-  intros c x. refine '(PropTrunc_rec (hProp.witness (R x x)) _ (c x x)).
+  intros c x. refine '(PropTrunc_rec (HProp.witness (R x x)) _ (c x x)).
   intros [r|r]; exact r.
 Defined.
 
 Theorem semiconnexity_and_reflexivity_imply_connexity {A : Type} (R : Relation A A) :
   SemiconnexRelation.pred R → ReflexiveRelation.pred R → ConnexRelation.pred R.
 Proof.
-  intros c d x y. refine '(PropTrunc_rec PropTrunc_isprop _ (c x y)).
+  intros c d x y. refine '(PropTrunc_rec prop_trunc_is_prop _ (c x y)).
   intros [direction|p].
   - exact (ptr direction).
   - exact (ptr (Sum.inl (transport (R x) p (d x)))).
@@ -163,15 +163,15 @@ Defined.
 Univalence Theorem connexity_eq_semiconnexity_and_reflexivity {A : Type} (R : PropRelation A A) :
   ConnexRelation.pred R = (SemiconnexRelation.pred R × ReflexiveRelation.pred R).
 Proof.
-  apply (iff_hprop_eq {| hProp.type := _; hProp.witness := connexity_is_prop R |}
-    (and {| hProp.type := _; hProp.witness := semiconnexity_is_prop R |}
-         {| hProp.type := _; hProp.witness := reflexivity_is_prop R |})).
+  apply (iff_hprop_eq {| HProp.carrier := _; HProp.witness := connexity_is_prop R |}
+    (and {| HProp.carrier := _; HProp.witness := semiconnexity_is_prop R |}
+         {| HProp.carrier := _; HProp.witness := reflexivity_is_prop R |})).
   exact ((λ c ↦ (connexity_implies_semiconnexity R c, connexity_implies_reflexivity R c)),
     (λ p ↦ semiconnexity_and_reflexivity_imply_connexity R p.1 p.2)).
 Defined.
 
-Theorem semiconnexity_implies_coreflexivity_of_incomparability {A : Type} (s : isSet A)
-  (R : Relation A A) : SemiconnexRelation.pred R → CoReflexiveRelation.pred (incomparable R).
+Theorem semiconnexity_implies_coreflexivity_of_incomparability {A : Type} (s : is_set A)
+  (R : Relation A A) : SemiconnexRelation.pred R → CoreflexiveRelation.pred (incomparable R).
 Proof.
   intros c x y n. refine '(PropTrunc_rec (s x y) _ (c x y)).
   intros [[r|r]|p].
@@ -181,7 +181,7 @@ Proof.
 Defined.
 
 Theorem semiconnexity_of_coreflexive_incomparability {A : Type} (R : Relation A A)
-  (h : CoReflexiveRelation.pred (incomparable R)) : SemiconnexRelation.pred R.
+  (h : CoreflexiveRelation.pred (incomparable R)) : SemiconnexRelation.pred R.
 Proof.
   intros x y. apply (dne (merely ((R x y + R y x) + (x = y)))). intro none.
   refine '(none (ptr (Sum.inr (h x y _)))).
@@ -191,7 +191,7 @@ Defined.
 Theorem reverse_of_unrelated_connex_pair {A : Type} (R : PropRelation A A)
   (c : ConnexRelation.pred R) (x y : A) (n : ¬ (R x y)) : R y x.
 Proof.
-  refine '(PropTrunc_rec (hProp.witness (R y x)) _ (c x y)).
+  refine '(PropTrunc_rec (HProp.witness (R y x)) _ (c x y)).
   intros [xy|yx]. exact (initial_to _ (n xy)). exact yx.
 Defined.
 
@@ -205,25 +205,25 @@ Defined.
 Theorem comparison_at_distinct_points {A : Type} (R : Relation A A)
   (c : SemiconnexRelation.pred R) (x y : A) (n : ¬ (x = y)) : PropTrunc (R x y + R y x).
 Proof.
-  refine '(PropTrunc_rec PropTrunc_isprop _ (c x y)).
+  refine '(PropTrunc_rec prop_trunc_is_prop _ (c x y)).
   intros [edge|p]. exact (ptr edge). exact (initial_to _ (n p)).
 Defined.
 
-Theorem semiconnexity_of_comparison_at_distinct_points {A : Type} (s : isSet A)
-  (d : hasDecEq A s) (R : Relation A A)
+Theorem semiconnexity_of_comparison_at_distinct_points {A : Type} (s : is_set A)
+  (d : has_decidable_equality A s) (R : Relation A A)
   (c : ∏ x y : A, (¬ (x = y)) → PropTrunc (R x y + R y x)) : SemiconnexRelation.pred R.
 Proof.
   intros x y. destruct (d x y) as [p|n].
   - exact (ptr (Sum.inr p)).
-  - exact (PropTrunc_rec PropTrunc_isprop (λ edge ↦ ptr (Sum.inl edge)) (c x y n)).
+  - exact (PropTrunc_rec prop_trunc_is_prop (λ edge ↦ ptr (Sum.inl edge)) (c x y n)).
 Defined.
 
-Univalence Theorem incomparability_eq_equality {A : Type} (s : isSet A) (R : Relation A A)
-  (i : IrReflexiveRelation.pred R) (c : SemiconnexRelation.pred R) (x y : A) :
+Univalence Theorem incomparability_eq_equality {A : Type} (s : is_set A) (R : Relation A A)
+  (i : IrreflexiveRelation.pred R) (c : SemiconnexRelation.pred R) (x y : A) :
   incomparable R x y = (x = y).
 Proof.
-  apply (iff_hprop_eq {| hProp.type := _; hProp.witness := incomparable_is_prop R x y |}
-    {| hProp.type := x = y; hProp.witness := s x y |}).
+  apply (iff_hprop_eq {| HProp.carrier := _; HProp.witness := incomparability_is_prop R x y |}
+    {| HProp.carrier := x = y; HProp.witness := s x y |}).
   refine '(_, _).
   - exact (semiconnexity_implies_coreflexivity_of_incomparability s R c x y).
   - intro p. exact (transport (incomparable R x) p ((λ r ↦ i (x,r)), (λ r ↦ i (x,r)))).
@@ -239,17 +239,17 @@ Arguments CotransitiveRelation.Build_CotransitiveRelation {A} _ _.
 Arguments CotransitiveRelation.relation_pred {A} _.
 Arguments CotransitiveRelation.pred {A} _.
 
-Lemma cotransitivity_is_prop {A : Type} (R : Relation A A) : isProp (CotransitiveRelation.pred R).
+Lemma cotransitivity_is_prop {A : Type} (R : Relation A A) : is_prop (CotransitiveRelation.pred R).
 Proof.
   apply prop_valued_pi_is_prop. intro x. apply prop_valued_pi_is_prop. intro y.
   apply prop_valued_pi_is_prop. intro z. apply prop_valued_pi_is_prop. intro r.
-  exact PropTrunc_isprop.
+  exact prop_trunc_is_prop.
 Defined.
 
 Theorem cotransitivity_implies_negative_transitivity {A : Type} (R : Relation A A) :
   CotransitiveRelation.pred R → TransitiveRelation.pred (λ x y ↦ ¬ (R x y)).
 Proof.
-  intros c x y z nxy nyz xz. refine '(PropTrunc_rec (hProp.witness hPropZero) _ (c x y z xz)).
+  intros c x y z nxy nyz xz. refine '(PropTrunc_rec (HProp.witness empty_prop) _ (c x y z xz)).
   intros [xy|yz]. exact (nxy xy). exact (nyz yz).
 Defined.
 

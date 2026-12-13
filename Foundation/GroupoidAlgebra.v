@@ -112,7 +112,7 @@ Definition reflect_horizontal {C : Groupoid} {a b c d : C}
     pose (pre := λ m : IndexedGraph.hom C b i ↦ Category.compose C m f). pose (post := Category.compose C k' (x:=a)).
     refine '(reverse_five _ _ _ _ _ · _).
     exact (ap (λ v ↦ v · Category.assoc C j f' f)
-      (hz2concat (ap (λ z ↦ z · (Category.assoc C k' h f)⁻¹)
+      (horizontal_eq_composition (ap (λ z ↦ z · (Category.assoc C k' h f)⁻¹)
         (ap (Eq.concat (Category.assoc C k' k g)) (ap_inv post s)⁻¹)) (ap_inv pre t)⁻¹)).
   Defined.
 
@@ -185,7 +185,7 @@ Module CubeImage.
     intros l' k' left right.
     change (refl _ = refl _ · l') in left. change (refl _ = refl _ · k') in right.
     pose (l0 := left · Eq.unit l'). pose (k0 := right · Eq.unit k').
-    exact (hz2concat (ap (λ e ↦ e⁻¹ · refl _) l0⁻¹) k0⁻¹).
+    exact (horizontal_eq_composition (ap (λ e ↦ e⁻¹ · refl _) l0⁻¹) k0⁻¹).
   Defined.
   Section Functor.
     Context {C D : Category} (F : Functor C D).
@@ -234,11 +234,11 @@ Module CubeImage.
       Definition via_213 :
         act (Cell.via_213 C ij0 ik1 jk0) = Cell.via_213 D (Cell.map F ij0) (Cell.map F ik1) (Cell.map F jk0) :=
         join_three M _ (triple k11 i10 j00) (triple i11 k01 j00) _ _ _ _ ·
-        hz2concat (hz2concat (whisker_after k11 ij0) (whisker_before j00 ik1)) (whisker_after i11 jk0).
+        horizontal_eq_composition (horizontal_eq_composition (whisker_after k11 ij0) (whisker_before j00 ik1)) (whisker_after i11 jk0).
       Definition via_132 :
         act (Cell.via_132 C ij1 ik0 jk1) = Cell.via_132 D (Cell.map F ij1) (Cell.map F ik0) (Cell.map F jk1) :=
         join_three M _ (triple j11 k10 i00) (triple j11 i01 k00) _ _ _ _ ·
-        hz2concat (hz2concat (whisker_before i00 jk1) (whisker_after j11 ik0)) (whisker_before k00 ij1).
+        horizontal_eq_composition (horizontal_eq_composition (whisker_before i00 jk1) (whisker_after j11 ik0)) (whisker_before k00 ij1).
       Definition map (t : Cell.cube C ij0 ij1 ik0 ik1 jk0 jk1) :
         Cell.cube D (Cell.map F ij0) (Cell.map F ij1) (Cell.map F ik0) (Cell.map F ik1)
           (Cell.map F jk0) (Cell.map F jk1) :=

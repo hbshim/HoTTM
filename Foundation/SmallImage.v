@@ -13,7 +13,7 @@ Section SmallImage.
   Local Definition diagram_next (d : ∑ X : Type@{u}, X → Y) : ∑ X : Type@{u}, X → Y :=
     @Sig.pair _ (λ X : Type@{u} ↦ X → Y)
       (FreeEqGrpdRel _ (λ x y : d.1 ↦ code (d.2 x) (d.2 y)))
-      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (rel_pair.dom r)) (d.2 (rel_pair.cod r)) (rel_pair.witness r))).
+      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (RelationPair.dom r)) (d.2 (RelationPair.cod r)) (RelationPair.witness r))).
   Local Fixpoint diagram (n : N) : ∑ X : Type@{u}, X → Y :=
     match n with Nat.zero => (A,f) | Nat.succ k => diagram_next (diagram k) end.
   Local Notation X := (λ n ↦ (diagram n).1).
@@ -27,7 +27,7 @@ Section SmallImage.
   (* Realize a code between two representatives at the next stage, then
      use the cocone equalities to return to their original images. *)
   Definition image_eq_of_code {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
-    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (rel_pair.make A A (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
+    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (RelationPair.make A A (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
 
   Section PropElimination.
     Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
@@ -57,14 +57,14 @@ Section SmallImage.
       match n with Nat.zero => (a,crefl (f a)) | Nat.succ k => t k (center k) end.
     Local Definition null n (v : V n) : t n v = center (S n).
     Proof.
-      apply (eqvInv (equiv_sig_eq _ _)).
+      apply (Equiv.inverse (sigma_eq_equiv _ _)).
       pose (to_center := ctrans _ _ _ (csym _ _ v.2) (center n).2).
-      pose (edge := rel_pair.make (X n) (X n) (λ x y ↦ code (F n x) (F n y))
+      pose (edge := RelationPair.make (X n) (X n) (λ x y ↦ code (F n x) (F n y))
                        v.1 (center n).1 to_center).
       refine '(@Sig.pair _ _ (FreeEqGrpdRel.mor edge) _).
       apply cprop.
     Defined.
-    Definition code_total_contr : contr_pred T.
+    Definition code_total_contr : is_contractible T.
     Proof.
       refine '(@Sig.pair _ (λ c ↦ ∏ z, c = z) (i O (center O)) (λ z ↦
         (TypeSequence.total_rect step D (λ z ↦ z = i O (center O)) (TypeSequence.stage_contraction t i g center null) _ z)⁻¹%_eq)).
@@ -79,7 +79,7 @@ Section SmallImage.
       decode (transport D p (crefl (f a))) = p :=
       eq_dom_rect (image_point a) (λ z p ↦ decode (transport D p (crefl (f a))) = p)
         decode_refl z p.
-    Definition paths_from_point z (p q : image_point a = z) : p = q :=
+    Definition equality_from_point_is_prop z (p q : image_point a = z) : p = q :=
       ((decode_encode z p)⁻¹ · ap decode (cprop _ _ _ _) · decode_encode z q)%_eq.
   End Representative.
 
@@ -90,8 +90,8 @@ Section SmallImage.
       refine '(funext_equiv _ _ _). intro y.
       refine '(funext_equiv _ _ _). intro p.
       refine '(funext_equiv _ _ _). intro q.
-      pose (d := @eq_in_contr (Build_Contr _ p (h y p)) p q).
-      exact ((iscontr d (h y p q))⁻¹ · iscontr d (k y p q))%_eq.
-    - exact paths_from_point.
+      pose (d := @equality_in_contractible_type (Build_ContractibleType _ p (h y p)) p q).
+      exact ((ContractibleType.contraction d (h y p q))⁻¹ · ContractibleType.contraction d (k y p q))%_eq.
+    - exact equality_from_point_is_prop.
   Defined.
 End SmallImage.

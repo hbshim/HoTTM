@@ -86,8 +86,8 @@ generate-param-type (pc M N as Class) RClass U L L1 :-
   Build = (fwd\ rev\ app [pglobal BuildRel UI1, sort (typ U), sort (typ U),
                             pglobal R UI, fwd, rev]),
   if (param-class.requires-axiom Class) (
-    coq.locate "Trocq.TypeWitness.RelationPath" Path,
-    coq.locate "Trocq.TypeWitness.RelationSection" Section,
+    coq.locate "Trocq.TypeWitness.relation_type_eq" Path,
+    coq.locate "Trocq.TypeWitness.relation_transport_section" Section,
     coq.env.global MapType Fwd,
     coq.env.global MapTypeSym Rev,
     apply-type-map M Fwd F,

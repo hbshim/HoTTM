@@ -7,6 +7,20 @@ Check ReflexiveRelation.pred.
 Check ReflexiveRelation.witness.
 Fail Check ReflexiveRelation.witness_pred.
 
+(* Imported names, notation and projections compute with open arguments. *)
+Section MathematicalNames.
+  Context (A : Type) (a : A) (h : ∏ x y : A, x = y).
+  Let P : HProp := {| HProp.carrier := A; HProp.witness := h |}.
+  Example witness_on_carrier : HProp.witness P = h := refl _.
+  Example carrier_completion : HProp.carrier_pred A = is_prop A := refl _.
+  Example fixed_inverse (B : Type) (f : A → B) (g : B → A) (u : unit f g) :
+    @LeftInverse.inverse _ _ f {| LeftInverse.inverse := g; LeftInverse.unit := u |} = g := refl _.
+  Example center_condition : ContractibleType.pred A a = (∏ x : A, a = x) := refl _.
+End MathematicalNames.
+Fail Check Equivalence.eqvInv.
+Fail Check Logic.hProp.type.
+Fail Check Homotopy.islinv.
+
 Module Fresh.
   Prod Inductive Reflexive_Relation := make {
     type : Type;

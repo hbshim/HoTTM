@@ -1,38 +1,42 @@
 From HoTTM.Foundation Require Export DependentEquality.
 
-Notation isequiv := HalfAdjointEquivalence.
-(* Notation "f ':' A '≃' B" := (@isequiv A B f) (at level 70, no associativity). *)
+Notation is_equiv := HalfAdjointEquivalence.
+(* Notation "f ':' A '≃' B" := (@is_equiv A B f) (at level 70, no associativity). *)
 
+Module Equiv.
 Inductive Equiv (A B:Type) := {
-          eqv:> A → B;
-       eqvInv:  B → A;
-      eqvUnit: (id A) ∼ (eqvInv ∘ eqv);
-    eqvCounit: (eqv ∘ eqvInv) ∼ (id B);
-      eqvRCoh: ∏ (x:A), ap eqv (eqvUnit x) = (eqvCounit (eqv x))⁻¹%_eq
-  }.
+  map :> A → B;
+  inverse : B → A;
+  unit : (id A) ∼ (inverse ∘ map);
+  counit : (map ∘ inverse) ∼ (id B);
+  right_coherence : ∏ (x:A), ap map (unit x) = (counit (map x))⁻¹%_eq
+}.
 
-Arguments eqv       {A B} _.
-Arguments eqvInv    {A B} _.
-Arguments eqvUnit   {A B} _.
-Arguments eqvCounit {A B} _.
-Arguments eqvRCoh   {A B} _.
+Arguments map {A B} _.
+Arguments inverse {A B} _.
+Arguments unit {A B} _.
+Arguments counit {A B} _.
+Arguments right_coherence {A B} _.
+End Equiv.
+Export Equiv (Equiv(..), Equiv_rect, Equiv_rec, Equiv_ind, Equiv_sind).
+Export (coercions) Equiv.
 
 Notation "A '≃' B" := (Equiv A B): type_scope.
 
 Definition equiv_left_coherence@{i j k | i <= k, j <= k}
   {A : Type@{i}} {B : Type@{j}} (e : Equiv@{i j k} A B)
-  : ∏ (y:B), ap (eqvInv e) (eqvCounit e y) = (eqvUnit e (eqvInv e y))⁻¹%_eq :=
-  (cohRecpr (eqvUnit e) (eqvCounit e)).2 (eqvRCoh e).
+  : ∏ (y:B), ap (Equiv.inverse e) (Equiv.counit e y) = (Equiv.unit e (Equiv.inverse e y))⁻¹%_eq :=
+  (coherence_reciprocity (Equiv.unit e) (Equiv.counit e)).2 (Equiv.right_coherence e).
 
 Definition idtoequiv@{u +} {A B: Type@{u}} : (A = B) → (A ≃ B).
 Proof.
   intros p. elim p. intro A0.
   refine '{|
-             eqv := id A0;
-             eqvInv := id A0;
-             eqvUnit := (λ x ↦ (refl x));
-             eqvCounit := (λ x ↦ (refl x));
-             eqvRCoh := _
+             Equiv.map := id A0;
+             Equiv.inverse := id A0;
+             Equiv.unit := (λ x ↦ (refl x));
+             Equiv.counit := (λ x ↦ (refl x));
+             Equiv.right_coherence := _
            |}.
   intros x0. cbv. exact (refl (refl x0)).
 Defined.
@@ -49,14 +53,14 @@ Axiom ua_right_coherence : ∏ {A B:Type} (p:A=B),
 
 Definition univalence_equiv (A B:Type) : (A=B) ≃ (A≃B) :=
   {|
-    eqv       := @idtoequiv A B;
-    eqvInv    := @ua      A B;
-    eqvUnit   := @ua_unit  A B;
-    eqvCounit := @ua_counit  A B;
-    eqvRCoh   := @ua_right_coherence  A B
+    Equiv.map       := @idtoequiv A B;
+    Equiv.inverse    := @ua      A B;
+    Equiv.unit   := @ua_unit  A B;
+    Equiv.counit := @ua_counit  A B;
+    Equiv.right_coherence   := @ua_right_coherence  A B
   |}.
 
-Definition equiv_path_ind (A B:Type) (C:(A≃B)→Type) :=
+Definition equiv_induction_by_eq (A B:Type) (C:(A≃B)→Type) :=
   (λ H e ↦ (@transport (A≃B) C (idtoequiv (ua e)) e (ua_counit e) (H (ua e)))):
     (∏ (p:A=B), C (idtoequiv p)) → ∏ (e:A≃B), (C e).
 
@@ -77,17 +81,17 @@ Definition ua_id_equiv (A:Type) :=
   (ua_unit (refl A))⁻¹%_eq : (ua (id_equiv A)) = (refl A).
 
 Theorem equiv_sigma_isequiv (A B:Type):
-  (∑ (f:A→B), isequiv f) ≃ (Equiv A B).
+  (∑ (f:A→B), is_equiv f) ≃ (Equiv A B).
 Proof.
   construct.
   - intros H. elim H. intros f h.
-    pose (ϵ := ishae_rinv f h).
-    pose (c := ishae_rcoh f h).
-    exact {| eqv := f; eqvInv := haeinv f h; eqvUnit := rcoh ϵ c;
-             eqvCounit := ϵ; eqvRCoh := isrcoh ϵ c |}.
+    pose (ϵ := HalfAdjointEquivalence.counit f h).
+    pose (c := HalfAdjointEquivalence.right_coherence f h).
+    exact {| Equiv.map := f; Equiv.inverse := HalfAdjointEquivalence.inverse f h; Equiv.unit := RightCoherence.unit ϵ c;
+             Equiv.counit := ϵ; Equiv.right_coherence := RightCoherence.witness ϵ c |}.
   - intros e. elim e. intros f g η ϵ c.
-    exact (f, {| haeinv := g; ishae_rinv := ϵ;
-                 ishae_rcoh := {| rcoh := η; isrcoh := c |} |}).
+    exact (f, {| HalfAdjointEquivalence.inverse := g; HalfAdjointEquivalence.counit := ϵ;
+                 HalfAdjointEquivalence.right_coherence := {| RightCoherence.unit := η; RightCoherence.witness := c |} |}).
   - intros H. elim H. intros f h. elim h. intros g ϵ c.
     elim c. intros η coherence. exact (refl _).
   - intros e. elim e. intros f g η ϵ c. exact (refl _).
@@ -95,49 +99,49 @@ Proof.
     elim c. intros η coherence. exact (refl _).
 Defined.
 
-Definition qinvmap_to_equiv {A B : Type} (m : QuasiInvertibleMap A B) : A ≃ B :=
-  equiv_sigma_isequiv A B (QuasiInvertibleMap.map m, qinv_to_hae (QuasiInvertibleMap.map m) (qinvmap_quasi_inverse m)).
+Definition quasi_invertible_map_to_equiv {A B : Type} (m : QuasiInvertibleMap A B) : A ≃ B :=
+  equiv_sigma_isequiv A B (QuasiInvertibleMap.map m, quasi_inverse_to_half_adjoint (QuasiInvertibleMap.map m) (quasi_invertible_map_quasi_inverse m)).
 
-Ltac2 Notation "equiv_from_qinv" := apply qinvmap_to_equiv.
+Ltac2 Notation "equiv_from_qinv" := apply quasi_invertible_map_to_equiv.
 
-Definition equiv_to_qinvmap {A B : Type} (e : A ≃ B) : QuasiInvertibleMap A B :=
-  {| QuasiInvertibleMap.map := eqv e; QuasiInvertibleMap.inv := eqvInv e;
-     QuasiInvertibleMap.unit := eqvUnit e; QuasiInvertibleMap.counit := eqvCounit e |}.
+Definition equiv_to_quasi_invertible_map {A B : Type} (e : A ≃ B) : QuasiInvertibleMap A B :=
+  {| QuasiInvertibleMap.map := Equiv.map e; QuasiInvertibleMap.inverse := Equiv.inverse e;
+     QuasiInvertibleMap.unit := Equiv.unit e; QuasiInvertibleMap.counit := Equiv.counit e |}.
 
 (* Separate a quasi-invertible map into its function and inverse data. *)
-Definition iff_sigma_qinv_equiv {A B : Type} : (∑ f : A → B, QuasiInverse f) ↔ (A ≃ B) :=
-  (λ s ↦ qinvmap_to_equiv (sigma_to_qinvmap s),
-   λ e ↦ qinvmap_to_sigma (equiv_to_qinvmap e)).
+Definition sigma_quasi_inverse_iff_equiv {A B : Type} : (∑ f : A → B, QuasiInverse f) ↔ (A ≃ B) :=
+  (λ s ↦ quasi_invertible_map_to_equiv (sigma_to_quasi_invertible_map s),
+   λ e ↦ quasi_invertible_map_to_sigma (equiv_to_quasi_invertible_map e)).
 
 Definition equiv_compose@{i j k h | i <= h, j <= h, k <= h} {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
   (e : Equiv@{i j h} A B) (d : Equiv@{j k h} B C) : Equiv@{i k h} A C.
 Proof.
-  refine '{| eqv := eqv d ∘ eqv e; eqvInv := eqvInv e ∘ eqvInv d;
-    eqvUnit := λ x ↦ (eqvUnit e x · ap (eqvInv e) (eqvUnit d (e x)))%_eq;
-    eqvCounit := λ z ↦ (ap (eqv d) (eqvCounit e (eqvInv d z)) · eqvCounit d z)%_eq;
-    eqvRCoh := _ |}.
-  intro x. pose (u := eqvUnit d (e x)).
-  pose (v := eqvCounit e (eqvInv d (d (e x)))).
-  pose (n := naturality (f := id B) (g := eqv e ∘ eqvInv e)
-    (λ y ↦ (eqvCounit e y)⁻¹%_eq) u).
-  assert (h : ap (eqv e) (eqvUnit e x · ap (eqvInv e) u)%_eq = (u · v⁻¹)%_eq).
-  { exact (ap_concat (eqv e) _ _ ·
-           hz2concat (eqvRCoh e x) (ap_compose (eqvInv e) (eqv e) u)⁻¹%_eq ·
+  refine '{| Equiv.map := Equiv.map d ∘ Equiv.map e; Equiv.inverse := Equiv.inverse e ∘ Equiv.inverse d;
+    Equiv.unit := λ x ↦ (Equiv.unit e x · ap (Equiv.inverse e) (Equiv.unit d (e x)))%_eq;
+    Equiv.counit := λ z ↦ (ap (Equiv.map d) (Equiv.counit e (Equiv.inverse d z)) · Equiv.counit d z)%_eq;
+    Equiv.right_coherence := _ |}.
+  intro x. pose (u := Equiv.unit d (e x)).
+  pose (v := Equiv.counit e (Equiv.inverse d (d (e x)))).
+  pose (n := naturality (f := id B) (g := Equiv.map e ∘ Equiv.inverse e)
+    (λ y ↦ (Equiv.counit e y)⁻¹%_eq) u).
+  assert (h : ap (Equiv.map e) (Equiv.unit e x · ap (Equiv.inverse e) u)%_eq = (u · v⁻¹)%_eq).
+  { exact (ap_concat (Equiv.map e) _ _ ·
+           horizontal_eq_composition (Equiv.right_coherence e x) (ap_compose (Equiv.inverse e) (Equiv.map e) u)⁻¹%_eq ·
            n⁻¹ · rwhisker (ap_id u) v⁻¹%_eq)%_eq. }
-  exact (ap_compose (eqv e) (eqv d) _ · ap (ap (eqv d)) h · ap_concat (eqv d) u v⁻¹%_eq ·
-    hz2concat (eqvRCoh d (e x)) (ap_inv (eqv d) v) ·
-    (invconcat_to_concatinv (ap (eqv d) v) (eqvCounit d (d (e x))))⁻¹)%_eq.
+  exact (ap_compose (Equiv.map e) (Equiv.map d) _ · ap (ap (Equiv.map d)) h · ap_concat (Equiv.map d) u v⁻¹%_eq ·
+    horizontal_eq_composition (Equiv.right_coherence d (e x)) (ap_inv (Equiv.map d) v) ·
+    (invconcat_to_concatinv (ap (Equiv.map d) v) (Equiv.counit d (d (e x))))⁻¹)%_eq.
 Defined.
 
 Definition equiv_inverse@{i j k | i <= k, j <= k}
   {A : Type@{i}} {B : Type@{j}} (e : Equiv@{i j k} A B) : Equiv@{j i k} B A :=
-  {| eqv := eqvInv e; eqvInv := eqv e; eqvUnit := λ y ↦ (eqvCounit e y)⁻¹%_eq;
-     eqvCounit := λ x ↦ (eqvUnit e x)⁻¹%_eq;
-     eqvRCoh := λ y ↦ (ap_inv (eqvInv e) (eqvCounit e y) ·
+  {| Equiv.map := Equiv.inverse e; Equiv.inverse := Equiv.map e; Equiv.unit := λ y ↦ (Equiv.counit e y)⁻¹%_eq;
+     Equiv.counit := λ x ↦ (Equiv.unit e x)⁻¹%_eq;
+     Equiv.right_coherence := λ y ↦ (ap_inv (Equiv.inverse e) (Equiv.counit e y) ·
                        ap Eq.inv (equiv_left_coherence e y))%_eq |}.
 
 Definition equiv_injective {A B : Type} (e : A ≃ B) {x y : A} (p : e x = e y) : x = y :=
-  (eqvUnit e x · ap (eqvInv e) p · (eqvUnit e y)⁻¹)%_eq.
+  (Equiv.unit e x · ap (Equiv.inverse e) p · (Equiv.unit e y)⁻¹)%_eq.
 
 Declare Scope equiv_scope.
 Delimit Scope equiv_scope with equiv.
@@ -149,20 +153,20 @@ Notation "g '∘' f" := (equiv_compose f%_equiv g%_equiv) : equiv_scope.
 Definition equiv_ap_equiv@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j}} (e : Equiv@{i j k} A B) (x y : A) : Equiv@{i j k} (x = y) (e x = e y).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := ap (eqv e); QuasiInvertibleMap.inv := equiv_injective e; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine '{| QuasiInvertibleMap.map := ap (Equiv.map e); QuasiInvertibleMap.inverse := equiv_injective e; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro p.
     elim p using eq_rect. clear p x. intro x.
     unfold equiv_injective.
     exact ((Eq.rinv _)⁻¹ · rwhisker (Eq.counit _) _)%_eq.
   - intro p. unfold equiv_injective.
-    pose (u := eqvUnit e x). pose (v := eqvUnit e y).
-    pose (a := eqvCounit e (e x)). pose (b := eqvCounit e (e y)).
-    pose (f := eqv e). pose (g := eqvInv e).
-    pose (n := naturality (f := f ∘ g) (g := id B) (eqvCounit e) p).
+    pose (u := Equiv.unit e x). pose (v := Equiv.unit e y).
+    pose (a := Equiv.counit e (e x)). pose (b := Equiv.counit e (e y)).
+    pose (f := Equiv.map e). pose (g := Equiv.inverse e).
+    pose (n := naturality (f := f ∘ g) (g := id B) (Equiv.counit e) p).
     pose (m := (n · lwhisker a (ap_id p))%_eq).
-    refine '((ap_concat f _ _ · hz2concat (ap_concat f _ _) (ap_inv f v) ·
-           hz2concat (hz2concat (eqvRCoh e x) (ap_compose g f p)⁻¹%_eq)
-                     (ap Eq.inv (eqvRCoh e y) · Eq.invol b)%_eq ·
+    refine '((ap_concat f _ _ · horizontal_eq_composition (ap_concat f _ _) (ap_inv f v) ·
+           horizontal_eq_composition (horizontal_eq_composition (Equiv.right_coherence e x) (ap_compose g f p)⁻¹%_eq)
+                     (ap Eq.inv (Equiv.right_coherence e y) · Eq.invol b)%_eq ·
            (Eq.assoc _ _ _)⁻¹ · lwhisker a⁻¹%_eq m · _)%_eq).
     simplify_concat. exact (refl _).
 Defined.
@@ -188,7 +192,7 @@ Definition eq_translation_equiv@{u |} {A : Type@{u}} {a b c d : A}
     (transport (λ d ↦ (a = c) ≃ (a = d)) r (id_equiv (a = c))).
 
 Definition eq_inversion_equiv {A} (a b : A) : (a=b) ≃ (b=a) :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := Eq.inv; QuasiInvertibleMap.inv := Eq.inv;
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := Eq.inv; QuasiInvertibleMap.inverse := Eq.inv;
                       QuasiInvertibleMap.unit := λ p ↦ (Eq.invol p)⁻¹%_eq; QuasiInvertibleMap.counit := Eq.invol |}.
 
 Definition eq_inversion {A : Type} (a b : A) : (a = b) = (b = a) :=
@@ -199,8 +203,8 @@ Definition eq_inversion {A : Type} (a b : A) : (a = b) = (b = a) :=
 Definition lift_const_equiv {A B : Type} {a b : A} {p : a = b} {x y : B} :
   (x = y) ≃ Sig.lift (λ _ ↦ B) p x y.
 Proof.
-  refine '{| eqv := Sig.lift_const; eqvInv := Sig.lift_const_inv;
-             eqvUnit := _; eqvCounit := _; eqvRCoh := _ |}.
+  refine '{| Equiv.map := Sig.lift_const; Equiv.inverse := Sig.lift_const_inv;
+             Equiv.unit := _; Equiv.counit := _; Equiv.right_coherence := _ |}.
   - elim p. intros z r. refl r.
   - elim p. intros z r. refl r.
   - elim p. intros z r. refl (refl r).
@@ -301,7 +305,7 @@ Definition lift_reindex_equiv {A B} (f : A → B) (P : B → Type) {x y : A}
 
 Definition apd_reindex_eq {A B : Type} (f : A → B) (P : B → Type)
   {x y : A} {p : x = y} {q : f x = f y} (r : ap f p = q) (g : forall b:B, P b)
-  : apd (fun x => g (f x)) p = eqvInv (lift_reindex_eq_equiv f P r) (apd g q).
+  : apd (fun x => g (f x)) p = Equiv.inverse (lift_reindex_eq_equiv f P r) (apd g q).
 Proof.
   revert q r.
   apply (eq_dom_rect (ap f p)).
@@ -311,7 +315,7 @@ Defined.
 
 Definition apd_reindex {A B : Type} (f : A → B) (P : B → Type)
   {x y : A} (p : x = y) (g : forall b:B, P b)
-  : apd (fun x => g (f x)) p = eqvInv (lift_reindex_equiv f P p) (apd g (ap f p))
+  : apd (fun x => g (f x)) p = Equiv.inverse (lift_reindex_equiv f P p) (apd g (ap f p))
   := apd_reindex_eq f P (refl (ap f p)) g.
 
 Definition apd_reindex_eq_inv {A B : Type} (f : A → B) (P : B → Type)
@@ -332,9 +336,9 @@ Definition apd_reindex_inv {A B : Type} (f : A → B) (P : B → Type)
 Definition equiv_eliminate@{s ; i j k m | i <= k, j <= k}
   {A : Type@{i}} {B : Type@{j}} (e : Equiv@{i j k} A B)
   (P : B → Type@{s ; m}) (d : ∏ a, P (e a)) (b : B) : P b :=
-  match eqvCounit e b in eq x y return P x → P y with
+  match Equiv.counit e b in eq x y return P x → P y with
   | refl x => λ v ↦ v
-  end (d (eqvInv e b)).
+  end (d (Equiv.inverse e b)).
 
 Definition equiv_rect@{i j k m | i <= k, j <= k} := @equiv_eliminate@{Type ; i j k m}.
 Arguments equiv_rect {A B} e P d b.
@@ -342,11 +346,11 @@ Arguments equiv_rect {A B} e P d b.
 Definition equiv_rect_beta {A B : Type} (e : A ≃ B) (P : B → Type)
   (d : ∏ a, P (e a)) (x : A) : equiv_rect e P d (e x) = d x.
 Proof.
-  pose (p := (eqvUnit e x)⁻¹%_eq).
-  assert (c : ap (eqv e) p = eqvCounit e (e x)).
-  { exact (ap_inv (eqv e) (eqvUnit e x) · ap Eq.inv (eqvRCoh e x) · Eq.invol _)%_eq. }
-  exact (ap (λ r ↦ transport P r (d (eqvInv e (e x)))) c⁻¹%_eq ·
-    (transport_compose P (eqv e) p _)⁻¹ · apd d p)%_eq.
+  pose (p := (Equiv.unit e x)⁻¹%_eq).
+  assert (c : ap (Equiv.map e) p = Equiv.counit e (e x)).
+  { exact (ap_inv (Equiv.map e) (Equiv.unit e x) · ap Eq.inv (Equiv.right_coherence e x) · Eq.invol _)%_eq. }
+  exact (ap (λ r ↦ transport P r (d (Equiv.inverse e (e x)))) c⁻¹%_eq ·
+    (transport_compose P (Equiv.map e) p _)⁻¹ · apd d p)%_eq.
 Defined.
 
 Definition equiv_based_rect {A : Type} (a : A) {X : A → Type}
@@ -357,11 +361,11 @@ Theorem equiv_postcompose {A B:Type} (X:Type) (e:A≃B):
   (X → A) ≃ (X → B).
 Proof.
   equiv_from_qinv.
-  refine '(qinvmap_of_quasi_inverse (λ f ↦ e ∘ f) _).
+  refine '(quasi_invertible_map_of_quasi_inverse (λ f ↦ e ∘ f) _).
   pathelim e. intros p. elim p. intros A0.
-  exact {| qinv := id (X→A0);
-           islqinv := (λ f ↦ refl f);
-           isrqinv := (λ f ↦ refl f) |}.
+  exact {| QuasiInverse.inverse := id (X→A0);
+           QuasiInverse.unit := (λ f ↦ refl f);
+           QuasiInverse.counit := (λ f ↦ refl f) |}.
 Defined.
 
 (********************)
@@ -373,11 +377,11 @@ Definition sigma_fiber_equiv {A : Type} {P Q : A → Type} (e : ∏ x, P x ≃ Q
   (∑ x : A, P x) ≃ (∑ x : A, Q x).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s ↦ (s.1, eqv (e s.1) s.2);
-             QuasiInvertibleMap.inv := λ s ↦ (s.1, eqvInv (e s.1) s.2);
+  refine '{| QuasiInvertibleMap.map := λ s ↦ (s.1, Equiv.map (e s.1) s.2);
+             QuasiInvertibleMap.inverse := λ s ↦ (s.1, Equiv.inverse (e s.1) s.2);
              QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - intro s. elim s using Sig.Sig_rect. intros x u. exact (ap (Sig.pair x) (eqvUnit (e x) u)).
-  - intro s. elim s using Sig.Sig_rect. intros x v. exact (ap (Sig.pair x) (eqvCounit (e x) v)).
+  - intro s. elim s using Sig.Sig_rect. intros x u. exact (ap (Sig.pair x) (Equiv.unit (e x) u)).
+  - intro s. elim s using Sig.Sig_rect. intros x v. exact (ap (Sig.pair x) (Equiv.counit (e x) v)).
 Defined.
 
 Section SigmaIdentity.
@@ -391,30 +395,30 @@ Section SigmaIdentity.
     refl (a,u).
   Defined.
 
-  Theorem equiv_sig_eq (w w' : ∑ x : A, B x) :
+  Theorem sigma_eq_equiv (w w' : ∑ x : A, B x) :
     (w = w') ≃ (∑ p : w.1 = w'.1, Sig.lift B p w.2 w'.2).
   Proof.
-    exact (equiv_compose (qinvmap_to_equiv (Lift.decomposition (equality_functor (@Sig.pr1 A B)) w w'))
-      (sigma_fiber_equiv (λ p ↦ qinvmap_to_equiv (ProjectionLift.compare B w w' p)))).
+    exact (equiv_compose (quasi_invertible_map_to_equiv (Lift.decomposition (equality_functor (@Sig.pr1 A B)) w w'))
+      (sigma_fiber_equiv (λ p ↦ quasi_invertible_map_to_equiv (ProjectionLift.compare B w w' p)))).
   Defined.
 
-  Definition sig_eq (w w' : ∑ x : A, B x) :
+  Definition sigma_eq_type (w w' : ∑ x : A, B x) :
     (w = w') = (∑ p : w.1 = w'.1, Sig.lift B p w.2 w'.2) :=
-    ua (equiv_sig_eq w w').
+    ua (sigma_eq_equiv w w').
 
 End SigmaIdentity.
 
 Definition lift_sigma_equiv {A : Type} {B : A → Type}
   {C : Sig.Sig _ B → Type} {x1 x2 : A} {p : x1 = x2}
   (y1 : ∑ y : B x1, C (x1, y)) (y2 : ∑ y : B x2, C (x2, y))
-  : (∑ n : Sig.lift B p y1.1 y2.1, Sig.lift C (Sig.path p n) y1.2 y2.2)
+  : (∑ n : Sig.lift B p y1.1 y2.1, Sig.lift C (Sig.eq_of_lift p n) y1.2 y2.2)
      ≃ Sig.lift (λ x ↦ ∑ y : B x, C (x, y)) p y1 y2.
 Proof.
   revert y1 y2.
   elim p using eq_rect. intros x y1 y2.
   elim y1 using Sig.Sig_rect. clear y1. intros y1 c1.
   elim y2 using Sig.Sig_rect. clear y2. intros y2 c2.
-  refine '(equiv_compose (sigma_fiber_equiv _) (equiv_inverse (equiv_sig_eq _ _))).
+  refine '(equiv_compose (sigma_fiber_equiv _) (equiv_inverse (sigma_eq_equiv _ _))).
   cbn.
   intro q.
   revert c1 c2.
@@ -425,23 +429,23 @@ Defined.
 Module Fiber.
   Export BaseChange.Fiber.
 
-  Definition equiv_path {A B : Type} {f : A → B} {y : B} (u v : Fiber f y) :
-    (u = v) ≃ (∑ q : pt u = pt v, (ap f q · eq v)%_eq = eq u) :=
-    qinvmap_to_equiv (FiberSquare.fixed f y u v).
+  Definition eq_equiv {A B : Type} {f : A → B} {y : B} (u v : Fiber f y) :
+    (u = v) ≃ (∑ q : point u = point v, (ap f q · eq v)%_eq = eq u) :=
+    quasi_invertible_map_to_equiv (FiberSquare.fixed f y u v).
 End Fiber.
 
-Theorem equiv_sigma_contractible {A:Type} {B:A→Contr}:
+Theorem equiv_sigma_contractible {A:Type} {B:A→ContractibleType}:
   (∑ (x:A), B x) ≃ A.
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := Sig.pr1; QuasiInvertibleMap.inv := λ x ↦ (x, contr_base (B x));
+  refine '{| QuasiInvertibleMap.map := Sig.pr1; QuasiInvertibleMap.inverse := λ x ↦ (x, ContractibleType.center (B x));
              QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros s. elim s. intros x y.
-    exact (ap (λ z ↦ (x, z)) ((iscontr (B x) y)⁻¹%_eq)).
+    exact (ap (λ z ↦ (x, z)) ((ContractibleType.contraction (B x) y)⁻¹%_eq)).
   - intros x. exact (refl x).
 Defined.
 
-Theorem equiv_contr_fib_section_endo {A:Type} {B:A→Contr}:
+Theorem equiv_contr_fib_section_endo {A:Type} {B:A→ContractibleType}:
   (A → (∑ (x:A), B x)) ≃ (A→ A).
 Proof.
   exact (equiv_postcompose A (@equiv_sigma_contractible A B)).
@@ -455,36 +459,36 @@ Definition transport_image_refl {X Y : Type} (f : X → Y) {x y : X} (p : x=y) :
 Proof. destruct p. exact (refl _). Defined.
 
 Definition contractible_equiv_fiber@{u +} {A B:Type@{u}} (e:A≃B) (y:B):
-  contr_pred (∑ (x:A), y = e x).
+  is_contractible (∑ (x:A), y = e x).
 Proof.
-  refine '(Sig.pair (eqvInv e y,(eqvCounit e y)⁻¹) _).
+  refine '(Sig.pair (Equiv.inverse e y,(Equiv.counit e y)⁻¹) _).
   intros [x p]. elim p using eq_cod_rect.
-  refine '(Eq.inv (Sig.path (eqvUnit e x) _)).
-  exact (transport_image_refl (eqv e) (eqvUnit e x) · eqvRCoh e x).
+  refine '(Eq.inv (Sig.eq_of_lift (Equiv.unit e x) _)).
+  exact (transport_image_refl (Equiv.map e) (Equiv.unit e x) · Equiv.right_coherence e x).
 Defined.
 
-Definition contractible_fiber {A B : Type} (e : A ≃ B) (y : B) : contr_pred (∑ x : A, e x = y).
+Definition contractible_fiber {A B : Type} (e : A ≃ B) (y : B) : is_contractible (∑ x : A, e x = y).
 Proof.
-  refine '(Sig.pair (eqvInv e y,eqvCounit e y) _).
+  refine '(Sig.pair (Equiv.inverse e y,Equiv.counit e y) _).
   intros [x p]. elim p using eq_dom_rect.
-  refine '(Eq.inv (Sig.path (eqvUnit e x) _)).
+  refine '(Eq.inv (Sig.eq_of_lift (Equiv.unit e x) _)).
   (* Changing the source of an equality acts by inverse composition. *)
   pose (move := λ (a b : A) (q : a=b) ↦
-    (match q in eq a b return transport (λ z ↦ e z = e a) q (refl (e a)) = (ap (eqv e) q)⁻¹
+    (match q in eq a b return transport (λ z ↦ e z = e a) q (refl (e a)) = (ap (Equiv.map e) q)⁻¹
       with refl z => refl _ end)).
-  exact (move _ _ (eqvUnit e x) · ap Eq.inv (eqvRCoh e x) · Eq.invol (eqvCounit e (e x))).
+  exact (move _ _ (Equiv.unit e x) · ap Eq.inv (Equiv.right_coherence e x) · Eq.invol (Equiv.counit e (e x))).
 Defined.
 
 End ContractibleFibers.
 
 
-Theorem funext_weak@{i j k c +} {A:Type@{i}} {B:A→Contr@{j}}:
-  contr_pred@{k} (∏ (x:A), B x).
+Theorem funext_weak@{i j k c +} {A:Type@{i}} {B:A→ContractibleType@{j}}:
+  is_contractible@{k} (∏ (x:A), B x).
 Proof.
   (* Sections are a retract of the fiber of postcomposition over id. *)
   pose (C := (∑ (s:A → (∑ (x:A), B x)), id A = (λ x ↦ (s x).1)) : Type@{c}).
   pose (H := contractible_equiv_fiber (@equiv_contr_fib_section_endo A B) (id A)
-    : contr_pred@{c} C).
+    : is_contractible@{c} C).
   pose (pack := (λ (f:∏ (x:A), B x) ↦
     ((λ x ↦ (x, f x)), refl (id A))) : (∏ (x:A), B x) → C).
   pose (unpack := (λ (s:C) x ↦
@@ -501,17 +505,17 @@ Proof.
   abstract (exact (H.2 (pack f))).
 Defined.
 
-Local Definition based_path_contr {A:Type} (x:A) : Contr.
+Local Definition based_equalities_are_contractible {A:Type} (x:A) : ContractibleType.
 Proof.
-  refine '{| contr := ∑ (y:A), x = y; contr_base := (x, refl x); iscontr := _ |}.
+  refine '{| ContractibleType.carrier := ∑ (y:A), x = y; ContractibleType.center := (x, refl x); ContractibleType.contraction := _ |}.
   intros s. elim s. intros y p.
   revert y p. apply (eq_dom_rect x). exact (refl _).
 Defined.
 
-Local Theorem path_from_homotopy {A:Type} {B:A→Type} {f g: ∏ (x:A), B x}: (f ∼ g) → (f = g).
+Local Theorem eq_of_homotopy {A:Type} {B:A→Type} {f g: ∏ (x:A), B x}: (f ∼ g) → (f = g).
 Proof.
   intros h.
-  pose (H := @funext_weak A (λ x ↦ based_path_contr (f x))).
+  pose (H := @funext_weak A (λ x ↦ based_equalities_are_contractible (f x))).
   exact (ap (λ (s:∏ (x:A), ∑ (y:B x), f x = y) x ↦ (s x).1)
     ((H.2 (λ x ↦ (f x, refl (f x))))⁻¹ · H.2 (λ x ↦ (g x, h x)))%_eq).
 Defined.
@@ -533,18 +537,18 @@ Section FunctionExtensionality.
   Defined.
 
   Local Theorem happly_path_from_homotopy {g : ∏ x : A, B x} (h : f ∼ g) :
-    happly (path_from_homotopy h) = h.
+    happly (eq_of_homotopy h) = h.
   Proof.
-    pose (H := @funext_weak A (λ x ↦ based_path_contr (f x))).
+    pose (H := @funext_weak A (λ x ↦ based_equalities_are_contractible (f x))).
     pose (s := (λ x ↦ (g x, h x)) : based_section).
     exact (happly_project_section s ((H.2 reflexive_section)⁻¹ · H.2 s)%_eq).
   Defined.
 
   Local Theorem path_from_happly {g : ∏ x : A, B x} (p : f = g) :
-    path_from_homotopy (happly p) = p.
+    eq_of_homotopy (happly p) = p.
   Proof.
     revert g p. apply (eq_dom_rect f).
-    pose (H := @funext_weak A (λ x ↦ based_path_contr (f x))).
+    pose (H := @funext_weak A (λ x ↦ based_equalities_are_contractible (f x))).
     exact (ap (ap project_section) (Eq.linv (H.2 reflexive_section))).
   Defined.
 End FunctionExtensionality.
@@ -552,8 +556,8 @@ End FunctionExtensionality.
 (* Keep the original adjoint equivalence in the direction of evaluation.
    Inverting it once preserves the chosen unit, counit and coherence. *)
 Local Definition happly_equivalence {A : Type} {B : A → Type} (f g : ∏ x, B x) : (f = g) ≃ (f ∼ g) :=
-  qinvmap_to_equiv
-    {| QuasiInvertibleMap.map := happly; QuasiInvertibleMap.inv := path_from_homotopy;
+  quasi_invertible_map_to_equiv
+    {| QuasiInvertibleMap.map := happly; QuasiInvertibleMap.inverse := eq_of_homotopy;
        QuasiInvertibleMap.unit := λ p ↦ (path_from_happly f p)⁻¹%_eq; QuasiInvertibleMap.counit := happly_path_from_homotopy f |}.
 
 Definition funext_equiv@{i j k h | i <= k, j <= k, k < h}
@@ -577,14 +581,14 @@ End FunctionExtensionalityLaws.
 Definition lift_forall_equiv {A : Type} {B : A → Type} {C : Sig.Sig _ B → Type}
   {a1 a2 : A} {p : a1 = a2} {f : forall x, C (a1, x)} {g : forall x, C (a2, x)}
   : (forall (x : B a1) (y : B a2) (q : Sig.lift B p x y),
-    Sig.lift C (Sig.path p q) (f x) (g y))
+    Sig.lift C (Sig.eq_of_lift p q) (f x) (g y))
      ≃ Sig.lift (fun a => forall x, C (a, x)) p f g.
 Proof.
   revert f g.
   elim p using eq_rect. intros a f g.
   apply equiv_inverse.
   apply (equiv_compose (happly_equivalence f g)).
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := _; QuasiInvertibleMap.inv := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := _; QuasiInvertibleMap.inverse := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros h x y q. change (x = y) in q.
     elim q using eq_dom_rect. exact (h x).
   - exact (λ k x ↦ k x x (refl x)).
@@ -619,13 +623,13 @@ Defined.
 
 (* The chosen contraction is itself the center of the space of contractions.
    The construction of propositional truncation uses this before bundled logic. *)
-Definition contractible_contractions {A : Type} (c : contr_pred A) : Contr.
+Definition contractible_contractions {A : Type} (c : is_contractible A) : ContractibleType.
 Proof.
-  refine '{| contr := contr_pred A; contr_base := c; iscontr := _ |}.
-  intro d. apply (eqvInv (equiv_sig_eq c d)). refine '(c.2 d.1, _).
+  refine '{| ContractibleType.carrier := is_contractible A; ContractibleType.center := c; ContractibleType.contraction := _ |}.
+  intro d. apply (Equiv.inverse (sigma_eq_equiv c d)). refine '(c.2 d.1, _).
   refine '(funext_equiv _ _ _). intro y.
-  pose (k := @eq_in_contr (Build_Contr A c.1 c.2) d.1 y).
-  exact ((iscontr k _)⁻¹ · iscontr k _)%_eq.
+  pose (k := @equality_in_contractible_type (Build_ContractibleType A c.1 c.2) d.1 y).
+  exact ((ContractibleType.contraction k _)⁻¹ · ContractibleType.contraction k _)%_eq.
 Defined.
 
 Section SplitDuality.
@@ -646,8 +650,8 @@ Section SplitDuality.
   Defined.
 
   Definition split_mono_epi_equiv : SplitMono A B ≃ SplitEpi B A :=
-    qinvmap_to_equiv
-      {| QuasiInvertibleMap.map := split_mono_to_epi; QuasiInvertibleMap.inv := split_epi_to_mono;
+    quasi_invertible_map_to_equiv
+      {| QuasiInvertibleMap.map := split_mono_to_epi; QuasiInvertibleMap.inverse := split_epi_to_mono;
          QuasiInvertibleMap.unit := λ m ↦ (split_mono_roundtrip m)⁻¹%_eq;
          QuasiInvertibleMap.counit := split_epi_roundtrip |}.
 End SplitDuality.
@@ -688,9 +692,9 @@ Section Presentations.
     - intros [A R]. refine '(ap (@IndexedGraph.Build_IndexedGraph@{o h} A) _).
       apply (funext_equiv _ _). intro a.
       apply (funext_equiv _ _). intro b.
-      exact (ua (qinvmap_to_equiv (indexed_roundtrip (@IndexedGraph.Build_IndexedGraph A R) a b))).
+      exact (ua (quasi_invertible_map_to_equiv (indexed_roundtrip (@IndexedGraph.Build_IndexedGraph A R) a b))).
     - intros [A E d c]. exact (same_endpoints
-        (qinvmap_to_equiv (total_roundtrip (@Graph.make A E d c))) d c _ _ (λ t ↦ refl (d t)) (λ t ↦ refl (c t)))⁻¹.
+        (quasi_invertible_map_to_equiv (total_roundtrip (@Graph.make A E d c))) d c _ _ (λ t ↦ refl (d t)) (λ t ↦ refl (c t)))⁻¹.
   Defined.
 End Presentations.
 
@@ -705,11 +709,11 @@ Definition reindex_total {X Y : Type} (e : X ≃ Y) (P : Y → Type) :
 Proof.
   equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
     (λ s : ∑ x : X, P (e x) ↦ (e s.1,s.2))
-    (λ t : ∑ y : Y, P y ↦ (eqvInv e t.1, transport P (eqvCounit e t.1)⁻¹ t.2)) _ _).
-  - intros [x s]. refine '(Sig.path (eqvUnit e x) _).
-    exact (transport_compose P (eqv e) (eqvUnit e x) s ·
-           ap (λ p ↦ transport P p s) (eqvRCoh e x)).
-  - intros [y t]. exact (Sig.path (eqvCounit e y) (transport_undo P (eqvCounit e y) t)).
+    (λ t : ∑ y : Y, P y ↦ (Equiv.inverse e t.1, transport P (Equiv.counit e t.1)⁻¹ t.2)) _ _).
+  - intros [x s]. refine '(Sig.eq_of_lift (Equiv.unit e x) _).
+    exact (transport_compose P (Equiv.map e) (Equiv.unit e x) s ·
+           ap (λ p ↦ transport P p s) (Equiv.right_coherence e x)).
+  - intros [y t]. exact (Sig.eq_of_lift (Equiv.counit e y) (transport_undo P (Equiv.counit e y) t)).
 Defined.
 
 Definition functor_laws {C D : Category} (m : GraphMap C D) :=

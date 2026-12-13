@@ -44,4 +44,4 @@ Elpi audit_paths "Map2b.Has" "HoTTM.Foundation.Equality.eq".
 Elpi audit_paths "Map3.Has" "HoTTM.Foundation.Equality.eq".
 Elpi audit_paths "Map4.Has" "HoTTM.Foundation.Equality.eq".
 Elpi audit_paths "id_Param44" "HoTTM.Foundation.Equality.eq".
-Elpi audit_paths "flip_arguments" "HoTTM.Foundation.Homotopy.RightInverse".
+Elpi audit_paths "flip_arguments" "HoTTM.Foundation.Homotopy.RightInverse.RightInverse".

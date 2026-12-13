@@ -50,28 +50,28 @@ Defined.
 
 Definition transport_eq_map_inv {A : Type} (P : A → Type) {x y : A}
            (p : x = y) (u : P x) (v : P y) (q : u = (transport P p⁻¹%_eq v))
-  : (eqv (transport_eq_equiv P p u v) q)⁻¹%_eq = eqvInv (inverse_transport_eq_equiv P p v u) q⁻¹%_eq.
+  : (Equiv.map (transport_eq_equiv P p u v) q)⁻¹%_eq = Equiv.inverse (inverse_transport_eq_equiv P p v u) q⁻¹%_eq.
 Proof.
   revert u v q. elim p using eq_rect. clear x y p. intros x u v q. exact (refl _).
 Defined.
 
 Definition inverse_transport_eq_map_inv {A : Type} (P : A → Type) {x y : A}
            (p : y = x) (u : P x) (v : P y) (q : u = (transport P p v))
-  : (eqv (inverse_transport_eq_equiv P p u v) q)⁻¹%_eq = eqvInv (transport_eq_equiv P p v u) q⁻¹%_eq.
+  : (Equiv.map (inverse_transport_eq_equiv P p u v) q)⁻¹%_eq = Equiv.inverse (transport_eq_equiv P p v u) q⁻¹%_eq.
 Proof.
   revert u v q. elim p using eq_rect. clear y x p. intros x u v q. exact (refl _).
 Defined.
 
 Definition transport_eq_inverse_map_inv {A : Type} (P : A → Type) {x y : A}
            (p : x = y) (u : P x) (v : P y) (q : (transport P p u) = v)
-  : (eqvInv (transport_eq_equiv P p u v) q)⁻¹%_eq = eqv (inverse_transport_eq_equiv P p v u) q⁻¹%_eq.
+  : (Equiv.inverse (transport_eq_equiv P p u v) q)⁻¹%_eq = Equiv.map (inverse_transport_eq_equiv P p v u) q⁻¹%_eq.
 Proof.
   revert u v q. elim p using eq_rect. clear x y p. intros x u v q. exact (refl _).
 Defined.
 
 Definition inverse_transport_eq_inverse_map_inv {A : Type} (P : A → Type) {x y : A}
            (p : y = x) (u : P x) (v : P y) (q : (transport P p⁻¹%_eq u) = v)
-  : (eqvInv (inverse_transport_eq_equiv P p u v) q)⁻¹%_eq = eqv (transport_eq_equiv P p v u) q⁻¹%_eq.
+  : (Equiv.inverse (inverse_transport_eq_equiv P p u v) q)⁻¹%_eq = Equiv.map (transport_eq_equiv P p v u) q⁻¹%_eq.
 Proof.
   revert u v q. elim p using eq_rect. clear y x p. intros x u v q. exact (refl _).
 Defined.

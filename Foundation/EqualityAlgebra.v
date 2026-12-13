@@ -43,10 +43,10 @@ Definition lifted_equality {E A : Type} (f : E → A) {x y : E} (p : f x = f y) 
     by elementary equality elimination; the second coordinate is retained. *)
 Module FiberSquare.
   Definition fixed {E A : Type} (f : E → A) (a : A) (u v : Fiber.Fiber f a) :
-    QuasiInvertibleMap (u = v) (∑ q : Fiber.pt u = Fiber.pt v, ap f q · Fiber.eq v = Fiber.eq u).
+    QuasiInvertibleMap (u = v) (∑ q : Fiber.point u = Fiber.point v, ap f q · Fiber.eq v = Fiber.eq u).
   Proof.
     refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _ _ _ _ _).
-    - intro e. destruct e as [w]. exact (refl (Fiber.pt w), Eq.unit (Fiber.eq w)).
+    - intro e. destruct e as [w]. exact (refl (Fiber.point w), Eq.unit (Fiber.eq w)).
     - destruct u as [x α]. destruct v as [y β]. intros [q c]. cbn in q,c.
       revert α β c. destruct q as [x]. intros α β c.
       exact (ap (λ e ↦ @Fiber.Build_Fiber E A f a x e) ((Eq.unit β)⁻¹ · c)⁻¹).
@@ -59,7 +59,7 @@ Module FiberSquare.
 
   Definition condition {E A : Type} (f : E → A) {a b : A} (p : a = b)
     (u : Fiber.Fiber f a) (v : Fiber.Fiber f b) :=
-    ∑ q : Fiber.pt u = Fiber.pt v,
+    ∑ q : Fiber.point u = Fiber.point v,
       Cell.square (equality_category A) (ap f q) (Fiber.eq u) (Fiber.eq v) p.
 
   Definition over {E A : Type} (f : E → A) {a b : A} (p : a = b)
@@ -71,8 +71,8 @@ Module FiberSquare.
     pose (change := Eq.counit (Fiber.eq u)).
     refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
       (λ t ↦ let s := QuasiInvertibleMap.map e t in (s.1,s.2 · change))
-      (λ s ↦ QuasiInvertibleMap.inv e (s.1,s.2 · change⁻¹)) _ _).
-    - intro t. refine '(QuasiInvertibleMap.unit e t · ap (QuasiInvertibleMap.inv e) _).
+      (λ s ↦ QuasiInvertibleMap.inverse e (s.1,s.2 · change⁻¹)) _ _).
+    - intro t. refine '(QuasiInvertibleMap.unit e t · ap (QuasiInvertibleMap.inverse e) _).
       generalize (QuasiInvertibleMap.map e t). intros [q c].
       exact (ap (λ k ↦ (q,k)) ((Eq.counit c) · ap (Eq.concat c) (Eq.rinv change)⁻¹ · Eq.assoc c change change⁻¹)).
     - intros [q c].

@@ -6,11 +6,11 @@ From Trocq Require Export Common TypeWitness RelPaths Relnm TrocqLtac2.
 From HoTTM.Foundation Require Export Equivalence.
 Declare ML Module "HoTTM.ua".
 
-Trocq Register Funext Equivalence.path_from_homotopy happly_funext.
+Trocq Register Funext Equivalence.eq_of_homotopy happly_funext.
 Trocq Register RelationPaths relation_path path_relation_section.
 
 Definition id_to_param {A B : Type} (p : A = B) : Param44.Rel A B :=
-  path_relation p.
+  eq_relation p.
 
 Export HoTTM.Infra.Tactics.ua.
 
@@ -53,19 +53,19 @@ Local Ltac2 rec substitution_graph p :=
 Local Ltac2 substitution_map f e forward :=
   let typ := Constr.type e in
   lazy_match! typ with
-  | @Equivalence.Equiv ?a _ =>
+  | @Equivalence.Equiv.Equiv ?a _ =>
     let universe := match Constr.Unsafe.kind f with
       | Constr.Unsafe.Lambda binder _ => Constr.Binder.type binder
       | _ => Control.zero Match_failure
       end in
     let variable := constr:(fun X : $universe => X) in
     Control.once_plus (fun () => Std.unify f variable;
-      if forward then constr:(eqv $e) else constr:(eqvInv $e))
+      if forward then constr:(Equiv.map $e) else constr:(Equiv.inverse $e))
     (fun _ =>
       let at_a := eval cbv beta in ($f $a) in
       lazy_match! at_a with
       | ?dom -> ?cod =>
-        let graph := constr:(mkParam11 (eqv $e) (eqvInv $e)) in
+        let graph := constr:(mkParam11 (Equiv.map $e) (Equiv.inverse $e)) in
         let pick ty := Control.once_plus (fun () => Std.unify ty a; (variable,graph))
           (fun _ => (constr:(fun _ : $universe => $ty), constr:(mkParam11 (id $ty) (id $ty)))) in
         let (d, rd) := pick dom in let (c, rc) := pick cod in
@@ -203,7 +203,7 @@ Ltac2 Notation "trocq_relation" r(thunk(constr)) "in" h(ident) "as" name(ident) 
 
 (* The constructive graph used by ordinary transfers also represents ua e. *)
 Lemma equiv_to_param_graph {A B : Type} (e : A ≃ B) :
-  path_relation (ua e) = equiv_to_param e.
+  eq_relation (ua e) = equiv_to_param e.
 Proof.
   apply param44_ext. refine '(funext_equiv _ _ _). intro a. refine '(funext_equiv _ _ _). intro b.
   exact (path_relation_graph (ua e) a b ·
@@ -211,7 +211,7 @@ Proof.
 Defined.
 
 Lemma path_relation_inverse {A B : Type} (p : A = B) :
-  path_relation (p⁻¹%_eq) = Param44_sym A B (path_relation p).
+  eq_relation (p⁻¹%_eq) = Param44_sym A B (eq_relation p).
 Proof.
   revert B p. apply (eq_dom_rect A).
   apply param44_ext. refine '(funext_equiv _ _ _). intro x. refine '(funext_equiv _ _ _). intro y.
@@ -219,7 +219,7 @@ Proof.
 Defined.
 
 Definition equiv_to_param_inverse_graph {A B : Type} (e : A ≃ B) :
-  path_relation ((ua e)⁻¹%_eq) = Param44_sym A B (equiv_to_param e) :=
+  eq_relation ((ua e)⁻¹%_eq) = Param44_sym A B (equiv_to_param e) :=
   (path_relation_inverse (ua e) · ap (Param44_sym A B) (equiv_to_param_graph e))%_eq.
 
 Definition equiv_to_param_path {A B : Type} (e : A ≃ B) :
@@ -234,7 +234,7 @@ Local Ltac2 explicit_graph p e k :=
     Control.zero (Tactic_failure (Some (Message.of_string "Supply a compatibility proof without holes.")))
   else
     lazy_match! Constr.type constr:(equiv_to_param_graph $e) with
-    | @Equality.eq _ (@path_relation _ _ ?code) ?graph =>
+    | @Equality.eq _ (@eq_relation _ _ ?code) ?graph =>
       let cert := Constr.type k in
       Control.once_plus (fun () => Std.unify cert constr:($p = $code); graph)
         (fun _ => Control.once_plus

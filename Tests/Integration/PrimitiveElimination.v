@@ -22,11 +22,11 @@ Example open_dom@{i m h v | i <= h, m < h, i < v, m < v} :
 Example open_cod@{i m v | i < v, m < v} :
   eq@{v} (@eq_cod_rect@{i m}) (@eq_cod_based_rect@{i m}) := refl _.
 
-Definition square_fiber_above@{i j | i < j} := @DepEqSq@{i j j}.
-Definition square_base_above@{i j | j < i} := @DepEqSq@{i j i}.
-Definition cube_fiber_above@{i j | i < j} := @DepEqCube@{i j j}.
-Definition cube_base_above@{i j | j < i} := @DepEqCube@{i j i}.
-Fail Definition square_without_lift_bound@{i j |} := @DepEqSq@{i j i}.
+Definition square_fiber_above@{i j | i < j} := @DependentEqualitySquare@{i j j}.
+Definition square_base_above@{i j | j < i} := @DependentEqualitySquare@{i j i}.
+Definition cube_fiber_above@{i j | i < j} := @DependentEqualityCube@{i j j}.
+Definition cube_base_above@{i j | j < i} := @DependentEqualityCube@{i j i}.
+Fail Definition square_without_lift_bound@{i j |} := @DependentEqualitySquare@{i j i}.
 
 Definition inverse_case@{i |} {A : Type@{i}} {a b : A} (p : a = b) : b = a.
 Proof. destruct p as [x]. exact (refl x). Defined.
@@ -61,7 +61,7 @@ Proof.
   - intros k ih. exact (ap Nat.succ ih).
 Defined.
 
-Goal ∏ (D : Graph) (x : FreeEqGrpd D), Graph.Obj D.
+Goal ∏ (D : Graph) (x : FreeEqGrpd D), Graph.obj D.
   intros D x. Fail destruct x.
 Abort.
 

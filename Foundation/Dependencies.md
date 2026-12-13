@@ -21,9 +21,9 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 15 | [CubePasting.v](CubePasting.v) | Transport between opposite faces, groupoid horns and pasting given a subdivision comparison. |
 | 16 | [IsoComma.v](IsoComma.v) | Iso-comma graphs, groupoids under the stated cell hypotheses, and mapping properties for pullbacks and functor cones. |
 | 17 | [DiagramLifts.v](DiagramLifts.v) | Relative unit and composition laws, lifted squares and the six-face lifting family for cubes. |
-| 18 | [EqSquare.v](EqSquare.v) | Ordinary and dependent equality squares. |
-| 19 | [EqCube.v](EqCube.v) | Ordinary and dependent equality cubes and their fillers. |
-| 20 | [Logic.v](Logic.v) | Bundled propositions `hProp`, their predicate `isProp`, closure under dependent products, logical equivalences, propositional excluded middle (`lem`) and derived double-negation elimination (`dne`). |
+| 18 | [EqualitySquare.v](EqualitySquare.v) | Ordinary and dependent equality squares. |
+| 19 | [EqualityCube.v](EqualityCube.v) | Ordinary and dependent equality cubes and their fillers. |
+| 20 | [Logic.v](Logic.v) | Bundled propositions `HProp`, their predicate `is_prop`, closure under dependent products, logical equivalences, propositional excluded middle (`lem`) and derived double-negation elimination (`dne`). |
 | 21 | [Set.v](Set.v) | The predicate that a type is a set. |
 | 22 | [NaturalNumber.v](NaturalNumber.v) | Natural arithmetic, order and binary numeral syntax. |
 | 23 | [Relation.v](Relation.v) | Laws of endorelations, the equality equivalence relation and transitive incomparability. |

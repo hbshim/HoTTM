@@ -1,7 +1,7 @@
 From Trocq Require Import Trocq.
 Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.TrocqBridge.
 
-Fail Trocq Register Funext Equivalence.path_from_homotopy funext_happly.
+Fail Trocq Register Funext Equivalence.eq_of_homotopy funext_happly.
 
 Section Coverage.
   Universe i j k.

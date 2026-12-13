@@ -84,6 +84,10 @@ The manual’s examples can be stepped through in Proof General. They show how t
 
 The vendored Trocq backend transfers results across relations and equivalences using HoTTM’s equality. Ordinary `rewrite` performs synthetic substitution and computes conjugation along a transparent univalent identification. Trocq also transfers judgements across one-way relations. The developer reference covers registration, universe audits and kernel checks. [Trocq tutorial](docs/trocq-tutorial.md) · [Developer reference](docs/trocq-architecture.md)
 
+The [mathematical naming guide](docs/naming.md) distinguishes laws on fixed objects, bundled structures and identifications by equality or equivalence.
+
+A browsable Obsidian reference follows the foundation and the subject libraries in source order. It includes mathematical declarations, their generated rules, diagrams and separate notes for personal annotations. [Generate the mathematical reference](docs/mathematical-reference.md)
+
 ## Build and check
 
 With Git and Nix (flakes enabled), clone the repository and build it in the pinned Rocq 9.1.1 environment. Make keeps compiled objects in a local cache for each checkout. [Installation and verification](docs/build-portability.md)

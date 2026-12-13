@@ -1,0 +1,182 @@
+DECLARE PLUGIN "hottm-outline.reader"
+
+{
+open Names
+open Declarations
+open Vernacexpr
+
+(* Run only in disposable compiler processes. The STM supplies the actual sentence
+   boundaries. A structure field first seen at this sentence belongs to it, even
+   when a vernacular extension has generated a whole module in one step. *)
+let out = lazy (open_out (Sys.getenv "HOTTM_OUTLINE_OUTPUT"))
+let row fields = List.iter (fun field -> Printf.fprintf (Lazy.force out) "%d:%s" (String.length field) field) fields;
+  output_char (Lazy.force out) '\n'
+let s x = x
+let i = string_of_int
+let key mp name = ModPath.to_string mp ^ "." ^ name
+let origins = Hashtbl.create 251
+let previous = Hashtbl.create 31
+let remember = ref (fun _ _ _ -> ())
+let abstract_fields = Hashtbl.create 31
+let starts = ref []
+let kinds = Hashtbl.create 251
+
+let rec fields visit mp (label, field) =
+  let id = Label.to_string label in
+  match field with
+  | SFBconst _ -> visit (key mp id) "constant" (GlobRef.ConstRef (Constant.make2 mp label))
+  | SFBmind m ->
+    let ind = MutInd.make2 mp label in
+    Array.iteri (fun j p ->
+      visit (key mp (Id.to_string p.mind_typename)) "inductive" (GlobRef.IndRef (ind,j));
+      Array.iteri (fun k c -> visit (key mp (Id.to_string c)) "constructor"
+        (GlobRef.ConstructRef ((ind,j),k+1))) p.mind_consnames) m.mind_packets
+  | SFBmodule m -> signature visit (ModPath.MPdot (mp,label)) (Mod_declarations.mod_type m)
+  | SFBmodtype m -> signature visit (ModPath.MPdot (mp,label)) (Mod_declarations.mod_type m)
+  | SFBrules _ -> ()
+and signature visit mp = function
+  | NoFunctor body -> List.iter (fields visit mp) body
+  | MoreFunctor (_,_,rest) -> signature visit mp rest
+
+let capture a b =
+  let mp = Global.current_modpath () in
+  let body = Safe_typing.structure_body_of_safe_env (Global.safe_env ()) in
+  let safe = Global.safe_env () in
+  let abstract = List.exists Fun.id (Safe_typing.module_is_modtype safe)
+    || List.exists (fun n -> n > 0) (Safe_typing.module_num_parameters safe) in
+  let old = Stdlib.Option.value ~default:[] (Hashtbl.find_opt previous mp) in
+  let rec added = function
+    | rest when rest == old -> ()
+    | [] -> ()
+    | item :: rest ->
+      added rest;
+      fields (fun name k gr ->
+        if not (Hashtbl.mem origins name) then Hashtbl.add origins name (a,b);
+        if abstract then !remember name k gr) mp item in
+  added body; Hashtbl.replace previous mp body
+
+let pure_kind = function
+  | VernacStartTheoremProof _ -> "statement"
+  | VernacDefinition (_,_,ProveBody _) -> "open definition"
+  | VernacDefinition _ | VernacFixpoint _ | VernacCoFixpoint _ -> "definition"
+  | VernacEndProof _ | VernacExactProof _ -> "end proof"
+  | VernacAbort -> "abort"
+  | VernacAssumption _ | VernacContext _ -> "assumption"
+  | VernacInductive _ -> "inductive"
+  | VernacScheme _ | VernacCombinedScheme _ | VernacSchemeEquality _ -> "scheme"
+  | VernacUniverse _ | VernacConstraint _ -> "universe"
+  | VernacSyntacticDefinition _ -> "notation"
+  | _ -> ""
+
+let kind = function
+  | VernacSynPure cmd -> pure_kind cmd
+  | VernacSynterp (VernacNotation _ | VernacReservedNotation _) -> "notation"
+  | VernacSynterp (VernacInclude _) -> "include"
+  | VernacSynterp (VernacBeginSection _ | VernacDefineModule _ | VernacDeclareModule _
+                  | VernacDeclareModuleType _ | VernacEndSegment _) -> "scope"
+  | VernacSynterp (VernacExtend (e,_)) -> e.ext_entry
+  | _ -> ""
+
+let observe ~doc id ~in_cache =
+  if not in_cache then match Stm.get_ast ~doc id with
+    | Some { CAst.loc = Some loc; v = { expr; control; _ }} when control = [] ->
+      let a,b = loc.Loc.bp,loc.Loc.ep in
+      let k = kind expr in
+      if k <> "" then begin
+        row [s "sentence"; i a; i b; s k]; Hashtbl.replace kinds a k;
+        match k with
+        | "statement" | "open definition" -> starts := (a,b) :: !starts
+        | "end proof" | "abort" ->
+          (match !starts with start :: rest -> starts := rest; capture (fst start) (snd start)
+           | [] -> capture a b)
+        | _ -> capture a b
+      end
+    | _ -> ()
+
+(* Retain the printer's notation and binder layout. Mark just its GLOBAL name
+   nodes, using their kernel targets. Format tags occupy zero columns. *)
+let pretty produce =
+  let old = Constrextern.get_extern_reference () in
+  let labels = Hashtbl.create 17 and ids = Hashtbl.create 17 in
+  let reference ?loc avoid gr =
+    let normal = old ?loc avoid gr in
+    match gr with GlobRef.VarRef _ -> normal | _ ->
+    let shown = Libnames.string_of_qualid normal in
+    let name = Libnames.string_of_path (Nametab.path_of_global gr) in
+    let marker = match Hashtbl.find_opt ids (name,shown) with Some m -> m | None ->
+      let m = "HoTTMOutlineRef" ^ string_of_int (Hashtbl.length ids) in
+      Hashtbl.add ids (name,shown) m; Hashtbl.add labels m (name,shown); m in
+    Libnames.qualid_of_ident (Id.of_string marker) in
+  let pp = Fun.protect ~finally:(fun () -> Constrextern.set_extern_reference old)
+    (fun () -> Constrextern.set_extern_reference reference; produce ()) in
+  let rec mark pp = let open Pp in match repr pp with
+    | Ppcmd_string m | Ppcmd_sized_string (_,m) when Hashtbl.mem labels m ->
+      let name,shown = Hashtbl.find labels m in tag ("ref:" ^ name) (str shown)
+    | Ppcmd_glue parts -> unrepr (Ppcmd_glue (List.map mark parts))
+    | Ppcmd_box (k,part) -> unrepr (Ppcmd_box (k,mark part))
+    | Ppcmd_tag (_,part) -> mark part
+    | _ -> pp in
+  let buf = Buffer.create 256 in
+  let fmt = Format.formatter_of_buffer buf in
+  Format.pp_set_margin fmt 84;
+  Format.pp_set_mark_tags fmt true;
+  let tags = Format.pp_get_formatter_stag_functions fmt () in
+  Format.pp_set_formatter_stag_functions fmt {tags with
+    mark_open_stag = (function Format.String_tag t when String.starts_with ~prefix:"ref:" t ->
+      "\x1e" ^ String.sub t 4 (String.length t - 4) ^ "\x1f" | _ -> "");
+    mark_close_stag = (fun _ -> "\x1d")};
+  Pp.pp_with fmt (mark pp); Format.pp_print_flush fmt (); Buffer.contents buf
+
+let describe name k gr =
+    let env = Global.env () in
+    let a,b = Stdlib.Option.value ~default:(-1,-1) (Hashtbl.find_opt origins name) in
+    let available = match gr with
+      | GlobRef.ConstRef c -> Environ.mem_constant c env
+      | GlobRef.IndRef (m,_) | GlobRef.ConstructRef ((m,_),_) -> Environ.mem_mind m env
+      | _ -> false in
+    if not available then Hashtbl.find_opt abstract_fields name
+    else begin
+    let ty,us = Typeops.type_of_global_in_context env gr in
+    let names = Printer.universe_binders_with_opt_names us None in
+    let sigma = Evd.from_ctx (UState.of_names names) in
+    let implicits = Impargs.(List.map binding_kind_of_status
+      (select_stronger_impargs (implicits_of_global gr))) in
+    let print_type () = pretty (fun () -> Printer.pr_ltype_env env sigma ~impargs:implicits
+      (Arguments_renaming.rename_type ty gr)) in
+    let typ = print_type () in
+    let reading_type = Flags.without_option Detyping.print_universes print_type () in
+    let univ = Pp.string_of_ppcmds (Printer.pr_abstract_universe_ctx sigma us) in
+    let body,kind = match gr with
+    | GlobRef.ConstRef c -> (match (Environ.lookup_constant c env).const_body with
+      | Def t ->
+        let source_kind = Hashtbl.find_opt kinds a in
+        let body = if source_kind = Some "statement" || source_kind = Some "definition" then "" else
+          Flags.without_option Detyping.print_universes (fun () ->
+            pretty (fun () -> Printer.pr_lconstr_env env sigma t)) () in
+        body, "definition"
+      | OpaqueDef _ -> "", "theorem"
+      | Undef _ -> "", "axiom"
+      | _ -> "", k)
+    | _ -> "",k in
+    Some [s "declaration";s name;s kind;i a;i b;s typ;s univ;s body;s reading_type] end
+
+(* Functor fields and module-type parameters are in scope while the signature
+   is open. After closure they need an application or an abstract module. *)
+let () = remember := (fun name k gr ->
+  match Flags.with_option Detyping.print_universes (fun () -> describe name k gr) () with
+  | Some data -> Hashtbl.replace abstract_fields name data
+  | None -> ())
+
+let finish () =
+  let emit name k gr = match describe name k gr with
+    | Some data -> row data
+    | None -> CErrors.user_err Pp.(str ("Cannot read the mathematical signature of " ^ name)) in
+  List.iter (fields emit (Global.current_modpath ()))
+    (List.rev (Safe_typing.structure_body_of_safe_env (Global.safe_env ())));
+  flush (Lazy.force out)
+
+let () = Stm.state_computed_hook observe
+}
+VERNAC COMMAND EXTEND HoTTMOutlineFinish CLASSIFIED AS QUERY
+| [ "HoTTMOutlineFinish" ] -> { finish () }
+END

@@ -3,7 +3,7 @@ Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.TrocqBridge.
 
 Fail Trocq Register Funext equiv_to_param happly_funext.
 Fail Trocq Register Funext funext happly_funext.
-Fail Trocq Register Funext Equivalence.path_from_homotopy.
+Fail Trocq Register Funext Equivalence.eq_of_homotopy.
 
 Section StrongArrow.
   Context (A A' B B' : Type).

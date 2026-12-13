@@ -7,13 +7,13 @@ Univalence Definition split_refutation (A B : Type) :
     ((A + B) → 0) = ((A → 0) × (B → 0)).
 Proof.
   ua.
-  apply iff_sigma_qinv_equiv.1.
+  apply sigma_quasi_inverse_iff_equiv.1.
   refine '(λ h ↦ (λ a ↦ h (Sum.inl a), λ b ↦ h (Sum.inr b)), _).
   construct.
   - intros h s. elim s.
     + exact h.1.
     + exact h.2.
-  - intros h. apply (eqv (funext_equiv _ _)). intro s. elim s.
+  - intros h. apply (Equiv.map (funext_equiv _ _)). intro s. elim s.
     + intros a. exact (refl (h (Sum.inl a))).
     + intros b. exact (refl (h (Sum.inr b))).
   - intros h. elim h. intros na nb. exact (refl (na, nb)).

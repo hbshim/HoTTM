@@ -87,7 +87,7 @@ Module DisplayedCell.
 
       Definition cube_coordinate (base : Cell.cube C ij0 ij1 ik0 ik1 jk0 jk1) :
         cube_fiber base ≃ cube base :=
-        qinvmap_to_equiv (ProjectionLift.compare comparison
+        quasi_invertible_map_to_equiv (ProjectionLift.compare comparison
           (Cell.via_213 C ij0 ik1 jk0,via_213) (Cell.via_132 C ij1 ik0 jk1,via_132) base).
     End Cube.
   End Cells.
@@ -115,9 +115,9 @@ Section Functor.
     Sig.lift (@Lift.arrow C D F a b) (Category.left_unit D f) (Lift.compose F (Lift.identity F b) u) u.
   Proof.
     destruct u as [q p]. elim p using eq_dom_rect.
-    apply (QuasiInvertibleMap.inv (FiberSquare.over (@GraphMap.hom C D F a b) _ _ _)).
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@GraphMap.hom C D F a b) _ _ _)).
     refine '(Sig.pair (Category.left_unit C q) _).
-    cbn [Fiber.eq Fiber.pt Lift.identity Lift.compose].
+    cbn [Fiber.eq Fiber.point Lift.identity Lift.compose].
     exact ((Eq.counit _)⁻¹ · @FunctorCoherence.left_unit C D F coh a b q ·
       ap (λ t ↦ t · Category.left_unit D (M q)) (Eq.counit _)).
   Defined.
@@ -125,9 +125,9 @@ Section Functor.
     Sig.lift (@Lift.arrow C D F a b) (Category.right_unit D f) (Lift.compose F u (Lift.identity F a)) u.
   Proof.
     destruct u as [q p]. elim p using eq_dom_rect.
-    apply (QuasiInvertibleMap.inv (FiberSquare.over (@GraphMap.hom C D F a b) _ _ _)).
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@GraphMap.hom C D F a b) _ _ _)).
     refine '(Sig.pair (Category.right_unit C q) _).
-    cbn [Fiber.eq Fiber.pt Lift.identity Lift.compose].
+    cbn [Fiber.eq Fiber.point Lift.identity Lift.compose].
     exact ((Eq.counit _)⁻¹ · @FunctorCoherence.right_unit C D F coh a b q ·
       ap (λ t ↦ t · Category.right_unit D (M q))
         (ap (λ t ↦ t · ap (Category.compose D (M q)) (Functor.identity F a)) (Eq.counit _))).
@@ -142,16 +142,16 @@ Section Functor.
   Proof.
     destruct u as [f' p]. destruct v as [g' q]. destruct w as [h' r].
     elim p using eq_dom_rect. elim q using eq_dom_rect. elim r using eq_dom_rect.
-    apply (QuasiInvertibleMap.inv (FiberSquare.over (@GraphMap.hom C D F a d) _ _ _)).
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@GraphMap.hom C D F a d) _ _ _)).
     refine '(Sig.pair (Category.assoc C h' g' f') _).
-    cbn [Fiber.eq Fiber.pt Lift.compose].
+    cbn [Fiber.eq Fiber.point Lift.compose].
     pose (rcomp := Functor.compose F h' (Category.compose C g' f')).
     pose (l := Functor.compose F (Category.compose C h' g') f').
     pose (pre := λ m : K (V b) (V d) ↦ Category.compose D m (M f')).
     pose (post := Category.compose D (M h') (x:=V a)).
     pose (α := ap (@GraphMap.hom C D F a d) (Category.assoc C h' g' f')).
     pose (β := Category.assoc D (M h') (M g') (M f')).
-    refine '(ap (Eq.concat α) (hz2concat (Eq.counit rcomp)⁻¹
+    refine '(ap (Eq.concat α) (horizontal_eq_composition (Eq.counit rcomp)⁻¹
       (ap (ap post) (units (Functor.compose F g' f')))) · Eq.assoc α rcomp _ ·
       (@FunctorCoherence.assoc C D F coh a b c d h' g' f')⁻¹ · _).
     exact (ap (λ t ↦ t · β)
@@ -162,7 +162,7 @@ End LiftLaw.
 
 Definition canonical_lift {E G : IndexedGraph} (F : GraphMap E G) {a b : E} (q : IndexedGraph.hom E a b) :
   @Lift.arrow E G F a b (GraphMap.hom F q) :=
-  {| Fiber.pt := q; Fiber.eq := refl (GraphMap.hom F q) |}.
+  {| Fiber.point := q; Fiber.eq := refl (GraphMap.hom F q) |}.
 
 Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) := {
   left : ∏ (a b : E) (q : IndexedGraph.hom E a b),
@@ -181,7 +181,7 @@ Definition relative_left_inverse {E G : Groupoid} (F : Functor E G) (coh : Inver
     = Lift.identity F a.
 Proof.
   destruct u as [q e]. elim e using eq_dom_rect.
-  apply (QuasiInvertibleMap.inv (FiberSquare.over (@GraphMap.hom E G F a a) _ _ _)).
+  apply (QuasiInvertibleMap.inverse (FiberSquare.over (@GraphMap.hom E G F a a) _ _ _)).
   exact (Groupoid.left_inverse E q, InverseCoherence.left coh a b q).
 Defined.
 Definition relative_right_inverse {E G : Groupoid} (F : Functor E G) (coh : InverseCoherence F) {a b : E}
@@ -190,7 +190,7 @@ Definition relative_right_inverse {E G : Groupoid} (F : Functor E G) (coh : Inve
     = Lift.identity F b.
 Proof.
   destruct u as [q e]. elim e using eq_dom_rect.
-  apply (QuasiInvertibleMap.inv (FiberSquare.over (@GraphMap.hom E G F b b) _ _ _)).
+  apply (QuasiInvertibleMap.inverse (FiberSquare.over (@GraphMap.hom E G F b b) _ _ _)).
   exact (Groupoid.right_inverse E q, InverseCoherence.right coh a b q).
 Defined.
 Definition equality_inverse_coherence {X Y : Type} (f : X → Y) :
@@ -219,12 +219,12 @@ Module DiagramLift.
     ≃ Fiber.Fiber (boundary f u v) p.
   Proof.
     revert b v p. elim u using eq_dom_rect. intros b v. elim v using eq_dom_rect. intro p.
-    refine '(equiv_compose (qinvmap_to_equiv (FiberSquare.over f p _ _)) _).
+    refine '(equiv_compose (quasi_invertible_map_to_equiv (FiberSquare.over f p _ _)) _).
     refine '(equiv_compose (sigma_fiber_equiv (λ q : x=y ↦ eq_translation_equiv
       (Eq.counit (ap f q))⁻¹ (Eq.unit p))) _).
     equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
       (λ s ↦ @Fiber.Build_Fiber _ _ (boundary f (refl _) (refl _)) p s.1 s.2)
-      (λ s ↦ (Fiber.pt s,Fiber.eq s)) _ _).
+      (λ s ↦ (Fiber.point s,Fiber.eq s)) _ _).
     - intros [q e]. exact (refl _).
     - intros [q e]. exact (refl _).
   Defined.
@@ -277,12 +277,12 @@ Module DiagramLift.
 
     Definition cube (base : Cell.cube G ij0 ij1 ik0 ik1 jk0 jk1) :=
       DisplayedCell.cube_fiber (lift_composition F coh)
-        (eqvInv (square_coordinate F ij0 I00 J00 J10 I10) IJ0)
-        (eqvInv (square_coordinate F ij1 I01 J01 J11 I11) IJ1)
-        (eqvInv (square_coordinate F ik0 I00 K00 K10 I01) IK0)
-        (eqvInv (square_coordinate F ik1 I10 K01 K11 I11) IK1)
-        (eqvInv (square_coordinate F jk0 J00 K00 K01 J01) JK0)
-        (eqvInv (square_coordinate F jk1 J10 K10 K11 J11) JK1) base.
+        (Equiv.inverse (square_coordinate F ij0 I00 J00 J10 I10) IJ0)
+        (Equiv.inverse (square_coordinate F ij1 I01 J01 J11 I11) IJ1)
+        (Equiv.inverse (square_coordinate F ik0 I00 K00 K10 I01) IK0)
+        (Equiv.inverse (square_coordinate F ik1 I10 K01 K11 I11) IK1)
+        (Equiv.inverse (square_coordinate F jk0 J00 K00 K01 J01) JK0)
+        (Equiv.inverse (square_coordinate F jk1 J10 K10 K11 J11) JK1) base.
   End Cube.
 End DiagramLift.
 

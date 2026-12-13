@@ -43,7 +43,7 @@ Definition interior_fixed {X} {T : Topology X} (I : Interiors T) (U : Subset X) 
   is_open T U ↔ (interior I U = U).
 Proof.
   refine '((λ o ↦ subset_ext _ _ (interior_below I U) (interior_greatest I o (subset_refl U))), _).
-  intro p. exact (transport (λ V ↦ hProp.type (is_open T V)) p (interior_open I U)).
+  intro p. exact (transport (λ V ↦ HProp.carrier (is_open T V)) p (interior_open I U)).
 Defined.
 
 Definition interior_idempotent {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
@@ -69,13 +69,13 @@ Definition discrete_interiors (X : Type) : Interiors (discrete X) :=
 Definition interiors_from_small_neighborhoods@{x p o +} {X : Type@{x}} (T : Topology@{x o p _ _ _ _ _ _ _} X)
   (small : ∏ (A : Subset@{x p} X) x, Small@{p _ _} (neighborhood T x A)) : Interiors T.
 Proof.
-  refine '{| interior := λ A x ↦ {| hProp.type := small_carrier (small A x); hProp.witness := _ |}; interior_spec := _ |}.
-  - intros a b. apply (equiv_injective (small_equiv (small A x))). apply (hProp.witness (neighborhood T x A)).
-  - intros A x. exact (eqv (small_equiv (small A x)),eqvInv (small_equiv (small A x))).
+  refine '{| interior := λ A x ↦ {| HProp.carrier := Small.carrier (small A x); HProp.witness := _ |}; interior_spec := _ |}.
+  - intros a b. apply (equiv_injective (Small.equiv (small A x))). apply (HProp.witness (neighborhood T x A)).
+  - intros A x. exact (Equiv.map (Small.equiv (small A x)),Equiv.inverse (Small.equiv (small A x))).
 Defined.
 
 Definition interiors_from_decisions {X} (T : Topology X)
-  (dec : ∏ (A : Subset X) x, isDec (neighborhood T x A)) : Interiors T :=
+  (dec : ∏ (A : Subset X) x, decidability_prop (neighborhood T x A)) : Interiors T :=
   {| interior := λ A x ↦ decided_truth _ (dec A x);
      interior_spec := λ A x ↦ decided_truth_spec _ (dec A x) |}.
 
@@ -85,15 +85,15 @@ Definition classical_interiors {X} (T : Topology X) : Interiors T :=
 Definition closed_join {X} (T : Topology X) {A B : Subset X}
   (a : closed T A) (b : closed T B) : closed T (A ∪ B).
 Proof.
-  exact (transport (λ U ↦ hProp.type (is_open T U)) (not_join A B)⁻¹%_eq (open_meet T a b)).
+  exact (transport (λ U ↦ HProp.carrier (is_open T U)) (not_join A B)⁻¹%_eq (open_meet T a b)).
 Defined.
 
 Definition closed_complement {X} (T : Topology X) {U : Subset X}
   (u : is_open T U) : closed T (complement U).
-Proof. exact (transport (λ V ↦ hProp.type (is_open T V)) (complement_involution U)⁻¹%_eq u). Defined.
+Proof. exact (transport (λ V ↦ HProp.carrier (is_open T V)) (complement_involution U)⁻¹%_eq u). Defined.
 
 (** Intersection of all small closed supersets, in the universe of that quantification. *)
-Definition in_closure {X} (T : Topology X) (A : Subset X) (x : X) : hProp :=
+Definition in_closure {X} (T : Topology X) (A : Subset X) (x : X) : HProp :=
   forall_hprop (λ V : Subset X ↦ forall_hprop (λ _ : closed T V ↦ forall_hprop (λ _ : A ⊆ V ↦ V x))).
 
 (** The negative formula gives an endomorphism of the original powerset.
@@ -128,7 +128,7 @@ Definition closure_fixed {X} {T : Topology X} (I : Interiors T) (V : Subset X) :
   closed T V ↔ (closure I V = V).
 Proof.
   refine '((λ v ↦ subset_ext _ _ (closure_least I v (subset_refl V)) (closure_above I V)), _).
-  intro p. exact (transport (λ A ↦ hProp.type (closed T A)) p (closure_closed I V)).
+  intro p. exact (transport (λ A ↦ HProp.carrier (closed T A)) p (closure_closed I V)).
 Defined.
 
 Definition closure_idempotent {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
@@ -145,10 +145,10 @@ Definition closure_join {X} {T : Topology X} (I : Interiors T) (A B : Subset X) 
 Proof.
   apply subset_ext.
   - apply (closure_least I (closed_join T (closure_closed I A) (closure_closed I B))).
-    intros x w. refine '(PropTrunc_rec PropTrunc_isprop _ w). intros [a|b].
+    intros x w. refine '(PropTrunc_rec prop_trunc_is_prop _ w). intros [a|b].
     + exact (ptr (Sum.inl (closure_above I A x a))).
     + exact (ptr (Sum.inr (closure_above I B x b))).
-  - intros x w. refine '(PropTrunc_rec (hProp.witness (closure I (A ∪ B) x)) _ w). intros [a|b].
+  - intros x w. refine '(PropTrunc_rec (HProp.witness (closure I (A ∪ B) x)) _ w). intros [a|b].
     + exact (closure_monotone I (A := A) (B := A ∪ B) (λ _ t ↦ ptr (Sum.inl t)) x a).
     + exact (closure_monotone I (A := B) (B := A ∪ B) (λ _ t ↦ ptr (Sum.inr t)) x b).
 Defined.

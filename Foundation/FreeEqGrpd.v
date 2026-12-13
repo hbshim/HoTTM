@@ -8,8 +8,8 @@ Module FreeEqGrpd.
      See HoTTB §6.2, Induction principles and dependent paths. *)
 
   (* `FreeEqGrpd` will be constructed from `Graph` *)
-  Local Notation Obj := Graph.Obj.
-  Local Notation Arrow := Graph.Arrow.
+  Local Notation Obj := Graph.obj.
+  Local Notation Arrow := Graph.arrow.
   Local Notation dom := Graph.dom.
   Local Notation cod := Graph.cod.
 
@@ -18,7 +18,7 @@ Module FreeEqGrpd.
 
   (* Ordinary case analysis would allow a retraction of `obj`.
      Applying this retraction to `mor` would imply `dom a = cod a`
-     in `Graph.Obj`, rather than in `FreeEqGrpd`. *)
+     in `Graph.obj`, rather than in `FreeEqGrpd`. *)
   Local Unset Case Analysis Schemes.
 
   (* TODO: Investigate universe variance in the presence of `mor`
@@ -106,8 +106,8 @@ Section Relation.
   Context (Obj : Type@{o}) (R : Obj → Obj → Type@{a}).
   Local Notation Mor := (rel_hom@{h h} R).
 
-  Local Notation dom := rel_pair.dom.
-  Local Notation cod := rel_pair.cod.
+  Local Notation dom := RelationPair.dom.
+  Local Notation cod := RelationPair.cod.
 
   Local Notation 𝒢 := (Graph.make@{o h} Obj Mor dom cod).
 

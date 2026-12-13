@@ -62,7 +62,7 @@ Defined.
 Definition Map2b_arrow_ext@{i j k}
   {A A' : Type@{i}} (PA : Param02a.Rel@{i} A A')
   {B B' : Type@{j}} (PB : Param2b0.Rel@{j} B B')
-  (ext : FunextPath@{i j k}) :
+  (ext : funext_rule@{i j k}) :
     Map2b.Has@{k} (R_arrow PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow PA PB)).
@@ -74,7 +74,7 @@ Defined.
 Definition Map3_arrow_ext@{i j k}
   {A A' : Type@{i}} (PA : Param03.Rel@{i} A A')
   {B B' : Type@{j}} (PB : Param30.Rel@{j} B B')
-  (ext : FunextPath@{i j k}) :
+  (ext : funext_rule@{i j k}) :
     Map3.Has@{k} (R_arrow PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_arrow PA PB)).
@@ -87,7 +87,7 @@ Defined.
 Definition Map4_arrow_ext@{i j k +}
   {A A' : Type@{i}} (PA : Param04.Rel@{i} A A')
   {B B' : Type@{j}} (PB : Param40.Rel@{j} B B')
-  (ext : FunextPath@{i j k}) (outer : FunextPath@{i k k}) (beta : FunextBeta@{i j k} ext) :
+  (ext : funext_rule@{i j k}) (outer : funext_rule@{i k k}) (beta : funext_beta_rule@{i j k} ext) :
     Map4.Has@{k} (R_arrow PA PB).
 Proof.
   exists

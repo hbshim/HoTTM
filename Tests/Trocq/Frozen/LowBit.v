@@ -43,8 +43,8 @@ Proof.
 Defined.
 
 Definition encoding : Nat.Nat ≃ Number :=
-  iff_sigma_qinv_equiv.1
-    (encode, {| qinv := decode; islqinv := decode_encode; isrqinv := encode_decode |}).
+  sigma_quasi_inverse_iff_equiv.1
+    (encode, {| QuasiInverse.inverse := decode; QuasiInverse.unit := decode_encode; QuasiInverse.counit := encode_decode |}).
 
 Univalence Theorem representation : Nat.Nat = Number.
 Proof. ua. exact encoding. Defined.

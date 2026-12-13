@@ -119,7 +119,7 @@ with-fixed-families [] _ K :- K.
 with-fixed-families [pr F (prod N C (_\ sort S))|Fs] Types K :-
   if (std.mem Types C)
     (term->aterm C AC,
-     FR = {{ fun (x y : lp:C) (p : Equality.eq x y) => TypeWitness.path_relation (Equality.ap lp:F p) }},
+     FR = {{ fun (x y : lp:C) (p : Equality.eq x y) => TypeWitness.eq_relation (Equality.ap lp:F p) }},
      with-fixed F (aprod N AC (_\ asort S (pc map4 map4))) FR (with-fixed-families Fs Types K))
     (with-fixed-families Fs Types K).
 

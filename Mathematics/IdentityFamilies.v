@@ -71,28 +71,28 @@ Proof.
 Defined.
 
 Definition concat_left_equiv {A} {x y : A} (p : x=y) (z : A) : (y=z) ≃ (x=z) :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := Eq.concat p; QuasiInvertibleMap.inv := Eq.concat (p⁻¹%_eq);
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := Eq.concat p; QuasiInvertibleMap.inverse := Eq.concat (p⁻¹%_eq);
     QuasiInvertibleMap.unit := λ q ↦ ((Eq.assoc p⁻¹%_eq p q · ap (λ t ↦ (t · q)%_eq) (Eq.linv p) · Eq.unit q)%_eq)⁻¹%_eq; QuasiInvertibleMap.counit := cancel_inverse_left p |}.
 
 Definition concat_right_equiv {A} {y z : A} (p : y=z) (x : A) : (x=y) ≃ (x=z) :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := λ q ↦ (q · p)%_eq; QuasiInvertibleMap.inv := λ q ↦ (q · p⁻¹)%_eq;
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := λ q ↦ (q · p)%_eq; QuasiInvertibleMap.inverse := λ q ↦ (q · p⁻¹)%_eq;
     QuasiInvertibleMap.unit := λ q ↦ (cancel_inverse_right q p)⁻¹%_eq; QuasiInvertibleMap.counit := λ q ↦ cancel_inverse_then_right q p |}.
 
 Definition lwhisker_equiv {A} {x y z : A} (p : x=y) (q r : y=z) : (q=r) ≃ ((p · q)%_eq=(p · r)%_eq) := equiv_ap_equiv (concat_left_equiv p z) q r.
 
 Definition rwhisker_equiv {A} {x y z : A} (p q : x=y) (r : y=z) : (p=q) ≃ ((p · r)%_eq=(q · r)%_eq) := equiv_ap_equiv (concat_right_equiv r x) p q.
 
-Definition equiv_map_eq {A B} (e : A ≃ B) (x : A) (y : B) : (x=eqvInv e y) ≃ (e x=y) :=
-  equiv_compose (equiv_ap_equiv e _ _) (concat_right_equiv (eqvCounit e y) _).
+Definition equiv_map_eq {A B} (e : A ≃ B) (x : A) (y : B) : (x=Equiv.inverse e y) ≃ (e x=y) :=
+  equiv_compose (equiv_ap_equiv e _ _) (concat_right_equiv (Equiv.counit e y) _).
 
-Definition inverse_map_eq {A B} (e : A ≃ B) (x : B) (y : A) : (x=e y) ≃ (eqvInv e x=y) :=
-  equiv_compose (equiv_ap_equiv (equiv_inverse e) _ _) (concat_right_equiv (eqvUnit e y)⁻¹%_eq _).
+Definition inverse_map_eq {A B} (e : A ≃ B) (x : B) (y : A) : (x=e y) ≃ (Equiv.inverse e x=y) :=
+  equiv_compose (equiv_ap_equiv (equiv_inverse e) _ _) (concat_right_equiv (Equiv.unit e y)⁻¹%_eq _).
 
-Definition eq_equiv_map {A B} (e : A ≃ B) (x : A) (y : B) : (eqvInv e y=x) ≃ (y=e x) :=
-  equiv_compose (equiv_ap_equiv e _ _) (concat_left_equiv (eqvCounit e y)⁻¹%_eq _).
+Definition eq_equiv_map {A B} (e : A ≃ B) (x : A) (y : B) : (Equiv.inverse e y=x) ≃ (y=e x) :=
+  equiv_compose (equiv_ap_equiv e _ _) (concat_left_equiv (Equiv.counit e y)⁻¹%_eq _).
 
-Definition eq_inverse_map {A B} (e : A ≃ B) (x : B) (y : A) : (e y=x) ≃ (y=eqvInv e x) :=
-  equiv_compose (equiv_ap_equiv (equiv_inverse e) _ _) (concat_left_equiv (eqvUnit e y) _).
+Definition eq_inverse_map {A B} (e : A ≃ B) (x : B) (y : A) : (e y=x) ≃ (y=Equiv.inverse e x) :=
+  equiv_compose (equiv_ap_equiv (equiv_inverse e) _ _) (concat_left_equiv (Equiv.unit e y) _).
 
 Definition lift_eq_source_boundary {A : Type} {x1 x2 y : A}
   (p : x1 = x2) (q : x1 = y) (r : x2 = y)
@@ -123,8 +123,8 @@ Definition lift_eq_between_maps_boundary {A B : Type} {f g : A → B} {x1 x2 : A
   : ((q · ap g p)%_eq = (ap f p · r)%_eq) ≃ Sig.lift (λ x ↦ f x = g x) p q r.
 Proof.
   exact (equiv_compose (eq_inversion_equiv _ _)
-    (equiv_compose EqSquare.EqSq.of_boundary
-      (equiv_inverse (EqSquare.EqSq.of_lift (f:=f) (g:=g) (p:=p) (q:=q) (q0:=r))))).
+    (equiv_compose EqualitySquare.EqualitySquare.of_boundary
+      (equiv_inverse (EqualitySquare.EqualitySquare.of_lift (f:=f) (g:=g) (p:=p) (q:=q) (q0:=r))))).
 Defined.
 
 Definition lift_eq_composite_id_boundary {A B : Type} {f : A → B} {g : B → A}
@@ -155,7 +155,7 @@ Definition eq_dom_rect_equiv@{i j s k h | i <= k, j <= k, k <= s, s < h}
   {A : Type@{i}} (a : A) (P : ∏ x, (a=x) → Type@{j}) :
   Equiv@{j s s} (P a (refl a)) (∏ x p, P x p).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_dom_rect a P; QuasiInvertibleMap.inv := λ f ↦ f a (refl a);
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_dom_rect a P; QuasiInvertibleMap.inverse := λ f ↦ f a (refl a);
   QuasiInvertibleMap.unit := λ _ ↦ refl _; QuasiInvertibleMap.counit := _ |}.
   intro f.
   refine '(funext_equiv@{i k s h} _ _ _). intro x.
@@ -168,7 +168,7 @@ Definition eq_cod_rect_equiv@{i j s k h d | i <= k, j <= k, k <= s, s < h, j < d
   {A : Type@{i}} (a : A) (P : ∏ x, (x=a) → Type@{j}) :
   Equiv@{j s s} (P a (refl a)) (∏ x p, P x p).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_cod_based_rect a P; QuasiInvertibleMap.inv := λ f ↦ f a (refl a);
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_cod_based_rect a P; QuasiInvertibleMap.inverse := λ f ↦ f a (refl a);
   QuasiInvertibleMap.unit := λ _ ↦ refl _; QuasiInvertibleMap.counit := _ |}.
   intro f.
   refine '(funext_equiv@{i k s h} _ _ _). intro x.

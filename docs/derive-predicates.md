@@ -3,13 +3,13 @@
 ```coq
 From HoTTM.Foundation Require Import Equality.
 
-Prod Inductive hProp := {
-  type :> Type;
-  witness : ∏ (x y : type), x = y
+Prod Inductive HProp := {
+  carrier :> Type;
+  witness : ∏ (x y : carrier), x = y
 }.
 ```
 
-`Prod Inductive` creates the owner module and exports the short type name. For `A : Type`, the generated terminal predicate `hProp.pred A` is written `isProp A`. It reduces to `∏ (x y : A), x = y`, as does the carrier completion `hProp.type_pred A`. Given `P : hProp`, the projection `hProp.witness P` supplies an inhabitant of `isProp (hProp.type P)`. [Foundation declaration](../Foundation/Logic.v)
+`Prod Inductive` creates the owner module and exports the short type name. For `A : Type`, the generated terminal predicate `HProp.pred A` is written `is_prop A`. It reduces to `∏ (x y : A), x = y`, as does the carrier completion `HProp.carrier_pred A`. Given `P : HProp`, the projection `HProp.witness P` supplies an inhabitant of `is_prop (HProp.carrier P)`. [Foundation declaration](../Foundation/Logic.v)
 
 ## Declaration syntax
 

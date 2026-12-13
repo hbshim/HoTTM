@@ -58,13 +58,13 @@
 
 (ert-deftest hottm-pg-command-type-and-binder-faces ()
   (hottm-pg-syntax-test--buffer
-      "Higher Inductive Alpha := {{ a : Alpha }; p : a=a;}.\nHigher Inductive? Beta := {{ b : Beta }; q : b=b;}.\nCheck Higher. Check hProp. Check Type. Check hPropSuffix. Check my_hProp.\nProd Inductive Struct := { field : Type }.\nDerive Predicates Struct. Trocq Derive Equiv witness.\nUnivalence Lemma gamma : Type.\nCheck (∏ a, ∑ b, ∀ c, hProp)."
+      "Higher Inductive Alpha := {{ a : Alpha }; p : a=a;}.\nHigher Inductive? Beta := {{ b : Beta }; q : b=b;}.\nCheck Higher. Check HProp. Check Type. Check hPropSuffix. Check my_hProp.\nProd Inductive Struct := { field : Type }.\nDerive Predicates Struct. Trocq Derive Equiv witness.\nUnivalence Lemma gamma : Type.\nCheck (∏ a, ∑ b, ∀ c, HProp)."
     (font-lock-ensure)
     (dolist (entry '(("Higher" 1) ("Higher" 2) ("Inductive" 1) ("Inductive?" 1)
                      ("?" 1) ("Prod" 1) ("Predicates" 1) ("Trocq" 1) ("Univalence" 1)))
       (should (eq (apply #'hottm-pg-syntax-test--face entry) 'font-lock-keyword-face)))
     (should-not (hottm-pg-syntax-test--face "Higher" 3))
-    (should (eq (hottm-pg-syntax-test--face "hProp") (hottm-pg-syntax-test--face "Type")))
+    (should (eq (hottm-pg-syntax-test--face "HProp") (hottm-pg-syntax-test--face "Type")))
     (should-not (hottm-pg-syntax-test--face "hPropSuffix"))
     (should-not (hottm-pg-syntax-test--face "my_hProp"))
     (dolist (symbol '("∏" "∑"))
@@ -92,12 +92,12 @@
 
 (ert-deftest hottm-pg-comments-strings-and-tactic-positions ()
   (hottm-pg-syntax-test--buffer
-      "(* outer (* Higher Inductive Hidden *) hProp *)\nDefinition text := \"Definition Inside hProp\".\nHigher (* note *) Inductive Real := {{ a : Real }; loop : a=a;}.\nGoal P.\nProof.\n  eq_elim? witness.\n  pathelim witness.\n  try trocq_path witness.\n  exact ua.\nQed.\nCheck ua. Check pathelim.\n"
+      "(* outer (* Higher Inductive Hidden *) HProp *)\nDefinition text := \"Definition Inside HProp\".\nHigher (* note *) Inductive Real := {{ a : Real }; loop : a=a;}.\nGoal P.\nProof.\n  eq_elim? witness.\n  pathelim witness.\n  try trocq_path witness.\n  exact ua.\nQed.\nCheck ua. Check pathelim.\n"
     (font-lock-ensure)
     (should (eq (hottm-pg-syntax-test--face "Hidden") 'font-lock-comment-face))
-    (should (eq (hottm-pg-syntax-test--face "hProp") 'font-lock-comment-face))
+    (should (eq (hottm-pg-syntax-test--face "HProp") 'font-lock-comment-face))
     (should (eq (hottm-pg-syntax-test--face "Inside") 'font-lock-string-face))
-    (should (eq (hottm-pg-syntax-test--face "hProp" 2) 'font-lock-string-face))
+    (should (eq (hottm-pg-syntax-test--face "HProp" 2) 'font-lock-string-face))
     (should (eq (hottm-pg-syntax-test--face "note") 'font-lock-comment-face))
     (should (eq (hottm-pg-syntax-test--face "Higher" 2) 'font-lock-keyword-face))
     (should (member '(:weight bold) (hottm-pg-syntax-test--face "Real")))
@@ -118,7 +118,7 @@
     (should-not (hottm-pg-syntax-test--face "new_tactic"))))
 
 (ert-deftest hottm-pg-refontifies-multiline-heading ()
-  (hottm-pg-syntax-test--buffer "Definition\n (* remark *)\n Fancy : Type := hProp.\nCheck Fancy."
+  (hottm-pg-syntax-test--buffer "Definition\n (* remark *)\n Fancy : Type := HProp.\nCheck Fancy."
     (goto-char (point-min)) (search-forward "Fancy")
     (font-lock-ensure (line-beginning-position) (line-end-position))
     (should (member '(:weight bold) (hottm-pg-syntax-test--face "Fancy")))

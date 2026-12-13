@@ -13,12 +13,12 @@ Section ExplicitGraph.
     exact (a, b).
   Defined.
 
-  Example forward_pair_computes (a : A) : forward_pair a = (a, eqv e a) := refl _.
+  Example forward_pair_computes (a : A) : forward_pair a = (a, Equiv.map e a) := refl _.
 
   Definition inverse_map (b : B) : A.
   Proof. trocq_path ((ua e)⁻¹%_eq) using e in b as a. exact a. Defined.
 
-  Example inverse_map_computes (b : B) : inverse_map b = eqvInv e b := refl _.
+  Example inverse_map_computes (b : B) : inverse_map b = Equiv.inverse e b := refl _.
 
   Definition certified_map (p : A = B) (k : p = ua e) (a : A) : B.
   Proof.
@@ -28,13 +28,13 @@ Section ExplicitGraph.
   Defined.
 
   Example certified_map_computes (p : A = B) (k : p = ua e) (a : A) :
-    certified_map p k a = eqv e a := refl _.
+    certified_map p k a = Equiv.map e a := refl _.
 
   Example certified_inverse (p : B = A) (k : p = (ua e)⁻¹%_eq) (b : B) : A.
   Proof. trocq_path p using e by k in b as a. exact a. Defined.
 
   Example certified_inverse_computes (p : B = A) (k : p = (ua e)⁻¹%_eq) (b : B) :
-    certified_inverse p k b = eqvInv e b := refl _.
+    certified_inverse p k b = Equiv.inverse e b := refl _.
 
   Goal ∏ (other : A ≃ B) (a : A), A.
   Proof.
@@ -57,8 +57,8 @@ Section ExplicitGraph.
 
   (* The path-only implementation agrees propositionally with the graph. *)
   Fail Definition path_computes_as_graph (a : A) :
-    (hypothesis_pair A B (ua e) a).2 = eqv e a := refl _.
-  Example path_agrees_with_graph (a : A) : (hypothesis_pair A B (ua e) a).2 = eqv e a :=
+    (hypothesis_pair A B (ua e) a).2 = Equiv.map e a := refl _.
+  Example path_agrees_with_graph (a : A) : (hypothesis_pair A B (ua e) a).2 = Equiv.map e a :=
     ap (fun r : Param44.Rel A B => map r a) (equiv_to_param_graph e).
 End ExplicitGraph.
 
@@ -95,7 +95,7 @@ Definition nested_map (A B C : Type) (e : A ≃ B) (f : A → C → A) : B → C
 Proof. trocq_path (ua e) using e in f as g. exact g. Defined.
 
 Example nested_map_computes (A B C : Type) (e : A ≃ B) (f : A → C → A) :
-  nested_map A B C e f = (fun b c => eqv e (f (eqvInv e b) c)) := refl _.
+  nested_map A B C e f = (fun b c => Equiv.map e (f (Equiv.inverse e b) c)) := refl _.
 
 Definition pull_argument (A B C : Type) (p : A = B) (f : A → C) : B → C.
 Proof. trocq_path p in f as g. exact g. Defined.
@@ -137,7 +137,7 @@ Definition fixed_fibers (A B C : Type) (D : C → Type) (e : A ≃ B)
 Proof. trocq_path (ua e) using e in f as g. exact g. Defined.
 
 Example fixed_fibers_compute (A B C : Type) (D : C → Type) (e : A ≃ B) (f : ∏ c, D c → A) :
-  fixed_fibers A B C D e f = (fun c d => eqv e (f c d)) := refl _.
+  fixed_fibers A B C D e f = (fun c d => Equiv.map e (f c d)) := refl _.
 
 Section RegisteredFibers.
   Context (A B : Type) (r : Param44.Rel A B) (F : A → Type) (G : B → Type).
@@ -187,7 +187,7 @@ Section ExplicitUniverses.
   Proof. trocq_path (ua e) using e in a as b. exact b. Defined.
 
   Example high_computational_map_computes (a : A) :
-    high_computational_map a = eqv e a := refl _.
+    high_computational_map a = Equiv.map e a := refl _.
 End ExplicitUniverses.
 
 Section WitnessUniverses.
@@ -213,7 +213,7 @@ Elpi audit_paths "split_hypothesis" "map" "equiv_to_param" "split_refutation_equ
 Elpi audit_paths "nested_map" "map" "Param10_arrow" "equiv_to_param".
 Elpi audit_paths "weak_map" "map" "Param10_arrow".
 Elpi audit_paths "dependent_map" "Param10_forall" "Param10_arrow" "Param10_paths" "Param01_paths".
-Elpi audit_paths "fixed_fibers" "Param10_forall" "equiv_to_param" "path_relation" "ap".
+Elpi audit_paths "fixed_fibers" "Param10_forall" "equiv_to_param" "eq_relation" "ap".
 Elpi audit_paths "forward_section" "Param10_forall" "fiber_rule".
 Elpi audit_paths "map_choices" "prod_rel10" "Param_native.Sum.Sum_rel10".
 Elpi audit_paths "map_family" "family_rule" "map".

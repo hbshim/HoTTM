@@ -13,11 +13,11 @@ Section BinaryProduct.
   Definition binary_product : Topology (X × Y).
   Proof.
     apply (basis_topology rectangles).
-    - intro z. apply ptr. refine '(@Sig.pair _ _ ((@Sig.pair _ (λ U ↦ hProp.type (is_open T U)) full (open_full T)),
-        (@Sig.pair _ (λ V ↦ hProp.type (is_open S V)) full (open_full S))) (One.pt,One.pt)).
+    - intro z. apply ptr. refine '(@Sig.pair _ _ ((@Sig.pair _ (λ U ↦ HProp.carrier (is_open T U)) full (open_full T)),
+        (@Sig.pair _ (λ V ↦ HProp.carrier (is_open S V)) full (open_full S))) (One.pt,One.pt)).
     - intros [[U u] [V v]] [[G g] [H h]] z a b.
-      refine '(basic_intro rectangles ((@Sig.pair _ (λ W ↦ hProp.type (is_open T W)) (U ∩ G) (open_meet T u g)),
-        (@Sig.pair _ (λ W ↦ hProp.type (is_open S W)) (V ∩ H) (open_meet S v h))) _ _).
+      refine '(basic_intro rectangles ((@Sig.pair _ (λ W ↦ HProp.carrier (is_open T W)) (U ∩ G) (open_meet T u g)),
+        (@Sig.pair _ (λ W ↦ HProp.carrier (is_open S W)) (V ∩ H) (open_meet S v h))) _ _).
       + exact ((a.1,b.1),(a.2,b.2)).
       + intros w t. exact ((t.1.1,t.2.1),(t.1.2,t.2.2)).
   Defined.
@@ -39,7 +39,7 @@ Proof.
       exact (local_intro (U := preimage (Sig.pr2 ∘ f) V) (c _ (rectangle_open T S (open_full T) v))
         (One.pt,a) (λ _ t ↦ t.2)).
   - intros [a b] U o. apply (open_local R). intros w u.
-    refine '(PropTrunc_rec PropTrunc_isprop _ (o (f w) u)). intros [[[G g] [H h]] [v s]].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ (o (f w) u)). intros [[[G g] [H h]] [v s]].
     exact (local_intro (U := preimage f U) (open_meet R (a G g) (b H h)) v (λ t ↦ s (f t))).
 Defined.
 
@@ -73,7 +73,7 @@ Section Product.
   Let T := product_topology S.
 
   Section Projection.
-    Context (j : J) (sj : isSet J) (dec : ∏ i, (j = i) + ((j = i) → 0)).
+    Context (j : J) (sj : is_set J) (dec : ∏ i, (j = i) + ((j = i) → 0)).
     Let update (z : P) (v : Y j) (i : J) : Y i :=
       Sum.Sum_rect _ _ (λ _ ↦ Y i) (λ p ↦ transport Y p v) (λ _ ↦ z i) (dec i).
     Local Definition update_at (z : P) (v : Y j) : update z v j = v.
@@ -98,17 +98,17 @@ Section Product.
     Definition projection_open : open_map T (S j) (λ z : P ↦ z j).
     Proof.
       intros U u. apply (open_local (S j)). intros y a.
-      refine '(PropTrunc_rec PropTrunc_isprop _ a). intros [[z b] p].
-      refine '(transport (λ r ↦ hProp.type (neighborhood (S j) r (direct_image (λ w : P ↦ w j) U))) p _).
+      refine '(PropTrunc_rec prop_trunc_is_prop _ a). intros [[z b] p].
+      refine '(transport (λ r ↦ HProp.carrier (neighborhood (S j) r (direct_image (λ w : P ↦ w j) U))) p _).
       refine '(local_intro (U := direct_image (λ w : P ↦ w j) U) (change_coordinate z U u) _ _).
-      - exact (transport (λ t ↦ hProp.type (U t)) (update_original z)⁻¹%_eq b).
-      - intros t e. apply ptr. exact {| Fiber.pt := (update z t,e); Fiber.eq := update_at z t |}.
+      - exact (transport (λ t ↦ HProp.carrier (U t)) (update_original z)⁻¹%_eq b).
+      - intros t e. apply ptr. exact {| Fiber.point := (update z t,e); Fiber.eq := update_at z t |}.
     Defined.
   End Projection.
 
-  Definition projection_open_classical (sj : isSet J) (j : J) :
+  Definition projection_open_classical (sj : is_set J) (j : J) :
     open_map T (S j) (λ z : P ↦ z j) :=
-    projection_open j sj (λ i ↦ lem {| hProp.type := j = i; hProp.witness := sj j i |}).
+    projection_open j sj (λ i ↦ lem {| HProp.carrier := j = i; HProp.witness := sj j i |}).
 End Product.
 
 Definition evaluation {X J} {Y : J → Type} (f : ∏ j, X → Y j) (x : X) (j : J) := f j x.
@@ -143,15 +143,15 @@ Section Evaluation.
   Definition separates_points := ∏ x z : X, ((x = z) → 0) →
     exists_merely (λ j ↦ (f j x = f j z) → 0).
 
-  Definition separates_iff_injective (sx : isSet X) (sy : ∏ j, isSet (Y j)) :
+  Definition separates_iff_injective (sx : is_set X) (sy : ∏ j, is_set (Y j)) :
     separates_points ↔ injective e.
   Proof.
     refine '(_, _).
-    - intros sep x z p. apply (dne {| hProp.type := _; hProp.witness := sx x z |}). intro n.
-      refine '(PropTrunc_rec (hProp.witness hPropZero) _ (sep x z n)). intros [j k]. exact (k (happly p j)).
+    - intros sep x z p. apply (dne {| HProp.carrier := _; HProp.witness := sx x z |}). intro n.
+      refine '(PropTrunc_rec (HProp.witness empty_prop) _ (sep x z n)). intros [j k]. exact (k (happly p j)).
     - intros inj x z n. apply (dne (exists_merely (λ j ↦ (f j x = f j z) → 0))). intro no.
       apply n. apply inj. rewrite <- (funext _ _). intro j.
-      apply (dne {| hProp.type := _; hProp.witness := sy j (f j x) (f j z) |}). intro k.
+      apply (dne {| HProp.carrier := _; HProp.witness := sy j (f j x) (f j z) |}). intro k.
       exact (no (ptr (@Sig.pair _ (λ i ↦ (f i x = f i z) → 0) j k))).
   Defined.
 
@@ -166,7 +166,7 @@ Section Evaluation.
   Proof.
     refine '(_, _).
     - intros sep U. refine '(_, _).
-      + intros o x a. refine '(PropTrunc_rec PropTrunc_isprop _
+      + intros o x a. refine '(PropTrunc_rec prop_trunc_is_prop _
           (sep (complement U) (closed_complement T o) x (λ n ↦ n a))). intros [j n].
         pose (G := interior (K j) (complement (direct_image (f j) (complement U)))).
         pose (g := interior_open (K j) (complement (direct_image (f j) (complement U)))).
@@ -175,21 +175,21 @@ Section Evaluation.
         * intros y b. apply (dne (U y)). intro nu.
           exact (interior_below (K j) _ _ b (image_intro (f j) (complement U) y nu)).
       + intro o. apply (open_local T). intros x a.
-        refine '(PropTrunc_rec PropTrunc_isprop _ (o x a)). intros [[j [G g]] [b s]].
+        refine '(PropTrunc_rec prop_trunc_is_prop _ (o x a)). intros [[j [G g]] [b s]].
         exact (local_intro (c j G g) b s).
     - intros base V v x n.
-      refine '(PropTrunc_rec PropTrunc_isprop _ ((base (complement V)).1 v x n)).
+      refine '(PropTrunc_rec prop_trunc_is_prop _ ((base (complement V)).1 v x n)).
       intros [[j [G g]] [b s]]. apply ptr. refine '(@Sig.pair _ _ j _).
       intro cl. apply cl. refine '(interior_greatest (K j) (A := complement (direct_image (f j) V)) g _ _ b).
-      intros y a im. refine '(PropTrunc_rec (hProp.witness hPropZero) _ im). intro w.
-      exact (s (Fiber.pt w).1 (transport (λ t ↦ hProp.type (G t)) (Fiber.eq w)⁻¹%_eq a) (Fiber.pt w).2).
+      intros y a im. refine '(PropTrunc_rec (HProp.witness empty_prop) _ im). intro w.
+      exact (s (Fiber.point w).1 (transport (λ t ↦ HProp.carrier (G t)) (Fiber.eq w)⁻¹%_eq a) (Fiber.point w).2).
   Defined.
 
   Definition separating_initial (sep : separates_closed_sets) : coarser T W × coarser W T.
   Proof.
     refine '(_, _).
     - intros U o. apply (open_local W). intros x a.
-      refine '(PropTrunc_rec PropTrunc_isprop _ ((separates_closed_iff_basis.1 sep U).1 o x a)).
+      refine '(PropTrunc_rec prop_trunc_is_prop _ ((separates_closed_iff_basis.1 sep U).1 o x a)).
       intros [[j [G g]] [b s]]. exact (local_intro (initial_maps_continuous S f j G g) b s).
     - exact (initial_weakest T S f c).
   Defined.
@@ -198,15 +198,15 @@ End Evaluation.
 
 Definition separating_evaluation_embedding {X J} {Y : J → Type} (T : Topology X)
   (S : ∏ j, Topology (Y j)) (f : ∏ j, X → Y j) (K : ∏ j, Interiors (S j))
-  (c : ∏ j, continuous T (S j) (f j)) (sx : isSet X)
+  (c : ∏ j, continuous T (S j) (f j)) (sx : is_set X)
   (t1 : ∏ z, closed T (singleton sx z)) (sep : separates_closed_sets T S f K) :
   embedding T (product_topology S) (evaluation f).
 Proof.
   apply (evaluation_embedding T S f). refine '(_, _).
-  - intros x z p. apply (dne {| hProp.type := _; hProp.witness := sx x z |}). intro n.
-    refine '(PropTrunc_rec (hProp.witness hPropZero) _ (sep (singleton sx z) (t1 z) x n)). intros [j dis].
+  - intros x z p. apply (dne {| HProp.carrier := _; HProp.witness := sx x z |}). intro n.
+    refine '(PropTrunc_rec (HProp.witness empty_prop) _ (sep (singleton sx z) (t1 z) x n)). intros [j dis].
     apply dis. refine '(closure_above (K j) _ _ _). apply ptr.
-    exact {| Fiber.pt := (z,refl z); Fiber.eq := (happly p j)⁻¹%_eq |}.
+    exact {| Fiber.point := (z,refl z); Fiber.eq := (happly p j)⁻¹%_eq |}.
   - exact (separating_initial T S f K c sep).
 Defined.
 

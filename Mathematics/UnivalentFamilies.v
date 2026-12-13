@@ -19,7 +19,7 @@ Proof.
   revert a. elim p using eq_rect. clear A B p. intros x a. exact (refl _).
 Defined.
 
-Definition universe_two_path {A B : Type} (p q : A = B) :
+Definition universe_two_eq {A B : Type} (p q : A = B) :
   (p = q) ≃ (idtoequiv p = idtoequiv q) :=
   equiv_ap_equiv (univalence_equiv A B) p q.
 
@@ -30,25 +30,25 @@ Proof.
   revert x. intros [|]; exact (refl _).
 Defined.
 
-Definition transport_by_inverse_path {A B : Type} (p : A = B) (b : B) :
-  transport (λ T : Type ↦ T) p⁻¹%_eq b = eqvInv (idtoequiv p) b.
+Definition transport_by_inverse_eq {A B : Type} (p : A = B) (b : B) :
+  transport (λ T : Type ↦ T) p⁻¹%_eq b = Equiv.inverse (idtoequiv p) b.
 Proof.
   revert b. elim p using eq_rect. clear A B p. intros x b. exact (refl _).
 Defined.
 
 Definition truncated_equiv_space (n : trunc_index@{Set}) {A B : Type}
   (h : truncated (trunc_index_S n) B) : truncated (trunc_index_S n) (A ≃ B) :=
-  λ e d ↦ truncated_equiv n (equiv_inverse (equiv_map_paths e d))
-    (truncated_forall (trunc_index_S n) (λ _ : A ↦ h) (eqv e) (eqv d)).
+  λ e d ↦ truncated_equiv n (equiv_inverse (equiv_eq_equiv_map_eq e d))
+    (truncated_forall (trunc_index_S n) (λ _ : A ↦ h) (Equiv.map e) (Equiv.map d)).
 
 Definition action_section_beta {X Y Z : Type} (e : X ≃ Y) (F : X → Z) (G : Y → Z)
-  (h : F ∼ (G ∘ eqv e)) (x : X) :
-  (h (eqvInv e (e x)) · ap G (eqvCounit e (e x)))%_eq = (ap F (eqvUnit e x)⁻¹%_eq · h x)%_eq.
+  (h : F ∼ (G ∘ Equiv.map e)) (x : X) :
+  (h (Equiv.inverse e (e x)) · ap G (Equiv.counit e (e x)))%_eq = (ap F (Equiv.unit e x)⁻¹%_eq · h x)%_eq.
 Proof.
-  pose (p := (eqvUnit e x)⁻¹%_eq).
-  assert (q : ap (eqv e) p = eqvCounit e (e x)).
-  { exact (ap_inv (eqv e) (eqvUnit e x) · ap Eq.inv (eqvRCoh e x) · Eq.invol _)%_eq. }
-  exact (lwhisker _ (ap (ap G) q⁻¹%_eq · (ap_compose (eqv e) G p)⁻¹)%_eq · (naturality h p)⁻¹)%_eq.
+  pose (p := (Equiv.unit e x)⁻¹%_eq).
+  assert (q : ap (Equiv.map e) p = Equiv.counit e (e x)).
+  { exact (ap_inv (Equiv.map e) (Equiv.unit e x) · ap Eq.inv (Equiv.right_coherence e x) · Eq.invol _)%_eq. }
+  exact (lwhisker _ (ap (ap G) q⁻¹%_eq · (ap_compose (Equiv.map e) G p)⁻¹)%_eq · (naturality h p)⁻¹)%_eq.
 Defined.
 
 Definition right_whisker_based_loop {X : Type} (x : X) (u : x = x) (s : u = refl x) (h : u = u) :
@@ -75,7 +75,7 @@ Proof.
   elim p using eq_rect.
   clear A B p.
   intros x.
-  apply (eqvInv (equiv_map_paths _ _)).
+  apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)).
   exact (refl _).
 Defined.
 
@@ -89,7 +89,7 @@ Proof.
   elim q using eq_rect.
   clear x C q.
   intros x.
-  apply (eqvInv (equiv_map_paths _ _)).
+  apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)).
   exact (refl _).
 Defined.
 
@@ -121,17 +121,17 @@ Definition transport_family_ua {A : Type} (P : A → Type) {x y : A} (p : x = y)
   ap (λ r ↦ transport (λ X : Type ↦ X) r u) q · transport_ua e u)%_eq.
 
 Definition transport_ua_inverse {A B : Type} (e : A ≃ B) (b : B) :
-  transport (λ T : Type ↦ T) (ua e)⁻¹%_eq b = eqvInv e b :=
-  (transport_by_inverse_path (ua e) b · ap (λ d : A ≃ B ↦ eqvInv d b) (ua_counit e))%_eq.
+  transport (λ T : Type ↦ T) (ua e)⁻¹%_eq b = Equiv.inverse e b :=
+  (transport_by_inverse_eq (ua e) b · ap (λ d : A ≃ B ↦ Equiv.inverse d b) (ua_counit e))%_eq.
 
 Definition transport_ua_inverse_beta {A B : Type} (p : A = B) (z : B) :
   transport_ua_inverse (idtoequiv p) z =
-  (ap (λ s : A = B ↦ transport (λ T : Type ↦ T) s⁻¹%_eq z) (ua_unit p)⁻¹%_eq · transport_by_inverse_path p z)%_eq :=
-  action_section_beta (univalence_equiv A B) _ (λ d : A ≃ B ↦ eqvInv d z) (λ q ↦ transport_by_inverse_path q z) p.
+  (ap (λ s : A = B ↦ transport (λ T : Type ↦ T) s⁻¹%_eq z) (ua_unit p)⁻¹%_eq · transport_by_inverse_eq p z)%_eq :=
+  action_section_beta (univalence_equiv A B) _ (λ d : A ≃ B ↦ Equiv.inverse d z) (λ q ↦ transport_by_inverse_eq q z) p.
 
 Definition transport_ua_section {A B : Type} (e : A ≃ B) (z : A) :
   (ap (transport (λ T : Type ↦ T) (ua e)⁻¹%_eq) (transport_ua e z) · transport_ua_inverse e (e z) ·
-  (eqvUnit e z)⁻¹)%_eq = transport_unit (λ T : Type ↦ T) (ua e) z.
+  (Equiv.unit e z)⁻¹)%_eq = transport_unit (λ T : Type ↦ T) (ua e) z.
 Proof.
   unfold transport_ua, transport_ua_inverse. generalize (ua_counit e). cbv beta iota zeta. generalize (ua e).
   intros p.
@@ -145,12 +145,12 @@ Proof.
 Defined.
 
 Definition transport_arrow_ua {A B C : Type} (e : A ≃ B) (f : A → C) :
-  transport (λ T : Type ↦ T → C) (ua e) f = f ∘ eqvInv e.
+  transport (λ T : Type ↦ T → C) (ua e) f = f ∘ Equiv.inverse e.
 Proof.
   assert (h : ∏ (T : Type) (p : A = T),
-    transport (λ X : Type ↦ X → C) p f = f ∘ eqvInv (idtoequiv p)).
+    transport (λ X : Type ↦ X → C) p f = f ∘ Equiv.inverse (idtoequiv p)).
   { apply (eq_dom_rect A). exact (refl _). }
-  exact (h B (ua e) · ap (λ d : A ≃ B ↦ f ∘ eqvInv d) (ua_counit e))%_eq.
+  exact (h B (ua e) · ap (λ d : A ≃ B ↦ f ∘ Equiv.inverse d) (ua_counit e))%_eq.
 Defined.
 
 Definition univalent_transport (P : Type → Type) {A B : Type} (e : A ≃ B) :
@@ -160,30 +160,30 @@ Definition univalent_transport_id (P : Type → Type) (A : Type) (a : P A) :
   univalent_transport P (id_equiv A) a = a :=
   ap (λ p : A = A ↦ transport P p a) (ua_id_equiv A).
 
-Definition equiv_homotopy_ua {A B : Type} (e d : A ≃ B) : (eqv e ∼ eqv d) ≃ (ua e = ua d) :=
+Definition equiv_homotopy_ua {A B : Type} (e d : A ≃ B) : (Equiv.map e ∼ Equiv.map d) ≃ (ua e = ua d) :=
   equiv_compose (funext_equiv _ _)
-    (equiv_compose (equiv_inverse (equiv_map_paths e d))
+    (equiv_compose (equiv_inverse (equiv_eq_equiv_map_eq e d))
       (equiv_ap_equiv (equiv_inverse (univalence_equiv A B)) e d)).
 
 Definition homotopy_ua_refl {A B : Type} (e : A ≃ B) :
   equiv_homotopy_ua e e (λ x ↦ refl (e x)) = refl (ua e).
 Proof.
   revert e. intros [f g t c a].
-  pose (e := {| eqv := f; eqvInv := g; eqvUnit := t; eqvCounit := c; eqvRCoh := a |}).
-  pose (k := equiv_map_paths e e).
-  assert (p : funext_equiv _ _ (λ x ↦ refl (e x)) = refl (eqv e)).
-  { exact (funext_happly (eqv e) (refl (eqv e))). }
-  exact (ap (λ h ↦ ap (@ua A B) (eqvInv k h)) p ·
-         ap (ap (@ua A B)) (eqvUnit k (refl e))⁻¹%_eq)%_eq.
+  pose (e := {| Equiv.map := f; Equiv.inverse := g; Equiv.unit := t; Equiv.counit := c; Equiv.right_coherence := a |}).
+  pose (k := equiv_eq_equiv_map_eq e e).
+  assert (p : funext_equiv _ _ (λ x ↦ refl (e x)) = refl (Equiv.map e)).
+  { exact (funext_happly (Equiv.map e) (refl (Equiv.map e))). }
+  exact (ap (λ h ↦ ap (@ua A B) (Equiv.inverse k h)) p ·
+         ap (ap (@ua A B)) (Equiv.unit k (refl e))⁻¹%_eq)%_eq.
 Defined.
 
-Definition equiv_three_path {A B : Type} (e d : A ≃ B) (p q : eqv e ∼ eqv d) :
+Definition equiv_three_eq {A B : Type} (e d : A ≃ B) (p q : Equiv.map e ∼ Equiv.map d) :
   (p ∼ q) ≃ (equiv_homotopy_ua e d p = equiv_homotopy_ua e d q) :=
   equiv_compose (funext_equiv p q) (equiv_ap_equiv (equiv_homotopy_ua e d) p q).
 
 Definition transport_ua_retraction {A B : Type} (e : A ≃ B) (z : B) :
-  (ap (transport (λ T : Type ↦ T) (ua e)) (transport_ua_inverse e z) · transport_ua e (eqvInv e z) ·
-  eqvCounit e z)%_eq = transport_counit (λ T : Type ↦ T) (ua e) z.
+  (ap (transport (λ T : Type ↦ T) (ua e)) (transport_ua_inverse e z) · transport_ua e (Equiv.inverse e z) ·
+  Equiv.counit e z)%_eq = transport_counit (λ T : Type ↦ T) (ua e) z.
 Proof.
   unfold transport_ua, transport_ua_inverse. generalize (ua_counit e). cbv beta iota zeta. generalize (ua e).
   intros p.
@@ -203,19 +203,19 @@ Proof.
 Defined.
 
 Definition transport_equivalence_action@{u +} {A : Type@{u}} (P : Type@{u} → Type) (E : ∏ B : Type@{u}, A ≃ B → P A ≃ P B)
-  (base_action : eqv (E A (id_equiv A)) ∼ id (P A)) (B : Type@{u}) (e : Equiv@{u u u} A B) :
+  (base_action : Equiv.map (E A (id_equiv A)) ∼ id (P A)) (B : Type@{u}) (e : Equiv@{u u u} A B) :
   idtoequiv (ap P (ua e)) = E B e.
 Proof.
   revert B e. apply (equiv_induction (λ B e ↦ idtoequiv (ap P (ua e)) = E B e)).
   refine '(ap (λ p ↦ idtoequiv (ap P p)) (ua_id_equiv A) · _)%_eq.
-  apply (eqvInv (equiv_map_paths _ _)). exact (funext_equiv _ _ (λ x ↦ (base_action x)⁻¹%_eq)).
+  apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (funext_equiv _ _ (λ x ↦ (base_action x)⁻¹%_eq)).
 Defined.
 
 Definition transport_equiv_codomain@{u +} {B C : Type@{u}} (A : Type) (e : Equiv@{u u u} B C) :
   idtoequiv (ap (λ X : Type@{u} ↦ A ≃ X) (ua e)) = equiv_postcompose_equiv e A.
 Proof.
   apply (transport_equivalence_action (λ X : Type@{u} ↦ A ≃ X) (λ Z d ↦ equiv_postcompose_equiv d A)).
-  intro d. apply (eqvInv (equiv_map_paths _ _)). exact (refl _).
+  intro d. apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (refl _).
 Defined.
 
 Definition transport_product_right@{u +} {B C : Type@{u}} (A : Type) (e : Equiv@{u u u} B C) :
@@ -233,13 +233,13 @@ Proof.
 Defined.
 
 Definition ua_loop_postcompose@{i +} {A C : Type@{i}} (p : ∏ a : A, a = a) (g : Equiv@{i i i} A C) :
-  equiv_homotopy_ua g g (λ a ↦ ap (eqv g) (p a)) =
+  equiv_homotopy_ua g g (λ a ↦ ap (Equiv.map g) (p a)) =
   ((Eq.unit (ua g))⁻¹ · rwhisker (ua_id_equiv A)⁻¹%_eq (ua g) ·
     rwhisker (equiv_homotopy_ua (id_equiv A) (id_equiv A) p) (ua g) ·
     rwhisker (ua_id_equiv A) (ua g) · Eq.unit (ua g))%_eq.
 Proof.
   revert C g. apply equiv_induction.
-  exact (ap (eqv (equiv_homotopy_ua (id_equiv A) (id_equiv A))) (funext_equiv _ _ (λ a ↦ ap_id (p a))) ·
+  exact (ap (Equiv.map (equiv_homotopy_ua (id_equiv A) (id_equiv A))) (funext_equiv _ _ (λ a ↦ ap_id (p a))) ·
     right_whisker_based_loop A (ua (id_equiv A)) (ua_id_equiv A)
       (equiv_homotopy_ua (id_equiv A) (id_equiv A) p))%_eq.
 Defined.
@@ -276,7 +276,7 @@ Proof.
     (eq_cod_based_rect A (λ B p ↦ P B (idtoequiv p)) d A) (refl A)).
 Defined.
 
-Definition based_equiv_contr@{u +} (A : Type@{u}) : contr_pred (∑ B : Type@{u}, A ≃ B).
+Definition based_equiv_contr@{u +} (A : Type@{u}) : is_contractible (∑ B : Type@{u}, A ≃ B).
 Proof.
   refine '(@Sig.pair _ _ (@Sig.pair _ (λ B : Type@{u} ↦ A ≃ B) A (id_equiv A)) _).
   intros [B e].
@@ -285,7 +285,7 @@ Proof.
   exact (refl _).
 Defined.
 
-Definition ending_equiv_contr@{u +} (A : Type@{u}) : contr_pred (∑ B : Type@{u}, B ≃ A).
+Definition ending_equiv_contr@{u +} (A : Type@{u}) : is_contractible (∑ B : Type@{u}, B ≃ A).
 Proof.
   refine '(@Sig.pair _ _ (@Sig.pair _ (λ B : Type@{u} ↦ B ≃ A) A (id_equiv A)) _).
   intros [B e].
@@ -300,7 +300,7 @@ Definition equiv_transport_unique (P : Type → Type)
   {A B : Type} (e : A ≃ B) : T A B e ∼ U A B e :=
   equiv_induction (λ B e ↦ T A B e ∼ U A B e) (λ x ↦ (t A x · (u A x)⁻¹)%_eq) B e.
 
-Definition truncated_universe_paths (n : trunc_index@{Set}) {A B : Type}
+Definition universe_eq_is_truncated (n : trunc_index@{Set}) {A B : Type}
   (h : truncated (trunc_index_S n) B) : truncated (trunc_index_S n) (A = B) :=
   truncated_equiv _ (equiv_inverse (univalence_equiv A B)) (truncated_equiv_space n h).
 

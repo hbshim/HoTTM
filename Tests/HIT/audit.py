@@ -141,13 +141,13 @@ def inspect(directory, evidence):
             rules.update({prefix + "_beta_" + name: (set() if kind == "rec" else {MOR}) for name in points})
             rules.update({prefix + "_beta_" + name: {MOR, BETA} for name in paths})
         generated.update({owner + name: deps for name, deps in rules.items()})
-    closed = ["Sig.lift", "EqSq", "DepEqSq", "EqCube", "DepEqCube", "EqSq.of_boundary",
-              "EqSq.product", "EqSq.fill_left", "EqSq.paste_horizontal_assoc", "DepEqSq.of_boundary",
-              "EqCube.fill_left", "EqCube.of_boundary", "DepEqCube.fill_back", "PropTrunc",
-              "transportconst", "lower_beta", "Sig.base_change", "Sig.ap_pr1_base_change", "Sig.lift_rect", "Sig.path", "Sig.ap_pr1_path"]
-    reflected = ["PropTrunc_isprop", "SetTrunc", "SetTrunc_rect", "SetTrunc_isSet", "SetQuotient",
+    closed = ["Sig.lift", "EqualitySquare", "DependentEqualitySquare", "EqualityCube", "DependentEqualityCube", "EqualitySquare.of_boundary",
+              "EqualitySquare.product", "EqualitySquare.fill_left", "EqualitySquare.paste_horizontal_assoc", "DependentEqualitySquare.of_boundary",
+              "EqualityCube.fill_left", "EqualityCube.of_boundary", "DependentEqualityCube.fill_back", "PropTrunc",
+              "transportconst", "lower_beta", "Sig.base_change", "Sig.ap_pr1_base_change", "Sig.lift_rect", "Sig.eq_of_lift", "Sig.ap_pr1_eq_of_lift"]
+    reflected = ["prop_trunc_is_prop", "SetTrunc", "SetTrunc_rect", "set_trunc_is_set", "SetQuotient",
                  "Quotient.rect", "Quotient.rect_beta_cocone", "quotient_effective", "quotient_descend2",
-                 "Quotient.rect2", "quotient_factor_embedding", "quotient_map_compose", "quotient_path_equiv",
+                 "Quotient.rect2", "quotient_factor_embedding", "quotient_map_compose", "quotient_eq_equiv",
                  "rel_comp", "corestrict_surjective", "quotient_surjective"]
     math = dict.fromkeys(closed, frozenset())
     for carrier in ("FreeEqGrpd", "FreeEqGrpdRel"):
@@ -168,8 +168,8 @@ def inspect(directory, evidence):
     math.update({
         "lem": {"lem"},
         "dne": ua_beta | {"lem"},
-        "lemEqDne": ua_beta,
-        "lemEqDne_equiv": ua_beta,
+        "lem_eq_dne": ua_beta,
+        "lem_eq_dne_equiv": ua_beta,
         "cotransitivity_implies_negative_transitivity": ua_beta | {MOR},
         "negative_transitivity_implies_cotransitivity": ua_beta | {MOR, "lem"},
     })

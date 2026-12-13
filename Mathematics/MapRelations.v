@@ -24,7 +24,7 @@ Definition iff_inverse {A B : Type} (p : A ↔ B) : B ↔ A := (p.2, p.1).
 Definition iff_compose {A B C : Type} (p : A ↔ B) (q : B ↔ C) : A ↔ C :=
   (q.1 ∘ p.1, p.2 ∘ q.2).
 
-Definition iff_equiv {A B : Type} (e : A ≃ B) : A ↔ B := (eqv e, eqvInv e).
+Definition iff_equiv {A B : Type} (e : A ≃ B) : A ↔ B := (Equiv.map e, Equiv.inverse e).
 
 Definition iff_contradiction (A : Type) : (A × (A → 0)) ↔ 0 :=
   (λ (p : A × (A → 0)) ↦ p.2 p.1, λ z : 0 ↦ match z with end).
@@ -49,12 +49,12 @@ Definition pointwise_precomp {A X : Type} {B : A → Type} (R : ∏ a, B a → B
   ∏ x, R (f x) (g (f x)) (h (f x)) := λ x ↦ p (f x).
 
 Definition pointwise_move_right {A B C : Type} (R : C → C → Type) (e : A ≃ B)
-  (P : B → C) (Q : A → C) (h : ∏ b, R (P b) (Q (eqvInv e b))) :
+  (P : B → C) (Q : A → C) (h : ∏ b, R (P b) (Q (Equiv.inverse e b))) :
   ∏ a, R (P (e a)) (Q a) :=
-  λ a ↦ transport (λ x ↦ R (P (e a)) (Q x)) (eqvUnit e a)⁻¹%_eq (h (e a)).
+  λ a ↦ transport (λ x ↦ R (P (e a)) (Q x)) (Equiv.unit e a)⁻¹%_eq (h (e a)).
 
 Definition pointwise_move_left {A B C : Type} (R : C → C → Type) (e : A ≃ B)
-  (P : A → C) (Q : B → C) (h : ∏ b, R (P (eqvInv e b)) (Q b)) :
+  (P : A → C) (Q : B → C) (h : ∏ b, R (P (Equiv.inverse e b)) (Q b)) :
   ∏ a, R (P a) (Q (e a)) :=
   pointwise_move_right (flip R) e Q P h.
 

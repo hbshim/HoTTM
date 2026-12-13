@@ -4,14 +4,14 @@ Local Open Scope eq_scope.
 Definition change_ends {T : Type} {a b c d : T} (l : a = b) (r : c = d) :
   (b = c) ≃ (a = d).
 Proof.
-  refine '(qinvmap_to_equiv (@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
+  refine '(quasi_invertible_map_to_equiv (@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
     (λ p ↦ l · p · r) (λ t ↦ l⁻¹ · t · r⁻¹) _ _)).
   - intro p. revert a d l r. destruct p as [b]. intros a d l r. destruct l. destruct r. exact (refl _).
   - intro t. revert b c l r. destruct t as [a]. intros b c l r. destruct l. destruct r. exact (refl _).
 Defined.
 Definition prefix {T : Type} {a b c : T} (l : a=b) : (b=c) ≃ (a=c).
 Proof.
-  refine '(qinvmap_to_equiv (@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
+  refine '(quasi_invertible_map_to_equiv (@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
     (Eq.concat l) (Eq.concat l⁻¹) _ _)).
   - intro q. revert a l. destruct q. intros a l. destruct l. exact (refl _).
   - intro q. revert b l. destruct q. intros b l. destruct l. exact (refl _).
@@ -22,17 +22,17 @@ Module SquareFiller.
  Context (C : Groupoid) {a b c d : C}.
  Local Notation H := (IndexedGraph.hom C).
  Definition left (f : H a b) (h : H b d) (k : H c d) :
-   contr_pred (∑ g : H a c, Cell.square C f g h k) :=
-   contractible_equiv_fiber (qinvmap_to_equiv (postcomposition C k)) (Category.compose C h f).
+   is_contractible (∑ g : H a c, Cell.square C f g h k) :=
+   contractible_equiv_fiber (quasi_invertible_map_to_equiv (postcomposition C k)) (Category.compose C h f).
  Definition right (f : H a b) (g : H a c) (k : H c d) :
-   contr_pred (∑ h : H b d, Cell.square C f g h k) :=
-   contractible_fiber (qinvmap_to_equiv (precomposition C f)) (Category.compose C k g).
+   is_contractible (∑ h : H b d, Cell.square C f g h k) :=
+   contractible_fiber (quasi_invertible_map_to_equiv (precomposition C f)) (Category.compose C k g).
  Definition top (g : H a c) (h : H b d) (k : H c d) :
-   contr_pred (∑ f : H a b, Cell.square C f g h k) :=
-   contractible_fiber (qinvmap_to_equiv (postcomposition C h)) (Category.compose C k g).
+   is_contractible (∑ f : H a b, Cell.square C f g h k) :=
+   contractible_fiber (quasi_invertible_map_to_equiv (postcomposition C h)) (Category.compose C k g).
  Definition bottom (f : H a b) (g : H a c) (h : H b d) :
-   contr_pred (∑ k : H c d, Cell.square C f g h k) :=
-   contractible_equiv_fiber (qinvmap_to_equiv (precomposition C g)) (Category.compose C h f).
+   is_contractible (∑ k : H c d, Cell.square C f g h k) :=
+   contractible_equiv_fiber (quasi_invertible_map_to_equiv (precomposition C g)) (Category.compose C h f).
  End Sides.
 End SquareFiller.
 
@@ -44,7 +44,7 @@ Section Horn.
     {f : H a b} {g : H a c} {h : H b d} {k : H c d} :
     Cell.square C f g h k ≃ (Category.compose C h (Category.compose C f u)
                           = Category.compose C k (Category.compose C g u)) :=
-    equiv_compose (equiv_ap_equiv (qinvmap_to_equiv (precomposition C u)) _ _)
+    equiv_compose (equiv_ap_equiv (quasi_invertible_map_to_equiv (precomposition C u)) _ _)
       (change_ends (Category.assoc C h f u)⁻¹ (Category.assoc C k g u)).
 
   Context {a b c d e f g h : C}
@@ -55,7 +55,7 @@ Section Horn.
     (ik0 : Cell.square C i00 k00 k10 i01) (ik1 : Cell.square C i10 k01 k11 i11)
     (jk0 : Cell.square C j00 k00 k01 j01) (jk1 : Cell.square C j10 k10 k11 j11).
 
-  Definition fill : contr_pred (∑ ij1 : Cell.square C i01 j01 j11 i11, Cell.cube C ij0 ij1 ik0 ik1 jk0 jk1) :=
+  Definition fill : is_contractible (∑ ij1 : Cell.square C i01 j01 j11 i11, Cell.cube C ij0 ij1 ik0 ik1 jk0 jk1) :=
     contractible_equiv_fiber
       (equiv_compose (whisker_before k00)
         (prefix (Cell.whisker_before C i00 jk1 · Cell.whisker_after C j11 ik0))) (Cell.via_213 C ij0 ik1 jk0).
@@ -66,7 +66,7 @@ Module CubeBoundary.
   Definition from_routes {B T R : Type} (b : B ≃ R) (t : T ≃ R) := equiv_compose b (equiv_inverse t).
   Definition compare {B T R : Type} (b : B ≃ R) (t : T ≃ R) (x : B) (y : T) :
     (from_routes b t x = y) ≃ (b x = t y) :=
-    equiv_compose (equiv_ap_equiv t _ _) (eq_translation_equiv (eqvCounit t (b x)) (refl (t y))).
+    equiv_compose (equiv_ap_equiv t _ _) (eq_translation_equiv (Equiv.counit t (b x)) (refl (t y))).
 
   (** Two cubes identify the transported starting face with the middle face
       and then with the far face. Subdivision compares the two transports. *)
@@ -78,10 +78,10 @@ Module CubeBoundary.
     Context {X Y : Type} (t : X ≃ Y) {C : X → Y → Type} (cmp : ∏ x y, (t x = y) ≃ C x y).
     Definition fill_far (x : X) : ∑ y : Y, C x y := (t x,cmp x (t x) (refl _)).
     Definition fill_near (y : Y) : ∑ x : X, C x y :=
-      (eqvInv t y,cmp (eqvInv t y) y (eqvCounit t y)).
+      (Equiv.inverse t y,cmp (Equiv.inverse t y) y (Equiv.counit t y)).
     Definition near_coordinate (x : X) (y : Y) : ((fill_near y).1 = x) ≃ C x y :=
-      equiv_compose (equiv_ap_equiv t (eqvInv t y) x)
-        (equiv_compose (eq_translation_equiv (eqvCounit t y) (refl (t x)))
+      equiv_compose (equiv_ap_equiv t (Equiv.inverse t y) x)
+        (equiv_compose (eq_translation_equiv (Equiv.counit t y) (refl (t x)))
           (equiv_compose (eq_inversion_equiv y (t x)) (cmp x y))).
   End Fillers.
 
@@ -106,7 +106,7 @@ Module CubeBoundary.
 
     Definition first_route : Cell.square C i00 j00 j10 i10 ≃
       (mul k11 (mul j10 i00) = mul i11 (mul j01 k00)) :=
-      equiv_compose (equiv_ap_equiv (qinvmap_to_equiv (postcomposition C k11)) _ _)
+      equiv_compose (equiv_ap_equiv (quasi_invertible_map_to_equiv (postcomposition C k11)) _ _)
         (equiv_compose (suffix (Cell.whisker_before C j00 ik1)) (suffix (Cell.whisker_after C i11 jk0))).
     Definition last_route : Cell.square C i01 j01 j11 i11 ≃
       (mul k11 (mul j10 i00) = mul i11 (mul j01 k00)) :=
@@ -145,8 +145,8 @@ Module CubeBoundary.
       (left : Cell.cube C bottom mid p q r s) (right : Cell.cube C mid top p' q' r' s') :
       Cell.cube C bottom top (Cell.vertical C p p') (Cell.vertical C q q') (Cell.vertical C r r') (Cell.vertical C s s') :=
       cube_k C _ _ _ _ bottom top
-        (compose (eqv first) (eqv second) (eqv outer) law
-          (eqvInv (cube_k C p q r s bottom mid) left) (eqvInv (cube_k C p' q' r' s' mid top) right)).
+        (compose (Equiv.map first) (Equiv.map second) (Equiv.map outer) law
+          (Equiv.inverse (cube_k C p q r s bottom mid) left) (Equiv.inverse (cube_k C p' q' r' s' mid top) right)).
   End Pasting.
   Section Axes.
     Context (C : Groupoid).
@@ -162,7 +162,7 @@ Module CubeBoundary.
       Context (ij0 : Cell.square C i00 j00 j10 i10) (ij1 : Cell.square C i01 j01 j11 i11)
         (ik0 : Cell.square C i00 k00 k10 i01) (ik1 : Cell.square C i10 k01 k11 i11).
       Definition near_i : Cell.square C j00 k00 k01 j01 ≃ R :=
-        equiv_compose (equiv_ap_equiv (qinvmap_to_equiv (postcomposition C i11)) _ _)
+        equiv_compose (equiv_ap_equiv (quasi_invertible_map_to_equiv (postcomposition C i11)) _ _)
           (prefix (Cell.whisker_after C k11 ij0 · Cell.whisker_before C j00 ik1)).
       Definition far_i : Cell.square C j10 k10 k11 j11 ≃ R :=
         equiv_compose (GroupoidHorn.whisker_before C i00)
@@ -177,7 +177,7 @@ Module CubeBoundary.
       Context (ij0 : Cell.square C i00 j00 j10 i10) (ij1 : Cell.square C i01 j01 j11 i11)
         (jk0 : Cell.square C j00 k00 k01 j01) (jk1 : Cell.square C j10 k10 k11 j11).
       Definition near_j : Cell.square C i00 k00 k10 i01 ≃ R :=
-        equiv_compose (equiv_ap_equiv (qinvmap_to_equiv (postcomposition C j11)) _ _)
+        equiv_compose (equiv_ap_equiv (quasi_invertible_map_to_equiv (postcomposition C j11)) _ _)
           (equiv_compose (prefix (Cell.whisker_before C i00 jk1))
                          (suffix (Cell.whisker_before C k00 ij1))).
       Definition far_j : Cell.square C i10 k01 k11 i11 ≃ R :=
@@ -211,8 +211,8 @@ Module CubeBoundary.
       (one : Cell.cube C p q r s bottom mid) (two : Cell.cube C p' q' r' s' mid top) :
       Cell.cube C (Cell.horizontal C p p') (Cell.horizontal C q q') (Cell.horizontal C r r') (Cell.horizontal C s s') bottom top :=
       cube_i C (Cell.horizontal C p p') (Cell.horizontal C q q') (Cell.horizontal C r r') (Cell.horizontal C s s') bottom top
-        (compose (eqv first) (eqv second) (eqv outer) law
-          (eqvInv (cube_i C p q r s bottom mid) one) (eqvInv (cube_i C p' q' r' s' mid top) two)).
+        (compose (Equiv.map first) (Equiv.map second) (Equiv.map outer) law
+          (Equiv.inverse (cube_i C p q r s bottom mid) one) (Equiv.inverse (cube_i C p' q' r' s' mid top) two)).
   End Pasting_i.
 
   Section Pasting_j.
@@ -236,7 +236,7 @@ Module CubeBoundary.
       (one : Cell.cube C p q bottom mid r s) (two : Cell.cube C p' q' mid top r' s') :
       Cell.cube C (Cell.vertical C p p') (Cell.vertical C q q') bottom top (Cell.horizontal C r r') (Cell.horizontal C s s') :=
       cube_j C (Cell.vertical C p p') (Cell.vertical C q q') (Cell.horizontal C r r') (Cell.horizontal C s s') bottom top
-        (compose (eqv first) (eqv second) (eqv outer) law
-          (eqvInv (cube_j C p q r s bottom mid) one) (eqvInv (cube_j C p' q' r' s' mid top) two)).
+        (compose (Equiv.map first) (Equiv.map second) (Equiv.map outer) law
+          (Equiv.inverse (cube_j C p q r s bottom mid) one) (Equiv.inverse (cube_j C p' q' r' s' mid top) two)).
   End Pasting_j.
 End CubeBoundary.

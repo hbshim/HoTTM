@@ -62,7 +62,7 @@ EXAMPLES = {
     "transfer_refutation": SECTION,
     "refute_denial": SECTION,
     "equiv_to_param": set(),
-    "path_relation": set(),
+    "eq_relation": set(),
     "relation_path": UA,
     "relation_path_section": UA | {"ua_unit"},
     "path_relation_section": SECTION,
@@ -137,7 +137,7 @@ def verify(work, names, log):
 
     for name in EXPLICIT_GRAPHS:
         if "equiv_to_param" not in terms[name] or re.search(
-                r"\b(id_to_param|path_relation|idtoequiv|transport)\b", terms[name]):
+                r"\b(id_to_param|eq_relation|idtoequiv|transport)\b", terms[name]):
             raise ValueError(f"{name} did not retain its computational graph: {terms[name]}")
 
     for m, n in CASES:

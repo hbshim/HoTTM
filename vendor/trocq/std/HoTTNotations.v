@@ -36,7 +36,7 @@ Notation "( x ; y )" := (BasicTypes.Sig.pair x y) : fibration_scope.
 Notation "x .1" := (BasicTypes.Sig.pr1 x) : fibration_scope.
 Notation "x .2" := (BasicTypes.Sig.pr2 x) : fibration_scope.
 (* A retract of B consists of g : B -> A and a section f with g (f a) = a. *)
-Notation "A <->> B" := (BasicTypes.Sig.Sig (B -> A) Homotopy.RightInverse) : fibration_scope.
+Notation "A <->> B" := (BasicTypes.Sig.Sig (B -> A) Homotopy.RightInverse.RightInverse) : fibration_scope.
 
 Notation "e ^" := (Equality.Eq.inv e%path) : path_scope.
 Notation "p @ q" := (Equality.Eq.concat p q) : path_scope.

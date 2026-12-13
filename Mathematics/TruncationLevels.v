@@ -186,7 +186,7 @@ Definition trunc_succ (n : trunc_index@{Set}) (A : Type) :
   truncated n A → truncated (trunc_index_S n) A.
 Proof.
   revert A. induction n as [|k ih].
-  - intros A c x y. exact (paths_contr c x y).
+  - intros A c x y. exact (equality_is_contractible c x y).
   - intros A t x y. exact (ih (x = y) (t x y)).
 Defined.
 
@@ -202,14 +202,14 @@ Defined.
 Definition truncated_map (n : trunc_index@{Set}) {A B : Type} (f : A → B) :=
   ∏ y, truncated n (Fiber.Fiber f y).
 
-Definition prop_of_paths_contr {A : Type} (h : truncated (trunc_index_S minus_two) A) :
+Definition prop_of_eq_contr {A : Type} (h : truncated (trunc_index_S minus_two) A) :
   ∏ x y : A, x = y := λ x y ↦ (h x y).1.
 
 Definition truncated_witness_unique (n : trunc_index@{Set}) (A : Type) :
   ∏ s t : truncated n A, s = t.
 Proof.
   revert A. induction n as [|k ih].
-  - intros A s t. exact ((Logic.hProp.witness (Logic.contr_pred_is_hprop _)) s t).
+  - intros A s t. exact ((Logic.HProp.witness (Logic.contractibility_prop _)) s t).
   - intros A s t. refine '(funext_equiv _ _ _). intro x. refine '(funext_equiv _ _ _). intro y.
     exact (ih (x = y) (s x y) (t x y)).
 Defined.

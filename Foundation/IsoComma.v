@@ -158,7 +158,7 @@ Definition fiber_as_sum {X Y : Type} (f : X → Y) (a : Y) :
   Fiber.Fiber f a ≃ (∑ x, f x = a).
 Proof.
   equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-    (λ v ↦ (Fiber.pt v,Fiber.eq v)) (λ s ↦ @Fiber.Build_Fiber _ _ f a s.1 s.2) _ _).
+    (λ v ↦ (Fiber.point v,Fiber.eq v)) (λ s ↦ @Fiber.Build_Fiber _ _ f a s.1 s.2) _ _).
   - intros [x p]. exact (refl _).
   - intros [x p]. exact (refl _).
 Defined.
@@ -196,9 +196,9 @@ Definition equality_pullback_hom {E H G : Type} (f : E → G) (u : H → G) (x y
              (equality_functor f) (equality_functor u) x y.
 Proof.
   destruct x as [a [b s]]. destruct y as [c [d t]].
-  refine '(equiv_compose (equiv_sig_eq (a,(b,s)) (c,(d,t))) (sigma_fiber_equiv _)).
+  refine '(equiv_compose (sigma_eq_equiv (a,(b,s)) (c,(d,t))) (sigma_fiber_equiv _)).
   intro v. cbn in v. revert b d s t. destruct v as [a]. intros b d s t.
-  refine '(equiv_compose (equiv_sig_eq (b,s) (d,t)) (sigma_fiber_equiv _)).
+  refine '(equiv_compose (sigma_eq_equiv (b,s) (d,t)) (sigma_fiber_equiv _)).
   intro q. cbn in q. revert s t. destruct q as [b]. intros s t.
   exact (eq_translation_equiv (Eq.counit s) (Eq.unit t)⁻¹).
 Defined.

@@ -16,6 +16,8 @@ For an existing Emacs, add the absolute path of `Infra/emacs` to `load-path` in 
 | Review a rename | `M-x hottm-pg-rename` asks about individual source occurrences and respects processed script regions. |
 | Compile or replay | `M-x hottm-pg-compile` saves and builds the current file. `M-x hottm-pg-restart-and-replay` restarts Rocq at the previous processed boundary. A prefix argument replays to point. |
 
+For a bundled proposition the structure command inserts `{| HProp.carrier := _; HProp.witness := _ |}`. Rocq supplies the fields in declaration order.
+
 In a literal such as `{| S.type := A; S.relation := R; S.witness := _ |}`, the label and its hole can show the expected type `∏ x : A, R x x`. Rocq checks a named hole using the fields already supplied in the current proof context. An unresolved dependency, a new source-level binder, or a field expression outside the supported term syntax gives the general projection signature. Earlier script text is read against the currently processed environment. ElDoc sends idle lookups through Proof General’s command queue and preserves Rocq's notation, line breaks and printing settings. The default echo display allows three lines. Set the standard buffer-local `eldoc-echo-area-use-multiline-p` to change it. [Emacs ElDoc](https://www.gnu.org/software/emacs/manual/html_node/emacs/Programming-Language-Doc.html)
 
 Proof General sends `rewrite p.` as an ordinary Rocq command. In HoTTM, process the foundational import to select synthetic equality substitution. The goal buffer then shows the rewritten goal or hypotheses. The same editor also serves ordinary Rocq projects with their own proof environment. [Substitution and transfer](../../docs/trocq-tutorial.md)

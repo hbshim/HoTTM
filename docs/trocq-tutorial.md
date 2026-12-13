@@ -13,7 +13,7 @@ The denial of a coproduct is a pair of refutations. HoTTM already provides this 
 ```rocq
 Definition refute_denial (P : Type) (denied : ¬ (P + (¬ P))) : Zero.
 Proof.
-  rewrite (Logic.deMorgan_NegCoprod P (¬ P)) in denied.
+  rewrite (Logic.negated_coproduct_eq_product_of_negations P (¬ P)) in denied.
   exact (denied.2 denied.1).
 Defined.
 ```
@@ -30,7 +30,7 @@ Definition change_operation {A B : Type} (e : A ≃ B) (f : A → A) : B → B.
 Proof. rewrite (representation e) in f. exact f. Defined.
 
 Example change_operation_computes {A B : Type} (e : A ≃ B) (f : A → A) (b : B) :
-  change_operation e f b = e (f (eqvInv e b)) := refl _.
+  change_operation e f b = e (f (Equiv.inverse e b)) := refl _.
 ```
 
 `Univalence Definition` registers `representation_equiv` when the proof closes with `Defined.`. For an existing transparent definition with a body of the form `ua e`, use `Trocq Derive Equiv` in its declaring module. For a particular `e`, use `rewrite (ua e) in H.` for direct substitution. If a path is opaque, give the comparison with `ua e` as well. A goal and a hypothesis use the map in opposite directions. [Computational transfer tests](../Tests/Trocq/ComputationalTransfer.v)
@@ -56,13 +56,13 @@ Use `rewrite <- (funext _ _)` when the goal determines both functions. If an arg
 
 ## Substitute in a family
 
-If the family is already given, `transport` expresses the whole argument. For relations `R,S` between possibly different carriers, an equality of relations carries a pair of endpoints with its witness from `rel_pair R` to `rel_pair S`. For an endorelation the same substitution carries its reflexivity witness. [Relation pairs and predicates](../Foundation/Relation.v)
+If the family is already given, `transport` expresses the whole argument. For relations `R,S` between possibly different carriers, an equality of relations carries a pair of endpoints with its witness from `RelationPair R` to `RelationPair S`. For an endorelation the same substitution carries its reflexivity witness. [Relation pairs and predicates](../Foundation/Relation.v)
 
 ```rocq
 Definition change_pair {A B : Type} {R S : Relation A B} (p : R = S) :
-  rel_pair R → rel_pair S := transport (λ T ↦ rel_pair T) p.
+  RelationPair R → RelationPair S := transport (λ T ↦ RelationPair T) p.
 
-Example change_pair_refl {A B : Type} {R : Relation A B} (w : rel_pair R) :
+Example change_pair_refl {A B : Type} {R : Relation A B} (w : RelationPair R) :
   change_pair (refl R) w = w := refl _.
 
 Definition change_reflexivity {A : Type} {R S : Relation A A} (p : R = S) :

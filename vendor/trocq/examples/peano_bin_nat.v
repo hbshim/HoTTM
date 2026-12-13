@@ -19,7 +19,7 @@ Set Universe Polymorphism.
 (* the best we can do to link these types is (4,4), but
 we only need (2a,3) so it suffices that BinaryNaturals.value is a retraction *)
 Definition RN : Param2a3.Rel BinNat BasicTypes.Nat.Nat :=
- SplitSurj.toParamSym {| Homotopy.rinv := BinaryNaturals.value; Homotopy.isrinv := BinaryNaturals.of_natural_value |}.
+ SplitSurj.toParamSym {| Homotopy.RightInverse.inverse := BinaryNaturals.value; Homotopy.RightInverse.counit := BinaryNaturals.of_natural_value |}.
 
 (* as 0 and Nsucc appear in the goal, we need to link them with BasicTypes.Nat.Nat constructors *)
 (* NB: as these are not type formers, only class (0,0) is required, so these proofs amount to what

@@ -6,7 +6,7 @@ Fail Check FreeEqGrpdRel.FreeEqGrpdRel_ind.
 
 (* Both the primitive and its transparent derived carriers deny direct
    matching. The proposed branches have valid types inside the owner. *)
-Fail Definition raw {D : Graph} (x : FreeEqGrpd D) : Graph.Obj D :=
+Fail Definition raw {D : Graph} (x : FreeEqGrpd D) : Graph.obj D :=
   match x with FreeEqGrpd.obj v => v end.
 Fail Definition discriminate_interval (x : Interval) : Two.Two :=
   match x with FreeEqGrpd.obj v =>
@@ -18,8 +18,8 @@ Fail Definition discriminate_interval (x : Interval) : Two.Two :=
 Fail Scheme unguarded := Induction for FreeEqGrpd.FreeEqGrpd Sort Type.
 Fail Check FreeEqGrpd.FreeEqGrpd_case.
 Fail Check FreeEqGrpd.FreeEqGrpd_sind.
-Fail Definition point_only {D : Graph} (g : FreeEqGrpd D) : Graph.Obj D :=
-  @FreeEqGrpd_rect D (λ _ ↦ Graph.Obj D) (λ x ↦ x) g.
+Fail Definition point_only {D : Graph} (g : FreeEqGrpd D) : Graph.obj D :=
+  @FreeEqGrpd_rect D (λ _ ↦ Graph.obj D) (λ x ↦ x) g.
 
 Section Interval1758.
   Context (P : Interval → Type) (a : P i0) (b : P i1)
@@ -38,9 +38,9 @@ Module UnitGraph1758.
   Local Notation i := (@FreeEqGrpdRel.obj One.One R).
   Definition identity_like : Q → Q :=
     FreeEqGrpdRel_rec Q i (@FreeEqGrpdRel.mor One.One R).
-  Definition constant_mor (r : rel_hom R) : i (rel_pair.dom r) = i (rel_pair.cod r).
+  Definition constant_mor (r : rel_hom R) : i (RelationPair.dom r) = i (RelationPair.cod r).
   Proof.
-    elim r using rel_pair.rel_pair_rect. intros x y w.
+    elim r using RelationPair.RelationPair_rect. intros x y w.
     (* Generalizing the incident witness in One_rect adds a universe. *)
     destruct x. destruct y. exact (refl _).
   Defined.

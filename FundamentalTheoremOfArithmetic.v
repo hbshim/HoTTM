@@ -151,10 +151,10 @@ Definition cancel_add (a b c : N) : a+b = a+c → b=c :=
 
 (* The diagonal code for natural numbers is a proposition. Decoding after
    encoding is the identity by path induction. *)
-Definition nat_code : N → N → hProp :=
-  Nat.Nat_rect (λ _ ↦ N → hProp)
-    (Nat.Nat_rect (λ _ ↦ hProp) hPropOne (λ _ _ ↦ hPropZero))
-    (λ _ row ↦ Nat.Nat_rect (λ _ ↦ hProp) hPropZero (λ n _ ↦ row n)).
+Definition nat_code : N → N → HProp :=
+  Nat.Nat_rect (λ _ ↦ N → HProp)
+    (Nat.Nat_rect (λ _ ↦ HProp) unit_prop (λ _ _ ↦ empty_prop))
+    (λ _ row ↦ Nat.Nat_rect (λ _ ↦ HProp) empty_prop (λ n _ ↦ row n)).
 
 Definition nat_code_refl : ∏ n, nat_code n n :=
   Nat.Nat_rect (λ n ↦ nat_code n n) One.pt (λ _ h ↦ h).
@@ -171,12 +171,12 @@ Definition nat_decode_refl : ∏ n, nat_decode n n (nat_code_refl n) = refl n :=
     (refl _) (λ n h ↦ ap (ap Nat.succ) h).
 
 Definition nat_decode_encode {n m : N} (p : n=m) :
-  nat_decode n m (transport (λ k ↦ hProp.type (nat_code n k)) p (nat_code_refl n)) = p.
+  nat_decode n m (transport (λ k ↦ HProp.carrier (nat_code n k)) p (nat_code_refl n)) = p.
 Proof. elim p using eq_rect. exact nat_decode_refl. Defined.
 
-Definition nat_is_set : isSet N.
+Definition nat_is_set : is_set N.
 Proof.
-  intros n m p q. refine '((nat_decode_encode p)⁻¹ · _ · nat_decode_encode q)%_eq. apply (ap (nat_decode n m)). apply (hProp.witness (nat_code n m)).
+  intros n m p q. refine '((nat_decode_encode p)⁻¹ · _ · nat_decode_encode q)%_eq. apply (ap (nat_decode n m)). apply (HProp.witness (nat_code n m)).
 Defined.
 
 (* Polynomial identities below only need distributivity and permutation of
@@ -247,8 +247,8 @@ Local Ltac2 Notation "polynomial" :=
 
 Definition Difference := (N × N)%type.
 Definition balanced (a b : Difference) := a.1 + b.2 = b.1 + a.2.
-Definition balance_relation (a b : Difference) : hProp :=
-  {| hProp.type := balanced a b; hProp.witness := nat_is_set _ _ |}.
+Definition balance_relation (a b : Difference) : HProp :=
+  {| HProp.carrier := balanced a b; HProp.witness := nat_is_set _ _ |}.
 
 Definition balance_transitive (a b c : Difference) :
   balanced a b → balanced b c → balanced a c.
@@ -265,7 +265,7 @@ Definition balance_equivalence : EquivalenceRelation.relation_pred balanced :=
 Monomorphic Definition Integer := SetQuotient balanced.
 Definition difference (m n : N) : Integer := quot (m,n).
 Definition of_nat (m : N) := difference m 0.
-Definition integer_set : isSet Integer := quotient_isSet balanced.
+Definition integer_set : is_set Integer := quotient_is_set balanced.
 
 Definition difference_effective (a b : Difference) :
   (@quot _ balanced a = quot b) ↔ balanced a b :=
@@ -318,14 +318,14 @@ Local Infix "⊗" := integer_mul (at level 40, left associativity).
 
 Local Definition integer_law1 (f g : Integer → Integer)
   (d : ∏ a, f (quot a) = g (quot a)) : ∏ x, f x = g x :=
-  quotient_ind_prop (λ x ↦ {| hProp.type := _; hProp.witness := integer_set (f x) (g x) |}) d.
+  quotient_ind_prop (λ x ↦ {| HProp.carrier := _; HProp.witness := integer_set (f x) (g x) |}) d.
 Local Definition integer_law2 (f g : Integer → Integer → Integer)
   (d : ∏ a b, f (quot a) (quot b) = g (quot a) (quot b)) : ∏ x y, f x y = g x y :=
-  quotient_ind_prop2 (λ x y ↦ {| hProp.type := _; hProp.witness := integer_set (f x y) (g x y) |}) d.
+  quotient_ind_prop2 (λ x y ↦ {| HProp.carrier := _; HProp.witness := integer_set (f x y) (g x y) |}) d.
 Local Definition integer_law3 (f g : Integer → Integer → Integer → Integer)
   (d : ∏ a b c, f (quot a) (quot b) (quot c) = g (quot a) (quot b) (quot c)) :
   ∏ x y z, f x y z = g x y z :=
-  quotient_ind_prop3 (λ x y z ↦ {| hProp.type := _; hProp.witness := integer_set (f x y z) (g x y z) |}) d.
+  quotient_ind_prop3 (λ x y z ↦ {| HProp.carrier := _; HProp.witness := integer_set (f x y z) (g x y z) |}) d.
 
 Local Ltac2 Notation "balance" :=
   apply (@Quotient.cocone Difference balanced); unfold balanced;
@@ -361,7 +361,7 @@ Definition of_nat_mul (a b : N) : of_nat (a*b) = of_nat a ⊗ of_nat b :=
 
 Prod Inductive CommutativeRing := {
   carrier :> Type;
-  carrier_set : isSet carrier;
+  carrier_set : is_set carrier;
   zero : carrier;
   one : carrier;
   add : carrier → carrier → carrier;
@@ -383,9 +383,9 @@ Definition integer_ring : CommutativeRing :=
 
 (** Order, descent and division on natural numbers *)
 
-Definition compare_gap : ∏ a b : N, Sum (NatLE a b) (NatLT b a).
+Definition compare_gap : ∏ a b : N, Sum (nat_le a b) (nat_lt b a).
 Proof.
-  refine '(Nat.Nat_rect (λ a ↦ ∏ b, Sum (NatLE a b) (NatLT b a)) _ _).
+  refine '(Nat.Nat_rect (λ a ↦ ∏ b, Sum (nat_le a b) (nat_lt b a)) _ _).
   - intro b. exact (Sum.inl (b,refl b)).
   - intros a row [|b].
     + exact (Sum.inr (a,refl _)).
@@ -394,7 +394,7 @@ Proof.
       * intros [d p]. exact (Sum.inr (d,ap Nat.succ p)).
 Defined.
 
-Definition le_cases {a b : N} (h : NatLE a b) : Sum (a=b) (NatLT a b).
+Definition le_cases {a b : N} (h : nat_le a b) : Sum (a=b) (nat_lt a b).
 Proof.
   elim h using Sig.Sig_rect. intros [|d] p.
   - exact (Sum.inl ((add_zero a)⁻¹ · p)%_eq).
@@ -415,10 +415,10 @@ Proof.
 Defined.
 
 Definition nat_strong_induction (P : N → Type)
-  (step : ∏ n, (∏ k, NatLT k n → P k) → P n) : ∏ n, P n.
+  (step : ∏ n, (∏ k, nat_lt k n → P k) → P n) : ∏ n, P n.
 Proof.
-  assert (lower : ∏ n k, NatLT k n → P k).
-  { refine '(Nat.Nat_rect (λ n ↦ ∏ k, NatLT k n → P k) _ _).
+  assert (lower : ∏ n k, nat_lt k n → P k).
+  { refine '(Nat.Nat_rect (λ n ↦ ∏ k, nat_lt k n → P k) _ _).
     - intros k [d p]. exact (initial_to _ (succ_ne_zero p)).
     - intros n h k [d p]. elim (le_cases (a:=k) (b:=n) (d,ap nat_pred p)) using Sum.Sum_rect.
       + intro q. exact (transport P q⁻¹%_eq (step n h)).
@@ -427,11 +427,11 @@ Proof.
 Defined.
 
 Definition natural_division (a d : N) :
-  ∑ q r : N, (a = (Nat.succ d)*q + r) × NatLT r (Nat.succ d).
+  ∑ q r : N, (a = (Nat.succ d)*q + r) × nat_lt r (Nat.succ d).
 Proof.
   revert a. apply nat_strong_induction. intros n smaller.
   elim (compare_gap (Nat.succ d) n) using Sum.Sum_rect.
-  - intros [k p]. assert (below : NatLT k n).
+  - intros [k p]. assert (below : nat_lt k n).
     { exists d. exact (ap Nat.succ (add_comm k d) · p)%_eq. }
     pose (v := smaller k below). exists (Nat.succ v.1). exists v.2.1.
     apply Sig.pair.
@@ -469,8 +469,8 @@ Defined.
 
 Definition integer_normal_form : ∏ z : Integer, ∑ s, signed_value s = z.
 Proof.
-  refine '(quotient_ind_prop (λ z ↦ {| hProp.type := ∑ s, signed_value s = z; hProp.witness := _ |}) _).
-  - intros u v. apply (eqvInv (equiv_sig_eq u v)).
+  refine '(quotient_ind_prop (λ z ↦ {| HProp.carrier := ∑ s, signed_value s = z; HProp.witness := _ |}) _).
+  - intros u v. apply (Equiv.inverse (sigma_eq_equiv u v)).
     refine '(@Sig.pair _ _ (signed_injective u.1 v.1 (u.2 · v.2⁻¹)%_eq) _).
     apply integer_set.
   - intros [a b]. revert a. elim b using Nat.Nat_rect.
@@ -665,7 +665,7 @@ Proof.
   exact ((h.2 · ap (λ t ↦ x ⊕ of_nat t) (left_zero _ _ sum_zero) · integer_add_zero x)⁻¹%_eq).
 Defined.
 
-Definition of_nat_order (m n : N) : NatLE m n ↔ integer_le (of_nat m) (of_nat n).
+Definition of_nat_order (m n : N) : nat_le m n ↔ integer_le (of_nat m) (of_nat n).
 Proof.
   apply Sig.pair.
   - intros [d p]. exact (d,(ap of_nat p⁻¹%_eq · of_nat_add m d)%_eq).
@@ -677,7 +677,7 @@ Defined.
     exact-divisibility exception in the negative case. *)
 
 Local Definition negative_division (n d : N) :
-  ∑ q : Integer, ∑ r : N, (integer_neg (of_nat (Nat.succ n)) = of_nat (Nat.succ d) ⊗ q ⊕ of_nat r) × NatLT r (Nat.succ d).
+  ∑ q : Integer, ∑ r : N, (integer_neg (of_nat (Nat.succ n)) = of_nat (Nat.succ d) ⊗ q ⊕ of_nat r) × nat_lt r (Nat.succ d).
 Proof.
   elim (natural_division n d) using Sig.Sig_rect. intros q [r [eqn [t bound]]].
   exists (integer_neg (of_nat (Nat.succ q))). exists t. apply Sig.pair.
@@ -695,10 +695,10 @@ Proof.
 Defined.
 
 Definition division_by_positive (a : Integer) (d : N) :
-  ∑ q : Integer, ∑ r : N, (a = of_nat (Nat.succ d) ⊗ q ⊕ of_nat r) × NatLT r (Nat.succ d).
+  ∑ q : Integer, ∑ r : N, (a = of_nat (Nat.succ d) ⊗ q ⊕ of_nat r) × nat_lt r (Nat.succ d).
 Proof.
   revert a. refine '(integer_sign_cases (λ a ↦ ∑ q : Integer, ∑ r : N,
-    (a=of_nat (Nat.succ d) ⊗ q ⊕ of_nat r) × NatLT r (Nat.succ d)) _ _).
+    (a=of_nat (Nat.succ d) ⊗ q ⊕ of_nat r) × nat_lt r (Nat.succ d)) _ _).
   - intro n. elim (natural_division n d) using Sig.Sig_rect. intros q [r [p h]].
     exists (of_nat q). exists r. apply Sig.pair.
     + exact (ap of_nat p · of_nat_add _ _ · ap (λ t ↦ t ⊕ of_nat r) (of_nat_mul _ _))%_eq.
@@ -711,10 +711,10 @@ Proof.
 Defined.
 
 Definition integer_division (a b : Integer) (nz : (b=of_nat 0) → Zero) :
-  ∑ q : Integer, ∑ r : N, (a=b ⊗ q ⊕ of_nat r) × NatLT r (absolute b).
+  ∑ q : Integer, ∑ r : N, (a=b ⊗ q ⊕ of_nat r) × nat_lt r (absolute b).
 Proof.
   revert nz. revert b. refine '(integer_sign_cases (λ b ↦ ((b=of_nat 0) → Zero) →
-    ∑ q : Integer, ∑ r : N, (a=b ⊗ q ⊕ of_nat r) × NatLT r (absolute b)) _ _).
+    ∑ q : Integer, ∑ r : N, (a=b ⊗ q ⊕ of_nat r) × nat_lt r (absolute b)) _ _).
   - intros [|d] h.
     + exact (initial_to _ (h (refl _))).
     + rewrite (abs_nat (Nat.succ d)). exact (division_by_positive a d).
@@ -815,7 +815,7 @@ Proof.
     { intro p. exact (succ_ne_zero (measure⁻¹ · ap absolute p · abs_nat 0)%_eq). }
     elim (integer_division x y nz) using Sig.Sig_rect. intros q [r [p bound]].
     exact (bezout_step x y q (of_nat r) p
-      (smaller r (transport (NatLT r) measure bound) y (of_nat r) (abs_nat r))).
+      (smaller r (transport (nat_lt r) measure bound) y (of_nat r) (abs_nat r))).
 Defined.
 
 Definition gcd_greatest (a b : Integer) (d : BezoutGCD integer_ring a b) (c : Integer)
@@ -991,7 +991,7 @@ Proof.
   rewrite (product_append integer_ring xs ys). ring_identity.
 Defined.
 
-Local Definition below (P : N → Type) (n : N) := ∑ k, NatLT k n × P k.
+Local Definition below (P : N → Type) (n : N) := ∑ k, nat_lt k n × P k.
 
 Local Definition bounded_search (P : N → Type) (decide : ∏ n, Sum (P n) (P n → Zero)) :
   ∏ n, Sum (below P n) (below P n → Zero).
@@ -1017,7 +1017,7 @@ Local Definition decide_splitting (n : N) : Sum (proper_splitting n) (proper_spl
   bounded_search _ (λ a ↦ bounded_search _ (λ b ↦ nat_eq_dec n (a*b)) n) n.
 
 Local Definition proper_factor_bound : ∏ a b : N,
-  ((a*b=0) → Zero) → ((b=1) → Zero) → NatLT a (a*b).
+  ((a*b=0) → Zero) → ((b=1) → Zero) → nat_lt a (a*b).
 Proof.
   intros [|a] [|[|b]] nz nu.
   - exact (initial_to _ (nz (refl _))).
@@ -1042,10 +1042,10 @@ Proof.
         -- intro hb. pose (p := ((abs_nat n)⁻¹ · ap absolute e · abs_mul a b)%_eq).
            pose (q := (p · mul_comm (absolute a) (absolute b))%_eq).
            apply (initial_to _). apply none. exists (absolute a). apply Sig.pair.
-           ++ exact (transport (NatLT (absolute a)) p⁻¹%_eq
+           ++ exact (transport (nat_lt (absolute a)) p⁻¹%_eq
                 (proper_factor_bound _ _ (λ z ↦ nz (p · z)%_eq) hb)).
            ++ exists (absolute b). apply Sig.pair.
-              ** exact (transport (NatLT (absolute b)) q⁻¹%_eq
+              ** exact (transport (nat_lt (absolute b)) q⁻¹%_eq
                    (proper_factor_bound _ _ (λ z ↦ nz (q · z)%_eq) ha)).
               ** exact p.
 Defined.
@@ -1181,10 +1181,10 @@ Local Definition extend_indices {n m} (f : Fin n → Fin m) : Fin (Nat.succ n) �
   fin_cases (λ _ ↦ Fin (Nat.succ m)) Nat.first (λ i ↦ Nat.next (f i)).
 Local Definition extend_bijection {n m} (e : Fin n ≃ Fin m) : Fin (Nat.succ n) ≃ Fin (Nat.succ m).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := extend_indices (eqv e);
-    QuasiInvertibleMap.inv := extend_indices (eqvInv e); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - exact (fin_cases _ (refl _) (λ i ↦ ap Nat.next (eqvUnit e i))).
-  - exact (fin_cases _ (refl _) (λ i ↦ ap Nat.next (eqvCounit e i))).
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := extend_indices (Equiv.map e);
+    QuasiInvertibleMap.inverse := extend_indices (Equiv.inverse e); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - exact (fin_cases _ (refl _) (λ i ↦ ap Nat.next (Equiv.unit e i))).
+  - exact (fin_cases _ (refl _) (λ i ↦ ap Nat.next (Equiv.counit e i))).
 Defined.
 
 Local Definition transpose_indices {n} : Fin (Nat.succ (Nat.succ n)) → Fin (Nat.succ (Nat.succ n)) :=
@@ -1192,7 +1192,7 @@ Local Definition transpose_indices {n} : Fin (Nat.succ (Nat.succ n)) → Fin (Na
 Local Definition transpose_twice {n} : ∏ i : Fin (Nat.succ (Nat.succ n)), transpose_indices (transpose_indices i) = i :=
   fin_cases _ (refl _) (fin_cases _ (refl _) (λ _ ↦ refl _)).
 Local Definition transpose_bijection n : Fin (Nat.succ (Nat.succ n)) ≃ Fin (Nat.succ (Nat.succ n)) :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := transpose_indices; QuasiInvertibleMap.inv := transpose_indices;
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := transpose_indices; QuasiInvertibleMap.inverse := transpose_indices;
     QuasiInvertibleMap.unit := λ i ↦ (transpose_twice i)⁻¹%_eq; QuasiInvertibleMap.counit := transpose_twice |}.
 
 Definition IndexMatching {A B} (r : A → B → Type) (xs : Factors A) (ys : Factors B) :=
@@ -1206,7 +1206,7 @@ Proof. exists (extend_bijection m.1). exact (fin_cases _ h m.2). Defined.
 Local Definition follow_matching {A B} {r : A → B → Type} {xs ys zs}
   (s : IndexMatching r xs ys) (t : IndexMatching (@eq B) ys zs) : IndexMatching r xs zs :=
   @Sig.pair _ _ (equiv_compose s.1 t.1)
-    (λ i ↦ transport (r (factor_at xs i)) (t.2 (eqv s.1 i)) (s.2 i)).
+    (λ i ↦ transport (r (factor_at xs i)) (t.2 (Equiv.map s.1 i)) (s.2 i)).
 
 Local Definition removal_indices {A} {y : A} {ys zs} (d : Removal y ys zs) :
   IndexMatching (@eq A) (cons y zs) ys.
@@ -1239,17 +1239,17 @@ Proof. pose (m := integer_factorization_unique z f g). exact (matching_count m,m
 
 Definition natural_divides (d n : N) := ∑ k, n=d*k.
 Definition natural_prime (p : N) :=
-  NatLT 1 p × (∏ d, natural_divides d p → Sum (d=1) (d=p)).
+  nat_lt 1 p × (∏ d, natural_divides d p → Sum (d=1) (d=p)).
 
-Local Definition greater_than_one : ∏ n : N, ((n=0) → Zero) → ((n=1) → Zero) → NatLT 1 n.
+Local Definition greater_than_one : ∏ n : N, ((n=0) → Zero) → ((n=1) → Zero) → nat_lt 1 n.
 Proof. intros [|[|n]] nz nu.
   - exact (initial_to _ (nz (refl _))).
   - exact (initial_to _ (nu (refl _))).
   - exists n. exact (refl _).
 Defined.
-Local Definition greater_one_nonzero {n : N} (h : NatLT 1 n) (p : n=0) : Zero :=
+Local Definition greater_one_nonzero {n : N} (h : nat_lt 1 n) (p : n=0) : Zero :=
   succ_ne_zero (h.2 · p)%_eq.
-Local Definition greater_one_nonunit {n : N} (h : NatLT 1 n) (p : n=1) : Zero :=
+Local Definition greater_one_nonunit {n : N} (h : nat_lt 1 n) (p : n=1) : Zero :=
   succ_ne_zero (ap nat_pred (h.2 · p)%_eq).
 
 Definition cancel_natural_mul (a : N) (nz : (a=0) → Zero) (b c : N) (e : a*b=a*c) : b=c :=
@@ -1356,13 +1356,13 @@ Definition NumericalUniqueness (n : N) := ∏ f g : NumericalFactorization n,
   PropTrunc ((factor_count f.1 = factor_count g.1) × IndexMatching (@eq N) f.1 g.1).
 
 Definition numerical_factorization_from_ufd (U : UniqueFactorizationDomain integer_ring) (n : N)
-  (gt : NatLT 1 n) : PropTrunc (NumericalFactorization n) × NumericalUniqueness n.
+  (gt : nat_lt 1 n) : PropTrunc (NumericalFactorization n) × NumericalUniqueness n.
 Proof.
   pose (nz := λ p ↦ greater_one_nonzero gt (of_nat_injective n 0 p)).
   apply Sig.pair.
-  - exact (PropTrunc_rec PropTrunc_isprop (λ f ↦ ptr (normalize_factorization n f))
+  - exact (PropTrunc_rec prop_trunc_is_prop (λ f ↦ ptr (normalize_factorization n f))
       (UniqueFactorizationDomain.existence U (of_nat n) nz)).
-  - intros f g. refine '(PropTrunc_rec PropTrunc_isprop _
+  - intros f g. refine '(PropTrunc_rec prop_trunc_is_prop _
       (UniqueFactorizationDomain.uniqueness U (of_nat n) nz (embed_factorization n f) (embed_factorization n g))).
     intro m. pose (s := map_matching absolute absolute abs_associated m).
     pose (t := transport (λ xs ↦ Matching (@eq N) xs (map_factors absolute (map_factors of_nat g.1)))
@@ -1371,7 +1371,7 @@ Proof.
     exact (ptr (matching_count v,matching_bijection v)).
 Defined.
 
-Theorem fundamental_theorem_of_arithmetic (n : N) (gt : NatLT 1 n) :
+Theorem fundamental_theorem_of_arithmetic (n : N) (gt : nat_lt 1 n) :
   PropTrunc (NumericalFactorization n) × NumericalUniqueness n.
 Proof. exact (numerical_factorization_from_ufd integers_are_a_unique_factorization_domain n gt). Defined.
 
@@ -1384,5 +1384,5 @@ Proof.
   apply Sig.pair.
   - exact (e · ap of_nat p⁻¹%_eq)%_eq.
   - apply fundamental_theorem_of_arithmetic.
-    exact (transport (NatLT 1) p⁻¹%_eq (gt.1,refl _)).
+    exact (transport (nat_lt 1) p⁻¹%_eq (gt.1,refl _)).
 Defined.

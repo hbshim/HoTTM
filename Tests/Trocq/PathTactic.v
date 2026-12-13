@@ -54,21 +54,21 @@ Section SigmaPaths.
   Context (w v : ∑ x : A, B x).
   Let components := ∑ p : w.1 = v.1, transport B p w.2 = v.2.
 
-  Example sig_eq_has_equiv : idtoequiv (sig_eq w v) = equiv_sig_eq w v :=
-    ua_counit (equiv_sig_eq w v).
+  Example sig_eq_has_equiv : idtoequiv (sigma_eq_type w v) = sigma_eq_equiv w v :=
+    ua_counit (sigma_eq_equiv w v).
 
   Example sig_eq_forward_computes :
-    eqv (equiv_sig_eq w w) (refl w) = (refl w.1, refl w.2) := refl _.
+    Equiv.map (sigma_eq_equiv w w) (refl w) = (refl w.1, refl w.2) := refl _.
 
   Example sig_eq_inverse_computes (x : A) (b c : B x) (q : b = c) :
-    eqvInv (equiv_sig_eq (B := B) (x, b) (x, c)) (refl x, q) =
+    Equiv.inverse (sigma_eq_equiv (B := B) (x, b) (x, c)) (refl x, q) =
     ap (Sig.pair x) q := refl _.
 
   Definition sig_eq_trocq_goal (s : components) : w = v.
-  Proof. trocq_path (sig_eq w v) using (equiv_sig_eq w v). exact s. Defined.
+  Proof. trocq_path (sigma_eq_type w v) using (sigma_eq_equiv w v). exact s. Defined.
 
   Example sig_eq_trocq_goal_computes (s : components) :
-    sig_eq_trocq_goal s = eqvInv (equiv_sig_eq w v) s := refl _.
+    sig_eq_trocq_goal s = Equiv.inverse (sigma_eq_equiv w v) s := refl _.
 End SigmaPaths.
 
 Example sig_eq_dependent_goal (w v : ∑ X : Type, X)
@@ -156,9 +156,9 @@ Section Universes.
 End Universes.
 
 Elpi audit_paths "along_path" "comap" "id_to_param".
-Elpi audit_paths "sig_eq" "ua" "equiv_sig_eq".
-Elpi audit_paths "sig_eq_dependent_goal" "Equality.transport" "Eq.inv" "sig_eq".
-Elpi audit_paths "sig_eq_trocq_goal" "comap" "equiv_to_param" "equiv_sig_eq".
+Elpi audit_paths "sigma_eq_type" "ua" "sigma_eq_equiv".
+Elpi audit_paths "sig_eq_dependent_goal" "Equality.transport" "Eq.inv" "sigma_eq_type".
+Elpi audit_paths "sig_eq_trocq_goal" "comap" "equiv_to_param" "sigma_eq_equiv".
 Elpi audit_paths "transfer_refutation" "comap" "id_to_param" "split_refutation_path".
 Elpi audit_paths "structured_path" "Param01_forall" "Param01_arrow" "Param10_paths" "Param01_paths".
 Elpi audit_paths "hypothesis_pair" "map" "id_to_param".

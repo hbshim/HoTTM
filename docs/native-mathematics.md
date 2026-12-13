@@ -5,15 +5,15 @@ Use `From HoTTM Require Import Foundation.` for the mathematical environment and
 | Subject | Modules | Entry points |
 | --- | --- | --- |
 | Maps and equality algebra | MapRelations, PathAlgebra, Transport, HigherEquality | `pointwise`, `transport_eq_equiv`, `transport_section_value` |
-| Equivalences and identity families | EquivalenceAlgebra, EquivalenceIdentity, IdentityFamilies | `ending_paths_contr`, `equiv_map_paths`, `lift_eq_between_maps_boundary` |
-| Sums, products and sections | DependentSums, Products, FunctionSpaces | `sigma_reindex`, `pair_paths`, `truncated_product` |
-| Truncation and decidability | TruncationLevels, Decidability, Propositions, SetsAndEmbeddings, DecidablePropositions, TruncatedTypes | `index_nat`, `stable_decidable`, `dec_prop_bool_equiv`, `trunc_type_paths` |
+| Equivalences and identity families | EquivalenceAlgebra, EquivalenceIdentity, IdentityFamilies | `equalities_to_point_are_contractible`, `equiv_eq_equiv_map_eq`, `lift_eq_between_maps_boundary` |
+| Sums, products and sections | DependentSums, Products, FunctionSpaces | `sigma_reindex`, `pair_eq_of_components`, `truncated_product` |
+| Truncation and decidability | TruncationLevels, Decidability, Propositions, SetsAndEmbeddings, DecidablePropositions, TruncatedTypes | `index_nat`, `stable_decidable`, `dec_prop_bool_equiv`, `truncated_type_eq_equiv` |
 | Families and universes | UnivalentFamilies, SmallTypes, FamiliesAndBundles, UniverseSymmetries | `transport_family_ua`, `small_sigma`, `family_bundle_equiv`, `type_component` |
 | Higher inductive types | Spheres, GraphRealizations, Coequalizers, Pushouts, SequentialColimits, QuotientClasses | `circle_maps_equiv`, `Coequalizers.family`, `Pushouts.family`, `SequentialColimits.maps_equiv`, `iterate_stage`, `quotient_class` |
 
 The fibre of a projection recovers the indexed object. The total family of fibres of a map recovers its domain. The explicit equivalences `fiber_projection` and `total_fibers` use `Fiber.projection` and `Fiber.decomposition` from base change, so the inverse laws are proved once. [Base change](../Foundation/BaseChange.v) · [Dependent sums](../Mathematics/DependentSums.v)
 
-For `p : x = y`, the forward map of `transport_eq_equiv P p u v` takes an equality at `x` to an equality at `y`. The inverse map goes the other way. Both compute to the identity on an arbitrary proof when `p` is reflexivity. For a family of maps, pass the boundary equality through `EqSq.of_boundary` and `EqSq.of_lift`. The chosen orientation is exposed by `IdentityFamilies.lift_eq_between_maps_boundary`. [Equality clients](../Tests/Integration/NativeMathematics.v)
+For `p : x = y`, the forward map of `transport_eq_equiv P p u v` takes an equality at `x` to an equality at `y`. The inverse map goes the other way. Both compute to the identity on an arbitrary proof when `p` is reflexivity. For a family of maps, pass the boundary equality through `EqualitySquare.of_boundary` and `EqualitySquare.of_lift`. The chosen orientation is exposed by `IdentityFamilies.lift_eq_between_maps_boundary`. [Equality clients](../Tests/Integration/NativeMathematics.v)
 
 For a descent datum, the family computes on point constructors. Transport along a generating edge applies its given equivalence. The graph, coequalizer and pushout proofs compose `transport_compose`, the recursor's propositional computation rule, and `UnivalentFamilies.transport_ua`. Each factor can use its own universe instance. [Graph realizations](../Mathematics/GraphRealizations.v) · [Coequalizers](../Mathematics/Coequalizers.v) · [Pushouts](../Mathematics/Pushouts.v)
 

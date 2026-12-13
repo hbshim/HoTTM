@@ -34,139 +34,156 @@ Local Notation "H '⁻¹'" := (inv H%_hmtp) : homotopy_scope.
 Definition unit {A B: Type} (f: A → B) (g: B → A) := ((id A) ∼ (g∘f)).
 Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
 
-(* Trocq uses these flat projections both as record labels and with f explicit.
-   Keep the original native declarations and derive their predicates in place. *)
+(* For inverse data on a fixed map the map argument remains explicit.
+   The projection of the inverse function takes the structure implicitly. *)
+Module LeftInverse.
 Inductive LeftInverse {A B: Type} (f: A → B) := {
-    linv :> B → A;
-    islinv : @unit A B f linv
+    inverse :> B → A;
+    unit : @Homotopy.unit A B f inverse
   }.
 Derive Predicates LeftInverse.
-Arguments linv {A B} f {_}.
+Arguments inverse {A B} f {_}.
+End LeftInverse.
+Export LeftInverse (LeftInverse(..), LeftInverse_rect, LeftInverse_rec, LeftInverse_ind, LeftInverse_sind).
+Export (coercions) LeftInverse.
 
+Module RightInverse.
 Inductive RightInverse {A B: Type} (f: A → B) := {
-    rinv :> B → A;
-    isrinv : @counit A B f rinv
+    inverse :> B → A;
+    counit : @Homotopy.counit A B f inverse
   }.
 Derive Predicates RightInverse.
-Arguments rinv {A B} f {_}.
+Arguments inverse {A B} f {_}.
+End RightInverse.
+Export RightInverse (RightInverse(..), RightInverse_rect, RightInverse_rec, RightInverse_ind, RightInverse_sind).
+Export (coercions) RightInverse.
 
+Module QuasiInverse.
 Inductive QuasiInverse {A B: Type} (f: A → B) := {
-    qinv :> B → A;
-    islqinv : @unit A B f qinv;
-    isrqinv : @counit A B f qinv;
+    inverse :> B → A;
+    unit : @Homotopy.unit A B f inverse;
+    counit : @Homotopy.counit A B f inverse;
   }.
 Derive Predicates QuasiInverse.
-Arguments qinv {A B} f {_}.
+Arguments inverse {A B} f {_}.
+End QuasiInverse.
+Export QuasiInverse (QuasiInverse(..), QuasiInverse_rect, QuasiInverse_rec, QuasiInverse_ind, QuasiInverse_sind).
+Export (coercions) QuasiInverse.
 
 Prod Inductive QuasiInvertibleMap (A B : Type) := {
   map : A → B;
-  inv : B → A;
-  unit : Homotopy.unit map inv;
-  counit : Homotopy.counit map inv
+  inverse : B → A;
+  unit : Homotopy.unit map inverse;
+  counit : Homotopy.counit map inverse
 }.
 Arguments QuasiInvertibleMap.map {A B} _.
-Arguments QuasiInvertibleMap.inv {A B} _.
+Arguments QuasiInvertibleMap.inverse {A B} _.
 Arguments QuasiInvertibleMap.unit {A B} _.
 Arguments QuasiInvertibleMap.counit {A B} _.
 
 Prod Inductive SplitMono (A B : Type) := {
   map : A → B;
-  inv : B → A;
-  unit : Homotopy.unit map inv
+  inverse : B → A;
+  unit : Homotopy.unit map inverse
 }.
 Export SplitMono (Build_SplitMono, SplitMono_rect, SplitMono_rec, SplitMono_ind, SplitMono_sind).
 Arguments SplitMono.map {A B} _.
-Arguments SplitMono.inv {A B} _.
+Arguments SplitMono.inverse {A B} _.
 Arguments SplitMono.unit {A B} _.
 
 Prod Inductive SplitEpi (A B : Type) := {
   map : A → B;
-  inv : B → A;
-  counit : Homotopy.counit map inv
+  inverse : B → A;
+  counit : Homotopy.counit map inverse
 }.
 Export SplitEpi (Build_SplitEpi, SplitEpi_rect, SplitEpi_rec, SplitEpi_ind, SplitEpi_sind).
 Arguments SplitEpi.map {A B} _.
-Arguments SplitEpi.inv {A B} _.
+Arguments SplitEpi.inverse {A B} _.
 Arguments SplitEpi.counit {A B} _.
 
 Section InverseBundles.
   Context {A B : Type}.
 
-  Definition qinvmap_quasi_inverse (m : QuasiInvertibleMap A B) : QuasiInverse (QuasiInvertibleMap.map m) :=
-    {| qinv := QuasiInvertibleMap.inv m; islqinv := QuasiInvertibleMap.unit m; isrqinv := QuasiInvertibleMap.counit m |}.
+  Definition quasi_invertible_map_quasi_inverse (m : QuasiInvertibleMap A B) : QuasiInverse (QuasiInvertibleMap.map m) :=
+    {| QuasiInverse.inverse := QuasiInvertibleMap.inverse m; QuasiInverse.unit := QuasiInvertibleMap.unit m; QuasiInverse.counit := QuasiInvertibleMap.counit m |}.
 
-  Definition qinvmap_of_quasi_inverse (f : A → B) (q : QuasiInverse f) : QuasiInvertibleMap A B :=
-    {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inv := @qinv _ _ f q;
-       QuasiInvertibleMap.unit := islqinv f q; QuasiInvertibleMap.counit := isrqinv f q |}.
+  Definition quasi_invertible_map_of_quasi_inverse (f : A → B) (q : QuasiInverse f) : QuasiInvertibleMap A B :=
+    {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := @QuasiInverse.inverse _ _ f q;
+       QuasiInvertibleMap.unit := QuasiInverse.unit f q; QuasiInvertibleMap.counit := QuasiInverse.counit f q |}.
 
-  Definition qinvmap_to_sigma (m : QuasiInvertibleMap A B) : ∑ f : A → B, QuasiInverse f :=
-    (QuasiInvertibleMap.map m, qinvmap_quasi_inverse m).
+  Definition quasi_invertible_map_to_sigma (m : QuasiInvertibleMap A B) : ∑ f : A → B, QuasiInverse f :=
+    (QuasiInvertibleMap.map m, quasi_invertible_map_quasi_inverse m).
 
-  Definition sigma_to_qinvmap (s : ∑ f : A → B, QuasiInverse f) : QuasiInvertibleMap A B :=
-    qinvmap_of_quasi_inverse s.1 s.2.
+  Definition sigma_to_quasi_invertible_map (s : ∑ f : A → B, QuasiInverse f) : QuasiInvertibleMap A B :=
+    quasi_invertible_map_of_quasi_inverse s.1 s.2.
 
-  Lemma qinvmap_sigma_roundtrip (m : QuasiInvertibleMap A B) :
-    sigma_to_qinvmap (qinvmap_to_sigma m) = m.
+  Lemma quasi_invertible_map_sigma_roundtrip (m : QuasiInvertibleMap A B) :
+    sigma_to_quasi_invertible_map (quasi_invertible_map_to_sigma m) = m.
   Proof. elim m using QuasiInvertibleMap.QuasiInvertibleMap_rect. intros f g eta eps. exact (refl _). Defined.
 
-  Lemma sigma_qinvmap_roundtrip (s : ∑ f : A → B, QuasiInverse f) :
-    qinvmap_to_sigma (sigma_to_qinvmap s) = s.
+  Lemma sigma_quasi_invertible_map_roundtrip (s : ∑ f : A → B, QuasiInverse f) :
+    quasi_invertible_map_to_sigma (sigma_to_quasi_invertible_map s) = s.
   Proof.
     elim s using Sig.Sig_rect. intros f q.
     elim q using QuasiInverse_rect. intros g eta eps. exact (refl _).
   Defined.
 
   Definition split_mono_left_inverse (m : SplitMono A B) : LeftInverse (SplitMono.map m) :=
-    {| linv := SplitMono.inv m; islinv := SplitMono.unit m |}.
+    {| LeftInverse.inverse := SplitMono.inverse m; LeftInverse.unit := SplitMono.unit m |}.
 
   Definition split_mono_of_left_inverse (f : A → B) (l : LeftInverse f) : SplitMono A B :=
-    {| SplitMono.map := f; SplitMono.inv := @linv _ _ f l; SplitMono.unit := islinv f l |}.
+    {| SplitMono.map := f; SplitMono.inverse := @LeftInverse.inverse _ _ f l; SplitMono.unit := LeftInverse.unit f l |}.
 
   Definition split_epi_right_inverse (e : SplitEpi A B) : RightInverse (SplitEpi.map e) :=
-    {| rinv := SplitEpi.inv e; isrinv := SplitEpi.counit e |}.
+    {| RightInverse.inverse := SplitEpi.inverse e; RightInverse.counit := SplitEpi.counit e |}.
 
   Definition split_epi_of_right_inverse (f : A → B) (r : RightInverse f) : SplitEpi A B :=
-    {| SplitEpi.map := f; SplitEpi.inv := @rinv _ _ f r; SplitEpi.counit := isrinv f r |}.
+    {| SplitEpi.map := f; SplitEpi.inverse := @RightInverse.inverse _ _ f r; SplitEpi.counit := RightInverse.counit f r |}.
 
   Definition split_mono_to_epi (m : SplitMono A B) : SplitEpi B A :=
-    {| SplitEpi.map := SplitMono.inv m; SplitEpi.inv := SplitMono.map m;
+    {| SplitEpi.map := SplitMono.inverse m; SplitEpi.inverse := SplitMono.map m;
        SplitEpi.counit := λ a ↦ (SplitMono.unit m a)⁻¹%_eq |}.
 
   Definition split_epi_to_mono (e : SplitEpi B A) : SplitMono A B :=
-    {| SplitMono.map := SplitEpi.inv e; SplitMono.inv := SplitEpi.map e;
+    {| SplitMono.map := SplitEpi.inverse e; SplitMono.inverse := SplitEpi.map e;
        SplitMono.unit := λ a ↦ (SplitEpi.counit e a)⁻¹%_eq |}.
 End InverseBundles.
 
-Definition qinv_to_linv {A B: Type} (f: A → B) (g: QuasiInverse f):=
-  {| linv := g; islinv := islqinv f g |} : (LeftInverse f).
+Definition quasi_inverse_to_left_inverse {A B: Type} (f: A → B) (g: QuasiInverse f):=
+  {| LeftInverse.inverse := g; LeftInverse.unit := QuasiInverse.unit f g |} : (LeftInverse f).
 
-Definition qinv_to_rinv {A B: Type} (f: A → B) (g: QuasiInverse f):=
-  {| rinv := g; isrinv := isrqinv f g |} : (RightInverse f).
+Definition quasi_inverse_to_right_inverse {A B: Type} (f: A → B) (g: QuasiInverse f):=
+  {| RightInverse.inverse := g; RightInverse.counit := QuasiInverse.counit f g |} : (RightInverse f).
 
+Module BiInverse.
 Inductive BiInverse {A B: Type} (f: A → B) := {
-    lbiinv : LeftInverse f;
-    rbiinv : RightInverse f;
+    left : LeftInverse f;
+    right : RightInverse f;
   }.
-(* Definition biinv {A B: Type} (f: A → B) := (linv f) × (rinv f). *)
+End BiInverse.
+Export BiInverse (BiInverse(..), BiInverse_rect, BiInverse_rec, BiInverse_ind, BiInverse_sind).
+Export (coercions) BiInverse.
 
-Theorem iff_qinv_biinv {A B:Type} (f:A→B):(QuasiInverse f)↔(BiInverse f).
+(* Definition biinv {A B: Type} (f: A → B) := (LeftInverse.inverse f) × (RightInverse.inverse f). *)
+
+Theorem quasi_inverse_iff_bi_inverse {A B:Type} (f:A→B):(QuasiInverse f)↔(BiInverse f).
 Proof.
   refine '(_, _).
   - intros g.
-    exact {| lbiinv := {| linv := g; islinv := islqinv f g |};
-            rbiinv := {| rinv := g; isrinv := isrqinv f g|} |}.
+    exact {| BiInverse.left := {| LeftInverse.inverse := g; LeftInverse.unit := QuasiInverse.unit f g |};
+            BiInverse.right := {| RightInverse.inverse := g; RightInverse.counit := QuasiInverse.counit f g|} |}.
   - hnf. intros biinv.
-    pose (g := (lbiinv f biinv)).
-    pose (η := (islinv f (lbiinv f biinv))).
-    pose (h := (rbiinv f biinv)).
-    pose (ϵ := (isrinv f (rbiinv f biinv))).
+    pose (g := (BiInverse.left f biinv)).
+    pose (η := (LeftInverse.unit f (BiInverse.left f biinv))).
+    pose (h := (BiInverse.right f biinv)).
+    pose (ϵ := (RightInverse.counit f (BiInverse.right f biinv))).
     pose (γ := (λ (y:B) ↦ ((ap g (ϵ y)) ⁻¹·(η (h y))⁻¹)%_eq): g ∼ h).
-    exact {| qinv := g;
-            islqinv := η;
-            isrqinv := (λ y ↦ ((ap f (γ y)) · (ϵ y))%_eq) |}.
+    exact {| QuasiInverse.inverse := g;
+            QuasiInverse.unit := η;
+            QuasiInverse.counit := (λ y ↦ ((ap f (γ y)) · (ϵ y))%_eq) |}.
 Defined.
 
-Theorem apHmtp {A:Type} (f: A → A) (H: f ∼ (id A)) (x: A):
+Theorem homotopy_naturality_at_identity {A:Type} (f: A → A) (H: f ∼ (id A)) (x: A):
   (ap f (H x)) =(H (f x)).
 (* HoTTBook 2.4.4 *)  (* ap_homotopy *)
 Proof.
@@ -175,24 +192,36 @@ Proof.
   exact (naturality H (H x)).
 Defined.
 
+Module RightCoherence.
+Section Law.
+  Context {A B: Type} {f:A→B} {g:B→A}.
+  Inductive RightCoherence (ϵ: (f∘g) ∼ (id B)) := {
+      (* mnemonic: involves the function f on the right of (g∘f) *)
+      unit : (id A)∼(g∘f);
+      witness: ∏ (x:A), (ap f (unit x)) = (ϵ (f x))⁻¹%_eq;
+    }.
+End Law.
+End RightCoherence.
+Export RightCoherence (RightCoherence(..), RightCoherence_rect, RightCoherence_rec, RightCoherence_ind, RightCoherence_sind).
+
+Module LeftCoherence.
+Section Law.
+  Context {A B: Type} {f:A→B} {g:B→A}.
+  Inductive LeftCoherence (η: (id A) ∼ (g∘f)) := {
+      (* mnemonic: involves the function g on the left of (g∘f) *)
+      counit : (f∘g)∼(id B);
+      witness: ∏ (y:B), (ap g (counit y)) = (η (g y))⁻¹%_eq
+    }.
+End Law.
+End LeftCoherence.
+Export LeftCoherence (LeftCoherence(..), LeftCoherence_rect, LeftCoherence_rec, LeftCoherence_ind, LeftCoherence_sind).
+
 Section HomotopyCoherence.
   Context {A B: Type} {f:A→B} {g:B→A}.
 
-  Inductive RightCoherence (ϵ: (f∘g) ∼ (id B)) := {
-      (* mnemonic: involves the function f on the right of (g∘f) *)
-      rcoh : (id A)∼(g∘f);
-      isrcoh: ∏ (x:A), (ap f (rcoh x)) = (ϵ (f x))⁻¹%_eq;
-    }.
-
-  Inductive LeftCoherence (η: (id A) ∼ (g∘f)) := {
-      (* mnemonic: involves the function g on the left of (g∘f) *)
-      lcoh : (f∘g)∼(id B);
-      islcoh: ∏ (y:B), (ap g (lcoh y)) = (η (g y))⁻¹%_eq
-    }.
-
-  Theorem lcoh_to_rcoh (η: (id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)):
+  Theorem left_coherence_implies_right_coherence (η: (id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)):
     (∏ (y:B), ap g (ϵ y) = (η (g y))⁻¹%_eq)→(∏ (x:A), ap f (η x) = (ϵ (f x))⁻¹%_eq).
-  (* HoTT Book, Lem 4.2.2 "(ϵ,_) : lcoh(η) ↔ (η,_) : rcoh(ϵ)" *)
+  (* HoTT Book, Lemma 4.2.2, on the two triangle identities. *)
   Proof.
     intros υ x.
 
@@ -226,7 +255,7 @@ Section HomotopyCoherence.
             · ap (ap f) ηcoh
             · ap_inv f (ap g (ϵ (f x)))
             · ap (λ q ↦ Eq.inv q) ((ap_compose g f (ϵ (f x)))⁻¹%_eq)
-            · ap (λ q ↦ Eq.inv q) (apHmtp (f∘g) ϵ (f x)))%_eq.
+            · ap (λ q ↦ Eq.inv q) (homotopy_naturality_at_identity (f∘g) ϵ (f x)))%_eq.
     }
 
     (* Naturality of ϵ turns this into an inverse equation. *)
@@ -243,12 +272,12 @@ Section HomotopyCoherence.
   Defined.
 End HomotopyCoherence.
 
-Theorem cohRecpr {A B: Type} {f:A→B} {g:B→A}
+Theorem coherence_reciprocity {A B: Type} {f:A→B} {g:B→A}
   (η : (id A) ∼ (g∘f)) (ϵ : (f∘g) ∼ (id B)):
   (∏ (y:B), (ap g (ϵ y))=(η (g y))⁻¹%_eq) ↔ (∏ (x:A), (ap f (η x))=(ϵ (f x))⁻¹%_eq).
 Proof.
   refine '(_, _).
-  - exact (lcoh_to_rcoh η ϵ).
+  - exact (left_coherence_implies_right_coherence η ϵ).
   - intro ρ.
 
     assert (υ: ∏ (x:A), (ap f ((η x)⁻¹%_eq)) = ((ϵ (f x))⁻¹)⁻¹%_eq).
@@ -256,35 +285,39 @@ Proof.
       exact (λ x ↦ (ap_inv f (η x) · ap (λ q ↦ Eq.inv q) (ρ x))%_eq).
     }
 
-    pose (σ := @lcoh_to_rcoh B A g f (inv ϵ) (inv η) υ).
+    pose (σ := @left_coherence_implies_right_coherence B A g f (inv ϵ) (inv η) υ).
 
     intro y. apply inveqinv_to_eq.
     exact (((ap_inv g (ϵ y))⁻¹) · (σ y))%_eq.
 Defined.
 
-Definition leftToRightCoherence {A B:Type} {f:A→B} {g:B→A}
+Definition left_to_right_coherence {A B:Type} {f:A→B} {g:B→A}
   {η : (id A) ∼ (g∘f)} (c : LeftCoherence η)
-  : (RightCoherence (lcoh η c)) :=
-  {| rcoh := η; isrcoh := (lcoh_to_rcoh η (lcoh η c) (islcoh η c)) |}.
+  : (RightCoherence (LeftCoherence.counit η c)) :=
+  {| RightCoherence.unit := η; RightCoherence.witness := (left_coherence_implies_right_coherence η (LeftCoherence.counit η c) (LeftCoherence.witness η c)) |}.
 
-Definition rightToLeftCoherence {A B:Type} {f:A→B} {g:B→A}
+Definition right_to_left_coherence {A B:Type} {f:A→B} {g:B→A}
   {ϵ : (f∘g) ∼ (id B)} (c : RightCoherence ϵ)
-  : (LeftCoherence (rcoh ϵ c)) :=
-  {| lcoh := ϵ; islcoh := (cohRecpr (rcoh ϵ c) ϵ).2 (isrcoh ϵ c) |}.
+  : (LeftCoherence (RightCoherence.unit ϵ c)) :=
+  {| LeftCoherence.counit := ϵ; LeftCoherence.witness := (coherence_reciprocity (RightCoherence.unit ϵ c) ϵ).2 (RightCoherence.witness ϵ c) |}.
 
 
 (* Definition ishae  := *)
   (*   ∑ (g: B → A) (η:(id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)), *)
-  (*     (isrcoh η ϵ). *)
+  (*     (RightCoherence.witness η ϵ). *)
 
+Module HalfAdjointEquivalence.
 Inductive HalfAdjointEquivalence {A B: Type} (f: A → B) := {
-    haeinv:> B → A;
-    ishae_rinv: (f∘haeinv)∼(id B);
-    ishae_rcoh: (RightCoherence ishae_rinv);
+    inverse:> B → A;
+    counit: (f∘inverse)∼(id B);
+    right_coherence: (RightCoherence counit);
   }.
+End HalfAdjointEquivalence.
+Export HalfAdjointEquivalence (HalfAdjointEquivalence(..), HalfAdjointEquivalence_rect, HalfAdjointEquivalence_rec, HalfAdjointEquivalence_ind, HalfAdjointEquivalence_sind).
+Export (coercions) HalfAdjointEquivalence.
 
 (* qinv_to_ishae *)
-Definition qinv_to_hae {A B:Type} (f:A→B):
+Definition quasi_inverse_to_half_adjoint {A B:Type} (f:A→B):
   (QuasiInverse f) → (HalfAdjointEquivalence f).
 Proof.
   intros H. elim H. intros g η ϵ.
@@ -296,11 +329,11 @@ Proof.
       · ϵ y)%_eq)).
 
   refine '{|
-    haeinv := g;
-    ishae_rinv := ϵ';
-    ishae_rcoh := {|
-      rcoh := η;
-      isrcoh := _
+    HalfAdjointEquivalence.inverse := g;
+    HalfAdjointEquivalence.counit := ϵ';
+    HalfAdjointEquivalence.right_coherence := {|
+      RightCoherence.unit := η;
+      RightCoherence.witness := _
     |}
   |}.
   intro x.
@@ -317,7 +350,7 @@ Proof.
       (ap_compose f (f∘g) ((η x)⁻¹%_eq))⁻¹
       · ap_compose (g∘f) f ((η x)⁻¹%_eq)
       · ap (ap f)
-          (apHmtp (g∘f) (λ z ↦ (η z)⁻¹%_eq) x))%_eq.
+          (homotopy_naturality_at_identity (g∘f) (λ z ↦ (η z)⁻¹%_eq) x))%_eq.
   }
 
   (* Naturality of ϵ along the inverse unit. *)
@@ -356,30 +389,27 @@ Defined.
 
 (* Axiom funext : ∏ {A : Type} {B : A → Type} {f g : ∏ x : A, B x}, (f ∼ g) → (f = g). *)
 
-Prod Inductive Contr :=
-  { contr: Type;
-    contr_base: contr;
-    iscontr: ∏ (x : contr), contr_base = x }.
-Export Contr (Contr(..), contr_pred, contr_base_pred).
-Notation contr := Contr.contr (only parsing).
-Notation contr_base := Contr.contr_base (only parsing).
-Notation iscontr := Contr.iscontr (only parsing).
-Notation contr_pred := Contr.contr_pred (only parsing).
-(* `contr:>Type` does not automatically coerce `Contr >-> Sortclass` *)
-Coercion contr: Contr >-> Sortclass.
+Prod Inductive ContractibleType :=
+  { carrier: Type;
+    center: carrier;
+    contraction: ∏ (x : carrier), center = x }.
+Export ContractibleType (ContractibleType(..)).
+Notation is_contractible := ContractibleType.carrier_pred.
+(* `ContractibleType.carrier:>Type` does not automatically coerce `ContractibleType >-> Sortclass` *)
+Coercion ContractibleType.carrier: ContractibleType >-> Sortclass.
 
-Definition eq_in_contr {A : Contr} (x y : A) : Contr.
+Definition equality_in_contractible_type {A : ContractibleType} (x y : A) : ContractibleType.
 Proof.
-  refine '{| contr := x = y :> A; contr_base := ((iscontr A x)⁻¹ · iscontr A y)%_eq;
-             iscontr := _ |}.
+  refine '{| ContractibleType.carrier := x = y :> A; ContractibleType.center := ((ContractibleType.contraction A x)⁻¹ · ContractibleType.contraction A y)%_eq;
+             ContractibleType.contraction := _ |}.
   intro p; elim p. intro a.
-  exact (Eq.linv (iscontr A a)).
+  exact (Eq.linv (ContractibleType.contraction A a)).
 Defined.
 
-Definition retract_contr {A : Contr} (r : ∑ B : Type, SplitEpi A B) : Contr :=
-  {| contr := r.1;
-     contr_base := SplitEpi.map r.2 (contr_base A);
-     iscontr := λ y ↦ (ap (SplitEpi.map r.2) (iscontr A (SplitEpi.inv r.2 y)) · SplitEpi.counit r.2 y)%_eq |}.
+Definition retract_contr {A : ContractibleType} (r : ∑ B : Type, SplitEpi A B) : ContractibleType :=
+  {| ContractibleType.carrier := r.1;
+     ContractibleType.center := SplitEpi.map r.2 (ContractibleType.center A);
+     ContractibleType.contraction := λ y ↦ (ap (SplitEpi.map r.2) (ContractibleType.contraction A (SplitEpi.inverse r.2 y)) · SplitEpi.counit r.2 y)%_eq |}.
 
 (****************)
 (* 2-equalities *)
@@ -411,7 +441,7 @@ Definition rwhisker {A:Type} {x y z:A} {p q:x=y} (α:p=q) (r:y=z): (p·r)%_eq = 
 
 Notation "α '·ᵣ' r" := (rwhisker α r) : eq_scope.
 
-Definition hz2concat : ∏ {A:Type} {x y z:A} {p q:x=y} {r s: y = z},
+Definition horizontal_eq_composition : ∏ {A:Type} {x y z:A} {p q:x=y} {r s: y = z},
     (p = q) → (r = s) → (p · r)%_eq = (q · s)%_eq.
   intros A x y z p q r s.
   intros α. elim α. intros p0.
@@ -419,9 +449,9 @@ Definition hz2concat : ∏ {A:Type} {x y z:A} {p q:x=y} {r s: y = z},
   exact (ap (fun t => (p0 · t)%_eq) β).
 Defined.
 
-Notation "α '·₂' β" := (hz2concat α β) : eq_scope.
+Notation "α '·₂' β" := (horizontal_eq_composition α β) : eq_scope.
 
-Theorem hz2concatByWhiskering
+Theorem horizontal_composition_by_whiskering
   : ∏ {A:Type} {x y z:A} {p q:x=y} {r s: y = z}
       (α : p = q) (β : r = s), (α ·₂ β)%_eq = ((α ·ᵣ r) · (q ·ₗ β))%_eq.
   intros A x y z p q r s.
@@ -440,7 +470,7 @@ Defined.
 (* Proof. *)
 (*   intros. *)
 (*   assert (T0 : α ·₂ β = ((α ·ᵣ (refl x)) · ((refl x) ·ₗ β))%_eq). *)
-(*   exact (hz2concatByWhiskering α β). *)
+(*   exact (horizontal_composition_by_whiskering α β). *)
 (*   assert (T1 : (α ·ᵣ refl x · refl x ·ₗ β)%_eq = (α · β)%_eq). shelve. *)
 (*   exact (T0 · T1)%_eq. *)
 (*   Unshelve. *)

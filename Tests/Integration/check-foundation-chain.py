@@ -35,7 +35,7 @@ End Registered.
 """
 GRAPH = """Definition on_graph {D : Graph} (P : FreeEqGrpd D → Type)
   (s : ∏ x : D, P (FreeEqGrpd.obj x))
-  (t : ∏ a : Graph.Arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Graph.dom a)) (s (Graph.cod a)))
+  (t : ∏ a : Graph.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Graph.dom a)) (s (Graph.cod a)))
   (z : FreeEqGrpd D) : P z.
 Proof. elim z. exact s. exact t. Defined.
 """
@@ -66,17 +66,17 @@ STAGES = [
     ("Foundation/GroupoidAlgebra", "Check @Cell.horizontal. Check @Cell.cube. Check @Transformation.opposite."),
     ("Foundation/BaseChange", "Check @Pullback.fiber. Check @Lift.decomposition."),
     ("Foundation/EqualityAlgebra", "Check EqGrpd. Check @FiberSquare.over. Check @ProjectionLift.compare."),
-    ("Foundation/DependentEquality", "Check @Sig.lift. Check @Sig.path. Check @apd."),
+    ("Foundation/DependentEquality", "Check @Sig.lift. Check @Sig.eq_of_lift. Check @apd."),
     ("Foundation/Equivalence", "Check @funext_equiv. Check GraphPresentation.equivalence."),
     ("Infra/TrocqBridge", TRANSFER),
     ("Foundation/CubePasting", "Check @CubeBoundary.paste_i. Check @GroupoidHorn.fill."),
     ("Foundation/IsoComma", "Check @IsoComma.compose. Check @IsoCommaFunctor.universal. Check @pullback_universal."),
     ("Foundation/DiagramLifts", "Check @DiagramLift.square. Check @DiagramLift.cube. Check @DisplayedCell.cube_coordinate."),
-    ("Foundation/EqSquare", "Check @DepEqSq. Goal forall (A : Type) (x00 : A), x00 = x00.\n"
+    ("Foundation/EqualitySquare", "Check @DependentEqualitySquare. Goal forall (A : Type) (x00 : A), x00 = x00.\n"
                             "  intros A x00. exact (refl x00). Qed."),
-    ("Foundation/EqCube", "Check @DepEqCube. Check @EqCube.fill_left."),
-    ("Foundation/Logic", "Check hProp.type. Check hProp.witness. Check isProp. Check @prop_valued_pi_is_prop."),
-    ("Foundation/Set", "Check @isSet."),
+    ("Foundation/EqualityCube", "Check @DependentEqualityCube. Check @EqualityCube.fill_left."),
+    ("Foundation/Logic", "Check HProp.carrier. Check HProp.witness. Check is_prop. Check @prop_valued_pi_is_prop."),
+    ("Foundation/Set", "Check @is_set."),
     ("Foundation/NaturalNumber", "Check @nat_add. Check (10%binNat : BinNat)."),
     ("Foundation/Relation", "Check @Relation."),
     ("Foundation/FreeEqGrpd", GRAPH),

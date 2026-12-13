@@ -1,18 +1,18 @@
 From HoTTM.Foundation Require Import Equality.
 From HoTTMNamespaceTests Require Import Public.
 
-Prod Inductive hProp@{u} := pack {
-  type :> Type@{u};
-  witness : ∏ (x y : type), x = y
+Prod Inductive HProp@{u} := pack {
+  carrier :> Type@{u};
+  witness : ∏ (x y : carrier), x = y
 }.
-Export (coercions) hProp.
+Export (coercions) HProp.
 
-Definition stored_witness (P : hProp) : hProp.pred (hProp.type P) := hProp.witness P.
-Example carrier_computes (A : Type) (h : hProp.pred A) : hProp.type {| hProp.type := A; hProp.witness := h |} = A := refl _.
-Example witness_computes (A : Type) (h : hProp.pred A) : hProp.witness {| hProp.type := A; hProp.witness := h |} = h := refl _.
+Definition stored_witness (P : HProp) : HProp.pred (HProp.carrier P) := HProp.witness P.
+Example carrier_computes (A : Type) (h : HProp.pred A) : HProp.carrier {| HProp.carrier := A; HProp.witness := h |} = A := refl _.
+Example witness_computes (A : Type) (h : HProp.pred A) : HProp.witness {| HProp.carrier := A; HProp.witness := h |} = h := refl _.
 Example condition_computes@{u v | u < v} (A : Type@{u}) :
-  @Equality.eq@{v} Type@{u} (hProp.pred@{u} A) (∏ (x y : A), x = y) := refl _.
-Example cumulative@{u v | u < v} (P : hProp@{u}) : hProp@{v} := P.
+  @Equality.eq@{v} Type@{u} (HProp.pred@{u} A) (∏ (x y : A), x = y) := refl _.
+Example cumulative@{u v | u < v} (P : HProp@{u}) : HProp@{v} := P.
 
 (* All the dependencies of the last law are fixed by supplying the operation
    and its carrier. Both current outputs reduce to the very same family. *)

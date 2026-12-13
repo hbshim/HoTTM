@@ -19,9 +19,9 @@ Section SequentialColimit.
 
   (* The graph and the realization share the specified colimit level. *)
   Local Notation 𝒳 :=
-    {| Graph.Obj   := TotX;
+    {| Graph.obj   := TotX;
       (* each x:TotX is considered as a morphism ∈ Hom(x, F(x)) *)
-       Graph.Arrow := TotX;
+       Graph.arrow := TotX;
        Graph.dom   := (id TotX);
        Graph.cod   := F |}.
 
@@ -144,7 +144,7 @@ Proof.
 Defined.
 
 Definition contract_null_sequence@{u |} {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
-  (a : ∏ n, X n) (h : ∏ n x, f n x = a (Nat.succ n)) : contr_pred (colimit X f).
+  (a : ∏ n, X n) (h : ∏ n x, f n x = a (Nat.succ n)) : is_contractible (colimit X f).
 Proof.
   pose (i := @incl X f). pose (g := @cocone X f).
   refine '(@Sig.pair _ (λ c ↦ ∏ z, c = z) (i Nat.zero (a Nat.zero))
@@ -168,7 +168,7 @@ Section FiberInduction.
   (* Compatibility of the total-space legs over the base cocone. *)
   Definition total_cocone n (v : total_stage n) :
     total_incl n v = total_incl (Nat.succ n) (total_f n v) :=
-    Sig.path (cocone n v.1) (refl _).
+    Sig.eq_of_lift (cocone n v.1) (refl _).
   Definition total_rect (Q : (∑ z, P z) → Type)
     (point : ∏ n v, Q (total_incl n v))
     (coherence : ∏ n v, Sig.lift Q (total_cocone n v) (point n v) (point (Nat.succ n) (total_f n v)))
@@ -177,7 +177,7 @@ Section FiberInduction.
     elim v using Sig.Sig_rect. intro z.
     refine '(@rect X f (λ t ↦ ∏ r : P t, Q (t,r)) _ _ z).
     - intros n x r. exact (point n (x,r)).
-    - intros n x. apply (eqv (lift_forall_equiv (B:=P) (C:=Q) (p:=cocone n x))).
+    - intros n x. apply (Equiv.map (lift_forall_equiv (B:=P) (C:=Q) (p:=cocone n x))).
       intros r s d. change (transport P (cocone n x) r = s) in d.
       elim d using eq_dom_rect.
       exact (coherence n (x,r)).

@@ -6,9 +6,9 @@ From HoTTM.Mathematics Require Import IdentityFamilies.
 
 (** ** The interval *)
 
-Definition interval_contraction : contr_pred Interval :=
+Definition interval_contraction : is_contractible Interval :=
   (i0, Interval_rect (λ z ↦ i0 = z) (refl i0) seg
-    (eqv (lift_eq_right_equiv seg (refl i0) seg) (Eq.unit seg))).
+    (Equiv.map (lift_eq_right_equiv seg (refl i0) seg) (Eq.unit seg))).
 
 (** ** The circle *)
 
@@ -17,10 +17,10 @@ Definition circle_map_of_loop (P : Type) (s : ∑ b : P, b=b) : Circle → P := 
 Definition circle_maps_equiv (P : Type) : (∑ b : P, b=b) ≃ (Circle → P).
 Proof.
   equiv_from_qinv. refine '{| QuasiInvertibleMap.map := circle_map_of_loop P;
-    QuasiInvertibleMap.inv := λ g ↦ @Sig.pair P (λ b ↦ b=b) (g Circle.base) (ap g Circle.loop); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+    QuasiInvertibleMap.inverse := λ g ↦ @Sig.pair P (λ b ↦ b=b) (g Circle.base) (ap g Circle.loop); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [b l]. exact (ap (@Sig.pair P (λ x ↦ x=x) b) (Circle_rec_beta_loop P b l)⁻¹%_eq).
   - intro g. refine '(funext_equiv _ _ _). refine '(Circle_rect (λ z ↦ Circle_rec P (g Circle.base) (ap g Circle.loop) z = g z) (refl _) _).
-    apply (eqv (lift_eq_between_maps_boundary _ _ _)).
+    apply (Equiv.map (lift_eq_between_maps_boundary _ _ _)).
     exact (Eq.unit _ · (Circle_rec_beta_loop P (g Circle.base) (ap g Circle.loop))⁻¹ · Eq.counit _)%_eq.
 Defined.
 
@@ -28,7 +28,7 @@ Defined.
 
 Definition suspension_homotopy_rect {A B} (f g : Suspension A → B) (n : f north=g north) (s : f south=g south)
   (h : ∏ a, (ap f (merid a) · s)%_eq = (n · ap g (merid a))%_eq) : f ∼ g :=
-  Suspension_rect (λ z ↦ f z=g z) n s (λ a ↦ eqv (lift_eq_between_maps_boundary (merid a) n s) (h a)⁻¹%_eq).
+  Suspension_rect (λ z ↦ f z=g z) n s (λ a ↦ Equiv.map (lift_eq_between_maps_boundary (merid a) n s) (h a)⁻¹%_eq).
 
 Definition suspension_rec_homotopy {A B} {n s n' s' : B} (d : A → n=s) (k : A → n'=s')
   (p : n=n') (q : s=s') (h : ∏ a, (d a · q)%_eq = (p · k a)%_eq) :
@@ -66,8 +66,8 @@ Proof.
   equiv_from_qinv.
   refine '{| QuasiInvertibleMap.map := λ f : Suspension A → B ↦ @Sig.pair (B × B) (λ s ↦ A → s.1=s.2)
     (f north,f south) (λ a ↦ ap f (merid a));
-    QuasiInvertibleMap.inv := λ s ↦ Suspension_rec B s.1.1 s.1.2 s.2; QuasiInvertibleMap.unit := suspension_rec_eta; QuasiInvertibleMap.counit := _ |}.
-  intros [[n s] d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
+    QuasiInvertibleMap.inverse := λ s ↦ Suspension_rec B s.1.1 s.1.2 s.2; QuasiInvertibleMap.unit := suspension_rec_eta; QuasiInvertibleMap.counit := _ |}.
+  intros [[n s] d]. apply (Equiv.inverse (sigma_eq_equiv _ _)). refine '(@Sig.pair _ _ (refl _) _).
   exact (funext_equiv _ _ (Suspension_rec_beta_merid B n s d)).
 Defined.
 
@@ -82,5 +82,5 @@ Proof.
 Defined.
 
 Definition suspension_reflection_equiv (A : Type) : Suspension A ≃ Suspension A :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := suspension_reflect A; QuasiInvertibleMap.inv := suspension_reflect A;
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := suspension_reflect A; QuasiInvertibleMap.inverse := suspension_reflect A;
     QuasiInvertibleMap.unit := λ z ↦ (suspension_reflect_involution A z)⁻¹%_eq; QuasiInvertibleMap.counit := suspension_reflect_involution A |}.

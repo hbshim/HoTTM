@@ -13,23 +13,23 @@ Definition maps_equiv {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
 Proof.
   equiv_from_qinv.
   refine '{| QuasiInvertibleMap.map := λ s ↦ TypeSequence.rec B s.1 s.2;
-             QuasiInvertibleMap.inv := λ k ↦ (λ n x ↦ k (TypeSequence.incl n x), λ n x ↦ ap k (TypeSequence.cocone n x));
+             QuasiInvertibleMap.inverse := λ k ↦ (λ n x ↦ k (TypeSequence.incl n x), λ n x ↦ ap k (TypeSequence.cocone n x));
              QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - intros [φ h]. apply (eqvInv (equiv_sig_eq _ _)).
+  - intros [φ h]. apply (Equiv.inverse (sigma_eq_equiv _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
     rewrite <- (funext _ _). intro n.
     rewrite <- (funext _ _). intro x.
     exact ((TypeSequence.rec_beta_cocone X f B φ h n x)⁻¹%_eq).
   - intro k. rewrite <- (funext _ _).
     refine '(TypeSequence.rect (λ z ↦ _ = _) (λ _ _ ↦ refl _) _). intros n x.
-    apply (eqv (lift_eq_between_maps_boundary _ _ _)).
+    apply (Equiv.map (lift_eq_between_maps_boundary _ _ _)).
     exact (Eq.unit _ · (TypeSequence.rec_beta_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.
 Defined.
 
 Definition maps_to_prop@{i j h +} {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ@{i} n))
   (P : Type) (prop : ∏ u v : P, u = v) : (TypeSequence.colimit@{h} X step → P) ≃ (∏ n, X n → P) :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := λ f n x ↦ f (@TypeSequence.incl@{h} X step n x);
-    QuasiInvertibleMap.inv := λ d ↦ @TypeSequence.rec@{h _ _} X step P d (λ n x ↦ prop _ _);
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := λ f n x ↦ f (@TypeSequence.incl@{h} X step n x);
+    QuasiInvertibleMap.inverse := λ d ↦ @TypeSequence.rec@{h _ _} X step P d (λ n x ↦ prop _ _);
     QuasiInvertibleMap.unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); QuasiInvertibleMap.counit := λ d ↦ refl d |}.
 
 Fixpoint iterate_from_zero@{i j |} {X : Nat.Nat@{i} → Type@{j}}

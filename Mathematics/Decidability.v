@@ -52,7 +52,7 @@ Notation collapse_constant := Collapsible.collapse_constant (only parsing).
 Arguments collapse {A} _.
 Arguments collapse_constant {A} _.
 
-Definition based_collapsible_paths {A : Type} (x : A) (c : ∏ y, Collapsible (x = y))
+Definition based_collapsible_eq {A : Type} (x : A) (c : ∏ y, Collapsible (x = y))
   (y : A) (p q : x = y) : p = q.
 Proof.
   pose (normalize := λ (z : A) (r : x = z) ↦ ((collapse (c x) (refl x))⁻¹ · collapse (c z) r)%_eq).
@@ -72,12 +72,12 @@ Defined.
     endomap is pointwise the identity by based path induction. *)
 
 Definition based_decisions_unique {A : Type} (x : A) (d k : ∏ y : A, decidable (x = y)) : d = k :=
-  funext_equiv _ _ (λ y ↦ decidable_prop_unique (based_collapsible_paths x (λ z ↦ collapsible_decidable (d z)) y)
+  funext_equiv _ _ (λ y ↦ decidable_prop_unique (based_collapsible_eq x (λ z ↦ collapsible_decidable (d z)) y)
                   (d y) (k y)).
 
 Definition hedberg {A : Type} (d : ∏ x y : A, decidable (x = y)) :
   ∏ x y : A, ∏ p q : x = y, p = q :=
-  (λ c x ↦ based_collapsible_paths x (c x)) (λ x y ↦ collapsible_decidable (d x y)).
+  (λ c x ↦ based_collapsible_eq x (c x)) (λ x y ↦ collapsible_decidable (d x y)).
 
 Definition decidable_refl {A : Type} (d : ∏ x y : A, decidable (x = y)) (x : A) :
   d x x = Sum.inl (refl x).

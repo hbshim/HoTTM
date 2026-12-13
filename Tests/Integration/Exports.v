@@ -1,24 +1,24 @@
 (* Public exports and their judgmental computation rules. *)
 Require HoTTM.Equivalence HoTTM.Foundation.Logic.
 Fail Require HoTTM.Logic.
-Check HoTTM.Foundation.Logic.isProp.
+Check HoTTM.Foundation.Logic.is_prop.
 Fail Check HoTTM.Foundation.Homotopy.contraction.
-Check (Logic.InitialMap : forall A : Type, Homotopy.Contr.Contr).
-Check (Logic.TerminalMap : forall A : Type, Homotopy.Contr.Contr).
-Check (fun (A B : Type) (e : HoTTM.Foundation.Equivalence.Equiv A B) =>
+Check (Logic.maps_from_empty_contractible : forall A : Type, Homotopy.ContractibleType.ContractibleType).
+Check (Logic.maps_to_unit_contractible : forall A : Type, Homotopy.ContractibleType.ContractibleType).
+Check (fun (A B : Type) (e : HoTTM.Foundation.Equivalence.Equiv.Equiv A B) =>
   Equality.refl (HoTTM.Equivalence.ua e) :
     Equality.eq (HoTTM.Equivalence.ua e) (HoTTM.Foundation.Equivalence.ua e)).
-Check (Equality.refl Logic.lemEqDne :
-  Equality.eq Logic.lemEqDne (HoTTM.Equivalence.ua Logic.lemEqDne_equiv)).
+Check (Equality.refl Logic.lem_eq_dne :
+  Equality.eq Logic.lem_eq_dne (HoTTM.Equivalence.ua Logic.lem_eq_dne_equiv)).
 
 Module ExistingProducts.
   Import HoTTM.Foundation.Logic.
   Definition bundled_map {A B} (s : QuasiInvertibleMap A B) : A → B := QuasiInvertibleMap.map s.
   Example existing_inverse {A B} (f : A → B) (g : B → A) (h : unit f g) :
-    Homotopy.islinv f {| Homotopy.linv := g; Homotopy.islinv := h |} = h := refl _.
-  Example proposition_witness (P : hProp) : isProp (hProp.type P) := hProp.witness P.
-  Example proposition_predicate (A : Type) : hProp.type_pred A = isProp A := refl _.
-  Example equality_of_sections {X : Type} {P : X → Type} (h : ∏ x, isProp (P x)) (f g : ∏ x, P x) :
+    Homotopy.LeftInverse.unit f {| Homotopy.LeftInverse.inverse := g; Homotopy.LeftInverse.unit := h |} = h := refl _.
+  Example proposition_witness (P : HProp) : is_prop (HProp.carrier P) := HProp.witness P.
+  Example proposition_predicate (A : Type) : HProp.carrier_pred A = is_prop A := refl _.
+  Example equality_of_sections {X : Type} {P : X → Type} (h : ∏ x, is_prop (P x)) (f g : ∏ x, P x) :
     prop_valued_pi_is_prop h f g = funext_equiv f g (λ x ↦ h x (f x) (g x)) := refl _.
 End ExistingProducts.
 

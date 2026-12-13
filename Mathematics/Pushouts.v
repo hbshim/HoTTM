@@ -16,7 +16,7 @@ Definition rec_eta {A B C P} {f : C → A} {g : C → B} (h : Pushout A B C f g 
   Pushout.rec P (λ a ↦ h (Pushout.inl a)) (λ b ↦ h (Pushout.inr b)) (λ c ↦ ap h (Pushout.cocone c)) ∼ h.
 Proof.
   unfold homotopy. refine '(Pushout.rect (λ z ↦ _=_) (λ _ ↦ refl _) (λ _ ↦ refl _) _).
-  intro c. apply (eqv (lift_eq_between_maps_boundary _ _ _)).
+  intro c. apply (Equiv.map (lift_eq_between_maps_boundary _ _ _)).
   exact (Eq.unit _ · (Pushout.rec_beta_cocone P _ _ _ c)⁻¹ · Eq.counit _)%_eq.
 Defined.
 
@@ -24,9 +24,9 @@ Definition maps_equiv {A B C} (f : C → A) (g : C → B) (P : Type) :
   (∑ d : (A → P) × (B → P), ∏ c, d.1 (f c)=d.2 (g c)) ≃ (Pushout A B C f g → P).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ d ↦ Pushout.rec P d.1.1 d.1.2 d.2; QuasiInvertibleMap.inv := restrict_map; QuasiInvertibleMap.unit := _;
+  refine '{| QuasiInvertibleMap.map := λ d ↦ Pushout.rec P d.1.1 d.1.2 d.2; QuasiInvertibleMap.inverse := restrict_map; QuasiInvertibleMap.unit := _;
     QuasiInvertibleMap.counit := λ h ↦ funext_equiv _ _ (rec_eta h) |}.
-  intros [[k l] d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
+  intros [[k l] d]. apply (Equiv.inverse (sigma_eq_equiv _ _)). refine '(@Sig.pair _ _ (refl _) _).
   exact ((funext_equiv _ _ (Pushout.rec_beta_cocone P k l d))⁻¹%_eq).
 Defined.
 
@@ -37,7 +37,7 @@ Definition swap_involution {A B C} (f : C → A) (g : C → B) :
   swap g f ∘ swap f g ∼ id _.
 Proof.
   unfold homotopy. refine '(Pushout.rect (λ z ↦ _=_) (λ _ ↦ refl _) (λ _ ↦ refl _) _).
-  intro c. apply (eqv (lift_eq_between_maps_boundary (f:=swap g f ∘ swap f g)
+  intro c. apply (Equiv.map (lift_eq_between_maps_boundary (f:=swap g f ∘ swap f g)
     (g:=id (Pushout A B C f g)) _ _ _)). apply Eq.inv.
   exact ((Eq.counit _)⁻¹ · ap_compose (swap f g) (swap g f) _ ·
     ap (ap (swap g f)) (Pushout.rec_beta_cocone _ _ _ _ c) · ap_inv (swap g f) _ ·
@@ -45,7 +45,7 @@ Proof.
 Defined.
 
 Definition swap_equiv {A B C} (f : C → A) (g : C → B) : Pushout A B C f g ≃ Pushout B A C g f :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := swap f g; QuasiInvertibleMap.inv := swap g f;
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := swap f g; QuasiInvertibleMap.inverse := swap g f;
     QuasiInvertibleMap.unit := λ z ↦ (swap_involution f g z)⁻¹%_eq; QuasiInvertibleMap.counit := swap_involution g f |}.
 
 Prod Inductive PushoutDescent {A B C : Type} {f : C → A} {g : C → B} := {
@@ -97,4 +97,4 @@ Definition total_right {A B C : Type} {f : C → A} {g : C → B} (d : @PushoutD
 
 Definition total_cocone {A B C : Type} {f : C → A} {g : C → B} (d : @PushoutDescent A B C f g) (a : C) (x : left_family d (f a)) (y : right_family d (g a))
   (q : overlap_equiv d a x=y) : total_left d (f a) x=total_right d (g a) y :=
-  Sig.path (P:=family d) (@Pushout.cocone A B C f g a) (transport_cocone d a x · q)%_eq.
+  Sig.eq_of_lift (P:=family d) (@Pushout.cocone A B C f g a) (transport_cocone d a x · q)%_eq.

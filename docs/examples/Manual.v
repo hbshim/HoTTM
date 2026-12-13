@@ -2,7 +2,7 @@ From HoTTM Require Import Foundation.
 
 Check lem : LEM.
 Check dne : DNE.
-Print Assumptions lemEqDne.
+Print Assumptions lem_eq_dne.
 Print Assumptions cotransitivity_implies_negative_transitivity.
 Print Assumptions negative_transitivity_implies_cotransitivity.
 
@@ -13,9 +13,9 @@ Section Substitution.
   Definition carry : B y.
   Proof. rewrite p in u. exact u. Defined.
   Definition join_pairs (q : Sig.lift B p u v) :
-    (x, u) = (y, v) :> (∑ a, B a) := Sig.path p q.
+    (x, u) = (y, v) :> (∑ a, B a) := Sig.eq_of_lift p q.
   Definition inspect_pairs (z w : ∑ a, B a) (q : z = w) :=
-    equiv_sig_eq z w q.
+    sigma_eq_equiv z w q.
   Definition carry_back : transport B p⁻¹%_eq (transport B p u) = u.
   Proof. revert u. elim p using eq_rect. intros a t. exact (refl t). Defined.
 End Substitution.
@@ -58,7 +58,7 @@ Definition as_pairs (A : Type) : FixedMap A ≃ (∑ f : A → A, ∑ x : A, f x
 Proof.
   equiv_from_qinv.
   refine '{| QuasiInvertibleMap.map := λ m ↦ (FixedMap.step m, (FixedMap.point m, FixedMap.fixed m));
-             QuasiInvertibleMap.inv := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
+             QuasiInvertibleMap.inverse := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
              QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro m. elim m using FixedMap.FixedMap_rect. intros x f s. exact (refl _).
   - intro w. elim w using Sig.Sig_rect. intros f z.
@@ -76,7 +76,7 @@ Import HoTTM.Foundation.NaturalNumber.
 Section WithNaturalNumberReopened.
   Context (D : Graph) (P : FreeEqGrpd D → Type)
           (v : ∏ x : D, P (FreeEqGrpd.obj x))
-          (e : ∏ a : Graph.Arrow D, Sig.lift P (FreeEqGrpd.mor a) (v (Graph.dom a)) (v (Graph.cod a))).
+          (e : ∏ a : Graph.arrow D, Sig.lift P (FreeEqGrpd.mor a) (v (Graph.dom a)) (v (Graph.cod a))).
   Definition interpret (z : FreeEqGrpd D) : P z.
   Proof. Fail elim z. exact (FreeEqGrpd_rect P v e z). Defined.
 End WithNaturalNumberReopened.
@@ -94,10 +94,10 @@ Section Interpret.
           (w : ∏ a, k (Graph.dom a) = k (Graph.cod a)).
   Definition realize := FreeEqGrpd_rec (𝒢 := D) Y k w.
   Example on_vertices (x : D) : realize (FreeEqGrpd.obj x) = k x := refl _.
-  Example on_edges (a : Graph.Arrow D) : ap realize (FreeEqGrpd.mor a) = w a :=
+  Example on_edges (a : Graph.arrow D) : ap realize (FreeEqGrpd.mor a) = w a :=
     FreeEqGrpd_comp1 (𝒢 := D) Y k w a.
   Definition realize_family (P : FreeEqGrpd D → Type) (s : ∏ x : D, P (FreeEqGrpd.obj x))
-    (t : ∏ a : Graph.Arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Graph.dom a)) (s (Graph.cod a)))
+    (t : ∏ a : Graph.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Graph.dom a)) (s (Graph.cod a)))
     (z : FreeEqGrpd D) : P z.
   Proof. elim z. exact s. exact t. Defined.
 End Interpret.
@@ -107,23 +107,23 @@ Definition remember_witness {A : Type} (P : A → Type) (x : A) (w : P x) : ∃ 
   Sig.exists P x w.
 Definition hide_witness {A : Type} (P : A → Type) (w : ∃ a, P a) : exists_merely P :=
   ptr w.
-Definition use_hidden {A : Type} {P : A → Type} (H : hProp) (k : ∏ x, P x → H) :
-  exists_merely P → H := PropTrunc_rec (hProp.witness H) (λ w ↦ k w.1 w.2).
-Definition map_components {A B : Type} (s : isSet B) (f : A → B) :
+Definition use_hidden {A : Type} {P : A → Type} (H : HProp) (k : ∏ x, P x → H) :
+  exists_merely P → H := PropTrunc_rec (HProp.witness H) (λ w ↦ k w.1 w.2).
+Definition map_components {A B : Type} (s : is_set B) (f : A → B) :
   SetTrunc A → B := SetTrunc_rec s f.
 
 Module ModTwo.
 
-Definition code (b : Two) : Two → hProp :=
-  Two.Two_rect (λ _ ↦ Two → hProp)
-    (Two.Two_rect (λ _ ↦ hProp) hPropOne hPropZero)
-    (Two.Two_rect (λ _ ↦ hProp) hPropZero hPropOne) b.
+Definition code (b : Two) : Two → HProp :=
+  Two.Two_rect (λ _ ↦ Two → HProp)
+    (Two.Two_rect (λ _ ↦ HProp) unit_prop empty_prop)
+    (Two.Two_rect (λ _ ↦ HProp) empty_prop unit_prop) b.
 
 Definition diagonal (b : Two) : code b b.
 Proof. elim b using Two.Two_rect. exact One.pt. exact One.pt. Defined.
 
 Definition encode {b c : Two} (p : b = c) : code b c :=
-  transport (λ t ↦ hProp.type (code b t)) p (diagonal b).
+  transport (λ t ↦ HProp.carrier (code b t)) p (diagonal b).
 
 Definition decode (b c : Two) : code b c → b = c.
 Proof.
@@ -143,9 +143,9 @@ Proof.
   - exact (refl (refl Two.one)).
 Defined.
 
-Definition bit_set : isSet Two :=
+Definition bit_set : is_set Two :=
   λ b c p q ↦ ((decode_encode p)⁻¹ ·
-    ap (decode b c) (hProp.witness (code b c) (encode p) (encode q)) ·
+    ap (decode b c) (HProp.witness (code b c) (encode p) (encode q)) ·
     decode_encode q)%_eq.
 
 Definition flip : Two → Two :=
@@ -170,7 +170,7 @@ Proof.
 Defined.
 
 Definition same (n m : ℕ) := parity n = parity m.
-Definition parity_relation (n m : ℕ) : hProp := {| hProp.type := same n m; hProp.witness := bit_set _ _ |}.
+Definition parity_relation (n m : ℕ) : HProp := {| HProp.carrier := same n m; HProp.witness := bit_set _ _ |}.
 Definition parity_equivalence : EquivalenceRelation.relation_pred same :=
   ((λ n ↦ refl (parity n)), ((λ n m p ↦ p⁻¹%_eq), (λ n m k p q ↦ (p · q)%_eq))).
 
@@ -193,20 +193,20 @@ Definition recover (n m : ℕ) (p : class_of n = class_of m) : same n m :=
 Definition distinguish (p : class_of Nat.zero = class_of one) : Zero :=
   encode (recover Nat.zero one p).
 Definition class_paths (n m : ℕ) : same n m ≃ (class_of n = class_of m) :=
-  quotient_path_equiv parity_relation parity_equivalence n m.
+  quotient_eq_equiv parity_relation parity_equivalence n m.
 
-Definition descend_colors (B : Two → Type) (sets : ∏ b, isSet (B b))
+Definition descend_colors (B : Two → Type) (sets : ∏ b, is_set (B b))
   (k : ∏ n, B (parity n))
   (respect : ∏ n m (r : same n m), Sig.lift B r (k n) (k m)) :
   ∏ x : Q, B (read_bit x) :=
   Quotient.rect same (λ x ↦ B (read_bit x)) (λ x ↦ sets (read_bit x)) k
-    (λ n m r ↦ eqvInv (lift_reindex_eq_equiv read_bit B (read_edge n m r)) (respect n m r)).
+    (λ n m r ↦ Equiv.inverse (lift_reindex_eq_equiv read_bit B (read_edge n m r)) (respect n m r)).
 
 Definition double_flip (b : Two) : flip (flip b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition class_period (x : Q) : flip (flip (read_bit x)) = read_bit x :=
   quotient_ind_prop
-    (λ z ↦ {| hProp.type := flip (flip (read_bit z)) = read_bit z; hProp.witness := bit_set _ _ |})
+    (λ z ↦ {| HProp.carrier := flip (flip (read_bit z)) = read_bit z; HProp.witness := bit_set _ _ |})
     (λ n ↦ double_flip (parity n)) x.
 
 Definition congr_left (n n' : ℕ) (r : same n n') (m : ℕ) :
@@ -324,12 +324,12 @@ End Cones.
 Section ADependentSquare.
   Context {A : Type} {B : A → Type} (s t : ∏ a, B a) (h : s ∼ t).
   Example compare_sections {a b : A} (p : a = b) :
-    DepEqSq B (EqSq.horizontal_id p) (h a) (apd s p) (apd t p) (h b) :=
-    DepEqSq.naturality h p.
+    DependentEqualitySquare B (EqualitySquare.horizontal_id p) (h a) (apd s p) (apd t p) (h b) :=
+    DependentEqualitySquare.naturality h p.
 End ADependentSquare.
 
 Module OrdinaryMaps.
-Prod Inductive SetObject := pack { carrier :> Type; sethood : isSet carrier }.
+Prod Inductive SetObject := pack { carrier :> Type; sethood : is_set carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
   @Category.Build_Category {| IndexedGraph.obj := SetObject; IndexedGraph.hom := arrow |}
@@ -378,7 +378,7 @@ Proof. simplify_concat?. simplify_concat. refl. Defined.
 
 Example build_pair {A B : Type} (a : A) (b : B) : A × B.
 Proof. construct. exact a. exact b. Defined.
-Example pair_path {A : Type} {B : A → Type} (s t : ∑ a, B a)
+Example pair_eq {A : Type} {B : A → Type} (s t : ∑ a, B a)
   (p : s.1 = t.1) (q : Sig.lift B p s.2 t.2) : s = t.
 Proof. sig_eq_elim. exact (p, q). Defined.
 Example equivalence_induction {A B : Type} (e : A ≃ B) (x : A) : B.
@@ -392,14 +392,14 @@ End ProofChoices.
 Module Levels.
 Set Printing Universes.
 About SetQuotient.
-About EqSq.
+About EqualitySquare.
 About Suspension_rect.
 Unset Printing Universes.
 
 Definition small_square@{u |} {A : Type@{u}} {a b c d : A}
   (t : eq@{u} a b) (l : eq@{u} a c) (r : eq@{u} b d) (s : eq@{u} c d) :
-  Type@{u} := EqSq@{u} t l r s.
-Definition square_elimination@{u m |} := @EqSq_rect@{u m}.
+  Type@{u} := EqualitySquare@{u} t l r s.
+Definition square_elimination@{u m |} := @EqualitySquare_rect@{u m}.
 Definition closed_suspension@{h a m k | a <= h, h <= k, m <= k} :=
   @Suspension_rect@{h a m k}.
 Definition quotient_levels@{u v h i j | u <= h, v <= h, h < i, i < j} :=
@@ -426,7 +426,7 @@ Module ResidueAlgebra.
 Import ModTwo.
 
 Prod Inductive Monoid (A : Type) := make {
-  carrier_set : isSet A;
+  carrier_set : is_set A;
   zero : A;
   op : A → A → A;
   left_unit : ∏ x, op zero x = x;
@@ -446,10 +446,10 @@ Proof.
   intros a ih. exact (ap Nat.succ ih).
 Defined.
 
-Definition equal_classes (x y : Q) : hProp := {| hProp.type := x = y; hProp.witness := quotient_isSet same x y |}.
+Definition equal_classes (x y : Q) : HProp := {| HProp.carrier := x = y; HProp.witness := quotient_is_set same x y |}.
 Definition zero_class := class_of Nat.zero.
 Definition residues : Monoid Q :=
-  Monoid.make Q (quotient_isSet same) zero_class plus
+  Monoid.make Q (quotient_is_set same) zero_class plus
     (quotient_ind_prop (λ x ↦ equal_classes (plus zero_class x) x) (λ n ↦ refl (class_of n)))
     (quotient_ind_prop (λ x ↦ equal_classes (plus x zero_class) x)
       (λ n ↦ ap class_of (add_zero n)))
@@ -466,7 +466,7 @@ Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
     (λ n ↦ @Quotient.cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := read_bit; QuasiInvertibleMap.inv := λ b ↦ class_of (pick b);
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := read_bit; QuasiInvertibleMap.inverse := λ b ↦ class_of (pick b);
                      QuasiInvertibleMap.unit := representative; QuasiInvertibleMap.counit := read_pick |}.
 End ResidueAlgebra.
 
@@ -505,7 +505,7 @@ Section Span.
   Defined.
 
   Definition mapping_out : (Z → Y) ≃ target_cocones :=
-    qinvmap_to_equiv {| QuasiInvertibleMap.map := restrict; QuasiInvertibleMap.inv := extend;
+    quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := restrict; QuasiInvertibleMap.inverse := extend;
                        QuasiInvertibleMap.unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
                        QuasiInvertibleMap.counit := restrict_extend |}.
 End Span.
@@ -516,25 +516,25 @@ Section Composite.
   Context {A B : Type} {f g : A → B} (h : f ∼ g)
           {x y z : A} (p : x = y) (q : y = z).
   Definition stacked :=
-    EqSq.paste_vertical (EqSq.naturality h p) (EqSq.naturality h q).
-  Definition composite : EqSq (h x) (ap f (p · q)%_eq) (ap g (p · q)%_eq) (h z) :=
-    EqSq.change_edges (refl (h x)) (ap_concat f p q)⁻¹%_eq
+    EqualitySquare.paste_vertical (EqualitySquare.naturality h p) (EqualitySquare.naturality h q).
+  Definition composite : EqualitySquare (h x) (ap f (p · q)%_eq) (ap g (p · q)%_eq) (h z) :=
+    EqualitySquare.change_edges (refl (h x)) (ap_concat f p q)⁻¹%_eq
       (ap_concat g p q)⁻¹%_eq (refl (h z)) stacked.
   Definition commutes :
     (h x · ap g (p · q)%_eq)%_eq = (ap f (p · q)%_eq · h z)%_eq :=
-    EqSq.boundary composite.
-  Definition rebuilt := EqSq.of_boundary commutes.
-  Example same_filling : rebuilt = composite := eqvCounit EqSq.of_boundary composite.
+    EqualitySquare.boundary composite.
+  Definition rebuilt := EqualitySquare.of_boundary commutes.
+  Example same_filling : rebuilt = composite := Equiv.counit EqualitySquare.of_boundary composite.
 End Composite.
 
 Definition paste_agrees {A B : Type} {f g : A → B} (h : f ∼ g)
   {x y z : A} (p : x = y) (q : y = z) :
-  composite h p q = EqSq.naturality h (p · q)%_eq.
+  composite h p q = EqualitySquare.naturality h (p · q)%_eq.
 Proof.
   revert z q. elim p using eq_rect. intros a z q.
   elim q using eq_rect. intro b.
-  change (EqSq.paste_vertical (EqSq.vertical_id (h b)) (EqSq.vertical_id (h b)) =
-          EqSq.vertical_id (h b)).
+  change (EqualitySquare.paste_vertical (EqualitySquare.vertical_id (h b)) (EqualitySquare.vertical_id (h b)) =
+          EqualitySquare.vertical_id (h b)).
   generalize (h b). generalize (g b). intros c r.
   elim r using eq_rect. intro d. exact (refl (@refl_sq B d)).
 Defined.
@@ -542,13 +542,13 @@ Defined.
 Section OnASquare.
   Context {A B : Type} (f g : A → B) (h : f ∼ g)
           {a b c d : A} {t : a = b} {l : a = c} {r : b = d} {s : c = d}.
-  Definition twice_transposed (cell : EqSq t l r s) :
-    EqSq.transpose (EqSq.transpose cell) = cell.
-  Proof. elim cell using (@EqSq_rect A). intro o. exact (refl (@refl_sq A o)). Defined.
-  Definition across (cell : EqSq t l r s) :
-    EqCube (EqSq.map f cell) (EqSq.map g cell)
-      (EqSq.naturality h l) (EqSq.naturality h r)
-      (EqSq.naturality h t) (EqSq.naturality h s) := EqCube.naturality f g h cell.
+  Definition twice_transposed (cell : EqualitySquare t l r s) :
+    EqualitySquare.transpose (EqualitySquare.transpose cell) = cell.
+  Proof. elim cell using (@EqualitySquare_rect A). intro o. exact (refl (@refl_sq A o)). Defined.
+  Definition across (cell : EqualitySquare t l r s) :
+    EqualityCube (EqualitySquare.map f cell) (EqualitySquare.map g cell)
+      (EqualitySquare.naturality h l) (EqualitySquare.naturality h r)
+      (EqualitySquare.naturality h t) (EqualitySquare.naturality h s) := EqualityCube.naturality f g h cell.
 End OnASquare.
 End Naturality.
 
@@ -572,7 +572,7 @@ Example one_goes_to_zero : bit_increment Two.one = Two.zero := refl _.
 Definition transfer_input {A B C : Type} (e : A ≃ B) (f : A → C) : B → C.
 Proof. rewrite (ua e) in f. exact f. Defined.
 Example input_rule {A B C : Type} (e : A ≃ B) (f : A → C) :
-  transfer_input e f = (λ b ↦ f (eqvInv e b)) := refl _.
+  transfer_input e f = (λ b ↦ f (Equiv.inverse e b)) := refl _.
 End ChangeRepresentation.
 
 Module TransferChoices.
@@ -651,9 +651,9 @@ Check @Quotient.rect_beta_cocone.
 Check @Quotient.maps_equiv.
 Check @quotient_ind_prop2.
 Check @quotient_map_compose.
-Check @EqSq.boundary_transpose.
-Check @EqCube.fill_front.
-Check @DepEqCube.
+Check @EqualitySquare.boundary_transpose.
+Check @EqualityCube.fill_front.
+Check @DependentEqualityCube.
 Print Assumptions ModTwo.bit_set.
 Print Assumptions ResidueAlgebra.classification.
 Print Assumptions PushoutMaps.mapping_out.

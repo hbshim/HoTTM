@@ -1,11 +1,11 @@
 From HoTTM Require Import Foundation.
 
 (* The one-step witnesses stay in the carrier universe of the approximation. *)
-Definition prop_truncation_levels@{u i | u < i} := @PropTrunc_isprop@{u i}.
+Definition prop_truncation_levels@{u i | u < i} := @prop_trunc_is_prop@{u i}.
 
 (* A small carrier can be reflected in a strictly larger universe. *)
 Definition prop_rec_above@{a b t | a < t, b <= t} := @PropTrunc_rec@{a b t t}.
-Definition merely_above@{i j k | i < j, j < k} (A : Type@{i}) : hProp@{j} := merely@{i j k} A.
+Definition merely_above@{i j k | i < j, j < k} (A : Type@{i}) : HProp@{j} := merely@{i j k} A.
 Definition set_rec_above@{a b t i j | a < t, b <= t, t < i, i < j} :=
   @SetTrunc_rec@{a b t i j t i}.
 Definition truncation_ump_above@{a b t h | a < t, b <= t, t < h} :=
@@ -14,17 +14,17 @@ Definition truncation_ump_above@{a b t h | a < t, b <= t, t < h} :=
 Section Squares.
   Context {A : Type} (B : A → Type) (f : ∏ a, B a) {a a0 : A} (p : a = a0).
   Definition section_lift : Sig.lift B p (f a) (f a0) := apd f p.
-  Definition section_square := DepEqSq.horizontal_id section_lift.
-  Definition reflexive_cube := EqCube.left_right_id (EqSq.horizontal_id p).
-  Definition box_can_be_filled := EqCube.fill_left (@refl_sq A a) refl_sq refl_sq refl_sq refl_sq.
+  Definition section_square := DependentEqualitySquare.horizontal_id section_lift.
+  Definition reflexive_cube := EqualityCube.left_right_id (EqualitySquare.horizontal_id p).
+  Definition box_can_be_filled := EqualityCube.fill_left (@refl_sq A a) refl_sq refl_sq refl_sq refl_sq.
 End Squares.
 
 Section Relations.
   Context {A B C : Type} (R : PropRelation A B) (S : PropRelation B C).
-  Definition composite_is_prop a c : isProp (rel_comp R S a c) := hProp.witness _.
+  Definition composite_is_prop a c : is_prop (rel_comp R S a c) := HProp.witness _.
   Definition compose_at {a b c} (r : R a b) (s : S b c) : rel_comp R S a c :=
     rel_comp_intro r s.
-  Definition compose_into_prop a c (P : hProp) (f : ∏ b, R a b → S b c → P) :
+  Definition compose_into_prop a c (P : HProp) (f : ∏ b, R a b → S b c → P) :
     rel_comp R S a c → P := rel_comp_rec P f.
 End Relations.
 
@@ -41,7 +41,7 @@ Section Density.
 End Density.
 
 Section QuotientProjection.
-  Context (A B : Type) (setA : isSet A).
+  Context (A B : Type) (setA : is_set A).
   Definition same_first (x y : A × B) := x.1 = y.1.
   Local Notation Q := (SetQuotient same_first).
   Definition project : Q → A := Quotient.rec same_first A setA Sig.pr1 (λ _ _ p ↦ p).
@@ -70,16 +70,16 @@ Definition small_prop_trunc@{u |} (A : Type@{u}) : Type@{u} := PropTrunc A.
 Definition small_set_trunc@{u i j | u < i, i < j} (A : Type@{u}) : Type@{u} := SetTrunc@{u i j} A.
 Definition small_quotient@{u i j | u < i, i < j} {A : Type@{u}} (R : A → A → Type@{u}) : Type@{u} :=
   SetQuotient R.
-Definition prop_trunc_judgmental {A B} (h : isProp B) (f : A → B) (x : A) :
+Definition prop_trunc_judgmental {A B} (h : is_prop B) (f : A → B) (x : A) :
   PropTrunc_rec h f (ptr x) = f x := refl _.
-Definition set_trunc_judgmental {A B} (h : isSet B) (f : A → B) (x : A) :
+Definition set_trunc_judgmental {A B} (h : is_set B) (f : A → B) (x : A) :
   SetTrunc_rec h f (str x) = f x := refl _.
 Example set_trunc_path_at_reflexivity (A : Type) (a : A) :
-  SetTrunc_path A a a (refl (str a)) = ptr (refl a) := refl _.
+  mere_eq_of_set_trunc_eq A a a (refl (str a)) = ptr (refl a) := refl _.
 
 Section QuotientEffectiveness.
   Context {A : Type} (R : PropRelation A A)
-    (e : EquivalenceRelation.relation_pred (λ x y ↦ hProp.type (R x y))).
+    (e : EquivalenceRelation.relation_pred (λ x y ↦ HProp.carrier (R x y))).
   Example effective_at_reflexivity (a : A) :
     (quotient_effective R e a a).1 (refl (quot a)) =
     e.1 a := refl _.
@@ -89,18 +89,18 @@ End QuotientEffectiveness.
 
 Section DependentQuotientOperation.
   Context {A : Type} {R : A → A → Type} (T : SetQuotient R → SetQuotient R → Type)
-    (h : ∏ x y, isSet (T x y)) (f : ∏ a b, T (quot a) (quot b))
+    (h : ∏ x y, is_set (T x y)) (f : ∏ a b, T (quot a) (quot b))
     (l : ∏ a c b (r : R a c), Sig.lift (λ x ↦ T x (quot b)) (Quotient.cocone r) (f a b) (f c b))
     (k : ∏ a b c (r : R b c), Sig.lift (T (quot a)) (Quotient.cocone r) (f a b) (f a c)).
   Example dependent_descent_computes a b : Quotient.rect2 R T h f l k (quot a) (quot b) = f a b := refl _.
 End DependentQuotientOperation.
 
 Section KernelImage.
-  Context {A B : Type} (h : isSet B) (f : A → B).
+  Context {A B : Type} (h : is_set B) (f : A → B).
   Local Definition kernel (x y : A) := f x=f y.
   Example projected_kernel_class (a : A) :
     quotient_factor_map h f kernel (λ x y ↦ id (f x=f y)) (quot a) = f a := refl _.
   Example kernel_projection_embeds (b : B) :
-    isProp (Fiber.Fiber (quotient_factor_map h f kernel (λ x y ↦ id (f x=f y))) b) :=
+    is_prop (Fiber.Fiber (quotient_factor_map h f kernel (λ x y ↦ id (f x=f y))) b) :=
     quotient_factor_embedding h f kernel (λ x y ↦ id (f x=f y)) (λ x y ↦ id (f x=f y)) b.
 End KernelImage.

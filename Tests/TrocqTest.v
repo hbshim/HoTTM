@@ -45,7 +45,7 @@ Section DeMorgan.
   Local Definition answer := Zero.
 
   Local Definition split_negation : Param44.Rel denied_choice two_refutations :=
-    equiv_to_param (Logic.deMorgan_NegCoprod_equiv P (P → 0)).
+    equiv_to_param (Logic.negated_coproduct_eq_product_of_negations_equiv P (P → 0)).
   Local Definition same_answer : Param04.Rel answer answer :=
     Fun.toParamSym (id answer).
   Local Definition same_answer' : Param40.Rel answer answer :=

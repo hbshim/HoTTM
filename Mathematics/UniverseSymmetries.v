@@ -7,19 +7,19 @@ From HoTTM.Mathematics Require Import FamiliesAndBundles.
 
 (** ** Rigid types *)
 
-Definition rigid (A : Type) := ∏ f g : A ≃ A, eqv f ∼ eqv g.
+Definition rigid (A : Type) := ∏ f g : A ≃ A, Equiv.map f ∼ Equiv.map g.
 
-Definition rigid_aut_contr {A : Type} (h : rigid A) : contr_pred (A ≃ A) :=
-  (id_equiv A, λ e ↦ eqvInv (equiv_map_paths _ _) (funext_equiv _ _ (h (id_equiv A) e))).
+Definition rigid_aut_contr {A : Type} (h : rigid A) : is_contractible (A ≃ A) :=
+  (id_equiv A, λ e ↦ Equiv.inverse (equiv_eq_equiv_map_eq _ _) (funext_equiv _ _ (h (id_equiv A) e))).
 
 Definition rigid_prop {A : Type} (h : ∏ x y : A, x = y) : rigid A :=
   λ f g x ↦ h (f x) (g x).
 
 Definition aut_homomorphism {A B : Type} (M : (A → A) → (B → B))
   (one : M (id A) ∼ id B) (mul : ∏ f g, M (g ∘ f) ∼ (M g ∘ M f)) (e : A ≃ A) : B ≃ B :=
-  qinvmap_to_equiv {| QuasiInvertibleMap.map := M (eqv e); QuasiInvertibleMap.inv := M (eqvInv e);
-    QuasiInvertibleMap.unit := λ b ↦ ((one b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (eqvUnit e)) · mul _ _ b)%_eq;
-    QuasiInvertibleMap.counit := λ b ↦ ((mul _ _ b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (eqvCounit e)) · one b)%_eq |}.
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := M (Equiv.map e); QuasiInvertibleMap.inverse := M (Equiv.inverse e);
+    QuasiInvertibleMap.unit := λ b ↦ ((one b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (Equiv.unit e)) · mul _ _ b)%_eq;
+    QuasiInvertibleMap.counit := λ b ↦ ((mul _ _ b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (Equiv.counit e)) · one b)%_eq |}.
 
 (** ** Automorphisms of the universe *)
 
@@ -29,7 +29,7 @@ Definition aut_homomorphism {A B : Type} (M : (A → A) → (B → B))
 Definition prop_product_carrier {A P : Type} (h : ∏ x y : P, x = y) (p : P) : (P × A) ≃ A.
 Proof.
   equiv_from_qinv. refine '{| QuasiInvertibleMap.map := @Sig.pr2 P (λ _ ↦ A);
-    QuasiInvertibleMap.inv := λ x : A ↦ (p, x); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ x ↦ refl x |}.
+    QuasiInvertibleMap.inverse := λ x : A ↦ (p, x); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ x ↦ refl x |}.
   intros [q x]. exact (ap (λ u : P ↦ (u, x)) (h q p)).
 Defined.
 
@@ -40,9 +40,9 @@ Proof.
   { intros P h nn.
     assert (neg : f (P × A) → Zero@{i}).
     { intros z. apply nn. intro p.
-      exact (transport (λ T : Type@{i} ↦ T) (ap (eqv f) (ua (prop_product_carrier h p)) · swap)%_eq z). }
+      exact (transport (λ T : Type@{i} ↦ T) (ap (Equiv.map f) (ua (prop_product_carrier h p)) · swap)%_eq z). }
     pose (q := equiv_injective f (ua (equiv_empty neg) · swap⁻¹)%_eq).
-    exact (@Sig.pr1 P (λ _ ↦ A) (eqvInv (idtoequiv q) a)). }
+    exact (@Sig.pr1 P (λ _ ↦ A) (Equiv.inverse (idtoequiv q) a)). }
   intros P h. apply (stability (decidable P) (decidable_prop_unique h)).
   intro k. exact (k (Sum.inr (λ p ↦ k (Sum.inl p)))).
 Defined.
@@ -81,19 +81,19 @@ Proof.
       exact (ap f fixed · fixed)%_eq.
 Defined.
 
-Definition paths_to_rigid_type {A X : Type} (r : rigid A) (p q : X = A) : p = q.
+Definition eq_to_rigid_type {A X : Type} (r : rigid A) (p q : X = A) : p = q.
 Proof.
   apply (equiv_injective (univalence_equiv X A)).
   pose (e := idtoequiv p). pose (d := idtoequiv q).
-  apply (eqvInv (equiv_map_paths e d)). rewrite <- (funext _ _). intro x.
-  exact ((r (equiv_compose (equiv_inverse e) d) (id_equiv A) (e x))⁻¹ · ap (eqv d) (eqvUnit e x)⁻¹%_eq)%_eq.
+  apply (Equiv.inverse (equiv_eq_equiv_map_eq e d)). rewrite <- (funext _ _). intro x.
+  exact ((r (equiv_compose (equiv_inverse e) d) (id_equiv A) (e x))⁻¹ · ap (Equiv.map d) (Equiv.unit e x)⁻¹%_eq)%_eq.
 Defined.
 
 Definition swap_rigid_types@{i +}
   (A B : Type@{i}) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) : Type@{i} ≃ Type@{i}.
 Proof.
-  pose (d := λ X : Type@{i} ↦ lem {| hProp.type := X = A; hProp.witness := paths_to_rigid_type a |}).
-  pose (k := λ X : Type@{i} ↦ lem {| hProp.type := X = B; hProp.witness := paths_to_rigid_type b |}).
+  pose (d := λ X : Type@{i} ↦ lem {| HProp.carrier := X = A; HProp.witness := eq_to_rigid_type a |}).
+  pose (k := λ X : Type@{i} ↦ lem {| HProp.carrier := X = B; HProp.witness := eq_to_rigid_type b |}).
   exact (equiv_involution (swap_decided A B d k) (swap_decided_involution A B (λ p ↦ ne (idtoequiv p)) d k)).
 Defined.
 
@@ -111,7 +111,7 @@ Proof.
     assert (neg : f P → Zero@{i}).
     { intros z. apply nn. intro p.
       exact (transport (λ T : Type@{i} ↦ T)
-        (ap (eqv f) (ua (equiv_inhabited_prop_one h p)) · swap)%_eq z). }
+        (ap (Equiv.map f) (ua (equiv_inhabited_prop_one h p)) · swap)%_eq z). }
     pose (q := equiv_injective f (ua (equiv_empty neg) · swap⁻¹)%_eq).
     exact (transport (λ T : Type@{i} ↦ T) q⁻¹%_eq One.pt@{i}). }
   intros P h. apply (stability (decidable P) (decidable_prop_unique h)).
@@ -131,7 +131,7 @@ Definition aut_moves_empty_double_negation@{i +} (g : Type@{i} ≃ Type@{i})
   ((∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P) → 0) → 0.
 Proof.
   intro n. apply moves. apply ua. apply equiv_empty. intro z.
-  exact (n (aut_inhabited_empty (equiv_inverse g) (g Zero@{i}) z (eqvUnit g Zero@{i})⁻¹%_eq)).
+  exact (n (aut_inhabited_empty (equiv_inverse g) (g Zero@{i}) z (Equiv.unit g Zero@{i})⁻¹%_eq)).
 Defined.
 
 Definition aut_moves_lem_double_negation@{i j +} (g : Type@{j} ≃ Type@{j})
@@ -141,7 +141,7 @@ Definition aut_moves_lem_double_negation@{i j +} (g : Type@{j} ≃ Type@{j})
 Proof.
   intro n. pose (p := (ua (equiv_empty n) : (∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P) = Zero@{j})).
   apply (aut_moves_empty_double_negation g).
-  - intro fixed. apply moves. exact (ap (eqv g) p · fixed · p⁻¹)%_eq.
+  - intro fixed. apply moves. exact (ap (Equiv.map g) p · fixed · p⁻¹)%_eq.
   - intros large. apply n. intros P h. exact (large P h).
 Defined.
 
@@ -152,29 +152,29 @@ Definition type_component@{u s | u < s} (X : Type@{u}) : Type@{s} :=
 
 Definition component_point (X : Type) : type_component X := (X,ptr (refl X)).
 
-Definition pointed_component (X : Type) : PointedType := {| pointed_carrier := type_component X; point := component_point X |}.
+Definition pointed_component (X : Type) : PointedType := {| PointedType.carrier := type_component X; point := component_point X |}.
 
-Local Definition carrier_paths {X} (Z W : type_component X) : (Z=W) ≃ (Z.1=W.1) :=
-  sigma_subtype_paths (λ _ ↦ PropTrunc_isprop) Z W.
+Local Definition carrier_eq_equiv {X} (Z W : type_component X) : (Z=W) ≃ (Z.1=W.1) :=
+  subtype_eq_equiv (λ _ ↦ prop_trunc_is_prop) Z W.
 
-Definition component_path_equiv {X} (Z W : type_component X) : (Z.1 ≃ W.1) ≃ (Z=W) :=
-  equiv_compose (equiv_inverse (univalence_equiv Z.1 W.1)) (equiv_inverse (carrier_paths Z W)).
+Definition component_eq_equiv {X} (Z W : type_component X) : (Z.1 ≃ W.1) ≃ (Z=W) :=
+  equiv_compose (equiv_inverse (univalence_equiv Z.1 W.1)) (equiv_inverse (carrier_eq_equiv Z W)).
 
-Definition component_path_carrier {X} (Z W : type_component X) (f : Z.1 ≃ W.1) :
-  ap Sig.pr1 (component_path_equiv Z W f) = ua f :=
-  (subtype_project (λ _ ↦ PropTrunc_isprop) (component_path_equiv Z W f) · eqvCounit (carrier_paths Z W) (ua f))%_eq.
+Definition component_eq_carrier {X} (Z W : type_component X) (f : Z.1 ≃ W.1) :
+  ap Sig.pr1 (component_eq_equiv Z W f) = ua f :=
+  (subtype_project (λ _ ↦ prop_trunc_is_prop) (component_eq_equiv Z W f) · Equiv.counit (carrier_eq_equiv Z W) (ua f))%_eq.
 
-Definition transport_component_path {X} (Z W : type_component X) (f : Z.1 ≃ W.1) (z : Z.1) :
-  transport ((@Sig.pr1 _ (λ Z ↦ PropTrunc (Z = X)))) (component_path_equiv Z W f) z = f z :=
-  (transport_compose (λ T : Type ↦ T) ((@Sig.pr1 _ (λ Z ↦ PropTrunc (Z = X)))) (component_path_equiv Z W f) z ·
-  ap (λ p ↦ transport (λ T : Type ↦ T) p z) (component_path_carrier Z W f) · transport_ua f z)%_eq.
+Definition transport_component_eq {X} (Z W : type_component X) (f : Z.1 ≃ W.1) (z : Z.1) :
+  transport ((@Sig.pr1 _ (λ Z ↦ PropTrunc (Z = X)))) (component_eq_equiv Z W f) z = f z :=
+  (transport_compose (λ T : Type ↦ T) ((@Sig.pr1 _ (λ Z ↦ PropTrunc (Z = X)))) (component_eq_equiv Z W f) z ·
+  ap (λ p ↦ transport (λ T : Type ↦ T) p z) (component_eq_carrier Z W f) · transport_ua f z)%_eq.
 
 Definition component_carrier_truncated {n X} (h : truncated n X) (Z : type_component X) : truncated n Z.1 :=
   PropTrunc_rec (truncated_witness_unique n Z.1) (λ p : Z.1=X ↦ transport (truncated n) p⁻¹%_eq h) Z.2.
 
 Definition truncated_component (n : trunc_index@{Set}) (X : Type) (h : truncated (trunc_index_S n) X) :
   truncated (trunc_index_S (trunc_index_S n)) (type_component X) :=
-  λ Z W ↦ truncated_equiv (trunc_index_S n) (component_path_equiv Z W) (truncated_equiv_space n (component_carrier_truncated h W)).
+  λ Z W ↦ truncated_equiv (trunc_index_S n) (component_eq_equiv Z W) (truncated_equiv_space n (component_carrier_truncated h W)).
 
 Definition component_product_right (X A : Type) (Z : type_component X) : type_component (X × A) :=
-  (Z.1 × A,PropTrunc_rec PropTrunc_isprop (λ p : Z.1=X ↦ ptr (ap (λ T ↦ T × A) p)) Z.2).
+  (Z.1 × A,PropTrunc_rec prop_trunc_is_prop (λ p : Z.1=X ↦ ptr (ap (λ T ↦ T × A) p)) Z.2).

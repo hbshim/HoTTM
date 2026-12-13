@@ -4,14 +4,14 @@ From HoTTM.Infra.Tactics Require TacticEnv.
 
 Ltac2 sig_eq_elim0 () :=
   let (_, _, w, v) := TacticEnv.equality_goal () in
-  let name := TacticEnv.equivalence @sig_eq in
+  let name := TacticEnv.equivalence @sigma_eq_type in
   let path := match Env.get name with
-    | Some r => let sig_eq := Env.instantiate r in constr:($sig_eq _ _ $w $v)
+    | Some r => let sigma_eq_type := Env.instantiate r in constr:($sigma_eq_type _ _ $w $v)
     | None =>
       (* Before section discharge A and B are in the section context. *)
-      let open_name := [@HoTTM; @Foundation; @Equivalence; @SigmaIdentity; @sig_eq] in
+      let open_name := [@HoTTM; @Foundation; @Equivalence; @SigmaIdentity; @sigma_eq_type] in
       match Env.get open_name with
-      | Some r => let sig_eq := Env.instantiate r in constr:($sig_eq $w $v)
+      | Some r => let sigma_eq_type := Env.instantiate r in constr:($sigma_eq_type $w $v)
       | None => TacticEnv.missing name
       end
     end in

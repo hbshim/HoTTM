@@ -58,7 +58,7 @@ End SuspensionRules.
 
 Section GraphRules.
   Context (A : Type) (R : A → A → Type) (C : Type) (c : A → C)
-    (h : ∏ r : rel_hom R, c (rel_pair.dom r) = c (rel_pair.cod r)).
+    (h : ∏ r : rel_hom R, c (RelationPair.dom r) = c (RelationPair.cod r)).
   Definition obj_computes (a : A) : @FreeEqGrpdRel_rec A R C c h (FreeEqGrpdRel.obj a) = c a := refl (c a).
   Definition mor_computes (r : rel_hom R) :
     ap (@FreeEqGrpdRel_rec A R C c h) (FreeEqGrpdRel.mor r) = h r :=

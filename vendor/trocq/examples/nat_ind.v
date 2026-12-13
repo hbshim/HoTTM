@@ -26,7 +26,7 @@ Hypothesis of_natS : forall n, of_nat (BasicTypes.Nat.succ n) = IS (of_nat n).
 
 (* We only need (2a,3), so it suffices that to_nat is a retraction *)
 Definition RI : Param2a3.Rel I BasicTypes.Nat.Nat :=
- SplitSurj.toParamSym {| Homotopy.rinv := to_nat; Homotopy.isrinv := to_natK |}.
+ SplitSurj.toParamSym {| Homotopy.RightInverse.inverse := to_nat; Homotopy.RightInverse.counit := to_natK |}.
 
 Definition RI0 : RI I0 BasicTypes.Nat.zero. Proof. exact of_nat0. Qed.
 Definition RIS m n : RI m n -> RI (IS m) (BasicTypes.Nat.succ n).

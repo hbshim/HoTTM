@@ -2,43 +2,43 @@ From HoTTM.Foundation Require Import Relation.
 
 Section RelatedEndpoints.
   Context {A B : Type} (R : Relation A B) (x : A) (y : B) (w : R x y).
-  Let pair := rel_pair.make A B R x y w.
-  Example domain_computes : rel_pair.dom pair = x := refl _.
-  Example codomain_computes : rel_pair.cod pair = y := refl _.
-  Example witness_computes : rel_pair.witness pair = w := refl _.
-  Example pair_condition : rel_pair.pred A B R x y = R x y := refl _.
+  Let pair := RelationPair.make A B R x y w.
+  Example domain_computes : RelationPair.dom pair = x := refl _.
+  Example codomain_computes : RelationPair.cod pair = y := refl _.
+  Example witness_computes : RelationPair.witness pair = w := refl _.
+  Example pair_condition : RelationPair.pred A B R x y = R x y := refl _.
 End RelatedEndpoints.
 
-Fail Print Instances hProp.
+Fail Print Instances HProp.
 Fail Print Instances ReflexiveRelation.
 Fail Print Instances EquivalenceRelation.
 
-Example contr_cumulative@{u v | u < v} (C : Contr@{u}) : Contr@{v} := C.
+Example contr_cumulative@{u v | u < v} (C : ContractibleType@{u}) : ContractibleType@{v} := C.
 
 Section Contractibility.
   Context (A : Type) (a : A) (h : ∏ x : A, a = x).
 
-  Example contr_pred_computes : contr_pred A = (∑ c : A, ∏ x : A, c = x) := refl _.
-  Example contr_base_pred_computes : contr_base_pred A a = (∏ x : A, a = x) := refl _.
-  Example contraction_final_condition : Contr.pred A a = (∏ x : A, a = x) := refl _.
+  Example contr_pred_computes : is_contractible A = (∑ c : A, ∏ x : A, c = x) := refl _.
+  Example contr_base_pred_computes : ContractibleType.center_pred A a = (∏ x : A, a = x) := refl _.
+  Example contraction_final_condition : ContractibleType.pred A a = (∏ x : A, a = x) := refl _.
 
-  Let C := Build_Contr A a h.
+  Let C := Build_ContractibleType A a h.
   Example contr_carrier_computes : (C : Type) = A := refl _.
-  Example contr_center_computes : contr_base C = a := refl _.
-  Example contr_witness_computes : iscontr C = h := refl _.
+  Example contr_center_computes : ContractibleType.center C = a := refl _.
+  Example contr_witness_computes : ContractibleType.contraction C = h := refl _.
   Example contr_is_hprop_computes (x y : A) :
-    hProp.witness (contr_is_hprop C) x y = ((h x)⁻¹ · h y)%_eq := refl _.
+    HProp.witness (contractible_type_prop C) x y = ((h x)⁻¹ · h y)%_eq := refl _.
 End Contractibility.
 
 Section CanonicalMaps.
   Context (A : Type).
-  Example initial_space_computes : (InitialMap A : Type) = (0 → A) := refl _.
-  Example terminal_space_computes : (TerminalMap A : Type) = (A → 1) := refl _.
+  Example initial_space_computes : (maps_from_empty_contractible A : Type) = (0 → A) := refl _.
+  Example terminal_space_computes : (maps_to_unit_contractible A : Type) = (A → 1) := refl _.
   Example initial_to_computes (z : 0) :
     initial_to A z = Zero_rect (λ _ ↦ A) z := refl _.
   Example terminal_to_computes (a : A) : terminal_to A a = One.pt := refl _.
-  Example initial_unique (f : 0 → A) : initial_to A = f := iscontr (InitialMap A) f.
-  Example terminal_unique (f : A → 1) : terminal_to A = f := iscontr (TerminalMap A) f.
+  Example initial_unique (f : 0 → A) : initial_to A = f := ContractibleType.contraction (maps_from_empty_contractible A) f.
+  Example terminal_unique (f : A → 1) : terminal_to A = f := ContractibleType.contraction (maps_to_unit_contractible A) f.
 
   Local Definition contradiction_goal (z : 0) : A.
   Proof. contradiction. exact z. Defined.
@@ -48,43 +48,43 @@ Section CanonicalMaps.
   Example contradiction_witness_computes (z : 0) : contradiction_witness z = initial_to A z := refl _.
 End CanonicalMaps.
 
-Example hprop_carrier_computes@{u v | u < v} (A : Type@{u}) (p : isProp A) :
-  @Equality.eq@{v} Type@{u} (hProp.type@{u} ({| hProp.type := A; hProp.witness := p |} : hProp@{u})) A := refl _.
+Example hprop_carrier_computes@{u v | u < v} (A : Type@{u}) (p : is_prop A) :
+  @Equality.eq@{v} Type@{u} (HProp.carrier@{u} ({| HProp.carrier := A; HProp.witness := p |} : HProp@{u})) A := refl _.
 
-Example hprop_cumulative@{u v | u < v} (P : hProp@{u}) : hProp@{v} := P.
+Example hprop_cumulative@{u v | u < v} (P : HProp@{u}) : HProp@{v} := P.
 
 Module NamedProposition.
-  Import hProp.
-  Definition proposition (A : Type) (p : isProp A) : hProp.
-  Proof. refine '{| type := A; witness := _ |}. exact p. Defined.
-  Example stored (A : Type) (p : isProp A) : witness (proposition A p) = p := refl _.
+  Import HProp.
+  Definition proposition (A : Type) (p : is_prop A) : HProp.
+  Proof. refine '{| carrier := A; witness := _ |}. exact p. Defined.
+  Example stored (A : Type) (p : is_prop A) : witness (proposition A p) = p := refl _.
 End NamedProposition.
 
 Fail Check isprop.
-Fail Check hProp.isprop.
-Fail Check hProp.witness_pred.
+Fail Check HProp.isprop.
+Fail Check HProp.witness_pred.
 
 Example hprop_pred_computes@{u v | u < v} (A : Type@{u}) :
-  @Equality.eq@{v} Type@{u} (hProp.type_pred@{u} A) (∏ (x y : A), x = y) := refl _.
+  @Equality.eq@{v} Type@{u} (HProp.carrier_pred@{u} A) (∏ (x y : A), x = y) := refl _.
 
 Example hprop_final_condition@{u v | u < v} (A : Type@{u}) :
-  @Equality.eq@{v} Type@{u} (isProp@{u} A) (∏ (x y : A), x = y) := refl _.
+  @Equality.eq@{v} Type@{u} (is_prop@{u} A) (∏ (x y : A), x = y) := refl _.
 
-Example hprop_witness_computes (A : Type) (p : isProp A) :
-  hProp.witness {| hProp.type := A; hProp.witness := p |} = p := refl _.
+Example hprop_witness_computes (A : Type) (p : is_prop A) :
+  HProp.witness {| HProp.carrier := A; HProp.witness := p |} = p := refl _.
 
-Example hprop_rebuild (P : hProp) : {| hProp.type := hProp.type P; hProp.witness := hProp.witness P |} = P.
-Proof. elim P using hProp.hProp_rect. intros X h. exact (refl _). Defined.
+Example hprop_rebuild (P : HProp) : {| HProp.carrier := HProp.carrier P; HProp.witness := HProp.witness P |} = P.
+Proof. elim P using HProp.HProp_rect. intros X h. exact (refl _). Defined.
 
-Example hprop_eliminator_computes (F : hProp → Type)
-    (k : ∏ (A : Type) (p : isProp A), F {| hProp.type := A; hProp.witness := p |}) (A : Type) (p : isProp A) :
-  hProp_rect F k {| hProp.type := A; hProp.witness := p |} = k A p := refl _.
+Example hprop_eliminator_computes (F : HProp → Type)
+    (k : ∏ (A : Type) (p : is_prop A), F {| HProp.carrier := A; HProp.witness := p |}) (A : Type) (p : is_prop A) :
+  HProp_rect F k {| HProp.carrier := A; HProp.witness := p |} = k A p := refl _.
 
 Example neg_zero_carrier_computes : ((¬ 0) : Type) = (0 → 0) := refl _.
-Example zero_carrier_computes : (hPropZero : Type) = 0 := refl _.
-Example one_carrier_computes : (hPropOne : Type) = 1 := refl _.
-Example and_carrier_computes (P Q : hProp) : (and P Q : Type) = (P × Q) := refl _.
-Example decision_carrier_computes (P : hProp) : (isDec P : Type) = (P + (¬ P)) := refl _.
+Example zero_carrier_computes : (empty_prop : Type) = 0 := refl _.
+Example one_carrier_computes : (unit_prop : Type) = 1 := refl _.
+Example and_carrier_computes (P Q : HProp) : (and P Q : Type) = (P × Q) := refl _.
+Example decision_carrier_computes (P : HProp) : (decidability_prop P : Type) = (P + (¬ P)) := refl _.
 
 (* Every instance of the specifications is available, including independent
    levels for the two negations. These contexts are closed. *)
@@ -101,47 +101,47 @@ Section LogicalScope.
   Fail Check (dne A).
 End LogicalScope.
 
-Example dne_uses_decision (P : hProp) :
+Example dne_uses_decision (P : HProp) :
   dne P = match lem P return (¬ ¬ P) → P with
           | Sum.inl p => fun _ => p
-          | Sum.inr np => fun nnp => Zero_rect (λ _ ↦ hProp.type P) (nnp np)
+          | Sum.inr np => fun nnp => Zero_rect (λ _ ↦ HProp.carrier P) (nnp np)
           end := refl _.
 
-Example lem_dne_path_computes : lemEqDne = ua lemEqDne_equiv := refl _.
+Example lem_dne_path_computes : lem_eq_dne = ua lem_eq_dne_equiv := refl _.
 
-Example lem_dne_forward_computes (l : LEM) (P : hProp) :
-  eqv lemEqDne_equiv l P =
+Example lem_dne_forward_computes (l : LEM) (P : HProp) :
+  Equiv.map lem_eq_dne_equiv l P =
     match l P return (¬ ¬ P) → P with
     | Sum.inl p => fun _ => p
     | Sum.inr np => fun nnp => initial_to P (nnp np)
     end := refl _.
 
-Example lem_dne_inverse_computes (d : DNE) (P : hProp) :
-  eqvInv lemEqDne_equiv d P =
-    d (isDec P) (fun denied => denied (Sum.inr (fun p => denied (Sum.inl p)))) := refl _.
+Example lem_dne_inverse_computes (d : DNE) (P : HProp) :
+  Equiv.inverse lem_eq_dne_equiv d P =
+    d (decidability_prop P) (fun denied => denied (Sum.inr (fun p => denied (Sum.inl p)))) := refl _.
 
 (* Use the companion registered by the production proof on both endpoints. *)
 Definition zero_to_not_one (z : 0) : ¬ 1.
-Proof. trocq_path eq_zero_not_one in z as f. exact f. Defined.
+Proof. trocq_path negated_unit_eq_empty in z as f. exact f. Defined.
 
 Definition not_one_to_zero (f : ¬ 1) : 0.
-Proof. trocq_path eq_zero_not_one in f as z. exact z. Defined.
+Proof. trocq_path negated_unit_eq_empty in f as z. exact z. Defined.
 
 Example zero_to_not_one_computes (z : 0) :
   zero_to_not_one z = Zero_rect (λ _ ↦ ((¬ 1) : Type)) z := refl _.
 
 Example not_one_to_zero_computes (f : ¬ 1) : not_one_to_zero f = f One.pt := refl _.
 
-Example zero_not_one_path_computes : eq_zero_not_one = ua eq_zero_not_one_equiv := refl _.
+Example zero_not_one_path_computes : negated_unit_eq_empty = ua negated_unit_eq_empty_equiv := refl _.
 
 Section DeMorganRetraction.
-  Context (A : hProp) (B : Type).
+  Context (A : HProp) (B : Type).
   Let N : Type := ¬ (A × B).
   Let S : Type := (¬ A) + (¬ B).
-  Let e := prop_SumNeg_eq_NegProd A B.
+  Let e := negated_product_split_epi A B.
   Let m := split_epi_to_mono e.
-  Let f := SplitEpi.inv e.
-  Let g := SumNeg_to_NegProd A B.
+  Let f := SplitEpi.inverse e.
+  Let g := sum_of_negations_to_negated_product A B.
 
   Example deMorgan_decision_computes :
     f = (λ n ↦ match lem A return S with
@@ -163,9 +163,9 @@ Section DeMorganRetraction.
 
   Example deMorgan_witness_computes :
     split_mono_left_inverse m =
-      {| linv := g; islinv := λ n ↦ (SplitEpi.counit e n)⁻¹%_eq |} := refl _.
+      {| LeftInverse.inverse := g; LeftInverse.unit := λ n ↦ (SplitEpi.counit e n)⁻¹%_eq |} := refl _.
   Example deMorgan_dual_computes :
-    m = {| SplitMono.map := f; SplitMono.inv := g; SplitMono.unit := λ n ↦ (SplitEpi.counit e n)⁻¹%_eq |} := refl _.
+    m = {| SplitMono.map := f; SplitMono.inverse := g; SplitMono.unit := λ n ↦ (SplitEpi.counit e n)⁻¹%_eq |} := refl _.
   Example deMorgan_dual_roundtrip : split_mono_to_epi m = e := split_epi_roundtrip e.
   Let r : Param42b.Rel N S := SplitInj.toParam (split_mono_left_inverse m).
   Let r_back : Param42a.Rel S N := SplitSurj.toParam (split_epi_right_inverse e).
@@ -191,59 +191,59 @@ Proof.
   intro e.
   pose (l := (Sum.inl (initial_to 0) : (¬ 0) + (¬ 0))).
   pose (r := (Sum.inr (initial_to 0) : (¬ 0) + (¬ 0))).
-  pose (p := ((eqvCounit e l)⁻¹ · ap (eqv e) (hProp.witness (¬ (0 × 0)) (eqvInv e l) (eqvInv e r))
-             · eqvCounit e r)%_eq).
+  pose (p := ((Equiv.counit e l)⁻¹ · ap (Equiv.map e) (HProp.witness (¬ (0 × 0)) (Equiv.inverse e l) (Equiv.inverse e r))
+             · Equiv.counit e r)%_eq).
   exact (transport (λ s ↦ match s with Sum.inl _ => 1 | Sum.inr _ => 0 end) p One.pt).
 Defined.
 
 Section NegatedProduct.
-  Context (A : hProp) (B : A → hProp).
+  Context (A : HProp) (B : A → HProp).
   Example sigma_is_prop_path_computes (u v : ∑ x : A, B x) :
-    hProp.witness (sigma_is_prop A B) u v =
-    eqvInv (equiv_sig_eq u v) (hProp.witness A u.1 v.1, hProp.witness (B v.1) _ v.2) := refl _.
+    HProp.witness (sigma_prop A B) u v =
+    Equiv.inverse (sigma_eq_equiv u v) (HProp.witness A u.1 v.1, HProp.witness (B v.1) _ v.2) := refl _.
 
   Let N : Type := ¬ (∏ x : A, B x).
   Let S := ∑ x : A, ¬ (B x).
-  Let m := negPi_sigmaNeg_split_mono A B.
-  Let P := sigma_is_prop A (λ x ↦ ¬ (B x)).
+  Let m := negated_pi_split_mono A B.
+  Let P := sigma_prop A (λ x ↦ ¬ (B x)).
   Let q := @split_mono_to_qinvmap N P m.
 
   Example negPi_decision_computes (n : N) :
     SplitMono.map m n =
       match lem A return S with
-      | Sum.inl a => (a, λ b ↦ n (λ x ↦ transport (λ y ↦ B y) (hProp.witness A a x) b))
+      | Sum.inl a => (a, λ b ↦ n (λ x ↦ transport (λ y ↦ B y) (HProp.witness A a x) b))
       | Sum.inr na => initial_to S (n (λ x ↦ initial_to (B x) (na x)))
       end := refl _.
-  Example negPi_inverse_computes : SplitMono.inv m = SigmaNeg_to_NegPi A (λ x ↦ B x) := refl _.
+  Example negPi_inverse_computes : SplitMono.inverse m = sigma_of_negations_to_negated_pi A (λ x ↦ B x) := refl _.
   Example negPi_unit_computes : QuasiInvertibleMap.unit q = SplitMono.unit m := refl _.
   Example negPi_counit_computes (s : S) :
-    QuasiInvertibleMap.counit q s = hProp.witness P (QuasiInvertibleMap.map q (QuasiInvertibleMap.inv q s)) s := refl _.
-  Example negPi_companion_computes : prop_NegPi_eq_SigmaNeg_equiv A B = qinvmap_to_equiv q := refl _.
-  Example negPi_forward_computes (n : N) : eqv (prop_NegPi_eq_SigmaNeg_equiv A B) n = SplitMono.map m n := refl _.
-  Example negPi_backward_computes (s : S) : eqvInv (prop_NegPi_eq_SigmaNeg_equiv A B) s = SplitMono.inv m s := refl _.
-  Example negPi_path_computes : prop_NegPi_eq_SigmaNeg A B = ua (prop_NegPi_eq_SigmaNeg_equiv A B) := refl _.
+    QuasiInvertibleMap.counit q s = HProp.witness P (QuasiInvertibleMap.map q (QuasiInvertibleMap.inverse q s)) s := refl _.
+  Example negPi_companion_computes : negated_pi_eq_sigma_of_negations_equiv A B = quasi_invertible_map_to_equiv q := refl _.
+  Example negPi_forward_computes (n : N) : Equiv.map (negated_pi_eq_sigma_of_negations_equiv A B) n = SplitMono.map m n := refl _.
+  Example negPi_backward_computes (s : S) : Equiv.inverse (negated_pi_eq_sigma_of_negations_equiv A B) s = SplitMono.inverse m s := refl _.
+  Example negPi_path_computes : negated_pi_eq_sigma_of_negations A B = ua (negated_pi_eq_sigma_of_negations_equiv A B) := refl _.
 End NegatedProduct.
 
 Definition reflexivity_at_levels@{i j |} (A : Type@{i}) (R : A → A → Type@{j})
     (h : ∏ x : A, R x x) : ReflexiveRelation.pred R := h.
 
 Example equality_on_a_universe@{u v | u < v} :
-  @EquivalenceRelation@{v v} Type@{u} := equality_is_equivalence_relation@{v} Type@{u}.
+  @EquivalenceRelation@{v v} Type@{u} := equality_equivalence_relation@{v} Type@{u}.
 
 Section RelationWitnesses.
   Context {A : Type} (R : Relation A A).
-  Let e := equality_is_equivalence_relation A.
+  Let e := equality_equivalence_relation A.
   Example equality_relation (x y : A) : EquivalenceRelation.relation e x y = (x = y) := refl _.
   Example equality_witness (x : A) : EquivalenceRelation.reflexivity e x = refl x := refl _.
   Example equality_symmetry (x y : A) (p : x = y) :
-    EquivalenceRelation.symmetricity e x y p = p⁻¹%_eq := refl _.
+    EquivalenceRelation.symmetry e x y p = p⁻¹%_eq := refl _.
   Example equality_transitivity (x y z : A) (p : x = y) (q : y = z) :
     EquivalenceRelation.transitivity e x y z p q = (p · q)%_eq := refl _.
 
   Example bundled_reflexivity : ReflexiveRelation.pred R = (∏ x : A, R x x) := refl _.
   Example bundled_witness (h : ∏ x : A, R x x) (x : A) :
     ReflexiveRelation.witness (ReflexiveRelation.Build_ReflexiveRelation R h) x = h x := refl _.
-  Example bundled_irreflexivity : IrReflexiveRelation.pred R = (¬ (∑ x : A, R x x)) := refl _.
+  Example bundled_irreflexivity : IrreflexiveRelation.pred R = (¬ (∑ x : A, R x x)) := refl _.
 
   Example bundled_symmetry : SymmetricRelation.pred R = (∏ x y : A, R x y → R y x) := refl _.
   Example bundled_transitivity :
@@ -252,17 +252,17 @@ Section RelationWitnesses.
   Example quasi_reflexivity_condition :
     QuasiReflexiveRelation.pred R = (∏ x y, R x y → (R x x) × (R y y)) := refl _.
   Example coreflexivity_condition :
-    CoReflexiveRelation.pred R = (∏ x y, R x y → x = y) := refl _.
+    CoreflexiveRelation.pred R = (∏ x y, R x y → x = y) := refl _.
   Example bireflexivity_condition :
-    BiReflexiveRelation.pred R = (∏ x y, (x = y) ↔ (R x y)) := refl _.
+    BireflexiveRelation.pred R = (∏ x y, (x = y) ↔ (R x y)) := refl _.
   Example asymmetry_condition :
     AsymmetricRelation.pred R = (∏ x y, R x y → ¬ (R y x)) := refl _.
   Example asymmetry_witness (h : AsymmetricRelation.pred R) :
     AsymmetricRelation.witness (AsymmetricRelation.Build_AsymmetricRelation R h) = h := refl _.
   Example antisymmetry_condition :
-    AntiSymmetricRelation.pred R = (∏ x y, (R x y) × (R y x) → x = y) := refl _.
+    AntisymmetricRelation.pred R = (∏ x y, (R x y) × (R y x) → x = y) := refl _.
   Example antitransitivity_condition :
-    AntiTransitiveRelation.pred R = (∏ x z, (∑ y, (R x y) × (R y z)) → ¬ (R x z)) := refl _.
+    AntitransitiveRelation.pred R = (∏ x z, (∑ y, (R x y) × (R y z)) → ¬ (R x z)) := refl _.
   Example density_condition :
     DenseRelation.pred R = (∏ x z, R x z → ∑ y, (R x y) × (R y z)) := refl _.
 
@@ -277,24 +277,24 @@ Section RelationWitnesses.
     RightQuasiReflexiveRelation.pred R = (∏ y, (∑ x, R x y) → R y y) := refl _.
   Example reflexive_to_quasi (h : ReflexiveRelation.pred R) x y (p : R x y) :
     QuasiReflexiveRelation.witness
-      (reflexive_is_quasi_reflexive (ReflexiveRelation.Build_ReflexiveRelation R h)) x y p
+      (reflexive_relation_to_quasi_reflexive_relation (ReflexiveRelation.Build_ReflexiveRelation R h)) x y p
     = (h x, h y) := refl _.
-  Let q := left_and_right_quasi_reflexive_eq_quasi_reflexive_equiv R.
+  Let q := left_and_right_quasi_reflexivity_eq_quasi_reflexivity_equiv R.
   Example combine_quasi_computes (l : LeftQuasiReflexiveRelation.pred R)
     (r : RightQuasiReflexiveRelation.pred R) x y (p : R x y) :
-    eqv q (l,r) x y p = (l x (y,p), r y (x,p)) := refl _.
+    Equiv.map q (l,r) x y p = (l x (y,p), r y (x,p)) := refl _.
   Example split_quasi_computes (w : QuasiReflexiveRelation.pred R) x y (p : R x y) :
-    let sides := eqvInv q w in
+    let sides := Equiv.inverse q w in
     (sides.1 x (y,p), sides.2 y (x,p)) = ((w x y p).1, (w x y p).2) := refl _.
   Context (a : AsymmetricRelation.pred R) (t : TransitiveRelation.pred R).
   Example diagonal_computes x (p : R x x) :
     asymmetry_implies_irreflexivity R a (x,p) = a x x p p := refl _.
   Let trans_equiv := transitive_asymmetry_eq_irreflexivity_equiv R t.
-  Example forward_computes : eqv trans_equiv a = asymmetry_implies_irreflexivity R a := refl _.
-  Example inverse_computes (i : IrReflexiveRelation.pred R) x y (r : R x y) (s : R y x) :
-    eqvInv trans_equiv i x y r s = i (x,t x y x r s) := refl _.
-  Example diagonal_fiber_is_prop (i : IrReflexiveRelation.pred R) :
-    isProp (Fiber.Fiber (asymmetry_implies_irreflexivity R) i) :=
+  Example forward_computes : Equiv.map trans_equiv a = asymmetry_implies_irreflexivity R a := refl _.
+  Example inverse_computes (i : IrreflexiveRelation.pred R) x y (r : R x y) (s : R y x) :
+    Equiv.inverse trans_equiv i x y r s = i (x,t x y x r s) := refl _.
+  Example diagonal_fiber_is_prop (i : IrreflexiveRelation.pred R) :
+    is_prop (Fiber.Fiber (asymmetry_implies_irreflexivity R) i) :=
     asymmetry_to_irreflexivity_embedding R i.
 End RelationWitnesses.
 
@@ -304,26 +304,26 @@ Local Definition two_cycle (x y : Two) : Type :=
   | _, _ => Zero
   end.
 Example no_split_epi_for_two_cycle :
-  ¬ (SplitEpi (AsymmetricRelation.pred two_cycle) (IrReflexiveRelation.pred two_cycle)).
+  ¬ (SplitEpi (AsymmetricRelation.pred two_cycle) (IrreflexiveRelation.pred two_cycle)).
 Proof.
-  intro e. assert (i : IrReflexiveRelation.pred two_cycle).
+  intro e. assert (i : IrreflexiveRelation.pred two_cycle).
   { intros [x loop]. destruct x; exact loop. }
-  exact (SplitEpi.inv e i Two.zero Two.one One.pt One.pt).
+  exact (SplitEpi.inverse e i Two.zero Two.one One.pt One.pt).
 Defined.
 
 (* The empty relation on the unit type separates coreflexivity from bireflexivity. *)
-Example empty_relation_coreflexive : CoReflexiveRelation.pred (λ _ _ : One ↦ Zero) :=
+Example empty_relation_coreflexive : CoreflexiveRelation.pred (λ _ _ : One ↦ Zero) :=
   λ x y w ↦ Zero_rect (λ _ ↦ x = y) w.
-Example empty_relation_not_bireflexive (h : BiReflexiveRelation.pred (λ _ _ : One ↦ Zero)) : Zero :=
+Example empty_relation_not_bireflexive (h : BireflexiveRelation.pred (λ _ _ : One ↦ Zero)) : Zero :=
   (h One.pt One.pt).1 (refl One.pt).
 
 Example bireflexivity_at_levels@{i j k w | i <= k, j <= k, k < w}
-  {A : Type@{i}} (R : A → A → hProp@{j}) :
-  isProp (BiReflexiveRelation.pred@{i j k} R) := @bireflexivity_is_prop@{i w j k} A R.
+  {A : Type@{i}} (R : A → A → HProp@{j}) :
+  is_prop (BireflexiveRelation.pred@{i j k} R) := @bireflexivity_is_prop@{i w j k} A R.
 
 (* Density for the total relation on Two remembers the chosen midpoint. *)
 Example density_total_two_not_prop :
-  ¬ isProp (DenseRelation.pred (λ _ _ : Two ↦ hProp.type hPropOne)).
+  ¬ is_prop (DenseRelation.pred (λ _ _ : Two ↦ HProp.carrier unit_prop)).
 Proof.
   intro unique.
   pose (choose := λ (mid : Two) (x z : Two) (r : One) ↦
@@ -338,22 +338,22 @@ Section Incomparability.
   Context {A : Type} (R : Relation A A).
 
   Example incomparable_is_negated_comparison (x y : A) :
-    hProp.type (¬ (R x y + R y x)) = incomparable R x y := deMorgan_NegCoprod (R x y) (R y x).
+    HProp.carrier (¬ (R x y + R y x)) = incomparable R x y := negated_coproduct_eq_product_of_negations (R x y) (R y x).
 
   Example incomparable_swap (x y : A) (h : incomparable R x y) :
-    incomparable_symmetric R x y h = (h.2, h.1) := refl _.
+    incomparability_is_symmetric R x y h = (h.2, h.1) := refl _.
 
   Example transitive_incomparability_condition :
     TransitiveIncomparabilityRelation.pred R =
       (∏ x y z : A, incomparable R x y → incomparable R y z → incomparable R x z) := refl _.
 
   Example incomparability_laws_forward (laws : EquivalenceRelation.relation_pred (incomparable R)) :
-    (incomparability_equivalence_laws_equiv R laws).2 = laws.2.2 := refl _.
+    (incomparability_equivalence_laws_eq_irreflexivity_and_transitive_incomparability_equiv R laws).2 = laws.2.2 := refl _.
 
-  Example incomparability_laws_inverse (laws : IrReflexiveRelation.pred R × TransitiveIncomparabilityRelation.pred R) :
-    (eqvInv (incomparability_equivalence_laws_equiv R) laws).2.2 = laws.2 := refl _.
+  Example incomparability_laws_inverse (laws : IrreflexiveRelation.pred R × TransitiveIncomparabilityRelation.pred R) :
+    (Equiv.inverse (incomparability_equivalence_laws_eq_irreflexivity_and_transitive_incomparability_equiv R) laws).2.2 = laws.2 := refl _.
 
-  Context (i : IrReflexiveRelation.pred R) (t : TransitiveIncomparabilityRelation.pred R).
+  Context (i : IrreflexiveRelation.pred R) (t : TransitiveIncomparabilityRelation.pred R).
   Let b := TransitiveIncomparabilityRelation.Build_TransitiveIncomparabilityRelation R t.
   Let e := incomparability_equivalence_relation R i t.
 
@@ -386,7 +386,7 @@ Module IncomparabilityExamples.
   Local Definition single_arrow (x y : point) : Type :=
     match x, y with first, last => One | _, _ => Zero end.
 
-  Example single_arrow_irreflexive : IrReflexiveRelation.pred single_arrow.
+  Example single_arrow_irreflexive : IrreflexiveRelation.pred single_arrow.
   Proof. intros [x loop]. destruct x; exact loop. Defined.
 
   Example single_arrow_transitive : TransitiveRelation.pred single_arrow.
@@ -457,7 +457,7 @@ Module RelationComparisons.
       semiconnexity_and_reflexivity_imply_connexity R (λ a b ↦ ptr (Sum.inr (p a b))) d x y =
         ptr (Sum.inl (transport (R x) (p x y) (d x))) := refl _.
 
-    Example comparison_on_decided_equality (s : isSet A) (p : ∏ x y : A, x = y)
+    Example comparison_on_decided_equality (s : is_set A) (p : ∏ x y : A, x = y)
       (c : ∏ x y : A, (¬ (x = y)) → PropTrunc (R x y + R y x)) (x y : A) :
       semiconnexity_of_comparison_at_distinct_points s (λ a b ↦ Sum.inl (p a b)) R c x y =
         ptr (Sum.inr (p x y)) := refl _.
@@ -467,16 +467,16 @@ Module RelationComparisons.
     Proof. trocq_path (connexity_eq_semiconnexity_and_reflexivity R) in c as laws. exact laws. Defined.
 
     Example connexity_companion_inverse (c : SemiconnexRelation.pred R) (d : ReflexiveRelation.pred R) :
-      eqvInv (connexity_eq_semiconnexity_and_reflexivity_equiv R) (c,d) =
+      Equiv.inverse (connexity_eq_semiconnexity_and_reflexivity_equiv R) (c,d) =
         semiconnexity_and_reflexivity_imply_connexity R c d := refl _.
 
-    Example incomparable_points_coincide (s : isSet A) (i : IrReflexiveRelation.pred R)
+    Example incomparable_points_coincide (s : is_set A) (i : IrreflexiveRelation.pred R)
       (c : SemiconnexRelation.pred R) (x y : A) (n : incomparable R x y) : x = y.
     Proof. trocq_path (incomparability_eq_equality s R i c x y) in n as p. exact p. Defined.
   End Computations.
 
-  Local Definition strict (x y : Two) : hProp :=
-    match x, y with Two.zero, Two.one => hPropOne | _, _ => hPropZero end.
+  Local Definition strict (x y : Two) : HProp :=
+    match x, y with Two.zero, Two.one => unit_prop | _, _ => empty_prop end.
 
   Example strict_semiconnex : SemiconnexRelation.pred strict.
   Proof.
@@ -505,7 +505,7 @@ Module RelationComparisons.
     cotransitivity_implies_negative_transitivity strict strict_cotransitive.
 
   Example equality_on_two_is_dense : DenseRelation.pred (@eq Two) :=
-    reflexivity_implies_denseness (@eq Two) (@refl Two).
+    reflexivity_implies_density (@eq Two) (@refl Two).
 
   Example equality_on_two_fails_transitive_incomparability :
     ¬ (TransitiveIncomparabilityRelation.pred (@eq Two)).
@@ -513,6 +513,6 @@ Module RelationComparisons.
     intro t. assert (n : ¬ (Two.zero = Two.one)).
     { intro p. exact (transport (Two.Two_rect (λ _ ↦ Type) One Zero) p One.pt). }
     pose (h := (n, λ p : Two.one = Two.zero ↦ n p⁻¹%_eq) : incomparable (@eq Two) Two.zero Two.one).
-    exact ((t Two.zero Two.one Two.zero h (incomparable_symmetric (@eq Two) _ _ h)).1 (refl Two.zero)).
+    exact ((t Two.zero Two.one Two.zero h (incomparability_is_symmetric (@eq Two) _ _ h)).1 (refl Two.zero)).
   Defined.
 End RelationComparisons.

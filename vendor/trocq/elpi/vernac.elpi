@@ -24,12 +24,12 @@ main [str "Register", str "RelationPaths", str P, str S] :- !, std.do! [
   std.assert! (coq.env.univpoly? (const Section) _) "section must be universe polymorphic",
   coq.env.global (const Path) Code,
   coq.env.global (const Section) Law,
-  coq.locate "Trocq.TypeWitness.RelationSection" Signature,
+  coq.locate "Trocq.TypeWitness.relation_transport_section" Signature,
   coq.env.global Signature Sect,
   coq.mk-app Sect [Code] Expected,
   std.assert-ok! (coq.typecheck Expected _) "expected Param44.Rel A B -> HoTTM equality A B",
   coq.typecheck Law LawTy ok,
-  std.assert-ok! (coq.unify-eq LawTy Expected) "section must prove path_relation (code A B r) = r",
+  std.assert-ok! (coq.unify-eq LawTy Expected) "section must prove eq_relation (code A B r) = r",
   coq.elpi.accumulate _ "trocq.db" (clause _ _ (trocq.db.relation-path Path Section))
 ].
 
@@ -39,7 +39,7 @@ main [str "Register", str "Funext", str S, str B] :- !, std.do! [
   std.assert! (coq.locate B (const Beta)) "expected a global beta theorem",
   coq.env.global (const Path) Ext,
   coq.env.global (const Beta) Eval,
-  coq.locate "Trocq.Stdlib.FunextBeta" Signature,
+  coq.locate "Trocq.Stdlib.funext_beta_rule" Signature,
   coq.typecheck Ext _ ok,
   coq.typecheck Eval EvalTy ok,
   coq.env.global Signature BetaSignature,

@@ -2,14 +2,14 @@
 From HoTTM.Mathematics.Topology Require Export Operators Bases.
 Local Open Scope subset_scope.
 
-Definition set_neighborhood {X} (T : Topology X) (A N : Subset X) : hProp :=
+Definition set_neighborhood {X} (T : Topology X) (A N : Subset X) : HProp :=
   exists_merely (λ U : Subset X ↦ is_open T U × ((A ⊆ U) × (U ⊆ N))).
 
 Definition neighborhood_of_subset {X} {T : Topology X} (I : Interiors T) (A N : Subset X) :
   set_neighborhood T A N ↔ (∏ x, A x → neighborhood T x N).
 Proof.
   refine '(_, _).
-  - intros n x a. refine '(PropTrunc_rec PropTrunc_isprop _ n).
+  - intros n x a. refine '(PropTrunc_rec prop_trunc_is_prop _ n).
     intros [U [u [s t]]]. exact (local_intro u (s x a) t).
   - intro h. apply ptr. refine '(@Sig.pair _ _ (interior I N) _).
     refine '(interior_open I N, _). refine '(_, _).
@@ -24,9 +24,9 @@ Definition open_neighborhood_base {X} (T : Topology X) (x : X) :
   is_neighborhood_base T x (λ i : ∑ U : Subset X, is_open T U × U x ↦ i.1).
 Proof.
   refine '((λ i : ∑ V : Subset X, is_open T V × V x ↦ i.2.2), _). intro U. refine '(_, _).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [V [v [a s]]].
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [V [v [a s]]].
     exact (basic_intro _ (@Sig.pair _ _ V (v,a)) a s).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [[V [v center]] [a s]].
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [[V [v center]] [a s]].
     exact (local_intro v a s).
 Defined.
 
@@ -36,9 +36,9 @@ Definition restrict_basic_neighborhood {X J} (B : J → Subset X) (x : X) (U : S
   basic_neighborhood B x U ↔ basic_neighborhood (basis_at B x) x U.
 Proof.
   refine '(_, _).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [i [a s]].
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [i [a s]].
     exact (basic_intro (basis_at B x) (i,a) a s).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [[i b] [a s]].
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [[i b] [a s]].
     exact (basic_intro B i a s).
 Defined.
 
@@ -68,7 +68,7 @@ Definition local_base_member {X J} {T : Topology X} {x : X} {B : J → Subset X}
 Definition local_base_inhabited@{j t +} {X} {J : Type@{j}} {T : Topology X} {x : X} {B : J → Subset X}
   (base : is_neighborhood_base T x B) : PropTrunc@{t} J.
 Proof.
-  refine '(PropTrunc_rec PropTrunc_isprop _ ((base.2 full).1 (open_neighborhood T (open_full T) (x := x) One.pt))).
+  refine '(PropTrunc_rec prop_trunc_is_prop _ ((base.2 full).1 (open_neighborhood T (open_full T) (x := x) One.pt))).
   intros [i w]. exact (ptr i).
 Defined.
 
@@ -80,8 +80,8 @@ Definition local_base_locality {X} {J : X → Type} {T : Topology X} {B : ∏ x,
   (b : ∏ x, is_neighborhood_base T x (B x)) (x : X) (i : J x) :
   PropTrunc (∑ j : J x, ∏ y, B x j y → basic_neighborhood (B y) y (B x i)).
 Proof.
-  refine '(PropTrunc_rec PropTrunc_isprop _ (neighborhood_local T (local_base_member (b x) i))).
-  intros [V [n h]]. refine '(PropTrunc_rec PropTrunc_isprop _ (((b x).2 V).1 n)). intros [j [a s]].
+  refine '(PropTrunc_rec prop_trunc_is_prop _ (neighborhood_local T (local_base_member (b x) i))).
+  intros [V [n h]]. refine '(PropTrunc_rec prop_trunc_is_prop _ (((b x).2 V).1 n)). intros [j [a s]].
   apply ptr. refine '(@Sig.pair _ _ j _). intros y t. exact (((b y).2 _).1 (h y (s y t))).
 Defined.
 
@@ -96,7 +96,7 @@ Definition closure_local_base {X J} {T : Topology X} (I : Interiors T) {x} {B : 
 Proof.
   refine '(_, _).
   - intros c i. exact ((closure_neighborhood I A x).1 c (B i) (local_base_member base i)).
-  - intros h c. refine '(PropTrunc_rec (hProp.witness hPropZero) _ ((interior_local_base I base _).1 c)).
+  - intros h c. refine '(PropTrunc_rec (HProp.witness empty_prop) _ ((interior_local_base I base _).1 c)).
     intros [i [_ s]]. exact (h i (λ y a ↦ s y a.1 a.2)).
 Defined.
 
@@ -122,7 +122,7 @@ Proof.
 Defined.
 
 Section System.
-  Context {X : Type} (N : X → Subset X → hProp).
+  Context {X : Type} (N : X → Subset X → HProp).
   Context (whole : ∏ x, N x full)
     (up : ∏ x U V, (U ⊆ V) → N x U → N x V)
     (inter : ∏ x U V, N x U → N x V → N x (U ∩ V)).
@@ -148,7 +148,7 @@ Section System.
     refine '(_, _).
     - intro n. refine '(local_rec (N x U) _ n). intros V v a s. exact (up x V U s (v x a)).
     - intro n. assert (o : is_open topology_of_neighborhoods (G U)).
-      { intros y b. refine '(PropTrunc_rec (hProp.witness (N y (G U))) _ (locality y U ((rep U y).1 b))).
+      { intros y b. refine '(PropTrunc_rec (HProp.witness (N y (G U))) _ (locality y U ((rep U y).1 b))).
         intros [V [v h]]. exact (up y V (G U) (λ z a ↦ (rep U z).2 (h z a)) v). }
       exact (local_intro o ((rep U x).2 n) (λ y b ↦ center y U ((rep U y).1 b))).
   Defined.
@@ -163,26 +163,26 @@ Section LocalBases.
     (locality : ∏ x i, PropTrunc (∑ j : J x, ∏ y, B x j y → N y (B x i))).
 
   Local Definition base_whole x : N x full :=
-    PropTrunc_rec PropTrunc_isprop (λ i ↦ basic_intro (B x) (U := full) i (center x i) (λ _ _ ↦ One.pt)) (inhabited x).
+    PropTrunc_rec prop_trunc_is_prop (λ i ↦ basic_intro (B x) (U := full) i (center x i) (λ _ _ ↦ One.pt)) (inhabited x).
   Local Definition base_up x (U V : Subset X) (s : U ⊆ V) (n : N x U) : N x V.
   Proof.
-    refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [i [a t]].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [i [a t]].
     exact (basic_intro (B x) i a (λ y b ↦ s y (t y b))).
   Defined.
   Local Definition base_inter x (U V : Subset X) (u : N x U) (v : N x V) : N x (U ∩ V).
   Proof.
-    refine '(PropTrunc_rec PropTrunc_isprop _ u). intros [i [_ s]].
-    refine '(PropTrunc_rec PropTrunc_isprop _ v). intros [j [_ t]].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ u). intros [i [_ s]].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ v). intros [j [_ t]].
     exact (base_up x (B x i ∩ B x j) (U ∩ V) (λ y a ↦ (s y a.1,t y a.2)) (inter x i j)).
   Defined.
   Definition topology_of_local_base := topology_of_neighborhoods N base_whole base_up base_inter.
   Local Definition base_center x U (n : N x U) : U x.
-  Proof. refine '(PropTrunc_rec (hProp.witness (U x)) _ n). intros [i [a s]]. exact (s x a). Defined.
+  Proof. refine '(PropTrunc_rec (HProp.witness (U x)) _ n). intros [i [a s]]. exact (s x a). Defined.
   Local Definition base_locality x U (n : N x U) :
     PropTrunc (∑ V : Subset X, N x V × (∏ y, V y → N y U)).
   Proof.
-    refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [i [_ s]].
-    refine '(PropTrunc_rec PropTrunc_isprop _ (locality x i)). intros [j h].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [i [_ s]].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ (locality x i)). intros [j h].
     apply ptr. refine '(@Sig.pair _ _ (B x j) (basic_intro (B x) j (center x j) (subset_refl _), _)).
     intros y b. exact (base_up y _ _ s (h y b)).
   Defined.
@@ -203,17 +203,17 @@ Proof.
   refine '(_, _).
   - intros le x i. apply (((c x).2 _).1).
     pose (n := ((b x).2 _).2 (basic_intro (B x) i ((b x).1 i) (subset_refl _))).
-    refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [V [v [a s]]]. exact (local_intro (le V v) a s).
+    refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [V [v [a s]]]. exact (local_intro (le V v) a s).
   - intros h U u. apply (open_local S). intros x a.
-    refine '(PropTrunc_rec PropTrunc_isprop _ (((b x).2 U).1 (open_neighborhood T u a))).
+    refine '(PropTrunc_rec prop_trunc_is_prop _ (((b x).2 U).1 (open_neighborhood T u a))).
     intros [i [_ s]]. exact (neighborhood_upward s (((c x).2 _).2 (h x i))).
 Defined.
 
-Definition singleton {X} (s : isSet X) (x : X) : Subset X := λ y ↦ {| hProp.type := y = x; hProp.witness := s y x |}.
-Definition derived_set {X} (s : isSet X) {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
+Definition singleton {X} (s : is_set X) (x : X) : Subset X := λ y ↦ {| HProp.carrier := y = x; HProp.witness := s y x |}.
+Definition derived_set {X} (s : is_set X) {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
   λ x ↦ closure I (A ∩ complement (singleton s x)) x.
 
-Definition closure_derived {X} (s : isSet X) {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_derived {X} (s : is_set X) {T : Topology X} (I : Interiors T) (A : Subset X) :
   closure I A = A ∪ derived_set s I A.
 Proof.
   apply subset_ext.
@@ -221,8 +221,8 @@ Proof.
     + intro a. exact (ptr (Sum.inl a)).
     + intro n. apply ptr. apply Sum.inr. refine '(closure_monotone I (A := A)
         (B := A ∩ complement (singleton s x)) _ x c).
-      intros y a. refine '(a, _). intro p. exact (n (transport (λ z ↦ hProp.type (A z)) p a)).
-  - intros x w. refine '(PropTrunc_rec (hProp.witness (closure I A x)) _ w). intros [a|b].
+      intros y a. refine '(a, _). intro p. exact (n (transport (λ z ↦ HProp.carrier (A z)) p a)).
+  - intros x w. refine '(PropTrunc_rec (HProp.witness (closure I A x)) _ w). intros [a|b].
     + exact (closure_above I A x a).
     + exact (closure_monotone I (A := A ∩ complement (singleton s x)) (B := A) (λ _ z ↦ z.1) x b).
 Defined.

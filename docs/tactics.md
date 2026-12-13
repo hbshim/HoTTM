@@ -4,7 +4,7 @@ Ordinary proofs receive the tactics from `From HoTTM Require Import Foundation.`
 
 In proofs of HoTTM identity, `refl.` checks the two endpoints using the tactic’s exact matching rule. `refl (f x).` elaborates the supplied point and checks `refl (f x)` against the goal by conversion. Write the constructor directly for a reflexive path in terms and patterns, including `exact (refl (refl a)).` Rocq’s native `reflexivity` retains its usual behavior. [Regression examples](../Tests/Integration/FoundationalInterfaces.v)
 
-On a goal `A ≃ B`, `equiv_from_qinv.` applies `qinvmap_to_equiv` and leaves the goal `QuasiInvertibleMap A B`. Supply the forward map, inverse, unit, and counit in that order. [Equivalence](../Foundation/Equivalence.v)
+On a goal `A ≃ B`, `equiv_from_qinv.` applies `quasi_invertible_map_to_equiv` and leaves the goal `QuasiInvertibleMap A B`. Supply the forward map, inverse, unit, and counit in that order. [Equivalence](../Foundation/Equivalence.v)
 
 ## Rewriting synthetic equalities
 
@@ -85,7 +85,7 @@ For optional rules, branch on `Env.get`. The equality selector records whether a
 | --- | --- |
 | Imported global, or an earlier completed declaration in the file | `Env.get` accepts the full logical path in both cases. An unfinished proof is available as a theorem after it closes. |
 | Two modules with the same basename | `Env.expand` enumerates suffix matches. `Env.path` identifies each result. The production lookup uses the exact path. |
-| A definition inside an open section of a nested module | The path includes the library, modules, **and open section names**. Section variables are in context. After `End`, the section component disappears and generalized arguments become explicit product binders in the type. The two known forms of `SigmaIdentity.sig_eq` are tested on the actual source. |
+| A definition inside an open section of a nested module | The path includes the library, modules, **and open section names**. Section variables are in context. After `End`, the section component disappears and generalized arguments become explicit product binders in the type. The two known forms of `SigmaIdentity.sigma_eq_type` are tested on the actual source. |
 | Section variable or section `Let` | A one-component name can name the section variable or local definition while the section is open. The section `Let` disappears on discharge. Use `Control.hyp` for proof hypotheses. |
 | `Local Definition` or a sealed module | A local definition in an ordinary module remains accessible by its full path, including to a compiled consumer. Sealing a module with a signature hides fields omitted from that signature once the module closes. |
 | Inductive with `#[private(matching)]` | Its type and constructor have global references. Rocq still enforces the restriction on case analysis outside the defining module. |

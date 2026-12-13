@@ -36,8 +36,8 @@ Theorem option_to_listR (A : Type) (xo : option A) : list_to_option (option_to_l
 Proof. destruct xo; exact idpath. Qed.
 
 Definition Param_option_list_d (A : Type) : Param42b.Rel (option A) (BasicTypes.List.List A) :=
-  SplitInj.toParam {| Homotopy.linv := @list_to_option A;
-    Homotopy.islinv := fun x => (option_to_listR A x)^ |}.
+  SplitInj.toParam {| Homotopy.LeftInverse.inverse := @list_to_option A;
+    Homotopy.LeftInverse.unit := fun x => (option_to_listR A x)^ |}.
 
 Definition Param42b_option_list (A A' : Type) (AR : Param42b.Rel A A') :
   Param42b.Rel (option A) (BasicTypes.List.List A').

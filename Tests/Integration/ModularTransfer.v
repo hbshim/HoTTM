@@ -49,10 +49,10 @@ Example reduce_nine_cubes (x : Residue 9) :=
 
 Definition square_seven : Fin 7 → Fin 7.
 Proof.
-  pose (s := residue_square 7). rewrite (residue_index_type 7 succ_ne_zero) in s. exact s.
+  pose (s := residue_square 7). rewrite (residue_eq_fin 7 succ_ne_zero) in s. exact s.
 Defined.
 Example square_seven_computes i :
-  square_seven i = residue_indices 7 succ_ne_zero (residue_square 7 (eqvInv (residue_indices 7 succ_ne_zero) i)) := refl _.
+  square_seven i = residue_fin_equiv 7 succ_ne_zero (residue_square 7 (Equiv.inverse (residue_fin_equiv 7 succ_ne_zero) i)) := refl _.
 
 Example square_cube_integer (a b c : Integer) (s : a = integer_mul b b)
   (k : a = integer_mul (integer_mul c c) c) :
@@ -65,20 +65,20 @@ Example cube_obstruction (a b c : Integer)
   unequal (integer_add (integer_mul (integer_mul a a) a) (integer_mul (integer_mul b b) b))
     (integer_mul (integer_mul c c) c) := fermat_cube_obstruction a b c h.
 
-Definition write_bit n (i : Fin n) (b : Two) : (∑ k : ℕ, NatLT k (binary_capacity n)) →
-  (∑ k : ℕ, NatLT k (binary_capacity n)).
+Definition write_bit n (i : Fin n) (b : Two) : (∑ k : ℕ, nat_lt k (binary_capacity n)) →
+  (∑ k : ℕ, nat_lt k (binary_capacity n)).
 Proof.
   pose (set_bit := λ w : finite_tuple Two n ↦ tabulate n (update_entry (tuple_entry n w) i b)).
   rewrite (ua (bounded_word_equiv n)) in set_bit. exact set_bit.
 Defined.
 
 Example read_written_bit n i b w :
-  tuple_entry n (eqvInv (bounded_word_equiv n) (write_bit n i b w)) i = b.
+  tuple_entry n (Equiv.inverse (bounded_word_equiv n) (write_bit n i b w)) i = b.
 Proof.
   pose (e := bounded_word_equiv n).
-  pose (f := update_entry (tuple_entry n (eqvInv e w)) i b).
-  change (tuple_entry n (eqvInv e (e (tabulate n f))) i = b).
-  rewrite <- (eqvUnit e (tabulate n f)). rewrite (entry_tabulate n f i). apply updated_entry.
+  pose (f := update_entry (tuple_entry n (Equiv.inverse e w)) i b).
+  change (tuple_entry n (Equiv.inverse e (e (tabulate n f))) i = b).
+  rewrite <- (Equiv.unit e (tabulate n f)). rewrite (entry_tabulate n f i). apply updated_entry.
 Defined.
 
 Example constant_tuple_append {A : Type} (x : A) (m n : ℕ) (i : Fin (m+n)) :

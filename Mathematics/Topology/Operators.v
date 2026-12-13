@@ -2,8 +2,8 @@
 From HoTTM.Mathematics.Topology Require Export Interior.
 Local Open Scope subset_scope.
 
-Definition mem_path {X} {A B : Subset X} (p : A = B) : A ⊆ B :=
-  λ x ↦ transport (λ V ↦ hProp.type (V x)) p.
+Definition mem_eq {X} {A B : Subset X} (p : A = B) : A ⊆ B :=
+  λ x ↦ transport (λ V ↦ HProp.carrier (V x)) p.
 
 Definition not_full {X} : @complement X full = empty :=
   subset_ext (complement full) empty (λ x n ↦ n One.pt) (λ _ ↦ initial_to _).
@@ -18,14 +18,14 @@ Proof.
     apply n. refine '(_, _).
     + apply (dne (A x)). intro na. exact (no (ptr (Sum.inl na))).
     + apply (dne (B x)). intro nb. exact (no (ptr (Sum.inr nb))).
-  - intros x w z. refine '(PropTrunc_rec (hProp.witness hPropZero) _ w). intros [na|nb].
+  - intros x w z. refine '(PropTrunc_rec (HProp.witness empty_prop) _ w). intros [na|nb].
     + exact (na z.1).
     + exact (nb z.2).
 Defined.
 
 Definition closed_meet {X} (T : Topology X) {A B : Subset X}
   (a : closed T A) (b : closed T B) : closed T (A ∩ B) :=
-  transport (λ V ↦ hProp.type (is_open T V)) (not_meet A B)⁻¹%_eq (open_join T a b).
+  transport (λ V ↦ HProp.carrier (is_open T V)) (not_meet A B)⁻¹%_eq (open_join T a b).
 
 Definition open_difference {X} (T : Topology X) {U V : Subset X}
   (u : is_open T U) (v : closed T V) : is_open T (U ∩ complement V) := open_meet T u v.
@@ -46,8 +46,8 @@ Defined.
 
 (** A represented intersection can be tested at points without lowering
     the universe of its indexing family. *)
-Definition closed_family_intersections {X} (C : Subset X → hProp) :=
-  ∏ (F : Subset X → hProp) (W : Subset X),
+Definition closed_family_intersections {X} (C : Subset X → HProp) :=
+  ∏ (F : Subset X → HProp) (W : Subset X),
     (∏ V, F V → C V) → (∏ x, W x ↔ (∏ V, F V → V x)) → C W.
 
 Definition closed_family_of_topology {X} (T : Topology X) :
@@ -60,23 +60,23 @@ Proof.
     (c V v) m (λ y k w ↦ k ((h y).1 w V v)))).
 Defined.
 
-Definition topology_of_closed_family {X} (C : Subset X → hProp) (e : C empty)
+Definition topology_of_closed_family {X} (C : Subset X → HProp) (e : C empty)
   (unions : ∏ U V, C U → C V → C (U ∪ V)) (intersections : closed_family_intersections C) : Topology X.
 Proof.
   refine '{| is_open := λ U ↦ C (complement U);
-    open_full := transport (λ V ↦ hProp.type (C V)) not_full⁻¹%_eq e; open_meet := _; open_local := _ |}.
-  - intros U V u v. exact (transport (λ W ↦ hProp.type (C W)) (not_meet U V)⁻¹%_eq (unions _ _ u v)).
+    open_full := transport (λ V ↦ HProp.carrier (C V)) not_full⁻¹%_eq e; open_meet := _; open_local := _ |}.
+  - intros U V u v. exact (transport (λ W ↦ HProp.carrier (C W)) (not_meet U V)⁻¹%_eq (unions _ _ u v)).
   - intros U l. apply (intersections (λ V ↦ and (C V) (complement U ⊆ V)) (complement U) (λ _ s ↦ s.1)).
     intro x. refine '(_, _).
     + intros n V v. exact (v.2 x n).
-    + intros all a. refine '(PropTrunc_rec (hProp.witness hPropZero) _ (l x a)). intros [G [g [b s]]].
+    + intros all a. refine '(PropTrunc_rec (HProp.witness empty_prop) _ (l x a)). intros [G [g [b s]]].
       exact (all (complement G) (g,complement_reverse s) b).
 Defined.
 
-Definition closed_family_recovered {X} (C : Subset X → hProp) e unions intersections (V : Subset X) :
+Definition closed_family_recovered {X} (C : Subset X → HProp) e unions intersections (V : Subset X) :
   closed (topology_of_closed_family C e unions intersections) V ↔ C V :=
-  (transport (λ W ↦ hProp.type (C W)) (complement_involution V),
-   transport (λ W ↦ hProp.type (C W)) (complement_involution V)⁻¹%_eq).
+  (transport (λ W ↦ HProp.carrier (C W)) (complement_involution V),
+   transport (λ W ↦ HProp.carrier (C W)) (complement_involution V)⁻¹%_eq).
 
 Prod Inductive InteriorOperator (X : Type) := {
   int_op : Subset X → Subset X;
@@ -105,14 +105,14 @@ Definition int_monotone {X} (I : InteriorOperator X) {A B : Subset X}
   (s : A ⊆ B) : int_op I A ⊆ int_op I B.
 Proof.
   pose (p := subset_ext A (A ∩ B) (λ x a ↦ (a,s x a)) (λ _ w ↦ w.1)).
-  intros x a. exact ((mem_path (ap (int_op I) p · int_meet I A B)%_eq x a).2).
+  intros x a. exact ((mem_eq (ap (int_op I) p · int_meet I A B)%_eq x a).2).
 Defined.
 
 Definition topology_of_interior {X} (I : InteriorOperator X) : Topology X.
 Proof.
-  refine '{| is_open := λ U ↦ U ⊆ int_op I U; open_full := mem_path (int_full I)⁻¹%_eq;
+  refine '{| is_open := λ U ↦ U ⊆ int_op I U; open_full := mem_eq (int_full I)⁻¹%_eq;
     open_meet := _; open_local := _ |}.
-  - intros U V u v x a. exact (mem_path (int_meet I U V)⁻¹%_eq x (u x a.1,v x a.2)).
+  - intros U V u v x a. exact (mem_eq (int_meet I U V)⁻¹%_eq x (u x a.1,v x a.2)).
   - intros U l x a. refine '(local_rec (int_op I U x) _ (l x a)).
     intros V v b s. exact (int_monotone I s x (v x b)).
 Defined.
@@ -121,7 +121,7 @@ Definition interiors_of_operator {X} (I : InteriorOperator X) : Interiors (topol
 Proof.
   refine '{| interior := int_op I; interior_spec := _ |}. intros A x. refine '(_, _).
   - intro a. exact (local_intro (B := is_open (topology_of_interior I))
-      (V := int_op I A) (mem_path (int_idem I A)⁻¹%_eq) a (int_below I A)).
+      (V := int_op I A) (mem_eq (int_idem I A)⁻¹%_eq) a (int_below I A)).
   - intro n. refine '(local_rec (int_op I A x) _ n). intros V v a s. exact (int_monotone I s x (v x a)).
 Defined.
 
@@ -180,8 +180,8 @@ Proof.
   pose (p := (complement_involution _ · ap (interior I) (complement_involution U))%_eq :
     int_op (dual_interior (topology_closure_operator I)) U = interior I U).
   refine '(_, _).
-  - intro h. apply ((interior_topology_recovered I U).1). intros x a. exact (mem_path p x (h x a)).
-  - intros u x a. exact (mem_path p⁻¹%_eq x ((interior_topology_recovered I U).2 u x a)).
+  - intro h. apply ((interior_topology_recovered I U).1). intros x a. exact (mem_eq p x (h x a)).
+  - intros u x a. exact (mem_eq p⁻¹%_eq x ((interior_topology_recovered I U).2 u x a)).
 Defined.
 
 Definition closure_neighborhood {X} {T : Topology X} (I : Interiors T) (A : Subset X) (x : X) :
@@ -200,7 +200,7 @@ Definition open_meets_closure {X} {T : Topology X} (I : Interiors T) {U A : Subs
 Definition boundary_closed {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
   closed T (boundary I A).
 Proof.
-  unfold closed. exact (transport (λ V ↦ hProp.type (is_open T V)) (not_meet _ _)⁻¹%_eq
+  unfold closed. exact (transport (λ V ↦ HProp.carrier (is_open T V)) (not_meet _ _)⁻¹%_eq
     (open_join T (closure_closed I A) (closure_closed I (complement A)))).
 Defined.
 
@@ -211,7 +211,7 @@ Proof.
   - intros x c. apply (dne ((A ∪ boundary I A) x)). intro no.
     apply no. apply ptr. apply Sum.inr. refine '(c, _).
     intro n. exact (no (ptr (Sum.inl (dne (A x) (interior_below I _ x n))))).
-  - intros x w. refine '(PropTrunc_rec (hProp.witness (closure I A x)) _ w).
+  - intros x w. refine '(PropTrunc_rec (HProp.witness (closure I A x)) _ w).
     intros [a|b]. exact (closure_above I A x a). exact b.1.
 Defined.
 
@@ -220,10 +220,10 @@ Definition interior_diff_boundary {X} {T : Topology X} (I : Interiors T) (A : Su
 Proof.
   apply subset_ext.
   - intros x a. refine '(interior_below I A x a, _). intro b. apply b.2.
-    exact (interior_monotone I (A := A) (B := complement (complement A)) (λ _ ↦ DNeg) x a).
+    exact (interior_monotone I (A := A) (B := complement (complement A)) (λ _ ↦ double_negation_intro) x a).
   - intros x w. apply (dne (interior I A x)). intro n. apply w.2.
     refine '(closure_above I A x w.1, _). intro b.
-    exact (n (interior_monotone I (mem_path (complement_involution A)) x b)).
+    exact (n (interior_monotone I (mem_eq (complement_involution A)) x b)).
 Defined.
 
 Definition boundary_trichotomy {X} {T : Topology X} (I : Interiors T) (A : Subset X) (x : X) :
@@ -247,7 +247,7 @@ Definition boundary_pieces_disjoint {X} {T : Topology X} (I : Interiors T) (A : 
 Proof.
   refine '(_, _).
   - intros x w. apply w.2.2. exact (interior_monotone I (A := A) (B := complement (complement A))
-      (λ _ ↦ DNeg) x w.1).
+      (λ _ ↦ double_negation_intro) x w.1).
   - refine '(_, _).
     + intros x w. exact (interior_below I _ x w.2 (interior_below I A x w.1)).
     + intros x w. exact (w.1.1 w.2).

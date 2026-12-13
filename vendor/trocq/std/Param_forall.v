@@ -66,7 +66,7 @@ Definition Map2b_forall_ext@{i j k}
   {A A' : Type@{i}} (PA : Param02a.Rel@{i} A A')
   {B : A -> Type@{j}} {B' : A' -> Type@{j}}
   (PB : forall (a : A) (a' : A'), PA a a' -> Param2b0.Rel@{j} (B a) (B' a'))
-  (ext : FunextPath@{i j k}) :
+  (ext : funext_rule@{i j k}) :
     Map2b.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_forall PA PB)).
@@ -79,7 +79,7 @@ Definition Map3_forall_ext@{i j k +}
   {A A' : Type@{i}} (PA : Param04.Rel@{i} A A')
   {B : A -> Type@{j}} {B' : A' -> Type@{j}}
   (PB : forall (a : A) (a' : A'), PA a a' -> Param30.Rel@{j} (B a) (B' a'))
-  (ext : FunextPath@{i j k}) :
+  (ext : funext_rule@{i j k}) :
     Map3.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists (Map1.map@{k} _ (Map1_forall PA PB)).
@@ -93,7 +93,7 @@ Definition Map4_forall_ext@{i j k +}
   {A A' : Type@{i}} (PA : Param04.Rel@{i} A A')
   {B : A -> Type@{j}} {B' : A' -> Type@{j}}
   (PB : forall (a : A) (a' : A'), PA a a' -> Param40.Rel@{j} (B a) (B' a'))
-  (ext : FunextPath@{i j k}) (outer : FunextPath@{i k k}) (beta : FunextBeta@{i j k} ext) :
+  (ext : funext_rule@{i j k}) (outer : funext_rule@{i k k}) (beta : funext_beta_rule@{i j k} ext) :
     Map4.Has@{k} (R_forall@{i j} PA PB).
 Proof.
   exists

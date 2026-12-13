@@ -18,11 +18,11 @@ Set Universe Polymorphism.
 Unset Universe Minimization ToSet.
 
 (* These types are checked at registration and instantiated at each use. *)
-Definition FunextPath@{i j k} :=
+Definition funext_rule@{i j k} :=
   forall (A : Type@{i}) (B : A -> Type@{j}) (f g : forall x, B x),
     f == g -> Equality.eq@{k} f g.
 
-Definition FunextBeta@{i j k} (ext : FunextPath@{i j k}) :=
+Definition funext_beta_rule@{i j k} (ext : funext_rule@{i j k}) :=
   forall (A : Type@{i}) (B : A -> Type@{j}) (f g : forall x, B x) (h : f == g),
     Equality.eq@{k} (Homotopy.happly@{i j k} (ext A B f g h)) h.
 

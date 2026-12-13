@@ -16,25 +16,25 @@ Definition relation_composite@{a b c r s k t | r <= k, s <= k, b <= t, k <= t}
   (R : A → B → Type@{r}) (S : B → C → Type@{s}) (x : A) (z : C) :=
   Sig.Sig@{t} B (λ y ↦ Sig.Sig@{k} (R x y) (λ _ ↦ S y z)).
 
-Prod Inductive rel_pair@{u u0 | u <= u0}
+Prod Inductive RelationPair@{u u0 | u <= u0}
   {A B:Type@{u}} (R: Relation@{u u} A B): Type@{u0} :=
   make { dom: A;
          cod: B;
          witness: (R dom cod) }.
 
-Arguments rel_pair.dom {_ _ _} _.
-Arguments rel_pair.cod {_ _ _} _.
-Arguments rel_pair.witness {_ _ _} _.
+Arguments RelationPair.dom {_ _ _} _.
+Arguments RelationPair.cod {_ _ _} _.
+Arguments RelationPair.witness {_ _ _} _.
 
 Definition rel_hom@{u u0 | u <= u0}
   {A:Type@{u}} (R: Relation@{u u} A A): Type@{u0} :=
-  @rel_pair@{u u0} A A R.
+  @RelationPair@{u u0} A A R.
 
 Prod Inductive Graph@{o a |} :=
-  make {   Obj:>Type@{o};
-         Arrow: Type@{a};
-           dom: Arrow → Obj;
-           cod: Arrow → Obj }.
+  make {   obj:>Type@{o};
+         arrow: Type@{a};
+           dom: arrow → obj;
+           cod: arrow → obj }.
 
 Arguments Graph.dom {_} _.
 Arguments Graph.cod {_} _.
@@ -48,8 +48,8 @@ Prod Inductive IndexedGraph@{o h |} := {
 }.
 
 Definition indexed_graph@{o h s | o <= s, h <= s} (D : Graph@{o h}) : IndexedGraph@{o s} :=
-  {| IndexedGraph.obj := Graph.Obj D;
-     IndexedGraph.hom := λ a b ↦ Sig.Sig@{s} (Graph.Arrow D) (λ f ↦
+  {| IndexedGraph.obj := Graph.obj D;
+     IndexedGraph.hom := λ a b ↦ Sig.Sig@{s} (Graph.arrow D) (λ f ↦
        Sig.Sig@{o} (eq@{o} (Graph.dom f) a) (λ _ ↦ eq@{o} (Graph.cod f) b)) |}.
 
 Definition total_graph@{o h s | o <= s, h <= s} (G : IndexedGraph@{o h}) : Graph@{o s} :=
@@ -74,7 +74,7 @@ Definition indexed_roundtrip (G : IndexedGraph) (a b : G) :
   QuasiInvertibleMap (IndexedGraph.hom G a b) (IndexedGraph.hom (indexed_graph (total_graph G)) a b).
 Proof.
   refine '{| QuasiInvertibleMap.map := λ f ↦ ((a,(b,f)),(refl a,refl b));
-             QuasiInvertibleMap.inv := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+             QuasiInvertibleMap.inverse := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [[x [y f]] [p q]]. cbn in p,q.
     exact (transport (λ z ↦ IndexedGraph.hom G z b) p (transport (IndexedGraph.hom G x) q f)).
   - intro f. exact (refl f).
@@ -82,10 +82,10 @@ Proof.
 Defined.
 
 Definition total_roundtrip (D : Graph) :
-  QuasiInvertibleMap (Graph.Arrow D) (Graph.Arrow (total_graph (indexed_graph D))).
+  QuasiInvertibleMap (Graph.arrow D) (Graph.arrow (total_graph (indexed_graph D))).
 Proof.
   refine '{| QuasiInvertibleMap.map := λ f ↦ (Graph.dom f,(Graph.cod f,(f,(refl _,refl _))));
-             QuasiInvertibleMap.inv := λ s ↦ s.2.2.1;
+             QuasiInvertibleMap.inverse := λ s ↦ s.2.2.1;
              QuasiInvertibleMap.unit := λ f ↦ refl f; QuasiInvertibleMap.counit := _ |}.
   intros [a [b [f [p q]]]]. cbn in p,q. elim p using eq_dom_rect. elim q using eq_dom_rect. exact (refl _).
 Defined.
@@ -132,8 +132,8 @@ Definition relation_arrows {A : Type} (R : Relation A A) :
   QuasiInvertibleMap (rel_hom R) (∑ x : A, ∑ y : A, R x y).
 Proof.
   refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-    (λ f ↦ (rel_pair.dom f,(rel_pair.cod f,rel_pair.witness f)))
-    (λ s ↦ @rel_pair.make _ _ R s.1 s.2.1 s.2.2) _ _).
+    (λ f ↦ (RelationPair.dom f,(RelationPair.cod f,RelationPair.witness f)))
+    (λ s ↦ @RelationPair.make _ _ R s.1 s.2.1 s.2.2) _ _).
   - intros [a b r]. exact (refl _).
   - intros [a [b r]]. exact (refl _).
 Defined.

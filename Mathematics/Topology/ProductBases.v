@@ -37,11 +37,11 @@ Section Cylinders.
   Proof.
     elim m using FiniteMeet_rect.
     - intro u. exact (basic_intro C meet_unit u (subset_refl _)).
-    - intros [j [U u]] a. refine '(PropTrunc_rec PropTrunc_isprop _
+    - intros [j [U u]] a. refine '(PropTrunc_rec prop_trunc_is_prop _
         (((b j).2 U).1 (open_neighborhood (T j) u a))). intros [k [v s]].
       exact (basic_intro C (U := preimage (λ y : P ↦ y j) U) (meet_generator (j,k)) v (λ y ↦ s (y j))).
-    - intros l h r k a. refine '(PropTrunc_rec PropTrunc_isprop _ (h a.1)). intros [i [u s]].
-      refine '(PropTrunc_rec PropTrunc_isprop _ (k a.2)). intros [j [v t]].
+    - intros l h r k a. refine '(PropTrunc_rec prop_trunc_is_prop _ (h a.1)). intros [i [u s]].
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (k a.2)). intros [j [v t]].
       exact (basic_intro C (U := finite_meet O l ∩ finite_meet O r) (meet_pair i j) (u,v)
         (λ y w ↦ (s y w.1,t y w.2))).
   Defined.
@@ -49,10 +49,10 @@ Section Cylinders.
   Definition product_neighborhood_base : is_neighborhood_base (product_topology T) x C.
   Proof.
     refine '((λ i ↦ neighborhood_point (cylinder_neighborhood i)), _). intro U. refine '(_, _).
-    - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ ((basis_neighborhood (subbasis_generated O) x U).1 n)).
-      intros [m [a s]]. refine '(PropTrunc_rec PropTrunc_isprop _ (refine_cylinder m a)). intros [i [v t]].
+    - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ ((basis_neighborhood (subbasis_generated O) x U).1 n)).
+      intros [m [a s]]. refine '(PropTrunc_rec prop_trunc_is_prop _ (refine_cylinder m a)). intros [i [v t]].
       exact (basic_intro C i v (λ y w ↦ s y (t y w))).
-    - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [i [_ s]].
+    - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [i [_ s]].
       exact (neighborhood_upward s (cylinder_neighborhood i)).
   Defined.
 End Cylinders.
@@ -114,11 +114,11 @@ Proof.
   apply topology_ext.
   - apply (initial_weakest _ T _). intros j U u.
     pose (w := finite_cylinder_box n Y T j U u).
-    exact (transport (λ V ↦ hProp.type (is_open (box_topology T) V))
+    exact (transport (λ V ↦ HProp.carrier (is_open (box_topology T) V))
       (subset_ext (box w.1) (preimage (λ z : ∏ i, Y i ↦ z j) U) (λ z ↦ (w.2.2 z).1) (λ z ↦ (w.2.2 z).2))
       (box_open T w.1 w.2.1)).
   - intros U u. apply (open_local (product_topology T)). intros x a.
-    refine '(PropTrunc_rec PropTrunc_isprop _ (u x a)). intros [[V v] [b s]].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ (u x a)). intros [[V v] [b s]].
     exact (local_intro (U := U) (finite_intersection_open (product_topology T) n
       (λ i ↦ preimage (λ z : ∏ j, Y j ↦ z i) (V i)) (λ i ↦ projection_continuous T i _ (v i))) b s).
 Defined.

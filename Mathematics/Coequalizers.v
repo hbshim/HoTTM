@@ -12,7 +12,7 @@ Definition rect_prop {A B} {f g : A → B} (P : Coequalizer A B f g → Type)
 Definition rec_eta_homotopy {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
   h ∼ Coequalizer.rec P (λ b ↦ h (Coequalizer.incl b)) (λ a ↦ ap h (Coequalizer.cocone a)).
 Proof.
-  unfold homotopy. refine '(Coequalizer.rect (λ z ↦ _ = _) (λ _ ↦ refl _) _). intro a. apply (eqv (lift_eq_between_maps_boundary _ _ _)).
+  unfold homotopy. refine '(Coequalizer.rect (λ z ↦ _ = _) (λ _ ↦ refl _) _). intro a. apply (Equiv.map (lift_eq_between_maps_boundary _ _ _)).
   exact (Eq.unit _ · Coequalizer.rec_beta_cocone P _ _ a · Eq.counit _)%_eq.
 Defined.
 
@@ -25,9 +25,9 @@ Definition restrict_map {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P
 Definition maps_equiv {A B} (f g : A → B) (P : Type) :
   (∑ k : B → P, ∏ a, k (f a)=k (g a)) ≃ (Coequalizer A B f g → P).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s ↦ Coequalizer.rec P s.1 s.2; QuasiInvertibleMap.inv := restrict_map;
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s ↦ Coequalizer.rec P s.1 s.2; QuasiInvertibleMap.inverse := restrict_map;
     QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ h ↦ (rec_eta h)⁻¹%_eq |}.
-  intros [k d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
+  intros [k d]. apply (Equiv.inverse (sigma_eq_equiv _ _)). refine '(@Sig.pair _ _ (refl _) _).
   rewrite <- (funext _ _). intro a. exact ((Coequalizer.rec_beta_cocone P k d a)⁻¹%_eq).
 Defined.
 
@@ -85,4 +85,4 @@ Definition total_incl {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B 
 
 Definition total_cocone {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) (a : A) (x : object_family d (f a)) (y : object_family d (g a))
   (q : relation_equiv d a x=y) : total_incl d (f a) x=total_incl d (g a) y :=
-  Sig.path (P:=family d) (@Coequalizer.cocone A B f g a) (transport_cocone d a x · q)%_eq.
+  Sig.eq_of_lift (P:=family d) (@Coequalizer.cocone A B f g a) (transport_cocone d a x · q)%_eq.

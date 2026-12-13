@@ -80,7 +80,7 @@ Section Computation.
     expect_unchanged constr:(s.2).
     expect_unchanged constr:(refl (named_map f a)).
     expect_unchanged constr:(id_equiv A).
-    expect_unchanged constr:(eqv e a).
+    expect_unchanged constr:(Equiv.map e a).
     expect_unchanged constr:(transport (fun X : Type => X) (ua e) a).
     refl.
   Qed.

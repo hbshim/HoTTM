@@ -22,12 +22,12 @@ a foundation declaration.
 | Path induction, transport, action of a function on a path | `Equality.eq_dom_rect`, `transport`, `ap` |
 | Inversion, concatenation, cancellation and involution | `Equality.Eq` |
 | Pointwise paths and evaluation | `Homotopy.homotopy` and `happly` |
-| Pairs, relation composition and split maps | `BasicTypes.Sig.Sig`, `Graphs.relation_composite`, `Homotopy.LeftInverse` and `RightInverse` |
-| Graph of an equivalence | `Common.equiv_to_param` uses `eqvInv`, `eqvUnit`, `eqvCounit` and `eqvRCoh` |
+| Pairs, relation composition and split maps | `BasicTypes.Sig.Sig`, `Graphs.relation_composite`, `Homotopy.LeftInverse.LeftInverse` and `RightInverse` |
+| Graph of an equivalence | `Common.equiv_to_param` uses `Equiv.inverse`, `Equiv.unit`, `Equiv.counit` and `Equiv.right_coherence` |
 | Equality of full relation records | `RelPaths.param44_ext` uses native sigma paths, contractibility of equivalence fibres and the forward map of `funext_equiv` |
 
 The comparison `A <->> B` used to reverse a function relation is a
-retraction `Σ (g : B → A), Homotopy.RightInverse g`. Its section `f`
+retraction `Σ (g : B → A), Homotopy.RightInverse.RightInverse g`. Its section `f`
 comes with precisely the law `g (f a) = a`. `flip_arguments` satisfies this contract
 by exchanging two arguments. In `Param_lemmas.v`, `RmmRK` proves the other
 graph inverse law for Map4. For a fixed input, its composite on paths sends
@@ -36,7 +36,7 @@ Right cancellation gives `l = refl`. This proof applies to higher paths too.
 
 ### Function and universe rules
 
-A generic function constructor accepts `FunextPath@{i j k}`. Its pointwise
+A generic function constructor accepts `funext_rule@{i j k}`. Its pointwise
 paths are in `j` and its function path is in `k`, with `i, j ≤ k`.
 Map4 additionally takes extensionality for the outer family and the native
 evaluation law. The bridge registers the internal forward function of `funext_equiv` and its evaluation law `happly_funext`.
@@ -50,7 +50,7 @@ The arrow and dependent-product generators instantiate each directional
 constructor with `coq.env.global`, then generalize the universes of the
 checked application. Based induction may need a fresh universe strictly
 above its motive. For a small universe `i`, the compiled
-`RelationPath@{i j}` and `RelationSection@{i j}` have just `i < j`.
+`relation_type_eq@{i j}` and `relation_transport_section@{i j}` have just `i < j`.
 `Map4.Has@{i}` and `id_Param44@{i}` have no constraints on `i`.
 The proof of `relation_path_equiv@{i j u}` uses a further fresh level
 with `j < u`.
@@ -60,7 +60,7 @@ above it, as checked by `UniverseTest.above_core_equality`.
 
 A full relation supplies a map, an inverse and both homotopies. HoTTM packages these data in `QuasiInvertibleMap` and
 adjointifies them and `ua` gives `relation_path`. In the other direction,
-`path_relation` transports the identity relation along a native path.
+`eq_relation` transports the identity relation along a native path.
 `relation_path_section` follows by path induction and `ua_unit`. The other
 section is more substantial. For a fixed relation, the first two Map4 fields
 are determined by the centers of its rows. The remaining fields choose points
@@ -71,7 +71,7 @@ with the given family, and uniqueness identifies both structure fields.
 
 `std/TypeWitness.v` packages the directional Map rules. Map2b uses the
 native relation path. Map3 also decodes a path by transport. Map4 additionally
-uses the proved section `path_relation (code A B r) = r`. The reverse rule
+uses the proved section `eq_relation (code A B r) = r`. The reverse rule
 inverts the native path and uses path involution in its section proof.
 
 At backend compilation, `elpi/generation/param-type.elpi` assembles each

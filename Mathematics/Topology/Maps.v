@@ -13,7 +13,7 @@ Definition continuity_at_points {X Y} (T : Topology X) (S : Topology Y) (f : X �
   continuous T S f ↔ (∏ x, continuous_at T S f x).
 Proof.
   refine '(_, _).
-  - intros c x V n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [G [g [a s]]].
+  - intros c x V n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [G [g [a s]]].
     exact (local_intro (U := preimage f V) (c G g) a (λ y ↦ s (f y))).
   - intros c V o. apply (open_local T). intros x a. exact (c x V (open_neighborhood S o a)).
 Defined.
@@ -25,7 +25,7 @@ Proof.
   refine '(_, _).
   - intros c V v. apply ptr. refine '(@Sig.pair _ _ (preimage f V) _).
     exact (c V v,(image_preimage f _ _).2 (subset_refl _)).
-  - intros h V v. refine '(PropTrunc_rec PropTrunc_isprop _ (h V v)). intros [U [u s]].
+  - intros h V v. refine '(PropTrunc_rec prop_trunc_is_prop _ (h V v)). intros [U [u s]].
     exact (neighborhood_upward ((image_preimage f U V).1 s) u).
 Defined.
 
@@ -36,29 +36,29 @@ Definition cocontinuous_reflects_open {X Y} {T : Topology X} {S : Topology Y} {f
   (onto : surjective f) (co : ∏ x, cocontinuous_at T S f x) (U : Subset Y)
   (o : is_open T (preimage f U)) : is_open S U.
 Proof.
-  apply (open_local S). intros y a. refine '(PropTrunc_rec PropTrunc_isprop _ (onto y)). intros [x p].
-  refine '(transport (λ t ↦ hProp.type (neighborhood S t U)) p _).
-  refine '(PropTrunc_rec PropTrunc_isprop _ (co x _ (open_neighborhood T o
-    (transport (λ t ↦ hProp.type (U t)) p⁻¹%_eq a)))). intros [V [v s]].
+  apply (open_local S). intros y a. refine '(PropTrunc_rec prop_trunc_is_prop _ (onto y)). intros [x p].
+  refine '(transport (λ t ↦ HProp.carrier (neighborhood S t U)) p _).
+  refine '(PropTrunc_rec prop_trunc_is_prop _ (co x _ (open_neighborhood T o
+    (transport (λ t ↦ HProp.carrier (U t)) p⁻¹%_eq a)))). intros [V [v s]].
   refine '(neighborhood_upward (U := V) (V := U) _ v). intros z b.
-  refine '(PropTrunc_rec (hProp.witness (U z)) _ (onto z)). intros [w e].
-  exact (transport (λ t ↦ hProp.type (U t)) e (s w (transport (λ t ↦ hProp.type (V t)) e⁻¹%_eq b))).
+  refine '(PropTrunc_rec (HProp.witness (U z)) _ (onto z)). intros [w e].
+  exact (transport (λ t ↦ HProp.carrier (U t)) e (s w (transport (λ t ↦ HProp.carrier (V t)) e⁻¹%_eq b))).
 Defined.
 
 Definition reflect_open_cocontinuous {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
   (inj : injective f) (reflects : ∏ V, is_open T (preimage f V) → is_open S V) (x : X) :
   cocontinuous_at T S f x.
 Proof.
-  intros U n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [G [g [a s]]].
+  intros U n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [G [g [a s]]].
   assert (p : preimage f (direct_image f G) = G).
   { apply subset_ext.
-    - intros y w. refine '(PropTrunc_rec (hProp.witness (G y)) _ w). intros [[z b] e].
-      exact (transport (λ t ↦ hProp.type (G t)) (inj z y e) b).
+    - intros y w. refine '(PropTrunc_rec (HProp.witness (G y)) _ w). intros [[z b] e].
+      exact (transport (λ t ↦ HProp.carrier (G t)) (inj z y e) b).
     - exact (image_intro f G). }
   apply ptr. refine '(@Sig.pair _ _ (direct_image f G) _). refine '(_, _).
-  - exact (open_neighborhood S (reflects _ (transport (λ V ↦ hProp.type (is_open T V)) p⁻¹%_eq g))
+  - exact (open_neighborhood S (reflects _ (transport (λ V ↦ HProp.carrier (is_open T V)) p⁻¹%_eq g))
       (image_intro f G x a)).
-  - intros y w. exact (s y (transport (λ V ↦ hProp.type (V y)) p w)).
+  - intros y w. exact (s y (transport (λ V ↦ HProp.carrier (V y)) p w)).
 Defined.
 
 Definition continuous_id {X} (T : Topology X) : continuous T T (id X) := λ _ o ↦ o.
@@ -82,7 +82,7 @@ Definition closed_preimages {X Y} {T : Topology X} {S : Topology Y} {f : X → Y
 Definition continuous_of_closed_preimages {X Y} {T : Topology X} {S : Topology Y}
   {f : X → Y} (c : ∏ V, closed S V → closed T (preimage f V)) : continuous T S f.
 Proof.
-  intros U o. exact (transport (λ V ↦ hProp.type (is_open T (preimage f V)))
+  intros U o. exact (transport (λ V ↦ HProp.carrier (is_open T (preimage f V)))
     (complement_involution U) (c _ (closed_complement S o))).
 Defined.
 
@@ -94,8 +94,8 @@ Definition closed_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
 Local Unset Polymorphic Inductive Cumulativity.
 Prod Inductive Homeomorphism {X Y : Type} (T : Topology X) (S : Topology Y) := {
   homeo_equiv : X ≃ Y;
-  homeo_continuous : continuous T S (eqv homeo_equiv);
-  homeo_inverse_continuous : continuous S T (eqvInv homeo_equiv)
+  homeo_continuous : continuous T S (Equiv.map homeo_equiv);
+  homeo_inverse_continuous : continuous S T (Equiv.inverse homeo_equiv)
 }.
 Export Homeomorphism (Homeomorphism(..), homeo_equiv_pred, homeo_continuous_pred).
 Notation homeo_equiv := Homeomorphism.homeo_equiv (only parsing).
@@ -113,7 +113,7 @@ Proof.
   refine '{| is_open := λ V ↦ is_open T (preimage f V); open_full := open_full T;
     open_meet := λ U V u v ↦ open_meet T u v; open_local := _ |}.
   intros U h. apply (open_local T). intros x a.
-  refine '(PropTrunc_rec PropTrunc_isprop _ (h (f x) a)). intros [V [v [b s]]].
+  refine '(PropTrunc_rec prop_trunc_is_prop _ (h (f x) a)). intros [V [v [b s]]].
   exact (local_intro (U := preimage f U) v b (λ y ↦ s (f y))).
 Defined.
 
@@ -133,7 +133,7 @@ Definition continuous_on_basis {X Y J} (T : Topology X) {S : Topology Y} {B : J 
 Proof.
   refine '((λ (c : continuous T S f) i ↦ c _ (basis_member_open base i)), _).
   intros h U u. apply (open_local T). intros x a.
-  refine '(PropTrunc_rec PropTrunc_isprop _ ((base U).1 u (f x) a)). intros [i [b s]].
+  refine '(PropTrunc_rec prop_trunc_is_prop _ ((base U).1 u (f x) a)). intros [i [b s]].
   exact (local_intro (U := preimage f U) (h i) b (λ z ↦ s (f z))).
 Defined.
 
@@ -142,9 +142,9 @@ Definition open_on_basis {X Y J} {T : Topology X} (S : Topology Y) {B : J → Su
 Proof.
   refine '((λ (o : open_map T S f) i ↦ o _ (basis_member_open base i)), _).
   intros h U u. apply (open_local S). intros y w.
-  refine '(PropTrunc_rec PropTrunc_isprop _ w). intros [[x a] p].
-  refine '(transport (λ t ↦ hProp.type (neighborhood S t (direct_image f U))) p _).
-  refine '(PropTrunc_rec PropTrunc_isprop _ ((base U).1 u x a)). intros [i [b s]].
+  refine '(PropTrunc_rec prop_trunc_is_prop _ w). intros [[x a] p].
+  refine '(transport (λ t ↦ HProp.carrier (neighborhood S t (direct_image f U))) p _).
+  refine '(PropTrunc_rec prop_trunc_is_prop _ ((base U).1 u x a)). intros [i [b s]].
   exact (local_intro (h i) (image_intro f (B i) x b)
     ((image_preimage f (B i) (direct_image f U)).2 (λ z v ↦ image_intro f U z (s z v)))).
 Defined.
@@ -156,7 +156,7 @@ Definition induced_topology {X Y} (S : Topology Y) (f : X → Y) : Topology X.
 Proof.
   apply (basis_topology (trace_basis S f)).
   - intro x. apply ptr.
-    refine '(@Sig.pair _ _ (@Sig.pair _ (λ V ↦ hProp.type (is_open S V)) full (open_full S)) One.pt).
+    refine '(@Sig.pair _ _ (@Sig.pair _ (λ V ↦ HProp.carrier (is_open S V)) full (open_full S)) One.pt).
   - intros [U u] [V v] x a b.
     refine '(basic_intro (trace_basis S f) (@Sig.pair _ _ (U ∩ V) (open_meet S u v))
       (a,b) (λ _ z ↦ z)).
@@ -170,12 +170,12 @@ Definition induced_universal {W X Y} (R : Topology W) (S : Topology Y) (f : X �
 Proof.
   refine '((λ c ↦ continuous_compose c (induced_continuous S f)), _).
   intros c U o. apply (open_local R). intros w a.
-  refine '(PropTrunc_rec PropTrunc_isprop _ (o (g w) a)). intros [[V v] [b t]].
+  refine '(PropTrunc_rec prop_trunc_is_prop _ (o (g w) a)). intros [[V v] [b t]].
   exact (local_intro (U := preimage g U) (c V v) b (λ z ↦ t (g z))).
 Defined.
 
 Definition subspace {X} (T : Topology X) (A : Subset X) :=
-  induced_topology T (@Sig.pr1 X (λ x ↦ hProp.type (A x))).
+  induced_topology T (@Sig.pr1 X (λ x ↦ HProp.carrier (A x))).
 
 Definition continuous_restriction {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
   (c : continuous T S f) (A : Subset X) : continuous (subspace T A) S (λ z ↦ f z.1) :=

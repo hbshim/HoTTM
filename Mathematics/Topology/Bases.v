@@ -2,14 +2,14 @@
 From HoTTM.Mathematics.Topology Require Export Spaces.
 Local Open Scope subset_scope.
 
-Definition basic_neighborhood {X J} (B : J → Subset X) (x : X) (U : Subset X) : hProp :=
+Definition basic_neighborhood {X J} (B : J → Subset X) (x : X) (U : Subset X) : HProp :=
   exists_merely (λ i ↦ B i x × (B i ⊆ U)).
 
 Definition basic_intro {X J} (B : J → Subset X) {x : X} {U : Subset X}
   (i : J) (a : B i x) (s : B i ⊆ U) : basic_neighborhood B x U :=
   ptr (@Sig.pair _ (λ j ↦ B j x × (B j ⊆ U)) i (a,s)).
 
-Definition basic_open {X J} (B : J → Subset X) (U : Subset X) : hProp :=
+Definition basic_open {X J} (B : J → Subset X) (U : Subset X) : HProp :=
   forall_hprop (λ x ↦ forall_hprop (λ _ : U x ↦ basic_neighborhood B x U)).
 
 Definition is_basis {X J} (T : Topology X) (B : J → Subset X) :=
@@ -22,9 +22,9 @@ Definition basic_union_spec {X J} (B : J → Subset X) (U : Subset X) (x : X) :
   basic_neighborhood B x U ↔ union_of_basic_subsets B U x.
 Proof.
   refine '(_, _).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [j [a s]].
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [j [a s]].
     exact (union_intro (λ i : ∑ k, B k ⊆ U ↦ B i.1) (j,s) x a).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [[j s] a]. exact (basic_intro B j a s).
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [[j s] a]. exact (basic_intro B j a s).
 Defined.
 
 Definition basis_union {X J} {T : Topology X} {B : J → Subset X} (base : is_basis T B) (U : Subset X) :
@@ -51,16 +51,16 @@ Section Generate.
   Definition basis_topology : Topology X.
   Proof.
     refine '{| is_open := basic_open B; open_full := _; open_meet := _; open_local := _ |}.
-    - intros x _. refine '(PropTrunc_rec PropTrunc_isprop _ (cover x)).
+    - intros x _. refine '(PropTrunc_rec prop_trunc_is_prop _ (cover x)).
       intros [i a]. exact (basic_intro B (U := full) i a (λ _ _ ↦ One.pt)).
     - intros U V u v x a.
-      refine '(PropTrunc_rec PropTrunc_isprop _ (u x a.1)). intros [i [b s]].
-      refine '(PropTrunc_rec PropTrunc_isprop _ (v x a.2)). intros [j [c t]].
-      refine '(PropTrunc_rec PropTrunc_isprop _ (refine_meet i j x b c)). intros [k [e r]].
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (u x a.1)). intros [i [b s]].
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (v x a.2)). intros [j [c t]].
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (refine_meet i j x b c)). intros [k [e r]].
       exact (basic_intro B (U := U ∩ V) k e (λ y z ↦ (s y (r y z).1,t y (r y z).2))).
     - intros U local x a.
-      refine '(PropTrunc_rec PropTrunc_isprop _ (local x a)). intros [V [v [b s]]].
-      refine '(PropTrunc_rec PropTrunc_isprop _ (v x b)). intros [i [e t]].
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (local x a)). intros [V [v [b s]]].
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (v x b)). intros [i [e t]].
       exact (basic_intro B i e (λ y z ↦ s y (t y z))).
   Defined.
 
@@ -70,8 +70,8 @@ End Generate.
 Definition basis_covers {X J} {T : Topology X} {B : J → Subset X} (base : is_basis T B) (x : X) :
   exists_merely (λ i ↦ B i x).
 Proof.
-  refine '(PropTrunc_rec PropTrunc_isprop _ ((base full).1 (open_full T) x One.pt)).
-  intros [i [a _]]. exact (ptr (@Sig.pair _ (λ j ↦ hProp.type (B j x)) i a)).
+  refine '(PropTrunc_rec prop_trunc_is_prop _ ((base full).1 (open_full T) x One.pt)).
+  intros [i [a _]]. exact (ptr (@Sig.pair _ (λ j ↦ HProp.carrier (B j x)) i a)).
 Defined.
 
 Definition basis_refines_meet {X J} {T : Topology X} {B : J → Subset X}
@@ -84,10 +84,10 @@ Definition basis_neighborhood {X J} {T : Topology X} {B : J → Subset X}
   neighborhood T x U ↔ basic_neighborhood B x U.
 Proof.
   refine '(_, _).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [V [v [a s]]].
-    refine '(PropTrunc_rec PropTrunc_isprop _ ((base V).1 v x a)). intros [i [b t]].
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [V [v [a s]]].
+    refine '(PropTrunc_rec prop_trunc_is_prop _ ((base V).1 v x a)). intros [i [b t]].
     exact (basic_intro B i b (λ y z ↦ s y (t y z))).
-  - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [i [a s]].
+  - intro n. refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [i [a s]].
     exact (local_intro (basis_member_open base i) a s).
 Defined.
 
@@ -111,7 +111,7 @@ Fixpoint finite_meet {X J} (S : J → Subset X) (m : FiniteMeet J) : Subset X :=
 Definition generated_topology {X J} (S : J → Subset X) : Topology X.
 Proof.
   apply (basis_topology (finite_meet S)).
-  - intro x. apply ptr. exact (@Sig.pair _ (λ m ↦ hProp.type (finite_meet S m x)) meet_unit One.pt).
+  - intro x. apply ptr. exact (@Sig.pair _ (λ m ↦ HProp.carrier (finite_meet S m x)) meet_unit One.pt).
   - intros i j x a b. exact (basic_intro (finite_meet S) (meet_pair i j) (a,b) (subset_refl _)).
 Defined.
 
@@ -136,7 +136,7 @@ Definition generated_least {X J} (T : Topology X) (S : J → Subset X)
   (o : ∏ j, is_open T (S j)) : coarser (generated_topology S) T.
 Proof.
   intros U u. apply (open_local T). intros x a.
-  refine '(PropTrunc_rec PropTrunc_isprop _ (u x a)). intros [m [b s]].
+  refine '(PropTrunc_rec prop_trunc_is_prop _ (u x a)). intros [m [b s]].
   exact (local_intro (finite_meet_open T S o m) b s).
 Defined.
 
