@@ -14,7 +14,7 @@ Definition local_intro {X} {B : Subset X → hProp} {U V : Subset X} {x : X}
 Definition local_rec {X} {B : Subset X → hProp} {U : Subset X} {x : X}
   (H : hProp) (k : ∏ V, B V → V x → (V ⊆ U) → H) : local_member B U x → H.
 Proof.
-  intro w. refine '(PropTrunc_rec (isprop H) _ w). intros [V [v [a s]]].
+  intro w. refine '(PropTrunc_rec (hProp.witness H) _ w). intros [V [v [a s]]].
   exact (k V v a s).
 Defined.
 
@@ -59,12 +59,12 @@ Proof.
   { exact (funext_equiv _ _ (λ U ↦ hprop_ext _ _ (f U,g U))). }
   clear f g. revert b n k. elim e using eq_dom_rect. intros b n k.
   assert (em : m = n).
-  { exact (isprop (forall_hprop (λ U ↦ forall_hprop (λ V ↦ forall_hprop
+  { exact (hProp.witness (forall_hprop (λ U ↦ forall_hprop (λ V ↦ forall_hprop
       (λ _ : O U ↦ forall_hprop (λ _ : O V ↦ O (U ∩ V)))))) m n). }
   assert (el : l = k).
-  { exact (isprop (forall_hprop (λ U : Subset X ↦ forall_hprop
+  { exact (hProp.witness (forall_hprop (λ U : Subset X ↦ forall_hprop
       (λ _ : ∏ x, U x → local_member O U x ↦ O U))) l k). }
-  exact (ap (λ t ↦ Build_Topology X O t m l) (isprop (O full) a b) ·
+  exact (ap (λ t ↦ Build_Topology X O t m l) (hProp.witness (O full) a b) ·
          ap (λ t ↦ Build_Topology X O b t l) em · ap (Build_Topology X O b n) el)%_eq.
 Defined.
 
@@ -89,7 +89,7 @@ Proof.
   intros U h. apply (unions (λ V ↦ and (O V) (V ⊆ U)) U (λ _ i ↦ i.1)). intro x. refine '(_, _).
   - intro a. refine '(PropTrunc_rec PropTrunc_isprop _ (h x a)). intros [V [v [b s]]].
     exact (ptr (@Sig.pair _ (λ W : Subset X ↦ (O W × (W ⊆ U)) × W x) V ((v,s),b))).
-  - intro a. refine '(PropTrunc_rec (isprop (U x)) _ a). intros [V [[v s] b]]. exact (s x b).
+  - intro a. refine '(PropTrunc_rec (hProp.witness (U x)) _ a). intros [V [[v s] b]]. exact (s x b).
 Defined.
 
 Definition closed {X} (T : Topology X) (A : Subset X) := is_open T (complement A).
@@ -160,7 +160,7 @@ Proof.
   refine '{| is_open := λ U ↦ forall_hprop (λ x ↦ forall_hprop (λ _ : U x ↦
     forall_hprop (λ y ↦ U y))); open_full := λ _ _ _ ↦ One.pt;
     open_meet := λ U V a b x w y ↦ (a x w.1 y,b x w.2 y); open_local := _ |}.
-  intros U cover x a y. refine '(PropTrunc_rec (isprop (U y)) _ (cover x a)).
+  intros U cover x a y. refine '(PropTrunc_rec (hProp.witness (U y)) _ (cover x a)).
   intros [V [v [b s]]]. exact (s y (v x b y)).
 Defined.
 
@@ -174,21 +174,21 @@ Proof.
   - intro o. elim (l (exists_merely (λ x ↦ U x))) using Sum.Sum_rect.
     + intro w. apply ptr. apply Sum.inr. apply subset_ext.
       * exact (λ _ _ ↦ One.pt).
-      * intros x _. refine '(PropTrunc_rec (isprop (U x)) _ w). intros [y a]. exact (o y a x).
+      * intros x _. refine '(PropTrunc_rec (hProp.witness (U x)) _ w). intros [y a]. exact (o y a x).
     + intro n. apply ptr. apply Sum.inl. apply subset_ext.
-      * intros x a. exact (n (ptr (@Sig.pair _ (λ y ↦ hprop (U y)) x a))).
+      * intros x a. exact (n (ptr (@Sig.pair _ (λ y ↦ hProp.type (U y)) x a))).
       * exact (λ _ ↦ initial_to _).
-  - intro w. refine '(PropTrunc_rec (isprop (is_open (indiscrete X) U)) _ w). intros [p|p].
-    + exact (transport (λ V ↦ hprop (is_open (indiscrete X) V)) p⁻¹%_eq (open_empty _)).
-    + exact (transport (λ V ↦ hprop (is_open (indiscrete X) V)) p⁻¹%_eq (open_full _)).
+  - intro w. refine '(PropTrunc_rec (hProp.witness (is_open (indiscrete X) U)) _ w). intros [p|p].
+    + exact (transport (λ V ↦ hProp.type (is_open (indiscrete X) V)) p⁻¹%_eq (open_empty _)).
+    + exact (transport (λ V ↦ hProp.type (is_open (indiscrete X) V)) p⁻¹%_eq (open_full _)).
 Defined.
 
 Definition indiscrete_singleton_implies_lem@{a t +}
   (two_opens : ∏ U : Subset One, is_open (indiscrete One) U → merely@{a t _} ((U = empty) + (U = full))) : LEM.
 Proof.
   intro P. pose (U := λ _ : One ↦ P).
-  refine '(PropTrunc_rec (isprop (isDec P)) _ (two_opens U (λ _ a _ ↦ a))). intros [e|e].
-  - apply Sum.inr. exact (transport (λ V ↦ hprop (V One.pt)) e).
-  - apply Sum.inl. exact (transport (λ V ↦ hprop (V One.pt)) e⁻¹%_eq One.pt).
+  refine '(PropTrunc_rec (hProp.witness (isDec P)) _ (two_opens U (λ _ a _ ↦ a))). intros [e|e].
+  - apply Sum.inr. exact (transport (λ V ↦ hProp.type (V One.pt)) e).
+  - apply Sum.inl. exact (transport (λ V ↦ hProp.type (V One.pt)) e⁻¹%_eq One.pt).
 Defined.
 

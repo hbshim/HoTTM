@@ -35,7 +35,7 @@ The new HoTTM-specific components in this subtree are
 `elpi/generation/funext.elpi`, `elpi/inductives/polymorphic.elpi`,
 `tests/inductives/{registered_product,derive_registered_product,polymorphic}.v`, `std/TypeWitness.v`,
 `std/RelPaths.v`, and this notice. HoTTM owns the foundations in
-`Foundation/`, the registrations in `Infra/Trocq/Bridge.v`, and the
+`Foundation/`, the registrations in `Infra/TrocqBridge.v`, and the
 integration regressions in `Tests/Trocq/` at the parent repository root.
 The parent build supplies the toolchain and installation prefix. Standalone
 opam package manifests were removed. The earlier adaptation removed the external

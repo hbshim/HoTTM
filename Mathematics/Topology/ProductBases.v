@@ -115,7 +115,7 @@ Proof.
   apply topology_ext.
   - apply (initial_weakest _ T _). intros j U u.
     pose (w := finite_cylinder_box n Y T j U u).
-    exact (transport (λ V ↦ hprop (is_open (box_topology T) V))
+    exact (transport (λ V ↦ hProp.type (is_open (box_topology T) V))
       (subset_ext (box w.1) (preimage (λ z : ∏ i, Y i ↦ z j) U) (λ z ↦ (w.2.2 z).1) (λ z ↦ (w.2.2 z).2))
       (box_open T w.1 w.2.1)).
   - intros U u. apply (open_local (product_topology T)). intros x a.

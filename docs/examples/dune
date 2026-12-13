@@ -10,8 +10,7 @@
  (name HoTTM.docs.examples)
  (modules Manual TrocqGuide)
  (theories HoTTM)
- (rocqdep_flags (:standard -exclude-dir Core))
- (flags (:standard -exclude-dir Core -noinit)))
+ (flags (:standard -noinit)))
 
 (rule
  (alias runtest)

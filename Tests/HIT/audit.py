@@ -18,20 +18,16 @@ MOR = "FreeEqGrpd.mor"
 BETA = "FreeEqGrpd_compt1"
 UNIVALENCE = {"ua", "ua_unit", "ua_counit", "ua_right_coherence"}
 
-def loadpath(*, kernel=False):
+def loadpath():
     root = Path(os.environ.get("DUNE_BUILD_DIR", "_build")).resolve() / "default"
-    result = [] if kernel else ["-exclude-dir", "Core"]
-    result.extend(["-R", str(root), "HoTTM"])
-    for src, name in [("Infra/Core", "Infra"),
-                      ("Tests/HIT", "HITTests")]:
-        result.extend(["-Q", str(root / src), "HoTTM." + name])
-    return result
+    return ["-R", str(root), "HoTTM", "-Q", str(root / "Tests/HIT"), "HoTTM.HITTests"]
+
 
 def check_kernel(evidence):
     modules = ["HoTTM.Foundation", "HoTTM.HITTests.InputGraph",
                "HoTTM.HITTests.Elimination", "HoTTM.HITTests.Protection", "HoTTM.Tests.Integration.HigherInductives",
                "HoTTM.Tests.Integration.FoundationalInterfaces"]
-    command = ["rocq", "check", "-silent", "-o", *loadpath(kernel=True), *modules]
+    command = ["rocq", "check", "-silent", "-o", *loadpath(), *modules]
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if result.returncode or "CONTEXT SUMMARY" not in result.stdout:
         raise RuntimeError(result.stdout)

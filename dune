@@ -1,13 +1,12 @@
-(dirs :standard \ vendor)
+(dirs :standard \ vendor bak)
 (include_subdirs qualified)
 
 (rocq.theory
  (name HoTTM)
  (modules :standard \ TrocqTest)
  (plugins HoTTM.ua HoTTM.predicates HoTTM.hits)
- (theories Ltac2 HoTTM.Infra elpi_elpi elpi Trocq)
- (rocqdep_flags (:standard -exclude-dir Core))
- (flags (:standard -exclude-dir Core -emacs -noinit -bytecode-compiler yes)))
+ (theories Ltac2 HoTTM.Infra.Tactics elpi_elpi elpi Trocq)
+ (flags (:standard -emacs -noinit -bytecode-compiler yes)))
 
 ; rocq dep reports absolute Findlib paths for an external build directory.
 ; Build the native archives before Dune exposes their package metadata.

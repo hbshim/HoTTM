@@ -12,10 +12,8 @@ echo "Isolated Trocq build: $work"
 
 printf '%s\n' "$bootstrap_sources" | rsync -a --files-from=- ./ "$work/"
 rsync -aR Makefile dune dune-project tools/live-build.py \
-  Infra/dune Infra/Tactics.v Infra/Core/dune Infra/Core/*.v \
-  Infra/HIT/plugin/dune Infra/HIT/plugin/*.mlg Infra/HIT/plugin/*.ml \
-  Infra/Predicates/plugin/dune Infra/Predicates/plugin/*.mlg Infra/Predicates/plugin/*.ml \
-  Infra/Trocq/Bridge.v Infra/Trocq/plugin/dune Infra/Trocq/plugin/*.mlg Infra/Trocq/plugin/*.ml \
+  Infra/Tactics/dune Infra/TrocqBridge.v \
+  Infra/plugin/dune Infra/plugin/*.mlg Infra/plugin/*.ml \
   Tests/Trocq/*.v Tests/Trocq/Frozen/*.v Tests/Integration/Predicates.v Tests/Integration/InverseStructures.v \
   Tests/Integration/check-predicate-state.py \
   Tests/Trocq/*.py Tests/Trocq/check-kernel.sh Tests/Trocq/audit/*.mlg "$work/"
@@ -44,7 +42,7 @@ unset COQPATH
 dune build --root . --build-dir _build-local @Tests/Trocq/default \
   Tests/Integration/Predicates.vo Tests/Integration/InverseStructures.vo
 rocq check -silent -Q _build-local/default/Foundation HoTTM.Foundation \
-  -Q _build-local/default/Infra HoTTM.Infra -Q _build-local/default/Infra/Core HoTTM.Infra \
+  -Q _build-local/default/Infra HoTTM.Infra \
   -Q _build-local/default/Tests/Integration HoTTM.Tests.Integration \
   HoTTM.Tests.Integration.Predicates HoTTM.Tests.Integration.InverseStructures
 python3 Tests/Integration/check-predicate-state.py
@@ -61,7 +59,7 @@ echo "Verified same-path Elpi handoff and Trocq reuse. Report: $reports/backend-
 
 # Only this disposable source tree gets the alternate name. A newly started
 # editor must rebuild the native generator before it processes the declaration.
-generator=Infra/Predicates/plugin/derive_predicates.ml
+generator=Infra/plugin/derive_inductive_predicates.ml
 sed 's/Id.of_string "pred"/Id.of_string "reload_probe"/' "$generator" > "$work/probe.ml.tmp"
 mv "$work/probe.ml.tmp" "$generator"
 cat > "$reports/PluginReload.v" <<'ROCQ'

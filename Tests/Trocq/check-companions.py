@@ -6,7 +6,7 @@ import tempfile
 
 from audit_contexts import HOTTM_LOAD_PATH, REPORTS, ROOT
 
-IMPORTS = """From HoTTM.Infra.Trocq Require Import Bridge.
+IMPORTS = """From HoTTM.Infra Require Import TrocqBridge.
 From HoTTM.Foundation Require Import Equivalence.
 """
 UNDO = """Univalence Definition replay {A B : Type} (e : A ≃ B) : A = B.

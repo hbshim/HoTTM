@@ -37,12 +37,12 @@ Definition cocontinuous_reflects_open {X Y} {T : Topology X} {S : Topology Y} {f
   (o : is_open T (preimage f U)) : is_open S U.
 Proof.
   apply (open_local S). intros y a. refine '(PropTrunc_rec PropTrunc_isprop _ (onto y)). intros [x p].
-  refine '(transport (λ t ↦ hprop (neighborhood S t U)) p _).
+  refine '(transport (λ t ↦ hProp.type (neighborhood S t U)) p _).
   refine '(PropTrunc_rec PropTrunc_isprop _ (co x _ (open_neighborhood T o
-    (transport (λ t ↦ hprop (U t)) p⁻¹%_eq a)))). intros [V [v s]].
+    (transport (λ t ↦ hProp.type (U t)) p⁻¹%_eq a)))). intros [V [v s]].
   refine '(neighborhood_upward (U := V) (V := U) _ v). intros z b.
-  refine '(PropTrunc_rec (isprop (U z)) _ (onto z)). intros [w e].
-  exact (transport (λ t ↦ hprop (U t)) e (s w (transport (λ t ↦ hprop (V t)) e⁻¹%_eq b))).
+  refine '(PropTrunc_rec (hProp.witness (U z)) _ (onto z)). intros [w e].
+  exact (transport (λ t ↦ hProp.type (U t)) e (s w (transport (λ t ↦ hProp.type (V t)) e⁻¹%_eq b))).
 Defined.
 
 Definition reflect_open_cocontinuous {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
@@ -52,13 +52,13 @@ Proof.
   intros U n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [G [g [a s]]].
   assert (p : preimage f (direct_image f G) = G).
   { apply subset_ext.
-    - intros y w. refine '(PropTrunc_rec (isprop (G y)) _ w). intros [[z b] e].
-      exact (transport (λ t ↦ hprop (G t)) (inj z y e) b).
+    - intros y w. refine '(PropTrunc_rec (hProp.witness (G y)) _ w). intros [[z b] e].
+      exact (transport (λ t ↦ hProp.type (G t)) (inj z y e) b).
     - exact (image_intro f G). }
   apply ptr. refine '(@Sig.pair _ _ (direct_image f G) _). refine '(_, _).
-  - exact (open_neighborhood S (reflects _ (transport (λ V ↦ hprop (is_open T V)) p⁻¹%_eq g))
+  - exact (open_neighborhood S (reflects _ (transport (λ V ↦ hProp.type (is_open T V)) p⁻¹%_eq g))
       (image_intro f G x a)).
-  - intros y w. exact (s y (transport (λ V ↦ hprop (V y)) p w)).
+  - intros y w. exact (s y (transport (λ V ↦ hProp.type (V y)) p w)).
 Defined.
 
 Definition continuous_id {X} (T : Topology X) : continuous T T (id X) := λ _ o ↦ o.
@@ -82,7 +82,7 @@ Definition closed_preimages {X Y} {T : Topology X} {S : Topology Y} {f : X → Y
 Definition continuous_of_closed_preimages {X Y} (d : DNE) {T : Topology X} {S : Topology Y}
   {f : X → Y} (c : ∏ V, closed S V → closed T (preimage f V)) : continuous T S f.
 Proof.
-  intros U o. exact (transport (λ V ↦ hprop (is_open T (preimage f V)))
+  intros U o. exact (transport (λ V ↦ hProp.type (is_open T (preimage f V)))
     (complement_involution d U) (c _ (closed_complement d S o))).
 Defined.
 
@@ -143,7 +143,7 @@ Proof.
   refine '((λ (o : open_map T S f) i ↦ o _ (basis_member_open base i)), _).
   intros h U u. apply (open_local S). intros y w.
   refine '(PropTrunc_rec PropTrunc_isprop _ w). intros [[x a] p].
-  refine '(transport (λ t ↦ hprop (neighborhood S t (direct_image f U))) p _).
+  refine '(transport (λ t ↦ hProp.type (neighborhood S t (direct_image f U))) p _).
   refine '(PropTrunc_rec PropTrunc_isprop _ ((base U).1 u x a)). intros [i [b s]].
   exact (local_intro (h i) (image_intro f (B i) x b)
     ((image_preimage f (B i) (direct_image f U)).2 (λ z v ↦ image_intro f U z (s z v)))).
@@ -156,7 +156,7 @@ Definition induced_topology {X Y} (S : Topology Y) (f : X → Y) : Topology X.
 Proof.
   apply (basis_topology (trace_basis S f)).
   - intro x. apply ptr.
-    refine '(@Sig.pair _ _ (@Sig.pair _ (λ V ↦ hprop (is_open S V)) full (open_full S)) One.pt).
+    refine '(@Sig.pair _ _ (@Sig.pair _ (λ V ↦ hProp.type (is_open S V)) full (open_full S)) One.pt).
   - intros [U u] [V v] x a b.
     refine '(basic_intro (trace_basis S f) (@Sig.pair _ _ (U ∩ V) (open_meet S u v))
       (a,b) (λ _ z ↦ z)).
@@ -175,7 +175,7 @@ Proof.
 Defined.
 
 Definition subspace {X} (T : Topology X) (A : Subset X) :=
-  induced_topology T (@Sig.pr1 X (λ x ↦ hprop (A x))).
+  induced_topology T (@Sig.pr1 X (λ x ↦ hProp.type (A x))).
 
 Definition continuous_restriction {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
   (c : continuous T S f) (A : Subset X) : continuous (subspace T A) S (λ z ↦ f z.1) :=

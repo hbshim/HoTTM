@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -22,7 +23,7 @@ SIG_GOAL = """Goal forall (w : ∑ x : A, B x), w = w.
   intro w. sig_eq_elim. exact (refl _, refl _).
 Qed.
 """
-NO_SCHEMES = """From HoTTM.Infra Require Import Tactics.
+NO_SCHEMES = """From HoTTM.Infra.Tactics Require Import All.
 Unset Elimination Schemes.
 Inductive eq {A : Type} : forall (x y : A), Type := refl (x : A) : eq x x.
 Goal forall (A : Type) (x y : A) (p : eq x y), eq x y.
@@ -70,11 +71,17 @@ def main():
             run(["repl", *flags, "-topfile", source], env,
                 script=source.read_text() + "\nQuit.\n", expect=expect)
 
-        compile_source(ROOT / "Infra/Tactics.v", infra)
+        tactics = infra / "Tactics"
+        tactics.mkdir()
+        bootstrap = subprocess.check_output(
+            [sys.executable, ROOT / "tools/live-build.py", "--print-bootstrap-sources"], text=True)
+        for path in bootstrap.splitlines():
+            if path.startswith("Infra/Tactics/"):
+                compile_source(ROOT / path, tactics)
         fixture = compile_source(TESTS / "TacticAvailability.v", tests)
         interactive(fixture, expect=("Unavailable declaration: HoTTM.Foundation.Equality.eq.",
                                      "HoTTM.Tests.Integration.TacticAvailability.apA."))
-        run(["repl", *flags], env, script="""From HoTTM.Infra Require Import Tactics.
+        run(["repl", *flags], env, script="""From HoTTM.Infra.Tactics Require Import All.
 Require HoTTM.Tests.Integration.TacticAvailability.
 Ltac2 Eval let _ := TacticEnv.term
   [@HoTTM; @Tests; @Integration; @TacticAvailability; @Outer; @Inner; @local_type] in ().
@@ -95,7 +102,7 @@ Quit.
         source = ROOT / "Foundation"
         for name in ("Notations.v", "BasicTypes.v"):
             compile_source(source / name, core)
-        for name in ("Datatypes.v", "Number.v", "DecimalDigits.v", "HexadecimalDigits.v"):
+        for name in ("Datatypes.v", "RocqNumberBridge.v"):
             compile_source(ROOT / "Infra" / name, infra)
 
         # Exercise cancel_concat on identical goals on either side of the production ap.

@@ -21,12 +21,24 @@ End Squares.
 
 Section Relations.
   Context {A B C : Type} (R : PropRelation A B) (S : PropRelation B C).
-  Definition composite_is_prop a c : hprop_pred (rel_comp R S a c) := isprop _.
+  Definition composite_is_prop a c : isProp (rel_comp R S a c) := hProp.witness _.
   Definition compose_at {a b c} (r : R a b) (s : S b c) : rel_comp R S a c :=
     rel_comp_intro r s.
   Definition compose_into_prop a c (P : hProp) (f : ∏ b, R a b → S b c → P) :
     rel_comp R S a c → P := rel_comp_rec P f.
 End Relations.
+
+Section Density.
+  Context {A : Type} (R : Relation A A).
+
+  Example mere_density_condition :
+    MerelyDenseRelation.pred R = (∏ x z, R x z → PropTrunc (∑ y, R x y × R y z)) := refl _.
+  Example chosen_midpoint_computes (d : DenseRelation.pred R) x z (r : R x z) :
+    density_implies_mere_density R d x z r = ptr (d x z r) := refl _.
+  Example midpoint_choices_agree (d e : DenseRelation.pred R) :
+    density_implies_mere_density R d = density_implies_mere_density R e :=
+    mere_density_is_prop R _ _.
+End Density.
 
 Section QuotientProjection.
   Context (A B : Type) (setA : isSet A).
@@ -58,7 +70,7 @@ Definition small_prop_trunc@{u |} (A : Type@{u}) : Type@{u} := PropTrunc A.
 Definition small_set_trunc@{u i j | u < i, i < j} (A : Type@{u}) : Type@{u} := SetTrunc@{u i j} A.
 Definition small_quotient@{u i j | u < i, i < j} {A : Type@{u}} (R : A → A → Type@{u}) : Type@{u} :=
   SetQuotient R.
-Definition prop_trunc_judgmental {A B} (h : hprop_pred B) (f : A → B) (x : A) :
+Definition prop_trunc_judgmental {A B} (h : isProp B) (f : A → B) (x : A) :
   PropTrunc_rec h f (ptr x) = f x := refl _.
 Definition set_trunc_judgmental {A B} (h : isSet B) (f : A → B) (x : A) :
   SetTrunc_rec h f (str x) = f x := refl _.
@@ -67,10 +79,10 @@ Example set_trunc_path_at_reflexivity (A : Type) (a : A) :
 
 Section QuotientEffectiveness.
   Context {A : Type} (R : PropRelation A A)
-    (e : Equivalence (λ x y ↦ hprop (R x y))).
+    (e : EquivalenceRelation.relation_pred (λ x y ↦ hProp.type (R x y))).
   Example effective_at_reflexivity (a : A) :
     (quotient_effective R e a a).1 (refl (quot a)) =
-    reflexivity (eqv_refl e) a := refl _.
+    e.1 a := refl _.
   Example effective_on_relation (a b : A) (r : R a b) :
     (quotient_effective R e a b).2 r = Quotient.cocone r := refl _.
 End QuotientEffectiveness.
@@ -89,6 +101,6 @@ Section KernelImage.
   Example projected_kernel_class (a : A) :
     quotient_factor_map h f kernel (λ x y ↦ id (f x=f y)) (quot a) = f a := refl _.
   Example kernel_projection_embeds (b : B) :
-    hprop_pred (Fiber.Fiber (quotient_factor_map h f kernel (λ x y ↦ id (f x=f y))) b) :=
+    isProp (Fiber.Fiber (quotient_factor_map h f kernel (λ x y ↦ id (f x=f y))) b) :=
     quotient_factor_embedding h f kernel (λ x y ↦ id (f x=f y)) (λ x y ↦ id (f x=f y)) b.
 End KernelImage.

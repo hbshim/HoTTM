@@ -43,7 +43,7 @@ Definition interior_fixed {X} {T : Topology X} (I : Interiors T) (U : Subset X) 
   is_open T U ↔ (interior I U = U).
 Proof.
   refine '((λ o ↦ subset_ext _ _ (interior_below I U) (interior_greatest I o (subset_refl U))), _).
-  intro p. exact (transport (λ V ↦ hprop (is_open T V)) p (interior_open I U)).
+  intro p. exact (transport (λ V ↦ hProp.type (is_open T V)) p (interior_open I U)).
 Defined.
 
 Definition interior_idempotent {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
@@ -69,8 +69,8 @@ Definition discrete_interiors (X : Type) : Interiors (discrete X) :=
 Definition interiors_from_small_neighborhoods@{x p o +} {X : Type@{x}} (T : Topology@{x o p _ _ _ _ _ _ _} X)
   (small : ∏ (A : Subset@{x p} X) x, Small@{p _ _} (neighborhood T x A)) : Interiors T.
 Proof.
-  refine '{| interior := λ A x ↦ Build_hProp (small_carrier (small A x)) _; interior_spec := _ |}.
-  - intros a b. apply (equiv_injective (small_equiv (small A x))). apply (isprop (neighborhood T x A)).
+  refine '{| interior := λ A x ↦ {| hProp.type := small_carrier (small A x); hProp.witness := _ |}; interior_spec := _ |}.
+  - intros a b. apply (equiv_injective (small_equiv (small A x))). apply (hProp.witness (neighborhood T x A)).
   - intros A x. exact (eqv (small_equiv (small A x)),eqvInv (small_equiv (small A x))).
 Defined.
 
@@ -85,12 +85,12 @@ Definition classical_interiors {X} (l : LEM) (T : Topology X) : Interiors T :=
 Definition closed_join {X} (T : Topology X) {A B : Subset X}
   (a : closed T A) (b : closed T B) : closed T (A ∪ B).
 Proof.
-  exact (transport (λ U ↦ hprop (is_open T U)) (not_join A B)⁻¹%_eq (open_meet T a b)).
+  exact (transport (λ U ↦ hProp.type (is_open T U)) (not_join A B)⁻¹%_eq (open_meet T a b)).
 Defined.
 
 Definition closed_complement {X} (d : DNE) (T : Topology X) {U : Subset X}
   (u : is_open T U) : closed T (complement U).
-Proof. exact (transport (λ V ↦ hprop (is_open T V)) (complement_involution d U)⁻¹%_eq u). Defined.
+Proof. exact (transport (λ V ↦ hProp.type (is_open T V)) (complement_involution d U)⁻¹%_eq u). Defined.
 
 (** Intersection of all small closed supersets, in the universe of that quantification. *)
 Definition in_closure {X} (T : Topology X) (A : Subset X) (x : X) : hProp :=
@@ -128,7 +128,7 @@ Definition closure_fixed {X} (d : DNE) {T : Topology X} (I : Interiors T) (V : S
   closed T V ↔ (closure I V = V).
 Proof.
   refine '((λ v ↦ subset_ext _ _ (closure_least d I v (subset_refl V)) (closure_above I V)), _).
-  intro p. exact (transport (λ A ↦ hprop (closed T A)) p (closure_closed d I V)).
+  intro p. exact (transport (λ A ↦ hProp.type (closed T A)) p (closure_closed d I V)).
 Defined.
 
 Definition closure_idempotent {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
@@ -148,7 +148,7 @@ Proof.
     intros x w. refine '(PropTrunc_rec PropTrunc_isprop _ w). intros [a|b].
     + exact (ptr (Sum.inl (closure_above I A x a))).
     + exact (ptr (Sum.inr (closure_above I B x b))).
-  - intros x w. refine '(PropTrunc_rec (isprop (closure I (A ∪ B) x)) _ w). intros [a|b].
+  - intros x w. refine '(PropTrunc_rec (hProp.witness (closure I (A ∪ B) x)) _ w). intros [a|b].
     + exact (closure_monotone I (A := A) (B := A ∪ B) (λ _ t ↦ ptr (Sum.inl t)) x a).
     + exact (closure_monotone I (A := B) (B := A ∪ B) (λ _ t ↦ ptr (Sum.inr t)) x b).
 Defined.

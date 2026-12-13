@@ -71,7 +71,7 @@ Definition basis_covers {X J} {T : Topology X} {B : J → Subset X} (base : is_b
   exists_merely (λ i ↦ B i x).
 Proof.
   refine '(PropTrunc_rec PropTrunc_isprop _ ((base full).1 (open_full T) x One.pt)).
-  intros [i [a _]]. exact (ptr (@Sig.pair _ (λ j ↦ hprop (B j x)) i a)).
+  intros [i [a _]]. exact (ptr (@Sig.pair _ (λ j ↦ hProp.type (B j x)) i a)).
 Defined.
 
 Definition basis_refines_meet {X J} {T : Topology X} {B : J → Subset X}
@@ -111,7 +111,7 @@ Fixpoint finite_meet {X J} (S : J → Subset X) (m : FiniteMeet J) : Subset X :=
 Definition generated_topology {X J} (S : J → Subset X) : Topology X.
 Proof.
   apply (basis_topology (finite_meet S)).
-  - intro x. apply ptr. exact (@Sig.pair _ (λ m ↦ hprop (finite_meet S m x)) meet_unit One.pt).
+  - intro x. apply ptr. exact (@Sig.pair _ (λ m ↦ hProp.type (finite_meet S m x)) meet_unit One.pt).
   - intros i j x a b. exact (basic_intro (finite_meet S) (meet_pair i j) (a,b) (subset_refl _)).
 Defined.
 

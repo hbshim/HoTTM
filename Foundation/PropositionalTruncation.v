@@ -72,15 +72,54 @@ Definition PropTrunc_rec@{a b t +} {A: Type@{a}} {B: Type@{b}}
   (h: ∏ (x y: B), x = y) (f : A → B): (PropTrunc@{t} A → B) :=
     PropTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.
 
+Prod Inductive MerelyDenseRelation {A : Type} := {
+  relation : Relation A A;
+  witness : density_with_truncated_midpoints PropTrunc relation
+}.
+Arguments MerelyDenseRelation.Build_MerelyDenseRelation {A} _ _.
+Arguments MerelyDenseRelation.relation_pred {A} _.
+Arguments MerelyDenseRelation.pred {A} _.
+
+Lemma mere_density_is_prop {A : Type} (R : Relation A A) :
+  isProp (MerelyDenseRelation.pred R).
+Proof. exact (density_with_truncated_midpoints_is_prop PropTrunc (@PropTrunc_isprop) R). Defined.
+
+Theorem density_implies_mere_density {A : Type} (R : Relation A A) :
+  DenseRelation.pred R → MerelyDenseRelation.pred R.
+Proof. intros d x z r. exact (ptr (d x z r)). Defined.
+
+Univalence Theorem density_eq_mere_density {A : Type} (R : Relation A A)
+  (unique : ∏ (x z : A), R x z → isProp (∑ y : A, R x y × R y z)) :
+  DenseRelation.pred R = MerelyDenseRelation.pred R.
+Proof.
+  ua. equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := density_implies_mere_density R;
+             QuasiInvertibleMap.inv := λ d x z r ↦ PropTrunc_rec (unique x z r) (id _) (d x z r);
+             QuasiInvertibleMap.unit := λ d ↦ refl d;
+             QuasiInvertibleMap.counit := λ d ↦ mere_density_is_prop R _ d |}.
+Defined.
+
+(* A refutation of a direct edge can be obtained by eliminating its mere
+   factorization into the empty type. *)
+Theorem merely_dense_antitransitive_iff_empty {A : Type} (R : Relation A A)
+  (d : MerelyDenseRelation.pred R) :
+  AntiTransitiveRelation.pred R ↔ (∏ x z : A, ¬ (R x z)).
+Proof.
+  refine '(_, _).
+  - intros a x z r.
+    exact (PropTrunc_rec (hProp.witness hPropZero) (λ w ↦ a x z w r) (d x z r)).
+  - intros empty x z w. exact (empty x z).
+Defined.
+
 Definition PropTrunc_ump@{a b l r h t +} {A: Type@{a}} {B: Type@{b}}
   (prop: ∏ (x y:B), x = y) : Equiv@{l r h} (PropTrunc@{t} A → B) (A → B) :=
   qinvmap_to_equiv {|
-      qim_map := λ k a ↦ k (ptr a);
-      qim_inv := @PropTrunc_rec@{a b t l} A B prop;
-      qim_unit := λ k ↦
+      QuasiInvertibleMap.map := λ k a ↦ k (ptr a);
+      QuasiInvertibleMap.inv := @PropTrunc_rec@{a b t l} A B prop;
+      QuasiInvertibleMap.unit := λ k ↦
                     funext_equiv _ _ (λ z ↦
                                         prop (k z)
                                         (@PropTrunc_rec@{a b t l} A B prop
                                            (λ a ↦ k (ptr a)) z));
-      qim_counit := λ f ↦ refl f
+      QuasiInvertibleMap.counit := λ f ↦ refl f
     |}.

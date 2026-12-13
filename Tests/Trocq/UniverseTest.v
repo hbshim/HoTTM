@@ -34,7 +34,7 @@ Section MissingProof.
 End MissingProof.
 
 Fail Trocq Register RelationPaths relation_path relation_path_section.
-Require Import HoTTM.Infra.Trocq.Bridge.
+Require Import HoTTM.Infra.TrocqBridge.
 
 (* Both projections compute to the specified native maps. *)
 Section NativeInterface.

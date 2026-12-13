@@ -161,16 +161,15 @@
               (goto-char start)
               (search-forward "type := _") (delete-char -1) (insert "One")
               (search-forward "relation := _") (delete-char -1) (insert "@eq One")))
-          (insert ").\nexact (fun x => refl x).\nDefined.\nGoal Asymmetric_Relation.\nProof.\n")
+          (insert ").\nexact (fun x => refl x).\nDefined.\nGoal @AsymmetricRelation One.\nProof.\n")
           (hottm-pg-structure-test--process)
           (insert "refine '(")
           (let ((start (point)))
             (hottm-pg-structure-test--insert
-             "Asymmetric_Relation"
-             "{| Asymmetric_Relation.type := _;\n            Asymmetric_Relation.relation := _;\n            Asymmetric_Relation.asymmetricity := _ |}")
+             "AsymmetricRelation"
+             "{| AsymmetricRelation.relation := _;\n            AsymmetricRelation.witness := _ |}")
             (save-excursion
               (goto-char start)
-              (search-forward "type := _") (delete-char -1) (insert "One")
               (search-forward "relation := _") (delete-char -1) (insert "(fun _ _ => Zero)")))
           (insert ").\nexact (fun x y p q => p).\nDefined.\n")
           (hottm-pg-structure-test--process))

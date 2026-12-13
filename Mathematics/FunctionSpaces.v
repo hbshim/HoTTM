@@ -130,13 +130,13 @@ Definition section_map_equiv {A B} {P : A → Type} {Q : B → Type} (e : B ≃ 
 Proof.
   pose (fiber_map := λ s : ∏ b, P (e b) ↦ λ b ↦ k b (s b)).
   pose (fiber_inv := λ s : ∏ b, Q b ↦ λ b ↦ eqvInv (k b) (s b)).
-  refine '(equiv_compose _ (qinvmap_to_equiv {| qim_map := fiber_map; qim_inv := fiber_inv;
-    qim_unit := λ s ↦ funext_equiv _ _ (λ b ↦ eqvUnit (k b) (s b));
-    qim_counit := λ s ↦ funext_equiv _ _ (λ b ↦ eqvCounit (k b) (s b)) |})).
-  apply qinvmap_to_equiv. refine '{| qim_map := λ s b ↦ s (e b);
-    qim_inv := reindex_sections_along_equiv (P:=λ b ↦ P (e b)) (Q:=P) e (λ b ↦ id (P (e b)));
-    qim_unit := λ s ↦ funext_equiv _ _ (λ a ↦ (apd s (eqvCounit e a))⁻¹%_eq);
-    qim_counit := λ s ↦ funext_equiv _ _ (equiv_rect_beta e P s) |}.
+  refine '(equiv_compose _ (qinvmap_to_equiv {| QuasiInvertibleMap.map := fiber_map; QuasiInvertibleMap.inv := fiber_inv;
+    QuasiInvertibleMap.unit := λ s ↦ funext_equiv _ _ (λ b ↦ eqvUnit (k b) (s b));
+    QuasiInvertibleMap.counit := λ s ↦ funext_equiv _ _ (λ b ↦ eqvCounit (k b) (s b)) |})).
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s b ↦ s (e b);
+    QuasiInvertibleMap.inv := reindex_sections_along_equiv (P:=λ b ↦ P (e b)) (Q:=P) e (λ b ↦ id (P (e b)));
+    QuasiInvertibleMap.unit := λ s ↦ funext_equiv _ _ (λ a ↦ (apd s (eqvCounit e a))⁻¹%_eq);
+    QuasiInvertibleMap.counit := λ s ↦ funext_equiv _ _ (equiv_rect_beta e P s) |}.
 Defined.
 
 Definition section_map_iff {A} {P Q : A → Type} (k : ∏ a, P a ↔ Q a) :
@@ -149,13 +149,13 @@ Definition iterated_funext_equiv {A} {B : A → Type} {P : ∏ a, B a → Type} 
 
 Definition sections_over_contr {A} (c : contr_pred A) (P : A → Type) : (∏ a, P a) ≃ P c.1.
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := λ f : ∏ a, P a ↦ f c.1;
-    qim_inv := λ v a ↦ transport P (c.2 a) v; qim_unit := λ f ↦ funext_equiv _ _ (λ a ↦ (apd f (c.2 a))⁻¹%_eq);
-    qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ f : ∏ a, P a ↦ f c.1;
+    QuasiInvertibleMap.inv := λ v a ↦ transport P (c.2 a) v; QuasiInvertibleMap.unit := λ f ↦ funext_equiv _ _ (λ a ↦ (apd f (c.2 a))⁻¹%_eq);
+    QuasiInvertibleMap.counit := _ |}.
   intro v. pose (w := paths_contr c c.1 c.1).
   exact (ap (λ p ↦ transport P p v) ((w.2 _)⁻¹ · w.2 (refl c.1))%_eq).
 Defined.
 
 Definition swap_arguments_equiv {A B : Type} (P : A → B → Type) : (∏ a b, P a b) ≃ (∏ b a, P a b) :=
-  qinvmap_to_equiv {| qim_map := λ f b a ↦ f a b; qim_inv := λ f a b ↦ f b a;
-    qim_unit := λ f ↦ refl f; qim_counit := λ f ↦ refl f |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := λ f b a ↦ f a b; QuasiInvertibleMap.inv := λ f a b ↦ f b a;
+    QuasiInvertibleMap.unit := λ f ↦ refl f; QuasiInvertibleMap.counit := λ f ↦ refl f |}.

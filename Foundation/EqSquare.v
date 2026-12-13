@@ -1,8 +1,6 @@
 (** * Ordinary equality squares *)
 (* Adapted from Coq-HoTT, theories/Cubical/PathSquare.v (Copyright (c) 2012, the HoTT development team, BSD-2-Clause). *)
-From HoTTM.Infra Require Export (notations) Byte.
-Export Bridge.
-Export Byte (byte, byte_in_bits, byte_in_bitsToHex, byteToBin, Equivbyte_in_bitsHex).
+From HoTTM.Infra Require Export TrocqBridge.
 Local Open Scope equiv_scope.
 Local Open Scope eq_scope.
 Declare Scope square_scope.
@@ -47,9 +45,9 @@ Module EqSq.
   Proof.
     pose (fill := @boundary_rect A
       (λ a a0 a1 a2 p p' p0 p1 _ ↦ EqSq p p' p0 p1) (λ a ↦ refl_sq)).
-    apply qinvmap_to_equiv.
-    refine '{| qim_map := fill a a0 a1 a2 p p' p0 p1; qim_inv := boundary;
-               qim_unit := _; qim_counit := _ |}.
+    equiv_from_qinv.
+    refine '{| QuasiInvertibleMap.map := fill a a0 a1 a2 p p' p0 p1; QuasiInvertibleMap.inv := boundary;
+               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
     - exact (boundary_rect (λ a a0 a1 a2 p p' p0 p1 α ↦
         α = boundary (fill a a0 a1 a2 p p' p0 p1 α))
         (λ a ↦ refl (refl (refl a))) a a0 a1 a2 p p' p0 p1).
@@ -68,9 +66,9 @@ Module EqSq.
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} :
     EqSq p p' p0 p1 ≃ EqSq p' p p1 p0.
   Proof.
-    apply qinvmap_to_equiv.
-    refine '{| qim_map := transpose_cell; qim_inv := transpose_cell;
-               qim_unit := _; qim_counit := _ |}.
+    equiv_from_qinv.
+    refine '{| QuasiInvertibleMap.map := transpose_cell; QuasiInvertibleMap.inv := transpose_cell;
+               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
     - intro s. elim s using (@EqSq_rect A). intro a3. exact (refl (refl_sq (x:=a3))).
     - intro s. elim s using (@EqSq_rect A). intro a3. exact (refl (refl_sq (x:=a3))).
   Defined.
@@ -280,9 +278,9 @@ Module EqSq.
     {A A' : Type@{i}} {B B' : Type@{j}} (e : Equiv@{i i i} A A') (d : Equiv@{j j j} B B') :
     Equiv@{k k k} (Sig.Sig@{k} A (λ _ ↦ B)) (Sig.Sig@{k} A' (λ _ ↦ B')).
   Proof.
-    apply qinvmap_to_equiv.
-    refine '{| qim_map := λ v ↦ (e v.1, d v.2); qim_inv := λ v ↦ (eqvInv e v.1, eqvInv d v.2);
-               qim_unit := _; qim_counit := _ |}.
+    equiv_from_qinv.
+    refine '{| QuasiInvertibleMap.map := λ v ↦ (e v.1, d v.2); QuasiInvertibleMap.inv := λ v ↦ (eqvInv e v.1, eqvInv d v.2);
+               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
     - intro v. elim v using Sig.Sig_rect. intros a b.
       exact (pair_equalities a _ b _ (eqvUnit e a, eqvUnit d b)).
     - intro v. elim v using Sig.Sig_rect. intros a b.

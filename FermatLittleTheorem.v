@@ -19,7 +19,7 @@ Definition map_small_path@{i j} {A : Type@{i}} {B : Type@{j}} (f : A → B) {x y
 
 Definition equivalence_from_inverses {A B : Type} (f : A → B) (g : B → A)
   (u : ∏ x, x=g (f x)) (v : ∏ y, f (g y)=y) : A ≃ B :=
-  qinvmap_to_equiv {| qim_map := f; qim_inv := g; qim_unit := u; qim_counit := v |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inv := g; QuasiInvertibleMap.unit := u; QuasiInvertibleMap.counit := v |}.
 
 (* Reindexing an enumeration keeps its Fin indices in Set when the two carriers
    or the supplied equivalence live in different universes. *)
@@ -35,18 +35,18 @@ Definition finite_equiv@{a b k +} {A : Type@{a}} {B : Type@{b}} (e : Equiv@{a b 
   Finite A → Finite B :=
   PropTrunc_rec PropTrunc_isprop (λ w ↦ ptr (w.1,reindex_enumeration (equiv_inverse e) w.2)).
 
-Definition subtype_path {A} {P : A → Type} (h : ∏ a, hprop_pred (P a))
+Definition subtype_path {A} {P : A → Type} (h : ∏ a, isProp (P a))
   {u v : ∑ a, P a} (p : u.1=v.1) : u=v :=
   eqvInv (equiv_sig_eq u v) (@Sig.pair _ _ p (h _ _ _)).
 
 Definition subtype_is_set {A : Type} (s : isSet A) (P : A → hProp) : isSet (∑ x, P x).
 Proof.
   intros x y p q. apply (equiv_injective (equiv_sig_eq x y)).
-  apply (subtype_path (λ t ↦ prop_is_set (isprop (P y.1)) _ _)). apply s.
+  apply (subtype_path (λ t ↦ prop_is_set (hProp.witness (P y.1)) _ _)). apply s.
 Defined.
 
-Definition forall_prop {A} {P : A → Type} (h : ∏ a, hprop_pred (P a)) :
-  hprop_pred (∏ a, P a) := λ f g ↦ funext_equiv _ _ (λ a ↦ h a (f a) (g a)).
+Definition forall_prop {A} {P : A → Type} (h : ∏ a, isProp (P a)) :
+  isProp (∏ a, P a) := λ f g ↦ funext_equiv _ _ (λ a ↦ h a (f a) (g a)).
 
 Definition disprove {A : Type} (z : Zero) : A := Zero_rect (λ _ ↦ A) z.
 Definition unequal {A} (x y : A) := (x=y) → Zero.
@@ -92,14 +92,14 @@ Definition enumeration_decides_equality@{u +} {A : Type@{u}} (w : Enumeration@{u
 Definition finite_is_set@{u +} {A : Type@{u}} (f : Finite A) : isSet A.
 Proof.
   refine '(PropTrunc_rec _ _ f).
-  - intros h k. apply (eqv (funext_equiv _ _)). intro x.
-    apply (eqv (funext_equiv _ _)). intro y.
+  - intros h k. refine '(funext_equiv _ _ _). intro x.
+    refine '(funext_equiv _ _ _). intro y.
     exact (forall_prop (λ p ↦ forall_prop (λ q ↦ prop_is_set (h x y) p q)) _ _).
   - intro w. exact (decidable_equality_is_set (enumeration_decides_equality w)).
 Defined.
 
 Definition finite_decides_equality@{u +} {A : Type@{u}} (f : Finite A) : DecidesEquality A :=
-  λ x y ↦ PropTrunc_rec (isprop (isDec (Build_hProp (x=y) (finite_is_set f x y))))
+  λ x y ↦ PropTrunc_rec (hProp.witness (isDec {| hProp.type := x=y; hProp.witness := finite_is_set f x y |}))
     (λ w ↦ enumeration_decides_equality w x y) f.
 
 Definition choose_if {P A : Type} (d : Decides P) (yes no : A) : A :=
@@ -130,8 +130,8 @@ Section Transposition.
       + intro k. exact (ap exchange (exchange_fixed x h k) · exchange_fixed x h k)%_eq.
   Defined.
   Definition transposition : A ≃ A := qinvmap_to_equiv
-    {| qim_map := exchange; qim_inv := exchange; qim_unit := λ x ↦ (exchange_twice x)⁻¹%_eq;
-       qim_counit := exchange_twice |}.
+    {| QuasiInvertibleMap.map := exchange; QuasiInvertibleMap.inv := exchange; QuasiInvertibleMap.unit := λ x ↦ (exchange_twice x)⁻¹%_eq;
+       QuasiInvertibleMap.counit := exchange_twice |}.
 End Transposition.
 
 Definition Injective {A B} (f : A → B) := ∏ x y, f x=f y → x=y.
@@ -176,7 +176,7 @@ Definition fin_cardinality_unique {m n : ℕ} (e : Fin m ≃ Fin n) : m=n :=
     (finite_injection_bound n m (eqvInv e) (λ _ _ ↦ equiv_injective (equiv_inverse e))).
 
 Definition cardinal_description (A : Type) := ∑ n : ℕ, PropTrunc (A ≃ Fin n).
-Definition cardinal_description_prop (A : Type) : hprop_pred (cardinal_description A).
+Definition cardinal_description_prop (A : Type) : isProp (cardinal_description A).
 Proof.
   intros u v. apply (subtype_path (λ _ ↦ PropTrunc_isprop)).
   refine '(PropTrunc_rec (nat_is_set _ _) _ u.2). intro e.
@@ -296,7 +296,7 @@ Definition prop_enumeration (P : hProp) (d : Decides P) : Enumeration P.
 Proof.
   elim d using Sum.Sum_rect.
   - intro p. exists 1. apply (equivalence_from_inverses (λ _ ↦ Nat.first) (λ _ ↦ p)).
-    + intro x. apply (isprop P).
+    + intro x. apply (hProp.witness P).
     + refine '(FundamentalTheoremOfArithmetic.fin_cases (λ i : Fin 1 ↦ Nat.first=i) (refl _) _). intro i. exact (disprove (FundamentalTheoremOfArithmetic.fin_empty i)).
   - intro h. exists 0. apply (equivalence_from_inverses (λ x ↦ disprove (h x))
                             (λ i ↦ disprove (FundamentalTheoremOfArithmetic.fin_empty i))).
@@ -352,7 +352,7 @@ Definition select_preimage@{a b +} {A : Type@{a}} {B : Type@{b}} (w : Enumeratio
 Proof.
   elim (search_enumeration w (λ a ↦ f a=b) (λ a ↦ d (f a) b)) using Sum.Sum_rect.
   - exact (id _).
-  - intro none. apply disprove. refine '(PropTrunc_rec (isprop hPropZero) _ (surj b)).
+  - intro none. apply disprove. refine '(PropTrunc_rec (hProp.witness hPropZero) _ (surj b)).
     intro v. exact (none (Fiber.pt v,Fiber.eq v)).
 Defined.
 Definition finite_surjective_image@{a b +} {A : Type@{a}} {B : Type@{b}} (f : A → B) (surj : surjective f)
@@ -360,21 +360,21 @@ Definition finite_surjective_image@{a b +} {A : Type@{a}} {B : Type@{b}} (f : A 
 Proof.
   refine '(PropTrunc_rec PropTrunc_isprop _ fa). intro w.
   pose (s := select_preimage w f surj d).
-  pose (P := λ a ↦ Build_hProp ((s (f a)).1=a) (finite_is_set fa _ _)).
+  pose (P := λ a ↦ {| hProp.type := (s (f a)).1=a; hProp.witness := finite_is_set fa _ _ |}).
   pose (t := finite_subset fa P (λ a ↦ finite_decides_equality fa _ _)).
   refine '(finite_equiv _ t).
   apply (equivalence_from_inverses (λ u : ∑ a, P a ↦ f u.1)
     (λ b ↦ ((s b).1,ap (λ y ↦ (s y).1) (s b).2))).
-  - intro u. apply (subtype_path (λ a ↦ isprop (P a))). exact u.2⁻¹%_eq.
+  - intro u. apply (subtype_path (λ a ↦ hProp.witness (P a))). exact u.2⁻¹%_eq.
   - intro b. exact (s b).2.
 Defined.
 
 Section FiniteQuotient.
   Context {A : Type} (R : A → A → hProp)
-    (laws : Relation.Equivalence (λ x y ↦ hprop (R x y))) (d : ∏ x y, Decides (R x y)).
-  Local Notation Q := (SetQuotient (λ x y ↦ hprop (R x y))).
+    (laws : EquivalenceRelation.relation_pred (λ x y ↦ hProp.type (R x y))) (d : ∏ x y, Decides (R x y)).
+  Local Notation Q := (SetQuotient (λ x y ↦ hProp.type (R x y))).
   Definition quotient_decides_equality : DecidesEquality Q :=
-    quotient_ind_prop2 (λ x y ↦ isDec (Build_hProp (x=y) (quotient_isSet _ x y)))
+    quotient_ind_prop2 (λ x y ↦ isDec {| hProp.type := x=y; hProp.witness := quotient_isSet _ x y |})
       (λ a b ↦ decide_along (quotient_effective R laws a b).2 (quotient_effective R laws a b).1 (d a b)).
   Definition finite_quotient (f : Finite A) : Finite Q :=
     finite_surjective_image quot (quotient_surjective _) f quotient_decides_equality.
@@ -413,11 +413,11 @@ Proof.
     (Group.identity G,Subgroup.contains_identity H)
     (λ u v ↦ (Group.multiply G u.1 v.1,Subgroup.closed_product H _ _ u.2 v.2))
     (λ u ↦ (Group.inverse G u.1,Subgroup.closed_inverse H _ u.2)) _ _ _ _ _).
-  - intros u v w. apply (subtype_path (λ x ↦ isprop (Subgroup.member H x))). apply (Group.associative G).
-  - intro u. apply (subtype_path (λ x ↦ isprop (Subgroup.member H x))). apply (Group.identity_left G).
-  - intro u. apply (subtype_path (λ x ↦ isprop (Subgroup.member H x))). apply (Group.identity_right G).
-  - intro u. apply (subtype_path (λ x ↦ isprop (Subgroup.member H x))). apply (Group.inverse_left G).
-  - intro u. apply (subtype_path (λ x ↦ isprop (Subgroup.member H x))). apply (Group.inverse_right G).
+  - intros u v w. apply (subtype_path (λ x ↦ hProp.witness (Subgroup.member H x))). apply (Group.associative G).
+  - intro u. apply (subtype_path (λ x ↦ hProp.witness (Subgroup.member H x))). apply (Group.identity_left G).
+  - intro u. apply (subtype_path (λ x ↦ hProp.witness (Subgroup.member H x))). apply (Group.identity_right G).
+  - intro u. apply (subtype_path (λ x ↦ hProp.witness (Subgroup.member H x))). apply (Group.inverse_left G).
+  - intro u. apply (subtype_path (λ x ↦ hProp.witness (Subgroup.member H x))). apply (Group.inverse_right G).
 Defined.
 Definition subgroup_inclusion {G : Group} (H : Subgroup G) : GroupHom (subgroup_group H) G :=
   GroupHom.Build_GroupHom (subgroup_group H) G Sig.pr1 (refl _) (λ _ _ ↦ refl _).
@@ -458,33 +458,34 @@ Section LeftCosets.
   Local Notation Hs := (subgroup_carrier H).
   Local Infix "⋆" := (Group.multiply G) (at level 50, left associativity).
   Definition coset_relation (x y : G) : hProp.
-  Proof. refine '(Build_hProp (∑ h : Hs, x ⋆ h.1=y) _).
+  Proof. refine '{| hProp.type := ∑ h : Hs, x ⋆ h.1=y; hProp.witness := _ |}.
     intros u v. apply (subtype_path (λ _ ↦ Group.carrier_set G _ _)).
-    apply (subtype_path (λ a ↦ isprop (Subgroup.member H a))).
+    apply (subtype_path (λ a ↦ hProp.witness (Subgroup.member H a))).
     exact (group_cancel_left G x _ _ (u.2 · v.2⁻¹)%_eq).
   Defined.
-  Definition coset_laws : Relation.Equivalence (λ x y ↦ hprop (coset_relation x y)).
+  Definition coset_laws : EquivalenceRelation.relation_pred (λ x y ↦ hProp.type (coset_relation x y)).
   Proof.
-    apply Build_Equivalence.
-    - apply Build_Reflexive. intro x. exact ((Group.identity G,Subgroup.contains_identity H), Group.identity_right G x).
-    - apply Build_Symmetric. intros x y [[h mem] p].
-      exists (Group.inverse G h,Subgroup.closed_inverse H h mem).
-      exact (ap (λ t ↦ t ⋆ Group.inverse G h) p⁻¹%_eq · Group.associative G _ _ _ ·
-             ap (Group.multiply G x) (Group.inverse_right G h) · Group.identity_right G x)%_eq.
-    - apply Build_Transitive. intros x y z [[h a] p] [[k b] q].
-      exists (h ⋆ k,Subgroup.closed_product H h k a b).
-      exact ((Group.associative G x h k)⁻¹ · ap (λ t ↦ t ⋆ k) p · q)%_eq.
+    constructor.
+    - intro x. exact ((Group.identity G,Subgroup.contains_identity H), Group.identity_right G x).
+    - constructor.
+      + intros x y [[h mem] p].
+        exists (Group.inverse G h,Subgroup.closed_inverse H h mem).
+        exact (ap (λ t ↦ t ⋆ Group.inverse G h) p⁻¹%_eq · Group.associative G _ _ _ ·
+               ap (Group.multiply G x) (Group.inverse_right G h) · Group.identity_right G x)%_eq.
+      + intros x y z [[h a] p] [[k b] q].
+        exists (h ⋆ k,Subgroup.closed_product H h k a b).
+        exact ((Group.associative G x h k)⁻¹ · ap (λ t ↦ t ⋆ k) p · q)%_eq.
   Defined.
-  Definition Cosets := SetQuotient (λ x y ↦ hprop (coset_relation x y)).
+  Definition Cosets := SetQuotient (λ x y ↦ hProp.type (coset_relation x y)).
   Definition coset (x : G) : Cosets := quot x.
   Definition coset_fiber (q : Cosets) := ∑ y : G, q=coset y.
   Definition coset_at (x : G) : Hs ≃ coset_fiber (coset x).
   Proof.
     pose (f := λ h : Hs ↦ @Sig.pair _ (λ y ↦ coset x=coset y) (x ⋆ h.1)
-      (@Quotient.cocone _ (λ a b ↦ hprop (coset_relation a b)) x _ (h,refl _))).
+      (@Quotient.cocone _ (λ a b ↦ hProp.type (coset_relation a b)) x _ (h,refl _))).
     pose (w := λ v : coset_fiber (coset x) ↦ (quotient_effective coset_relation coset_laws x v.1).1 v.2).
     apply (equivalence_from_inverses f (λ v ↦ (w v).1)).
-    - intro h. apply (subtype_path (λ a ↦ isprop (Subgroup.member H a))).
+    - intro h. apply (subtype_path (λ a ↦ hProp.witness (Subgroup.member H a))).
       exact (group_cancel_left G x _ _ (w (f h)).2⁻¹%_eq).
     - intro v. apply (subtype_path (λ _ ↦ quotient_isSet _ _ _)). exact (w v).2.
   Defined.
@@ -518,7 +519,7 @@ End LeftCosets.
 Definition subgroup_decidable@{u v +} {G : Group@{u}} (H : Subgroup@{u v} G) (g : FiniteGroup G)
   (h : Finite (subgroup_carrier H)) (x : G) : Decides (Subgroup.member H x).
 Proof.
-  refine '(PropTrunc_rec (isprop (isDec (Subgroup.member H x))) _ h). intro w.
+  refine '(PropTrunc_rec (hProp.witness (isDec (Subgroup.member H x))) _ h). intro w.
   refine '(decide_along _ _ (search_enumeration w (λ v : subgroup_carrier H ↦ v.1=x)
     (λ v ↦ finite_decides_equality g v.1 x))).
   - intros [[y hy] p]. exact (transport (λ a ↦ Subgroup.member H a) p hy).
@@ -544,7 +545,7 @@ Theorem lagrange_decidable_subgroup@{u v +} {G : Group@{u}} (H : Subgroup@{u v} 
   cardinal g = cardinal (finite_cosets H g h) * cardinal h.
 Proof. exact (lagrange H g (finite_subset g (Subgroup.member H) d)). Defined.
 
-Definition nat_le_prop (a b : ℕ) : hprop_pred (NatLE a b) :=
+Definition nat_le_prop (a b : ℕ) : isProp (NatLE a b) :=
   λ u v ↦ subtype_path (λ _ ↦ nat_is_set _ _) (cancel_add a _ _ (u.2 · v.2⁻¹)%_eq).
 Definition fin_bound {n : ℕ} (i : Fin n) : NatLT (fin_value i) n :=
   @Nat.Fin_rect (λ n i ↦ NatLT (fin_value i) n) (λ n ↦ (n,refl _))
@@ -585,11 +586,11 @@ Defined.
 
 Definition le_transitive {a b c : ℕ} (h : NatLE a b) (k : NatLE b c) : NatLE a c :=
   (h.1+k.1,((add_assoc a h.1 k.1)⁻¹ · ap (λ t ↦ t+k.1) h.2 · k.2)%_eq).
-Definition first_unique (P : ℕ → hProp) : hprop_pred (∑ n, First (λ k ↦ hprop (P k)) n).
+Definition first_unique (P : ℕ → hProp) : isProp (∑ n, First (λ k ↦ hProp.type (P k)) n).
 Proof.
   intros [a [p ha]] [b [q hb]].
-  apply (subtype_path (λ n ↦ isprop (and (P n) (Build_hProp _
-    (forall_prop (λ i ↦ forall_prop (λ _ ↦ isprop (negProp (P i))))))))).
+  apply (subtype_path (λ n ↦ hProp.witness (and (P n) {| hProp.type := _;
+    hProp.witness := forall_prop (λ i ↦ forall_prop (λ _ ↦ hProp.witness (negProp (P i)))) |}))).
   elim (compare_gap a b) using Sum.Sum_rect.
   - intro h. elim (le_cases h) using Sum.Sum_rect. exact (id _).
     intro lt. exact (disprove (hb a lt p)).
@@ -621,7 +622,7 @@ Section Periods.
   Defined.
   Definition least_return (g : FiniteGroup G) : ∑ k, First returns k.
   Proof.
-    refine '(PropTrunc_rec (first_unique (λ i ↦ Build_hProp (returns i) (Group.carrier_set G _ _))) _ g).
+    refine '(PropTrunc_rec (first_unique (λ i ↦ {| hProp.type := returns i; hProp.witness := Group.carrier_set G _ _ |})) _ g).
     intros [n a]. elim (first_below returns (λ i ↦ finite_decides_equality g _ _) n) using Sum.Sum_rect.
     - intro w. exact (w.1,w.2.2).
     - intro none. apply disprove. apply (lt_irreflexive n).
@@ -675,7 +676,7 @@ Proof.
 Defined.
 Definition cyclic_least {G : Group} (x : G) (H : Subgroup G) (hx : Subgroup.member H x) :
   ∏ a, Subgroup.member (cyclic_subgroup x) a → Subgroup.member H a.
-Proof. intros a h. refine '(PropTrunc_rec (isprop (Subgroup.member H a)) _ h). intro w.
+Proof. intros a h. refine '(PropTrunc_rec (hProp.witness (Subgroup.member H a)) _ h). intro w.
   elim w using GeneratedBy_rect.
   - exact hx.
   - exact (Subgroup.contains_identity H).
@@ -721,7 +722,7 @@ Section CyclicOrder.
       (power (fin_value i)) (ptr (power_word x (fin_value i)))).
     apply (equivalence_from_inverses f (λ z ↦ (cyclic_index z).1)).
     - intro i. exact (distinct_powers G x _ (least_return G x g).2.2 _ _ (cyclic_index (f i)).2⁻¹%_eq).
-    - intro z. apply (subtype_path (λ a ↦ isprop (Subgroup.member H a))). exact (cyclic_index z).2.
+    - intro z. apply (subtype_path (λ a ↦ hProp.witness (Subgroup.member H a))). exact (cyclic_index z).2.
   Defined.
   Definition cyclic_finite : Finite (subgroup_carrier H) := ptr (k,equiv_inverse enumerate_cyclic).
   Definition order_is_cyclic_cardinal : k=cardinal cyclic_finite := refl _.
@@ -783,14 +784,13 @@ Proof.
 Defined.
 Definition nonzero_embedding {m : ℕ} (nz : unequal m 0) : unequal (of_nat m) (of_nat 0) :=
   λ p ↦ nz (of_nat_injective m 0 p).
-Definition multiple_is_prop (m a : Integer) (nz : unequal m (of_nat 0)) : hprop_pred (divides integer_ring m a).
+Definition multiple_is_prop (m a : Integer) (nz : unequal m (of_nat 0)) : isProp (divides integer_ring m a).
 Proof. intros u v. apply (subtype_path (λ k ↦ integer_set _ _)).
   exact (integer_cancel m nz _ _ (u.2⁻¹ · v.2)%_eq). Defined.
 Definition congruence_prop m (nz : unequal m 0) a b : hProp :=
-  Build_hProp (modular_congruence m a b) (multiple_is_prop _ _ (nonzero_embedding nz)).
-Definition congruence_laws m : Relation.Equivalence (modular_congruence m) :=
-  Build_Equivalence _ (Build_Reflexive _ (modular_refl m)) (Build_Symmetric _ (modular_sym m))
-                      (Build_Transitive _ (modular_trans m)).
+  {| hProp.type := modular_congruence m a b; hProp.witness := multiple_is_prop _ _ (nonzero_embedding nz) |}.
+Definition congruence_laws m : EquivalenceRelation.relation_pred (modular_congruence m) :=
+  (modular_refl m, (modular_sym m, modular_trans m)).
 Definition Residue (m : ℕ) : Set := SetQuotient (modular_congruence m).
 Definition residue (m : ℕ) (a : Integer) : Residue m := quot a.
 Definition residue_effective m (nz : unequal m 0) a b :
@@ -833,11 +833,11 @@ Section QuotientRing.
   Local Notation Q := (Residue m).
   Local Notation q := (residue m).
   Local Definition law1 (f g : Q → Q) (p : ∏ x, f (q x)=g (q x)) : ∏ x, f x=g x :=
-    quotient_ind_prop (λ x ↦ Build_hProp _ (quotient_isSet _ (f x) (g x))) p.
+    quotient_ind_prop (λ x ↦ {| hProp.type := _; hProp.witness := quotient_isSet _ (f x) (g x) |}) p.
   Local Definition law2 (f g : Q → Q → Q) (p : ∏ x y, f (q x) (q y)=g (q x) (q y)) : ∏ x y, f x y=g x y :=
-    quotient_ind_prop2 (λ x y ↦ Build_hProp _ (quotient_isSet _ (f x y) (g x y))) p.
+    quotient_ind_prop2 (λ x y ↦ {| hProp.type := _; hProp.witness := quotient_isSet _ (f x y) (g x y) |}) p.
   Local Definition law3 (f g : Q → Q → Q → Q) (p : ∏ x y z, f (q x) (q y) (q z)=g (q x) (q y) (q z)) :
-    ∏ x y z, f x y z=g x y z := quotient_ind_prop3 (λ x y z ↦ Build_hProp _ (quotient_isSet _ (f x y z) (g x y z))) p.
+    ∏ x y z, f x y z=g x y z := quotient_ind_prop3 (λ x y z ↦ {| hProp.type := _; hProp.witness := quotient_isSet _ (f x y z) (g x y z) |}) p.
   Definition residue_ring : CommutativeRing.
   Proof.
     refine '(CommutativeRing.Build_CommutativeRing Q (quotient_isSet _) (q (of_nat 0)) (q (of_nat 1))
@@ -902,7 +902,7 @@ Section Remainders.
   Definition residue_indices : Residue m ≃ Fin m.
   Proof.
     apply (equivalence_from_inverses residue_index (λ i ↦ residue m (of_nat (fin_value i)))).
-    - refine '(quotient_ind_prop (λ z ↦ Build_hProp (z=residue m (of_nat (fin_value (residue_index z)))) (quotient_isSet _ _ _)) _).
+    - refine '(quotient_ind_prop (λ z ↦ {| hProp.type := z=residue m (of_nat (fin_value (residue_index z))); hProp.witness := quotient_isSet _ _ _ |}) _).
       intro a. pose (v := standard_remainder a).
       exact (Quotient.cocone v.2.2 · ap (λ k ↦ residue m (of_nat k)) (bounded_value _ _ v.2.1)⁻¹%_eq)%_eq.
     - intro i. pose (v := standard_remainder (of_nat (fin_value i))). apply fin_value_injective.
@@ -970,7 +970,7 @@ Section RingLaws.
     ((CommutativeRing.mul_one R b)⁻¹ · ap (CommutativeRing.mul R b) q ·
      (CommutativeRing.mul_assoc R b a c)⁻¹ ·
      ap (λ t ↦ t ⊠ c) (CommutativeRing.mul_comm R b a · p⁻¹)%_eq · left_one c)%_eq.
-  Definition unit_is_prop (x : R) : hprop_pred (unit R x) :=
+  Definition unit_is_prop (x : R) : isProp (unit R x) :=
     λ u v ↦ @subtype_path _ (λ k ↦ 1=x ⊠ k) (λ k ↦ CommutativeRing.carrier_set R _ _) u v
       (inverse_unique x _ _ u.2 v.2).
   Definition ring_unit_product {x y : R} (u : unit R x) (v : unit R y) : unit R (x ⊠ y) :=
@@ -980,7 +980,7 @@ Section RingLaws.
   Definition unit_value (u : Units) : R := u.1.
   Definition units_group : Group.
   Proof.
-    refine '(Group.Build_Group Units (subtype_is_set (CommutativeRing.carrier_set R) (λ x ↦ Build_hProp _ (unit_is_prop x)))
+    refine '(Group.Build_Group Units (subtype_is_set (CommutativeRing.carrier_set R) (λ x ↦ {| hProp.type := _; hProp.witness := unit_is_prop x |}))
       (1,one_unit R) (λ u v ↦ (u.1 ⊠ v.1,ring_unit_product u.2 v.2))
       (λ u ↦ (u.2.1,(u.1,(u.2.2 · CommutativeRing.mul_comm R _ _)%_eq))) _ _ _ _ _).
     - intros u v w. apply (subtype_path unit_is_prop). apply (CommutativeRing.mul_assoc R).
@@ -995,10 +995,10 @@ Section RingLaws.
     intros k ih. exact (ap (CommutativeRing.mul R u.1) ih).
   Defined.
   Definition decide_unit (f : Finite (CommutativeRing.carrier R)) (a : R) : Decides (unit R a) :=
-    PropTrunc_rec (isprop (isDec (Build_hProp _ (unit_is_prop a))))
+    PropTrunc_rec (hProp.witness (isDec {| hProp.type := _; hProp.witness := unit_is_prop a |}))
       (λ w ↦ search_enumeration w (λ b ↦ 1=a ⊠ b) (λ b ↦ finite_decides_equality f _ _)) f.
   Definition finite_units (f : Finite (CommutativeRing.carrier R)) : FiniteGroup units_group :=
-    finite_subset f (λ x ↦ Build_hProp _ (unit_is_prop x)) (decide_unit f).
+    finite_subset f (λ x ↦ {| hProp.type := _; hProp.witness := unit_is_prop x |}) (decide_unit f).
   Definition unit_power_cardinal (f : Finite (CommutativeRing.carrier R)) (a : R) (u : unit R a) :
     ring_power R a (cardinal (finite_units f))=1 :=
     ((unit_value_power (a,u) _)⁻¹ · ap unit_value (finite_group_power units_group (a,u) (finite_units f)))%_eq.
@@ -1088,8 +1088,8 @@ Proof.
   apply Field.Build_Field.
   - intro h. apply (succ_ne_zero (n:=0)). refine '(bounded_residue_unique p 1 0 pr.1 _ ((residue_effective p nz _ _).1 h)).
     exact (Nat.succ pr.1.1,pr.1.2).
-  - refine '(quotient_ind_prop (λ z ↦ Build_hProp (unequal z (residue p (of_nat 0)) → unit (residue_ring p) z)
-      (forall_prop (λ _ ↦ unit_is_prop (residue_ring p) z))) _).
+  - refine '(quotient_ind_prop (λ z ↦ {| hProp.type := unequal z (residue p (of_nat 0)) → unit (residue_ring p) z;
+      hProp.witness := forall_prop (λ _ ↦ unit_is_prop (residue_ring p) z) |}) _).
     intros a h. apply (residue_unit_coprime p nz a).2.
     apply (prime_coprime p pr a). intro d. exact (h ((mod_zero_iff p nz a).2 d)).
 Defined.
@@ -1108,7 +1108,7 @@ Section DeletePoint.
   Proof. elim d using Sum.Sum_rect. intro p. exact (refl _). intro n. exact (disprove (n (refl a))). Defined.
   Definition split_away x (h : unequal x a) (d : Decides (x=a)) : Sum.inr (x,h)=split_point x d.
   Proof. elim d using Sum.Sum_rect. intro p. exact (disprove (h p)). intro k.
-    exact (ap (λ t ↦ Sum.inr (x,t)) (isprop (negProp (x=a)) h k)).
+    exact (ap (λ t ↦ Sum.inr (x,t)) (hProp.witness (negProp (x=a)) h k)).
   Defined.
   Definition point_and_complement (d : DecidesEquality A) : Sum One C ≃ A.
   Proof.
@@ -1136,7 +1136,7 @@ Section FiniteFields.
     refine '(@equivalence_from_inverses (Units R) (punctured (CommutativeRing.zero R))
       (λ u ↦ (u.1,unit_nonzero u.1 u.2)) (λ v ↦ (v.1,Field.invert_nonzero K v.1 v.2)) _ _).
     - intro u. apply (subtype_path (unit_is_prop R)). exact (refl _).
-    - intro v. apply (subtype_path (λ x ↦ isprop (negProp (x=CommutativeRing.zero R)))). exact (refl _).
+    - intro v. apply (subtype_path (λ x ↦ hProp.witness (negProp (x=CommutativeRing.zero R)))). exact (refl _).
   Defined.
   Context (f : Finite (CommutativeRing.carrier R)).
   Definition field_cardinal_units : cardinal f=Nat.succ (cardinal (finite_units R f)).

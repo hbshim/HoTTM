@@ -71,12 +71,12 @@ Proof.
 Defined.
 
 Definition concat_left_equiv {A} {x y : A} (p : x=y) (z : A) : (y=z) ≃ (x=z) :=
-  qinvmap_to_equiv {| qim_map := Eq.concat p; qim_inv := Eq.concat (p⁻¹%_eq);
-    qim_unit := λ q ↦ ((Eq.assoc p⁻¹%_eq p q · ap (λ t ↦ (t · q)%_eq) (Eq.linv p) · Eq.unit q)%_eq)⁻¹%_eq; qim_counit := cancel_inverse_left p |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := Eq.concat p; QuasiInvertibleMap.inv := Eq.concat (p⁻¹%_eq);
+    QuasiInvertibleMap.unit := λ q ↦ ((Eq.assoc p⁻¹%_eq p q · ap (λ t ↦ (t · q)%_eq) (Eq.linv p) · Eq.unit q)%_eq)⁻¹%_eq; QuasiInvertibleMap.counit := cancel_inverse_left p |}.
 
 Definition concat_right_equiv {A} {y z : A} (p : y=z) (x : A) : (x=y) ≃ (x=z) :=
-  qinvmap_to_equiv {| qim_map := λ q ↦ (q · p)%_eq; qim_inv := λ q ↦ (q · p⁻¹)%_eq;
-    qim_unit := λ q ↦ (cancel_inverse_right q p)⁻¹%_eq; qim_counit := λ q ↦ cancel_inverse_then_right q p |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := λ q ↦ (q · p)%_eq; QuasiInvertibleMap.inv := λ q ↦ (q · p⁻¹)%_eq;
+    QuasiInvertibleMap.unit := λ q ↦ (cancel_inverse_right q p)⁻¹%_eq; QuasiInvertibleMap.counit := λ q ↦ cancel_inverse_then_right q p |}.
 
 Definition lwhisker_equiv {A} {x y z : A} (p : x=y) (q r : y=z) : (q=r) ≃ ((p · q)%_eq=(p · r)%_eq) := equiv_ap_equiv (concat_left_equiv p z) q r.
 
@@ -149,32 +149,32 @@ Defined.
 
 (* The constructor case here allows a motive in the maximum of independent
    universes. Giving that maximum a fresh name in eq_rect changes the exported context. *)
-Definition eq_dom_rect_equiv {A} (a : A) (P : ∏ x, (a=x) → Type) :
-  P a (refl a) ≃ (∏ x p, P x p).
+(* The two extensions use independent function universes k and s with one
+   univalence witness ceiling h. This preserves the open counit at k < s. *)
+Definition eq_dom_rect_equiv@{i j s k h | i <= k, j <= k, k <= s, s < h}
+  {A : Type@{i}} (a : A) (P : ∏ x, (a=x) → Type@{j}) :
+  Equiv@{j s s} (P a (refl a)) (∏ x p, P x p).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := eq_dom_rect a P; qim_inv := λ f ↦ f a (refl a);
-  qim_unit := λ _ ↦ refl _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_dom_rect a P; QuasiInvertibleMap.inv := λ f ↦ f a (refl a);
+  QuasiInvertibleMap.unit := λ _ ↦ refl _; QuasiInvertibleMap.counit := _ |}.
   intro f.
-  apply (eqv (funext_equiv _ _)).
-  intro x.
-  apply (eqv (funext_equiv _ _)).
-  intro p.
+  refine '(funext_equiv@{i k s h} _ _ _). intro x.
+  refine '(funext_equiv@{i j k h} _ _ _). intro p.
   revert a x p P f. intros lhs rhs [x] P f. clear lhs rhs.
   exact (refl _).
 Defined.
 
-Definition eq_cod_rect_equiv {A} (a : A) (P : ∏ x, (x=a) → Type) :
-  P a (refl a) ≃ (∏ x p, P x p).
+Definition eq_cod_rect_equiv@{i j s k h d | i <= k, j <= k, k <= s, s < h, j < d, i <= d}
+  {A : Type@{i}} (a : A) (P : ∏ x, (x=a) → Type@{j}) :
+  Equiv@{j s s} (P a (refl a)) (∏ x p, P x p).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := eq_cod_based_rect a P; qim_inv := λ f ↦ f a (refl a);
-  qim_unit := λ _ ↦ refl _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_cod_based_rect a P; QuasiInvertibleMap.inv := λ f ↦ f a (refl a);
+  QuasiInvertibleMap.unit := λ _ ↦ refl _; QuasiInvertibleMap.counit := _ |}.
   intro f.
-  apply (eqv (funext_equiv _ _)).
-  intro x.
-  apply (eqv (funext_equiv _ _)).
-  intro p.
+  refine '(funext_equiv@{i k s h} _ _ _). intro x.
+  refine '(funext_equiv@{i j k h} _ _ _). intro p.
   revert P f.
-  elim p using eq_rect.
+  elim p using eq_rect@{i d}.
   clear x a p.
   intros x P f.
   exact (refl _).

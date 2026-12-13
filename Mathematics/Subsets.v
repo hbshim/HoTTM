@@ -6,13 +6,13 @@ Definition Subset@{x p |} (X : Type@{x}) := X → hProp@{p}.
 
 Definition subset_classifier_set : isSet hProp.
 Proof.
-  refine '(@set_of_reflexive_prop_relation hProp (λ P Q ↦ hprop P ↔ hprop Q)
+  refine '(@set_of_reflexive_prop_relation hProp (λ P Q ↦ hProp.type P ↔ hProp.type Q)
     (λ P ↦ (id P,id P)) _ hprop_ext).
-  intros P Q. exact (isprop (and (forall_hprop (λ _ : P ↦ Q)) (forall_hprop (λ _ : Q ↦ P)))).
+  intros P Q. exact (hProp.witness (and (forall_hprop (λ _ : P ↦ Q)) (forall_hprop (λ _ : Q ↦ P)))).
 Defined.
 
 Definition subset_points_set {X} (sx : isSet X) (A : Subset X) : isSet (∑ x, A x) :=
-  sigma_is_set sx (λ x ↦ prop_is_set (isprop (A x))).
+  sigma_is_set sx (λ x ↦ prop_is_set (hProp.witness (A x))).
 
 Definition included {X : Type} (A B : Subset X) : hProp :=
   forall_hprop (λ x ↦ forall_hprop (λ _ : A x ↦ B x)).
@@ -24,7 +24,7 @@ Local Open Scope subset_scope.
 
 Definition subset_ext {X} (A B : Subset X) (f : A ⊆ B) (g : B ⊆ A) : A = B :=
   funext_equiv _ _ (λ x ↦ hprop_ext _ _ (pred_subset_antisymm
-    (P := λ x ↦ hprop (A x)) (Q := λ x ↦ hprop (B x)) f g x)).
+    (P := λ x ↦ hProp.type (A x)) (Q := λ x ↦ hProp.type (B x)) f g x)).
 
 Definition empty {X : Type} : Subset X := λ _ ↦ hPropZero.
 Definition full {X : Type} : Subset X := λ _ ↦ hPropOne.
@@ -43,11 +43,11 @@ Infix "∩" := meet (at level 40, left associativity) : subset_scope.
 Infix "∪" := join (at level 50, left associativity) : subset_scope.
 
 Definition union_intro {X I} (F : I → Subset X) (i : I) : F i ⊆ indexed_union F :=
-  λ x a ↦ ptr (@Sig.pair _ (λ j ↦ hprop (F j x)) i a).
+  λ x a ↦ ptr (@Sig.pair _ (λ j ↦ hProp.type (F j x)) i a).
 
 Definition union_least {X I} (F : I → Subset X) (A : Subset X)
   (h : ∏ i, F i ⊆ A) : indexed_union F ⊆ A :=
-  λ x ↦ PropTrunc_rec (isprop (A x)) (λ w ↦ h w.1 x w.2).
+  λ x ↦ PropTrunc_rec (hProp.witness (A x)) (λ w ↦ h w.1 x w.2).
 
 Definition subset_refl {X} (A : Subset X) : A ⊆ A := λ _ a ↦ a.
 
@@ -62,7 +62,7 @@ Definition not_join {X} (A B : Subset X) : complement (A ∪ B) = complement A �
 Proof.
   apply subset_ext.
   - intros x n. exact (λ a ↦ n (ptr (Sum.inl a)), λ b ↦ n (ptr (Sum.inr b))).
-  - intros x w j. refine '(PropTrunc_rec (isprop hPropZero) _ j).
+  - intros x w j. refine '(PropTrunc_rec (hProp.witness hPropZero) _ j).
     intros [a|b]. exact (w.1 a). exact (w.2 b).
 Defined.
 
@@ -80,8 +80,8 @@ Definition image_preimage {X Y} (f : X → Y) (A : Subset X) (B : Subset Y) :
   (direct_image f A ⊆ B) ↔ (A ⊆ preimage f B).
 Proof.
   refine '((λ h x a ↦ h (f x) (image_intro f A x a)), _).
-  intros h y t. refine '(PropTrunc_rec (isprop (B y)) _ t).
-  intro w. exact (transport (λ z ↦ hprop (B z)) (Fiber.eq w)
+  intros h y t. refine '(PropTrunc_rec (hProp.witness (B y)) _ t).
+  intro w. exact (transport (λ z ↦ hProp.type (B z)) (Fiber.eq w)
     (h (Fiber.pt w).1 (Fiber.pt w).2)).
 Defined.
 

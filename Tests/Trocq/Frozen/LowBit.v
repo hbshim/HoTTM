@@ -1,4 +1,4 @@
-From HoTTM.Infra.Trocq Require Import Bridge.
+From HoTTM.Infra Require Import TrocqBridge.
 From HoTTM.Foundation Require Import Equivalence.
 
 (* Store the low bit separately from the unary quotient by two. *)

@@ -7,7 +7,7 @@ Definition equiv_image {X Y} (e : X ≃ Y) (A : Subset X) :
   direct_image e A = preimage (eqvInv e) A.
 Proof.
   apply subset_ext.
-  - apply ((image_preimage e _ _).2). intros x a. exact (transport (λ z ↦ hprop (A z)) (eqvUnit e x) a).
+  - apply ((image_preimage e _ _).2). intros x a. exact (transport (λ z ↦ hProp.type (A z)) (eqvUnit e x) a).
   - intros y a. exact (ptr {| Fiber.pt := (eqvInv e y,a); Fiber.eq := eqvCounit e y |}).
 Defined.
 
@@ -15,13 +15,13 @@ Definition inverse_continuous_iff_open {X Y} (T : Topology X) (S : Topology Y) (
   continuous S T (eqvInv e) ↔ open_map T S e.
 Proof.
   refine '(_, _).
-  - intros c U u. exact (transport (λ V ↦ hprop (is_open S V)) (equiv_image e U)⁻¹%_eq (c U u)).
-  - intros o U u. exact (transport (λ V ↦ hprop (is_open S V)) (equiv_image e U) (o U u)).
+  - intros c U u. exact (transport (λ V ↦ hProp.type (is_open S V)) (equiv_image e U)⁻¹%_eq (c U u)).
+  - intros o U u. exact (transport (λ V ↦ hProp.type (is_open S V)) (equiv_image e U) (o U u)).
 Defined.
 
 Definition closed_of_inverse_continuous {X Y} {T : Topology X} {S : Topology Y} (e : X ≃ Y)
   (c : continuous S T (eqvInv e)) : closed_map T S e :=
-  λ V v ↦ transport (λ U ↦ hprop (closed S U)) (equiv_image e V)⁻¹%_eq (closed_preimages c V v).
+  λ V v ↦ transport (λ U ↦ hProp.type (closed S U)) (equiv_image e V)⁻¹%_eq (closed_preimages c V v).
 
 Definition inverse_continuous_iff_closed {X Y} (d : DNE) (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
   continuous S T (eqvInv e) ↔ closed_map T S e.
@@ -29,20 +29,20 @@ Proof.
   refine '(_, _).
   - exact (closed_of_inverse_continuous e).
   - intro k. apply (continuous_of_closed_preimages d). intros V v.
-    exact (transport (λ U ↦ hprop (closed S U)) (equiv_image e V) (k V v)).
+    exact (transport (λ U ↦ hProp.type (closed S U)) (equiv_image e V) (k V v)).
 Defined.
 
 Definition equiv_subsets {X Y} (e : X ≃ Y) : Subset X ≃ Subset Y.
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := direct_image e; qim_inv := preimage e;
-    qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := direct_image e; QuasiInvertibleMap.inv := preimage e;
+    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro A. apply subset_ext.
     + exact (image_intro e A).
-    + intros x w. refine '(PropTrunc_rec (isprop (A x)) _ w). intros [[z a] p].
-      exact (transport (λ t ↦ hprop (A t)) (equiv_injective e p) a).
+    + intros x w. refine '(PropTrunc_rec (hProp.witness (A x)) _ w). intros [[z a] p].
+      exact (transport (λ t ↦ hProp.type (A t)) (equiv_injective e p) a).
   - intro V. apply subset_ext.
     + exact ((image_preimage e _ V).2 (subset_refl _)).
-    + intros y v. exact (ptr {| Fiber.pt := (eqvInv e y,transport (λ t ↦ hprop (V t)) (eqvCounit e y)⁻¹%_eq v);
+    + intros y v. exact (ptr {| Fiber.pt := (eqvInv e y,transport (λ t ↦ hProp.type (V t)) (eqvCounit e y)⁻¹%_eq v);
         Fiber.eq := eqvCounit e y |}).
 Defined.
 
@@ -52,9 +52,9 @@ Definition homeomorphism_iff_opens {X Y} (T : Topology X) (S : Topology Y) (e : 
 Proof.
   pose (E := equiv_subsets e). refine '(_, _).
   - intros [c back] U. refine '(((inverse_continuous_iff_open T S e).1 back U), _).
-    intro o. exact (transport (λ V ↦ hprop (is_open T V)) (eqvUnit E U)⁻¹%_eq (c _ o)).
+    intro o. exact (transport (λ V ↦ hProp.type (is_open T V)) (eqvUnit E U)⁻¹%_eq (c _ o)).
   - intro h. refine '(_, _).
-    + intros V v. apply ((h _).2). exact (transport (λ U ↦ hprop (is_open S U)) (eqvCounit E V)⁻¹%_eq v).
+    + intros V v. apply ((h _).2). exact (transport (λ U ↦ hProp.type (is_open S U)) (eqvCounit E V)⁻¹%_eq v).
     + exact ((inverse_continuous_iff_open T S e).2 (λ U ↦ (h U).1)).
 Defined.
 
@@ -64,10 +64,10 @@ Definition homeomorphism_iff_closed {X Y} (d : DNE) (T : Topology X) (S : Topolo
 Proof.
   pose (E := equiv_subsets e). refine '(_, _).
   - intros [c back] V. refine '(((inverse_continuous_iff_closed d T S e).1 back V), _).
-    intro v. exact (transport (λ U ↦ hprop (closed T U)) (eqvUnit E V)⁻¹%_eq (closed_preimages c _ v)).
+    intro v. exact (transport (λ U ↦ hProp.type (closed T U)) (eqvUnit E V)⁻¹%_eq (closed_preimages c _ v)).
   - intro h. refine '(_, _).
     + apply (continuous_of_closed_preimages d). intros V v. apply ((h _).2).
-      exact (transport (λ U ↦ hprop (closed S U)) (eqvCounit E V)⁻¹%_eq v).
+      exact (transport (λ U ↦ hProp.type (closed S U)) (eqvCounit E V)⁻¹%_eq v).
     + exact ((inverse_continuous_iff_closed d T S e).2 (λ V ↦ (h V).1)).
 Defined.
 
@@ -82,7 +82,7 @@ Proof.
   pose (E := equiv_subsets (homeo_equiv H)). apply (sigma_map_equiv E).
   intro U. apply (iff_hprop_eq_equiv (closed T U) (closed S (E U))). refine '(_, _).
   - exact (closed_of_inverse_continuous (homeo_equiv H) (homeo_inverse_continuous H) U).
-  - intro v. exact (transport (λ V ↦ hprop (closed T V)) (eqvUnit E U)⁻¹%_eq
+  - intro v. exact (transport (λ V ↦ hProp.type (closed T V)) (eqvUnit E U)⁻¹%_eq
       (closed_preimages (homeo_continuous H) _ v)).
 Defined.
 
@@ -110,10 +110,10 @@ Section Image.
 
   Definition equiv_onto_image : X ≃ image f.
   Proof.
-    apply qinvmap_to_equiv. refine '{| qim_map := corestrict_image f; qim_inv := inverse;
-      qim_unit := _; qim_counit := _ |}.
+    equiv_from_qinv. refine '{| QuasiInvertibleMap.map := corestrict_image f; QuasiInvertibleMap.inv := inverse;
+      QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
     - intro x. exact ((inj _ x (Fiber.eq (fiber_point (corestrict_image f x))))⁻¹%_eq).
-    - intro w. exact (eqvInv (sigma_subtype_paths (λ y ↦ isprop (image_pred f y))
+    - intro w. exact (eqvInv (sigma_subtype_paths (λ y ↦ hProp.witness (image_pred f y))
         (corestrict_image f (inverse w)) w) (Fiber.eq (fiber_point w))).
   Defined.
 End Image.
@@ -137,7 +137,7 @@ Definition embedding_from_image {X Y} {T : Topology X} {S : Topology Y} (f : X �
 Proof.
   pose (e := homeo_equiv H). refine '(_, _).
   - intros x z p. apply (equiv_injective e).
-    exact (h x · eqvInv (sigma_subtype_paths (λ y ↦ isprop (image_pred f y))
+    exact (h x · eqvInv (sigma_subtype_paths (λ y ↦ hProp.witness (image_pred f y))
       (corestrict_image f x) (corestrict_image f z)) p · (h z)⁻¹)%_eq.
   - refine '(_, _).
     + pose (c := (induced_universal (induced_topology S f) S Sig.pr1 (corestrict_image f)).2

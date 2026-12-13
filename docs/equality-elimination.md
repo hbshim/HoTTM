@@ -1,6 +1,6 @@
 # Equality elimination
 
-Import `HoTTM.Infra.Tactics` in an Ltac2 proof. For a local path `p`,
+Import `HoTTM.Infra.Tactics.All` in an Ltac2 proof. For a local path `p`,
 `eq_elim? p.` prints each applicable declaration, the fixed and abstracted
 endpoints, an explicit command, and the resulting base goal. `eq_elim p.`
 applies a unique choice. With several choices it fails and displays the
@@ -30,7 +30,7 @@ Function extensionality uses a common function-space level and a higher level fo
 | `funext_equiv`, `funext`, `happly_funext`, `funext_happly` | `@{i j k h}` | i, j ≤ k and k < h |
 
 ```coq
-From HoTTM.Infra Require Import Tactics.
+From HoTTM.Infra.Tactics Require Import All.
 From HoTTM.Foundation Require Import Equality.
 
 Example fixed_base {A : Type} (x y : A) (p : x = y)
@@ -86,7 +86,7 @@ have separate interfaces.
 ## Extending the collection
 
 For another native path eliminator with one reflexivity case, add its
-declaration name to `EqElim.rules` in `Infra/Tactics.v`. Use `Both` or
+declaration name to `EqElim.rules` in `Infra/Tactics/eq_elim.v`. Use `Both` or
 `FixedInitial` to describe its motive. A different endpoint arrangement or
 number of premises also needs matching display and obligation checks.
 The tactic resolves these public signatures at each invocation. Rocq

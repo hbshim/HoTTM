@@ -31,7 +31,7 @@ Proof.
       : isequiv (id A))).
   pose (s := (λ x : A ↦ @Sig.pair (x = x) (λ p ↦ refl x = p⁻¹%_eq) (refl x) (refl (refl x))) : T).
   pose (t := (λ x : A ↦ @Sig.pair (x = x) (λ p ↦ refl x = p⁻¹%_eq) (eps x) (coh x)) : T).
-  change (pack s = pack t). apply (ap pack). apply (eqv (funext_equiv@{_ _ _ hpaths} _ _)). intro x.
+  change (pack s = pack t). apply (ap pack). refine '(funext_equiv@{_ _ _ hpaths} _ _ _). intro x.
   pose (c := Equivalence.contractible_equiv_fiber (eq_inversion_equiv x x) (refl x)).
   exact ((c.2 (s x))⁻¹ · c.2 (t x))%_eq.
 Defined.
@@ -61,10 +61,10 @@ Defined.
 
 Definition equiv_postcompose_equiv {A B : Type} (e : A ≃ B) (T : Type) : (T ≃ A) ≃ (T ≃ B).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ d : T ≃ A ↦ equiv_compose d e;
-             qim_inv := λ d : T ≃ B ↦ equiv_compose d (equiv_inverse e);
-             qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ d : T ≃ A ↦ equiv_compose d e;
+             QuasiInvertibleMap.inv := λ d : T ≃ B ↦ equiv_compose d (equiv_inverse e);
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro d. apply (eqvInv (equiv_map_paths _ _)). exact (funext_equiv _ _ (λ x ↦ eqvUnit e (d x))).
   - intro d. apply (eqvInv (equiv_map_paths _ _)). exact (funext_equiv _ _ (λ x ↦ eqvCounit e (d x))).
 Defined.

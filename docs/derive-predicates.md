@@ -4,12 +4,12 @@
 From HoTTM.Foundation Require Import Equality.
 
 Prod Inductive hProp := {
-  hprop :> Type;
-  isprop : ∏ (x y : hprop), x = y
+  type :> Type;
+  witness : ∏ (x y : type), x = y
 }.
 ```
 
-`Prod Inductive` creates the owner module, declares Rocq's ordinary inductive and its predicates inside it, and exports the short type name. Write `P : hProp` and `hProp.isprop P` to extract the witness. The completion `hProp.hprop_pred A` and the witness type `hProp.pred A` both reduce to `∏ (x y : A), x = y`. Their carrier argument is explicit. [Foundation declaration](../Foundation/Logic.v)
+`Prod Inductive` creates the owner module and exports the short type name. For `A : Type`, the generated terminal predicate `hProp.pred A` is written `isProp A`. It reduces to `∏ (x y : A), x = y`, as does the carrier completion `hProp.type_pred A`. Given `P : hProp`, the projection `hProp.witness P` supplies an inhabitant of `isProp (hProp.type P)`. [Foundation declaration](../Foundation/Logic.v)
 
 ## Declaration syntax
 
@@ -60,7 +60,7 @@ The generator keeps the structure parameters needed by each family. For standalo
 
 ## Structure-owned names
 
-In a newly declared `Reflexive_Relation`, the nonterminal families are `type_pred` and `relation_pred`. The terminal family is `pred`, and `witness` projects the stored proof. The same position rule gives `PointedRelation.pred` for the final field `property` below. If a fresh declaration yields `witness_pred`, check the native plugin selected by the current Rocq process. Previously compiled structures already contain their generated constants. [Build and editor setup](build-portability.md#editing-a-proof) · [Executable checks](../Tests/Integration/LivePredicates.v)
+In the three-field `Fresh.Reflexive_Relation` test fixture, the nonterminal families are `type_pred` and `relation_pred`. The terminal family is `pred`, and `witness` projects the stored proof. The same position rule gives `PointedRelation.pred` for the final field `property` below. If a fresh declaration yields `witness_pred`, check the native plugin selected by the current Rocq process. Previously compiled structures already contain their generated constants. [Build and editor setup](build-portability.md#editing-a-proof) · [Executable checks](../Tests/Integration/LivePredicates.v)
 
 Write the structure name once. The type, fields, and generated families can then appear together in ordinary definitions and theorems.
 
@@ -92,7 +92,7 @@ Example completion (A : Type) (R : A → A → Type) :
 
 The command performs the equivalent of `Export PointedRelation(PointedRelation).` and exports the owner's coercions so a `:>` field works on import. A projection infers the structure parameters from its explicit receiver and keeps the binding conventions of any further field arguments. The automatic predicate families take their retained parameters explicitly. Unrelated structures can reuse every field name. [Declarations](../Tests/StructureNamespaces/Structures.v) · [Compiled clients](../Tests/StructureNamespaces/Client.v)
 
-Use `witness` for a new final field that stores a defining condition. For example, `Reflexive_Relation.pred A R` expresses reflexivity and `Reflexive_Relation.witness r x` supplies the diagonal witness. Final position determines the name `pred`.
+Use `witness` for a new final field that stores a defining condition. For example, `ReflexiveRelation.pred R` expresses reflexivity and `ReflexiveRelation.witness r x` supplies the diagonal witness. Final position determines the name `pred`.
 
 The default constructor here is `PointedRelation.Build_PointedRelation`, and the dependent eliminator is `PointedRelation.PointedRelation_rect`. An explicit `:= pack { … }` names the constructor `PointedRelation.pack`. A client can opt into the short constructor and elimination names with `Import PointedRelation(PointedRelation(..)).` Fields and generated predicates stay qualified under this import.
 

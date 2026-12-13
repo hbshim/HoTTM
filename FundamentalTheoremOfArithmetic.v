@@ -185,12 +185,12 @@ Definition nat_decode_refl : ∏ n, nat_decode n n (nat_code_refl n) = refl n :=
     (refl _) (λ n h ↦ ap (ap Nat.succ) h).
 
 Definition nat_decode_encode {n m : N} (p : n=m) :
-  nat_decode n m (transport (λ k ↦ hprop (nat_code n k)) p (nat_code_refl n)) = p.
+  nat_decode n m (transport (λ k ↦ hProp.type (nat_code n k)) p (nat_code_refl n)) = p.
 Proof. elim p using eq_rect. exact nat_decode_refl. Defined.
 
 Definition nat_is_set : isSet N.
 Proof.
-  intros n m p q. refine '((nat_decode_encode p)⁻¹ · _ · nat_decode_encode q)%_eq. apply (ap (nat_decode n m)). apply (isprop (nat_code n m)).
+  intros n m p q. refine '((nat_decode_encode p)⁻¹ · _ · nat_decode_encode q)%_eq. apply (ap (nat_decode n m)). apply (hProp.witness (nat_code n m)).
 Defined.
 
 (* Polynomial identities below only need distributivity and permutation of
@@ -262,7 +262,7 @@ Local Ltac2 Notation "polynomial" :=
 Definition Difference := (N × N)%type.
 Definition balanced (a b : Difference) := a.1 + b.2 = b.1 + a.2.
 Definition balance_relation (a b : Difference) : hProp :=
-  Build_hProp (balanced a b) (nat_is_set _ _).
+  {| hProp.type := balanced a b; hProp.witness := nat_is_set _ _ |}.
 
 Definition balance_transitive (a b c : Difference) :
   balanced a b → balanced b c → balanced a c.
@@ -273,10 +273,8 @@ Proof.
   along q. polynomial.
 Defined.
 
-Definition balance_equivalence : Relation.Equivalence balanced :=
-  Build_Equivalence balanced (Build_Reflexive balanced (λ a ↦ refl _))
-    (Build_Symmetric balanced (λ _ _ p ↦ p⁻¹%_eq))
-    (Build_Transitive balanced balance_transitive).
+Definition balance_equivalence : EquivalenceRelation.relation_pred balanced :=
+  ((λ a ↦ refl _), ((λ _ _ p ↦ p⁻¹%_eq), balance_transitive)).
 
 Monomorphic Definition Integer := SetQuotient balanced.
 Definition difference (m n : N) : Integer := quot (m,n).
@@ -334,14 +332,14 @@ Local Infix "⊗" := integer_mul (at level 40, left associativity).
 
 Local Definition integer_law1 (f g : Integer → Integer)
   (d : ∏ a, f (quot a) = g (quot a)) : ∏ x, f x = g x :=
-  quotient_ind_prop (λ x ↦ Build_hProp _ (integer_set (f x) (g x))) d.
+  quotient_ind_prop (λ x ↦ {| hProp.type := _; hProp.witness := integer_set (f x) (g x) |}) d.
 Local Definition integer_law2 (f g : Integer → Integer → Integer)
   (d : ∏ a b, f (quot a) (quot b) = g (quot a) (quot b)) : ∏ x y, f x y = g x y :=
-  quotient_ind_prop2 (λ x y ↦ Build_hProp _ (integer_set (f x y) (g x y))) d.
+  quotient_ind_prop2 (λ x y ↦ {| hProp.type := _; hProp.witness := integer_set (f x y) (g x y) |}) d.
 Local Definition integer_law3 (f g : Integer → Integer → Integer → Integer)
   (d : ∏ a b c, f (quot a) (quot b) (quot c) = g (quot a) (quot b) (quot c)) :
   ∏ x y z, f x y z = g x y z :=
-  quotient_ind_prop3 (λ x y z ↦ Build_hProp _ (integer_set (f x y z) (g x y z))) d.
+  quotient_ind_prop3 (λ x y z ↦ {| hProp.type := _; hProp.witness := integer_set (f x y z) (g x y z) |}) d.
 
 Local Ltac2 Notation "balance" :=
   apply (@Quotient.cocone Difference balanced); unfold balanced;
@@ -485,7 +483,7 @@ Defined.
 
 Definition integer_normal_form : ∏ z : Integer, ∑ s, signed_value s = z.
 Proof.
-  refine '(quotient_ind_prop (λ z ↦ Build_hProp (∑ s, signed_value s = z) _) _).
+  refine '(quotient_ind_prop (λ z ↦ {| hProp.type := ∑ s, signed_value s = z; hProp.witness := _ |}) _).
   - intros u v. apply (eqvInv (equiv_sig_eq u v)).
     refine '(@Sig.pair _ _ (signed_injective u.1 v.1 (u.2 · v.2⁻¹)%_eq) _).
     apply integer_set.
@@ -1201,8 +1199,8 @@ Local Definition extend_indices {n m} (f : Fin n → Fin m) : Fin (Nat.succ n) �
   fin_cases (λ _ ↦ Fin (Nat.succ m)) Nat.first (λ i ↦ Nat.next (f i)).
 Local Definition extend_bijection {n m} (e : Fin n ≃ Fin m) : Fin (Nat.succ n) ≃ Fin (Nat.succ m).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := extend_indices (eqv e);
-    qim_inv := extend_indices (eqvInv e); qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := extend_indices (eqv e);
+    QuasiInvertibleMap.inv := extend_indices (eqvInv e); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - exact (fin_cases _ (refl _) (λ i ↦ ap Nat.next (eqvUnit e i))).
   - exact (fin_cases _ (refl _) (λ i ↦ ap Nat.next (eqvCounit e i))).
 Defined.
@@ -1212,8 +1210,8 @@ Local Definition transpose_indices {n} : Fin (Nat.succ (Nat.succ n)) → Fin (Na
 Local Definition transpose_twice {n} : ∏ i : Fin (Nat.succ (Nat.succ n)), transpose_indices (transpose_indices i) = i :=
   fin_cases _ (refl _) (fin_cases _ (refl _) (λ _ ↦ refl _)).
 Local Definition transpose_bijection n : Fin (Nat.succ (Nat.succ n)) ≃ Fin (Nat.succ (Nat.succ n)) :=
-  qinvmap_to_equiv {| qim_map := transpose_indices; qim_inv := transpose_indices;
-    qim_unit := λ i ↦ (transpose_twice i)⁻¹%_eq; qim_counit := transpose_twice |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := transpose_indices; QuasiInvertibleMap.inv := transpose_indices;
+    QuasiInvertibleMap.unit := λ i ↦ (transpose_twice i)⁻¹%_eq; QuasiInvertibleMap.counit := transpose_twice |}.
 
 Definition IndexMatching {A B} (r : A → B → Type) (xs : Factors A) (ys : Factors B) :=
   ∑ e : Fin (factor_count xs) ≃ Fin (factor_count ys),

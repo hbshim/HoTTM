@@ -1,5 +1,4 @@
-From HoTTM.HIT Require Import Higher.
-From HoTTM.HITTests Require Import Examples.
+From HoTTM.Foundation Require Import BasicHigherInductiveTypes.
 
 Fail Print Module HoTTM.Foundation.FreeEqGrpd.ConstantFamily.
 Fail Check FreeEqGrpd.FreeEqGrpd_ind.

@@ -1,8 +1,10 @@
 # Tactics before the foundation
 
-Ordinary proofs receive the tactics from `From HoTTM Require Import Foundation.` The independent Ltac2 implementation can also run in a file that is still defining its mathematical prerequisites. The integration test queries the available eliminators on either side of the declaration of `eq_dom_rect`. After that declaration closes, the same query can also try the based principle. Each call reads the current environment. [Tactic source](../Infra/Tactics.v) · [Foundational proof](../Foundation/Equality.v)
+Ordinary proofs receive the tactics from `From HoTTM Require Import Foundation.` The independent Ltac2 implementation can also run in a file that is still defining its mathematical prerequisites. The integration test queries the available eliminators on either side of the declaration of `eq_dom_rect`. After that declaration closes, the same query can also try the based principle. Each call reads the current environment. [Tactic source](../Infra/Tactics/All.v) · [Foundational proof](../Foundation/Equality.v)
 
 In proofs of HoTTM identity, `refl.` checks the two endpoints using the tactic’s exact matching rule. `refl (f x).` elaborates the supplied point and checks `refl (f x)` against the goal by conversion. Write the constructor directly for a reflexive path in terms and patterns, including `exact (refl (refl a)).` Rocq’s native `reflexivity` retains its usual behavior. [Regression examples](../Tests/Integration/FoundationalInterfaces.v)
+
+On a goal `A ≃ B`, `equiv_from_qinv.` applies `qinvmap_to_equiv` and leaves the goal `QuasiInvertibleMap A B`. Supply the forward map, inverse, unit, and counit in that order. [Equivalence](../Foundation/Equivalence.v)
 
 ## Foundational reduction
 
@@ -56,7 +58,7 @@ Importing `HoTTM.Foundation.FreeEqGrpd` makes `elim g.` and `elim g using FreeEq
 Keep the absolute name as a list of Ltac2 identifiers. Resolve and instantiate it inside the function that runs on the goal. Here is a tactic that uses HoTTM’s actual `ap` as soon as its definition closes.
 
 ```coq
-From HoTTM.Infra Require Import Tactics.
+From HoTTM.Infra.Tactics Require Import All.
 
 Ltac2 exact_ap f p :=
   let ap := TacticEnv.term (TacticEnv.equality @ap) in
@@ -83,28 +85,28 @@ For optional rules, branch on `Env.get`. The equality selector records whether a
 
 The logical file name matters during interactive development. For a raw REPL use the same `-Q` mapping as the compiler and `-topfile path/to/File.v`. A plain REPL uses `Top`. Dune supplies the file context for `dune rocq top Foundation/Equality.v`. [Batch and interactive regression](../Tests/Integration/check-tactic-availability.py)
 
-## Migration inventory
+## Tactic sources
 
-Previously the core declared tactics beside the mathematics they quoted, and `Infra/Tactics.v` imported Equality. Now the independent `HoTTM.Infra` Dune theory requires only Ltac2. Equality imports the infrastructure, Homotopy and Equivalence extend Equality, and Logic and the Trocq bridge consume the core. The independent theory compiles the public source through its relative source link `Infra/Core/Tactics.v`. Use that path for `dune rocq top` when editing the tactic implementation. The mathematical modules include or export the relevant tactic groups so former qualified helpers and notation imports keep working. [Tactic theory](../Infra/Core/dune) · [HoTTM theory](../dune)
+The independent [tactic theory](../Infra/Tactics/dune) builds against Ltac2. Each tactic is defined in the file of the same name. [All.v](../Infra/Tactics/All.v) exports the elementary tactics used from the start of the foundation.
 
-| Public tactics | Former location | Group in `Infra/Tactics.v` | Dependencies and behavior |
-| --- | --- | --- | --- |
-| `refl` / `refl0` | Equality | `EqualityTactics` | `refl.` recognizes HoTTM equality with matching endpoints. `refl a.` supplies its constructor at `a` and checks the goal by conversion. |
-| `lhs`, `rhs`, `inverse` and their `…0` helpers | `Equality.EqNotations` | `EndpointTactics` | Equality, `Eq.concat` and `Eq.inv` were embedded by notation. The tactics keep the convertible `change` case, the `refine` split and the original goal order. The old notation module includes this group. |
-| `cancel_concat` / `cancel_concat0`, `simplify_concat` / `simplify_concat0` | Equality | `EqualityTactics` | Construct proofs from the available path laws. Their query forms inspect the same factor sequences. |
-| `construct` / `construct0` | Homotopy | `Construction` | Used only Rocq’s `unshelve econstructor`. It can run from the first import. |
-| `pathelim` / `pathelim0`, `sig_eq_elim` | Equivalence | `EquivalenceTactics` | The first supplied `equiv_path_ind` to `elim`. The second quoted `eq`, `transport`, `Eq.inv` and `sig_eq` in a refinement. All are now runtime references. |
-| `contradiction` / `contradiction0` | Logic | `LogicTactics` | Applied `initial_to` or supplied it a witness. Both forms use the same exact lookup. |
-| `ua` in Ltac1 and Ltac2 | Trocq bridge | `UnivalenceTactic` | Both forms applied `Equivalence.ua`. They share one runtime implementation, also exported by the bridge. |
-| `eq_elim?`, `eq_elim` | `Infra/Tactics.v` | `EqElim`, notations in `EqualityElimination` | `path` statically matched `Equality.eq`. The five scheme names were already dynamic. `rules` and `name` describe the candidates, `has_hole` and `unresolved` inspect the context, and `apply_rule` and `preview` perform elimination. `candidates`, `lines`, `report_only` and `select` serve the two commands. Lookup now precedes each trial. |
+| Tactics | Sources |
+| --- | --- |
+| Reflexivity, choice of an intermediate endpoint, inversion | [refl](../Infra/Tactics/refl.v), [lhs](../Infra/Tactics/lhs.v), [rhs](../Infra/Tactics/rhs.v), [inverse](../Infra/Tactics/inverse.v) |
+| Cancellation and simplification, including previews | [cancel_concat](../Infra/Tactics/cancel_concat.v), [simplify_concat](../Infra/Tactics/simplify_concat.v) |
+| Construction and empty elimination | [construct](../Infra/Tactics/construct.v), [contradiction](../Infra/Tactics/contradiction.v) |
+| Equivalence induction, equality of dependent pairs, univalence | [pathelim](../Infra/Tactics/pathelim.v), [sig_eq_elim](../Infra/Tactics/sig_eq_elim.v), [ua](../Infra/Tactics/ua.v) |
+| Equality elimination and its preview | [eq_elim](../Infra/Tactics/eq_elim.v) |
+| Free equality groupoid elimination, available from `FreeEqGrpd.v` | [elim](../Infra/Tactics/elim.v) |
+
+[TacticEnv.v](../Infra/Tactics/TacticEnv.v) resolves the declarations in the current proof. [Concat.v](../Infra/Tactics/Concat.v) supplies the two word tactics with their common operations on composites.
 
 ### Tactics with a narrower scope
 
 | Location and names | Reason for retaining the implementation there |
 | --- | --- |
 | In the bridge, `hottm_path_graph`, `path_graph`, `trocq_path_with`, `transfer_under`, `trocq_goal_under` | The Elpi tactic reads Trocq’s companion database and dynamically locates the graph, inverse and univalence heads. The local Ltac wrappers build and check `Param44.Rel` witnesses using the bridge’s `id_to_param`, then invoke the installed translator. |
-| In the bridge, `trocq_forward`, `with_explicit_graph`, `trocq_path_using`, `trocq_goal_using`, and the Ltac1/Ltac2 `trocq_path` and `trocq_relation` notations | The `in … as …` forms call the forward translator. The `using … [by …]` forms check `equiv_to_param_graph`, path orientation and the supplied compatibility proof before transfer. Their static Ltac1 and Elpi entry points and checked graph certificates belong to the opt-in bridge. [Bridge source](../Infra/Trocq/Bridge.v) |
+| In the bridge, `trocq_forward`, `with_explicit_graph`, `trocq_path_using`, `trocq_goal_using`, and the Ltac1/Ltac2 `trocq_path` and `trocq_relation` notations | The `in … as …` forms call the forward translator. The `using … [by …]` forms check `equiv_to_param_graph`, path orientation and the supplied compatibility proof before transfer. Their static Ltac1 and Elpi entry points and checked graph certificates belong to the foundational Trocq bridge. [Bridge source](../Infra/TrocqBridge.v) |
 | `trocq` with optional `to` and `with`, Ltac2 `transfer`, and `trocqoercion` in vendored `Param.v` and `TrocqLtac2.v` | These are the backend’s public translator, local argument adapters and coercion hook. They require its generated relation hierarchy, Elpi program and database. Declaration commands for predicates and univalence companions are vernacular plugins. [Backend architecture](trocq-architecture.md) |
-| `expect_rules`, `same_hyp`, `check_query` in `Tests/Integration/EqualityElimination.v`, and the vendored Ltac2 test helper `by_label` | These assert selector results or exercise backend arguments within their own tests. The old `mynorm` and `myunfold` sketches in the tactic source are commented out. |
+| `expect_rules`, `same_hyp`, `check_query` in `Tests/Integration/EqualityElimination.v`, and the vendored Ltac2 test helper `by_label` | These assert selector results or exercise backend arguments within their own tests. |
 
 The migration started with exact lookup and the independent Ltac2 build, then moved construction and path tactics, then equivalence, logic and univalence tactics. The equality selector uses the same resolver. Run `nix develop --command make -j8 integration` for its proof-state snapshots, scoped-name tests and fresh compilation of the real `ap` scenario. Run `nix develop --command make -j8 all` for the live library and `nix develop --command make -j8 check-isolated` for the private Trocq build and kernel audits.

@@ -14,8 +14,6 @@ REPORTS = Path(os.environ.get("TROCQ_REPORT_DIR", BUILD))
 HOTTM_LOAD_PATH = [
     "-Q", str(BUILD / "default/Foundation"), "HoTTM.Foundation",
     "-Q", str(BUILD / "default/Infra"), "HoTTM.Infra",
-    "-Q", str(BUILD / "default/Infra/Core"), "HoTTM.Infra",
-    "-Q", str(BUILD / "default/Infra/Trocq"), "HoTTM.Infra.Trocq",
     "-Q", str(BUILD / "default/Tests/Trocq"), "HoTTM.Tests.Trocq",
 ]
 OLD_CEILING = "Corelib.Init.Logic.Logic_lemmas.equality.u0"

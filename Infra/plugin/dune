@@ -1,0 +1,25 @@
+; Each stage loads its own native library. Rocq-Elpi is needed by the transfer and HIT plugins.
+(include_subdirs no)
+
+(rocq.pp (modules predicate_command prod_inductive_namespace trocq_ua_command hit_command))
+
+(library
+ (name hottm_predicates)
+ (public_name HoTTM.predicates)
+ (modules derive_inductive_predicates prod_inductive_namespace predicate_command)
+ (libraries rocq-runtime.vernac)
+ (flags :standard -rectypes))
+
+(library
+ (name hottm_ua)
+ (public_name HoTTM.ua)
+ (modules trocq_companion_registry trocq_equivalence_companion trocq_ua_command)
+ (libraries rocq-runtime.vernac rocq-elpi.elpi)
+ (flags :standard -rectypes))
+
+(library
+ (name hottm_hits)
+ (public_name HoTTM.hits)
+ (modules hit_syntax hit_declare hit_command)
+ (libraries rocq-runtime.vernac rocq-elpi.elpi)
+ (flags :standard -rectypes))

@@ -39,18 +39,18 @@ End Quotient.
 Arguments quot {A R} a.
 Arguments cocone {A R a b} r.
 
-Definition prop_is_set {A : Type} (h : hprop_pred A) : isSet A :=
-  λ x y ↦ isprop (contr_is_hprop (@eq_in_contr (Build_Contr A x (h x)) x y)).
+Definition prop_is_set {A : Type} (h : isProp A) : isSet A :=
+  λ x y ↦ hProp.witness (contr_is_hprop (@eq_in_contr (Build_Contr A x (h x)) x y)).
 
 Definition forall_is_set {A : Type} {B : A → Type} (h : ∏ x, isSet (B x)) : isSet (∏ x, B x).
 Proof.
   intros f g p q. apply (equiv_injective (Equivalence.happly_equivalence f g)).
-  apply (eqv (funext_equiv _ _)). intro x. apply h.
+  trocq_path (funext (happly p) (happly q)). intro x. apply h.
 Defined.
 
 Definition quotient_ind_prop {A} {R : A → A → Type} (P : SetQuotient R → hProp)
   (k : ∏ a, P (quot a)) : ∏ z, P z :=
-  rect R (λ z ↦ P z) (λ z ↦ prop_is_set (isprop (P z))) k (λ a b r ↦ isprop (P _) _ _).
+  rect R (λ z ↦ P z) (λ z ↦ prop_is_set (hProp.witness (P z))) k (λ a b r ↦ hProp.witness (P _) _ _).
 
 (* A binary map respecting the relation in each argument descends to the
    quotient. Its value on two representatives computes judgmentally. *)
@@ -60,27 +60,27 @@ Definition quotient_descend2 {A B : Type} {R : A → A → Type} (hB : isSet B) 
 Proof.
   pose (row := λ a ↦ rec R B hB (f a) (right a)).
   refine '(rec R _ (forall_is_set (λ _ ↦ hB)) row _).
-  intros a b r. apply (eqv (funext_equiv _ _)). intro z.
-  refine '(quotient_ind_prop (λ t ↦ Build_hProp (row a t = row b t) (hB _ _)) _ z).
+  intros a b r. refine '(funext_equiv _ _ _). intro z.
+  refine '(quotient_ind_prop (λ t ↦ {| hProp.type := row a t = row b t; hProp.witness := hB _ _ |}) _ z).
   exact (left a b r).
 Defined.
 
 Definition maps_equiv {A B : Type} {R : A → A → Type} (h : isSet B) :
   (SetQuotient R → B) ≃ (∑ f : A → B, ∏ a b, R a b → f a = f b).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ g ↦ @Sig.pair _ (λ f : A → B ↦ ∏ a b, R a b → f a=f b)
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ g ↦ @Sig.pair _ (λ f : A → B ↦ ∏ a b, R a b → f a=f b)
       (λ a ↦ g (quot a)) (λ a b r ↦ ap g (cocone r));
-    qim_inv := λ s ↦ rec R B h s.1 s.2;
-    qim_unit := _; qim_counit := _ |}.
-  - intro g. apply (eqv (funext_equiv _ _)). intro z.
-    refine '(quotient_ind_prop (λ t ↦ Build_hProp (g t = rec R B h
-      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (cocone r)) t) (h _ _)) (λ _ ↦ refl _) z).
+    QuasiInvertibleMap.inv := λ s ↦ rec R B h s.1 s.2;
+    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - intro g. refine '(funext_equiv _ _ _). intro z.
+    refine '(quotient_ind_prop (λ t ↦ {| hProp.type := g t = rec R B h
+      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (cocone r)) t; hProp.witness := h _ _ |}) (λ _ ↦ refl _) z).
   - intros [f d]. apply (eqvInv (equiv_sig_eq _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
-    apply (eqv (funext_equiv _ _)). intro a.
-    apply (eqv (funext_equiv _ _)). intro b.
-    apply (eqv (funext_equiv _ _)). intro r.
+    refine '(funext_equiv _ _ _). intro a.
+    refine '(funext_equiv _ _ _). intro b.
+    refine '(funext_equiv _ _ _). intro r.
     exact (h (f a) (f b) _ (d a b r)).
 Defined.
 
@@ -104,7 +104,7 @@ Proof.
     (λ a a' r ↦ l a a' b r)).
   intro x. refine '(rect R (P x) (h x) (λ b ↦ row b x) _).
   intros b c r. revert x. refine '(quotient_ind_prop
-    (λ z ↦ Build_hProp (Sig.lift (P z) (cocone r) (row b z) (row c z)) (h z _ _ _)) _).
+    (λ z ↦ {| hProp.type := Sig.lift (P z) (cocone r) (row b z) (row c z); hProp.witness := h z _ _ _ |}) _).
   exact (λ a ↦ k a b c r).
 Defined.
 Definition quotient_map {A B : Type} (R : A → A → Type) (S : B → B → Type)
@@ -112,12 +112,12 @@ Definition quotient_map {A B : Type} (R : A → A → Type) (S : B → B → Typ
   rec R _ (quotient_isSet S) (λ x ↦ quot (f x)) (λ a b r ↦ cocone (h a b r)).
 Definition quotient_map_id {A : Type} (R : A → A → Type) :
   quotient_map R R (id A) (λ a b ↦ id (R a b)) ∼ id (SetQuotient R) :=
-  quotient_ind_prop (λ z ↦ Build_hProp (_ = z) (quotient_isSet R _ _)) (λ _ ↦ refl _).
+  quotient_ind_prop (λ z ↦ {| hProp.type := _ = z; hProp.witness := quotient_isSet R _ _ |}) (λ _ ↦ refl _).
 Definition quotient_map_compose {A B C} (R : A → A → Type) (S : B → B → Type) (T : C → C → Type)
   (f : A → B) (d : ∏ x y, R x y → S (f x) (f y))
   (g : B → C) (e : ∏ x y, S x y → T (g x) (g y)) :
   quotient_map R T (g ∘ f) (λ x y ↦ e _ _ ∘ d x y) ∼ quotient_map S T g e ∘ quotient_map R S f d.
-Proof. refine '(quotient_ind_prop (λ z ↦ Build_hProp (_ = _) (quotient_isSet T _ _)) (λ _ ↦ refl _)). Defined.
+Proof. refine '(quotient_ind_prop (λ z ↦ {| hProp.type := _ = _; hProp.witness := quotient_isSet T _ _ |}) (λ _ ↦ refl _)). Defined.
 
 Definition quotient_equiv {A B} (R : A → A → Type) (S : B → B → Type) (e : A ≃ B)
   (d : ∏ a b, R a b ↔ S (e a) (e b)) : SetQuotient R ≃ SetQuotient S.
@@ -127,10 +127,10 @@ Proof.
     pose (at_source := transport (λ u ↦ S u y) (eqvCounit e x)⁻¹%_eq r).
     pose (at_target := transport (λ v ↦ S (e (eqvInv e x)) v) (eqvCounit e y)⁻¹%_eq at_source).
     exact ((d (eqvInv e x) (eqvInv e y)).2 at_target). }
-  apply qinvmap_to_equiv. refine '{| qim_map := quotient_map R S (eqv e) (λ a b ↦ (d a b).1);
-    qim_inv := quotient_map S R (eqvInv e) back; qim_unit := _; qim_counit := _ |}.
-  - refine '(quotient_ind_prop (λ z ↦ Build_hProp (_=_) (quotient_isSet R _ _)) _).
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := quotient_map R S (eqv e) (λ a b ↦ (d a b).1);
+    QuasiInvertibleMap.inv := quotient_map S R (eqvInv e) back; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - refine '(quotient_ind_prop (λ z ↦ {| hProp.type := _=_; hProp.witness := quotient_isSet R _ _ |}) _).
     exact (λ a ↦ ap (@quot A R) (eqvUnit e a)).
-  - refine '(quotient_ind_prop (λ z ↦ Build_hProp (_=_) (quotient_isSet S _ _)) _).
+  - refine '(quotient_ind_prop (λ z ↦ {| hProp.type := _=_; hProp.witness := quotient_isSet S _ _ |}) _).
     exact (λ b ↦ ap (@quot B S) (eqvCounit e b)).
 Defined.

@@ -13,11 +13,11 @@ Section BinaryProduct.
   Definition binary_product : Topology (X × Y).
   Proof.
     apply (basis_topology rectangles).
-    - intro z. apply ptr. refine '(@Sig.pair _ _ ((@Sig.pair _ (λ U ↦ hprop (is_open T U)) full (open_full T)),
-        (@Sig.pair _ (λ V ↦ hprop (is_open S V)) full (open_full S))) (One.pt,One.pt)).
+    - intro z. apply ptr. refine '(@Sig.pair _ _ ((@Sig.pair _ (λ U ↦ hProp.type (is_open T U)) full (open_full T)),
+        (@Sig.pair _ (λ V ↦ hProp.type (is_open S V)) full (open_full S))) (One.pt,One.pt)).
     - intros [[U u] [V v]] [[G g] [H h]] z a b.
-      refine '(basic_intro rectangles ((@Sig.pair _ (λ W ↦ hprop (is_open T W)) (U ∩ G) (open_meet T u g)),
-        (@Sig.pair _ (λ W ↦ hprop (is_open S W)) (V ∩ H) (open_meet S v h))) _ _).
+      refine '(basic_intro rectangles ((@Sig.pair _ (λ W ↦ hProp.type (is_open T W)) (U ∩ G) (open_meet T u g)),
+        (@Sig.pair _ (λ W ↦ hProp.type (is_open S W)) (V ∩ H) (open_meet S v h))) _ _).
       + exact ((a.1,b.1),(a.2,b.2)).
       + intros w t. exact ((t.1.1,t.2.1),(t.1.2,t.2.2)).
   Defined.
@@ -84,7 +84,7 @@ Section Product.
     Defined.
     Local Definition update_original (z : P) : update z (z j) = z.
     Proof.
-      apply (eqv (funext_equiv _ _)). intro i. unfold update. elim (dec i) using Sum.Sum_rect.
+      refine '(funext_equiv _ _ _). intro i. unfold update. elim (dec i) using Sum.Sum_rect.
       - intro p. exact (apd z p).
       - intro n. exact (refl _).
     Defined.
@@ -99,16 +99,16 @@ Section Product.
     Proof.
       intros U u. apply (open_local (S j)). intros y a.
       refine '(PropTrunc_rec PropTrunc_isprop _ a). intros [[z b] p].
-      refine '(transport (λ r ↦ hprop (neighborhood (S j) r (direct_image (λ w : P ↦ w j) U))) p _).
+      refine '(transport (λ r ↦ hProp.type (neighborhood (S j) r (direct_image (λ w : P ↦ w j) U))) p _).
       refine '(local_intro (U := direct_image (λ w : P ↦ w j) U) (change_coordinate z U u) _ _).
-      - exact (transport (λ t ↦ hprop (U t)) (update_original z)⁻¹%_eq b).
+      - exact (transport (λ t ↦ hProp.type (U t)) (update_original z)⁻¹%_eq b).
       - intros t e. apply ptr. exact {| Fiber.pt := (update z t,e); Fiber.eq := update_at z t |}.
     Defined.
   End Projection.
 
   Definition projection_open_classical (l : LEM) (sj : isSet J) (j : J) :
     open_map T (S j) (λ z : P ↦ z j) :=
-    projection_open j sj (λ i ↦ decide_at l (Build_hProp (j = i) (sj j i))).
+    projection_open j sj (λ i ↦ decide_at l {| hProp.type := j = i; hProp.witness := sj j i |}).
 End Product.
 
 Definition evaluation {X J} {Y : J → Type} (f : ∏ j, X → Y j) (x : X) (j : J) := f j x.
@@ -147,11 +147,11 @@ Section Evaluation.
     separates_points ↔ injective e.
   Proof.
     refine '(_, _).
-    - intros sep x z p. apply (dne_at d (Build_hProp _ (sx x z))). intro n.
-      refine '(PropTrunc_rec (isprop hPropZero) _ (sep x z n)). intros [j k]. exact (k (happly p j)).
+    - intros sep x z p. apply (dne_at d {| hProp.type := _; hProp.witness := sx x z |}). intro n.
+      refine '(PropTrunc_rec (hProp.witness hPropZero) _ (sep x z n)). intros [j k]. exact (k (happly p j)).
     - intros inj x z n. apply (dne_at d (exists_merely (λ j ↦ (f j x = f j z) → 0))). intro no.
-      apply n. apply inj. apply (eqv (funext_equiv _ _)). intro j.
-      apply (dne_at d (Build_hProp _ (sy j (f j x) (f j z)))). intro k.
+      apply n. apply inj. trocq_path (funext _ _). intro j.
+      apply (dne_at d {| hProp.type := _; hProp.witness := sy j (f j x) (f j z) |}). intro k.
       exact (no (ptr (@Sig.pair _ (λ i ↦ (f i x = f i z) → 0) j k))).
   Defined.
 
@@ -181,8 +181,8 @@ Section Evaluation.
       refine '(PropTrunc_rec PropTrunc_isprop _ ((base (complement V)).1 v x n)).
       intros [[j [G g]] [b s]]. apply ptr. refine '(@Sig.pair _ _ j _).
       intro cl. apply cl. refine '(interior_greatest (K j) (A := complement (direct_image (f j) V)) g _ _ b).
-      intros y a im. refine '(PropTrunc_rec (isprop hPropZero) _ im). intro w.
-      exact (s (Fiber.pt w).1 (transport (λ t ↦ hprop (G t)) (Fiber.eq w)⁻¹%_eq a) (Fiber.pt w).2).
+      intros y a im. refine '(PropTrunc_rec (hProp.witness hPropZero) _ im). intro w.
+      exact (s (Fiber.pt w).1 (transport (λ t ↦ hProp.type (G t)) (Fiber.eq w)⁻¹%_eq a) (Fiber.pt w).2).
   Defined.
 
   Definition separating_initial (d : DNE) (sep : separates_closed_sets) : coarser T W × coarser W T.
@@ -203,8 +203,8 @@ Definition separating_evaluation_embedding {X J} {Y : J → Type} (T : Topology 
   embedding T (product_topology S) (evaluation f).
 Proof.
   apply (evaluation_embedding T S f). refine '(_, _).
-  - intros x z p. apply (dne_at d (Build_hProp _ (sx x z))). intro n.
-    refine '(PropTrunc_rec (isprop hPropZero) _ (sep (singleton sx z) (t1 z) x n)). intros [j dis].
+  - intros x z p. apply (dne_at d {| hProp.type := _; hProp.witness := sx x z |}). intro n.
+    refine '(PropTrunc_rec (hProp.witness hPropZero) _ (sep (singleton sx z) (t1 z) x n)). intros [j dis].
     apply dis. refine '(closure_above (K j) _ _ _). apply ptr.
     exact {| Fiber.pt := (z,refl z); Fiber.eq := (happly p j)⁻¹%_eq |}.
   - exact (separating_initial T S f K c d sep).

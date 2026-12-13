@@ -1,4 +1,4 @@
-From HoTTM.HIT Require Import Higher.
+From HoTTM.Infra Require Import TrocqHITTranslation.
 
 Section Incidence.
   Universes o a h m.

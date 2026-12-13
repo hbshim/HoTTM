@@ -24,7 +24,7 @@ Definition decimalPow2 (n : ℕ) : Decimal.uint :=
 Eval cbv in Corelib.Init.Number.UIntDecimal (decimalPow2 10).
 Compute Corelib.Init.Number.UIntDecimal (decimalPow2 1092).
 Check (123 : ℕ).
-Compute (Number.tail_add 12 30).
+Compute (RocqNumberBridge.tail_add 12 30).
 Eval cbv in decimalPow2 20.
 
 Fixpoint nat_add n m :=

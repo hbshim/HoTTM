@@ -45,24 +45,24 @@ Section Attaching.
   Definition right_injective (sy : isSet Y) : injective inr.
   Proof.
     intros y z p.
-    pose (V := λ w ↦ Build_hProp (y = w) (sy y w)).
+    pose (V := λ w ↦ {| hProp.type := y = w; hProp.witness := sy y w |}).
     pose (U := λ x ↦ exists_merely (λ a : A x ↦ y = f (x,a))).
     assert (h : ∏ w : ∑ x, A x, U w.1 ↔ V (f w)).
     { intros [x a]. refine '(_, _).
       - intro t. refine '(PropTrunc_rec (sy y (f (x,a))) _ t). intros [b e].
-        exact (e · ap (λ r ↦ f (x,r)) (isprop (A x) b a))%_eq.
+        exact (e · ap (λ r ↦ f (x,r)) (hProp.witness (A x) b a))%_eq.
       - intro e. exact (ptr (@Sig.pair _ (λ r ↦ y = f (x,r)) a e)). }
-    exact (transport (λ w ↦ hprop (attached_subset U V h w)) p (refl y)).
+    exact (transport (λ w ↦ hProp.type (attached_subset U V h w)) p (refl y)).
   Defined.
 
   Definition outside_injective (sx : isSet X) : injective attach_outside.
   Proof.
-    intros [x n] [y m] p. apply (eqvInv (sigma_subtype_paths (λ z ↦ isprop (complement A z)) _ _)).
-    pose (U := λ z ↦ Build_hProp (x = z) (sx x z)).
+    intros [x n] [y m] p. apply (eqvInv (sigma_subtype_paths (λ z ↦ hProp.witness (complement A z)) _ _)).
+    pose (U := λ z ↦ {| hProp.type := x = z; hProp.witness := sx x z |}).
     assert (h : ∏ a : ∑ z, A z, U a.1 ↔ empty (f a)).
     { intros [z a]. refine '(_, initial_to _). intro e.
-      exact (n (transport (λ w ↦ hprop (A w)) e⁻¹%_eq a)). }
-    exact (transport (λ w ↦ hprop (attached_subset U empty h w)) p (refl x)).
+      exact (n (transport (λ w ↦ hProp.type (A w)) e⁻¹%_eq a)). }
+    exact (transport (λ w ↦ hProp.type (attached_subset U empty h w)) p (refl x)).
   Defined.
 
   Definition right_continuous : continuous S H inr := λ U o ↦ o.2.
@@ -77,9 +77,9 @@ Section Attaching.
         intros [x|y].
         + intro a. exact (ptr {| Fiber.pt := f (x,a); Fiber.eq := (cocone (x,a))⁻¹%_eq |}).
         + intro u. exact (ptr {| Fiber.pt := y; Fiber.eq := refl _ |}).
-      - intros z e. refine '(PropTrunc_rec (isprop (D z)) _ e). intros [y t].
-        exact (transport (λ w ↦ hprop (D w)) t One.pt). }
-    exact (transport (λ W ↦ hprop (closed H W)) p (closed_A,closed_full S)).
+      - intros z e. refine '(PropTrunc_rec (hProp.witness (D z)) _ e). intros [y t].
+        exact (transport (λ w ↦ hProp.type (D w)) t One.pt). }
+    exact (transport (λ W ↦ hProp.type (closed H W)) p (closed_A,closed_full S)).
   Defined.
 
   Definition outside_image_open (closed_A : closed T A) : is_open H (image_pred attach_outside).
@@ -91,16 +91,16 @@ Section Attaching.
         intros [x|y].
         + intro n. exact (ptr {| Fiber.pt := (x,n); Fiber.eq := refl _ |}).
         + intro v. exact (initial_to _ v).
-      - intros z e. refine '(PropTrunc_rec (isprop (D z)) _ e). intros [[x n] t].
-        exact (transport (λ w ↦ hprop (D w)) t n). }
-    exact (transport (λ W ↦ hprop (is_open H W)) p (closed_A,open_empty S)).
+      - intros z e. refine '(PropTrunc_rec (hProp.witness (D z)) _ e). intros [[x n] t].
+        exact (transport (λ w ↦ hProp.type (D w)) t n). }
+    exact (transport (λ W ↦ hProp.type (is_open H W)) p (closed_A,open_empty S)).
   Defined.
 
   Definition right_embedding (sy : isSet Y) (I : Interiors T) (c : continuous (subspace T A) S f) :
     embedding S H inr.
   Proof.
     refine '(right_injective sy, _). refine '(_, _).
-    - intros V v. refine '(PropTrunc_rec (isprop (is_open (induced_topology H inr) V)) _
+    - intros V v. refine '(PropTrunc_rec (hProp.witness (is_open (induced_topology H inr) V)) _
         ((relative_open_trace T A I _).1 (c V v))). intros [G [g p]].
       pose (D := attached_subset G V (λ a ↦ (mem_path p a,mem_path p⁻¹%_eq a))).
       exact (induced_continuous H inr D (g,v)).
@@ -111,14 +111,14 @@ Section Attaching.
     embedding (subspace T (complement A)) H attach_outside.
   Proof.
     refine '(outside_injective sx, _). refine '(_, _).
-    - intros V v. refine '(PropTrunc_rec (isprop (is_open (induced_topology H attach_outside) V)) _
+    - intros V v. refine '(PropTrunc_rec (hProp.witness (is_open (induced_topology H attach_outside) V)) _
         ((relative_open_trace T (complement A) I V).1 v)). intros [G [g p]].
       pose (D := attached_subset (complement A ∩ G) empty (λ a ↦ (λ w ↦ w.1 a.2,initial_to _))).
       assert (e : preimage attach_outside D = V).
       { apply subset_ext.
         - intros [x n] w. exact (mem_path p (x,n) w.2).
         - intros [x n] w. exact (n,mem_path p⁻¹%_eq (x,n) w). }
-      exact (transport (λ W ↦ hprop (is_open (induced_topology H attach_outside) W)) e
+      exact (transport (λ W ↦ hProp.type (is_open (induced_topology H attach_outside) W)) e
         (induced_continuous H attach_outside D (open_meet T closed_A g,open_empty S))).
     - exact (continuous_restriction left_continuous (complement A)).
   Defined.

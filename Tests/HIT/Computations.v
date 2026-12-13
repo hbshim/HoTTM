@@ -1,5 +1,4 @@
-From HoTTM.HIT Require Import Higher.
-From HoTTM.HITTests Require Import Examples.
+From HoTTM.Foundation Require Import BasicHigherInductiveTypes.
 From HoTTM.Foundation Require TypeSequence.
 
 Section SequentialRules.
@@ -41,12 +40,12 @@ Section PublicRules.
 End PublicRules.
 
 Definition circle_rec_computes (C : Type) (a : C) (p : a = a) :
-  Circle_rec C a p base = a := refl a.
+  Circle_rec C a p Circle.base = a := refl a.
 Definition circle_loop_beta (C : Type) (a : C) (p : a = a) :
-  ap (Circle_rec C a p) loop = p := Circle_rec_beta_loop C a p.
-Definition circle_ind_computes (P : Circle → Prop) (b : P base)
-  (l : Sig.lift P loop b b) :
-  Circle_ind P b l base = b := refl b.
+  ap (Circle_rec C a p) Circle.loop = p := Circle_rec_beta_loop C a p.
+Definition circle_ind_computes (P : Circle → Prop) (b : P Circle.base)
+  (l : Sig.lift P Circle.loop b b) :
+  Circle_ind P b l Circle.base = b := refl b.
 
 Section SuspensionRules.
   Context (A : Type) (P : Suspension A → Type) (n : P north) (s : P south)

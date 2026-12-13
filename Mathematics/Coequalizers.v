@@ -25,10 +25,10 @@ Definition restrict_map {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P
 Definition maps_equiv {A B} (f g : A → B) (P : Type) :
   (∑ k : B → P, ∏ a, k (f a)=k (g a)) ≃ (Coequalizer A B f g → P).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := λ s ↦ Coequalizer.rec P s.1 s.2; qim_inv := restrict_map;
-    qim_unit := _; qim_counit := λ h ↦ (rec_eta h)⁻¹%_eq |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s ↦ Coequalizer.rec P s.1 s.2; QuasiInvertibleMap.inv := restrict_map;
+    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ h ↦ (rec_eta h)⁻¹%_eq |}.
   intros [k d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
-  apply (eqv (funext_equiv _ _)). intro a. exact ((Coequalizer.rec_beta_cocone P k d a)⁻¹%_eq).
+  trocq_path (funext _ _). intro a. exact ((Coequalizer.rec_beta_cocone P k d a)⁻¹%_eq).
 Defined.
 
 Definition map {A B A' B'} {f g : A → B} {f' g' : A' → B'} (h : A → A') (k : B → B')

@@ -52,7 +52,6 @@ def main():
         ["rocq", "repl", "-q", "-noinit",
          "-Q", build / "Foundation", "HoTTM.Foundation",
          "-Q", build / "Infra", "HoTTM.Infra",
-         "-Q", build / "Infra/Core", "HoTTM.Infra",
          "-Q", build / "Tests/Integration", "HoTTM.Tests.Integration"],
         input=SESSION, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         check=True)

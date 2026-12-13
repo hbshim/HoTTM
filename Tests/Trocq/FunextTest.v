@@ -1,5 +1,5 @@
 From Trocq Require Import Trocq.
-Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge.
+Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.TrocqBridge.
 
 Fail Trocq Register Funext equiv_to_param happly_funext.
 Fail Trocq Register Funext funext happly_funext.

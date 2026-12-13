@@ -1,4 +1,4 @@
-From HoTTM.Infra Require Import Tactics.
+From HoTTM.Infra.Tactics Require Import All.
 
 Local Ltac2 here tail := List.append [@HoTTM; @Tests; @Integration; @TacticAvailability] tail.
 Local Ltac2 present path :=

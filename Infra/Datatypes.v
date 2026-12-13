@@ -1,3 +1,4 @@
+(** The option type used by the numeral reader for partial conversions to natural numbers. *)
 From HoTTM.Foundation Require Export BasicTypes.
 
 Inductive option (A:Type) : Type :=

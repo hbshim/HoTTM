@@ -41,7 +41,7 @@ Definition continuous_into_subspace {X Y} (T : Topology X) (S : Topology Y) (A :
 Section Relative.
   Context {X : Type} (T : Topology X) (A : Subset X).
   Let Z := ∑ x, A x.
-  Let inc := @Sig.pr1 X (λ x ↦ hprop (A x)).
+  Let inc := @Sig.pr1 X (λ x ↦ hProp.type (A x)).
   Let S := subspace T A.
 
   Definition relative_extension (U : Subset Z) : Subset X :=
@@ -51,7 +51,7 @@ Section Relative.
   Proof.
     apply subset_ext.
     - intros [x a] m. exact (m a).
-    - intros [x a] u b. exact (transport (λ w ↦ hprop (U (x,w))) (isprop (A x) a b) u).
+    - intros [x a] u b. exact (transport (λ w ↦ hProp.type (U (x,w))) (hProp.witness (A x) a b) u).
   Defined.
 
   Definition relative_open_trace (I : Interiors T) (U : Subset Z) :
@@ -61,11 +61,11 @@ Section Relative.
     - intro o. pose (V := interior I (relative_extension U)). apply ptr.
       refine '(@Sig.pair _ _ V (interior_open I _, _)). apply subset_ext.
       + intros [x a] v. exact (interior_below I _ x v a).
-      + intros [x a] u. refine '(PropTrunc_rec (isprop (V x)) _ (o (x,a) u)).
+      + intros [x a] u. refine '(PropTrunc_rec (hProp.witness (V x)) _ (o (x,a) u)).
         intros [[G g] [b s]]. exact (interior_greatest I (A := relative_extension U) g
           (λ y t h ↦ s (y,h) t) x b).
-    - intro w. refine '(PropTrunc_rec (isprop (is_open S U)) _ w). intros [V [v p]].
-      exact (transport (λ W ↦ hprop (is_open S W)) p (induced_continuous T inc V v)).
+    - intro w. refine '(PropTrunc_rec (hProp.witness (is_open S U)) _ w). intros [V [v p]].
+      exact (transport (λ W ↦ hProp.type (is_open S W)) p (induced_continuous T inc V v)).
   Defined.
 
   Definition relative_closed_trace (d : DNE) (I : Interiors T) (U : Subset Z) :
@@ -75,8 +75,8 @@ Section Relative.
     - intro c. refine '(PropTrunc_rec PropTrunc_isprop _ ((relative_open_trace I (complement U)).1 c)).
       intros [G [g p]]. apply ptr. refine '(@Sig.pair _ _ (complement G) (closed_complement d T g, _)).
       exact (ap complement p · complement_involution d U)%_eq.
-    - intro w. refine '(PropTrunc_rec (isprop (closed S U)) _ w). intros [V [v p]].
-      exact (transport (λ W ↦ hprop (closed S W)) p (closed_preimages (induced_continuous T inc) V v)).
+    - intro w. refine '(PropTrunc_rec (hProp.witness (closed S U)) _ w). intros [V [v p]].
+      exact (transport (λ W ↦ hProp.type (closed S W)) p (closed_preimages (induced_continuous T inc) V v)).
   Defined.
 
   Definition relative_neighborhood (z : Z) (U : Subset Z) :
@@ -86,7 +86,7 @@ Section Relative.
     - intro n. refine '(PropTrunc_rec PropTrunc_isprop _ n). intros [V [v [a s]]].
       refine '(PropTrunc_rec PropTrunc_isprop _ (v z a)). intros [[G g] [b t]].
       exact (local_intro (U := relative_extension U) g b (λ y h e ↦ s (y,e) (t (y,e) h))).
-    - intro n. exact (transport (λ W ↦ hprop (neighborhood S z W)) (extension_trace U)
+    - intro n. exact (transport (λ W ↦ hProp.type (neighborhood S z W)) (extension_trace U)
         ((continuity_at_points S T inc).1 (induced_continuous T inc) z _ n)).
   Defined.
 
@@ -99,9 +99,9 @@ Section Relative.
       refine '(PropTrunc_rec PropTrunc_isprop _ ((interior_spec K _ z).1 n)). intros [V [v [a s]]].
       refine '(PropTrunc_rec PropTrunc_isprop _ (v z a)). intros [[G g] [b t]].
       refine '(local_intro (U := complement (direct_image inc U)) g b _).
-      intros y h e. refine '(PropTrunc_rec (isprop hPropZero) _ e). intro w.
+      intros y h e. refine '(PropTrunc_rec (hProp.witness hPropZero) _ e). intro w.
       exact (s (Fiber.pt w).1 (t (Fiber.pt w).1
-        (transport (λ r ↦ hprop (G r)) (Fiber.eq w)⁻¹%_eq h)) (Fiber.pt w).2).
+        (transport (λ r ↦ hProp.type (G r)) (Fiber.eq w)⁻¹%_eq h)) (Fiber.pt w).2).
   Defined.
 
   Definition relative_basis {J} (B : J → Subset X) (base : is_basis T B) :
@@ -145,7 +145,7 @@ Definition cover_join {X} (A B U : Subset X) (cover : ∏ x, (A ∪ B) x) :
   (A ∩ U) ∪ (B ∩ U) = U.
 Proof.
   apply subset_ext.
-  - intros x w. refine '(PropTrunc_rec (isprop (U x)) _ w). intros [a|b]. exact a.2. exact b.2.
+  - intros x w. refine '(PropTrunc_rec (hProp.witness (U x)) _ w). intros [a|b]. exact a.2. exact b.2.
   - intros x u. refine '(PropTrunc_rec PropTrunc_isprop _ (cover x)). intros [a|b].
     + exact (ptr (Sum.inl (a,u))).
     + exact (ptr (Sum.inr (b,u))).
@@ -154,20 +154,20 @@ Defined.
 Definition paste_open {X Y} {T : Topology X} {S : Topology Y} (f : X → Y) {A B : Subset X}
   (a : is_open T A) (b : is_open T B) (cover : ∏ x, (A ∪ B) x)
   (c : continuous (subspace T A) S (λ z ↦ f z.1)) (k : continuous (subspace T B) S (λ z ↦ f z.1)) :
-  continuous T S f := λ U o ↦ transport (λ V ↦ hprop (is_open T V)) (cover_join A B _ cover)
+  continuous T S f := λ U o ↦ transport (λ V ↦ hProp.type (is_open T V)) (cover_join A B _ cover)
     (open_join T (open_in_open_subspace a (c U o)) (open_in_open_subspace b (k U o))).
 
 
 Definition closed_in_closed_subspace {X} (d : DNE) {T : Topology X} (I : Interiors T) {A U : Subset X}
   (a : closed T A) (c : closed (subspace T A) (preimage Sig.pr1 U)) : closed T (A ∩ U).
 Proof.
-  refine '(PropTrunc_rec (isprop (closed T (A ∩ U))) _ ((relative_closed_trace T A d I _).1 c)).
+  refine '(PropTrunc_rec (hProp.witness (closed T (A ∩ U))) _ ((relative_closed_trace T A d I _).1 c)).
   intros [V [v p]].
   assert (e : A ∩ V = A ∩ U).
   { apply subset_ext.
     - intros x w. exact (w.1,mem_path p (x,w.1) w.2).
     - intros x w. exact (w.1,mem_path p⁻¹%_eq (x,w.1) w.2). }
-  exact (transport (λ W ↦ hprop (closed T W)) e (closed_meet d T a v)).
+  exact (transport (λ W ↦ hProp.type (closed T W)) e (closed_meet d T a v)).
 Defined.
 
 Definition paste_closed {X Y} (d : DNE) {T : Topology X} (I : Interiors T) {S : Topology Y} (f : X → Y)
@@ -176,7 +176,7 @@ Definition paste_closed {X Y} (d : DNE) {T : Topology X} (I : Interiors T) {S : 
   continuous T S f.
 Proof.
   apply (continuous_of_closed_preimages d). intros V v.
-  exact (transport (λ W ↦ hprop (closed T W)) (cover_join A B _ cover)
+  exact (transport (λ W ↦ hProp.type (closed T W)) (cover_join A B _ cover)
     (closed_join T (closed_in_closed_subspace d I a (closed_preimages c V v))
       (closed_in_closed_subspace d I b (closed_preimages k V v)))).
 Defined.

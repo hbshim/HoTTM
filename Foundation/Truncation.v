@@ -51,17 +51,17 @@ Definition truncated_square@{u |} (n : trunc_index@{Set}) {A : Type@{u}}
   truncated_equiv n EqSq.of_boundary (h a a2 (p · p0)%_eq (p' · p1)%_eq).
 
 Definition merely@{i j k | i <= j, i < k} (A : Type@{i}) : hProp@{j} :=
-  Build_hProp (PropTrunc@{i} A) (@PropTrunc_isprop@{i k} A).
+  {| hProp.type := PropTrunc@{i} A; hProp.witness := @PropTrunc_isprop@{i k} A |}.
 
 Definition hprop_ext (P Q : hProp) (e : P ↔ Q) : P = Q.
 Proof.
   revert e. elim P using hProp.hProp_rect. intros X h.
   elim Q using hProp.hProp_rect. intros Y k e. cbn in e.
   assert (p : X = Y).
-  { exact (iff_hprop_eq (Build_hProp X h) (Build_hProp Y k) e). }
+  { exact (iff_hprop_eq {| hProp.type := X; hProp.witness := h |} {| hProp.type := Y; hProp.witness := k |} e). }
   clear e.
   revert h k. elim p. intros Z h k.
-  exact (ap (Build_hProp Z) (isprop (hPropEq_is_hProp Z) h k)).
+  exact (ap (λ w ↦ {| hProp.type := Z; hProp.witness := w |}) (hProp.witness (hPropEq_is_hProp Z) h k)).
 Defined.
 
 Section SetReflection.
@@ -78,10 +78,10 @@ Section SetReflection.
     λ b ↦ ((d b).1 ∘ (e b).1, (e b).2 ∘ (d b).2).
   Local Definition cprop (P Q : Y) (r s : code P Q) : r = s.
   Proof.
-    apply (eqv (funext_equiv _ _)). intro b.
+    trocq_path (funext _ _). intro b.
     apply (eqvInv (equiv_sig_eq (r b) (s b))).
-    refine '(@Sig.pair _ _ (funext_equiv _ _ (λ x ↦ isprop (Q b) _ _)) _).
-    apply (eqv (funext_equiv _ _)). intro y. exact (isprop (P b) _ _).
+    refine '(@Sig.pair _ _ (funext_equiv _ _ (λ x ↦ hProp.witness (Q b) _ _)) _).
+    trocq_path (funext _ _). intro y. exact (hProp.witness (P b) _ _).
   Defined.
 
   Definition SetTrunc : Type@{u} := small_image class_of code realize.
@@ -90,7 +90,7 @@ Section SetReflection.
     image_is_set class_of code realize crefl csym ctrans cprop.
   Local Definition simple_ind := image_rect_prop class_of code realize.
   Definition SetTrunc_path (a b : A) (p : str a = str b) : PropTrunc (a = b) :=
-    transport (λ z ↦ hprop (classify class_of code realize z b)) p⁻¹%_eq (ptr (refl b)).
+    transport (λ z ↦ hProp.type (classify class_of code realize z b)) p⁻¹%_eq (ptr (refl b)).
   Local Definition covered@{t +} (z : SetTrunc) : PropTrunc@{t} (∑ a, str a = z) :=
     simple_ind (λ z ↦ PropTrunc@{t} (∑ a, str a = z)) (λ _ ↦ PropTrunc_isprop)
       (λ a ↦ ptr (@Sig.pair _ (λ t ↦ str t = str a) a (refl _))) z.

@@ -6,7 +6,7 @@ HoTTM formalizes mathematics in Homotopy Type Theory using Rocq 9.1.1 with `-noi
 
 Use native `Equality.eq` (`=`), path induction, transport, homotopies, univalence, and derived function extensionality. Preserve proof relevance and higher identity information. New axioms, UIP, proof irrelevance, truncation, classical principles, and additional coherence assumptions require mathematical justification and explicit authorization. Keep mathematics independent of external foundations. Reserve Corelib for infrastructure and tactics.
 
-Default to flat `Prod Inductive` for named structures described by Sigma bundles. Declare maps, data, witnesses, and coherences directly as fields. Use `S.f_pred` for each nonfinal field and `S.pred` for the last. Every field uses the same calculation. When its dependencies and candidate account for all fields, the predicate gives the field type on its dependencies. Otherwise it takes the candidate and returns the remaining fields in declaration order. Name a new final field `witness` when it stores the defining condition. Preserve existing projection names. Use `Derive Completions` for the data still needed after supplying a candidate, including an independent earlier field. Avoid handwritten duplicates and named aliases of nested Sigma bundles. Use ordinary Sigma types for dependent pairs, total spaces, and existential constructions. Use ordinary `Inductive` for sums and recursive data. Justify `Record`, `Class`, and coercions by their construction, elimination, or computation benefits. Migrating `hProp` requires explicit instruction.
+Default to flat `Prod Inductive` for named structures described by Sigma bundles. Declare maps, data, witnesses, and coherences directly as fields. Use `S.f_pred` for each nonfinal field and `S.pred` for the last. Every field uses the same calculation. When its dependencies and candidate account for all fields, the predicate gives the field type on its dependencies. Otherwise it takes the candidate and returns the remaining fields in declaration order. Name a new final field `witness` when it stores the defining condition. Preserve existing projection names. Use `Derive Completions` for the data still needed after supplying a candidate, including an independent earlier field. Avoid handwritten duplicates and named aliases of nested Sigma bundles. Use ordinary Sigma types for dependent pairs, total spaces, and existential constructions. Use ordinary `Inductive` for sums and recursive data. Justify `Record`, `Class`, and coercions by their construction, elimination, or computation benefits. Construct `hProp` with named fields `{| hProp.type := A; hProp.witness := p |}`. Use `isProp A` for the generated condition `hProp.pred A` and `hProp.witness P` for its evidence in a bundled proposition.
 
 Distinguish judgmental equality, paths, equivalences, retractions, and implications. Prefer transparent constructions. A change of representation may require explicit conversions and propositional round trips. Use `refl` for judgmental computations and prove the remaining paths. Preserve the directions of maps, unit and counit paths, and relations. Reducing a proof goal from `P` to `Q` needs evidence from `Q` to `P`. Use the weakest sufficient structure and prove each inverse law that an equivalence requires.
 
@@ -24,6 +24,8 @@ When the intended conclusion identifies two objects, seek an equality. For types
 
 Keep an explicit equivalence when the correspondence, its maps or inverse laws are the subject, when it constructs the identification, or when the universe or computation contract calls for it. If practical cost determines a mathematical interface, document the affected client and evidence such as a failed conversion, necessary universe constraint or measured cost.
 
+Apply an equivalence as a function (`e x`). Keep explicit uses of the field `eqv` in implementations that construct or inspect equivalences. To prove equality of dependent functions, use the identification `funext f g` with `trocq_path` to pass to pointwise equality. Before the Trocq bridge, or when transfer changes a required universe signature, apply the computational companion directly as `funext_equiv f g h`. Check judgmental computation on variable inputs.
+
 Investigate Trocq when transferring results between representations. Inspect existing registrations, variance, available relations, and the equivalence companion of a univalent equality. Reuse the established bridge when it gives the intended statement. Check the transferred assumptions, direction and any required computation. Improve shared registrations or the bridge when recurring examples demonstrate a missing capability. [Terminology](docs/terminology.md) · [Trocq tutorial](docs/trocq-tutorial.md) · [Transfer architecture](docs/trocq-architecture.md)
 
 ## Adapting mathematics to HoTTM
@@ -33,6 +35,10 @@ Read the existing HoTTM definitions and their consumers before selecting results
 Distinguish implementation of an agreed specification, technical improvement within its interface, and a decision about mathematical architecture. The user may delegate the first two. Obtain the user's explicit approval for the third. Identify missing mathematical units and integrate them incrementally as their interfaces are reviewed. Preserve HoTTM's bundled structures, equality-valued identifications, explicit eliminators and distinction between mathematics and mechanical automation. Check public use and computation as well as compilation. Resolve conflicts with imported proofs in favor of the agreed HoTTM interface and record the correspondence in the porting workspace.
 
 ## Mathematical terminology
+
+Use `eq`, `equality`, or the name of the operation (such as `lift`) when naming a construction involving synthetic equality. This applies to local lemmas and generated names as well as public declarations. Reserve `path` in a new name for a distinct mathematical object, such as a topological path.
+
+In descriptive theorem names, use nouns for laws (`reflexivity_implies_denseness`) and match the verb to a compound subject (`symmetry_and_transitivity_imply_quasi_reflexivity`). Use adjectives for properties of a stated object. Between laws, `iff` denotes logical equivalence and `eq` denotes a proved equality of their types.
 
 Describe standard results by their mathematical content or conventional theorem names. Add personal attribution for a mathematical result when the user requests it. Preserve provenance and copyright notices for adapted code and text.
 
@@ -53,10 +59,12 @@ Maintain one cumulative order across mathematical and infrastructure files. Each
 ## Source ownership
 
 - The cumulative prefix through `Foundation/Equivalence.v` is the stable input used to bootstrap Trocq. Its sources, including tactics and numerals, are listed in `tools/live-build.py`. Changes require mathematical justification and explicit authorization.
-- Active mathematics includes `Foundation/{Logic,NaturalNumber,Relation,Set}.v` and `Infra/{Byte,Number}.v`. Preserve unfinished proofs and edit these files only when explicitly tasked.
-- `vendor/trocq/` holds the backend and Elpi rules. `Infra/Trocq/Bridge.v` exposes tactics. `Infra/Trocq/plugin/` handles declarations. Isolate substantial backend work in a separate worktree and preserve uncommitted edits.
+- Active mathematics includes `Foundation/{Logic,NaturalNumber,Relation,Set}.v`. Preserve unfinished proofs and edit these files only when explicitly tasked.
+- `vendor/trocq/` holds the backend and Elpi rules. `Infra/TrocqBridge.v` exposes transfer tactics. `Infra/TrocqHITTranslation.v` implements the Elpi translation of higher inductive signatures to free equality groupoids. Maintain the [infrastructure file map](Infra/README.md) alongside the [dependency table](Foundation/Dependencies.md) whenever a file or its point of introduction changes. Keep the remaining infrastructure theories in `Infra/*.v`, each elementary tactic in its own named, documented file under `Infra/Tactics/`, all OCaml vernacular sources and their library stanzas in `Infra/plugin/`, and optional editor support in `Infra/emacs/`. Isolate substantial backend work in a separate worktree and preserve uncommitted edits.
 
 ## Universe minimization
+
+Prefer fewer exported universe parameters when the same mathematical instances are available. Preserve genuinely independent levels. Before dropping a proof parameter, replay clients under their former constraints, check judgmental computation at matching instances, and verify any required comparison between independently instantiated witnesses.
 
 `Foundation/BasicTypes.v` exports `Unset Universe Minimization ToSet`. Use that default for new mathematics. It leaves flexible levels available when their only lower bound is `Set`. Rocq can still minimize other levels. State the independent levels of mathematical inputs, outputs and universe-indexed constructions explicitly when inference identifies them or leaves an unintended bound.
 
@@ -88,7 +96,7 @@ Axiomatic `ua` propositionally identifies `transport (λ T : Type ↦ T) (ua e) 
 
 Enter `nix develop` at the repository root. Keep the required tools and native dependencies in the pinned environment. Encapsulate platform-specific provisioning in the flake. Use source inputs and a machine-local cache throughout.
 
-Maintain the optional Proof General integration in `Infra/Emacs/`. Keep personal editor settings outside the repository. Verify editor changes with the documented independent Emacs setup and live Rocq sessions for both ordinary scripts and HoTTM.
+Maintain the optional Proof General integration in `Infra/emacs/`. Keep personal editor settings outside the repository. Verify editor changes with the documented independent Emacs setup and live Rocq sessions for both ordinary scripts and HoTTM.
 
 After a substantial foundation or plugin revision, build and run integration from a source-only checkout with a new, empty build directory. Verify the exact tree intended for publication. Record the systems actually tested and distinguish evaluation of a platform configuration from execution there. Keep the ordinary cache available when investigating incremental behavior.
 

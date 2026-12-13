@@ -3,7 +3,7 @@
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export EquivalenceAlgebra.
-Import Number.
+Import RocqNumberBridge.
 
 Fixpoint index_raise@{i j |} (k : trunc_index@{i}) (n : Nat.Nat@{j}) : trunc_index@{i} :=
   match n with Nat.zero => k | Nat.succ m => trunc_index_S (index_raise k m) end.
@@ -209,8 +209,8 @@ Definition truncated_witness_unique (n : trunc_index@{Set}) (A : Type) :
   ∏ s t : truncated n A, s = t.
 Proof.
   revert A. induction n as [|k ih].
-  - intros A s t. exact ((Logic.isprop (Logic.contr_pred_is_hprop _)) s t).
-  - intros A s t. apply (eqv (funext_equiv _ _)). intro x. apply (eqv (funext_equiv _ _)). intro y.
+  - intros A s t. exact ((Logic.hProp.witness (Logic.contr_pred_is_hprop _)) s t).
+  - intros A s t. refine '(funext_equiv _ _ _). intro x. refine '(funext_equiv _ _ _). intro y.
     exact (ih (x = y) (s x y) (t x y)).
 Defined.
 

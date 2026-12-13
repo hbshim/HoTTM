@@ -87,9 +87,9 @@ Section SmallImage.
   Proof.
     apply (image_rect_prop (λ x ↦ ∏ y, ∏ p q : x = y, p = q)).
     - intros x h k.
-      apply (eqv (funext_equiv _ _)). intro y.
-      apply (eqv (funext_equiv _ _)). intro p.
-      apply (eqv (funext_equiv _ _)). intro q.
+      refine '(funext_equiv _ _ _). intro y.
+      refine '(funext_equiv _ _ _). intro p.
+      refine '(funext_equiv _ _ _). intro q.
       pose (d := @eq_in_contr (Build_Contr _ p (h y p)) p q).
       exact ((iscontr d (h y p q))⁻¹ · iscontr d (k y p q))%_eq.
     - exact paths_from_point.

@@ -52,8 +52,8 @@ Local Definition fiber_coordinate {B} (P : B → Type) (center : ∑ x, P x)
   (h : ∏ z, center = z) (x : B) : (center.1 = x) ≃ P x.
 Proof.
   pose (contraction := λ z ↦ ((h center)⁻¹ · h z)%_eq).
-  apply qinvmap_to_equiv. refine '{| qim_map := λ p ↦ transport P p center.2;
-    qim_inv := λ v ↦ ap (@Sig.pr1 _ P) (contraction (x,v)); qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ p ↦ transport P p center.2;
+    QuasiInvertibleMap.inv := λ v ↦ ap (@Sig.pr1 _ P) (contraction (x,v)); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - revert h contraction.
     elim center using Sig.Sig_rect. intros b w h contraction.
     cbn in *.

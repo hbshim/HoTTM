@@ -79,7 +79,7 @@ Definition locally_small_unique@{i j k d +} (n : Nat.Nat@{d}) :
 Proof.
   induction n as [|m ih].
   - exact (λ X ↦ @small_witness_unique X).
-  - intros X s t. apply (eqv (funext_equiv _ _)). intro x. apply (eqv (funext_equiv _ _)). intro y. exact (ih (x = y) _ _).
+  - intros X s t. refine '(funext_equiv _ _ _). intro x. refine '(funext_equiv _ _ _). intro y. exact (ih (x = y) _ _).
 Defined.
 
 Fixpoint locally_small_in@{i j k d | i <= j, j <= k, i < k}

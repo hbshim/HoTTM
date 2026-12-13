@@ -2,11 +2,10 @@ From HoTTM.Foundation Require Import Relation.
 
 (* An imported structure can have the right names even when a different
    native plugin is generating declarations in this process. Check both. *)
-Check Reflexive_Relation.type_pred.
-Check Reflexive_Relation.relation_pred.
-Check Reflexive_Relation.pred.
-Check Reflexive_Relation.witness.
-Fail Check Reflexive_Relation.witness_pred.
+Check ReflexiveRelation.relation_pred.
+Check ReflexiveRelation.pred.
+Check ReflexiveRelation.witness.
+Fail Check ReflexiveRelation.witness_pred.
 
 Module Fresh.
   Prod Inductive Reflexive_Relation := make {

@@ -19,7 +19,7 @@ For a descent datum, the family computes on point constructors. Transport along 
 
 For a sequence of types, a cocone in `B` supplies a map `φ n : X n → B` at each stage and an equality `φ n x = φ (Nat.succ n) (f n x)` for each transition. The equivalence `SequentialColimits.maps_equiv` sends this data to a map out of the colimit. Its inverse restricts a map `k` along `TypeSequence.incl` and records `ap k (TypeSequence.cocone n x)` as the compatibility of the restricted legs. The target may be any type. When it is a proposition, `SequentialColimits.maps_to_prop` needs only the stage maps. [Sequential colimits](../Mathematics/SequentialColimits.v)
 
-Digit operations live in `HoTTM.Infra.DecimalDigits` and `HoTTM.Infra.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
+Digit operations live in `HoTTM.Infra.RocqNumberBridge.DecimalDigits` and `HoTTM.Infra.RocqNumberBridge.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
 
 The general topology library uses the native set quotients, propositional truncations and equivalences. Its public import, universe conventions and reduction rules are documented in the [general topology guide](general-topology.md).
 
@@ -27,7 +27,7 @@ The general topology library uses the native set quotients, propositional trunca
 
 The mathematical references are the HoTT development team's Coq-HoTT sources at revision `ce212b6f423124d21020d7829b767b141234945f`. The module headers identify the corresponding upstream files. The library includes proofs adapted from the comparison and new implementations using HoTTM's equality, equivalence, cubical and higher inductive interfaces. The foundation, its tactics, the structure plugin and its generated predicates are HoTTM infrastructure. Source and binary redistributions of the BSD-licensed material are subject to the accompanying notice. [Pinned Coq-HoTT sources](https://github.com/HoTT/Coq-HoTT/tree/ce212b6f423124d21020d7829b767b141234945f/theories) · [BSD notice and conditions](licenses/Coq-HoTT.txt) · [Development team credits](licenses/Coq-HoTT-credits.txt)
 
-The decimal and hexadecimal digit algorithms descend from the Coq Proof Assistant through Coq-HoTT. Their source carries the INRIA, CNRS and contributors notice and the GNU Lesser General Public License version 2.1. The corresponding HoTTM modules retain this attribution. [Decimal](../Infra/DecimalDigits.v) · [Hexadecimal](../Infra/HexadecimalDigits.v) · [LGPL text](licenses/Rocq-LGPL-2.1.txt)
+The decimal and hexadecimal digit algorithms descend from the Coq Proof Assistant through Coq-HoTT. Their source carries the INRIA, CNRS and contributors notice and the GNU Lesser General Public License version 2.1. The corresponding HoTTM modules retain this attribution. [Digit algorithms](../Infra/RocqNumberBridge.v) · [LGPL text](licenses/Rocq-LGPL-2.1.txt)
 
 The declaration index records the former qualified name, its current owner, provenance and the reason for each specialization. The two transport transpositions and the square presentation of a dependent equality are native constructions. The componentwise product equivalence and the bundle classifier retain proofs adapted through the earlier comparison. The digit modules carry their separate source notice. [Old-to-new declaration index](native-declarations.tsv)
 

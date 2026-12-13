@@ -16,10 +16,10 @@ Definition circle_map_of_loop (P : Type) (s : ∑ b : P, b=b) : Circle → P := 
 
 Definition circle_maps_equiv (P : Type) : (∑ b : P, b=b) ≃ (Circle → P).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := circle_map_of_loop P;
-    qim_inv := λ g ↦ @Sig.pair P (λ b ↦ b=b) (g Circle.base) (ap g Circle.loop); qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := circle_map_of_loop P;
+    QuasiInvertibleMap.inv := λ g ↦ @Sig.pair P (λ b ↦ b=b) (g Circle.base) (ap g Circle.loop); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [b l]. exact (ap (@Sig.pair P (λ x ↦ x=x) b) (Circle_rec_beta_loop P b l)⁻¹%_eq).
-  - intro g. apply (eqv (funext_equiv _ _)). refine '(Circle_rect (λ z ↦ Circle_rec P (g Circle.base) (ap g Circle.loop) z = g z) (refl _) _).
+  - intro g. refine '(funext_equiv _ _ _). refine '(Circle_rect (λ z ↦ Circle_rec P (g Circle.base) (ap g Circle.loop) z = g z) (refl _) _).
     apply (eqv (lift_eq_between_maps_boundary _ _ _)).
     exact (Eq.unit _ · (Circle_rec_beta_loop P (g Circle.base) (ap g Circle.loop))⁻¹ · Eq.counit _)%_eq.
 Defined.
@@ -63,10 +63,10 @@ Definition suspension_map_homotopy {A B} {f g : A → B} (h : f ∼ g) : suspens
 
 Definition suspension_maps_equiv (A B : Type) : (Suspension A → B) ≃ (∑ s : B × B, A → s.1=s.2).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ f : Suspension A → B ↦ @Sig.pair (B × B) (λ s ↦ A → s.1=s.2)
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ f : Suspension A → B ↦ @Sig.pair (B × B) (λ s ↦ A → s.1=s.2)
     (f north,f south) (λ a ↦ ap f (merid a));
-    qim_inv := λ s ↦ Suspension_rec B s.1.1 s.1.2 s.2; qim_unit := suspension_rec_eta; qim_counit := _ |}.
+    QuasiInvertibleMap.inv := λ s ↦ Suspension_rec B s.1.1 s.1.2 s.2; QuasiInvertibleMap.unit := suspension_rec_eta; QuasiInvertibleMap.counit := _ |}.
   intros [[n s] d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
   exact (funext_equiv _ _ (Suspension_rec_beta_merid B n s d)).
 Defined.
@@ -82,5 +82,5 @@ Proof.
 Defined.
 
 Definition suspension_reflection_equiv (A : Type) : Suspension A ≃ Suspension A :=
-  qinvmap_to_equiv {| qim_map := suspension_reflect A; qim_inv := suspension_reflect A;
-    qim_unit := λ z ↦ (suspension_reflect_involution A z)⁻¹%_eq; qim_counit := suspension_reflect_involution A |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := suspension_reflect A; QuasiInvertibleMap.inv := suspension_reflect A;
+    QuasiInvertibleMap.unit := λ z ↦ (suspension_reflect_involution A z)⁻¹%_eq; QuasiInvertibleMap.counit := suspension_reflect_involution A |}.

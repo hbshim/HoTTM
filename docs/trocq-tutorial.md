@@ -30,7 +30,7 @@ Definition change_operation {A B : Type} (e : A ≃ B) (f : A → A) : B → B.
 Proof. trocq_path (representation e) in f as g. exact g. Defined.
 
 Example change_operation_computes {A B : Type} (e : A ≃ B) (f : A → A) (b : B) :
-  change_operation e f b = eqv e (f (eqvInv e b)) := refl _.
+  change_operation e f b = e (f (eqvInv e b)) := refl _.
 ```
 
 `Univalence Definition` registers `representation_equiv` when the proof closes with `Defined.`. For an existing transparent definition with a body of the form `ua e`, use `Trocq Derive Equiv` in its declaring module. For a particular `e`, write `trocq_path (ua e) using e` directly. If a path is opaque, give the comparison with `ua e` as well. A goal and a hypothesis use the map in opposite directions. [Computational transfer tests](../Tests/Trocq/ComputationalTransfer.v)
@@ -44,6 +44,16 @@ Example change_goal {A B : Type} (p : A = B) (b : B) : A.
 Proof. trocq_path p. exact b. Defined.
 ```
 
+Function extensionality identifies pointwise equality with equality of dependent functions. Applied to the goal below, Trocq asks for `f ∼ g`. The proof computes to `funext_equiv f g h` on a variable `h`.
+
+```rocq
+Definition equal_sections {A : Type} {B : A → Type}
+  (f g : ∏ x, B x) (h : f ∼ g) : f = g.
+Proof. trocq_path (funext f g). exact h. Defined.
+```
+
+Use `trocq_path (funext _ _)` when the goal determines both functions. If an argument is determined only by a subexpression, supply it explicitly.
+
 ## Substitute in a family
 
 If the family is already given, `transport` expresses the whole argument. For relations `R,S` between possibly different carriers, an equality of relations carries a pair of endpoints with its witness from `rel_pair R` to `rel_pair S`. For an endorelation the same substitution carries its reflexivity witness. [Relation pairs and predicates](../Foundation/Relation.v)
@@ -56,8 +66,8 @@ Example change_pair_refl {A B : Type} {R : Relation A B} (w : rel_pair R) :
   change_pair (refl R) w = w := refl _.
 
 Definition change_reflexivity {A : Type} {R S : Relation A A} (p : R = S) :
-  Reflexive_Relation.pred A R → Reflexive_Relation.pred A S :=
-  transport (Reflexive_Relation.pred A) p.
+  ReflexiveRelation.pred R → ReflexiveRelation.pred S :=
+  transport (@ReflexiveRelation.pred A) p.
 ```
 
 ## Transfer along a relation
@@ -121,7 +131,7 @@ Definition change_box {A B : Type} (e : A ≃ B) (v : Box A) : Box B.
 Proof. trocq_path (representation e) in v as w. exact w. Defined.
 
 Example change_box_computes {A B : Type} (e : A ≃ B) (a : A) :
-  change_box e (box A a) = box B (eqv e a) := refl _.
+  change_box e (box A a) = box B (e a) := refl _.
 ```
 
 `Trocq Print Translations Box.` displays the registered lifting. Use `Print Assumptions` on a completed proof to inspect its foundations. A full relation between types gives a type equality via `relation_path`. The directional classes also describe transfers requiring only a map, a graph comparison, or a section law. The developer reference gives these classes, their variance under binders, the universe rules, and the limits on automatic datatype derivation. [Trocq developer reference](trocq-architecture.md) · [Datatype tests](../vendor/trocq/tests/inductives/polymorphic.v)

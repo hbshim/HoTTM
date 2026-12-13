@@ -1,5 +1,5 @@
 From Trocq Require Import Trocq.
-Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge.
+Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.TrocqBridge.
 Print Assumptions equiv_to_param.
 
 Section NativePathTransfer.

@@ -1,5 +1,5 @@
 From HoTTM.Foundation Require Import Equivalence.
-From HoTTM.Infra Require Import Tactics.
+From HoTTM.Infra.Tactics Require Import All.
 
 Local Ltac2 expect_rules path names :=
   let found := List.map (fun (r, _) => EqElim.name r) (EqElim.candidates path) in

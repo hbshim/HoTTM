@@ -11,16 +11,16 @@ Definition maps_equiv {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
   (B : Type) :
   (∑ φ : ∏ n, X n → B, ∏ n x, φ n x = φ (Nat.succ n) (f n x)) ≃ (TypeSequence.colimit X f → B).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ s ↦ TypeSequence.rec B s.1 s.2;
-             qim_inv := λ k ↦ (λ n x ↦ k (TypeSequence.incl n x), λ n x ↦ ap k (TypeSequence.cocone n x));
-             qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ s ↦ TypeSequence.rec B s.1 s.2;
+             QuasiInvertibleMap.inv := λ k ↦ (λ n x ↦ k (TypeSequence.incl n x), λ n x ↦ ap k (TypeSequence.cocone n x));
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [φ h]. apply (eqvInv (equiv_sig_eq _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
-    apply (eqv (funext_equiv _ _)). intro n.
-    apply (eqv (funext_equiv _ _)). intro x.
+    trocq_path (funext _ _). intro n.
+    trocq_path (funext _ _). intro x.
     exact ((TypeSequence.rec_beta_cocone X f B φ h n x)⁻¹%_eq).
-  - intro k. apply (eqv (funext_equiv _ _)).
+  - intro k. trocq_path (funext _ _).
     refine '(TypeSequence.rect (λ z ↦ _ = _) (λ _ _ ↦ refl _) _). intros n x.
     apply (eqv (lift_eq_between_maps_boundary _ _ _)).
     exact (Eq.unit _ · (TypeSequence.rec_beta_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.
@@ -28,9 +28,9 @@ Defined.
 
 Definition maps_to_prop@{i j h +} {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ@{i} n))
   (P : Type) (prop : ∏ u v : P, u = v) : (TypeSequence.colimit@{h} X step → P) ≃ (∏ n, X n → P) :=
-  qinvmap_to_equiv {| qim_map := λ f n x ↦ f (@TypeSequence.incl@{h} X step n x);
-    qim_inv := λ d ↦ @TypeSequence.rec@{h _ _} X step P d (λ n x ↦ prop _ _);
-    qim_unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); qim_counit := λ d ↦ refl d |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := λ f n x ↦ f (@TypeSequence.incl@{h} X step n x);
+    QuasiInvertibleMap.inv := λ d ↦ @TypeSequence.rec@{h _ _} X step P d (λ n x ↦ prop _ _);
+    QuasiInvertibleMap.unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); QuasiInvertibleMap.counit := λ d ↦ refl d |}.
 
 Fixpoint iterate_from_zero@{i j |} {X : Nat.Nat@{i} → Type@{j}}
   (s : ∏ n, X n → X (Nat.succ@{i} n)) (a : X Nat.zero) (k : Nat.Nat@{i}) : X k :=

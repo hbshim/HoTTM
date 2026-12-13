@@ -9,11 +9,11 @@ From HoTTM.Mathematics Require Export EquivalenceAlgebra.
 Definition sigma_reindex {A B : Type} (e : A ≃ B) (P : B → Type) :
   (∑ a : A, P (e a)) ≃ (∑ b : B, P b).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ s : ∑ a : A, P (e a) ↦ @Sig.pair B P (e s.1) s.2;
-             qim_inv := λ s : ∑ b : B, P b ↦ @Sig.pair A (λ a ↦ P (e a)) (eqvInv e s.1)
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ s : ∑ a : A, P (e a) ↦ @Sig.pair B P (e s.1) s.2;
+             QuasiInvertibleMap.inv := λ s : ∑ b : B, P b ↦ @Sig.pair A (λ a ↦ P (e a)) (eqvInv e s.1)
                          (transport P (eqvCounit e s.1)⁻¹%_eq s.2);
-             qim_unit := _; qim_counit := _ |}.
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [a u]. apply (eqvInv (equiv_sig_eq _ _)).
     refine '(eqvUnit e a, _).
     exact (transport_compose P (eqv e) (eqvUnit e a) u ·
@@ -140,26 +140,26 @@ Defined.
 Definition sigma_assoc_equiv {A} {B : A → Type} (P : (∑ a, B a) → Type) :
   (∑ a, ∑ b, P (a,b)) ≃ (∑ s, P s).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := λ s : ∑ a, ∑ b, P (a,b) ↦
-    @Sig.pair _ P (s.1,s.2.1) s.2.2; qim_inv := unassociate P; qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s : ∑ a, ∑ b, P (a,b) ↦
+    @Sig.pair _ P (s.1,s.2.1) s.2.2; QuasiInvertibleMap.inv := unassociate P; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [a [b d]]. exact (refl _).
   - intros [[a b] d]. exact (refl _).
 Defined.
 
 Definition sigma_swap_equiv {A B} (P : A → B → Type) : (∑ a, ∑ b, P a b) ≃ (∑ b, ∑ a, P a b).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := λ s : ∑ a, ∑ b, P a b ↦ @Sig.pair B (λ b ↦ ∑ a, P a b) s.2.1 (@Sig.pair A (λ a ↦ P a s.2.1) s.1 s.2.2);
-    qim_inv := λ s : ∑ b, ∑ a, P a b ↦ @Sig.pair A (λ a ↦ ∑ b, P a b) s.2.1 (@Sig.pair B (P s.2.1) s.1 s.2.2); qim_unit := _; qim_counit := _ |};
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s : ∑ a, ∑ b, P a b ↦ @Sig.pair B (λ b ↦ ∑ a, P a b) s.2.1 (@Sig.pair A (λ a ↦ P a s.2.1) s.1 s.2.2);
+    QuasiInvertibleMap.inv := λ s : ∑ b, ∑ a, P a b ↦ @Sig.pair A (λ a ↦ ∑ b, P a b) s.2.1 (@Sig.pair B (P s.2.1) s.1 s.2.2); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |};
     intros [a [b d]]; exact (refl _).
 Defined.
 
 Definition sigma_rect_equiv {A} {B : A → Type} (P : (∑ a, B a) → Type) :
   (∏ a b, P (a,b)) ≃ (∏ s, P s).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ f s ↦ match s as t return P t with Sig.pair a b => f a b end;
-    qim_inv := λ g a b ↦ g (a,b); qim_unit := λ f ↦ refl f; qim_counit := _ |}.
-  intro g. apply (eqv (funext_equiv _ _)). intros [a b]. exact (refl _).
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ f s ↦ match s as t return P t with Sig.pair a b => f a b end;
+    QuasiInvertibleMap.inv := λ g a b ↦ g (a,b); QuasiInvertibleMap.unit := λ f ↦ refl f; QuasiInvertibleMap.counit := _ |}.
+  intro g. trocq_path (funext _ _). intros [a b]. exact (refl _).
 Defined.
 
 Definition pair_sections {X} {A : X → Type} (P : ∏ x, A x → Type)
@@ -168,10 +168,10 @@ Definition pair_sections {X} {A : X → Type} (P : ∏ x, A x → Type)
 Definition sigma_sections_equiv {X} {A : X → Type} (P : ∏ x, A x → Type) :
   (∑ f : ∏ x, A x, ∏ x, P x (f x)) ≃ (∏ x, ∑ a, P x a).
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := pair_sections P;
-    qim_inv := λ g ↦ (λ x ↦ (g x).1, λ x ↦ (g x).2); qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := pair_sections P;
+    QuasiInvertibleMap.inv := λ g ↦ (λ x ↦ (g x).1, λ x ↦ (g x).2); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [f g]. exact (refl _).
-  - intro g. apply (eqv (funext_equiv _ _)). intro x. exact ((sigma_eta (g x))⁻¹%_eq).
+  - intro g. trocq_path (funext _ _). intro x. exact ((sigma_eta (g x))⁻¹%_eq).
 Defined.
 
 Definition disjoint_sigma_is_prop {A} {P : A → Type} (h : ∏ a, ∏ x y : P a, x=y)
@@ -201,11 +201,11 @@ Definition subtype_path_base {A} {P : A → Type} (h : ∏ a, ∏ x y : P a, x=y
 Definition fiber_projection {A : Type} (P : A → Type) (a : A) :
   Fiber.Fiber (@Sig.pr1 A P) a ≃ P a.
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ w : Fiber.Fiber (@Sig.pr1 A P) a ↦
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ w : Fiber.Fiber (@Sig.pr1 A P) a ↦
       transport P (Fiber.eq w) (Fiber.pt w).2;
-    qim_inv := λ v : P a ↦ {| Fiber.pt := @Sig.pair A P a v; Fiber.eq := refl a |};
-    qim_unit := _; qim_counit := λ v ↦ refl v |}.
+    QuasiInvertibleMap.inv := λ v : P a ↦ {| Fiber.pt := @Sig.pair A P a v; Fiber.eq := refl a |};
+    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ v ↦ refl v |}.
   intros [[x u] p]. cbn in p. revert a p.
   apply (eq_dom_rect x). exact (refl _).
 Defined.
@@ -218,11 +218,11 @@ Defined.
 
 Definition total_fibers {A B : Type} (f : A → B) : (∑ y : B, Fiber.Fiber f y) ≃ A.
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ w : ∑ y : B, Fiber.Fiber f y ↦ Fiber.pt w.2;
-    qim_inv := λ x : A ↦ @Sig.pair B (Fiber.Fiber f) (f x)
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ w : ∑ y : B, Fiber.Fiber f y ↦ Fiber.pt w.2;
+    QuasiInvertibleMap.inv := λ x : A ↦ @Sig.pair B (Fiber.Fiber f) (f x)
       {| Fiber.pt := x; Fiber.eq := refl (f x) |};
-    qim_unit := _; qim_counit := λ x ↦ refl x |}.
+    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ x ↦ refl x |}.
   intros [y [x p]].
   exact (ap (λ s : ∑ y : B, f x = y ↦ @Sig.pair B (Fiber.Fiber f) s.1
     {| Fiber.pt := x; Fiber.eq := s.2 |}) (singleton_contract p)).
@@ -231,10 +231,10 @@ Defined.
 Definition fiber_sigma {A B : Type} (f : A → B) (y : B) :
   (∑ x : A, f x = y) ≃ Fiber.Fiber f y.
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ s : ∑ x : A, f x = y ↦ {| Fiber.pt := s.1; Fiber.eq := s.2 |};
-             qim_inv := λ w : Fiber.Fiber f y ↦ @Sig.pair A (λ x ↦ f x = y) (Fiber.pt w) (Fiber.eq w);
-             qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ s : ∑ x : A, f x = y ↦ {| Fiber.pt := s.1; Fiber.eq := s.2 |};
+             QuasiInvertibleMap.inv := λ w : Fiber.Fiber f y ↦ @Sig.pair A (λ x ↦ f x = y) (Fiber.pt w) (Fiber.eq w);
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [a p]. exact (refl _).
   - intros [a p]. exact (refl _).
 Defined.

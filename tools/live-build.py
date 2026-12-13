@@ -36,9 +36,14 @@ VENDOR = Path("vendor/trocq")
 BACKEND_RECORD = ".hottm-backend.json"
 # These are the only foundational objects against which the vendor is built.
 BOOTSTRAP_SOURCES = (
-    "Infra/Core/Tactics.v", "Foundation/Notations.v", "Foundation/BasicTypes.v",
-    "Infra/Datatypes.v", "Infra/Number.v", "Infra/DecimalDigits.v", "Infra/HexadecimalDigits.v",
-    "Foundation/Equality.v", "Foundation/Homotopy.v", "Foundation/Equivalence.v",
+    *("Infra/Tactics/" + name + ".v" for name in (
+        "TacticEnv", "Concat", "refl", "lhs", "rhs", "inverse", "construct",
+        "pathelim", "sig_eq_elim", "contradiction", "ua", "cancel_concat",
+        "simplify_concat", "eq_elim", "All",
+    )),
+    "Foundation/Notations.v", "Foundation/BasicTypes.v", "Infra/Datatypes.v",
+    "Infra/RocqNumberBridge.v", "Foundation/Equality.v", "Foundation/Homotopy.v",
+    "Foundation/Equivalence.v",
 )
 
 
@@ -135,7 +140,6 @@ def load_backend(prefix):
         ["rocq", "repl", "-q", "-noinit", "-batch",
          "-Q", external / "elpi_elpi", "elpi_elpi", "-Q", external / "elpi", "elpi",
          "-Q", FOUNDATION, "HoTTM.Foundation", "-Q", DUNE / "default/Infra", "HoTTM.Infra",
-         "-Q", DUNE / "default/Infra/Core", "HoTTM.Infra",
          "-Q", prefix / "Trocq", "Trocq",
          "-require", "elpi.elpi", "-require", "Trocq.generic.Trocq",
          "-require", "Trocq.Common", "-require", "Trocq.TypeWitness", "-require", "Trocq.RelPaths",

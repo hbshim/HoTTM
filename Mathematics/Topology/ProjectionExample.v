@@ -34,8 +34,8 @@ Defined.
 
 Local Definition natural_set : isSet N.
 Proof.
-  refine '(@set_of_reflexive_prop_relation N (λ n m ↦ hprop (and (above n m) (above m n)))
-    (λ n ↦ (above_refl n,above_refl n)) (λ n m ↦ isprop (and _ _)) _).
+  refine '(@set_of_reflexive_prop_relation N (λ n m ↦ hProp.type (and (above n m) (above m n)))
+    (λ n ↦ (above_refl n,above_refl n)) (λ n m ↦ hProp.witness (and _ _)) _).
   intro n. elim n using Nat.Nat_rect.
   - intros [|m] w. exact (refl _). exact (initial_to _ w.2).
   - intros k ih [|m] w. exact (initial_to _ w.1). exact (ap S (ih m w)).
@@ -80,7 +80,7 @@ Proof.
   { revert nn. elim x using Nat.Nat_rect. exact (λ _ ↦ One.pt). intros m _. exact (above_stable n m). }
   refine '(local_intro (U := complement C) (x := (x,n))
     (rectangle_open T D (generator_open tail n) (V := singleton natural_set n) One.pt) (a,refl n) _).
-  intros [z i] w k. exact (k (transport (λ j ↦ hprop (tail j z)) w.2⁻¹%_eq w.1)).
+  intros [z i] w k. exact (k (transport (λ j ↦ hProp.type (tail j z)) w.2⁻¹%_eq w.1)).
 Defined.
 
 Local Definition finite_in_image (n : N) : direct_image Sig.pr1 C (S n) :=
@@ -88,14 +88,14 @@ Local Definition finite_in_image (n : N) : direct_image Sig.pr1 C (S n) :=
 
 Local Definition limit_outside_image : direct_image Sig.pr1 C O → 0.
 Proof.
-  intro t. refine '(PropTrunc_rec (isprop hPropZero) _ t). intros [[[x n] c] p].
-  exact (c (transport (λ m ↦ hprop (tail n m)) p⁻¹%_eq One.pt)).
+  intro t. refine '(PropTrunc_rec (hProp.witness hPropZero) _ t). intros [[[x n] c] p].
+  exact (c (transport (λ m ↦ hProp.type (tail n m)) p⁻¹%_eq One.pt)).
 Defined.
 
 Definition product_projection_not_closed : closed_map (binary_product T D) T Sig.pr1 → 0.
 Proof.
   intro k. pose (u := k C C_closed).
-  refine '(PropTrunc_rec (isprop hPropZero) _ (u O limit_outside_image)). intros [m [_ s]].
+  refine '(PropTrunc_rec (hProp.witness hPropZero) _ (u O limit_outside_image)). intros [m [_ s]].
   exact (s (S (bound m)) (tail_meet m _ (above_refl _)) (finite_in_image (bound m))).
 Defined.
 

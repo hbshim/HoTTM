@@ -1,0 +1,51 @@
+(* Provide Univalence declarations and Trocq Derive Equiv for registered equivalence companions. *)
+DECLARE PLUGIN "HoTTM.ua"
+
+{
+open Vernacexpr
+open Stdarg
+
+open Trocq_equivalence_companion
+
+let gallina = Pvernac.Vernac_.gallina
+let print_header h = Ppvernac.pr_vernac_expr (VernacSynPure h)
+
+let header = function
+  | VernacStartTheoremProof (kind, [(name, (binders, ty))]) ->
+    name, binders, ty, Decls.IsProof kind
+  | VernacDefinition ((NoDischarge, (Decls.Definition | Decls.Example as kind)),
+      ({ CAst.v = Names.Name id; loc }, universes), ProveBody (binders, ty)) ->
+    (CAst.make ?loc id, universes), binders, ty, Decls.IsDefinition kind
+  | _ -> CErrors.user_err Pp.(str "Expected a single interactive theorem or definition.")
+
+let start atts statement =
+  let open Vernacentries.DefAttributes in
+  let ((name, universes), binders, ty, kind) = header statement in
+  Declare.check_exists (companion_name name.CAst.v);
+  let hook = Declare.Hook.make (fun { Declare.Hook.S.dref; scope; _ } ->
+    if atts.canonical_instance then Canonical.declare_canonical_structure ?local:atts.locality dref;
+    let local = match scope with Locality.Global import -> Some import | Locality.Discharge -> None in
+    derive ?loc:name.CAst.loc ?local dref) in
+  ComDefinition.do_definition_interactive ?loc:name.loc ~name:name.v ~scope:atts.scope
+    ~program_mode:atts.program ~poly:atts.polymorphic ~typing_flags:atts.typing_flags
+    ?clearbody:atts.clearbody ?using:atts.using ?user_warns:atts.user_warns
+    ~hook ~kind universes binders ty
+
+let classify statement =
+  let ((name, _), _, _, _) = header statement in
+  Vernacextend.(VtStartProof (Doesn'tGuaranteeOpacity,
+    [name.CAst.v; companion_name name.v]))
+}
+
+VERNAC ARGUMENT EXTEND ua_header PRINTED BY { print_header }
+| [ gallina(h) ] -> { h }
+END
+
+VERNAC COMMAND EXTEND DeriveEquiv CLASSIFIED AS SIDEFF
+| [ "Trocq" "Derive" "Equiv" global(p) ] -> { derive ?loc:p.CAst.loc (Nametab.locate p) }
+END
+
+VERNAC COMMAND EXTEND UnivalenceProof STATE open_proof
+| #[ atts = Vernacentries.DefAttributes.def_attributes; ]
+  [ "Univalence" ua_header(h) ] => { classify h } -> { start atts h }
+END

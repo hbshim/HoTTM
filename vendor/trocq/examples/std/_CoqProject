@@ -2,7 +2,6 @@
 
 -Q ../../../../_build-local/default/Foundation HoTTM.Foundation
 -Q ../../../../_build-local/default/Infra HoTTM.Infra
--Q ../../../../_build-local/default/Infra/Core HoTTM.Infra
 -R . Trocq_examples
 
 artifact_paper_example.v

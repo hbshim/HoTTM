@@ -18,9 +18,9 @@ Arguments carrier_truncated {n} _.
 Definition trunc_type_sigma (n : trunc_index@{Set}) :
   TruncatedType n ≃ (∑ A : Type, truncated n A).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ s ↦ (trunc_carrier s, carrier_truncated s);
-    qim_inv := λ p ↦ Build_TruncatedType n p.1 p.2; qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ s ↦ (trunc_carrier s, carrier_truncated s);
+    QuasiInvertibleMap.inv := λ p ↦ Build_TruncatedType n p.1 p.2; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [A h]. exact (refl _).
   - intros [A h]. exact (refl _).
 Defined.

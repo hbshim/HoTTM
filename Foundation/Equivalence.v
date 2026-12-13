@@ -60,7 +60,8 @@ Definition equiv_path_ind (A B:Type) (C:(A≃B)→Type) :=
   (λ H e ↦ (@transport (A≃B) C (idtoequiv (ua e)) e (ua_counit e) (H (ua e)))):
     (∏ (p:A=B), C (idtoequiv p)) → ∏ (e:A≃B), (C e).
 
-Include Tactics.EquivalenceTactics.
+Include HoTTM.Infra.Tactics.pathelim.
+Include HoTTM.Infra.Tactics.sig_eq_elim.
 
 Definition id_equiv (A:Type): (A≃A).
 Proof.
@@ -94,12 +95,14 @@ Proof.
     elim c. intros η coherence. exact (refl _).
 Defined.
 
-Definition qinvmap_to_equiv {A B : Type} (m : QInvMap A B) : A ≃ B :=
-  equiv_sigma_isequiv A B (qim_map m, qinv_to_hae (qim_map m) (qinvmap_quasi_inverse m)).
+Definition qinvmap_to_equiv {A B : Type} (m : QuasiInvertibleMap A B) : A ≃ B :=
+  equiv_sigma_isequiv A B (QuasiInvertibleMap.map m, qinv_to_hae (QuasiInvertibleMap.map m) (qinvmap_quasi_inverse m)).
 
-Definition equiv_to_qinvmap {A B : Type} (e : A ≃ B) : QInvMap A B :=
-  {| qim_map := eqv e; qim_inv := eqvInv e;
-     qim_unit := eqvUnit e; qim_counit := eqvCounit e |}.
+Ltac2 Notation "equiv_from_qinv" := apply qinvmap_to_equiv.
+
+Definition equiv_to_qinvmap {A B : Type} (e : A ≃ B) : QuasiInvertibleMap A B :=
+  {| QuasiInvertibleMap.map := eqv e; QuasiInvertibleMap.inv := eqvInv e;
+     QuasiInvertibleMap.unit := eqvUnit e; QuasiInvertibleMap.counit := eqvCounit e |}.
 
 (* The vendored Trocq interface takes the original dependent pair. *)
 Definition iff_sigma_qinv_equiv {A B : Type} : (∑ f : A → B, QuasiInverse f) ↔ (A ≃ B) :=
@@ -145,8 +148,8 @@ Notation "g '∘' f" := (equiv_compose f%_equiv g%_equiv) : equiv_scope.
 (* The explicit map computes as ap, including on open equivalences. *)
 Definition equiv_ap_equiv@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j}} (e : Equiv@{i j k} A B) (x y : A) : Equiv@{i j k} (x = y) (e x = e y).
 Proof.
-  apply qinvmap_to_equiv@{i j k}.
-  refine '{| qim_map := ap (eqv e); qim_inv := equiv_injective e; qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := ap (eqv e); QuasiInvertibleMap.inv := equiv_injective e; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro p.
     elim p using eq_rect. clear p x. intro x.
     unfold equiv_injective.
@@ -185,8 +188,8 @@ Definition eq_translation_equiv@{u |} {A : Type@{u}} {a b c d : A}
     (transport (λ d ↦ (a = c) ≃ (a = d)) r (id_equiv (a = c))).
 
 Definition eq_inversion_equiv {A} (a b : A) : (a=b) ≃ (b=a) :=
-  qinvmap_to_equiv {| qim_map := Eq.inv; qim_inv := Eq.inv;
-                      qim_unit := λ p ↦ (Eq.invol p)⁻¹%_eq; qim_counit := Eq.invol |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := Eq.inv; QuasiInvertibleMap.inv := Eq.inv;
+                      QuasiInvertibleMap.unit := λ p ↦ (Eq.invol p)⁻¹%_eq; QuasiInvertibleMap.counit := Eq.invol |}.
 
 Definition eq_inversion {A : Type} (a b : A) : (a = b) = (b = a) :=
   ua (eq_inversion_equiv a b).
@@ -346,7 +349,7 @@ Definition equiv_based_rect {A : Type} (a : A) {X : A → Type}
 Theorem equiv_postcompose {A B:Type} (X:Type) (e:A≃B):
   (X → A) ≃ (X → B).
 Proof.
-  apply qinvmap_to_equiv.
+  equiv_from_qinv.
   refine '(qinvmap_of_quasi_inverse (λ f ↦ e ∘ f) _).
   pathelim e. intros p. elim p. intros A0.
   exact {| qinv := id (X→A0);
@@ -372,7 +375,7 @@ Section SigmaIdentity.
   Theorem equiv_sig_eq (w w' : ∑ x : A, B x) :
     (w = w') ≃ (∑ p : w.1 = w'.1, Sig.lift B p w.2 w'.2).
   Proof.
-    apply qinvmap_to_equiv. construct.
+    equiv_from_qinv. construct.
     - intro p. elim p. intro s. exact (refl s.1, refl s.2).
     - elim w using Sig.Sig_rect. intros x b.
       elim w' using Sig.Sig_rect. intros y c [p q].
@@ -396,10 +399,10 @@ End SigmaIdentity.
 Definition sigma_fiber_equiv {A : Type} {P Q : A → Type} (e : ∏ x, P x ≃ Q x) :
   (∑ x : A, P x) ≃ (∑ x : A, Q x).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ s ↦ (s.1, eqv (e s.1) s.2);
-             qim_inv := λ s ↦ (s.1, eqvInv (e s.1) s.2);
-             qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ s ↦ (s.1, eqv (e s.1) s.2);
+             QuasiInvertibleMap.inv := λ s ↦ (s.1, eqvInv (e s.1) s.2);
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro s. elim s using Sig.Sig_rect. intros x u. exact (ap (Sig.pair x) (eqvUnit (e x) u)).
   - intro s. elim s using Sig.Sig_rect. intros x v. exact (ap (Sig.pair x) (eqvCounit (e x) v)).
 Defined.
@@ -450,9 +453,9 @@ Module Fiber.
   Theorem equiv_path {A B:Type} {f:A→B} {y:B} (u0 u1:Fiber f y):
     (u0 = u1) ≃ (∑ (γ:pt u0 = pt u1), (ap f γ · eq u1)%_eq = eq u0).
   Proof.
-    apply qinvmap_to_equiv.
-    refine '{| qim_map := encode u0 u1; qim_inv := decode u0 u1;
-               qim_unit := _; qim_counit := _ |}.
+    equiv_from_qinv.
+    refine '{| QuasiInvertibleMap.map := encode u0 u1; QuasiInvertibleMap.inv := decode u0 u1;
+               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
     - intros p. elim p. intros u. elim u. intros x e.
       revert e. generalize y. intros z e.
       elim e using eq_dom_rect. refl (refl _).
@@ -468,9 +471,9 @@ End Fiber.
 Theorem equiv_sigma_contractible {A:Type} {B:A→Contr}:
   (∑ (x:A), B x) ≃ A.
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := Sig.pr1; qim_inv := λ x ↦ (x, contr_base (B x));
-             qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := Sig.pr1; QuasiInvertibleMap.inv := λ x ↦ (x, contr_base (B x));
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros s. elim s. intros x y.
     exact (ap (λ z ↦ (x, z)) ((iscontr (B x) y)⁻¹%_eq)).
   - intros x. exact (refl x).
@@ -563,8 +566,8 @@ End FunctionExtensionality.
    Inverting it once preserves the chosen unit, counit and coherence. *)
 Local Definition happly_equivalence {A : Type} {B : A → Type} (f g : ∏ x, B x) : (f = g) ≃ (f ∼ g) :=
   qinvmap_to_equiv
-    {| qim_map := happly; qim_inv := path_from_homotopy;
-       qim_unit := λ p ↦ (path_from_happly f p)⁻¹%_eq; qim_counit := happly_path_from_homotopy f |}.
+    {| QuasiInvertibleMap.map := happly; QuasiInvertibleMap.inv := path_from_homotopy;
+       QuasiInvertibleMap.unit := λ p ↦ (path_from_happly f p)⁻¹%_eq; QuasiInvertibleMap.counit := happly_path_from_homotopy f |}.
 
 Definition funext_equiv@{i j k h | i <= k, j <= k, k < h}
   {A : Type@{i}} {B : A → Type@{j}} (f g : ∏ x, B x) : (f ∼ g) ≃ (@eq@{k} _ f g) :=
@@ -594,14 +597,14 @@ Proof.
   elim p using eq_rect. intros a f g.
   apply equiv_inverse.
   apply (equiv_compose (happly_equivalence f g)).
-  apply qinvmap_to_equiv. refine '{| qim_map := _; qim_inv := _; qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := _; QuasiInvertibleMap.inv := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros h x y q. change (x = y) in q.
     elim q using eq_dom_rect. exact (h x).
   - exact (λ k x ↦ k x x (refl x)).
   - intro h. exact (refl _).
-  - intro k. apply (eqv (funext_equiv _ _)). intro x.
-    apply (eqv (funext_equiv _ _)). intro y.
-    apply (eqv (funext_equiv _ _)). intro q. change (x = y) in q.
+  - intro k. refine '(funext_equiv _ _ _). intro x.
+    refine '(funext_equiv _ _ _). intro y.
+    refine '(funext_equiv _ _ _). intro q. change (x = y) in q.
     elim q using eq_dom_rect. refl (k x x (refl x)).
 Defined.
 
@@ -633,7 +636,7 @@ Definition contractible_contractions {A : Type} (c : contr_pred A) : Contr.
 Proof.
   refine '{| contr := contr_pred A; contr_base := c; iscontr := _ |}.
   intro d. apply (eqvInv (equiv_sig_eq c d)). refine '(c.2 d.1, _).
-  apply (eqv (funext_equiv _ _)). intro y.
+  refine '(funext_equiv _ _ _). intro y.
   pose (k := @eq_in_contr (Build_Contr A c.1 c.2) d.1 y).
   exact ((iscontr k _)⁻¹ · iscontr k _)%_eq.
 Defined.
@@ -657,9 +660,9 @@ Section SplitDuality.
 
   Definition split_mono_epi_equiv : SplitMono A B ≃ SplitEpi B A :=
     qinvmap_to_equiv
-      {| qim_map := split_mono_to_epi; qim_inv := split_epi_to_mono;
-         qim_unit := λ m ↦ (split_mono_roundtrip m)⁻¹%_eq;
-         qim_counit := split_epi_roundtrip |}.
+      {| QuasiInvertibleMap.map := split_mono_to_epi; QuasiInvertibleMap.inv := split_epi_to_mono;
+         QuasiInvertibleMap.unit := λ m ↦ (split_mono_roundtrip m)⁻¹%_eq;
+         QuasiInvertibleMap.counit := split_epi_roundtrip |}.
 End SplitDuality.
 
 Definition sigma_fiber_eq@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h}

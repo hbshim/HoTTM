@@ -23,9 +23,9 @@ Defined.
 Definition maps_equiv {A B C} (f : C → A) (g : C → B) (P : Type) :
   (∑ d : (A → P) × (B → P), ∏ c, d.1 (f c)=d.2 (g c)) ≃ (Pushout A B C f g → P).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ d ↦ Pushout.rec P d.1.1 d.1.2 d.2; qim_inv := restrict_map; qim_unit := _;
-    qim_counit := λ h ↦ funext_equiv _ _ (rec_eta h) |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ d ↦ Pushout.rec P d.1.1 d.1.2 d.2; QuasiInvertibleMap.inv := restrict_map; QuasiInvertibleMap.unit := _;
+    QuasiInvertibleMap.counit := λ h ↦ funext_equiv _ _ (rec_eta h) |}.
   intros [[k l] d]. apply (eqvInv (equiv_sig_eq _ _)). refine '(@Sig.pair _ _ (refl _) _).
   exact ((funext_equiv _ _ (Pushout.rec_beta_cocone P k l d))⁻¹%_eq).
 Defined.
@@ -45,8 +45,8 @@ Proof.
 Defined.
 
 Definition swap_equiv {A B C} (f : C → A) (g : C → B) : Pushout A B C f g ≃ Pushout B A C g f :=
-  qinvmap_to_equiv {| qim_map := swap f g; qim_inv := swap g f;
-    qim_unit := λ z ↦ (swap_involution f g z)⁻¹%_eq; qim_counit := swap_involution g f |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := swap f g; QuasiInvertibleMap.inv := swap g f;
+    QuasiInvertibleMap.unit := λ z ↦ (swap_involution f g z)⁻¹%_eq; QuasiInvertibleMap.counit := swap_involution g f |}.
 
 Prod Inductive PushoutDescent {A B C : Type} {f : C → A} {g : C → B} := {
   left_family : A → Type;

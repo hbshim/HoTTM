@@ -4,5 +4,4 @@
  (name HoTTM.Tests.Integration)
  (modules HigherInductives FoundationalInterfaces FoundationalReduction Concatenation IdentityAndTruncation FunctionExtensionality NativeMathematics NativeReplacements GeneralTopology LivePredicates)
  (theories HoTTM)
- (rocqdep_flags (:standard -exclude-dir Core))
- (flags (:standard -exclude-dir Core -noinit)))
+ (flags (:standard -noinit)))

@@ -8,8 +8,8 @@ From HoTTM.Mathematics Require Import Propositions.
 Definition sigma_is_set {A} {B : A → Type} (s : isSet A) (t : ∏ a, isSet (B a)) : isSet (∑ a, B a).
 Proof.
   intros x y p q. apply (equiv_injective (equiv_sig_eq x y)).
-  exact (isprop (sigma_is_prop (Build_hProp _ (s x.1 y.1))
-    (λ r ↦ Build_hProp (Sig.lift B r x.2 y.2) (t y.1 _ _))) _ _).
+  exact (hProp.witness (sigma_is_prop {| hProp.type := _; hProp.witness := s x.1 y.1 |}
+    (λ r ↦ {| hProp.type := Sig.lift B r x.2 y.2; hProp.witness := t y.1 _ _ |})) _ _).
 Defined.
 
 Definition loop_contraction (A : Type) := ∏ (x : A) (p : x = x), p = refl x.
@@ -23,18 +23,18 @@ Defined.
 Definition set_equiv_loop_contraction (A : Type) :
   (∏ (x y : A) (p q : x = y), p = q) ≃ loop_contraction A.
 Proof.
-  apply (@qinvmap_to_equiv (∏ (x y : A) (p q : x = y), p = q) (loop_contraction A)).
-  refine '{| qim_map := λ (h : ∏ (x y : A) (p q : x = y), p = q) (x : A) (p : x = x) ↦ h x x p (refl x);
-             qim_inv := λ k ↦ set_of_loop_contraction k; qim_unit := _; qim_counit := _ |}.
-  - intro h. apply (eqv (funext_equiv _ _)). intro x. apply (eqv (funext_equiv _ _)). intro y. exact ((Logic.isprop (Logic.hPropEq_is_hProp _)) (h x y) _).
-  - intro k. apply (eqv (funext_equiv _ _)). intro x. apply (eqv (funext_equiv _ _)). intro p.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ (h : ∏ (x y : A) (p q : x = y), p = q) (x : A) (p : x = x) ↦ h x x p (refl x);
+             QuasiInvertibleMap.inv := λ k ↦ set_of_loop_contraction k; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - intro h. trocq_path (funext _ _). intro x. trocq_path (funext _ _). intro y. exact ((Logic.hProp.witness (Logic.hPropEq_is_hProp _)) (h x y) _).
+  - intro k. trocq_path (funext _ _). intro x. trocq_path (funext _ _). intro p.
     pose (c := paths_contr (refl x, λ r ↦ (k x r)⁻¹%_eq) p (refl x)).
     exact ((c.2 _)⁻¹ · c.2 _)%_eq.
 Defined.
 
 Definition loop_contraction_unique (A : Type) (k l : loop_contraction A) : k = l.
 Proof.
-  apply (eqv (funext_equiv _ _)). intro x. apply (eqv (funext_equiv _ _)). intro p.
+  trocq_path (funext _ _). intro x. trocq_path (funext _ _). intro p.
   pose (c := paths_contr (refl x, λ q ↦ (k x q)⁻¹%_eq) p (refl x)).
   exact ((c.2 _)⁻¹ · c.2 _)%_eq.
 Defined.
@@ -54,8 +54,8 @@ Definition set_of_reflexive_prop_relation {A : Type} (R : A → A → Type)
 Definition reflexive_prop_relation_paths {A : Type} (R : A → A → Type)
   (r : ∏ x, R x x) (h : ∏ x y (s t : R x y), s = t) (f : ∏ x y, R x y → x = y)
   (x y : A) : R x y ≃ (x = y) :=
-  Logic.iff_hprop_eq_equiv (Logic.hProp.Build_hProp _ (h x y))
-    (Logic.hProp.Build_hProp _ (set_of_reflexive_prop_relation R r h f x y))
+  Logic.iff_hprop_eq_equiv {| hProp.type := R x y; hProp.witness := h x y |}
+    {| hProp.type := x = y; hProp.witness := set_of_reflexive_prop_relation R r h f x y |}
     (f x y, λ p ↦ transport (R x) p (r x)).
 
 Definition monic {A B : Type} (f : A → B) :=

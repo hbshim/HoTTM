@@ -175,4 +175,4 @@ Export FreeEqGrpdRel (FreeEqGrpdRel, FreeEqGrpdRel_rect, FreeEqGrpdRel_compt0, F
                       FreeEqGrpdRel_rec, FreeEqGrpdRel_comp0, FreeEqGrpdRel_comp1).
 Export (coercions) FreeEqGrpdRel.
 
-From HoTTM.Infra Require Export FreeEqGrpdTactics.
+From HoTTM.Infra.Tactics Require Export elim.

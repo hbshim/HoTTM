@@ -6,13 +6,14 @@ From HoTTM.Mathematics Require Import Decidability.
 
 (** ** Equivalence classes *)
 
-Definition quotient_class {A} (R : PropRelation A A) (z : SetQuotient (λ x y ↦ hprop (R x y))) (b : A) : hProp :=
-  Build_hProp (z=quot b) (quotient_isSet _ z (quot b)).
+Definition quotient_class {A} (R : PropRelation A A) (z : SetQuotient (λ x y ↦ hProp.type (R x y))) (b : A) : hProp :=
+  {| hProp.type := z=quot b; hProp.witness := quotient_isSet _ z (quot b) |}.
 
-Definition decidable_quotient_class {A} (R : PropRelation A A) (e : Equivalence (λ x y ↦ hprop (R x y)))
-  (dec : ∏ a b, decidable (hprop (R a b))) (z : SetQuotient (λ x y ↦ hprop (R x y))) (b : A) :
+Definition decidable_quotient_class {A} (R : PropRelation A A) (e : EquivalenceRelation.relation_pred (λ x y ↦ hProp.type (R x y)))
+  (dec : ∏ a b, decidable (hProp.type (R a b))) (z : SetQuotient (λ x y ↦ hProp.type (R x y))) (b : A) :
   decidable (quotient_class R z b) :=
-  quotient_ind_prop (λ t ↦ Build_hProp (decidable (quotient_class R t b)) (decidable_prop_unique (isprop (quotient_class R t b))))
+  quotient_ind_prop (λ t ↦ {| hProp.type := decidable (quotient_class R t b);
+                              hProp.witness := decidable_prop_unique (hProp.witness (quotient_class R t b)) |})
     (λ a ↦ decidable_iff ((quotient_effective R e a b).2,(quotient_effective R e a b).1) (dec a b)) z.
 
 (** ** Surjections *)

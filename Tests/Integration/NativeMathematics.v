@@ -6,6 +6,11 @@ From HoTTM.Mathematics Require Coequalizers GraphRealizations Pushouts.
 Definition descent_edge_levels@{o a f h k | o <= h, a <= h, h <= k, f < k} :=
   @GraphRealizations.transport_edge@{o a f h k f f f}.
 
+Definition domain_elimination_levels@{a m t k h | a <= k, m <= k, k <= t, t < h} :=
+  @IdentityFamilies.eq_dom_rect_equiv@{a m t k h}.
+Definition codomain_elimination_levels@{a m t k h d | a <= k, m <= k, k <= t, t < h, m < d, a <= d} :=
+  @IdentityFamilies.eq_cod_rect_equiv@{a m t k h d}.
+
 Section Transport.
   Context {A : Type} (P : A → Type) (x : A) (u v : P x) (q : u = v).
 
@@ -89,3 +94,33 @@ End ProductDecisions.
 
 Example negative_conjunction_computes (Q : DecidableProp) :
   dec_value (dec_prop_and false_prop Q) = Sum.inr (λ s ↦ (λ a : 0 ↦ a) s.1) := refl _.
+
+Module NumeralBridgeComputations.
+  Import RocqNumberBridge.
+
+  Definition hex_printer_instance@{n d p} :
+    Nat.Nat@{n} → hexadecimal_uint@{p} := to_hexadecimal_uint@{n d p}.
+  Definition decimal_reader_instance@{d r k} :
+    int@{d d} → option@{r} Nat.Nat@{r} := of_int@{d r k}.
+  Definition hex_reader_instance@{d r k} :
+    hexadecimal_int@{d d} → option@{r} Nat.Nat@{r} := of_hexadecimal_int@{d r k}.
+  Definition signed_reader_instance@{d h r i j} :
+    num_int@{d d h h} → option@{r} Nat.Nat@{r} := of_num_int@{d h r i j}.
+
+  Example decimal_print (n : ℕ) :
+    to_uint n = DecimalDigits.reverse_digits (to_uint_little n (D0 DNil)) := refl _.
+  Example hexadecimal_print (n : ℕ) :
+    to_hexadecimal_uint n =
+      HexadecimalDigits.reverse_digits (to_hexadecimal_uint_little n (x0 xNil)) := refl _.
+  Example decimal_read (d : int) :
+    of_int d = (match DecimalDigits.normalize_signed d with
+                | dPos u => Some (of_uint u) | dNeg _ => None end) := refl _.
+  Example hexadecimal_read (d : hexadecimal_int) :
+    of_hexadecimal_int d = (match HexadecimalDigits.normalize_signed d with
+                            | xPos u => Some (of_hexadecimal_uint u) | xNeg _ => None end) := refl _.
+  Example same_literal : 31%nat = 0x1f%hexnat := refl _.
+  Example decimal_negative_zero : of_int (dNeg (D0 DNil)) = Some 0%nat := refl _.
+  Example hex_negative_zero : of_hexadecimal_int (xNeg (x0 xNil)) = Some 0%nat := refl _.
+  Example decimal_carry : DecimalDigits.double (D9 DNil) = D8 (D1 DNil) := refl _.
+  Example hex_carry : HexadecimalDigits.double (xf xNil) = xe (x1 xNil) := refl _.
+End NumeralBridgeComputations.

@@ -17,9 +17,9 @@ Definition rigid_prop {A : Type} (h : ∏ x y : A, x = y) : rigid A :=
 
 Definition aut_homomorphism {A B : Type} (M : (A → A) → (B → B))
   (one : M (id A) ∼ id B) (mul : ∏ f g, M (g ∘ f) ∼ (M g ∘ M f)) (e : A ≃ A) : B ≃ B :=
-  qinvmap_to_equiv {| qim_map := M (eqv e); qim_inv := M (eqvInv e);
-    qim_unit := λ b ↦ ((one b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (eqvUnit e)) · mul _ _ b)%_eq;
-    qim_counit := λ b ↦ ((mul _ _ b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (eqvCounit e)) · one b)%_eq |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := M (eqv e); QuasiInvertibleMap.inv := M (eqvInv e);
+    QuasiInvertibleMap.unit := λ b ↦ ((one b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (eqvUnit e)) · mul _ _ b)%_eq;
+    QuasiInvertibleMap.counit := λ b ↦ ((mul _ _ b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (eqvCounit e)) · one b)%_eq |}.
 
 (** ** Automorphisms of the universe *)
 
@@ -28,8 +28,8 @@ Definition aut_homomorphism {A B : Type} (M : (A → A) → (B → B))
 
 Definition prop_product_carrier {A P : Type} (h : ∏ x y : P, x = y) (p : P) : (P × A) ≃ A.
 Proof.
-  apply qinvmap_to_equiv. refine '{| qim_map := @Sig.pr2 P (λ _ ↦ A);
-    qim_inv := λ x : A ↦ (p, x); qim_unit := _; qim_counit := λ x ↦ refl x |}.
+  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := @Sig.pr2 P (λ _ ↦ A);
+    QuasiInvertibleMap.inv := λ x : A ↦ (p, x); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ x ↦ refl x |}.
   intros [q x]. exact (ap (λ u : P ↦ (u, x)) (h q p)).
 Defined.
 
@@ -85,7 +85,7 @@ Definition paths_to_rigid_type {A X : Type} (r : rigid A) (p q : X = A) : p = q.
 Proof.
   apply (equiv_injective (univalence_equiv X A)).
   pose (e := idtoequiv p). pose (d := idtoequiv q).
-  apply (eqvInv (equiv_map_paths e d)). apply (eqv (funext_equiv _ _)). intro x.
+  apply (eqvInv (equiv_map_paths e d)). trocq_path (funext _ _). intro x.
   exact ((r (equiv_compose (equiv_inverse e) d) (id_equiv A) (e x))⁻¹ · ap (eqv d) (eqvUnit e x)⁻¹%_eq)%_eq.
 Defined.
 

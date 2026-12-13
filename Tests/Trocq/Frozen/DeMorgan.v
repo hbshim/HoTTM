@@ -1,6 +1,6 @@
 (* Test-owned example over the canonical HoTTM core. Refresh explicitly
    when the mathematical example used by the regression suite changes. *)
-From HoTTM.Infra.Trocq Require Import Bridge.
+From HoTTM.Infra Require Import TrocqBridge.
 From HoTTM.Foundation Require Import Equivalence.
 
 Univalence Definition split_refutation (A B : Type) :

@@ -31,10 +31,10 @@ Definition bool_prop (b : 2) : DecidableProp :=
 Definition dec_bundle_sig :
   DecidableProp ≃ (∑ A : Type, ∑ h : (∏ x y : A, x = y), decidable A).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ s : DecidableProp ↦ (dec_carrier s, (dec_carrier_prop s, dec_value s));
-    qim_inv := λ w : ∑ A : Type, ∑ h : (∏ x y : A, x = y), decidable A ↦
-      Build_DecidableProp w.1 w.2.1 w.2.2; qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ s : DecidableProp ↦ (dec_carrier s, (dec_carrier_prop s, dec_value s));
+    QuasiInvertibleMap.inv := λ w : ∑ A : Type, ∑ h : (∏ x y : A, x = y), decidable A ↦
+      Build_DecidableProp w.1 w.2.1 w.2.2; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [A h d]. exact (refl _).
   - intros [A [h d]]. exact (refl _).
 Defined.
@@ -43,7 +43,7 @@ Definition dec_bundle_paths (P Q : DecidableProp) : (P = Q) ≃ (dec_carrier P =
 Proof.
   apply (equiv_compose (equiv_ap_equiv dec_bundle_sig P Q)).
   apply sigma_subtype_paths. intros A [h d] [k e].
-  exact (ap (λ r ↦ (r, d)) ((Logic.isprop (Logic.hPropEq_is_hProp _)) h k) · ap (Sig.pair k) (decidable_prop_unique k d e))%_eq.
+  exact (ap (λ r ↦ (r, d)) ((Logic.hProp.witness (Logic.hPropEq_is_hProp _)) h k) · ap (Sig.pair k) (decidable_prop_unique k d e))%_eq.
 Defined.
 
 Definition dec_prop_path (P Q : DecidableProp) (p : dec_carrier P = dec_carrier Q) : P = Q.
@@ -54,7 +54,7 @@ Proof.
   clear A B p.
   intros x.
   intros h d k e.
-  exact (ap (λ r ↦ Build_DecidableProp _ r d) ((Logic.isprop (Logic.hPropEq_is_hProp _)) h k) ·
+  exact (ap (λ r ↦ Build_DecidableProp _ r d) ((Logic.hProp.witness (Logic.hPropEq_is_hProp _)) h k) ·
          ap (Build_DecidableProp _ k) (decidable_prop_unique k d e))%_eq.
 Defined.
 
@@ -66,8 +66,8 @@ Defined.
 
 Definition dec_prop_bool_equiv : DecidableProp ≃ 2.
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := dec_bool; qim_inv := bool_prop; qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := dec_bool; QuasiInvertibleMap.inv := bool_prop; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intros [A h d]. revert d. intros [a|n]; apply dec_prop_path.
     + exact (ua (equiv_inhabited_prop_one h a)).
     + exact (ua (equiv_empty n)).

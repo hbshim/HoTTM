@@ -19,14 +19,14 @@ Proof.
   apply subset_ext.
   - exact ((image_preimage f _ _).2 (subset_refl _)).
   - intros y a. refine '(PropTrunc_rec PropTrunc_isprop _ (onto y)). intros [x p].
-    apply ptr. exact {| Fiber.pt := (x,transport (λ z ↦ hprop (V z)) p⁻¹%_eq a); Fiber.eq := p |}.
+    apply ptr. exact {| Fiber.pt := (x,transport (λ z ↦ hProp.type (V z)) p⁻¹%_eq a); Fiber.eq := p |}.
 Defined.
 
 (** Name the truncation level of surjectivity. In the closed case the
     double-negation principle has its own witness level. *)
 Definition open_surjection_quotient@{t +} {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
   (onto : surjective@{_ _ _ t} f) (c : continuous T S f) (o : open_map T S f) : is_quotient_map T S f :=
-  (onto,λ V ↦ (c V,λ v ↦ transport (λ U ↦ hprop (is_open S U)) (image_of_preimage f onto V)
+  (onto,λ V ↦ (c V,λ v ↦ transport (λ U ↦ hProp.type (is_open S U)) (image_of_preimage f onto V)
     (o (preimage f V) v))).
 
 Definition closed_surjection_quotient@{t o +} {X Y} (d : DNE@{_ _ _ o _ _ _ _ _})
@@ -36,7 +36,7 @@ Proof.
   refine '(onto, _). intro V. refine '(c V, _). intro v.
   pose (p := image_of_preimage f onto (complement V)).
   pose (a := k _ (closed_complement d T v)).
-  exact (transport (λ W ↦ hprop (is_open S W)) (ap complement p · complement_involution d V)%_eq a).
+  exact (transport (λ W ↦ hProp.type (is_open S W)) (ap complement p · complement_involution d V)%_eq a).
 Defined.
 
 (** The unique block is the center of a contractible type. This permits
@@ -61,7 +61,7 @@ Definition decomposition_map {X J} (D : Decomposition X J) (x : X) := (unique_bl
 Definition block_fiber {X J} (D : Decomposition X J) (j : J) (x : X) :
   block D j x ↔ (decomposition_map D x = j) :=
   (λ a ↦ ap Sig.pr1 ((unique_block D x).2 (j,a)),
-   λ p ↦ transport (λ i ↦ hprop (block D i x)) p (unique_block D x).1.2).
+   λ p ↦ transport (λ i ↦ hProp.type (block D i x)) p (unique_block D x).1.2).
 
 Definition decomposition_surjective {X J} (D : Decomposition X J) : surjective (decomposition_map D).
 Proof.
@@ -78,8 +78,8 @@ Proof.
   apply subset_ext.
   - intros x a. exact (union_intro (λ w : ∑ j, U j ↦ block D w.1)
       (decomposition_map D x,a) x (unique_block D x).1.2).
-  - intros x t. refine '(PropTrunc_rec (isprop (U (decomposition_map D x))) _ t).
-    intros [[j a] b]. exact (transport (λ i ↦ hprop (U i)) ((block_fiber D j x).1 b)⁻¹%_eq a).
+  - intros x t. refine '(PropTrunc_rec (hProp.witness (U (decomposition_map D x))) _ t).
+    intros [[j a] b]. exact (transport (λ i ↦ hProp.type (U i)) ((block_fiber D j x).1 b)⁻¹%_eq a).
 Defined.
 
 Definition image_meets_block {X J} (D : Decomposition X J) (A : Subset X) (j : J) :
@@ -94,7 +94,7 @@ Defined.
 
 Definition fiber_decomposition {X Y} (sy : isSet Y) (f : X → Y) (onto : surjective f) : Decomposition X Y.
 Proof.
-  refine '{| block := λ y x ↦ Build_hProp (f x = y) (sy (f x) y); block_inhabited := _; unique_block := _ |}.
+  refine '{| block := λ y x ↦ {| hProp.type := f x = y; hProp.witness := sy (f x) y |}; block_inhabited := _; unique_block := _ |}.
   - intro y. refine '(PropTrunc_rec PropTrunc_isprop _ (onto y)). intros [x p].
     exact (ptr (@Sig.pair _ (λ a ↦ f a = y) x p)).
   - intro x. refine '(@Sig.pair _ _ (@Sig.pair _ (λ y ↦ f x = y) (f x) (refl _)) _).
@@ -123,9 +123,9 @@ Defined.
 
 Local Definition equiv_from_fibers {A B} (f : A → B)
   (inj : ∏ x z, f x = f z → x = z) (w : ∏ y, Fiber.Fiber f y) : A ≃ B :=
-  qinvmap_to_equiv {| qim_map := f; qim_inv := λ y ↦ Fiber.pt (w y);
-    qim_unit := λ x ↦ (inj _ x (Fiber.eq (w (f x))))⁻¹%_eq;
-    qim_counit := λ y ↦ Fiber.eq (w y) |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inv := λ y ↦ Fiber.pt (w y);
+    QuasiInvertibleMap.unit := λ x ↦ (inj _ x (Fiber.eq (w (f x))))⁻¹%_eq;
+    QuasiInvertibleMap.counit := λ y ↦ Fiber.eq (w y) |}.
 
 Section FiberDecomposition.
   Context {X Y : Type} (sy : isSet Y) (f : X → Y) (onto : surjective f).
@@ -156,7 +156,7 @@ Definition saturated_fiber {X Y} (l : LEM) {f : X → Y} {A : Subset X} (s : sat
   contains_fiber f y A + contains_fiber f y (complement A).
 Proof.
   elim (l (direct_image f A y)) using Sum.Sum_rect.
-  - intro w. apply Sum.inl. intros z p. refine '(PropTrunc_rec (isprop (A z)) _ w). intros [[x a] q].
+  - intro w. apply Sum.inl. intros z p. refine '(PropTrunc_rec (hProp.witness (A z)) _ w). intros [[x a] q].
     exact (s x z (q · p⁻¹)%_eq a).
   - intro n. apply Sum.inr. intros z p a. exact (n (ptr {| Fiber.pt := (z,a); Fiber.eq := p |})).
 Defined.
@@ -184,8 +184,8 @@ Proof.
     pose (W := complement (direct_image f (complement U))).
     pose (w := k _ (closed_complement d T o)).
     apply ptr. refine '(@Sig.pair _ _ (preimage f W) _). refine '((q.2 W).1 w, _).
-    refine '((λ x z p ↦ transport (λ t ↦ hprop (W t)) p), _). refine '(_, _).
-    + intros x p t. refine '(PropTrunc_rec (isprop hPropZero) _ t).
+    refine '((λ x z p ↦ transport (λ t ↦ hProp.type (W t)) p), _). refine '(_, _).
+    + intros x p t. refine '(PropTrunc_rec (hProp.witness hPropZero) _ t).
       intro u. exact ((Fiber.pt u).2 (contains (Fiber.pt u).1 (Fiber.eq u · p)%_eq)).
     + intros x n. apply (d (U x)). intro a. exact (n (image_intro f (complement U) x a)).
   - intros h C c. apply ((q.2 (complement (direct_image f C))).2).
@@ -195,7 +195,7 @@ Proof.
     refine '(PropTrunc_rec PropTrunc_isprop _ (h (f x) (complement C) c u)).
     intros [V [v [sat [fiber s]]]]. refine '(local_intro (U := preimage f (complement (direct_image f C)))
       v (fiber x (refl _)) _). intros z a im.
-    refine '(PropTrunc_rec (isprop hPropZero) _ im). intro t.
+    refine '(PropTrunc_rec (hProp.witness hPropZero) _ im). intro t.
     exact (s (Fiber.pt t).1 (sat z (Fiber.pt t).1 (Fiber.eq t)⁻¹%_eq a) (Fiber.pt t).2).
 Defined.
 

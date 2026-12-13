@@ -54,9 +54,9 @@ Start an ordinary mathematical development with one import.
 From HoTTM Require Import Foundation.
 ```
 
-This provides the mathematical objects, notation and proof tools. Add subject libraries such as general topology as needed. [Foundational order and infrastructure](Foundation/Dependencies.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
+This provides the mathematical objects, notation and proof tools. Add subject libraries such as general topology as needed. [Foundational order](Foundation/Dependencies.md) · [Infrastructure files](Infra/README.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
-The optional Emacs module supplies live Rocq type information, named-field insertion, source navigation and Dune-backed Proof General sessions. [Installation and editing commands](Infra/Emacs/README.md)
+The optional Emacs module supplies live Rocq type information, named-field insertion, source navigation and Dune-backed Proof General sessions. [Installation and editing commands](Infra/emacs/README.md)
 
 The manual’s examples can be stepped through in Proof General. They show how to choose an elimination motive, descend operations to a quotient and verify computation rules. When writing a proof, `eq_elim? p.` displays the path-induction rules available for `p` in the current context. [Manual examples](docs/examples/Manual.v) · [Equality elimination](docs/equality-elimination.md) · [Proof tactics](docs/tactics.md)
 

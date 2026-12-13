@@ -28,7 +28,7 @@ def main():
                    "higher_cancel", "higher_simplify", "cancel_one_level", "simplify_one_level")
     checks = "\n".join(f"Print Assumptions Concatenation.{name}." for name in proof_names)
     proof = f"""From HoTTM.Foundation Require Import Equality.
-From HoTTM.Infra Require Import Tactics.
+From HoTTM.Infra.Tactics Require Import All.
 From Ltac2 Require Import Printf.
 Set Printing Universes.
 Goal ∏ (A : Type) (x y : A) (p : x = y) (P : ∏ z : A, x = z → Type)
@@ -94,7 +94,6 @@ Abort.
         script.write_text(proof, encoding="utf-8")
         paths = ["-Q", build / "Foundation", "HoTTM.Foundation",
                  "-Q", build / "Infra", "HoTTM.Infra",
-                 "-Q", build / "Infra/Core", "HoTTM.Infra",
                  "-Q", build / "Tests/Integration", "HoTTM.Tests.Integration"]
         result = subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", *paths, "-l", script],
                                 stdout=subprocess.PIPE, text=True, check=True)

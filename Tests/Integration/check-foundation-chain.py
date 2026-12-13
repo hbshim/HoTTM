@@ -50,28 +50,27 @@ Example at_edge (A : Type) (a b : A) (p : a = b) : ap (Segment_rec A a b p) segm
 
 # Each entry extends the client of its predecessor.
 STAGES = [
-    ("Infra/Tactics", "Ltac2 Check TacticEnv.term."),
+    ("Infra/Tactics/All", "Ltac2 Check TacticEnv.term."),
     ("Foundation/Notations", "Check (∏ A : Type, A)."),
     ("Foundation/BasicTypes", PREDICATES),
     ("Infra/Datatypes", "Check @Datatypes.Some."),
-    ("Infra/Number", "Check (10%nat : ℕ). Check (0xA%hexnat : ℕ)."),
-    ("Infra/DecimalDigits", "Check DecimalDigits.digit_count."),
-    ("Infra/HexadecimalDigits", "Check HexadecimalDigits.digit_count."),
+    ("Infra/RocqNumberBridge", "Check (10%nat : ℕ). Check (0xA%hexnat : ℕ). "
+                              "Check RocqNumberBridge.DecimalDigits.digit_count. "
+                              "Check RocqNumberBridge.HexadecimalDigits.digit_count."),
     ("Foundation/Equality", EQUALITY),
     ("Foundation/Homotopy", "Check @homotopy."),
     ("Foundation/Equivalence", "Check @funext_equiv."),
-    ("Infra/Trocq/Bridge", TRANSFER),
-    ("Infra/Byte", "Check Byte.Equivbyte_in_bitsHex."),
+    ("Infra/TrocqBridge", TRANSFER),
     ("Foundation/EqSquare", "Check @DepEqSq. Goal forall (A : Type) (x00 : A), x00 = x00.\n"
                             "  intros A x00. exact (refl x00). Qed."),
     ("Foundation/EqCube", "Check @DepEqCube. Check @EqCube.fill_left."),
-    ("Foundation/Logic", "Check hProp."),
+    ("Foundation/Logic", "Check hProp.type. Check hProp.witness. Check isProp. Check @prop_valued_pi_is_prop."),
     ("Foundation/Set", "Check @isSet."),
     ("Foundation/NaturalNumber", "Check @nat_add. Check (10%binNat : BinNat)."),
     ("Foundation/Relation", "Check @Relation."),
     ("Foundation/FreeEqGrpd", GRAPH),
-    ("HIT/Higher", HIT),
-    ("Foundation/HigherInductives", """Check Circle.base. Check Circle.loop. Check @Circle_rec_beta_loop. Check @Pushout.cocone.
+    ("Infra/TrocqHITTranslation", HIT),
+    ("Foundation/BasicHigherInductiveTypes", """Check Circle.base. Check Circle.loop. Check @Circle_rec_beta_loop. Check @Pushout.cocone.
 Goal forall (A : Type) (base loop : A), A × A.
   intros A base loop. exact (base,loop).
 Qed."""),
@@ -85,9 +84,10 @@ Qed."""),
 ]
 
 # These implementations compile separately and enter the public environment here.
-SUPPORT = {"Foundation/FreeEqGrpd": ["HoTTM.Infra.FreeEqGrpdTactics"],
-           "HIT/Higher": ["HoTTM.HIT.Translation"],
-           "Foundation/HigherInductives": ["HoTTM.HIT.Standard"]}
+EARLY_TACTICS = ("refl lhs rhs inverse construct pathelim sig_eq_elim contradiction ua "
+                "cancel_concat simplify_concat eq_elim").split()
+SUPPORT = {"Infra/Tactics/All": ["HoTTM.Infra.Tactics." + name for name in EARLY_TACTICS],
+           "Foundation/FreeEqGrpd": ["HoTTM.Infra.Tactics.elim"]}
 
 
 def main():
@@ -99,21 +99,28 @@ def main():
     stages = [path for path, _ in STAGES]
     if documented != stages:
         raise ValueError("The dependency table and the tested stages differ")
-    files = {f.relative_to(source).with_suffix("").as_posix() for folder in ("Foundation", "Infra", "HIT")
+    files = {f.relative_to(source).with_suffix("").as_posix() for folder in ("Foundation", "Infra")
              for f in (source / folder).rglob("*.v") if not f.is_symlink() and not f.name.startswith(".#")}
-    if files | {"Foundation"} != set(stages) | {"Infra/Core/FreeEqGrpdTactics", "HIT/Translation", "HIT/Standard"}:
+    implementations = {"Infra/Tactics/" + name for name in [*EARLY_TACTICS, "TacticEnv", "Concat", "elim"]}
+    if files | {"Foundation"} != set(stages) | implementations:
         raise ValueError("The documented stages and their supporting files must cover the source tree")
 
+    infra = source / "Infra"
+    inventory = infra / "README.md"
+    entries = {link.split("#", 1)[0] for link in re.findall(r"\]\(([^)]+)\)", inventory.read_text())}
+    sources = {p.relative_to(infra).as_posix() for p in infra.rglob("*") if p.is_file()
+               and (p.suffix in {".v", ".ml", ".mlg", ".el"} or p.name in {"dune", "hottm-pg-dune-top"})}
+    if missing := sources - entries:
+        raise ValueError(f"Infrastructure files missing from the source map: {sorted(missing)}")
+
     root = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
-    flags = ["-q", "-noinit", "-exclude-dir", "Core", "-R", root, "HoTTM",
-             "-Q", root / "Infra/Core", "HoTTM.Infra"]
+    flags = ["-q", "-noinit", "-R", root, "HoTTM"]
     previous = []
     examples = []
     with tempfile.TemporaryDirectory() as tmp:
         client = Path(tmp) / "Client.v"
         for path, example in STAGES:
-            obj = "Infra/Core/Tactics" if path == "Infra/Tactics" else path
-            glob = (root / (obj + ".glob")).read_text()
+            glob = (root / (path + ".glob")).read_text()
             if re.search(r"^R\d+:\d+ Trocq\.HoTTNotations \S+ .* not$", glob, re.M):
                 raise ValueError(f"{path} resolved mathematical notation through Trocq")
             requires = re.findall(r"^R\d+:\d+ (HoTTM\.\S+) <> <> lib$", glob, re.M)

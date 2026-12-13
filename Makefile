@@ -58,14 +58,13 @@ _all:
 _integration:
 	dune build --root . @docs/examples/runtest
 	dune rocq top --root . Tests/Integration/LivePredicates.v -- -batch -l "$(CURDIR)/Tests/Integration/LivePredicates.v"
-	dune build --root . Infra/Core/Tactics.vo Infra/Trocq/Bridge.vo Logic.vo Equivalence.vo Foundation/Relation.vo Foundation.vo \
+	dune build --root . Infra/Tactics/All.vo Infra/TrocqBridge.vo Foundation/Logic.vo Equivalence.vo Foundation/Relation.vo Foundation.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputGraph.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
 		Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
 		Tests/Integration/FoundationalReduction.vo Tests/Integration/Concatenation.vo Tests/Integration/IdentityAndTruncation.vo \
 		Tests/Integration/FunctionExtensionality.vo Tests/Integration/NativeMathematics.vo Tests/Integration/NativeReplacements.vo \
 		Tests/Integration/GeneralTopology.vo
-	rocq repl -q -noinit -batch -exclude-dir Core -R "$(DUNE_BUILD_DIR)/default" HoTTM \
-		-Q "$(DUNE_BUILD_DIR)/default/Infra/Core" HoTTM.Infra \
+	rocq repl -q -noinit -batch -R "$(DUNE_BUILD_DIR)/default" HoTTM \
 		-l Tests/Integration/Exports.v -l Tests/Integration/MathematicalStructures.v \
 		-l Tests/Integration/Predicates.v -l Tests/Integration/InverseStructures.v \
 		-l Tests/Integration/EqualityElimination.v -l Tests/Integration/PrimitiveElimination.v

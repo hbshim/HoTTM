@@ -3,7 +3,7 @@ From HoTTM.Mathematics.Topology Require Export Interior.
 Local Open Scope subset_scope.
 
 Definition mem_path {X} {A B : Subset X} (p : A = B) : A ⊆ B :=
-  λ x ↦ transport (λ V ↦ hprop (V x)) p.
+  λ x ↦ transport (λ V ↦ hProp.type (V x)) p.
 
 Definition not_full {X} : @complement X full = empty :=
   subset_ext (complement full) empty (λ x n ↦ n One.pt) (λ _ ↦ initial_to _).
@@ -18,14 +18,14 @@ Proof.
     apply n. refine '(_, _).
     + apply (d (A x)). intro na. exact (no (ptr (Sum.inl na))).
     + apply (d (B x)). intro nb. exact (no (ptr (Sum.inr nb))).
-  - intros x w z. refine '(PropTrunc_rec (isprop hPropZero) _ w). intros [na|nb].
+  - intros x w z. refine '(PropTrunc_rec (hProp.witness hPropZero) _ w). intros [na|nb].
     + exact (na z.1).
     + exact (nb z.2).
 Defined.
 
 Definition closed_meet {X} (d : DNE) (T : Topology X) {A B : Subset X}
   (a : closed T A) (b : closed T B) : closed T (A ∩ B) :=
-  transport (λ V ↦ hprop (is_open T V)) (not_meet d A B)⁻¹%_eq (open_join T a b).
+  transport (λ V ↦ hProp.type (is_open T V)) (not_meet d A B)⁻¹%_eq (open_join T a b).
 
 Definition open_difference {X} (T : Topology X) {U V : Subset X}
   (u : is_open T U) (v : closed T V) : is_open T (U ∩ complement V) := open_meet T u v.
@@ -64,19 +64,19 @@ Definition topology_of_closed_family {X} (d : DNE) (C : Subset X → hProp) (e :
   (unions : ∏ U V, C U → C V → C (U ∪ V)) (intersections : closed_family_intersections C) : Topology X.
 Proof.
   refine '{| is_open := λ U ↦ C (complement U);
-    open_full := transport (λ V ↦ hprop (C V)) not_full⁻¹%_eq e; open_meet := _; open_local := _ |}.
-  - intros U V u v. exact (transport (λ W ↦ hprop (C W)) (not_meet d U V)⁻¹%_eq (unions _ _ u v)).
+    open_full := transport (λ V ↦ hProp.type (C V)) not_full⁻¹%_eq e; open_meet := _; open_local := _ |}.
+  - intros U V u v. exact (transport (λ W ↦ hProp.type (C W)) (not_meet d U V)⁻¹%_eq (unions _ _ u v)).
   - intros U l. apply (intersections (λ V ↦ and (C V) (complement U ⊆ V)) (complement U) (λ _ s ↦ s.1)).
     intro x. refine '(_, _).
     + intros n V v. exact (v.2 x n).
-    + intros all a. refine '(PropTrunc_rec (isprop hPropZero) _ (l x a)). intros [G [g [b s]]].
+    + intros all a. refine '(PropTrunc_rec (hProp.witness hPropZero) _ (l x a)). intros [G [g [b s]]].
       exact (all (complement G) (g,complement_reverse s) b).
 Defined.
 
 Definition closed_family_recovered {X} (d : DNE) (C : Subset X → hProp) e unions intersections (V : Subset X) :
   closed (topology_of_closed_family d C e unions intersections) V ↔ C V :=
-  (transport (λ W ↦ hprop (C W)) (complement_involution d V),
-   transport (λ W ↦ hprop (C W)) (complement_involution d V)⁻¹%_eq).
+  (transport (λ W ↦ hProp.type (C W)) (complement_involution d V),
+   transport (λ W ↦ hProp.type (C W)) (complement_involution d V)⁻¹%_eq).
 
 Prod Inductive InteriorOperator (X : Type) := {
   int_op : Subset X → Subset X;
@@ -200,7 +200,7 @@ Definition open_meets_closure {X} {T : Topology X} (I : Interiors T) {U A : Subs
 Definition boundary_closed {X} (d : DNE) {T : Topology X} (I : Interiors T) (A : Subset X) :
   closed T (boundary I A).
 Proof.
-  unfold closed. exact (transport (λ V ↦ hprop (is_open T V)) (not_meet d _ _)⁻¹%_eq
+  unfold closed. exact (transport (λ V ↦ hProp.type (is_open T V)) (not_meet d _ _)⁻¹%_eq
     (open_join T (closure_closed d I A) (closure_closed d I (complement A)))).
 Defined.
 
@@ -211,7 +211,7 @@ Proof.
   - intros x c. apply (d ((A ∪ boundary I A) x)). intro no.
     apply no. apply ptr. apply Sum.inr. refine '(c, _).
     intro n. exact (no (ptr (Sum.inl (d (A x) (interior_below I _ x n))))).
-  - intros x w. refine '(PropTrunc_rec (isprop (closure I A x)) _ w).
+  - intros x w. refine '(PropTrunc_rec (hProp.witness (closure I A x)) _ w).
     intros [a|b]. exact (closure_above I A x a). exact b.1.
 Defined.
 

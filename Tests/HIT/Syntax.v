@@ -1,4 +1,4 @@
-From HoTTM.HIT Require Import Higher.
+From HoTTM.Infra Require Import TrocqHITTranslation.
 
 Higher Inductive? Fresh := {{| z : Fresh |}; path_z : z = z :> Fresh;}.
 Fail Check Fresh.

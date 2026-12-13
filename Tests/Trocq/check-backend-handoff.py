@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory() as directory:
         for path in (checkout / "external/elpi", checkout / "external/elpi_elpi",
                      checkout / "vendor/trocq/std/generic", build / "_build-trocq",
                      build / "_build-local/default/Foundation",
-                     build / "_build-local/default/Infra/Core"):
+                     build / "_build-local/default/Infra"):
             path.mkdir(parents=True)
         os.environ["TROCQ_BUILD_ROCQPATH"] = str(Path("external").resolve())
         os.environ["ROCQPATH"] = os.environ["TROCQ_BUILD_ROCQPATH"]

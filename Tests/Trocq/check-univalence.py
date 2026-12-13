@@ -187,7 +187,7 @@ def main():
     names = {f"type_{m}{n}": expected_assumptions(m, n) for m, n in CASES}
     names.update(EXAMPLES)
     source = """From Trocq Require Import Trocq.
-Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.Trocq.Bridge HoTTM.Tests.Trocq.UniverseTest HoTTM.Tests.Trocq.EqualityAudit.
+Require Import HoTTM.Foundation.Equivalence HoTTM.Infra.TrocqBridge HoTTM.Tests.Trocq.UniverseTest HoTTM.Tests.Trocq.EqualityAudit.
 From HoTTM.Tests.Trocq Require Import Frozen.DeMorgan Frozen.LowBit NativePathTest PathTactic ComputationalTransfer CompanionTransfer.
 """
     source += "".join(case(m, n) for m, n in CASES)
@@ -223,7 +223,7 @@ From HoTTM.Tests.Trocq Require Import Frozen.DeMorgan Frozen.LowBit NativePathTe
                  for m, n in CASES]
         directions = [f"Map{m}_Type{suffix}" for m in CLASSES for suffix in ("44", "_sym44")]
         audit_contexts(work, "UniverseCoverage", [*directions, *rules, *names], above=ABOVE_CORE_EQUALITY,
-                       imports="Require Import HoTTM.Infra.Trocq.Bridge HoTTM.Tests.Trocq.UniverseTest "
+                       imports="Require Import HoTTM.Infra.TrocqBridge HoTTM.Tests.Trocq.UniverseTest "
                                "HoTTM.Tests.Trocq.Frozen.DeMorgan HoTTM.Tests.Trocq.Frozen.LowBit "
                                "HoTTM.Tests.Trocq.NativePathTest HoTTM.Tests.Trocq.PathTactic "
                                "HoTTM.Tests.Trocq.ComputationalTransfer HoTTM.Tests.Trocq.CompanionTransfer.")

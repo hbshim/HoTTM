@@ -57,8 +57,8 @@ Section FunctionExtensionality.
 End FunctionExtensionality.
 
 Definition equiv_funext {A : Type} {B : A → Type} (f g : ∏ x, B x) : (f = g) ≃ (f ∼ g) :=
-  qinvmap_to_equiv {| qim_map := happly; qim_inv := funext;
-                      qim_unit := λ p ↦ (funext_happly f p)⁻¹%_eq; qim_counit := happly_funext f |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := happly; QuasiInvertibleMap.inv := funext;
+                      QuasiInvertibleMap.unit := λ p ↦ (funext_happly f p)⁻¹%_eq; QuasiInvertibleMap.counit := happly_funext f |}.
 
 Definition funext_eq@{i j k h | i <= k, j <= k, k < h}
   {A : Type@{i}} {B : A → Type@{j}} (f g : ∏ x, B x) : (f ∼ g) = (@eq@{k} _ f g) :> Type@{k} :=
@@ -117,13 +117,24 @@ Example sigma_families@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h} :
   @eq@{s} _ (@sigma_fiber_eq@{a p q t s h}) (@Previous.sigma_fiber_eq@{a p q t s h}) :=
   @refl@{s} _ _.
 
-Section Sethood.
-  Universes i j s k u w.
-  Constraint i <= k, j <= k, k <= s, k < u, s < w.
-  Context {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, isSet@{j} (B x)).
-  Example function_sethood : @forall_is_set@{i j s k u w} A B h =
-    @Previous.forall_is_set@{i j s k u w} A B h := refl _.
-End Sethood.
+(* The proof at k inhabits sethood at every s above k, even when its
+   extensionality witness lies below s. At matching levels the proofs compute
+   alike. Uniqueness of sethood compares independently instantiated proofs. *)
+Definition function_sethood_at_outer@{i j s k u | i <= k, j <= k, k <= s, k < u}
+  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, isSet@{j} (B x)) : isSet@{s} (∏ x, B x) :=
+  @forall_is_set@{i j k u} A B h.
+
+Example function_sethood@{i j s w | i <= s, j <= s, s < w}
+  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, isSet@{j} (B x)) :
+  @forall_is_set@{i j s w} A B h = @Previous.forall_is_set@{i j s s w w} A B h := refl _.
+
+Example function_sethood_independent@{i j s k u w | i <= k, j <= k, k <= s, k < u, s < w}
+  {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, isSet@{j} (B x)) :
+  @forall_is_set@{i j s w} A B h = @Previous.forall_is_set@{i j s k u w} A B h.
+Proof.
+  apply (prop_valued_pi_is_prop (λ f ↦ prop_valued_pi_is_prop
+    (λ g ↦ hProp.witness (hPropEq_is_hProp (f = g))))).
+Defined.
 
 (* The outer path level s may exceed both the pointwise level k and the
    upper level u of the extensionality witness. *)

@@ -7,8 +7,8 @@ Section Substitution.
   Definition carry : B y := transport B p u.
   Definition join_pairs (q : Sig.lift B p u v) :
     (x, u) = (y, v) :> (∑ a, B a) := Sig.path p q.
-  Definition inspect_pairs (z w : ∑ a, B a) :=
-    eqv (equiv_sig_eq z w).
+  Definition inspect_pairs (z w : ∑ a, B a) (q : z = w) :=
+    equiv_sig_eq z w q.
   Definition carry_back : transport B p⁻¹%_eq (transport B p u) = u.
   Proof. revert u. elim p using eq_rect. intros a t. exact (refl t). Defined.
 End Substitution.
@@ -48,10 +48,10 @@ Definition replacement {A : Type} (x : A) (f : A → A) {s t : f x = x} (p : s =
 
 Definition as_pairs (A : Type) : FixedMap A ≃ (∑ f : A → A, ∑ x : A, f x = x).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ m ↦ (FixedMap.step m, (FixedMap.point m, FixedMap.fixed m));
-             qim_inv := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
-             qim_unit := _; qim_counit := _ |}.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ m ↦ (FixedMap.step m, (FixedMap.point m, FixedMap.fixed m));
+             QuasiInvertibleMap.inv := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
   - intro m. elim m using FixedMap.FixedMap_rect. intros x f s. exact (refl _).
   - intro w. elim w using Sig.Sig_rect. intros f z.
     elim z using Sig.Sig_rect. intros x s. exact (refl _).
@@ -100,7 +100,7 @@ Definition remember_witness {A : Type} (P : A → Type) (x : A) (w : P x) : ∃ 
 Definition hide_witness {A : Type} (P : A → Type) (w : ∃ a, P a) : exists_merely P :=
   ptr w.
 Definition use_hidden {A : Type} {P : A → Type} (H : hProp) (k : ∏ x, P x → H) :
-  exists_merely P → H := PropTrunc_rec (isprop H) (λ w ↦ k w.1 w.2).
+  exists_merely P → H := PropTrunc_rec (hProp.witness H) (λ w ↦ k w.1 w.2).
 Definition map_components {A B : Type} (s : isSet B) (f : A → B) :
   SetTrunc A → B := SetTrunc_rec s f.
 
@@ -115,7 +115,7 @@ Definition diagonal (b : Two) : code b b.
 Proof. elim b using Two.Two_rect. exact One.pt. exact One.pt. Defined.
 
 Definition encode {b c : Two} (p : b = c) : code b c :=
-  transport (λ t ↦ hprop (code b t)) p (diagonal b).
+  transport (λ t ↦ hProp.type (code b t)) p (diagonal b).
 
 Definition decode (b c : Two) : code b c → b = c.
 Proof.
@@ -137,7 +137,7 @@ Defined.
 
 Definition bit_set : isSet Two :=
   λ b c p q ↦ ((decode_encode p)⁻¹ ·
-    ap (decode b c) (isprop (code b c) (encode p) (encode q)) ·
+    ap (decode b c) (hProp.witness (code b c) (encode p) (encode q)) ·
     decode_encode q)%_eq.
 
 Definition flip : Two → Two :=
@@ -162,12 +162,9 @@ Proof.
 Defined.
 
 Definition same (n m : ℕ) := parity n = parity m.
-Definition parity_relation (n m : ℕ) : hProp := Build_hProp (same n m) (bit_set _ _).
-Definition parity_equivalence : Equivalence same :=
-  Build_Equivalence same
-    (Build_Reflexive same (λ n ↦ refl (parity n)))
-    (Build_Symmetric same (λ n m p ↦ p⁻¹%_eq))
-    (Build_Transitive same (λ n m k p q ↦ (p · q)%_eq)).
+Definition parity_relation (n m : ℕ) : hProp := {| hProp.type := same n m; hProp.witness := bit_set _ _ |}.
+Definition parity_equivalence : EquivalenceRelation.relation_pred same :=
+  ((λ n ↦ refl (parity n)), ((λ n m p ↦ p⁻¹%_eq), (λ n m k p q ↦ (p · q)%_eq))).
 
 Definition Q := SetQuotient same.
 Definition class_of : ℕ → Q := @quot ℕ same.
@@ -201,7 +198,7 @@ Definition double_flip (b : Two) : flip (flip b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition class_period (x : Q) : flip (flip (read_bit x)) = read_bit x :=
   quotient_ind_prop
-    (λ z ↦ Build_hProp (flip (flip (read_bit z)) = read_bit z) (bit_set _ _))
+    (λ z ↦ {| hProp.type := flip (flip (read_bit z)) = read_bit z; hProp.witness := bit_set _ _ |})
     (λ n ↦ double_flip (parity n)) x.
 
 Definition congr_left (n n' : ℕ) (r : same n n') (m : ℕ) :
@@ -317,11 +314,11 @@ Example cone_edge {T A B C : Type} {f : A → C} {g : B → C}
 Definition mapping_in (T : Type) {A B C : Type} (f : A → C) (g : B → C) :
   (T → pullback f g) ≃ (∑ l : T → A, ∑ r : T → B, ∏ t, f (l t) = g (r t)).
 Proof.
-  apply qinvmap_to_equiv.
-  refine '{| qim_map := λ k ↦ (λ t ↦ (k t).1, (λ t ↦ (k t).2.1, λ t ↦ (k t).2.2));
-             qim_inv := λ d ↦ mediate d.1 d.2.1 d.2.2;
-             qim_unit := _; qim_counit := _ |}.
-  - intro k. apply (eqv (funext_equiv _ _)). intro t.
+  equiv_from_qinv.
+  refine '{| QuasiInvertibleMap.map := λ k ↦ (λ t ↦ (k t).1, (λ t ↦ (k t).2.1, λ t ↦ (k t).2.2));
+             QuasiInvertibleMap.inv := λ d ↦ mediate d.1 d.2.1 d.2.2;
+             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - intro k. trocq_path (funext _ _). intro t.
     change (k t = ((k t).1, ((k t).2.1, (k t).2.2))).
     generalize (k t). intro z. elim z using Sig.Sig_rect. intros a v.
     elim v using Sig.Sig_rect. intros b w. exact (refl _).
@@ -465,7 +462,7 @@ Proof.
   intros a ih. exact (ap Nat.succ ih).
 Defined.
 
-Definition equal_classes (x y : Q) : hProp := Build_hProp (x = y) (quotient_isSet same x y).
+Definition equal_classes (x y : Q) : hProp := {| hProp.type := x = y; hProp.witness := quotient_isSet same x y |}.
 Definition zero_class := class_of Nat.zero.
 Definition residues : Monoid Q :=
   Monoid.make Q (quotient_isSet same) zero_class plus
@@ -485,8 +482,8 @@ Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
     (λ n ↦ @Quotient.cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
-  qinvmap_to_equiv {| qim_map := read_bit; qim_inv := λ b ↦ class_of (pick b);
-                     qim_unit := representative; qim_counit := read_pick |}.
+  qinvmap_to_equiv {| QuasiInvertibleMap.map := read_bit; QuasiInvertibleMap.inv := λ b ↦ class_of (pick b);
+                     QuasiInvertibleMap.unit := representative; QuasiInvertibleMap.counit := read_pick |}.
 End ResidueAlgebra.
 
 Module PushoutMaps.
@@ -514,19 +511,19 @@ Section Span.
 
   Definition extend_restrict (k : Z → Y) : extend (restrict k) = k.
   Proof.
-    apply (eqv (funext_equiv _ _)).
+    trocq_path (funext _ _).
     refine '(@JoinSpan_rect A B C f g (λ z ↦ extend (restrict k) z = k z)
       (λ a ↦ refl (k (incl_l a))) (λ b ↦ refl (k (incl_r b))) _).
-    intro c. apply (eqv (lift_eq_maps_equiv (f := extend (restrict k)) (g := k) (line c) _ _)).
+    intro c. refine '(lift_eq_maps_equiv (f := extend (restrict k)) (g := k) (line c) _ _ _).
     lhs ((ap k (line c))⁻¹ · refl _ · ap k (line c))%_eq.
     - exact (ap (λ p ↦ (p⁻¹ · refl _ · ap k (line c))%_eq) (seam_rule (restrict k) c)).
     - simplify_concat. exact (refl _).
   Defined.
 
   Definition mapping_out : (Z → Y) ≃ target_cocones :=
-    qinvmap_to_equiv {| qim_map := restrict; qim_inv := extend;
-                       qim_unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
-                       qim_counit := restrict_extend |}.
+    qinvmap_to_equiv {| QuasiInvertibleMap.map := restrict; QuasiInvertibleMap.inv := extend;
+                       QuasiInvertibleMap.unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
+                       QuasiInvertibleMap.counit := restrict_extend |}.
 End Span.
 End PushoutMaps.
 

@@ -3,7 +3,7 @@ From HoTTM.Foundation Require Export Equality.
 Declare Scope homotopy_scope.
 Delimit Scope homotopy_scope with hmtp.
 
-Include Tactics.Construction.
+Include HoTTM.Infra.Tactics.construct.
 
 Definition homotopy {A: Type} {B: A → Type} (f g : (∏ (x:A), B x))
   := ∏ (x:A), ((f x) = (g x) :> (B x)).
@@ -58,68 +58,56 @@ Inductive QuasiInverse {A B: Type} (f: A → B) := {
 Derive Predicates QuasiInverse.
 Arguments qinv {A B} f {_}.
 
-(* The enclosing file also exposes the published projection spellings, such as Homotopy.qim_map. *)
-Prod Inductive QInvMap (A B : Type) := {
-  qim_map : A → B;
-  qim_inv : B → A;
-  qim_unit : unit qim_map qim_inv;
-  qim_counit : counit qim_map qim_inv
+Prod Inductive QuasiInvertibleMap (A B : Type) := {
+  map : A → B;
+  inv : B → A;
+  unit : Homotopy.unit map inv;
+  counit : Homotopy.counit map inv
 }.
-Export QInvMap (QInvMap(..), qim_map_pred, qim_inv_pred, qim_unit_pred).
-Notation qim_map := QInvMap.qim_map (only parsing).
-Notation qim_inv := QInvMap.qim_inv (only parsing).
-Notation qim_unit := QInvMap.qim_unit (only parsing).
-Notation qim_counit := QInvMap.qim_counit (only parsing).
-Arguments qim_map {A B} _.
-Arguments qim_inv {A B} _.
-Arguments qim_unit {A B} _.
-Arguments qim_counit {A B} _.
+Arguments QuasiInvertibleMap.map {A B} _.
+Arguments QuasiInvertibleMap.inv {A B} _.
+Arguments QuasiInvertibleMap.unit {A B} _.
+Arguments QuasiInvertibleMap.counit {A B} _.
 
 Prod Inductive SplitMono (A B : Type) := {
-  smono_map : A → B;
-  smono_inv : B → A;
-  smono_unit : unit smono_map smono_inv
+  map : A → B;
+  inv : B → A;
+  unit : Homotopy.unit map inv
 }.
-Export SplitMono (SplitMono(..), smono_map_pred, smono_inv_pred).
-Notation smono_map := SplitMono.smono_map (only parsing).
-Notation smono_inv := SplitMono.smono_inv (only parsing).
-Notation smono_unit := SplitMono.smono_unit (only parsing).
-Arguments smono_map {A B} _.
-Arguments smono_inv {A B} _.
-Arguments smono_unit {A B} _.
+Export SplitMono (Build_SplitMono, SplitMono_rect, SplitMono_rec, SplitMono_ind, SplitMono_sind).
+Arguments SplitMono.map {A B} _.
+Arguments SplitMono.inv {A B} _.
+Arguments SplitMono.unit {A B} _.
 
 Prod Inductive SplitEpi (A B : Type) := {
-  sepi_map : A → B;
-  sepi_inv : B → A;
-  sepi_counit : counit sepi_map sepi_inv
+  map : A → B;
+  inv : B → A;
+  counit : Homotopy.counit map inv
 }.
-Export SplitEpi (SplitEpi(..), sepi_map_pred, sepi_inv_pred).
-Notation sepi_map := SplitEpi.sepi_map (only parsing).
-Notation sepi_inv := SplitEpi.sepi_inv (only parsing).
-Notation sepi_counit := SplitEpi.sepi_counit (only parsing).
-Arguments sepi_map {A B} _.
-Arguments sepi_inv {A B} _.
-Arguments sepi_counit {A B} _.
+Export SplitEpi (Build_SplitEpi, SplitEpi_rect, SplitEpi_rec, SplitEpi_ind, SplitEpi_sind).
+Arguments SplitEpi.map {A B} _.
+Arguments SplitEpi.inv {A B} _.
+Arguments SplitEpi.counit {A B} _.
 
 Section InverseBundles.
   Context {A B : Type}.
 
-  Definition qinvmap_quasi_inverse (m : QInvMap A B) : QuasiInverse (qim_map m) :=
-    {| qinv := qim_inv m; islqinv := qim_unit m; isrqinv := qim_counit m |}.
+  Definition qinvmap_quasi_inverse (m : QuasiInvertibleMap A B) : QuasiInverse (QuasiInvertibleMap.map m) :=
+    {| qinv := QuasiInvertibleMap.inv m; islqinv := QuasiInvertibleMap.unit m; isrqinv := QuasiInvertibleMap.counit m |}.
 
-  Definition qinvmap_of_quasi_inverse (f : A → B) (q : QuasiInverse f) : QInvMap A B :=
-    {| qim_map := f; qim_inv := @qinv _ _ f q;
-       qim_unit := islqinv f q; qim_counit := isrqinv f q |}.
+  Definition qinvmap_of_quasi_inverse (f : A → B) (q : QuasiInverse f) : QuasiInvertibleMap A B :=
+    {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inv := @qinv _ _ f q;
+       QuasiInvertibleMap.unit := islqinv f q; QuasiInvertibleMap.counit := isrqinv f q |}.
 
-  Definition qinvmap_to_sigma (m : QInvMap A B) : ∑ f : A → B, QuasiInverse f :=
-    (qim_map m, qinvmap_quasi_inverse m).
+  Definition qinvmap_to_sigma (m : QuasiInvertibleMap A B) : ∑ f : A → B, QuasiInverse f :=
+    (QuasiInvertibleMap.map m, qinvmap_quasi_inverse m).
 
-  Definition sigma_to_qinvmap (s : ∑ f : A → B, QuasiInverse f) : QInvMap A B :=
+  Definition sigma_to_qinvmap (s : ∑ f : A → B, QuasiInverse f) : QuasiInvertibleMap A B :=
     qinvmap_of_quasi_inverse s.1 s.2.
 
-  Lemma qinvmap_sigma_roundtrip (m : QInvMap A B) :
+  Lemma qinvmap_sigma_roundtrip (m : QuasiInvertibleMap A B) :
     sigma_to_qinvmap (qinvmap_to_sigma m) = m.
-  Proof. elim m using QInvMap.QInvMap_rect. intros f g eta eps. exact (refl _). Defined.
+  Proof. elim m using QuasiInvertibleMap.QuasiInvertibleMap_rect. intros f g eta eps. exact (refl _). Defined.
 
   Lemma sigma_qinvmap_roundtrip (s : ∑ f : A → B, QuasiInverse f) :
     qinvmap_to_sigma (sigma_to_qinvmap s) = s.
@@ -128,25 +116,25 @@ Section InverseBundles.
     elim q using QuasiInverse_rect. intros g eta eps. exact (refl _).
   Defined.
 
-  Definition split_mono_left_inverse (m : SplitMono A B) : LeftInverse (smono_map m) :=
-    {| linv := smono_inv m; islinv := smono_unit m |}.
+  Definition split_mono_left_inverse (m : SplitMono A B) : LeftInverse (SplitMono.map m) :=
+    {| linv := SplitMono.inv m; islinv := SplitMono.unit m |}.
 
   Definition split_mono_of_left_inverse (f : A → B) (l : LeftInverse f) : SplitMono A B :=
-    {| smono_map := f; smono_inv := @linv _ _ f l; smono_unit := islinv f l |}.
+    {| SplitMono.map := f; SplitMono.inv := @linv _ _ f l; SplitMono.unit := islinv f l |}.
 
-  Definition split_epi_right_inverse (e : SplitEpi A B) : RightInverse (sepi_map e) :=
-    {| rinv := sepi_inv e; isrinv := sepi_counit e |}.
+  Definition split_epi_right_inverse (e : SplitEpi A B) : RightInverse (SplitEpi.map e) :=
+    {| rinv := SplitEpi.inv e; isrinv := SplitEpi.counit e |}.
 
   Definition split_epi_of_right_inverse (f : A → B) (r : RightInverse f) : SplitEpi A B :=
-    {| sepi_map := f; sepi_inv := @rinv _ _ f r; sepi_counit := isrinv f r |}.
+    {| SplitEpi.map := f; SplitEpi.inv := @rinv _ _ f r; SplitEpi.counit := isrinv f r |}.
 
   Definition split_mono_to_epi (m : SplitMono A B) : SplitEpi B A :=
-    {| sepi_map := smono_inv m; sepi_inv := smono_map m;
-       sepi_counit := λ a ↦ (smono_unit m a)⁻¹%_eq |}.
+    {| SplitEpi.map := SplitMono.inv m; SplitEpi.inv := SplitMono.map m;
+       SplitEpi.counit := λ a ↦ (SplitMono.unit m a)⁻¹%_eq |}.
 
   Definition split_epi_to_mono (e : SplitEpi B A) : SplitMono A B :=
-    {| smono_map := sepi_inv e; smono_inv := sepi_map e;
-       smono_unit := λ a ↦ (sepi_counit e a)⁻¹%_eq |}.
+    {| SplitMono.map := SplitEpi.inv e; SplitMono.inv := SplitEpi.map e;
+       SplitMono.unit := λ a ↦ (SplitEpi.counit e a)⁻¹%_eq |}.
 End InverseBundles.
 
 Definition qinv_to_linv {A B: Type} (f: A → B) (g: QuasiInverse f):=
@@ -390,8 +378,8 @@ Defined.
 
 Definition retract_contr {A : Contr} (r : ∑ B : Type, SplitEpi A B) : Contr :=
   {| contr := r.1;
-     contr_base := sepi_map r.2 (contr_base A);
-     iscontr := λ y ↦ (ap (sepi_map r.2) (iscontr A (sepi_inv r.2 y)) · sepi_counit r.2 y)%_eq |}.
+     contr_base := SplitEpi.map r.2 (contr_base A);
+     iscontr := λ y ↦ (ap (SplitEpi.map r.2) (iscontr A (SplitEpi.inv r.2 y)) · SplitEpi.counit r.2 y)%_eq |}.
 
 (****************)
 (* 2-equalities *)

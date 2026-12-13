@@ -96,7 +96,7 @@ Definition closure_local_base {X J} {T : Topology X} (I : Interiors T) {x} {B : 
 Proof.
   refine '(_, _).
   - intros c i. exact ((closure_neighborhood I A x).1 c (B i) (local_base_member base i)).
-  - intros h c. refine '(PropTrunc_rec (isprop hPropZero) _ ((interior_local_base I base _).1 c)).
+  - intros h c. refine '(PropTrunc_rec (hProp.witness hPropZero) _ ((interior_local_base I base _).1 c)).
     intros [i [_ s]]. exact (h i (λ y a ↦ s y a.1 a.2)).
 Defined.
 
@@ -148,7 +148,7 @@ Section System.
     refine '(_, _).
     - intro n. refine '(local_rec (N x U) _ n). intros V v a s. exact (up x V U s (v x a)).
     - intro n. assert (o : is_open topology_of_neighborhoods (G U)).
-      { intros y b. refine '(PropTrunc_rec (isprop (N y (G U))) _ (locality y U ((rep U y).1 b))).
+      { intros y b. refine '(PropTrunc_rec (hProp.witness (N y (G U))) _ (locality y U ((rep U y).1 b))).
         intros [V [v h]]. exact (up y V (G U) (λ z a ↦ (rep U z).2 (h z a)) v). }
       exact (local_intro o ((rep U x).2 n) (λ y b ↦ center y U ((rep U y).1 b))).
   Defined.
@@ -177,7 +177,7 @@ Section LocalBases.
   Defined.
   Definition topology_of_local_base := topology_of_neighborhoods N base_whole base_up base_inter.
   Local Definition base_center x U (n : N x U) : U x.
-  Proof. refine '(PropTrunc_rec (isprop (U x)) _ n). intros [i [a s]]. exact (s x a). Defined.
+  Proof. refine '(PropTrunc_rec (hProp.witness (U x)) _ n). intros [i [a s]]. exact (s x a). Defined.
   Local Definition base_locality x U (n : N x U) :
     PropTrunc (∑ V : Subset X, N x V × (∏ y, V y → N y U)).
   Proof.
@@ -209,7 +209,7 @@ Proof.
     intros [i [_ s]]. exact (neighborhood_upward s (((c x).2 _).2 (h x i))).
 Defined.
 
-Definition singleton {X} (s : isSet X) (x : X) : Subset X := λ y ↦ Build_hProp (y = x) (s y x).
+Definition singleton {X} (s : isSet X) (x : X) : Subset X := λ y ↦ {| hProp.type := y = x; hProp.witness := s y x |}.
 Definition derived_set {X} (s : isSet X) {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
   λ x ↦ closure I (A ∩ complement (singleton s x)) x.
 
@@ -221,8 +221,8 @@ Proof.
     + intro a. exact (ptr (Sum.inl a)).
     + intro n. apply ptr. apply Sum.inr. refine '(closure_monotone I (A := A)
         (B := A ∩ complement (singleton s x)) _ x c).
-      intros y a. refine '(a, _). intro p. exact (n (transport (λ z ↦ hprop (A z)) p a)).
-  - intros x w. refine '(PropTrunc_rec (isprop (closure I A x)) _ w). intros [a|b].
+      intros y a. refine '(a, _). intro p. exact (n (transport (λ z ↦ hProp.type (A z)) p a)).
+  - intros x w. refine '(PropTrunc_rec (hProp.witness (closure I A x)) _ w). intros [a|b].
     + exact (closure_above I A x a).
     + exact (closure_monotone I (A := A ∩ complement (singleton s x)) (B := A) (λ _ z ↦ z.1) x b).
 Defined.

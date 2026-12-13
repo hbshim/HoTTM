@@ -199,7 +199,7 @@ Example check_moveL_transport_p {A : Type} (P : A → Type) {x y : A}
   : (transport P p⁻¹%_eq u) = v → u = (transport P p v).
 Proof. exact (eqvInv (inverse_transport_eq_equiv P p u v)). Qed.
 
-Example check_path_in_class_of {A} (R : PropRelation A A) (z : SetQuotient (λ x y ↦ hprop (R x y))) (b : A) :
+Example check_path_in_class_of {A} (R : PropRelation A A) (z : SetQuotient (λ x y ↦ hProp.type (R x y))) (b : A) :
   quotient_class R z b → z=quot b.
 Proof. exact (eqv (id_equiv (z=quot b))). Qed.
 
@@ -352,7 +352,8 @@ Example check_trunc_carrier_member {n X} (h : truncated n X) (Z : type_component
 Proof. exact (component_carrier_truncated h Z). Qed.
 
 Example check_equiv_iff_prop {A B : Type} (h : ∏ x y : A, x = y) (k : ∏ x y : B, x = y) (d : A ↔ B) : A ≃ B :=
-  Logic.iff_hprop_eq_equiv (Logic.hProp.Build_hProp A h) (Logic.hProp.Build_hProp B k) d.
+  Logic.iff_hprop_eq_equiv {| hProp.type := A; hProp.witness := h |}
+    {| hProp.type := B; hProp.witness := k |} d.
 
 Example check_pack_prod {A B} (P : A × B → Type) (s : A × B) : P s → P (s.1,s.2) :=
   transport P (sigma_eta s).
@@ -373,5 +374,5 @@ Module DecisionCompletion.
   Example remaining_law (A : Type) (d : Decidability.decidable A) :
     dec_value_completion A d = DecidablePropositions.DecidableProp.pred A d := refl _.
   Example completed_decision (A : Type) (d : Decidability.decidable A) :
-    DecidablePropositions.DecidableProp.pred A d = Logic.hProp.pred A := refl _.
+    DecidablePropositions.DecidableProp.pred A d = Logic.isProp A := refl _.
 End DecisionCompletion.

@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Export HigherInductives.
+From HoTTM.Foundation Require Export BasicHigherInductiveTypes.
 
 Section SequentialColimit.
   Universes u.

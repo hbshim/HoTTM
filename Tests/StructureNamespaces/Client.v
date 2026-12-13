@@ -140,13 +140,13 @@ From HoTTMNamespaceTests Require Import Naming.
 Module ComparePredicates.
   Derive Predicates hProp.
   Example both_families_compute@{u v | u < v} :
-    @Equality.eq@{v} (Type@{u} → Type@{u}) type_pred@{u} isprop_pred@{u} := refl _.
+    @Equality.eq@{v} (Type@{u} → Type@{u}) type_pred@{u} witness_pred@{u} := refl _.
   Example predicate_computes@{u v | u < v} :
-    @Equality.eq@{v} (Type@{u} → Type@{u}) isprop_pred@{u} hProp.pred@{u} := refl _.
-  Example imported_witness (P : hProp) (x y : P) : x = y := hProp.isprop P x y.
+    @Equality.eq@{v} (Type@{u} → Type@{u}) witness_pred@{u} hProp.pred@{u} := refl _.
+  Example imported_witness (P : hProp) (x y : P) : x = y := hProp.witness P x y.
 End ComparePredicates.
 Check hProp.type_pred.
-Fail Check hProp.isprop_pred.
+Fail Check hProp.witness_pred.
 Fail Check PointedRelation.property_pred.
 
 Module CompareCompletions.

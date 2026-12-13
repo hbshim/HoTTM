@@ -1,0 +1,7 @@
+; The tactic theory builds against Ltac2 before HoTTM mathematics is available.
+(include_subdirs no)
+
+(rocq.theory
+ (name HoTTM.Infra.Tactics)
+ (theories Ltac2)
+ (flags (:standard -emacs -noinit -bytecode-compiler yes)))

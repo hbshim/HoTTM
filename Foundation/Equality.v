@@ -1,8 +1,10 @@
-From HoTTM.Infra Require Export (notations) HexadecimalDigits.
-(* Keep digit constructors such as Number.x0 qualified in mathematical proofs. *)
+From HoTTM.Infra Require Export (notations) RocqNumberBridge.
+(* Keep digit constructors such as RocqNumberBridge.x0 qualified in mathematical proofs. *)
 Export BasicTypes.
-Include Tactics.EqualityTactics.
-Export Tactics.EqualityElimination.
+Include HoTTM.Infra.Tactics.refl.
+Include HoTTM.Infra.Tactics.cancel_concat.CancelConcat.
+Include HoTTM.Infra.Tactics.simplify_concat.SimplifyConcat.
+Export HoTTM.Infra.Tactics.eq_elim.EqualityElimination.
 
 Declare Scope eq_scope.
 Delimit Scope eq_scope with eq.
@@ -142,7 +144,9 @@ Module EqNotations.
   Notation "p '·' q" := (Eq.concat p q) : eq_scope.
   Notation "p '⁻¹'" := (Eq.inv p) : eq_scope.
 
-  Include Tactics.EndpointTactics.
+  Include HoTTM.Infra.Tactics.lhs.
+  Include HoTTM.Infra.Tactics.rhs.
+  Include HoTTM.Infra.Tactics.inverse.
 End EqNotations.
 Export EqNotations.
 

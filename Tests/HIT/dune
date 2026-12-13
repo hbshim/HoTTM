@@ -3,5 +3,4 @@
  (name HoTTM.HITTests)
  (theories HoTTM)
  (plugins HoTTM.hits)
- (rocqdep_flags (:standard -exclude-dir Core))
- (flags (:standard -exclude-dir Core -noinit)))
+ (flags (:standard -noinit)))

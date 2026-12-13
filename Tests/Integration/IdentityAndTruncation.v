@@ -80,13 +80,13 @@ Section Contractions.
   Example identity_center :
     contr_base (eq_in_contr x y) = ((iscontr C x)⁻¹ · iscontr C y)%_eq := refl _.
   Example retract_carrier : contr (@retract_contr C r) = r.1 := refl _.
-  Example retract_center : contr_base (@retract_contr C r) = sepi_map r.2 (contr_base C) := refl _.
+  Example retract_center : contr_base (@retract_contr C r) = SplitEpi.map r.2 (contr_base C) := refl _.
   Example retract_contraction (z : r.1) :
     iscontr (@retract_contr C r) z =
-      (ap (sepi_map r.2) (iscontr C (sepi_inv r.2 z)) · sepi_counit r.2 z)%_eq := refl _.
-  Example proposition_carrier : hprop (contr_is_hprop C) = contr C := refl _.
-  Example contraction_predicate (A : Type) : hprop (contr_pred_is_hprop A) = contr_pred A := refl _.
-  Example all_paths_predicate (A : Type) : hprop (hPropEq_is_hProp A) = (∏ x y : A, x=y) := refl _.
+      (ap (SplitEpi.map r.2) (iscontr C (SplitEpi.inv r.2 z)) · SplitEpi.counit r.2 z)%_eq := refl _.
+  Example proposition_carrier : hProp.type (contr_is_hprop C) = contr C := refl _.
+  Example contraction_predicate (A : Type) : hProp.type (contr_pred_is_hprop A) = contr_pred A := refl _.
+  Example all_paths_predicate (A : Type) : hProp.type (hPropEq_is_hProp A) = (∏ x y : A, x=y) := refl _.
 End Contractions.
 
 Section Identifications.
@@ -137,7 +137,7 @@ Section Truncation.
   Example mapped_contraction (b : B) : (truncated_equiv minus_two e c).2 b =
     (ap (eqv e) (c.2 (eqvInv e b)) · eqvCounit e b)%_eq := refl _.
   Context (P Q : hProp) (d : P ↔ Q).
-  Example proposition_types : hprop P = hprop Q := iff_hprop_eq P Q d.
+  Example proposition_types : hProp.type P = hProp.type Q := iff_hprop_eq P Q d.
   Example forward_implication : eqv (iff_hprop_eq_equiv P Q d) = d.1 := refl _.
   Example reverse_implication : eqvInv (iff_hprop_eq_equiv P Q d) = d.2 := refl _.
 End Truncation.

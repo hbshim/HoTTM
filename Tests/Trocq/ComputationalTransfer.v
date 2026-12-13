@@ -1,6 +1,6 @@
 From Trocq Require Import Trocq.
 From HoTTM.Foundation Require Import Equivalence.
-From HoTTM.Infra.Trocq Require Import Bridge.
+From HoTTM.Infra Require Import TrocqBridge.
 From HoTTM.Tests.Trocq Require Import EqualityAudit PathTactic.
 From HoTTM.Tests.Trocq.Frozen Require Import DeMorgan LowBit.
 From Corelib.Init Require Datatypes.

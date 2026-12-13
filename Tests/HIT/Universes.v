@@ -1,5 +1,4 @@
-From HoTTM.HIT Require Import Higher.
-From HoTTM.HITTests Require Import Examples.
+From HoTTM.Foundation Require Import BasicHigherInductiveTypes.
 From HoTTM.Foundation Require TypeSequence.
 
 (* Closed universe declarations reject any additional inferred constraints. *)

@@ -1,6 +1,6 @@
 From Trocq Require Import Trocq.
 From HoTTM.Foundation Require Import Equivalence.
-From HoTTM.Infra.Trocq Require Import Bridge.
+From HoTTM.Infra Require Import TrocqBridge.
 From HoTTM.Tests.Trocq Require Import EqualityAudit.
 From HoTTM.Tests.Trocq.Frozen Require DeMorgan LowBit.
 
@@ -229,6 +229,19 @@ Section FunctionExtensionality.
   Proof. trocq_path (funext f g) in h as p. exact p. Defined.
   Example extend_homotopy_computes (h : f ∼ g) :
     extend_homotopy h = funext_equiv f g h := refl _.
+
+  Definition equal_sections (h : f ∼ g) : f = g.
+  Proof. trocq_path (funext _ _). exact h. Defined.
+  Example equal_sections_computes (h : f ∼ g) :
+    equal_sections h = funext_equiv f g h := refl _.
+
+  Local Definition tagged_funext (_ : One) := funext f g.
+  Goal (f ∼ g) → f = g.
+    intro h.
+    Fail trocq_path (@refl Type _).
+    Fail trocq_path (tagged_funext _).
+    ltac1:(trocq_path (funext _ _)). exact h.
+  Qed.
 
   Definition evaluate_path (p : f = g) : f ∼ g.
   Proof. trocq_path (funext f g) in p as h. exact h. Defined.
