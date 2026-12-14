@@ -3,6 +3,7 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -143,8 +144,35 @@ class AnnotationTests(unittest.TestCase):
 
 class ComputationTests(unittest.TestCase):
     @staticmethod
+    def source(name):
+        return "[Defining source](" + name + ")"
+
+    @staticmethod
     def link(name, label=None):
         return "[[Reference/Rules#^" + name + "|" + (label or name) + "]]"
+
+    def test_long_rules_link_to_the_witness_or_definition(self):
+        tag = "\x1eLib." + "Namespace" * 25 + ".hidden\x1fhidden\x1d"
+        def make(rhs):
+            return Rule.from_row(["computation", "Lib.op", "", "judgmental", "op x", rhs, "", "x", "explicit", "x"])
+        boundary = make("a" * 98)
+        self.assertTrue(boundary.fits_inline())  # x, a separating space, and 98 letters
+        self.assertFalse(make("a" * 99).fits_inline())
+        self.assertTrue(make(tag).fits_inline())
+        long = make(tag + " " + "z" * 110)
+        law = Rule.from_row(["computation", "Lib.op", "Lib.large_beta", "propositional", "op x", "x", "", "x"])
+        law = replace(law, hypotheses=("condition : " + "P" * 105,))
+        block = section("Lib.op", {"Lib.op": [make("x"), long, law]}, {}, self.link, self.source)
+        self.assertIn(r"$x \mapsto x$", block)
+        self.assertEqual(block.count("1 longer clause omitted."), 2)
+        self.assertIn(self.source("Lib.op"), block)
+        self.assertIn(self.link("Lib.large_beta"), block)
+        self.assertNotIn("hidden", block)
+        self.assertNotIn("condition :", block)
+        variants = [replace(law, law="Lib.case" + str(i), rhs="a" + str(i)) for i in range(4)]
+        folded = section("Lib.op", {"Lib.op": variants}, {}, self.link, self.source)
+        self.assertIn("[!hottm-computation]- 4 longer clauses omitted", folded)
+        self.assertTrue(all(self.link(r.law) in folded for r in variants))
 
     def test_argument_conventions_and_law_navigation(self):
         op = "\x1eLib.op\x1fop\x1d"
@@ -152,12 +180,12 @@ class ComputationTests(unittest.TestCase):
                               "A a b p", "bracket", "A", "brace", "a", "brace+", "b", "explicit", "p"])
         self.assertEqual(rule.formula(), r"$[A \mapsto]\; \{a,\, b \mapsto\}\; p \mapsto a$")
         law = Rule.from_row(["computation", "Lib.op", "Lib.loop_beta", "propositional", op + " p", "q", "", "p q"])
-        block = section("Lib.op", {"Lib.op": [rule, law]}, {}, self.link)
+        block = section("Lib.op", {"Lib.op": [rule, law]}, {}, self.link, self.source)
         self.assertIn("**Judgmental**", block)
         self.assertIn("**Propositional**", block)
         self.assertIn(r"$\mathsf{op}\,p = q$ · [[Reference/Rules#^Lib.loop_beta", block)
         self.assertNotIn("further rules", block)
-        self.assertEqual(section("Lib.other", {}, {}, self.link), "")
+        self.assertEqual(section("Lib.other", {}, {}, self.link, self.source), "")
 
     def test_fold_only_long_collections_and_keep_named_evidence(self):
         rows = [Rule.from_row(["computation", "Lib.op", "", "judgmental", "op x " + str(i), "x", "",
@@ -165,7 +193,7 @@ class ComputationTests(unittest.TestCase):
         other = Rule.from_row(["computation", "Lib.op", "Lib.base_beta", "judgmental", "op a 0", "a", "",
                                "a", "explicit", "a", "explicit", "0"])
         self.assertEqual(rows[0].display_key(), other.display_key())
-        block = section("Lib.op", {"Lib.op": [*rows, other]}, {}, self.link)
+        block = section("Lib.op", {"Lib.op": [*rows, other]}, {}, self.link, self.source)
         self.assertEqual(block.count(" · [[Reference/Rules#^Lib.base_beta"), 1)
         self.assertEqual(block.count("\n> - $"), 2)
         self.assertEqual(block.count("\n> > - $"), 4)

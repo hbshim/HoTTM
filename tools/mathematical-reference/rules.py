@@ -18,6 +18,8 @@ SYMBOL = {
     "&": r"\&", "$": r"\$", "\\": r"\backslash ", "^": r"\mathbin{\text{ˆ}}",
 }
 BUILTINS = {"Type", "SProp", "Prop", "Set"}
+NUMERALS = {"HoTTM.Foundation.BasicTypes.Nat.zero": "0", "HoTTM.Foundation.BasicTypes.Nat.succ": "succ"}
+INLINE_LIMIT = 100
 
 
 def identifier(value):
@@ -47,7 +49,7 @@ def math(text):
         if m[1] == "HoTTM.Foundation.BasicTypes.Nat.zero":
             parts.append("0")
         else:
-            shown = "succ" if m[1] == "HoTTM.Foundation.BasicTypes.Nat.succ" else m[2]
+            shown = NUMERALS.get(m[1], m[2])
             parts.append(r"\mathsf{" + identifier(shown) + "}")
         start = m.end()
     parts.append(plain(text[start:]))
@@ -96,6 +98,14 @@ class Rule:
 
         inputs = self.arguments if self.kind == "judgmental" and self.arguments else [("term", self.lhs)]
         return tuple((mode, tokens(term)) for mode, term in inputs), tokens(self.rhs), tuple(map(tokens, self.hypotheses))
+
+    def displayed_terms(self):
+        inputs = [term for _, term in self.arguments] if self.kind == "judgmental" and self.arguments else [self.lhs]
+        return [*inputs, self.rhs, *self.hypotheses]
+
+    def fits_inline(self):
+        printed = GLOBAL.sub(lambda m: NUMERALS.get(m[1], m[2]), " ".join(self.displayed_terms()))
+        return len(" ".join(printed.split())) <= INLINE_LIMIT
 
     def formula(self):
         rhs = math(self.rhs)
@@ -151,7 +161,7 @@ def index_rules(pages, declarations):
     return by_owner, eliminators
 
 
-def section(owner, by_owner, eliminators, link):
+def section(owner, by_owner, eliminators, link, source):
     lines = []
     for name in dict.fromkeys((owner, eliminators.get(owner))):
         if not name or name not in by_owner:
@@ -169,16 +179,18 @@ def section(owner, by_owner, eliminators, link):
                 if current is None or (rule.law and (not current.law or
                         rule.law.rpartition(".")[0] == name.rpartition(".")[0])):
                     clauses[key] = rule
-                inputs = [term for _, term in rule.arguments] if kind == "judgmental" and rule.arguments else [rule.lhs]
-                for term in [*inputs, rule.rhs, *rule.hypotheses]:
-                    for target, shown in GLOBAL.findall(term):
-                        if target != name:
-                            symbols.setdefault(target, shown)
             if not clauses:
                 continue
             lines.append("**" + title + "**")
-            items = []
+            items, omitted = [], []
             for rule in clauses.values():
+                if not rule.fits_inline():
+                    omitted.append(rule)
+                    continue
+                for term in rule.displayed_terms():
+                    for target, shown in GLOBAL.findall(term):
+                        if target != name:
+                            symbols.setdefault(target, shown)
                 premise = " given " + ", ".join("$" + math(h) + "$" for h in rule.hypotheses) if rule.hypotheses else ""
                 witness = " · " + link(rule.law) if rule.law else ""
                 items.append("- " + rule.formula() + premise + witness)
@@ -186,8 +198,16 @@ def section(owner, by_owner, eliminators, link):
                 lines.append("\n".join(items[:2]))
                 lines.append("> [!hottm-computation]- " + str(len(items) - 2)
                              + " further rules\n" + "\n".join("> " + item for item in items[2:]))
-            else:
+            elif items:
                 lines.append("\n".join(items))
+            if omitted:
+                count = len(omitted)
+                note = f"{count} longer {'clause' if count == 1 else 'clauses'} omitted"
+                addresses = list(dict.fromkeys(link(r.law) if r.law else source(name) for r in omitted))
+                if len(addresses) > 3:
+                    lines.append("> [!hottm-computation]- " + note + "\n" + "\n".join("> - " + a for a in addresses))
+                else:
+                    lines.append(note + ". " + " · ".join(addresses))
         # Obsidian's MathJax does not create native declaration links inside a formula.
         links = [dest for target, label in symbols.items() if (dest := link(target, label))]
         if links:

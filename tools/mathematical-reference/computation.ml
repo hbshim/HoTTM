@@ -37,16 +37,20 @@ let spine ?(open_families=false) env sigma typ =
     | _ -> sigma, List.rev acc, t in
   loop sigma [] typ
 
-let rigidify env sigma binders =
-  let current = ref (Environ.set_universes (Evd.universes sigma) env) in
+let rigidify ?(original=Evar.Map.empty) env sigma binders =
+  let current = ref env in
   let variables = Hashtbl.create 17 in
   let used = ref (Environ.ids_of_named_context_val (Environ.named_context_val env)) in
   let rec rigid t = match E.kind sigma t with
     | Constr.Evar (k, _) ->
       (match Hashtbl.find_opt variables k with Some x -> x | None ->
-       let _, name, _ = try List.find (fun (v,_,_) -> Evar.equal v k) binders
-         with Not_found -> raise No_clause in
-       let typ = rigid (Evd.evar_concl (Evd.find_undefined sigma k)) in
+       let name, typ = match Evar.Map.find_opt k original with
+         | Some (Some binder) -> binder
+         | _ ->
+           let _, name, _ = try List.find (fun (v,_,_) -> Evar.equal v k) binders
+             with Not_found -> raise No_clause in
+           name, Evd.evar_concl (Evd.find_undefined sigma k) in
+       let typ = rigid typ in
        ignore (Typeops.infer_type !current (E.to_constr sigma typ));
        let hint = match name with Name.Name id -> id | Anonymous ->
          let short = Stdlib.Option.map (fun gr -> basename (global gr)) (head_ref sigma typ) in
@@ -150,9 +154,22 @@ let branch_rows ~emit ~printer env sigma gr name binders result_type f =
       let s, fields, result = spine env sigma (Retyping.get_type_of env sigma ctor) in
       let s = Evarconv.unify env s Conversion.CONV ty result in
       let s = Evarconv.unify env s Conversion.CONV scrut (app ctor (terms fields)) in
-      if not (Evd.check_constraints sigma (Univ.ContextSet.constraints (Evd.universe_context_set s)))
-      then raise No_clause;
-      let scope, rigid = rigidify env s (binders @ fields) in
+      (* Unification proposes the constructor indices. Kernel checking uses the
+         original declaration's universe and sort context, including for every
+         rigid local. Constraints added by unification are not assumptions. *)
+      let (qualities,levels),_ = Evd.sort_context_set s in
+      let fresh = Univ.Level.Set.diff levels (Univ.ContextSet.levels (Evd.universe_context_set sigma)) in
+      let env = Environ.push_qualities qualities (Environ.push_context_set (Univ.ContextSet.of_set fresh) env) in
+      (* A template constructor may introduce a fresh placeholder for a parameter.
+         Keep its declared type. If several endpoints coincide, the constructor
+         supplies the common type of their single remaining local. *)
+      let original = List.fold_left (fun map (v,name,x) -> match E.kind s x with
+        | Constr.Evar (key,_) ->
+          let binder = if Evar.Map.mem key map then None
+            else Some (name, Evd.evar_concl (Evd.find_undefined sigma v)) in
+          Evar.Map.add key binder map
+        | _ -> map) Evar.Map.empty binders in
+      let scope, rigid = rigidify ~original env s (binders @ fields) in
       let left = app f (List.map rigid (terms binders)) in
       let env = !scope in
       (* A refolded recursive call can carry a different universe instance.
@@ -265,6 +282,8 @@ let inspect ~emit ~printer ~statement env name gr =
       | Declarations.Def _ -> true | _ -> false in
     if law || (transparent && not statement) then begin
       let sigma,f = E.fresh_global ~rigid:Evd.univ_rigid env (Evd.from_env env) gr in
+      let (qualities,_),_ = Evd.sort_context_set sigma in
+      let env = Environ.push_qualities qualities (Environ.set_universes (Evd.universes sigma) env) in
       let ty = Arguments_renaming.rename_type (Retyping.get_type_of env sigma f |> E.to_constr sigma) gr in
       let sigma,binders,t = spine ~open_families:law env sigma (E.of_constr ty) in
       if law then law_row ~emit ~printer env sigma name binders t;

@@ -11,7 +11,7 @@ FILES = [
     "FundamentalTheoremOfArithmetic.v", "Tests/Integration/CategoricalAlgebra.v",
     "Tests/Integration/HigherInductives.v", "Tests/Integration/SyntheticRewrite.v",
     "Foundation/EqualityAlgebra.v", "Foundation/PropositionalTruncation.v", "Infra/TrocqBridge.v",
-    "Foundation/IsoComma.v",
+    "Foundation/IsoComma.v", "Tests/Integration/Predicates.v", "Tests/Integration/TacticAvailability.v",
 ]
 
 
@@ -34,6 +34,10 @@ def main():
     assert nat + "fin_empty" not in ref.rules  # No constructor of Fin zero.
     # Its universal equivalence is a constructed record with large proof fields.
     assert all(r.law for r in ref.rules.get(foundation + "IsoComma.IsoCommaCone.universal", ()))
+    namespace = "HoTTM.Tests.Integration."
+    assert any(not r.law for r in ref.rules[namespace + "TacticAvailability.mark_rect"])
+    assert any(r.law.endswith(".sort_field_computes") and r.kind == "judgmental"
+               for r in ref.rules[namespace + "Predicates.PredicateTests.sort_field_pred"])
     assert any(r.arguments[0][0] == "bracket" for r in ref.rules[foundation + "Equality.eq_dom_rect"])
     assert any(r.arguments[0][0] == "brace" for r in ref.rules[foundation + "Equality.transport"])
     for field in ["pr1", "pr2"]:
@@ -49,8 +53,13 @@ def main():
     for owner, witness, kind in expected:
         matches = [r for r in ref.rules[owner] if r.law.rpartition(".")[2] == witness]
         assert len(matches) == 1 and matches[0].kind == kind, (owner, witness, matches)
+    assert any(not r.law for r in ref.rules["HoTTM.Infra.TrocqBridge.id_to_param"])
     agreement = next(r for r in ref.rules[foundation + "Equality.eq_dom_rect"] if r.law.endswith(".substitution_realization"))
     assert agreement.kind == "propositional" and any("identity :" in h for h in agreement.hypotheses)
+    assert not agreement.fits_inline()
+    equality = ref.render(next(p for p in ref.pages if p.path == "Foundation/Equality.v"))
+    assert "longer clause" in equality and ref.declaration_link(agreement.law) in equality
+    assert agreement.formula() not in equality
     # Exercise the same renderer used by the vault, including anchor navigation.
     rendered = ref.render(next(p for p in ref.pages if p.path == "FundamentalTheoremOfArithmetic.v"))
     block = rendered.split("### nat&#95;pred\n", 1)[1].split("\n### ", 1)[0]

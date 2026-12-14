@@ -336,6 +336,10 @@ class Reference:
         pieces.append(escaped(txt[pos:]))
         return "".join(pieces)
 
+    def definition_source(self, name):
+        d = self.decls[name]
+        return "[Defining source](" + source_url(self.rev, d.page + ".v", d.line) + ")"
+
     def source_text(self, p, sen):
         choice = defaultdict(set)
         for ix in range(bisect_right(p.ref_starts, sen.a - 1), len(p.refs)):
@@ -492,7 +496,7 @@ class Reference:
                     page.append(heading(d))
                 if d.kind not in {"abbrev", "not"}:
                     rules = computation_section(
-                        d.name, self.rules, self.eliminators, self.declaration_link,
+                        d.name, self.rules, self.eliminators, self.declaration_link, self.definition_source,
                     )
                     if rules and source_visible and d is main:
                         page.append(rules)
