@@ -1,20 +1,38 @@
 # HoTTM
 
-I am building HoTTM in the Rocq proof assistant to explore how mathematics develops with homotopy type theory (HoTT) as its working foundation. I designed and developed much of HoTTM’s foundation by hand, starting from the mathematical presentation of HoTT. Synthetic equality and substitution guide my choice of definitions and proofs. I use familiar mathematical language and notation and draw on both the univalence axiom (UA) and classical logic in proof and discovery.
-
-My training in set-theoretic mathematics shapes which arguments come to mind first. Artificial intelligence (AI) can reproduce those habits too. Early in the project I asked it to reason from HoTTM’s own definitions and results. I saw it find proofs that used the foundation more directly than the arguments my training suggested. That experience made independent AI-assisted proof construction central to the project.
-
-For independent work I allow the AI to consult mathematical literature for motivation, definitions and theorem statements. I require it to construct the arguments within HoTTM, without consulting proofs in the literature or using other formal libraries for definitions, implementations, proof strategies or architectural decisions.
-
-Reconstructing established results gives me tools for later proofs and tests what the foundation can express. My broader aim is original mathematics. I want AI to formulate questions and conjectures suggested by HoTTM’s own results, recognize new connections and explore alternative definitions and constructions. I am especially interested in proofs, generalizations and theorems for which a univalent perspective offers a natural starting point. An independent proof may well coincide with a known one.
-
-I have also seen AI construct proofs quickly while choosing awkward definitions or arranging theorems in an order that hides the main idea. Rocq can verify every proof in such a development. With AI as it stands, I consider human mathematical judgment indispensable in deciding what is fundamental, which generalizations matter and how to present an argument. I continually review and revise the definitions, proofs, notation, conceptual dependencies and exposition.
-
-**Development status.** HoTTM is a research project under continuous development, including its Foundation. Public commits are snapshots for mathematical review. The two arithmetic developments and general topology are experimental. When citing a definition or relying on its interface, identify the commit. Notation, statements and proofs can change.
-
 ## Motivation and foundational philosophy
 
-**HoTTM’s foundation is a mathematical commitment.** A topologist proving a closure theorem can use excluded middle, just as they can use substitution or univalence. A single import, `From HoTTM Require Import Foundation.`, supplies the cumulative foundation and its proof tools. Subsequent subjects choose their own mathematical dependencies. Rocq records the axioms that actually occur in each proof. [Foundation order](Foundation/Dependencies.md) · [Mathematical manual](docs/HoTTM-manual.md#classical-logic)
+HoTTM explores how mathematics develops when homotopy type theory (HoTT) is treated as a genuine working foundation, rather than merely as a formal language for expressing mathematics developed under another foundation.
+
+Much of its foundation has been designed and developed by hand, taking the mathematical exposition of HoTT as its starting point rather than existing formal implementations. Particular emphasis is placed on synthetic equality, substitution, and conceptual clarity, while retaining the familiar language and conventions of ordinary mathematics. Both the univalence axiom (UA) and classical logic are actively embraced and exploited as mathematical resources.
+
+### AI-assisted mathematical development
+
+An important aspect of HoTTM is the active use of artificial intelligence in mathematical reasoning and discovery.
+
+Mathematical training inevitably shapes the arguments that occur naturally to a mathematician. Familiar patterns of reasoning may persist even when working within a fundamentally different mathematical framework. During the earlier development of HoTTM, I observed that AI, when directed to reason internally within its foundation, produced mathematical arguments that exploited the structure of HoTT more naturally than some of the arguments suggested by my own training in conventional mathematics.
+
+This observation has motivated a deliberate methodology of independent mathematical development. Mathematical literature may provide motivation, definitions, and theorem statements, but consultation of existing proofs and alternative formalization libraries is explicitly prohibited in independent developments. The arguments are instead developed within HoTTM, drawing upon its own foundational structures and accumulated mathematics.
+
+The reconstruction of established mathematics is not, however, the ultimate objective. It serves both to develop mathematical infrastructure and to explore the expressiveness of the foundation. The broader ambition is to pursue original mathematical questions, constructions, and results arising naturally from the mathematical perspective of HoTT itself.
+
+### Mathematical judgment
+
+Despite the remarkable efficiency of AI in constructing proofs and developing substantial bodies of mathematics, I do not regard AI, at its present stage, as capable of being the sole practitioner of mathematics.
+
+Its shortcomings are particularly apparent in the conceptual organization, arrangement, and presentation of mathematical material. Formal verification establishes the validity of an argument, but does not establish the mathematical quality of a definition, the naturalness of a construction, or the significance of a theorem.
+
+The mathematics developed with AI therefore remains subject to my continuing examination, revision, and reorganization. Human mathematical judgment is an integral part of the project, alongside the active exploitation of AI’s mathematical capabilities.
+
+The objective is neither automated formalization nor the delegation of mathematical practice to artificial intelligence, but the development of mathematics within a rich foundational environment in which both human and artificial mathematical reasoning can contribute to discovery.
+
+## Development status
+
+HoTTM is a research project under continuous development, including its Foundation. Public commits are snapshots for mathematical review. The two arithmetic developments and general topology are experimental. When citing a definition or relying on its interface, identify the commit. Notation, statements and proofs can change.
+
+## Foundational commitments in practice
+
+**HoTTM’s foundation is a mathematical commitment.** A topologist proving a closure theorem can use excluded middle, just as they can use substitution or univalence. A single import, `From HoTTM Require Import Foundation.`, supplies the cumulative foundation and its proof tools. Subsequent subjects choose their own mathematical dependencies. The Rocq proof assistant records the axioms that actually occur in each proof. [Foundation order](Foundation/Dependencies.md) · [Mathematical manual](docs/HoTTM-manual.md#classical-logic)
 
 ### Classical propositions and higher equality
 
