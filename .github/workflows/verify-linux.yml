@@ -2,7 +2,7 @@ name: Verify HoTTM on Linux
 
 on:
   push:
-    branches: [main, 'verify/candidate-*']
+    branches: ['verify/candidate-*']
   workflow_dispatch:
 
 permissions:

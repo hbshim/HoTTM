@@ -39,7 +39,9 @@ Share source files and the lockfile across checkouts. Each machine builds its ow
 
 The integration target exercises the native modular arithmetic and finite tuple examples. The four original Mathematical Components case studies are preserved as upstream references. HoTTM’s verification environment builds their native counterparts using the pinned foundation. [Mathematical applications](../Tests/Integration/ModularTransfer.v)
 
-The GitHub-hosted Linux job checks out the triggering commit in an empty working directory and uses a fresh HoTTM cache. Its kernel step rechecks the compiled mathematics, plugins’ Rocq clients, regressions and executable guides. The isolated Trocq suite checks its private installation separately. The same workflow runs on `verify/candidate-*` branches and on `main`. [Linux verification](../.github/workflows/verify-linux.yml) · [Kernel check](../Tests/Integration/check-libraries.py)
+For routine mathematical work, naming changes and documentation, verify the affected sources, examples and downstream clients locally. Use the incremental build when it covers the change. Substantial foundational or implementation revisions warrant a clean local build of the exact integrated tree.
+
+Request a Linux build for significant changes to the build system, Nix environment, native plugins or external dependencies, or at a release milestone. Use **Run workflow** on the chosen ref or deliberately push a `verify/candidate-*` branch. Ordinary publication to `main` uses local verification. The Linux job checks the exact commit in an empty checkout with a fresh cache, runs the kernel checks and exercises the isolated Trocq installation. [Linux verification](../.github/workflows/verify-linux.yml) · [Kernel check](../Tests/Integration/check-libraries.py)
 
 ## Troubleshooting
 
