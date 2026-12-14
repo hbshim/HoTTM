@@ -71,7 +71,7 @@
     (unwind-protect
         (progn
           (with-temp-file lib
-            (insert "Module Left.\nRecord Box (A : Type) := pack { item : A; carrier : Type; member : carrier; derived := item }.\nEnd Left.\n"
+            (insert "Module Left.\nRecord Box (A : Type) := pack { item : A; carrier : Type; member : carrier; derived := item }.\nDefinition literal {A} (_ : Box A) : nat := 0.\nEnd Left.\n"
                     "Module Right.\nInductive Box {A : Type} := pack { item : A; flag : bool }.\nEnd Right.\n"))
           (with-temp-file source
             (insert "From Lib Require Import Fields.\n"

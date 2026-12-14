@@ -1064,14 +1064,18 @@ Each assignable field gets an ordinary Rocq hole."
                         (string-join (butlast (split-string full "\\." t)) ".")))
            (short (mapcar #'hottm-pg--leaf fields))
            (labels (lambda (xs) (mapcar (lambda (x) (concat x " := _")) xs)))
-           (scoped (and module
-                        (hottm-pg--query session
-                          (format "Check %s.literal {| %s |}" module
-                                  (string-join (funcall labels short) "; ")) t)))
+           (native (hottm-pg--query session
+                     (format "Check {| %s |}" (string-join (funcall labels fields) "; "))))
+           (marker (and module (concat module ".literal")))
+           (checked (and marker (hottm-pg--query session
+                                  (format "Check %s {| %s |}" marker
+                                          (string-join (funcall labels short) "; ")) t)))
+           ;; A plain record's module may define a function named literal.
+           ;; In that case the checked term must print as the native record.
+           (scoped (and checked (or (not (hottm-pg--locate-global session marker "Constant"))
+                                    (equal checked native))))
            (assignments (funcall labels (if scoped short fields)))
            (start (current-column)))
-      (unless scoped
-        (hottm-pg--query session (concat "Check {| " (string-join assignments "; ") " |}")))
       (atomic-change-group
         (when scoped
           (insert module ".literal\n")
