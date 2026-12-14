@@ -1,12 +1,20 @@
 # HoTTM
 
-HoTTM explores how to do mathematics in homotopy type theory (HoTT) using Rocq. It builds from identity types, transport and equivalences to higher inductive types, truncations and set quotients. [Doing mathematics in HoTTM](docs/HoTTM-manual.md)
+I am building HoTTM in the Rocq proof assistant to explore how mathematics develops with homotopy type theory (HoTT) as its working foundation. I designed and developed much of HoTTM’s foundation by hand, starting from the mathematical presentation of HoTT. Synthetic equality and substitution guide my choice of definitions and proofs. I use familiar mathematical language and notation and draw on both the univalence axiom (UA) and classical logic in proof and discovery.
+
+My training in set-theoretic mathematics shapes which arguments come to mind first. Artificial intelligence (AI) can reproduce those habits too. Early in the project I asked it to reason from HoTTM’s own definitions and results. I saw it find proofs that used the foundation more directly than the arguments my training suggested. That experience made independent AI-assisted proof construction central to the project.
+
+For independent work I allow the AI to consult mathematical literature for motivation, definitions and theorem statements. I require it to construct the arguments within HoTTM, without consulting proofs in the literature or using other formal libraries for definitions, implementations, proof strategies or architectural decisions.
+
+Reconstructing established results gives me tools for later proofs and tests what the foundation can express. My broader aim is original mathematics. I want AI to formulate questions and conjectures suggested by HoTTM’s own results, recognize new connections and explore alternative definitions and constructions. I am especially interested in proofs, generalizations and theorems for which a univalent perspective offers a natural starting point. An independent proof may well coincide with a known one.
+
+I have also seen AI construct proofs quickly while choosing awkward definitions or arranging theorems in an order that hides the main idea. Rocq can verify every proof in such a development. With AI as it stands, I consider human mathematical judgment indispensable in deciding what is fundamental, which generalizations matter and how to present an argument. I continually review and revise the definitions, proofs, notation, conceptual dependencies and exposition.
 
 **Development status.** HoTTM is a research project under continuous development, including its Foundation. Public commits are snapshots for mathematical review. The two arithmetic developments and general topology are experimental. When citing a definition or relying on its interface, identify the commit. Notation, statements and proofs can change.
 
 ## Motivation and foundational philosophy
 
-**HoTTM’s foundation is a mathematical commitment.** The project aims to make a computer a working environment for ordinary mathematics. A topologist proving a closure theorem can use excluded middle, just as they can use substitution or univalence. A single import, `From HoTTM Require Import Foundation.`, supplies the cumulative foundation and its proof tools. Subsequent subjects choose their own mathematical dependencies. Rocq records the axioms that actually occur in each proof. [Foundation order](Foundation/Dependencies.md) · [Mathematical manual](docs/HoTTM-manual.md#classical-logic)
+**HoTTM’s foundation is a mathematical commitment.** A topologist proving a closure theorem can use excluded middle, just as they can use substitution or univalence. A single import, `From HoTTM Require Import Foundation.`, supplies the cumulative foundation and its proof tools. Subsequent subjects choose their own mathematical dependencies. Rocq records the axioms that actually occur in each proof. [Foundation order](Foundation/Dependencies.md) · [Mathematical manual](docs/HoTTM-manual.md#classical-logic)
 
 ### Classical propositions and higher equality
 
@@ -23,6 +31,8 @@ Univalence turns an equivalence of types into an equality. Substitution along th
 The size of a family of objects and the size of each member answer different questions. A category can have a large type of objects and small hom-types. HoTTM therefore keeps its object and hom universes independent. A total type of arrows actually stores both endpoints and the arrow, so a universe containing all three is appropriate there. Globally enabling Rocq’s `-indices-matter` would impose size constraints even on inductive families where an index merely specifies the fibre. [Indexed and total graphs](Foundation/Graphs.v) · [Universe policy and example](docs/universe-minimization.md#indices-and-fibres)
 
 ### A comparison with Coq-HoTT
+
+An earlier phase of HoTTM compared selected developments with Coq-HoTT and adapted some of its proofs. The relevant source files record those contributions. [Sources and attribution](docs/native-mathematics.md#source-and-attribution)
 
 | Aspect | Coq-HoTT | HoTTM |
 | --- | --- | --- |
@@ -78,7 +88,7 @@ From HoTTM Require Import Foundation.
 
 HoTTM calls its general structures `Category` and `Groupoid`. The size of a hom-type and the assertion that it is a set are separate properties. Diagram algebra studies squares and cubes of arbitrary arrows. Base change studies pullbacks and the fibres of an arrow map. These constructions meet in the lifting of a specified diagram. Taking the equality groupoid of a type recovers equality diagrams, and lifting along a dependent projection gives Sigma equality. This works for types with higher equalities. The foundation exports both developments in one linear sequence. [Categorical equality and its coherence hypotheses](docs/categorical-equality.md) · [Ordered foundation](Foundation/Dependencies.md)
 
-This provides the mathematical objects, notation and proof tools. Add subject libraries such as general topology as needed. [Foundational order](Foundation/Dependencies.md) · [Infrastructure files](Infra/README.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
+The foundation runs from identity types, substitution and equivalences through higher inductive types, truncations and set quotients. Add subject libraries such as general topology as needed. [Doing mathematics in HoTTM](docs/HoTTM-manual.md) · [Infrastructure files](Infra/README.md) · [Mathematical library and source credits](docs/native-mathematics.md) · [Higher inductive types](docs/higher-inductives.md)
 
 The optional Emacs module supplies live Rocq type information, named-field insertion, source navigation and Dune-backed Proof General sessions. [Installation and editing commands](Infra/emacs/README.md)
 
