@@ -93,21 +93,25 @@ Ltac2 Set SyntheticRewrite.computation := fun p f forward =>
 Elpi Tactic hottm_path_graph.
 Elpi Accumulate Plugin "hottm-companions".
 Elpi Accumulate lp:{{
-  % The foundation declares the funext pair before the transfer backend loads.
-  pred companion i:gref, o:gref.
-  companion P E :- trocq.db.equiv-companion P E, !.
-  companion P E :- coq.locate "HoTTM.Foundation.Equivalence.funext" P,
-                   coq.locate "HoTTM.Foundation.Equivalence.funext_equiv" E.
+  % Generated companions copy the complete context of the path, including
+  % proof-only levels. The foundational funext has its own inferred context:
+  % its body supplies the actual equivalence and its elaborated instance.
+  pred companion i:gref, o:gref, o:bool.
+  companion Path Equiv tt :- trocq.db.equiv-companion Path Equiv, !.
+  companion Path Equiv ff :- coq.locate "HoTTM.Foundation.Equivalence.funext" Path,
+                             coq.locate "HoTTM.Foundation.Equivalence.funext_equiv" Equiv.
 
   pred graph i:term, o:term, o:bool.
   graph P R ff :-
-    coq.safe-dest-app P Head Args, (Head = global (const Path) ; Head = pglobal (const Path) _),
-    companion (const Path) (const Companion),
-    if (Head = pglobal _ I) (EHead = pglobal (const Companion) I)
-                            (EHead = global (const Companion)),
-    coq.mk-app EHead Args E,
+    coq.safe-dest-app P Head Args, (Head = global Path ; Head = pglobal Path _),
+    companion Path Companion SharedContext,
     coq.reduction.lazy.whd P (app [U, A, B, Actual]),
     (U = global UA ; U = pglobal UA _), coq.locate "HoTTM.Foundation.Equivalence.ua" UA,
+    if (SharedContext = tt)
+       (if (Head = pglobal _ I) (EHead = pglobal Companion I) (EHead = global Companion),
+        coq.mk-app EHead Args E)
+       (E = Actual, coq.safe-dest-app E EHead _,
+        (EHead = global Companion ; EHead = pglobal Companion _)),
     coq.typecheck E _ ok, coq.unify-eq Actual E ok,
     coq.mk-app {coq.env.global {coq.locate "Trocq.Common.equiv_to_param"} } [A,B,E] R,
     coq.typecheck R _ ok, !.
