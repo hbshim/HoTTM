@@ -57,4 +57,3 @@ let () =
     (Symbol.nterm Prim.bar_cbrace)) in
   let action () record _ marker () loc = qualify loc marker record in
   grammar_extend Constr.term (Reuse (Some "0", [Production.make rule action]))
-
