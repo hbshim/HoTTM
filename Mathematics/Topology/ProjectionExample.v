@@ -6,15 +6,12 @@
     form a closed subset of the product. Its projection misses only zero. *)
 From HoTTM.Mathematics.Topology Require Export Products.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
-(* This concrete model and its finite points live in Set. Minimization
-   avoids 14 auxiliary levels in natural_set alone. *)
-Local Set Universe Minimization ToSet.
 Local Open Scope subset_scope.
-Local Notation N := Nat.Nat@{Set}.
+Local Notation N := Nat.Nat.
 Local Notation O := Nat.zero.
 Local Notation S := Nat.succ.
 
-Local Fixpoint above (a n : N) : HProp@{Set} :=
+Local Fixpoint above (a n : N) : HProp :=
   match a, n with O, _ => unit_prop | S _, O => empty_prop | S b, S m => above b m end.
 
 Local Fixpoint above_refl (n : N) : above n n :=
@@ -55,8 +52,8 @@ Proof.
       * intros m _. exact (ih b m).
 Defined.
 
-Local Definition tail (i n : N) : HProp@{Set} :=
-  Nat.Nat_rect (λ _ ↦ HProp@{Set}) unit_prop (λ m _ ↦ above i m) n.
+Local Definition tail (i n : N) : HProp :=
+  Nat.Nat_rect (λ _ ↦ HProp) unit_prop (λ m _ ↦ above i m) n.
 
 Local Definition T := generated_topology tail.
 Local Fixpoint bound (m : FiniteMeet N) : N :=

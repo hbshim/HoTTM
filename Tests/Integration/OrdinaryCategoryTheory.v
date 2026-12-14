@@ -6,7 +6,7 @@ Section Sizes.
   Universes o h u v.
   Constraint u < v.
   Definition general_category (C : Category@{o h}) := has_hom_sets C.
-  Definition sets_at_two_levels : Category@{v u} := set_category@{u v}.
+  Definition sets_at_two_levels : Category@{v u} := set_category.
   Definition identity_computes (C : Category@{o h}) (x : C) :
     Isomorphism.map (@eq_to_iso C x x (refl x)) = Category.identity C x := refl _.
 End Sizes.

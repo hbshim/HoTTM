@@ -92,14 +92,14 @@ Section Reconstruction.
   Defined.
 End Reconstruction.
 
-Definition base_change_level@{u |} := @Sig.base_change@{u}.
-Definition project_base_change_level@{u |} := @Sig.ap_pr1_base_change@{u}.
+Definition base_change_level@{u |} := @Sig.base_change@{u u u}.
+Definition project_base_change_level@{u |} := @Sig.ap_pr1_base_change@{u u u}.
 Definition lower_beta_level@{u |} := @lower_beta@{u}.
-Definition lift_level@{u |} := @Sig.lift@{u}.
-Definition lift_rect_level@{u |} := @Sig.lift_rect@{u}.
-Definition lift_concat_level@{u |} := @Sig.lift_concat@{u}.
-Definition lift_assoc_level@{u |} := @Sig.lift_assoc@{u}.
-Definition apd_level@{u |} := @apd@{u}.
+Definition lift_level@{u |} := @Sig.lift@{u u u u}.
+Definition lift_rect_level@{u |} := @Sig.lift_rect@{u u u u u}.
+Definition lift_concat_level@{u |} := @Sig.lift_concat@{u u}.
+Definition lift_assoc_level@{u |} := @Sig.lift_assoc@{u u u u u}.
+Definition apd_level@{u |} := @apd@{u u u}.
 
 Section DependentLifting.
   Universes i j.

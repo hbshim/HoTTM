@@ -5,15 +5,15 @@
 From HoTTM.Mathematics Require Export UnivalentFamilies.
 From HoTTM.Mathematics Require Import Propositions.
 
-Prod Inductive TruncatedType@{u |} (n : trunc_index@{Set}) := {
-  carrier : Type@{u};
+Prod Inductive TruncatedType (n : trunc_index) := {
+  carrier : Type;
   witness : truncated n carrier
 }.
 Export TruncatedType (TruncatedType(..)).
 Arguments TruncatedType.carrier {n} _.
 Arguments TruncatedType.witness {n} _.
 
-Definition truncated_type_sigma_equiv (n : trunc_index@{Set}) :
+Definition truncated_type_sigma_equiv (n : trunc_index) :
   TruncatedType n ≃ (∑ A : Type, truncated n A).
 Proof.
   equiv_from_qinv.
@@ -23,7 +23,7 @@ Proof.
   - intros [A h]. exact (refl _).
 Defined.
 
-Definition truncated_type_eq_equiv {n : trunc_index@{Set}} (S T : TruncatedType n) :
+Definition truncated_type_eq_equiv {n : trunc_index} (S T : TruncatedType n) :
   (S = T) ≃ (TruncatedType.carrier S = TruncatedType.carrier T) :=
   equiv_compose (equiv_ap_equiv (truncated_type_sigma_equiv n) S T)
     (subtype_eq_equiv (truncated_witness_unique n) _ _).
@@ -34,7 +34,7 @@ Proof.
   elim p using eq_rect. clear S T p. intros Z. revert Z. intros [T h]. exact (refl _).
 Defined.
 
-Definition trunc_type_univalence {n : trunc_index@{Set}} (S T : TruncatedType n) :
+Definition trunc_type_univalence {n : trunc_index} (S T : TruncatedType n) :
   (S = T) ≃ (TruncatedType.carrier S ≃ TruncatedType.carrier T) :=
   equiv_compose (truncated_type_eq_equiv S T) (univalence_equiv _ _).
 
@@ -68,7 +68,7 @@ Proof.
     (ap_concat TruncatedType.carrier _ _)⁻¹ · (trunc_eq_projection _)⁻¹)%_eq.
 Defined.
 
-Definition universe_truncated_types (n : trunc_index@{Set}) :
+Definition universe_truncated_types (n : trunc_index) :
   truncated (trunc_index_S n) (TruncatedType n).
 Proof.
   intros S T. apply (truncated_equiv n (equiv_inverse (trunc_type_univalence S T))).

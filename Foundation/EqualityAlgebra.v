@@ -1,29 +1,29 @@
 From HoTTM.Foundation Require Export BaseChange.
 Local Open Scope eq_scope.
 
-Definition equality_quiver@{u |} (A : Type@{u}) : IndexedQuiver@{u u} :=
-  {| IndexedQuiver.obj := A; IndexedQuiver.hom := @eq@{u} A |}.
+Definition equality_quiver (A : Type) : IndexedQuiver :=
+  {| IndexedQuiver.obj := A; IndexedQuiver.hom := @eq A |}.
 
-Definition equality_category@{u |} (A : Type@{u}) : Category@{u u} :=
+Definition equality_category (A : Type) : Category :=
   {| Category.quiver := equality_quiver A; Category.identity := @refl A;
      Category.compose := λ _ _ _ g f ↦ f · g;
      Category.left_unit := λ _ _ f ↦ (Eq.counit f)⁻¹;
      Category.right_unit := λ _ _ f ↦ Eq.unit f;
      Category.assoc := λ _ _ _ _ h g f ↦ Eq.assoc f g h |}.
 
-Definition EqGrpd@{u |} (A : Type@{u}) : Groupoid@{u u} :=
+Definition EqGrpd (A : Type) : Groupoid :=
   {| Groupoid.category := equality_category A;
      Groupoid.inverse := λ _ _ f ↦ f⁻¹;
      Groupoid.left_inverse := λ _ _ f ↦ Eq.rinv f;
      Groupoid.right_inverse := λ _ _ f ↦ Eq.linv f |}.
 
-Definition equality_functor@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j}} (f : A → B) :
+Definition equality_functor {A : Type} {B : Type} (f : A → B) :
   Functor (equality_category A) (equality_category B).
 Proof.
   refine '(@Functor.Build_Functor (equality_category A) (equality_category B)
-    (@QuiverMorphism.Build_QuiverMorphism (equality_quiver A) (equality_quiver B) f (λ _ _ p ↦ ap@{k} f p)) _ _).
+    (@QuiverMorphism.Build_QuiverMorphism (equality_quiver A) (equality_quiver B) f (λ _ _ p ↦ ap f p)) _ _).
   - intro x. exact (refl _).
-  - intros x y z g h. exact (ap_concat@{k} f h g).
+  - intros x y z g h. exact (ap_concat f h g).
 Defined.
 
 Definition equality_coherence (A : Type) : CategoryCoherence (equality_category A).
@@ -84,41 +84,41 @@ End FiberSquare.
 (** Projection lifts are fibres of ap pr₁. Transport equality is the small,
     reflexivity-computing coordinate used to write their elements. *)
 Module ProjectionLift.
-  Definition coordinate_type@{i j k | i <= k, j <= k} {A : Type@{i}} (P : A → Type@{j}) {a b : A}
-    (p : a = b) (s : P a) (t : P b) : Type@{j} := @eq@{j} (P b) (transport@{k} P p s) t.
+  Definition coordinate_type {A : Type} (P : A → Type) {a b : A}
+    (p : a = b) (s : P a) (t : P b) : Type := @eq (P b) (transport P p s) t.
 
   (** The hom-types and the types above them can live in independent
       universes. Base composition uses the universe of the base equality. *)
-  Definition concat@{i j k | i <= k, j <= k} {A : Type@{i}} {P : A → Type@{j}}
+  Definition concat {A : Type} {P : A → Type}
     {a b c : A} {p : a = b} {r : b = c} {x : P a} {y : P b} {z : P c}
-    (u : ProjectionLift.coordinate_type@{i j k} P p x y)
-    (v : ProjectionLift.coordinate_type@{i j k} P r y z) :
-    ProjectionLift.coordinate_type@{i j k} P (Eq.concat@{i} p r) x z.
+    (u : ProjectionLift.coordinate_type P p x y)
+    (v : ProjectionLift.coordinate_type P r y z) :
+    ProjectionLift.coordinate_type P (Eq.concat p r) x z.
   Proof. revert c r x y z u v. destruct p as [a]. intros c r. destruct r as [a].
-    intros x y z u v. exact (Category.compose (equality_category@{j} (P a)) v u). Defined.
+    intros x y z u v. exact (Category.compose (equality_category (P a)) v u). Defined.
 
-  Definition inverse@{i j k | i <= k, j <= k} {A : Type@{i}} {P : A → Type@{j}}
-    {a b : A} {p : a = b} {x : P a} {y : P b} (u : ProjectionLift.coordinate_type@{i j k} P p x y) :
-    ProjectionLift.coordinate_type@{i j k} P (Eq.inv@{i} p) y x.
-  Proof. revert x y u. destruct p as [a]. intros x y u. exact (Groupoid.inverse (EqGrpd@{j} (P a)) u). Defined.
+  Definition inverse {A : Type} {P : A → Type}
+    {a b : A} {p : a = b} {x : P a} {y : P b} (u : ProjectionLift.coordinate_type P p x y) :
+    ProjectionLift.coordinate_type P (Eq.inv p) y x.
+  Proof. revert x y u. destruct p as [a]. intros x y u. exact (Groupoid.inverse (EqGrpd (P a)) u). Defined.
 
-  Definition action@{i j k | i <= k, j <= k} {A B : Type@{i}}
+  Definition action@{i j k +} {A B : Type@{i}}
     {P : A → Type@{j}} {Q : B → Type@{j}} (f : A → B)
     (d : ∏ a, P a → Q (f a)) {a b : A} (p : a = b) {x : P a} {y : P b}
-    (t : ProjectionLift.coordinate_type@{i j k} P p x y) :
-    ProjectionLift.coordinate_type@{i j k} Q (ap@{i} f p) (d a x) (d b y).
-  Proof. revert x y t. destruct p as [a]. intros x y t. exact (ap@{j} (d a) t). Defined.
+    (t : ProjectionLift.coordinate_type@{i j k j} P p x y) :
+    ProjectionLift.coordinate_type@{i j k j} Q (ap@{i} f p) (d a x) (d b y).
+  Proof. revert x y t. destruct p as [a]. intros x y t. exact (ap (d a) t). Defined.
 
   Definition coordinate {A : Type} (P : A → Type) {s t : ∑ a, P a} (q : s = t) :
     transport P (ap (@Sig.pr1 A P) q) s.2 = t.2.
   Proof. destruct q as [s]. exact (refl s.2). Defined.
 
-  Definition pair_equality@{u |} {A : Type@{u}} (P : A → Type@{u}) {a b : A}
+  Definition pair_equality {A : Type} (P : A → Type) {a b : A}
     (p : a = b) {s : P a} {t : P b} (d : transport P p s = t) :
     @Sig.pair A P a s = (b,t).
   Proof. revert s t d. destruct p as [a]. intros s t d. exact (ap (Sig.pair a) d). Defined.
 
-  Definition projection_rule@{u |} {A : Type@{u}} (P : A → Type@{u}) {a b : A}
+  Definition projection_rule {A : Type} (P : A → Type) {a b : A}
     (p : a = b) {s : P a} {t : P b} (d : transport P p s = t) :
     ap (@Sig.pr1 A P) (pair_equality P p d) = p.
   Proof. revert s t d. destruct p as [a]. intros s t d. change (s = t) in d. destruct d. exact (refl _). Defined.

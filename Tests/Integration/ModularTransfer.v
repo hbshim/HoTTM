@@ -2,6 +2,15 @@
 From HoTTM Require Import Foundation FundamentalTheoremOfArithmetic FermatLittleTheorem.
 Local Open Scope nat_scope.
 
+Section FiniteUniverses.
+  Universes i j k. Constraint Set < i, Set < j, i < k, j < k.
+  Example raise_residue_witness (m : Nat.Nat@{i}) (nz : unequal m 0) :
+    is_finite@{j} (Residue m) := finite_residues m nz.
+  Example concrete_ring_above (m : Nat.Nat@{i}) : CommutativeRing@{Set} := residue_ring m.
+  Example independently_finite (A : Type@{i}) (B : Type@{j}) (e : Equiv@{i j k} A B)
+    (a : is_finite@{i} A) : is_finite@{j} B := finite_equiv e a.
+End FiniteUniverses.
+
 (** A split quotient transfers a law about squares in the direction needed
     to deduce a congruence on representatives. *)
 Section SquareTransfer.

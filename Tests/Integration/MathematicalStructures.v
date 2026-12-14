@@ -98,10 +98,10 @@ Example decision_carrier_computes (P : HProp) : (decidability_prop P : Type) = (
    levels for the two negations. These contexts are closed. *)
 Definition lem_at_spec_levels@{p d s z hd n hn hz |
   d < hd, z < hz, n < hn, p <= n, z <= n, n <= s, s <= d} :
-  LEM@{p d s z hd n hn hz} := lem@{p d s z hd n hn hz}.
+  LEM@{p d s z hd n hn hz} := lem.
 Definition dne_at_spec_levels@{p nn zn hnn hzn n z hn hz |
   nn < hnn, zn < hzn, n < hn, z < hz, p <= n, zn <= nn, n <= nn, z <= n} :
-  DNE@{p nn zn hnn hzn n z hn hz} := dne@{p nn zn hnn hzn n z hn hz}.
+  DNE@{p nn zn hnn hzn n z hn hz} := dne.
 
 Section LogicalScope.
   Context (A : Type).
@@ -327,7 +327,7 @@ Example empty_relation_not_bireflexive (h : BireflexiveRelation.pred (λ _ _ : O
 
 Example bireflexivity_at_levels@{i j k w | i <= k, j <= k, k < w}
   {A : Type@{i}} (R : A → A → HProp@{j}) :
-  is_prop (BireflexiveRelation.pred@{i j k} R) := @bireflexivity_is_prop@{i w j k} A R.
+  is_prop (BireflexiveRelation.pred@{i j k} R) := @bireflexivity_is_prop@{i k w w j k} A R.
 
 (* Density for the total relation on Two remembers the chosen midpoint. *)
 Example density_total_two_not_prop :
@@ -383,7 +383,7 @@ Example transitive_incomparability_at_levels@{a r p l n h b m q s t out top |
     r <= l, n <= l, l < h, n < b, r <= m, q <= m, m < s, q < t,
     l <= p, m <= p, a <= out, p <= out, out < top}
     {A : Type@{a}} (R : EndoRelation@{a r} A) :
-    @eq@{top} Type@{out} (TransitiveIncomparabilityRelation.pred@{a r h} R)
+    @eq@{top} Type@{out} (TransitiveIncomparabilityRelation.pred@{a r p l n h b m q s t} R)
       (TransitiveRelation.pred@{a p} (incomparable@{a r p l n h b m q s t} R)) :=
     @refl@{top} Type@{out} _.
 
@@ -441,16 +441,16 @@ From HoTTM Require Import Foundation.
 Module RelationComparisons.
   Example semiconnexity_at_levels@{a r s | a <= s, r <= s}
     {A : Type@{a}} (R : EndoRelation@{a r} A)
-    (h : ∏ x y : A, PropTrunc@{s} (Sum@{s} (Sum@{r} (R x y) (R y x)) (eq@{a} x y))) :
-    SemiconnexRelation.pred@{a r s} R := h.
+    (h : ∏ x y : A, PropTrunc@{s s s s s s} (Sum@{s} (Sum@{r} (R x y) (R y x)) (eq@{a} x y))) :
+    SemiconnexRelation.pred@{a r s s s s s} R := h.
 
   Example connexity_at_levels@{a r |} {A : Type@{a}} (R : EndoRelation@{a r} A)
-    (h : ∏ x y : A, PropTrunc@{r} (Sum@{r} (R x y) (R y x))) :
-    ConnexRelation.pred@{a r} R := h.
+    (h : ∏ x y : A, PropTrunc@{r r r r r r} (Sum@{r} (R x y) (R y x))) :
+    ConnexRelation.pred@{a r r r r r} R := h.
 
   Example cotransitivity_at_levels@{a r |} {A : Type@{a}} (R : EndoRelation@{a r} A)
-    (h : ∏ x y z : A, R x z → PropTrunc@{r} (Sum@{r} (R x y) (R y z))) :
-    CotransitiveRelation.pred@{a r} R := h.
+    (h : ∏ x y z : A, R x z → PropTrunc@{r r r r r r} (Sum@{r} (R x y) (R y z))) :
+    CotransitiveRelation.pred@{a r r r r r} R := h.
 
   Section Computations.
     Context {A : Type} (R : PropRelation A A).

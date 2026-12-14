@@ -24,27 +24,27 @@ Proof.
     ((ContractibleType.contraction C' (S, u))⁻¹ · ContractibleType.contraction C' (T, v))%_eq).
 Defined.
 
-Definition small_in@{i j k | i <= j, j <= k} (X : Type@{i}) : Small@{i j k} X :=
+Definition small_in@{i j k +} (X : Type@{i}) : Small@{i j k} X :=
   {| Small.carrier := X; Small.equiv := id_equiv X |}.
 
-Definition small_under_equiv@{i j k l h | i <= k, k <= h, j <= h, l <= h} {A : Type@{j}} {B : Type@{l}}
+Definition small_under_equiv@{i j k l h +} {A : Type@{j}} {B : Type@{l}}
   (e : Equiv@{j l h} A B) (s : Small@{i j h} A) : Small@{k l h} B :=
   {| Small.carrier := Small.carrier s; Small.equiv := equiv_compose (Small.equiv s) e |}.
 
-Definition small_sigma@{i j k | i <= k, j <= k} {A : Type@{j}} (P : A → Type@{j})
+Definition small_sigma@{i j k +} {A : Type@{j}} (P : A → Type@{j})
   (s : Small@{i j k} A) (t : ∏ a, Small@{i j k} (P a)) : Small@{i j k} (∑ a : A, P a).
 Proof.
   refine '{| Small.carrier := ∑ a : Small.carrier s, Small.carrier (t (Small.equiv s a));
              Small.equiv := _ |}.
-  exact (equiv_compose@{i k j k} (sigma_fiber_equiv@{i i j k i k} (λ a ↦ Small.equiv (t (Small.equiv s a))))
-                       (sigma_reindex@{i j j k j k} (Small.equiv s) P)).
+  exact (equiv_compose (sigma_fiber_equiv (λ a ↦ Small.equiv (t (Small.equiv s a))))
+                       (sigma_reindex (Small.equiv s) P)).
 Defined.
 
-Definition small_codomain_fibers@{i j k | i <= k, j <= k} {X Y : Type@{j}} (f : X → Y)
+Definition small_codomain_fibers@{i j k +} {X Y : Type@{j}} (f : X → Y)
   (s : Small@{i j k} Y) (t : ∏ y, Small@{i j k} (Fiber.Fiber f y)) : Small@{i j k} X :=
-  small_under_equiv (total_fibers f) (small_sigma@{i j k} _ s t).
+  small_under_equiv (total_fibers f) (small_sigma _ s t).
 
-Definition small_contr@{i j k | i <= k, j <= k} {A : Type@{j}} (c : is_contractible A) : Small@{i j k} A :=
+Definition small_contr@{i j k +} {A : Type@{j}} (c : is_contractible A) : Small@{i j k} A :=
   {| Small.carrier := One.One@{i}; Small.equiv := equiv_contr_contr one_contr c |}.
 
 Definition small_if_inhabited_small@{i j k +} {X : Type@{j}}
@@ -53,16 +53,16 @@ Definition small_if_inhabited_small@{i j k +} {X : Type@{j}}
 Proof.
   pose (w := resize (Small@{i j k} X) small_witness_unique).
   pose (f := λ t : Small@{i j k} X ↦ small_under_equiv (fiber_sigma s t)
-    (small_sigma@{i k k} (λ x : X ↦ s x = t)
-      (Build_Small@{i k k} X (Small.carrier t) (Small.equiv t))
+    (small_sigma (λ x : X ↦ s x = t)
+      (Build_Small X (Small.carrier t) (Small.equiv t))
       (λ x ↦ small_contr (equality_is_contractible (s x, small_witness_unique (s x)) (s x) t)))).
   pose (z := small_codomain_fibers s w f).
   exact (Build_Small X (Small.carrier z) (Small.equiv z)).
 Defined.
 
-Definition truncated_small_carrier@{i j k | i <= k, j <= k} {X : Type@{j}}
+Definition truncated_small_carrier@{i j k +} {X : Type@{j}}
   (s : Small@{i j k} X) (n : trunc_index@{Set}) : truncated n X → truncated n (Small.carrier s) :=
-  truncated_equiv@{j i k} n (equiv_inverse@{i j k} (Small.equiv s)).
+  truncated_equiv n (equiv_inverse (Small.equiv s)).
 
 (** The natural number counts iterations and has its own universe. *)
 Fixpoint locally_small@{i j k d | i < k, j <= k} (n : Nat.Nat@{d})
@@ -80,53 +80,53 @@ Proof.
   - intros X s t. refine '(funext_equiv _ _ _). intro x. refine '(funext_equiv _ _ _). intro y. exact (ih (x = y) _ _).
 Defined.
 
-Fixpoint locally_small_in@{i j k d | i <= j, j <= k, i < k}
+Fixpoint locally_small_in@{i j k d +}
   (n : Nat.Nat@{d}) : ∏ X : Type@{i}, locally_small@{i j k d} n X :=
   match n with
-  | Nat.zero => small_in@{i j k}
+  | Nat.zero => small_in
   | Nat.succ m => λ (X : Type@{i}) (x y : X) ↦ locally_small_in m (x = y)
   end.
 
-Fixpoint locally_small_equiv@{i j l k d | i < k, j <= k, l <= k} (n : Nat.Nat@{d}) :
+Fixpoint locally_small_equiv@{i j l k d +} (n : Nat.Nat@{d}) :
   ∏ {A : Type@{j}} {B : Type@{l}}, Equiv@{j l k} A B → locally_small@{i j k d} n A → locally_small@{i l k d} n B :=
   match n with
-  | Nat.zero => λ A B ↦ @small_under_equiv@{i j i l k} A B
+  | Nat.zero => λ A B ↦ @small_under_equiv A B
   | Nat.succ m => λ (A : Type@{j}) (B : Type@{l}) (e : Equiv@{j l k} A B) s x y ↦
-      @locally_small_equiv m _ _ (equiv_inverse@{l j k}
-        (equiv_ap_equiv@{l j k} (equiv_inverse@{j l k} e) x y)) (s (Equiv.inverse e x) (Equiv.inverse e y))
+      @locally_small_equiv m _ _ (equiv_inverse
+        (equiv_ap_equiv (equiv_inverse e) x y)) (s (Equiv.inverse e x) (Equiv.inverse e y))
   end.
 
-Definition locally_small_of_small@{i j k d | i < k, j <= k} (n : Nat.Nat@{d})
+Definition locally_small_of_small@{i j k d +} (n : Nat.Nat@{d})
   {X : Type@{j}} (s : Small@{i j k} X) : locally_small@{i j k d} n X :=
-  locally_small_equiv@{i i j k d} n (Small.equiv s) (locally_small_in@{i i k d} n (Small.carrier s)).
+  locally_small_equiv n (Small.equiv s) (locally_small_in n (Small.carrier s)).
 
-Fixpoint locally_small_succ@{i j k d | i < k, j <= k} (n : Nat.Nat@{d}) :
-  ∏ X : Type@{j}, locally_small@{i j k d} n X → locally_small@{i j k d} (Nat.succ@{d} n) X :=
+Fixpoint locally_small_succ@{i j k d +} (n : Nat.Nat@{d}) :
+  ∏ X : Type@{j}, locally_small@{i j k d} n X → locally_small@{i j k d} (Nat.succ n) X :=
   match n with
-  | Nat.zero => λ X s ↦ locally_small_of_small (Nat.succ@{d} Nat.zero@{d}) s
+  | Nat.zero => λ X s ↦ locally_small_of_small (Nat.succ Nat.zero) s
   | Nat.succ m => λ X s x y ↦ locally_small_succ m (x = y) (s x y)
   end.
 
-Fixpoint locally_small_sigma@{i j k d | i < k, j <= k} (n : Nat.Nat@{d}) :
+Fixpoint locally_small_sigma@{i j k d +} (n : Nat.Nat@{d}) :
   ∏ (A : Type@{j}) (P : A → Type@{j}), locally_small@{i j k d} n A →
   (∏ a, locally_small@{i j k d} n (P a)) → locally_small@{i j k d} n (∑ a : A, P a) :=
   match n with
-  | Nat.zero => @small_sigma@{i j k}
-  | Nat.succ m => λ A P s t x y ↦ locally_small_equiv@{i j j k d} m
-      (equiv_inverse@{j j j} (sigma_eq_equiv@{j j j} x y))
+  | Nat.zero => @small_sigma
+  | Nat.succ m => λ A P s t x y ↦ locally_small_equiv m
+      (equiv_inverse (sigma_eq_equiv x y))
       (locally_small_sigma m _ _ (s x.1 y.1) (λ p ↦ t y.1 (transport P p x.2) y.2))
   end.
 
-Definition locally_small_fibers@{i j k d | i < k, j <= k} (n : Nat.Nat@{d})
+Definition locally_small_fibers@{i j k d +} (n : Nat.Nat@{d})
   {X Y : Type@{j}} (f : X → Y) (s : locally_small@{i j k d} n Y)
   (t : ∏ y, locally_small@{i j k d} n (Fiber.Fiber f y)) : locally_small@{i j k d} n X :=
-  locally_small_equiv@{i j j k d} n (total_fibers f) (locally_small_sigma n Y _ s t).
+  locally_small_equiv n (total_fibers f) (locally_small_sigma n Y _ s t).
 
 (** Prop resizing is an explicit premise at the base of this induction. *)
-Fixpoint locally_small_truncated@{i j k | i < k, j <= k}
+Fixpoint locally_small_truncated@{i j k +}
   (resize : ∏ P : Type@{j}, (∏ x y : P, x = y) → Small@{i j k} P) (n : trunc_index@{Set}) :
-  ∏ X : Type@{j}, truncated@{j} (trunc_index_S@{Set} n) X → locally_small@{i j k Set} (index_nat@{Set Set} n) X :=
+  ∏ X : Type@{j}, truncated (trunc_index_S n) X → locally_small@{i j k Set} (index_nat n) X :=
   match n with
-  | minus_two => λ X h ↦ resize X (prop_of_eq_contr@{j Set} h)
+  | minus_two => λ X h ↦ resize X (prop_of_eq_contr h)
   | trunc_index_S m => λ X h x y ↦ locally_small_truncated resize m (x = y) (h x y)
   end.

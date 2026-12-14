@@ -38,7 +38,7 @@ The product proofs, recursive examples, and HIT computations have executable cli
 
 ### When the cost comes from applying a lemma
 
-The final proof of the fundamental theorem of arithmetic applies two polymorphic constants. Its body has 14 expanded syntax nodes and 262,327 universe-instance entries. As a checked example, consider two ways to return a pair of witnesses of that theorem, with the same result type and the same `n` and `gt`.
+The final proof of the fundamental theorem of arithmetic applies two polymorphic constants. In the [earlier measured revision](https://github.com/hbshim/HoTTM/blob/2ddf95b3043573c4a9eac74cba7cfff580b02470/FundamentalTheoremOfArithmetic.v), its body had 14 expanded syntax nodes and 262,327 universe-instance entries. As a checked example, consider two ways to return a pair of witnesses of that theorem, with the same result type and the same `n` and `gt`.
 
 ```coq
 (fundamental_theorem_of_arithmetic n gt, fundamental_theorem_of_arithmetic n gt)

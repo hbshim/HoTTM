@@ -5,16 +5,16 @@
 From HoTTM.Mathematics Require Export TruncationLevels.
 From HoTTM.Mathematics Require Import EquivalenceIdentity.
 
-Definition stable_unit_equiv@{a z h t | a <= t, z <= t, t < h}
-  {A : Type@{a}} (p : ∏ x y : A, x = y) (s : ((A → Zero@{z}) → Zero@{z}) → A) :
-  Equiv@{a t t} A ((A → Zero@{z}) → Zero@{z}).
+Definition stable_unit_equiv
+  {A : Type} (p : ∏ x y : A, x = y) (s : ((A → Zero) → Zero) → A) :
+  Equiv A ((A → Zero) → Zero).
 Proof.
   (* The double negation is the carrier of the target proposition at level t. *)
-  refine '(Logic.iff_hprop_eq_equiv@{a t t h}
+  refine '(Logic.iff_hprop_eq_equiv
     {| HProp.carrier := A; HProp.witness := p |}
-    {| HProp.carrier := ((A → Zero@{z}) → Zero@{z} : Type@{t}); HProp.witness := _ |}
+    {| HProp.carrier := ((A → Zero) → Zero : Type); HProp.witness := _ |}
     (λ x n ↦ n x, s)).
-  intros f g. refine '(funext_equiv@{t z t h} f g _).
+  intros f g. refine '(funext_equiv f g _).
   intro n. exact (match f n with end).
 Defined.
 
@@ -116,19 +116,19 @@ Definition forall_hprop {I : Type} (P : I → HProp) : HProp :=
   {| HProp.carrier := ∏ i, P i; HProp.witness := λ f g ↦ funext_equiv _ _ (λ i ↦ HProp.witness (P i) (f i) (g i)) |}.
 
 (** Rebundling a proposition in a higher universe preserves its carrier judgmentally. *)
-Definition lift_hprop@{i j | i <= j} (P : HProp@{i}) : HProp@{j} :=
-  {| HProp.carrier := (HProp.carrier P : Type@{j});
-     HProp.witness := λ x y ↦ @eq_rect@{i j} (HProp.carrier P)
-       (λ a b _ ↦ @eq@{j} (HProp.carrier P) a b) (λ a ↦ refl a) x y (HProp.witness P x y) |}.
+Definition lift_hprop (P : HProp) : HProp :=
+  {| HProp.carrier := (HProp.carrier P : Type);
+     HProp.witness := λ x y ↦ @eq_rect (HProp.carrier P)
+       (λ a b _ ↦ @eq (HProp.carrier P) a b) (λ a ↦ refl a) x y (HProp.witness P x y) |}.
 
 (** Restrict a given logical principle from level j to level i. Both maps
     take the large-universe witness as data and are constructive in it. *)
-Definition dne_at@{i j +} (d : DNE) (P : HProp@{i}) : (¬ ¬ P) → P :=
-  λ n ↦ d (lift_hprop@{i j} P) (λ k ↦ initial_to _ (n (λ p ↦ initial_to _ (k p)))).
+Definition dne_at (d : DNE) (P : HProp) : (¬ ¬ P) → P :=
+  λ n ↦ d (lift_hprop P) (λ k ↦ initial_to _ (n (λ p ↦ initial_to _ (k p)))).
 
-Definition decide_at@{i j +} (l : LEM) (P : HProp@{i}) : decidability_prop P.
+Definition decide_at (l : LEM) (P : HProp) : decidability_prop P.
 Proof.
-  elim (l (lift_hprop@{i j} P)) using Sum.Sum_rect.
+  elim (l (lift_hprop P)) using Sum.Sum_rect.
   - intro p. exact (Sum.inl p).
   - intro k. exact (Sum.inr (λ p ↦ initial_to _ (k p))).
 Defined.

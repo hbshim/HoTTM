@@ -1,10 +1,7 @@
 (* Unique factorization in the ring of formal differences of natural numbers. *)
 From HoTTM Require Import Foundation.
 
-(* Integer balance uses a single small instance of natural addition in
-   the arithmetic normalizer and its equations (integer_add_assoc). *)
-Local Set Universe Minimization ToSet.
-Local Notation N := Nat.Nat@{Set}.
+Local Notation N := Nat.Nat.
 Local Open Scope nat_scope.
 Local Infix "+" := nat_add.
 
@@ -243,6 +240,16 @@ Local Ltac2 Notation "polynomial" :=
     exact $path
   end.
 
+(* Rigid instances reproduce the open sums inside the monomorphic integer quotient. *)
+Section PolynomialUniverses.
+  Universes i j t. Constraint Set < i, i < j, j < t.
+  Context (a b c d : Nat.Nat@{t}).
+  Goal Nat.add@{i j} ((a + b) + c) d = Nat.add@{i j} (a + (b + c)) d.
+  Proof. polynomial. Defined.
+  Goal (a + b) * c = c * a + c * b.
+  Proof. polynomial. Defined.
+End PolynomialUniverses.
+
 (** Formal differences *)
 
 Definition Difference := (N × N)%type.
@@ -262,7 +269,7 @@ Defined.
 Definition balance_equivalence : EquivalenceRelation.relation_pred balanced :=
   ((λ a ↦ refl _), ((λ _ _ p ↦ p⁻¹%_eq), balance_transitive)).
 
-Monomorphic Definition Integer := SetQuotient balanced.
+Monomorphic Definition Integer : Set := SetQuotient balanced.
 Definition difference (m n : N) : Integer := quot (m,n).
 Definition of_nat (m : N) := difference m 0.
 Definition integer_set : is_set Integer := quotient_is_set balanced.
@@ -376,7 +383,7 @@ Prod Inductive CommutativeRing := {
   mul_one : ∏ x, mul x one = x;
   distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z)
 }.
-Definition integer_ring : CommutativeRing :=
+Definition integer_ring : CommutativeRing@{Set} :=
   CommutativeRing.Build_CommutativeRing Integer integer_set (of_nat 0) (of_nat 1) integer_add integer_neg integer_mul
     integer_add_comm integer_add_assoc integer_add_zero integer_add_neg
     integer_mul_comm integer_mul_assoc integer_mul_one integer_distrib.
@@ -744,7 +751,9 @@ Local Ltac2 integer_product_view t :=
   lazy_match! t with | integer_mul ?a ?b => Some (a,b) | _ => None end.
 Local Ltac2 Notation "ring_identity" :=
   cbn [CommutativeRing.add CommutativeRing.mul CommutativeRing.one CommutativeRing.zero integer_ring]; cbv beta;
-  repeat (lazy_match! goal with
+  (* Retry other occurrences when the first candidate has incompatible
+     operation instances. Each rewrite elaborates its law at the matched operands. *)
+  repeat (multi_match! goal with
     | [ |- context [(?a ⊕ ?b) ⊗ ?c] ] => rewrite (integer_distrib_right $a $b $c)
     | [ |- context [?a ⊗ (?b ⊕ ?c)] ] => rewrite (integer_distrib $a $b $c)
     | [ |- context [(?a ⊗ ?b) ⊗ ?c] ] => rewrite (integer_mul_assoc $a $b $c)

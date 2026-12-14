@@ -34,16 +34,16 @@ Defined.
 
 (** Moving transport across an equality and its inverse orientation.
     Both maps compute to the identity on a reflexive base equality. *)
-Definition transport_eq_equiv@{i j k | i <= k, j <= k}
-  {A : Type@{i}} (P : A → Type@{j}) {x y : A} (p : x = y) :
-  ∏ u v, (u = transport@{k} P p⁻¹%_eq v) ≃ (transport@{k} P p u = v).
+Definition transport_eq_equiv
+  {A : Type} (P : A → Type) {x y : A} (p : x = y) :
+  ∏ u v, (u = transport P p⁻¹%_eq v) ≃ (transport P p u = v).
 Proof.
   elim p using eq_rect. intros a u v. exact (id_equiv (u = v)).
 Defined.
 
-Definition inverse_transport_eq_equiv@{i j k | i <= k, j <= k}
-  {A : Type@{i}} (P : A → Type@{j}) {x y : A} (p : y = x) :
-  ∏ u v, (u = transport@{k} P p v) ≃ (transport@{k} P p⁻¹%_eq u = v).
+Definition inverse_transport_eq_equiv
+  {A : Type} (P : A → Type) {x y : A} (p : y = x) :
+  ∏ u v, (u = transport P p v) ≃ (transport P p⁻¹%_eq u = v).
 Proof.
   elim p using eq_rect. intros a u v. exact (id_equiv (u = v)).
 Defined.

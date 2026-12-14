@@ -122,14 +122,14 @@ Arguments BireflexiveRelation.Build_BireflexiveRelation {A} _ _.
 Arguments BireflexiveRelation.relation_pred {A} _.
 Arguments BireflexiveRelation.pred {A} _.
 
-Lemma bireflexivity_is_prop@{i w j k | i <= k, j <= k, k < w}
-  {A:Type@{i}} (R: A → A → HProp@{j}):
-  is_prop (BireflexiveRelation.pred@{i j k} R).
+Lemma bireflexivity_is_prop
+  {A:Type} (R: A → A → HProp):
+  is_prop (BireflexiveRelation.pred R).
 Proof.
   intros f g.
   pose (back := coreflexivity_is_prop R (λ x y ↦ (f x y).2) (λ x y ↦ (g x y).2)).
   rewrite <- (funext f g). intro x. rewrite <- (funext (f x) (g x)). intro y.
-  pose (forward := prop_valued_pi_is_prop@{i j k w}
+  pose (forward := prop_valued_pi_is_prop
     (λ _ ↦ HProp.witness (R x y)) (f x y).1 (g x y).1).
   assert (components : ∑ p : (f x y).1 = (g x y).1,
     Sig.lift (λ _ ↦ R x y → x = y) p (f x y).2 (g x y).2).
@@ -444,11 +444,9 @@ Definition incomparable {A:Type} (R: EndoRelation A) (x y:A) :=
   (¬ (R x y)) × (¬ (R y x)).
 
 Section IncomparablePairs.
-  Universes a r w.
-  Constraint r < w.
-  Context {A : Type@{a}} (R : EndoRelation@{a r} A).
+  Context {A : Type} (R : EndoRelation A).
   (* The two negations use the edge universe r and share the upper level w. *)
-  Local Notation incomparability := (incomparable@{a r r r r w w r r w w} R).
+  Local Notation incomparability := (incomparable R).
 
   Lemma incomparability_is_prop (x y : A) : is_prop (incomparability x y).
   Proof.
@@ -470,10 +468,10 @@ Section IncomparablePairs.
   Defined.
 End IncomparablePairs.
 
-Prod Inductive TransitiveIncomparabilityRelation@{a r w | r < w}
-  {A : Type@{a}} := {
-  relation : EndoRelation@{a r} A;
-  witness : TransitiveRelation.pred@{a r} (incomparable@{a r r r r w w r r w w} relation)
+Prod Inductive TransitiveIncomparabilityRelation
+  {A : Type} := {
+  relation : EndoRelation A;
+  witness : TransitiveRelation.pred (incomparable relation)
 }.
 Arguments TransitiveIncomparabilityRelation.Build_TransitiveIncomparabilityRelation {A} _ _.
 Arguments TransitiveIncomparabilityRelation.relation_pred {A} _.

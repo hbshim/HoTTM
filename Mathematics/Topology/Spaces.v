@@ -130,7 +130,7 @@ Definition open_iff_neighborhood {X} (T : Topology X) (U : Subset X) :
 Definition open_empty {X} (T : Topology X) : is_open T empty :=
   open_local T empty (λ x ↦ Zero_rect (λ _ ↦ neighborhood T x empty)).
 
-Definition open_union@{i p +} {X} {I : Type@{i}} (T : Topology X) (F : I → Subset@{_ p} X)
+Definition open_union {X} {I : Type} (T : Topology X) (F : I → Subset X)
   (o : ∏ i, is_open T (F i)) : is_open T (indexed_union F) :=
   open_local T (indexed_union F) (λ x ↦ PropTrunc_rec prop_trunc_is_prop
     (λ w : ∑ i, F i x ↦ local_intro (x := x) (o w.1) w.2 (union_intro F w.1))).
@@ -165,8 +165,8 @@ Defined.
 Definition indiscrete_coarsest {X} (T : Topology X) : coarser (indiscrete X) T :=
   λ U h ↦ open_local T U (λ x a ↦ local_intro (open_full T) One.pt (λ y _ ↦ h x a y)).
 
-Definition indiscrete_classification@{a t +} {X} (U : Subset X) :
-  is_open (indiscrete X) U ↔ merely@{a t _} ((U = empty) + (U = full)).
+Definition indiscrete_classification {X} (U : Subset X) :
+  is_open (indiscrete X) U ↔ merely ((U = empty) + (U = full)).
 Proof.
   refine '(_, _).
   - intro o. elim (lem (exists_merely (λ x ↦ U x))) using Sum.Sum_rect.
@@ -181,8 +181,8 @@ Proof.
     + exact (transport (λ V ↦ HProp.carrier (is_open (indiscrete X) V)) p⁻¹%_eq (open_full _)).
 Defined.
 
-Definition indiscrete_singleton_implies_lem@{a t +}
-  (two_opens : ∏ U : Subset One, is_open (indiscrete One) U → merely@{a t _} ((U = empty) + (U = full))) : LEM.
+Definition indiscrete_singleton_implies_lem
+  (two_opens : ∏ U : Subset One, is_open (indiscrete One) U → merely ((U = empty) + (U = full))) : LEM.
 Proof.
   intro P. pose (U := λ _ : One ↦ P).
   refine '(PropTrunc_rec (HProp.witness (decidability_prop P)) _ (two_opens U (λ _ a _ ↦ a))). intros [e|e].

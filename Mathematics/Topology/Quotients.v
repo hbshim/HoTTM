@@ -23,14 +23,14 @@ Proof.
 Defined.
 
 (** The truncation level of surjectivity is independent of the topology witnesses. *)
-Definition open_surjection_quotient@{t +} {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
-  (onto : surjective@{_ _ _ t} f) (c : continuous T S f) (o : open_map T S f) : is_quotient_map T S f :=
+Definition open_surjection_quotient {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
+  (onto : surjective f) (c : continuous T S f) (o : open_map T S f) : is_quotient_map T S f :=
   (onto,λ V ↦ (c V,λ v ↦ transport (λ U ↦ HProp.carrier (is_open S U)) (image_of_preimage f onto V)
     (o (preimage f V) v))).
 
-Definition closed_surjection_quotient@{t o +} {X Y}
-  {T : Topology@{_ _ _ _ _ _ _ _ o _} X} {S : Topology Y} {f : X → Y}
-  (onto : surjective@{_ _ _ t} f) (c : continuous T S f) (k : closed_map T S f) : is_quotient_map T S f.
+Definition closed_surjection_quotient {X Y}
+  {T : Topology X} {S : Topology Y} {f : X → Y}
+  (onto : surjective f) (c : continuous T S f) (k : closed_map T S f) : is_quotient_map T S f.
 Proof.
   refine '(onto, _). intro V. refine '(c V, _). intro v.
   pose (p := image_of_preimage f onto (complement V)).

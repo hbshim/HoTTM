@@ -22,7 +22,7 @@ Definition square_product_levels@{i j k | i <= k, j <= k} := @EqualitySquare.pro
 Definition dependent_square_levels@{i j k | i <= k, j <= k} := @DependentEqualitySquare@{i j k}.
 Definition dependent_cube_levels@{i j k | i <= k, j <= k} := @DependentEqualityCube@{i j k}.
 Definition cube_boundary_levels@{i |} := @EqualityCube.of_boundary@{i}.
-Definition square_truncation_level@{u |} := @truncated_square@{u}.
+Definition square_truncation_level@{u |} := @truncated_square@{Set u}.
 
 Section SquareBoundary.
   Context {A : Type} {a a0 a1 a2 : A}
@@ -107,13 +107,13 @@ Definition independent_products@{a b c d t s | a <= t, b <= t, c <= t, d <= t, t
   {A : Type@{a}} {B : Type@{b}} {C : Type@{c}} {D : Type@{d}}
   (e : Equiv@{a c t} A C) (f : Equiv@{b d t} B D) :
   @eq@{s} Type@{t} (Sig.Sig@{t} A (λ _ ↦ B)) (Sig.Sig@{t} C (λ _ ↦ D)) :=
-  prod_eq@{a b c d t s} e f.
+  prod_eq@{a b c d s t t t t t} e f.
 
 Definition independent_fibers@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h}
   {A : Type@{a}} {P : A → Type@{p}} {Q : A → Type@{q}}
   (e : ∏ x, Equiv@{p q t} (P x) (Q x)) :
   @eq@{s} Type@{t} (Sig.Sig@{t} A P) (Sig.Sig@{t} A Q) :=
-  sigma_fiber_eq@{a p q t s h} e.
+  sigma_fiber_eq@{a p q s t t t s h t} e.
 
 Section Families.
   Context {A : Type} {P Q : A → Type} (e : ∏ x, P x ≃ Q x) (f g : ∏ x, P x).
@@ -132,7 +132,7 @@ Section Families.
 End Families.
 
 Section Truncation.
-  Definition independent_carriers@{i j k | i <= k, j <= k} := @truncated_equiv@{i j k}.
+  Definition independent_carriers@{i j k | i <= k, j <= k} := @truncated_equiv@{Set i j k k i j}.
   Context {A B : Type} (e : A ≃ B) (c : is_contractible A).
   Example mapped_center : (truncated_equiv minus_two e c).1 = e c.1 := refl _.
   Example mapped_contraction (b : B) : (truncated_equiv minus_two e c).2 b =

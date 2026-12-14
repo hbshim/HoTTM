@@ -151,30 +151,30 @@ Defined.
    universes. Giving that maximum a fresh name in eq_rect changes the exported context. *)
 (* The two extensions use independent function universes k and s with one
    univalence witness ceiling h. This preserves the open counit at k < s. *)
-Definition eq_dom_rect_equiv@{i j s k h | i <= k, j <= k, k <= s, s < h}
-  {A : Type@{i}} (a : A) (P : ∏ x, (a=x) → Type@{j}) :
-  Equiv@{j s s} (P a (refl a)) (∏ x p, P x p).
+Definition eq_dom_rect_equiv
+  {A : Type} (a : A) (P : ∏ x, (a=x) → Type) :
+  Equiv (P a (refl a)) (∏ x p, P x p).
 Proof.
   equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_dom_rect a P; QuasiInvertibleMap.inverse := λ f ↦ f a (refl a);
   QuasiInvertibleMap.unit := λ _ ↦ refl _; QuasiInvertibleMap.counit := _ |}.
   intro f.
-  refine '(funext_equiv@{i k s h} _ _ _). intro x.
-  refine '(funext_equiv@{i j k h} _ _ _). intro p.
+  refine '(funext_equiv _ _ _). intro x.
+  refine '(funext_equiv _ _ _). intro p.
   revert a x p P f. intros lhs rhs [x] P f. clear lhs rhs.
   exact (refl _).
 Defined.
 
-Definition eq_cod_rect_equiv@{i j s k h d | i <= k, j <= k, k <= s, s < h, j < d, i <= d}
-  {A : Type@{i}} (a : A) (P : ∏ x, (x=a) → Type@{j}) :
-  Equiv@{j s s} (P a (refl a)) (∏ x p, P x p).
+Definition eq_cod_rect_equiv
+  {A : Type} (a : A) (P : ∏ x, (x=a) → Type) :
+  Equiv (P a (refl a)) (∏ x p, P x p).
 Proof.
   equiv_from_qinv. refine '{| QuasiInvertibleMap.map := eq_cod_based_rect a P; QuasiInvertibleMap.inverse := λ f ↦ f a (refl a);
   QuasiInvertibleMap.unit := λ _ ↦ refl _; QuasiInvertibleMap.counit := _ |}.
   intro f.
-  refine '(funext_equiv@{i k s h} _ _ _). intro x.
-  refine '(funext_equiv@{i j k h} _ _ _). intro p.
+  refine '(funext_equiv _ _ _). intro x.
+  refine '(funext_equiv _ _ _). intro p.
   revert P f.
-  elim p using eq_rect@{i d}.
+  elim p using eq_rect.
   clear x a p.
   intros x P f.
   exact (refl _).

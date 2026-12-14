@@ -1,6 +1,6 @@
 From HoTTM.Foundation Require Export SmallImage.
 
-Fixpoint truncated@{u |} (n : trunc_index@{Set}) (A : Type@{u}) : Type@{u} :=
+Fixpoint truncated (n : trunc_index) (A : Type) : Type :=
   match n with
   | minus_two => is_contractible A
   | trunc_index_S k => ∏ x y : A, truncated k (x = y)
@@ -8,20 +8,20 @@ Fixpoint truncated@{u |} (n : trunc_index@{Set}) (A : Type@{u}) : Type@{u} :=
 
 (* The contraction lives at j even when the source lives higher. Eliminate
    the source path directly into the equality of its images at j. *)
-Local Definition truncated_equiv_base@{i j k | i <= k, j <= k}
-  {A : Type@{i}} {B : Type@{j}} (e : Equiv@{i j k} A B)
+Local Definition truncated_equiv_base
+  {A : Type} {B : Type} (e : Equiv A B)
   (c : is_contractible A) : is_contractible B :=
   (e c.1, λ y ↦
-    (@eq_rect@{i j} A (λ x x' _ ↦ @eq@{j} B (e x) (e x'))
+    (@eq_rect A (λ x x' _ ↦ @eq B (e x) (e x'))
        (λ x ↦ refl (e x)) c.1 (Equiv.inverse e y) (c.2 (Equiv.inverse e y)) · Equiv.counit e y)%_eq).
 
-Fixpoint truncated_equiv@{i j k | i <= k, j <= k} (n : trunc_index@{Set}) :
-  ∏ {A : Type@{i}} {B : Type@{j}}, Equiv@{i j k} A B → truncated@{i} n A → truncated@{j} n B :=
+Fixpoint truncated_equiv (n : trunc_index) :
+  ∏ {A : Type} {B : Type}, Equiv A B → truncated n A → truncated n B :=
   match n with
-  | minus_two => @truncated_equiv_base@{i j k}
-  | trunc_index_S m => λ (A : Type@{i}) (B : Type@{j}) (e : Equiv@{i j k} A B) t (x y : B) ↦
-      @truncated_equiv m (@eq@{i} A (Equiv.inverse e x) (Equiv.inverse e y)) (@eq@{j} B x y)
-        (equiv_inverse@{j i k} (equiv_ap_equiv@{j i k} (equiv_inverse@{i j k} e) x y))
+  | minus_two => @truncated_equiv_base
+  | trunc_index_S m => λ (A : Type) (B : Type) (e : Equiv A B) t (x y : B) ↦
+      @truncated_equiv m (@eq A (Equiv.inverse e x) (Equiv.inverse e y)) (@eq B x y)
+        (equiv_inverse (equiv_ap_equiv (equiv_inverse e) x y))
         (t (Equiv.inverse e x) (Equiv.inverse e y))
   end.
 
@@ -29,7 +29,7 @@ Definition equality_is_contractible_of_prop {A : Type} (h : ∏ x y : A, x = y) 
   truncated (trunc_index_S minus_two) A := λ x y ↦
   let c := @equality_in_contractible_type (Build_ContractibleType A x (h x)) x y in (ContractibleType.center c, ContractibleType.contraction c).
 
-Definition truncated_forall (n : trunc_index@{Set}) {A : Type} {B : A → Type} :
+Definition truncated_forall (n : trunc_index) {A : Type} {B : A → Type} :
   (∏ x, truncated n (B x)) → truncated n (∏ x, B x).
 Proof.
   revert A B. elim n using trunc_index_rect.
@@ -40,18 +40,18 @@ Proof.
     exact (ih A (λ x ↦ f x = g x) (λ x ↦ h x (f x) (g x))).
 Defined.
 
-Definition truncated_lift {A} {P : A → Type} {n : trunc_index@{Set}}
+Definition truncated_lift {A} {P : A → Type} {n : trunc_index}
   {a0 a1} {p : a0 = a1} {b0 : P a0} {b1 : P a1}
   (h : truncated (trunc_index_S n) (P a1)) : truncated n (Sig.lift P p b0 b1) :=
   h (transport P p b0) b1.
 
-Definition truncated_square@{u |} (n : trunc_index@{Set}) {A : Type@{u}}
-  (h : truncated (trunc_index_S@{Set} (trunc_index_S@{Set} n)) A) {a a0 a1 a2 : A}
+Definition truncated_square (n : trunc_index) {A : Type}
+  (h : truncated (trunc_index_S (trunc_index_S n)) A) {a a0 a1 a2 : A}
   {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} : truncated n (EqualitySquare p p' p0 p1) :=
   truncated_equiv n EqualitySquare.of_boundary (h a a2 (p · p0)%_eq (p' · p1)%_eq).
 
-Definition merely@{i j k | i <= j, i < k} (A : Type@{i}) : HProp@{j} :=
-  {| HProp.carrier := PropTrunc@{i} A; HProp.witness := @prop_trunc_is_prop@{i k} A |}.
+Definition merely (A : Type) : HProp :=
+  {| HProp.carrier := PropTrunc A; HProp.witness := @prop_trunc_is_prop A |}.
 
 Definition hprop_ext (P Q : HProp) (e : P ↔ Q) : P = Q.
 Proof.
@@ -65,11 +65,10 @@ Proof.
 Defined.
 
 Section SetReflection.
-  Universe u.
-  Context (A : Type@{u}).
-  Local Notation Y := (A → HProp@{u}).
+  Context (A : Type).
+  Local Notation Y := (A → HProp).
   Local Definition class_of (a : A) : Y := λ b ↦ merely (a = b).
-  Local Definition code (P Q : Y) : Type@{u} := ∏ b, P b ↔ Q b.
+  Local Definition code (P Q : Y) : Type := ∏ b, P b ↔ Q b.
   Local Definition realize (P Q : Y) (e : code P Q) : P = Q :=
     funext_equiv _ _ (λ b ↦ hprop_ext (P b) (Q b) (e b)).
   Local Definition crefl (P : Y) : code P P := λ b ↦ (id (P b), id (P b)).
@@ -84,15 +83,15 @@ Section SetReflection.
     rewrite <- (funext _ _). intro y. exact (HProp.witness (P b) _ _).
   Defined.
 
-  Definition SetTrunc : Type@{u} := small_image class_of code realize.
+  Definition SetTrunc : Type := small_image class_of code realize.
   Definition str : A → SetTrunc := image_point class_of code realize.
   Definition set_trunc_is_set : is_set SetTrunc :=
     image_is_set class_of code realize crefl csym ctrans cprop.
   Local Definition simple_ind := image_rect_prop class_of code realize.
   Definition mere_eq_of_set_trunc_eq (a b : A) (p : str a = str b) : PropTrunc (a = b) :=
     transport (λ z ↦ HProp.carrier (classify class_of code realize z b)) p⁻¹%_eq (ptr (refl b)).
-  Local Definition covered@{t +} (z : SetTrunc) : PropTrunc@{t} (∑ a, str a = z) :=
-    simple_ind (λ z ↦ PropTrunc@{t} (∑ a, str a = z)) (λ _ ↦ prop_trunc_is_prop)
+  Local Definition covered (z : SetTrunc) : PropTrunc (∑ a, str a = z) :=
+    simple_ind (λ z ↦ PropTrunc (∑ a, str a = z)) (λ _ ↦ prop_trunc_is_prop)
       (λ a ↦ ptr (@Sig.pair _ (λ t ↦ str t = str a) a (refl _))) z.
 
   Section Elimination.
@@ -137,6 +136,6 @@ End SetReflection.
 Arguments str {A} a.
 Arguments set_trunc_is_set {A} x y p q.
 Arguments SetTrunc_rect {A} P sets f z.
-Definition SetTrunc_rec@{a b t +} {A : Type@{a}} {B : Type@{b}} (h : is_set B) (f : A → B) :
-  SetTrunc@{t _ _} A → B :=
+Definition SetTrunc_rec {A : Type} {B : Type} (h : is_set B) (f : A → B) :
+  SetTrunc A → B :=
   SetTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.

@@ -1,21 +1,20 @@
 From HoTTM.Foundation Require Export BasicHigherInductiveTypes.
 
 Section SequentialColimit.
-  Universes u.
 
   Local Notation succ := Nat.succ.
   Local Notation pair := Sig.pair.
 
-  Local Notation TypeSeq := (Nat@{u} → Type@{u}).
+  Local Notation TypeSeq := (Nat → Type).
 
   Context (X: TypeSeq).
 
-  Local Notation TotX := (Sig@{u} Nat@{u} X).
+  Local Notation TotX := (Sig Nat X).
 
-  Context (f: forall (n:Nat@{u}), (X (n)) → (X (succ@{u} n))).
+  Context (f: forall (n:Nat), (X (n)) → (X (succ n))).
 
   Local Definition F (x: TotX): TotX.
-  Proof. destruct x as [n xn]. exact (pair@{u} (succ@{u} n) (f n xn)). Defined.
+  Proof. destruct x as [n xn]. exact (pair (succ n) (f n xn)). Defined.
 
   (* The quiver and the realization share the specified colimit level. *)
   Local Notation 𝒳 :=
@@ -26,38 +25,37 @@ Section SequentialColimit.
        Quiver.cod   := F |}.
 
   Definition colimit :=
-    FreeEqGrpd@{u u u} 𝒳.
+    FreeEqGrpd 𝒳.
 
   (* The legs of the canonical cocone. *)
-  Definition incl (n: Nat@{u}) (x: X n): colimit :=
-    @FreeEqGrpd.obj@{u u u} 𝒳 (pair@{u} n x).
+  Definition incl (n: Nat) (x: X n): colimit :=
+    @FreeEqGrpd.obj 𝒳 (pair n x).
 
   (* Compatibility of the legs with a transition, evaluated at x. *)
-  Definition cocone (n: Nat@{u}) (x: X n) :=
-    @FreeEqGrpd.mor@{u u u} 𝒳 (pair@{u} n x)
-      : (eq@{u} (incl n x) (incl (Nat.succ@{u} n) (f n x))).
+  Definition cocone (n: Nat) (x: X n) :=
+    @FreeEqGrpd.mor 𝒳 (pair n x)
+      : (eq (incl n x) (incl (Nat.succ n) (f n x))).
 
   Section Elimination.
-    Universes h.
 
-    Context (P: colimit → Type@{h}).
+    Context (P: colimit → Type).
 
-    Context (φ: ∏ (n:Nat@{u}) (x:X n),
+    Context (φ: ∏ (n:Nat) (x:X n),
                 P (incl n x)).
 
-    Context (coherence: ∏ (n:Nat@{u}) (x:X n),
+    Context (coherence: ∏ (n:Nat) (x:X n),
                 Sig.lift P (cocone n x) (φ n x)
-                  (φ (succ@{u} n) (f n x))).
+                  (φ (succ n) (f n x))).
 
     Local Definition obj_method (v: TotX):
-      P (@FreeEqGrpd.obj@{u u u} 𝒳 v).
+      P (@FreeEqGrpd.obj 𝒳 v).
     Proof.
       elim v using Sig.Sig_rect.
       intros n x. exact (φ n x).
     Defined.
 
     Local Definition mor_method (v: TotX):
-      Sig.lift P (@FreeEqGrpd.mor@{u u u} 𝒳 v)
+      Sig.lift P (@FreeEqGrpd.mor 𝒳 v)
         (obj_method v) (obj_method (F v)).
     Proof.
       elim v using Sig.Sig_rect.
@@ -71,13 +69,12 @@ Section SequentialColimit.
 
     Definition rect_beta_cocone n x:
       apd rect (cocone n x) = coherence n x :=
-      FreeEqGrpd_compt1 P obj_method mor_method (pair@{u} n x).
+      FreeEqGrpd_compt1 P obj_method mor_method (pair n x).
   End Elimination.
 
   Section Recursion.
-    Universe m.
-    Context (B : Type@{m}) (φ : ∏ n, X n → B)
-      (coherence : ∏ n x, φ n x = φ (succ@{u} n) (f n x)).
+    Context (B : Type) (φ : ∏ n, X n → B)
+      (coherence : ∏ n x, φ n x = φ (succ n) (f n x)).
 
     Definition rec : colimit → B :=
       rect (λ _ ↦ B) φ (λ n x ↦
@@ -104,8 +101,7 @@ Arguments rec {X f} B φ coherence z.
    transitions contract every stage to i zero (a zero). Their naturality
    along g is the dependent cocone condition for this contraction. *)
 Section Contraction.
-  Universe u.
-  Context {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
+  Context {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
     {T : Type} (i : ∏ n, X n → T)
     (g : ∏ n x, i n x = i (Nat.succ n) (f n x))
     (a : ∏ n, X n) (h : ∏ n x, f n x = a (Nat.succ n)).
@@ -143,7 +139,7 @@ Proof.
   exact (h · Eq.unit r)%_eq.
 Defined.
 
-Definition contract_null_sequence@{u |} {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
+Definition contract_null_sequence {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
   (a : ∏ n, X n) (h : ∏ n x, f n x = a (Nat.succ n)) : is_contractible (colimit X f).
 Proof.
   pose (i := @incl X f). pose (g := @cocone X f).
@@ -156,15 +152,13 @@ Defined.
    transport is the transition in the sequence of total spaces. The
    stages of X can be smaller than the colimit on which P is defined. *)
 Section FiberInduction.
-  Universes u h.
-  Constraint u <= h.
-  Context {X : Nat@{u} → Type@{u}} (f : ∏ n, X n → X (Nat.succ n))
-    (P : colimit@{h} X f → Type).
-  Definition total_stage n := ∑ x : X n, P (@incl@{h} X f n x).
+  Context {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
+    (P : colimit X f → Type).
+  Definition total_stage n := ∑ x : X n, P (@incl X f n x).
   Definition total_f n (v : total_stage n) : total_stage (Nat.succ n) :=
     (f n v.1, transport P (cocone n v.1) v.2).
   Definition total_incl n (v : total_stage n) : ∑ z, P z :=
-    (@incl@{h} X f n v.1,v.2).
+    (@incl X f n v.1,v.2).
   (* Compatibility of the total-space legs over the base cocone. *)
   Definition total_cocone n (v : total_stage n) :
     total_incl n v = total_incl (Nat.succ n) (total_f n v) :=

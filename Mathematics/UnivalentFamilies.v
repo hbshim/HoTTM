@@ -9,7 +9,7 @@ From HoTTM.Mathematics Require Export TruncationLevels EquivalenceIdentity.
 (** Both bounding levels remain available to callers. Strict lifting
     specializes the weak inequality to a strict one at the call site. *)
 
-Definition lift_type@{i j | i <= j} (A : Type@{i}) : Type@{j} := A.
+Definition lift_type (A : Type) : Type := A.
 
 (** ** Transport and univalence *)
 
@@ -36,7 +36,7 @@ Proof.
   revert b. elim p using eq_rect. clear A B p. intros x b. exact (refl _).
 Defined.
 
-Definition truncated_equiv_space (n : trunc_index@{Set}) {A B : Type}
+Definition truncated_equiv_space (n : trunc_index) {A B : Type}
   (h : truncated (trunc_index_S n) B) : truncated (trunc_index_S n) (A ≃ B) :=
   λ e d ↦ truncated_equiv n (equiv_inverse (equiv_eq_equiv_map_eq e d))
     (truncated_forall (trunc_index_S n) (λ _ : A ↦ h) (Equiv.map e) (Equiv.map d)).
@@ -203,7 +203,7 @@ Proof.
 Defined.
 
 Definition transport_equivalence_action@{u +} {A : Type@{u}} (P : Type@{u} → Type) (E : ∏ B : Type@{u}, A ≃ B → P A ≃ P B)
-  (base_action : Equiv.map (E A (id_equiv A)) ∼ id (P A)) (B : Type@{u}) (e : Equiv@{u u u} A B) :
+  (base_action : Equiv.map (E A (id_equiv A)) ∼ id (P A)) (B : Type@{u}) (e : Equiv A B) :
   idtoequiv (ap P (ua e)) = E B e.
 Proof.
   revert B e. apply (equiv_induction (λ B e ↦ idtoequiv (ap P (ua e)) = E B e)).
@@ -211,28 +211,28 @@ Proof.
   apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (funext_equiv _ _ (λ x ↦ (base_action x)⁻¹%_eq)).
 Defined.
 
-Definition transport_equiv_codomain@{u +} {B C : Type@{u}} (A : Type) (e : Equiv@{u u u} B C) :
+Definition transport_equiv_codomain@{u +} {B C : Type@{u}} (A : Type) (e : Equiv B C) :
   idtoequiv (ap (λ X : Type@{u} ↦ A ≃ X) (ua e)) = equiv_postcompose_equiv e A.
 Proof.
   apply (transport_equivalence_action (λ X : Type@{u} ↦ A ≃ X) (λ Z d ↦ equiv_postcompose_equiv d A)).
   intro d. apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (refl _).
 Defined.
 
-Definition transport_product_right@{u +} {B C : Type@{u}} (A : Type) (e : Equiv@{u u u} B C) :
+Definition transport_product_right@{u +} {B C : Type@{u}} (A : Type) (e : Equiv B C) :
   idtoequiv (ap (λ X : Type@{u} ↦ A × X) (ua e)) = sigma_fiber_equiv (λ _ : A ↦ e).
 Proof.
   apply (transport_equivalence_action (λ X : Type@{u} ↦ A × X) (λ Z d ↦ sigma_fiber_equiv (λ _ : A ↦ d))).
   intros [x y]. exact (refl _).
 Defined.
 
-Definition transport_product_left@{u +} {B C : Type@{u}} (A : Type) (e : Equiv@{u u u} B C) :
+Definition transport_product_left@{u +} {B C : Type@{u}} (A : Type) (e : Equiv B C) :
   idtoequiv (ap (λ X : Type@{u} ↦ X × A) (ua e)) = sigma_reindex e (λ _ ↦ A).
 Proof.
   apply (transport_equivalence_action (λ X : Type@{u} ↦ X × A) (λ Z d ↦ sigma_reindex d (λ _ ↦ A))).
   intros [x y]. exact (refl _).
 Defined.
 
-Definition ua_loop_postcompose@{i +} {A C : Type@{i}} (p : ∏ a : A, a = a) (g : Equiv@{i i i} A C) :
+Definition ua_loop_postcompose {A C : Type} (p : ∏ a : A, a = a) (g : Equiv A C) :
   equiv_homotopy_ua g g (λ a ↦ ap (Equiv.map g) (p a)) =
   ((Eq.unit (ua g))⁻¹ · rwhisker (ua_id_equiv A)⁻¹%_eq (ua g) ·
     rwhisker (equiv_homotopy_ua (id_equiv A) (id_equiv A) p) (ua g) ·
@@ -258,7 +258,7 @@ Proof.
     (eq_cod_based_rect A (λ B p ↦ P B (idtoequiv p)) d B) e).
 Defined.
 
-Definition ua_loop_precompose@{i +} {A B : Type@{i}} (p : ∏ b : B, b = b) (g : Equiv@{i i i} A B) :
+Definition ua_loop_precompose {A B : Type} (p : ∏ b : B, b = b) (g : Equiv A B) :
   equiv_homotopy_ua g g (λ a ↦ p (g a)) =
   (Eq.counit (ua g) · lwhisker (ua g) (ua_id_equiv B)⁻¹%_eq ·
     lwhisker (ua g) (equiv_homotopy_ua (id_equiv B) (id_equiv B) p) ·
@@ -276,18 +276,18 @@ Proof.
     (eq_cod_based_rect A (λ B p ↦ P B (idtoequiv p)) d A) (refl A)).
 Defined.
 
-Definition based_equiv_contr@{u +} (A : Type@{u}) : is_contractible (∑ B : Type@{u}, A ≃ B).
+Definition based_equiv_contr (A : Type) : is_contractible (∑ B : Type, A ≃ B).
 Proof.
-  refine '(@Sig.pair _ _ (@Sig.pair _ (λ B : Type@{u} ↦ A ≃ B) A (id_equiv A)) _).
+  refine '(@Sig.pair _ _ (@Sig.pair _ (λ B : Type ↦ A ≃ B) A (id_equiv A)) _).
   intros [B e].
   revert B e.
   apply (equiv_induction (λ B e ↦ _ = @Sig.pair _ (λ T ↦ A ≃ T) B e)).
   exact (refl _).
 Defined.
 
-Definition ending_equiv_contr@{u +} (A : Type@{u}) : is_contractible (∑ B : Type@{u}, B ≃ A).
+Definition ending_equiv_contr (A : Type) : is_contractible (∑ B : Type, B ≃ A).
 Proof.
-  refine '(@Sig.pair _ _ (@Sig.pair _ (λ B : Type@{u} ↦ B ≃ A) A (id_equiv A)) _).
+  refine '(@Sig.pair _ _ (@Sig.pair _ (λ B : Type ↦ B ≃ A) A (id_equiv A)) _).
   intros [B e].
   revert B e.
   apply (equiv_induction_inv (λ B e ↦ _ = @Sig.pair _ (λ T ↦ T ≃ A) B e)).
@@ -300,17 +300,17 @@ Definition equiv_transport_unique (P : Type → Type)
   {A B : Type} (e : A ≃ B) : T A B e ∼ U A B e :=
   equiv_induction (λ B e ↦ T A B e ∼ U A B e) (λ x ↦ (t A x · (u A x)⁻¹)%_eq) B e.
 
-Definition universe_eq_is_truncated (n : trunc_index@{Set}) {A B : Type}
+Definition universe_eq_is_truncated (n : trunc_index) {A B : Type}
   (h : truncated (trunc_index_S n) B) : truncated (trunc_index_S n) (A = B) :=
   truncated_equiv _ (equiv_inverse (univalence_equiv A B)) (truncated_equiv_space n h).
 
-Definition universe_not_set@{i j | i < j} :
-  (∏ (A B : Type@{i}) (p q : @Equality.eq@{j} Type@{i} A B), p = q) → Zero@{Set}.
+Definition universe_not_set :
+  (∏ (A B : Type) (p q : @Equality.eq Type A B), p = q) → Zero.
 Proof.
-  intro h. pose (s := equiv_involution@{i} (A := Two.Two@{i}) two_swap two_swap_involution).
-  pose (p := h (Two.Two@{i}) (Two.Two@{i}) (ua@{i i j} s) (refl _)).
-  assert (r : Two.one@{i} = Two.zero@{i}).
-  { exact (ap (λ e : Two.Two@{i} ≃ Two.Two@{i} ↦ e Two.zero@{i})
-      ((ua_counit s)⁻¹ · ap (@idtoequiv (Two.Two@{i}) (Two.Two@{i})) p)%_eq). }
+  intro h. pose (s := equiv_involution (A := Two.Two) two_swap two_swap_involution).
+  pose (p := h (Two.Two) (Two.Two) (ua s) (refl _)).
+  assert (r : Two.one = Two.zero).
+  { exact (ap (λ e : Two.Two ≃ Two.Two ↦ e Two.zero)
+      ((ua_counit s)⁻¹ · ap (@idtoequiv (Two.Two) (Two.Two)) p)%_eq). }
   exact (two_one_ne_zero r).
 Defined.

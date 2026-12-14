@@ -18,14 +18,14 @@ Section MembershipLevels.
   Definition small_index_union {J : Type@{i}} (T : Topology X) (F : J → Subset@{_ p} X)
     (o : ∏ j, is_open T (F j)) : is_open T (indexed_union F) := open_union T F o.
   Definition raised_inhabitation {J : Type@{i}} (T : Topology X) (x : X) (B : J → Subset X)
-    (b : is_neighborhood_base T x B) : PropTrunc@{p} J := local_base_inhabited b.
+    (b : is_neighborhood_base T x B) : PropTrunc@{p p p p p p} J := local_base_inhabited b.
 End MembershipLevels.
 
 (** A neighborhood witness quantifies over the powerset at p. *)
 Definition raw_neighborhood {X} (T : Topology X) (U : Subset X) := λ x ↦ neighborhood T x U.
-Fail Definition raw_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _} X)
+Fail Definition raw_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
   (U : Subset@{x p} X) : Subset@{x p} X := λ x ↦ neighborhood T x U.
-Definition given_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _} X)
+Definition given_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
   (I : Interiors T) (U : Subset@{x p} X) : Subset@{x p} X := interior I U.
 
 Example discrete_interior_computes {X} (A : Subset X) : interior (discrete_interiors X) A = A := refl _.
@@ -56,9 +56,11 @@ End Products.
 Section ProductWitnessLevels.
   Universes b o. Constraint b < o.
   Context {J : Type} {Y : J → Type} (S : ∏ j, Topology (Y j)).
-  Let T := product_topology@{_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ b b _ _ _ _ _ _ _} S.
-  Local Notation OpenProjection j :=
-    (open_map@{o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _} T (S j) (λ z : ∏ i, Y i ↦ z j)).
+  Let P := ∏ i, Y i.
+  Let cylinders := Sig.Sig@{b} J (λ j ↦ Sig.Sig@{b} (Subset (Y j)) (λ V ↦ HProp.carrier (is_open (S j) V))).
+  Let subbasis : cylinders → Subset P := initial_subbasis S (λ j (z : P) ↦ z j).
+  Let T : Topology@{_ o _ _ _ _ _ _ _ _ _ _ _ _} P := generated_topology subbasis.
+  Local Notation OpenProjection j := (open_map T (S j) (λ z : P ↦ z j)).
   Definition projection_separated j (sj : is_set J) (dec : ∏ i, (j = i) + ((j = i) → 0)) :
     OpenProjection j := projection_open S j sj dec.
   Definition classical_projection_separated (sj : is_set J) j :
@@ -76,16 +78,16 @@ End Quotients.
     open-map criterion. In the closed case the topology witness can be smaller. *)
 Section OpenSurjection.
   Universes t o. Constraint t < o.
-  Context {X Y : Type} {T : Topology@{_ _ _ o _ _ _ _ _ _} X} {S : Topology Y}
-    {f : X → Y} (onto : surjective@{_ _ _ t} f) (c : continuous T S f).
+  Context {X Y : Type} {T : Topology@{_ _ _ o _ _ _ _ _ _ _ _ _ _} X} {S : Topology Y}
+    {f : X → Y} (onto : surjective@{_ _ _ _ _ _ _ t} f) (c : continuous T S f).
   Definition open_surjection_separated (h : open_map T S f) : is_quotient_map T S f :=
     open_surjection_quotient onto c h.
 End OpenSurjection.
 
 Section ClosedSurjection.
   Universes t o. Constraint o < t.
-  Context {X Y : Type} {T : Topology@{_ _ _ _ _ _ _ _ o _} X} {S : Topology Y}
-    {f : X → Y} (onto : surjective@{_ _ _ t} f) (c : continuous T S f).
+  Context {X Y : Type} {T : Topology@{_ _ _ _ _ _ _ _ _ _ _ _ o _} X} {S : Topology Y}
+    {f : X → Y} (onto : surjective@{_ _ _ _ _ _ _ t} f) (c : continuous T S f).
   Definition closed_surjection_separated (h : closed_map T S f) : is_quotient_map T S f :=
     closed_surjection_quotient onto c h.
 End ClosedSurjection.

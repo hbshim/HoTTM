@@ -1,27 +1,27 @@
 From HoTTM.Foundation Require Export Homotopy.
 
-Definition Relation@{u u0} (A:Type@{u}) (B:Type@{u}) :=
-  A → B → Type@{u0}.
+Definition Relation (A:Type) (B:Type) :=
+  A → B → Type.
 
-Definition EndoRelation@{u u0} (A:Type@{u}) :=
-  A → A → Type@{u0}.
+Definition EndoRelation (A:Type) :=
+  A → A → Type.
 
 (** (x ↦ (f x)) ↦ (x ↦ y ↦ ((f x) = y)) *)
-Definition function_graph@{a b |} {A : Type@{a}} {B : Type@{b}} (f : A → B) :=
-  λ (x : A) (y : B) ↦ eq@{b} (f x) y.
+Definition function_graph {A : Type} {B : Type} (f : A → B) :=
+  λ (x : A) (y : B) ↦ eq (f x) y.
 
 (** (x ↦ y ↦ (R x y)) ↦ (y ↦ x ↦ (R x y))  *)
-Definition relation_converse@{a b r |} {A : Type@{a}} {B : Type@{b}}
-  (R : A → B → Type@{r}) := λ (y : B) (x : A) ↦ R x y.
+Definition relation_converse {A : Type} {B : Type}
+  (R : A → B → Type) := λ (y : B) (x : A) ↦ R x y.
 
 (** (x↦y↦(R x y)) ↦ (y↦z↦(S y z)) ↦ ∏ x z, ∑ y, (R x y)×(S y z)  *)
-Definition relation_composite@{a b c r s k t | r <= k, s <= k, b <= t, k <= t}
-  {A : Type@{a}} {B : Type@{b}} {C : Type@{c}}
-  (R : A → B → Type@{r}) (S : B → C → Type@{s}) (x : A) (z : C) :=
-  Sig.Sig@{t} B (λ y ↦ Sig.Sig@{k} (R x y) (λ _ ↦ S y z)).
+Definition relation_composite
+  {A : Type} {B : Type} {C : Type}
+  (R : A → B → Type) (S : B → C → Type) (x : A) (z : C) :=
+  Sig.Sig B (λ y ↦ Sig.Sig (R x y) (λ _ ↦ S y z)).
 
-Prod Inductive RelatedPair@{u u0 | u <= u0}
-  {A B:Type@{u}} (R: Relation@{u u} A B): Type@{u0} :=
+Prod Inductive RelatedPair
+  {A B:Type} (R: Relation A B): Type :=
   make { dom: A;
          cod: B;
          witness: (R dom cod) }.
@@ -30,15 +30,15 @@ Arguments RelatedPair.dom {_ _ _} _.
 Arguments RelatedPair.cod {_ _ _} _.
 Arguments RelatedPair.witness {_ _ _} _.
 
-Prod Inductive EndoRelatedPair@{u u0 | u <= u0}
-  {A:Type@{u}} (R: EndoRelation@{u u} A): Type@{u0} :=
+Prod Inductive EndoRelatedPair
+  {A:Type} (R: EndoRelation A): Type :=
   make { dom: A;
          cod: A;
          witness: (R dom cod) }.
 
-Prod Inductive Quiver@{o a |} :=
-  make {   obj:>Type@{o};
-         arrow: Type@{a};
+Prod Inductive Quiver :=
+  make {   obj:>Type;
+         arrow: Type;
            dom: arrow → obj;
            cod: arrow → obj }.
 
@@ -48,19 +48,19 @@ Arguments Quiver.cod {_} _.
 (** A relation presents arrows with fixed endpoints. A total quiver retains
     its two endpoint maps. Endpoint equalities in its indexed presentation
     are data, including when the object type has higher equalities. *)
-Prod Inductive IndexedQuiver@{o h |} := {
-  obj :> Type@{o};
-  hom : EndoRelation@{o h} obj
+Prod Inductive IndexedQuiver := {
+  obj :> Type;
+  hom : EndoRelation obj
 }.
 
-Definition index_quiver@{o h s | o <= s, h <= s} (D : Quiver@{o h}) : IndexedQuiver@{o s} :=
+Definition index_quiver (D : Quiver) : IndexedQuiver :=
   {| IndexedQuiver.obj := Quiver.obj D;
-     IndexedQuiver.hom := λ a b ↦ Sig.Sig@{s} (Quiver.arrow D) (λ f ↦
-       Sig.Sig@{o} (eq@{o} (Quiver.dom f) a) (λ _ ↦ eq@{o} (Quiver.cod f) b)) |}.
+     IndexedQuiver.hom := λ a b ↦ Sig.Sig (Quiver.arrow D) (λ f ↦
+       Sig.Sig (eq (Quiver.dom f) a) (λ _ ↦ eq (Quiver.cod f) b)) |}.
 
-Definition total_quiver@{o h s | o <= s, h <= s} (G : IndexedQuiver@{o h}) : Quiver@{o s} :=
-  @Quiver.make@{o s} (IndexedQuiver.obj G)
-    (Sig.Sig@{s} (IndexedQuiver.obj G) (λ a ↦ Sig.Sig@{s} (IndexedQuiver.obj G) (IndexedQuiver.hom G a)))
+Definition total_quiver (G : IndexedQuiver) : Quiver :=
+  @Quiver.make (IndexedQuiver.obj G)
+    (Sig.Sig (IndexedQuiver.obj G) (λ a ↦ Sig.Sig (IndexedQuiver.obj G) (IndexedQuiver.hom G a)))
     (λ f ↦ f.1) (λ f ↦ f.2.1).
 
 Definition induce_indexed_quiver {B : Type} (G : IndexedQuiver) (u : B → G) : IndexedQuiver :=

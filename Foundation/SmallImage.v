@@ -1,26 +1,25 @@
 From HoTTM.Foundation Require Export PropositionalTruncation.
-Local Notation N := Nat.Nat@{Set}.
-Local Notation S := Nat.succ@{Set}.
-Local Notation O := Nat.zero@{Set}.
+Local Notation N := Nat.Nat.
+Local Notation S := Nat.succ.
+Local Notation O := Nat.zero.
 
 (* A locally small presentation is enough here. The carrier of the ambient
    family Y may lie above the universe of A. All labels in the successive
    quivers live in the universe of A. *)
 Section SmallImage.
-  Universes u v.
-  Context {A : Type@{u}} {Y : Type@{v}} (f : A → Y)
-    (code : Y → Y → Type@{u}) (realize : ∏ x y, code x y → x = y).
-  Local Definition diagram_next (d : ∑ X : Type@{u}, X → Y) : ∑ X : Type@{u}, X → Y :=
-    @Sig.pair _ (λ X : Type@{u} ↦ X → Y)
+  Context {A : Type} {Y : Type} (f : A → Y)
+    (code : Y → Y → Type) (realize : ∏ x y, code x y → x = y).
+  Local Definition diagram_next (d : ∑ X : Type, X → Y) : ∑ X : Type, X → Y :=
+    @Sig.pair _ (λ X : Type ↦ X → Y)
       (FreeEqGrpdRel _ (λ x y : d.1 ↦ code (d.2 x) (d.2 y)))
       (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (EndoRelatedPair.dom r)) (d.2 (EndoRelatedPair.cod r)) (EndoRelatedPair.witness r))).
-  Local Fixpoint diagram (n : N) : ∑ X : Type@{u}, X → Y :=
+  Local Fixpoint diagram (n : N) : ∑ X : Type, X → Y :=
     match n with Nat.zero => (A,f) | Nat.succ k => diagram_next (diagram k) end.
   Local Notation X := (λ n ↦ (diagram n).1).
   Local Notation F := (λ n ↦ (diagram n).2).
   Local Definition step n : X n → X (S n) :=
     @FreeEqGrpdRel.obj _ (λ x y : X n ↦ code (F n x) (F n y)).
-  Definition small_image : Type@{u} := TypeSequence.colimit X step.
+  Definition small_image : Type := TypeSequence.colimit X step.
   Definition image_point (a : A) : small_image := TypeSequence.incl O a.
   Definition classify : small_image → Y :=
     @TypeSequence.rec X step Y F (λ n x ↦ refl (F n x)).

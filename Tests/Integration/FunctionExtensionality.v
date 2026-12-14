@@ -104,9 +104,9 @@ Section Conversion.
   Example full_equivalence : witness =
     equiv_inverse@{k k k} (Previous.equiv_funext@{i j k h h} f g) :=
     refl (equiv_inverse@{k k k} evaluation).
-  Example identification : funext@{i j k h} f g = Previous.funext_eq@{i j k h} f g :=
+  Example identification : funext@{i j h k k h} f g = Previous.funext_eq@{i j k h} f g :=
     refl (ua@{k k h} (equiv_inverse@{k k k} evaluation)).
-  Example supplied_witness : funext@{i j k h} f g = ua@{k k h} witness := refl _.
+  Example supplied_witness : funext@{i j h k k h} f g = ua@{k k h} witness := refl _.
   Example univalence_comparison : idtoequiv (funext f g) = witness := ua_counit witness.
   Fail Definition recovered_map (v : f ∼ g) : idtoequiv (funext f g) v = witness v := refl _.
   Fail Definition transport_computes (v : f ∼ g) :
@@ -114,7 +114,7 @@ Section Conversion.
 End Conversion.
 
 Example sigma_families@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h} :
-  @eq@{s} _ (@sigma_fiber_eq@{a p q t s h}) (@Previous.sigma_fiber_eq@{a p q t s h}) :=
+  @eq@{s} _ (@sigma_fiber_eq@{a p q s t t t s h t}) (@Previous.sigma_fiber_eq@{a p q t s h}) :=
   @refl@{s} _ _.
 
 (* The proof at k inhabits sethood at every s above k, even when its
@@ -122,15 +122,15 @@ Example sigma_families@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h} :
    alike. Uniqueness of sethood compares independently instantiated proofs. *)
 Definition function_sethood_at_outer@{i j s k u | i <= k, j <= k, k <= s, k < u}
   {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, is_set@{j} (B x)) : is_set@{s} (∏ x, B x) :=
-  @forall_is_set@{i j k u} A B h.
+  @forall_is_set@{i j k k u u} A B h.
 
 Example function_sethood@{i j s w | i <= s, j <= s, s < w}
   {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, is_set@{j} (B x)) :
-  @forall_is_set@{i j s w} A B h = @Previous.forall_is_set@{i j s s w w} A B h := refl _.
+  @forall_is_set@{i j s s w w} A B h = @Previous.forall_is_set@{i j s s w w} A B h := refl _.
 
 Example function_sethood_independent@{i j s k u w | i <= k, j <= k, k <= s, k < u, s < w}
   {A : Type@{i}} {B : A → Type@{j}} (h : ∏ x, is_set@{j} (B x)) :
-  @forall_is_set@{i j s w} A B h = @Previous.forall_is_set@{i j s k u w} A B h.
+  @forall_is_set@{i j s s w w} A B h = @Previous.forall_is_set@{i j s k u w} A B h.
 Proof.
   apply (prop_valued_pi_is_prop (λ f ↦ prop_valued_pi_is_prop
     (λ g ↦ HProp.witness (propositionality_prop (f = g))))).
@@ -139,6 +139,6 @@ Defined.
 (* The outer path level s may exceed both the pointwise level k and the
    upper level u of the extensionality witness. *)
 Definition dependent_arrow_levels@{a b c s k u | a <= s, b <= k, c <= k, k <= s, k < u} :=
-  @Equivalence.lift_arrow_equiv@{a b c s k u}.
+  @Equivalence.lift_arrow_equiv@{a b c s s s s k u}.
 Definition dependent_product_levels@{a b c s k u | a <= s, b <= k, c <= k, k <= s, k < u} :=
-  @Equivalence.lift_forall_domain_equiv@{a b c s k u}.
+  @Equivalence.lift_forall_domain_equiv@{a b c s s s k u}.

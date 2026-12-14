@@ -33,14 +33,14 @@ Proof.
   intros [q x]. exact (ap (λ u : P ↦ (u, x)) (h q p)).
 Defined.
 
-Definition aut_inhabited_empty@{i +} (f : Type@{i} ≃ Type@{i}) (A : Type@{i}) (a : A)
-  (swap : f A = Zero@{i}) : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P.
+Definition aut_inhabited_empty (f : Type ≃ Type) (A : Type) (a : A)
+  (swap : f A = Zero) : ∏ (P : Type) (h : ∏ x y : P, x = y), decidable P.
 Proof.
-  assert (stability : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), stable P).
+  assert (stability : ∏ (P : Type) (h : ∏ x y : P, x = y), stable P).
   { intros P h nn.
-    assert (neg : f (P × A) → Zero@{i}).
+    assert (neg : f (P × A) → Zero).
     { intros z. apply nn. intro p.
-      exact (transport (λ T : Type@{i} ↦ T) (ap (Equiv.map f) (ua (prop_product_carrier h p)) · swap)%_eq z). }
+      exact (transport (λ T : Type ↦ T) (ap (Equiv.map f) (ua (prop_product_carrier h p)) · swap)%_eq z). }
     pose (q := equiv_injective f (ua (equiv_empty neg) · swap⁻¹)%_eq).
     exact (@Sig.pr1 P (λ _ ↦ A) (Equiv.inverse (idtoequiv q) a)). }
   intros P h. apply (stability (decidable P) (decidable_prop_unique h)).
@@ -89,31 +89,31 @@ Proof.
   exact ((r (equiv_compose (equiv_inverse e) d) (id_equiv A) (e x))⁻¹ · ap (Equiv.map d) (Equiv.unit e x)⁻¹%_eq)%_eq.
 Defined.
 
-Definition swap_rigid_types@{i +}
-  (A B : Type@{i}) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) : Type@{i} ≃ Type@{i}.
+Definition swap_rigid_types
+  (A B : Type) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) : Type ≃ Type.
 Proof.
-  pose (d := λ X : Type@{i} ↦ lem {| HProp.carrier := X = A; HProp.witness := eq_to_rigid_type a |}).
-  pose (k := λ X : Type@{i} ↦ lem {| HProp.carrier := X = B; HProp.witness := eq_to_rigid_type b |}).
+  pose (d := λ X : Type ↦ lem {| HProp.carrier := X = A; HProp.witness := eq_to_rigid_type a |}).
+  pose (k := λ X : Type ↦ lem {| HProp.carrier := X = B; HProp.witness := eq_to_rigid_type b |}).
   exact (equiv_involution (swap_decided A B d k) (swap_decided_involution A B (λ p ↦ ne (idtoequiv p)) d k)).
 Defined.
 
-Definition swap_rigid_types_left@{i +}
-  (A B : Type@{i}) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) :
+Definition swap_rigid_types_left
+  (A B : Type) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) :
   swap_rigid_types A B a b ne A = B :=
   swap_decided_left A B _ _.
 
-Definition lem_from_aut_unit_empty@{i +} (f : Type@{i} ≃ Type@{i})
-  (swap : f One.One@{i} = Zero@{i}) :
-  ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P.
+Definition lem_from_aut_unit_empty (f : Type ≃ Type)
+  (swap : f One.One = Zero) :
+  ∏ (P : Type) (h : ∏ x y : P, x = y), decidable P.
 Proof.
-  assert (stability : ∏ (P : Type@{i}) (h : ∏ x y : P, x = y), stable P).
+  assert (stability : ∏ (P : Type) (h : ∏ x y : P, x = y), stable P).
   { intros P h nn.
-    assert (neg : f P → Zero@{i}).
+    assert (neg : f P → Zero).
     { intros z. apply nn. intro p.
-      exact (transport (λ T : Type@{i} ↦ T)
+      exact (transport (λ T : Type ↦ T)
         (ap (Equiv.map f) (ua (equiv_inhabited_prop_one h p)) · swap)%_eq z). }
     pose (q := equiv_injective f (ua (equiv_empty neg) · swap⁻¹)%_eq).
-    exact (transport (λ T : Type@{i} ↦ T) q⁻¹%_eq One.pt@{i}). }
+    exact (transport (λ T : Type ↦ T) q⁻¹%_eq One.pt). }
   intros P h. apply (stability (decidable P) (decidable_prop_unique h)).
   intro k. exact (k (Sum.inr (λ p ↦ k (Sum.inl p)))).
 Defined.
@@ -122,24 +122,24 @@ Definition equiv_hprop_idprod {A P : Type} (h : ∏ x y : P, x=y) (a : PropTrunc
   P ↔ (P × A = A) :=
   (λ p ↦ ua (prop_product_carrier h p),λ q ↦ PropTrunc_rec h (λ x ↦ (transport (λ T : Type ↦ T) q⁻¹%_eq x).1) a).
 
-Definition lem_from_aut_type_inhabited_empty@{i +} (f : Type@{i} ≃ Type@{i}) (A : Type@{i}) (a : PropTrunc A)
-  (swap : f A = Zero@{i}) : ∏ (P : Type@{i}) (h : ∏ x y : P, x=y), decidable P :=
+Definition lem_from_aut_type_inhabited_empty (f : Type ≃ Type) (A : Type) (a : PropTrunc A)
+  (swap : f A = Zero) : ∏ (P : Type) (h : ∏ x y : P, x=y), decidable P :=
   λ P h ↦ PropTrunc_rec (decidable_prop_unique h) (λ x ↦ aut_inhabited_empty f A x swap P h) a.
 
-Definition aut_moves_empty_double_negation@{i +} (g : Type@{i} ≃ Type@{i})
-  (moves : g Zero@{i} = Zero@{i} → 0) :
-  ((∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P) → 0) → 0.
+Definition aut_moves_empty_double_negation (g : Type ≃ Type)
+  (moves : g Zero = Zero → 0) :
+  ((∏ (P : Type) (h : ∏ x y : P, x = y), decidable P) → 0) → 0.
 Proof.
   intro n. apply moves. apply ua. apply equiv_empty. intro z.
-  exact (n (aut_inhabited_empty (equiv_inverse g) (g Zero@{i}) z (Equiv.unit g Zero@{i})⁻¹%_eq)).
+  exact (n (aut_inhabited_empty (equiv_inverse g) (g Zero) z (Equiv.unit g Zero)⁻¹%_eq)).
 Defined.
 
-Definition aut_moves_lem_double_negation@{i j +} (g : Type@{j} ≃ Type@{j})
-  (moves : g (∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P) =
-    (∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P) → 0) :
-  ((∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P) → 0) → 0.
+Definition aut_moves_lem_double_negation (g : Type ≃ Type)
+  (moves : g (∏ (P : Type) (h : ∏ x y : P, x = y), decidable P) =
+    (∏ (P : Type) (h : ∏ x y : P, x = y), decidable P) → 0) :
+  ((∏ (P : Type) (h : ∏ x y : P, x = y), decidable P) → 0) → 0.
 Proof.
-  intro n. pose (p := (ua (equiv_empty n) : (∏ (P : Type@{i}) (h : ∏ x y : P, x = y), decidable P) = Zero@{j})).
+  intro n. pose (p := (ua (equiv_empty n) : (∏ (P : Type) (h : ∏ x y : P, x = y), decidable P) = Zero)).
   apply (aut_moves_empty_double_negation g).
   - intro fixed. apply moves. exact (ap (Equiv.map g) p · fixed · p⁻¹)%_eq.
   - intros large. apply n. intros P h. exact (large P h).
@@ -147,8 +147,8 @@ Defined.
 
 (** ** The component of a type *)
 
-Definition type_component@{u s | u < s} (X : Type@{u}) : Type@{s} :=
-  Sig.Sig@{s} (Type@{u}) (λ Z ↦ PropTrunc@{s} (@eq@{s} (Type@{u}) Z X)).
+Definition type_component (X : Type) : Type :=
+  Sig.Sig (Type) (λ Z ↦ PropTrunc (@eq (Type) Z X)).
 
 Definition component_point (X : Type) : type_component X := (X,ptr (refl X)).
 
@@ -172,7 +172,7 @@ Definition transport_component_eq {X} (Z W : type_component X) (f : Z.1 ≃ W.1)
 Definition component_carrier_truncated {n X} (h : truncated n X) (Z : type_component X) : truncated n Z.1 :=
   PropTrunc_rec (truncated_witness_unique n Z.1) (λ p : Z.1=X ↦ transport (truncated n) p⁻¹%_eq h) Z.2.
 
-Definition truncated_component (n : trunc_index@{Set}) (X : Type) (h : truncated (trunc_index_S n) X) :
+Definition truncated_component (n : trunc_index) (X : Type) (h : truncated (trunc_index_S n) X) :
   truncated (trunc_index_S (trunc_index_S n)) (type_component X) :=
   λ Z W ↦ truncated_equiv (trunc_index_S n) (component_eq_equiv Z W) (truncated_equiv_space n (component_carrier_truncated h W)).
 

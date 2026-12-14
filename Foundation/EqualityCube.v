@@ -4,16 +4,16 @@ From HoTTM.Foundation Require Export EqualitySquare.
 Local Open Scope equiv_scope.
 Local Open Scope eq_scope.
 
-Definition EqualityCube@{u |} {A : Type@{u}} {a a0 a1 a2 a3 a4 a5 a6 : A}
+Definition EqualityCube {A : Type} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
   (s_left : EqualitySquare p p' p0' p1) (s_right : EqualitySquare p3 p3' p4' p5)
   (s_top : EqualitySquare p'' p' p3' p1'') (s_bottom : EqualitySquare p0'' p0' p4' p2'')
-  (s_front : EqualitySquare p'' p p3 p0'') (s_back : EqualitySquare p1'' p1 p5 p2'') : Type@{u} :=
+  (s_front : EqualitySquare p'' p p3 p0'') (s_back : EqualitySquare p1'' p1 p5 p2'') : Type :=
   Cell.cube (equality_category A) s_front s_back s_top s_bottom s_left s_right.
 
-Definition refl_cube@{u |} {A : Type@{u}} (x : A) :
+Definition refl_cube {A : Type} (x : A) :
   @EqualityCube A x x x x x x x x (refl x) (refl x) (refl x) (refl x)
     (refl x) (refl x) (refl x) (refl x) (refl x) (refl x) (refl x) (refl x)
     refl_sq refl_sq refl_sq refl_sq refl_sq refl_sq := refl _.
@@ -50,7 +50,7 @@ Defined.
 (* A cube whose initial vertex is fixed has contractible total diagram
    data. Transport from its centre gives elimination into an independent
    motive universe, even above or below the universe of the vertices. *)
-Local Definition based_diagrams@{u |} {A : Type@{u}} (a : A) : Type@{u} :=
+Local Definition based_diagrams {A : Type} (a : A) : Type :=
   ∑ a0 a1 a2 a3 a4 a5 a6 : A,
   ∑ p : a = a0,   ∑ p' : a = a1,
   ∑ p0' : a0 = a2,   ∑ p1 : a1 = a2,
@@ -66,7 +66,7 @@ Local Definition based_diagrams@{u |} {A : Type@{u}} (a : A) : Type@{u} :=
   ∑ s_back : EqualitySquare p1'' p1 p5 p2'',
     EqualityCube s_left s_right s_top s_bottom s_front s_back.
 
-Local Definition pack_diagram@{u |} {A : Type@{u}} (a a0 a1 a2 a3 a4 a5 a6 : A)
+Local Definition pack_diagram {A : Type} (a a0 a1 a2 a3 a4 a5 a6 : A)
   (p : a = a0) (p' : a = a1) (p0' : a0 = a2) (p1 : a1 = a2)
   (p3 : a3 = a4) (p3' : a3 = a5) (p4' : a4 = a6) (p5 : a5 = a6)
   (p'' : a = a3) (p0'' : a0 = a4) (p1'' : a1 = a5) (p2'' : a2 = a6)
@@ -77,12 +77,12 @@ Local Definition pack_diagram@{u |} {A : Type@{u}} (a a0 a1 a2 a3 a4 a5 a6 : A)
       (p4', (p5, (p'', (p0'', (p1'', (p2'',
       (s_left, (s_right, (s_top, (s_bottom, (s_front, (s_back, c))))))))))))))))))))))))).
 
-Local Definition diagram_centre@{u |} {A : Type@{u}} (a : A) := pack_diagram a a a a a a a a
+Local Definition diagram_centre {A : Type} (a : A) := pack_diagram a a a a a a a a
     (refl a) (refl a) (refl a) (refl a) (refl a) (refl a)
     (refl a) (refl a) (refl a) (refl a) (refl a) (refl a)
     refl_sq refl_sq refl_sq refl_sq refl_sq refl_sq (refl_cube a).
 
-Local Definition diagram_contraction@{u +} (A : Type@{u}) (a a0 a1 a2 a3 a4 a5 a6 : A)
+Local Definition diagram_contraction (A : Type) (a a0 a1 a2 a3 a4 a5 a6 : A)
   (p : a = a0) (p' : a = a1) (p0' : a0 = a2) (p1 : a1 = a2)
   (p3 : a3 = a4) (p3' : a3 = a5) (p4' : a4 = a6) (p5 : a5 = a6)
   (p'' : a = a3) (p0'' : a0 = a4) (p1'' : a1 = a5) (p2'' : a2 = a6)
@@ -226,7 +226,7 @@ Definition fill_left {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
- 
+
   (s_right : EqualitySquare p3 p3' p4' p5)
   (s_top : EqualitySquare p'' p' p3' p1'')
   (s_bottom : EqualitySquare p0'' p0' p4' p2'')
@@ -249,7 +249,7 @@ Definition fill_right {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
- 
+
   (s_left : EqualitySquare p p' p0' p1)
   (s_top : EqualitySquare p'' p' p3' p1'')
   (s_bottom : EqualitySquare p0'' p0' p4' p2'')
@@ -272,7 +272,7 @@ Definition fill_top {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
- 
+
   (s_left : EqualitySquare p p' p0' p1)
   (s_right : EqualitySquare p3 p3' p4' p5)
   (s_bottom : EqualitySquare p0'' p0' p4' p2'')
@@ -295,7 +295,7 @@ Definition fill_bottom {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
- 
+
   (s_left : EqualitySquare p p' p0' p1)
   (s_right : EqualitySquare p3 p3' p4' p5)
   (s_top : EqualitySquare p'' p' p3' p1'')
@@ -318,7 +318,7 @@ Definition fill_front {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
- 
+
   (s_left : EqualitySquare p p' p0' p1)
   (s_right : EqualitySquare p3 p3' p4' p5)
   (s_top : EqualitySquare p'' p' p3' p1'')
@@ -341,7 +341,7 @@ Definition fill_back {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
- 
+
   (s_left : EqualitySquare p p' p0' p1)
   (s_right : EqualitySquare p3 p3' p4' p5)
   (s_top : EqualitySquare p'' p' p3' p1'')
@@ -751,21 +751,21 @@ Definition DependentEqualityCube@{i j k | i <= k, j <= k}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
   {p3 : a3 = a4} {p3' : a3 = a5} {p4' : a4 = a6} {p5 : a5 = a6}
   {p'' : a = a3} {p0'' : a0 = a4} {p1'' : a1 = a5} {p2'' : a2 = a6}
-  {s_left : EqualitySquare@{i} p p' p0' p1}
-  {s_right : EqualitySquare@{i} p3 p3' p4' p5}
-  {s_top : EqualitySquare@{i} p'' p' p3' p1''}
-  {s_bottom : EqualitySquare@{i} p0'' p0' p4' p2''}
-  {s_front : EqualitySquare@{i} p'' p p3 p0''}
-  {s_back : EqualitySquare@{i} p1'' p1 p5 p2''}
-  (cube : EqualityCube@{i} s_left s_right s_top s_bottom s_front s_back)
+  {s_left : EqualitySquare@{i i} p p' p0' p1}
+  {s_right : EqualitySquare@{i i} p3 p3' p4' p5}
+  {s_top : EqualitySquare@{i i} p'' p' p3' p1''}
+  {s_bottom : EqualitySquare@{i i} p0'' p0' p4' p2''}
+  {s_front : EqualitySquare@{i i} p'' p p3 p0''}
+  {s_back : EqualitySquare@{i i} p1'' p1 p5 p2''}
+  (cube : EqualityCube@{i i} s_left s_right s_top s_bottom s_front s_back)
   {b : B a} {b0 : B a0} {b1 : B a1} {b2 : B a2}
   {b3 : B a3} {b4 : B a4} {b5 : B a5} {b6 : B a6}
-  {q : Sig.lift@{k} B p b b0} {q' : Sig.lift@{k} B p' b b1}
-  {q0' : Sig.lift@{k} B p0' b0 b2} {q1 : Sig.lift@{k} B p1 b1 b2}
-  {q3 : Sig.lift@{k} B p3 b3 b4} {q3' : Sig.lift@{k} B p3' b3 b5}
-  {q4' : Sig.lift@{k} B p4' b4 b6} {q5 : Sig.lift@{k} B p5 b5 b6}
-  {q'' : Sig.lift@{k} B p'' b b3} {q0'' : Sig.lift@{k} B p0'' b0 b4}
-  {q1'' : Sig.lift@{k} B p1'' b1 b5} {q2'' : Sig.lift@{k} B p2'' b2 b6}
+  {q : Sig.lift@{k k k k} B p b b0} {q' : Sig.lift@{k k k k} B p' b b1}
+  {q0' : Sig.lift@{k k k k} B p0' b0 b2} {q1 : Sig.lift@{k k k k} B p1 b1 b2}
+  {q3 : Sig.lift@{k k k k} B p3 b3 b4} {q3' : Sig.lift@{k k k k} B p3' b3 b5}
+  {q4' : Sig.lift@{k k k k} B p4' b4 b6} {q5 : Sig.lift@{k k k k} B p5 b5 b6}
+  {q'' : Sig.lift@{k k k k} B p'' b b3} {q0'' : Sig.lift@{k k k k} B p0'' b0 b4}
+  {q1'' : Sig.lift@{k k k k} B p1'' b1 b5} {q2'' : Sig.lift@{k k k k} B p2'' b2 b6}
   (t_left : DependentEqualitySquare@{i j k} B s_left q q' q0' q1)
   (t_right : DependentEqualitySquare@{i j k} B s_right q3 q3' q4' q5)
   (t_top : DependentEqualitySquare@{i j k} B s_top q'' q' q3' q1'')
@@ -773,7 +773,7 @@ Definition DependentEqualityCube@{i j k | i <= k, j <= k}
   (t_front : DependentEqualitySquare@{i j k} B s_front q'' q q3 q0'')
   (t_back : DependentEqualitySquare@{i j k} B s_back q1'' q1 q5 q2'') : Type@{j}.
 Proof.
-  exact (@DisplayedCell.cube (equality_category@{i} A) (Sig.Sig@{k} A B) (@Sig.pr1 A B) (projection_composition@{i j k} B)
+  exact (@DisplayedCell.cube (equality_category A) (Sig.Sig@{k} A B) (@Sig.pr1 A B) (projection_composition@{i j k} B)
     (a,b) (a3,b3) (a0,b0) (a4,b4) (a1,b1) (a5,b5) (a2,b2) (a6,b6)
     p'' p0'' p1'' p2'' p p3 p1 p5 p' p3' p0' p4'
     s_front s_back s_top s_bottom s_left s_right

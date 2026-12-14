@@ -60,8 +60,10 @@ Module FreeEqGrpd.
         FreeEqGrpd_rect pf_mor (obj x) = pf_obj x :> P (obj x) :=
       refl (pf_obj x).
 
+    (* Compare the dependent path at a level containing both carrier and motive. *)
+    Universe k. Constraint h <= k, m <= k.
     Axiom FreeEqGrpd_compt1: ∏ (pf_mor:lift_pf_mor) (a:Arrow 𝒢),
-        (apd (FreeEqGrpd_rect pf_mor) (mor a)) = (pf_mor a)
+        (apd@{k k k} (FreeEqGrpd_rect pf_mor) (mor a)) = (pf_mor a)
         :> (Sig.lift P (mor a) (pf_obj (dom a)) (pf_obj (cod a))).
   End Elimination.
 
@@ -80,11 +82,12 @@ Module FreeEqGrpd.
     Definition FreeEqGrpd_comp0 (x:Obj 𝒢) :
       FreeEqGrpd_rec (obj x) = f x := refl (f x).
 
+    Universe k. Constraint h <= k, m <= k.
     Definition FreeEqGrpd_comp1 (a:Arrow 𝒢) :
       ap FreeEqGrpd_rec (mor a) = d a.
     Proof.
       apply (Eq.lcancel (transportconst (mor a) (f (dom a)))).
-      lhs (apd FreeEqGrpd_rec (mor a)).
+      lhs (apd@{k k k} FreeEqGrpd_rec (mor a)).
       - inverse. exact (lower_beta FreeEqGrpd_rec (mor a)).
       - exact (FreeEqGrpd_compt1 (λ _ ↦ B) f _ a).
     Defined.

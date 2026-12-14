@@ -397,13 +397,13 @@ About Suspension_rect.
 Unset Printing Universes.
 
 Definition small_square@{u |} {A : Type@{u}} {a b c d : A}
-  (t : eq@{u} a b) (l : eq@{u} a c) (r : eq@{u} b d) (s : eq@{u} c d) :
-  Type@{u} := EqualitySquare@{u} t l r s.
+  (t : a = b) (l : a = c) (r : b = d) (s : c = d) :
+  Type@{u} := EqualitySquare t l r s.
 Definition square_elimination@{u m |} := @EqualitySquare_rect@{u m}.
 Definition closed_suspension@{h a m k | a <= h, h <= k, m <= k} :=
   @Suspension_rect@{h a m k}.
-Definition quotient_levels@{u v h i j | u <= h, v <= h, h < i, i < j} :=
-  @SetQuotient@{u v h i j}.
+Definition quotient_levels@{u v h +} {A : Type@{u}} (R : A → A → Type@{v}) :
+  Type@{h} := SetQuotient R.
 Definition extensionality_levels@{i j k h | i <= k, j <= k, k < h} :=
   @funext_equiv@{i j k h}.
 Definition large_target@{h m | h < m} := @Interval_rec@{h m m}.

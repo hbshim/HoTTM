@@ -753,7 +753,7 @@ End ProofChoices.
 
 ## Universes
 
-The foundation leaves minimization to `Set` disabled. Compare discharged types at strictly ordered levels when a universe matters to a mathematical interface. [Universe policy and measurements](universe-minimization.md)
+The reviewed foundation through `Equality.v` specifies its universes. Subsequent mathematics uses Rocq’s polymorphic inference by default. Inspect discharged types and try strictly ordered inputs when a universe is part of the mathematics. [Universe policy and examples](universe-minimization.md)
 
 Leave universes inferred in most proofs. In `read_bit`, the representative type, codomain, relation and sethood witness determine the instance needed at that use. Make levels explicit at a *boundary* you intend other developments to use, for example a square that must stay in the universe of its vertices, an eliminator with a motive above that universe, or a quotient whose relation is larger than its representatives.
 
@@ -766,13 +766,13 @@ About Suspension_rect.
 Unset Printing Universes.
 
 Definition small_square@{u |} {A : Type@{u}} {a b c d : A}
-  (t : eq@{u} a b) (l : eq@{u} a c) (r : eq@{u} b d) (s : eq@{u} c d) :
-  Type@{u} := EqualitySquare@{u} t l r s.
+  (t : a = b) (l : a = c) (r : b = d) (s : c = d) :
+  Type@{u} := EqualitySquare t l r s.
 Definition square_elimination@{u m |} := @EqualitySquare_rect@{u m}.
 Definition closed_suspension@{h a m k | a <= h, h <= k, m <= k} :=
   @Suspension_rect@{h a m k}.
-Definition quotient_levels@{u v h i j | u <= h, v <= h, h < i, i < j} :=
-  @SetQuotient@{u v h i j}.
+Definition quotient_levels@{u v h +} {A : Type@{u}} (R : A → A → Type@{v}) :
+  Type@{h} := SetQuotient R.
 Definition extensionality_levels@{i j k h | i <= k, j <= k, k < h} :=
   @funext_equiv@{i j k h}.
 Definition large_target@{h m | h < m} := @Interval_rec@{h m m}.
@@ -796,9 +796,9 @@ End Levels.
 
 | Construction | How to read its levels |
 | --- | --- |
-| `EqualitySquare@{u}` | The four edges use `eq@{u}` on `A : Type@{u}` and the filling lies in `Type@{u}`. `EqualitySquare_rect@{u m}` permits a motive in an independent universe `m`. |
+| `small_square` | The four edges use `eq@{u}` on `A : Type@{u}` and the filling lies in `Type@{u}`. `EqualitySquare_rect@{u m}` permits a motive in an independent universe `m`. |
 | `Marked@{u}` | A structure storing an element of `A : Type@{u}` can itself live in `Type@{u}`. Storing a *type* as a field can require a successor. Generated completions must also accommodate the types they package. |
-| `SetQuotient@{u v h i j}` | Representatives live at `u`, relation witnesses at `v`, the quotient at `h`. The current declaration also has internal upper levels with $u,v\le h<i<j$. Let Rocq infer them when only the carrier and quotient sizes matter. |
+| `quotient_levels` | Representatives live at `u`, witnesses at `v`, and the quotient fits in `h`. The open universe context lets Rocq supply the auxiliary levels used to construct the quotient. |
 | `funext_equiv@{i j k h}` | The domain and fibers fit in a common function-space level `k`, with $i,j\le k<h$. Typing `h` strictly above `k` matters in a pinned small client. |
 | `Suspension_rect@{h a m k}` | A parameter whose elements are stored on edges fits below the carrier ($a\le h$). The motive `m` can lie above or below `h`. The common level `k` bounds both. |
 | `FreeEqGrpd@{v e h}` | Vertices and generating arrows both fit below the realization. `oversized_edge` tries to realize larger arrows in the smaller vertex universe. |

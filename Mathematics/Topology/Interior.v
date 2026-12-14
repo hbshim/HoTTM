@@ -9,8 +9,8 @@ Local Open Scope subset_scope.
 (* The predicates range over a fixed powerset. Inferring cumulative variance
    for this bundle unfolds the truncation construction inside neighborhood. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Interiors@{x p o +} {X : Type@{x}} (T : Topology@{x o p _ _ _ _ _ _ _} X) := {
-  interior : Subset@{x p} X → Subset@{x p} X;
+Prod Inductive Interiors {X : Type} (T : Topology X) := {
+  interior : Subset X → Subset X;
   interior_spec : ∏ (A : Subset X) x, interior A x ↔ neighborhood T x A
 }.
 Local Set Polymorphic Inductive Cumulativity.
@@ -66,8 +66,8 @@ Definition discrete_interiors (X : Type) : Interiors (discrete X) :=
   {| interior := id (Subset X); interior_spec := λ A x ↦
        (λ a ↦ open_neighborhood (discrete X) (U := A) One.pt a, neighborhood_point) |}.
 
-Definition interiors_from_small_neighborhoods@{x p o +} {X : Type@{x}} (T : Topology@{x o p _ _ _ _ _ _ _} X)
-  (small : ∏ (A : Subset@{x p} X) x, Small@{p _ _} (neighborhood T x A)) : Interiors T.
+Definition interiors_from_small_neighborhoods {X : Type} (T : Topology X)
+  (small : ∏ (A : Subset X) x, Small (neighborhood T x A)) : Interiors T.
 Proof.
   refine '{| interior := λ A x ↦ {| HProp.carrier := Small.carrier (small A x); HProp.witness := _ |}; interior_spec := _ |}.
   - intros a b. apply (equiv_injective (Small.equiv (small A x))). apply (HProp.witness (neighborhood T x A)).

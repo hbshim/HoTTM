@@ -26,36 +26,36 @@ Proof.
     exact (Eq.unit _ · (TypeSequence.rec_beta_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.
 Defined.
 
-Definition maps_to_prop@{i j h +} {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ@{i} n))
-  (P : Type) (prop : ∏ u v : P, u = v) : (TypeSequence.colimit@{h} X step → P) ≃ (∏ n, X n → P) :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := λ f n x ↦ f (@TypeSequence.incl@{h} X step n x);
-    QuasiInvertibleMap.inverse := λ d ↦ @TypeSequence.rec@{h _ _} X step P d (λ n x ↦ prop _ _);
+Definition maps_to_prop {X : Nat.Nat → Type} (step : ∏ n, X n → X (Nat.succ n))
+  (P : Type) (prop : ∏ u v : P, u = v) : (TypeSequence.colimit X step → P) ≃ (∏ n, X n → P) :=
+  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := λ f n x ↦ f (@TypeSequence.incl X step n x);
+    QuasiInvertibleMap.inverse := λ d ↦ @TypeSequence.rec X step P d (λ n x ↦ prop _ _);
     QuasiInvertibleMap.unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); QuasiInvertibleMap.counit := λ d ↦ refl d |}.
 
-Fixpoint iterate_from_zero@{i j |} {X : Nat.Nat@{i} → Type@{j}}
-  (s : ∏ n, X n → X (Nat.succ@{i} n)) (a : X Nat.zero) (k : Nat.Nat@{i}) : X k :=
+Fixpoint iterate_from_zero {X : Nat.Nat → Type}
+  (s : ∏ n, X n → X (Nat.succ n)) (a : X Nat.zero) (k : Nat.Nat) : X k :=
   match k with Nat.zero => a | Nat.succ n => s n (iterate_from_zero s a n) end.
 
-Fixpoint iterate_stage@{i j h | i <= h, j <= h} {X : Nat.Nat@{i} → Type@{j}}
-  (s : ∏ n, X n → X (Nat.succ@{i} n)) (p : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}) : Sig.Sig@{h} Nat.Nat@{i} X :=
-  match k with Nat.zero => p | Nat.succ n => TypeSequence.F@{h} _ s (iterate_stage s p n) end.
+Fixpoint iterate_stage {X : Nat.Nat → Type}
+  (s : ∏ n, X n → X (Nat.succ n)) (p : Sig.Sig Nat.Nat X) (k : Nat.Nat) : Sig.Sig Nat.Nat X :=
+  match k with Nat.zero => p | Nat.succ n => TypeSequence.F _ s (iterate_stage s p n) end.
 
-Definition iterate_stage_succ@{i j h | i <= h, j <= h} {X : Nat.Nat@{i} → Type@{j}} (s : ∏ n, X n → X (Nat.succ@{i} n))
-  (p : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}) :
-  iterate_stage@{i j h} s (TypeSequence.F@{h} _ s p) k = iterate_stage@{i j h} s p (Nat.succ@{i} k).
+Definition iterate_stage_succ {X : Nat.Nat → Type} (s : ∏ n, X n → X (Nat.succ n))
+  (p : Sig.Sig Nat.Nat X) (k : Nat.Nat) :
+  iterate_stage s (TypeSequence.F _ s p) k = iterate_stage s p (Nat.succ k).
 Proof.
   elim k using Nat.Nat_rect.
   - exact (refl _).
-  - intros n d. exact (ap (TypeSequence.F@{h} _ s) d).
+  - intros n d. exact (ap (TypeSequence.F _ s) d).
 Defined.
 
 (** The initial point and its iterates may be viewed in a cumulative family at
     level t before forming the total space at h. *)
-Definition iterate_initial_stage@{i j h t | i <= h, j <= t, t <= h} {X : Nat.Nat@{i} → Type@{j}} (s : ∏ n, X n → X (Nat.succ@{i} n))
-  (a : X Nat.zero) (k : Nat.Nat@{i}) :
-  iterate_stage@{i t h} s (Nat.zero,a) k = (k,iterate_from_zero@{i j} s a k).
+Definition iterate_initial_stage {X : Nat.Nat → Type} (s : ∏ n, X n → X (Nat.succ n))
+  (a : X Nat.zero) (k : Nat.Nat) :
+  iterate_stage s (Nat.zero,a) k = (k,iterate_from_zero s a k).
 Proof.
   elim k using Nat.Nat_rect.
   - exact (refl _).
-  - intros n d. exact (ap (TypeSequence.F@{h} _ s) d).
+  - intros n d. exact (ap (TypeSequence.F _ s) d).
 Defined.

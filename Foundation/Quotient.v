@@ -1,15 +1,13 @@
 From HoTTM.Foundation Require Export Truncation.
 
 Section Quotient.
-  Universes u v h.
-  Constraint u <= h, v <= h.
-  Context {A : Type@{u}} (R : EndoRelation@{u v} A).
-  Local Notation G := (FreeEqGrpdRel@{h u v} A R).
-  Definition SetQuotient : Type@{h} := SetTrunc@{h _ _} G.
+  Context {A : Type} (R : EndoRelation A).
+  Local Notation G := (FreeEqGrpdRel A R).
+  Definition SetQuotient : Type := SetTrunc G.
   Definition quot (a : A) : SetQuotient := str (@FreeEqGrpdRel.obj A R a).
   (* The leg quot and its compatibility on each relation witness form
      the canonical cocone for maps into sets. *)
-  Definition cocone {a b : A} (r : EndoRelatedPair.pred@{h h} A R a b) : quot a = quot b :=
+  Definition cocone {a b : A} (r : EndoRelatedPair.pred A R a b) : quot a = quot b :=
     ap (@str G) (FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)).
   Definition quotient_is_set : is_set SetQuotient := set_trunc_is_set.
 
@@ -42,11 +40,11 @@ Arguments cocone {A R a b} r.
 Definition prop_is_set {A : Type} (h : is_prop A) : is_set A :=
   λ x y ↦ HProp.witness (contractible_type_prop (@equality_in_contractible_type (Build_ContractibleType A x (h x)) x y)).
 
-Definition forall_is_set@{i j k u | i <= k, j <= k, k < u} {A : Type@{i}} {B : A → Type@{j}}
-  (h : ∏ x, is_set@{j} (B x)) : is_set@{k} (∏ x, B x).
+Definition forall_is_set {A : Type} {B : A → Type}
+  (h : ∏ x, is_set (B x)) : is_set (∏ x, B x).
 Proof.
-  intros f g p q. apply (equiv_injective (Equivalence.happly_equivalence@{i j k u} f g)).
-  rewrite <- (funext@{i j k u} (happly p) (happly q)). intro x. apply h.
+  intros f g p q. apply (equiv_injective (Equivalence.happly_equivalence f g)).
+  rewrite <- (funext (happly p) (happly q)). intro x. apply h.
 Defined.
 
 Definition quotient_ind_prop {A} {R : EndoRelation A} (P : SetQuotient R → HProp)

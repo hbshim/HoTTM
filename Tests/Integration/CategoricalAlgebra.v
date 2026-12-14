@@ -101,13 +101,13 @@ Module CategoricalExamples.
 
   Section Universes.
     Universes o h i v k. Constraint h <= k. Constraint v <= k.
-    Definition display_levels := @DisplayedComposition@{o h i v k}.
+    Definition display_levels := @DisplayedComposition@{i v k o h}.
   End Universes.
   Section HigherObjects.
     Universes i j. Constraint i < j.
     Example nonset_objects :
       (∏ (A B : EqGrpd@{j} Type@{i}) (p q : IndexedQuiver.hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{Set} :=
-      universe_not_set@{i j}.
+      universe_not_set.
     Example distinct_quiver_levels : IndexedQuiver@{i j} ≃ Quiver@{i j} := QuiverPresentation.equivalence.
     Example projection_square_hom := @equality_pullback_hom.
   End HigherObjects.

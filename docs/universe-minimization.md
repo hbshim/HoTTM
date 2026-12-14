@@ -1,54 +1,71 @@
-# Universe minimization in HoTTM
+# Universe inference in HoTTM
 
-HoTTM exports `Unset Universe Minimization ToSet` from `BasicTypes`. In Rocq 9.1.1 this preserves the opportunity to generalize a flexible universe whose lower bound would otherwise be chosen as `Set`. Ordinary minimization and constraints from the term still apply. In particular, changing the flag can cause two occurrences to share a level. Inspect the discharged declaration to find out what a caller can instantiate. [Project setting](../Foundation/BasicTypes.v) · [Rocq 9.1.1 universe reference](https://github.com/rocq-prover/rocq/blob/V9.1.1/doc/sphinx/addendum/universe-polymorphism.rst)
+The cumulative foundation through `Foundation/Equality.v` has a reviewed universe interface. Later foundations and mathematical developments use ordinary polymorphic declarations and applications. Rocq infers levels for types, proofs and applications of the equality primitives. Name a level when it expresses part of the mathematics or when a specific client or generator needs it. HoTTM exports `Set Universe Polymorphism` and `Unset Universe Minimization ToSet`. [Project settings](../Foundation/BasicTypes.v) · [Equality](../Foundation/Equality.v)
 
-## Choosing the interface
+## When an explicit level carries information
 
-1. Identify the mathematical levels first. A type and its propositional truncation may live in different universes. The members of a concrete finite indexing set may genuinely live in `Set`.
-2. Start with the project default. Name the independent levels at the declaration or section where they enter the mathematics. For example, `PropTrunc_rec` names its generator, target and truncation universes. Its upper bound can be instantiated by a caller. `merely` allows the result to be a proposition in a larger universe than its carrier.
-3. Compare both settings at the same source and dependencies. Use `Set Printing Universes.` and `About` after section discharge. Exercise strictly ordered inputs, both orderings where appropriate, and conversion on variables as well as constructors. Generated declarations and implicit arguments are part of the interface. Replay the same clients on the finished library after changing any imported universe interface.
-4. Keep a local exception when a real client loses a meaningful universe instance, a small model acquires many incidental levels, or generated small-sort schemes benefit throughout. Give the scope and the affected declaration in a source comment. For an ordinary proof, prefer a short local scope to repeated instances of large dependent interfaces.
-5. Measure performance claims with the same Rocq and build flags. Compare full clean builds, individual compilation times and object sizes separately. A change in context length need not have a measurable effect on compilation time or even the same sign as the change in object size.
+| Boundary | Reason |
+| --- | --- |
+| Sort-polymorphic elimination | The square and cube eliminators distinguish `Type`, `Prop`, `SProp` and the small recursor. An ordinary `Type` binder cannot express this choice. The motive may live strictly above or below the carrier. [Squares](../Foundation/EqualitySquare.v) · [Cubes](../Foundation/EqualityCube.v) |
+| Displayed paths and higher cells | The universe containing the transport need only bound the base and fiber. The action on the base path must compute at the base instance for the open whiskering comparison. The dependent square and cube have independently sized bases and fibers. [Projection lifts](../Foundation/EqualityAlgebra.v) · [Displayed composition](../Foundation/DiagramLifts.v) · [Strictly ordered clients](../Tests/Integration/PrimitiveElimination.v) |
+| Quivers and their realizations | The equivalence between indexed and total quiver presentations uses the same chosen object and arrow levels on both sides. A primitive realization has to contain its generating arrows, even though its point constructor stores only vertices. Its dependent path computation must also accommodate the motive. Quiver descent distinguishes the vertex family from the universe of the realization. [Presentations](../Foundation/Equivalence.v) · [Primitive realization](../Foundation/FreeEqGrpd.v) · [Descent](../Mathematics/QuiverRealizations.v) |
+| Small representatives and univalence | `Small X` asks for a representative in a specified universe. Local smallness iterates that condition independently of the universe of its depth. Transporting a family indexed by a universe of types requires a common universe for its indices. [Small types](../Mathematics/SmallTypes.v) · [Univalent families](../Mathematics/UnivalentFamilies.v) |
+| Classical principles | The excluded-middle axiom quantifies over every instance of its specification, including independently sized negations. Inferring the axiom from an unconstrained use of `LEM` can identify these levels. [Logic](../Foundation/Logic.v) · [Closed clients](../Tests/Integration/MathematicalStructures.v) |
+| Generated and external interfaces | The HIT generator chooses the level that contains the stored label telescopes. Predicate and Trocq companion generation read the source declaration's discharged context. The vendored relational backend also specifies bounds for independent data and witnesses, including transfer into smaller targets. [HIT generator](../Infra/TrocqHITTranslation.v) · [Predicate generation](../Infra/plugin/derive_inductive_predicates.ml) · [Trocq clients](../Tests/Trocq) |
+| Finite enumerations and concrete rings | Counts and their finite index type share the carrier's chosen universe. The two free auxiliary levels in propositional truncation are fixed there for the uniformly small finiteness and cardinal descriptions. The cyclic subgroup is taken at the ambient group's size. The concrete integer and residue rings retain their original small carrier interface. The residue ring shares one instantiation of its transparent laws across uses. [Finite cardinality](../FermatLittleTheorem.v) · [Integer arithmetic](../FundamentalTheoremOfArithmetic.v) |
+
+A transparent proof can be sensitive to universe choices on *open* paths even when both versions compute on reflexivity. Check the intended type and the open computation. Use `Set Printing Universes` and `About` after section discharge. A closed client with `i < j` rejects an accidental identification that a use at `Set` would accept. [Kernel and computation tests](../Tests/Integration)
 
 ## Indices and fibres
 
-For a hom-family $H : A \to A \to \mathcal U_h$ with $A : \mathcal U_o$, the level $o$ bounds the object type and $h$ bounds each hom-type. In `Category@{o h}` a fixed pair of objects can index a small hom even when all objects together form a larger type. The total type of arrows $\sum_{a,b:A} H(a,b)$ stores the objects as well. Accordingly, `total_quiver@{o h s}` asks for $o \leq s$ and $h \leq s$. This concerns size. A hom being a set is a condition on its equalities. [Indexed quivers](../Foundation/Quiver.v) · [Categories](../Foundation/Categories.v)
-
-Rocq’s `-indices-matter` makes the types of inductive indices contribute to the universe of each fibre. For example, an edgeless quiver can have arbitrarily many objects and an empty, small hom at every pair.
+A category's object type and each of its hom-types have independent sizes. A total arrow stores the two objects and a hom, so its type must accommodate all three. HoTTM retains Rocq's default behavior for inductive indices. For example, the following empty family admits a small fiber over a large index type.
 
 ```coq
 Inductive NoArrow@{o h |} (A : Type@{o}) : A → A → Type@{h} := .
 ```
 
-With HoTTM’s default, Rocq accepts this closed universe context. With `-indices-matter`, the same declaration requires $o \leq h$, ruling out a small fibre over a large index type. HoTTM keeps the default and states the bounds required by each presentation. Its native equality on a type at level $u$ takes values at $u$, so the edgeless quiver example makes no resizing claim about identity types. This typing flag governs inductive declarations. `Universe Minimization ToSet` separately governs flexible levels during elaboration. [Native equality](../Foundation/Equality.v) · [Rocq 9.1.1, correctness rules for inductive types](https://rocq-prover.org/doc/V9.1.1/refman/language/core/inductive.html)
+With `-indices-matter`, the same declaration requires `o <= h`. The library does not enable that flag. [Quivers](../Foundation/Quiver.v) · [Inductive types in Rocq 9.1.1](https://rocq-prover.org/doc/V9.1.1/refman/language/core/inductive.html)
 
-## Results from the library
+## Representative contexts
 
-Twenty-one of the 26 HoTTM source files with a local enabling command now use the default throughout. Five files retain their existing scope. The HIT command also emits one documented setting inside each generated module.
+| Declaration | Before | Inferred interface |
+| --- | --- | --- |
+| `function_graph` | Two independent levels and no inequalities | The same two levels. The witness remains native equality in the codomain. |
+| `Relation A B` and `RelatedPair R` | The presentation uses a common carrier level | The two endpoint types and the relation witnesses can each have their own level. The total pair fits in their maximum. |
+| `Category` and `funext_equiv` | Two independent category levels, four extensionality levels and three bounds | These contexts survive inference. |
+| `TypeSequence.cocone` and `TypeSequence.rect` | One and three levels respectively | Three and six levels. The natural-number index and the stage fibers can be chosen independently and still fit in a common colimit. |
+| `DependentEqualityCube` | Independent base and fiber, both below a lift universe | The same two inequalities. Both strict orderings are exercised by closed clients. |
 
-| Retained scope | What the experiment establishes |
-| --- | --- |
-| `Equality.v`, section `Identity` | The generated `eq_rec` has one universe. Removing the option adds a proof level. The original audit measured the same contexts and terms for its other 58 declarations. The dependent operations now follow the projection-lift construction. [Equality](../Foundation/Equality.v) |
-| Generated HIT modules | Across the five standard HITs, disabling the setting changes 18 of 120 kernel names and introduces 26 auxiliary levels. The differences concern the `Prop` induction rules and their computation rules. The type-valued recursors still support motives above and below the carrier. [Generator](../Infra/plugin/hit_declare.ml) · [Closed clients](../Tests/HIT/Universes.v) |
-| `FundamentalTheoremOfArithmetic.v` and its earlier version in Git history | The balance tactic and the addition it recognizes must agree on their universe instances. Removing the switch breaks `integer_add_assoc`. Pinning only the notation and the quoted addition at `Set` moves the failure further into the earlier development. [Arithmetic](../FundamentalTheoremOfArithmetic.v) · [Earlier development](https://github.com/hbshim/HoTTM/blob/b926ed40745e9ae8170380d27f7590423bcecd74/FundamentalTheoremOfArithmetic_bak.v) |
-| `FermatLittleTheorem.v` | The single-universe `Enumeration` of a type by `Fin n` does not elaborate as written without the option. Making the small Sigma and finite index explicit restores that declaration, but entails a much more expensive file-wide experiment. [is_finite enumerations](../FermatLittleTheorem.v) |
-| `ProjectionExample.v` | This counterexample uses the natural numbers at `Set`. Without the setting `natural_set` grows from 1 level and 1 constraint to 15 and 13. Across the file the increase is 208 levels and 167 constraints. [Concrete projection](../Mathematics/Topology/ProjectionExample.v) |
+Auxiliary proof parameters can grow. Use a typed application such as `SetQuotient R` whenever the mathematics specifies only representatives, witnesses and the result. The executable manual shows both inferred applications and closed checks. Earlier context counts and timings refer to the versions measured there. [Manual](HoTTM-manual.md#universes) · [Earlier measurements](https://github.com/hbshim/HoTTM/blob/2ddf95b3043573c4a9eac74cba7cfff580b02470/docs/universe-minimization.md)
 
-On the original dependencies, dropping the setting in the topology operators, subspaces, products and quotient maps rejected clients at strictly ordered universes. Rerunning the same clients after revising their dependencies changed the decision. All 93 kernel entries in the operators and all 19 in subspaces agreed with and without the candidate local scopes. For product projections, binding `T := product_topology S` once lets the subbasis index and the witnesses of openness have different levels. In the quotient-map criteria, explicit levels distinguish the witness of surjectivity from the topology witnesses. The closed-map proof can instantiate the foundational double-negation theorem at the membership universe. The open and closed criteria support different strict orderings. [Products](../Mathematics/Topology/Products.v) · [Quotient maps](../Mathematics/Topology/Quotients.v) · [Ordered-universe clients](../Tests/Integration/GeneralTopology.v)
+## Arithmetic normalization
 
-For the type-sequence foundation (then `Sequential.v`), Rocq checked all 25 transparent functions against the opposite setting by reflexivity at the original instances. For `Propositions.v`, all 19 kernel entries were unchanged in the same-source comparison. The topology regressions exhibit a carrier with membership strictly above `Set`, a union indexed below membership, and a neighborhood base whose mere inhabitant is formed at a higher level. [Sequential colimits](../Foundation/TypeSequence.v) · [Topology clients](../Tests/Integration/GeneralTopology.v)
+Rocq infers `Nat.add@{i j} : Nat@{i} → Nat@{j} → Nat@{j}` without an inequality between the two levels. The natural-number type has irrelevant universe variance. Open additions can be judgmentally equal across different instances. The following example runs the old occurrence primitive directly and then uses the public rewrite tactic.
 
-| Exported declaration | Original levels / constraints | Revised levels / constraints | Meaning |
-| --- | ---: | ---: | --- |
-| `TypeSequence.cocone` | 1 / 0 | 1 / 0 | The diagram and colimit share the specified level. |
-| `TypeSequence.rect` | 3 / 2 | 3 / 2 | Carrier and motive have a common upper bound. |
-| `PropTrunc_rec` | 4 / 4 | 4 / 3 | Keeps a separately chosen truncation level and the former upper bound. |
-| `PropTrunc_ump` | 7 / 9 | 7 / 8 | The recursor can use the already available level of its function space. |
-| `merely` | 3 / 3 | 3 / 2 | The proof bound need only exceed the input level. |
-| `SetTrunc_rec` | 7 / 7 | 7 / 6 | The set reflection may live above its generators. |
-| `Quotient.rec` | 9 / 9 | 8 / 7 | Removes an auxiliary level while the relation, carrier, quotient and target retain their roles. |
-| `ClosureOperator` | 5 / 6 | 6 / 6 | The additional parameter generalizes subset membership. |
+```coq
+From HoTTM Require Import Foundation FundamentalTheoremOfArithmetic.
 
-Counts are kernel universe binders and stored constraints, including explicit floors against `Set`. The source-level regression tests witness what those counts mean. [Truncation checks](../Tests/Integration/HigherInductives.v) · [Topology checks](../Tests/Integration/GeneralTopology.v)
+(* The abstraction used by the old tactic, restricted to the first match. *)
+Ltac2 Notation "pattern_source" p(constr) :=
+  let (src, _) := SyntheticRewrite.endpoints p in
+  let _ := Std.eval_pattern [(src, Std.OnlyOccurrences [1])] (Control.goal ()) in ().
 
-In matched clean builds of the categorical revision before and after the policy change, the same 99 project `.vo` files totaled 84,321,511 and 84,336,744 bytes, including the new regressions. Five alternating recompilations per variant, following a warm-up, gave median wall times of 0.270 and 0.280 seconds for sequential colimits, 0.441 and 0.421 seconds for the topology operators, and 1.652 and 2.045 seconds for indexed products. The corresponding product CPU medians were 1.617 and 1.895 seconds. These workstation timings include concurrent activity. The revised product file took longer in this comparison and supports the independent index at both projection theorems. The other files give no consistent performance ordering for the two policies.
+Section MixedLevels.
+  Universes i j t. Constraint Set < i, i < j, j < t.
+  Context (a b c : Nat.Nat@{t}).
+  Local Infix "⊕" := (Nat.add@{t t}) (at level 50, left associativity).
+  Local Infix "⊞" := (Nat.add@{i j}) (at level 50, left associativity).
+
+  Goal (a ⊕ b) ⊞ c = a ⊞ (b ⊕ c).
+    Fail pattern_source (add_assoc a b c).
+    exact (add_assoc a b c).
+  Defined.
+
+  Goal (a ⊕ b) ⊞ c = a ⊞ (b ⊕ c).
+    rewrite (add_assoc a b c).
+    exact (refl _).
+  Defined.
+End MixedLevels.
+```
+
+The direct proof and the rewrite consume the same associativity law. For the nested additions, structural matching demands that one lemma level equal both the inner level `t` and the outer level `i`. The original kernel universe graph already admits conversion of the two endpoints. The general matcher uses that conversion while preserving occurrence numbering and dependent motives. Arithmetic uses the ordinary rewrite notation for its ring laws. [Occurrence matcher and constraints](trocq-architecture.md) · [Normalizer and strictly ordered tests](../FundamentalTheoremOfArithmetic.v) · [General rewrite regressions](../Tests/Integration/SyntheticRewrite.v)

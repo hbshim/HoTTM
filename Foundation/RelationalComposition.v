@@ -110,17 +110,17 @@ End QuotientKernel.
 
 (** Comparability of a binary relation. Each disjunction asserts mere
     existence of an alternative. Semiconnexity also admits equality. *)
-Prod Inductive SemiconnexRelation@{a r s | a <= s, r <= s} {A : Type@{a}} := {
-  relation : EndoRelation@{a r} A;
-  witness : ∏ x y : A, PropTrunc@{s} (Sum@{s} (Sum@{r} (relation x y) (relation y x)) (eq@{a} x y))
+Prod Inductive SemiconnexRelation {A : Type} := {
+  relation : EndoRelation A;
+  witness : ∏ x y : A, PropTrunc (Sum (Sum (relation x y) (relation y x)) (eq x y))
 }.
 Arguments SemiconnexRelation.Build_SemiconnexRelation {A} _ _.
 Arguments SemiconnexRelation.relation_pred {A} _.
 Arguments SemiconnexRelation.pred {A} _.
 
-Prod Inductive ConnexRelation@{a r |} {A : Type@{a}} := {
-  relation : EndoRelation@{a r} A;
-  witness : ∏ x y : A, PropTrunc@{r} (Sum@{r} (relation x y) (relation y x))
+Prod Inductive ConnexRelation {A : Type} := {
+  relation : EndoRelation A;
+  witness : ∏ x y : A, PropTrunc (Sum (relation x y) (relation y x))
 }.
 Arguments ConnexRelation.Build_ConnexRelation {A} _ _.
 Arguments ConnexRelation.relation_pred {A} _.
@@ -231,9 +231,9 @@ Defined.
 
 (** Positive cotransitivity tests every intermediate point. Negative
     transitivity is the existing transitivity predicate on the complement. *)
-Prod Inductive CotransitiveRelation@{a r |} {A : Type@{a}} := {
-  relation : EndoRelation@{a r} A;
-  witness : ∏ x y z : A, relation x z → PropTrunc@{r} (Sum@{r} (relation x y) (relation y z))
+Prod Inductive CotransitiveRelation {A : Type} := {
+  relation : EndoRelation A;
+  witness : ∏ x y z : A, relation x z → PropTrunc (Sum (relation x y) (relation y z))
 }.
 Arguments CotransitiveRelation.Build_CotransitiveRelation {A} _ _.
 Arguments CotransitiveRelation.relation_pred {A} _.

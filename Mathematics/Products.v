@@ -199,7 +199,7 @@ Defined.
 
 Definition prod_unit_l (A : Type) : (1 × A) ≃ A := equiv_compose (prod_swap_equiv _ _) (prod_unit_r A).
 
-Fixpoint truncated_product (n : trunc_index@{Set}) : ∏ A B, truncated n A → truncated n B → truncated n (A × B) :=
+Fixpoint truncated_product (n : trunc_index) : ∏ A B, truncated n A → truncated n B → truncated n (A × B) :=
   match n with
   | minus_two => λ A B (x : is_contractible A) (y : is_contractible B) ↦
     @Sig.pair _ (λ z : A × B ↦ ∏ w, z=w) (x.1,y.1)
@@ -235,6 +235,6 @@ Proof.
       (ap (λ r : g b=d ↦ {| Fiber.point := b; Fiber.eq := r |} : Fiber.Fiber g d) (ap_pr2_pair_eq p q))).
 Defined.
 
-Definition truncated_product_map {A B C D} (n : trunc_index@{Set}) (f : A → C) (g : B → D)
+Definition truncated_product_map {A B C D} (n : trunc_index) (f : A → C) (g : B → D)
   (h : truncated_map n f) (k : truncated_map n g) : truncated_map n (product_map f g) :=
   λ y ↦ truncated_equiv n (equiv_inverse (fiber_product_map f g y)) (truncated_product n _ _ (h y.1) (k y.2)).

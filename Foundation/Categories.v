@@ -4,8 +4,8 @@ Local Open Scope eq_scope.
 (** Objects live in o and hom-types in h. The unit and associativity laws
     are specified equalities. Sethood of hom-types and further coherence
     can be required separately when a construction uses them. *)
-Prod Inductive Category@{o h |} := {
-  quiver :> IndexedQuiver@{o h};
+Prod Inductive Category := {
+  quiver :> IndexedQuiver;
   identity : ∏ x : quiver, IndexedQuiver.hom quiver x x;
   compose : ∏ {x y z : quiver}, IndexedQuiver.hom quiver y z → IndexedQuiver.hom quiver x y → IndexedQuiver.hom quiver x z;
   left_unit : ∏ {x y} (f : IndexedQuiver.hom quiver x y), compose (identity y) f = f;
@@ -18,8 +18,8 @@ Arguments Category.left_unit _ {x y} _.
 Arguments Category.right_unit _ {x y} _.
 Arguments Category.assoc _ {a b c d} _ _ _.
 
-Prod Inductive Groupoid@{o h |} := {
-  category :> Category@{o h};
+Prod Inductive Groupoid := {
+  category :> Category;
   inverse : ∏ {a b : category}, IndexedQuiver.hom category a b → IndexedQuiver.hom category b a;
   left_inverse : ∏ {a b} (f : IndexedQuiver.hom category a b),
     Category.compose category (inverse f) f = Category.identity category a;

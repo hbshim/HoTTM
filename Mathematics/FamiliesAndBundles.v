@@ -25,8 +25,8 @@ Proof.
   - intros [P h]. exact (refl _).
 Defined.
 
-Prod Inductive Bundle@{i |} (B : Type@{i}) := {
-  total : Type@{i};
+Prod Inductive Bundle (B : Type) := {
+  total : Type;
   projection : total → B
 }.
 Export Bundle (Bundle(..)).
@@ -44,8 +44,8 @@ Proof.
   exact (ap (Build_Bundle B _ ) q).
 Defined.
 
-Prod Inductive PointedBundle@{i |} (B : Type@{i}) (b : B) := {
-  total : Type@{i};
+Prod Inductive PointedBundle (B : Type) (b : B) := {
+  total : Type;
   projection : total → B;
   point : total;
   point_over : projection point = b
@@ -59,17 +59,17 @@ Arguments PointedBundle.point_over {B b} _.
 Definition forget_bundle_point {B : Type} {b : B} (r : PointedBundle B b) : Bundle B :=
   Build_Bundle B (PointedBundle.total r) (PointedBundle.projection r).
 
-Definition family_bundle@{i |} {B : Type@{i}} (P : B → Type@{i}) : Bundle@{i} B :=
+Definition family_bundle {B : Type} (P : B → Type) : Bundle B :=
   {| Bundle.total := ∑ b : B, P b; Bundle.projection := @Sig.pr1 B P |}.
 
-Definition bundle_family@{i |} {B : Type@{i}} (s : Bundle@{i} B) (b : B) : Type@{i} :=
+Definition bundle_family {B : Type} (s : Bundle B) (b : B) : Type :=
   Fiber.Fiber (Bundle.projection s) b.
 
 Definition bundle_fiber_point {B : Type} {b : B} (r : PointedBundle B b) :
   bundle_family (forget_bundle_point r) b :=
   {| Fiber.point := PointedBundle.point r; Fiber.eq := PointedBundle.point_over r |}.
 
-Definition family_bundle_equiv@{i +} (B : Type@{i}) : (B → Type@{i}) ≃ Bundle@{i} B.
+Definition family_bundle_equiv (B : Type) : (B → Type) ≃ Bundle B.
 Proof.
   equiv_from_qinv.
   refine '{| QuasiInvertibleMap.map := @family_bundle B; QuasiInvertibleMap.inverse := @bundle_family B;

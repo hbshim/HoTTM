@@ -7,9 +7,9 @@ Definition descent_edge_levels@{o a f h k | o <= h, a <= h, h <= k, f < k} :=
   @QuiverRealizations.transport_edge@{o a f h k f f f}.
 
 Definition domain_elimination_levels@{a m t k h | a <= k, m <= k, k <= t, t < h} :=
-  @IdentityFamilies.eq_dom_rect_equiv@{a m t k h}.
+  @IdentityFamilies.eq_dom_rect_equiv@{a m t k h h}.
 Definition codomain_elimination_levels@{a m t k h d | a <= k, m <= k, k <= t, t < h, m < d, a <= d} :=
-  @IdentityFamilies.eq_cod_rect_equiv@{a m t k h d}.
+  @IdentityFamilies.eq_cod_rect_equiv@{a m t k h h d}.
 
 Section Transport.
   Context {A : Type} (P : A → Type) (x : A) (u v : P x) (q : u = v).
@@ -36,11 +36,11 @@ Example count_successor@{i j |} (k : trunc_index@{i}) :
 Definition locally_small_independent@{i j h d | i < h, j <= h} := locally_small@{i j h d}.
 Definition locally_small_large_depth@{i j h d | i < h, j <= h, h < d} := locally_small@{i j h d}.
 Definition locally_small_small_depth@{i j h d | i < h, j <= h, d < i} := locally_small@{i j h d}.
-Definition small_sigma_levels@{i j h | i <= h, j <= h} := @small_sigma@{i j h}.
+Definition small_sigma_levels@{i j h | i <= h, j <= h} := @small_sigma@{i j h h h}.
 
-Definition iterate_large_index@{i j | j < i} := @iterate_stage@{i j i}.
-Definition iterate_large_fiber@{i j | i < j} := @iterate_stage@{i j j}.
-Definition iterate_separate@{i j h | i <= h, j <= h} := @iterate_stage@{i j h}.
+Definition iterate_large_index@{i j | j < i} := @iterate_stage@{i j i i}.
+Definition iterate_large_fiber@{i j | i < j} := @iterate_stage@{i j j i}.
+Definition iterate_separate@{i j h | i <= h, j <= h} := @iterate_stage@{i j h i}.
 Definition addition_larger_left@{i j | j < i} := nat_add@{i j}.
 Definition addition_larger_right@{i j | i < j} := nat_add@{i j}.
 Example addition_on_zero@{i j |} (m : Nat@{j}) : nat_add@{i j} Nat.zero m = m := refl _.
@@ -60,9 +60,9 @@ Section Iteration.
   Constraint i <= h. Constraint j <= h.
   Context {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ n)).
   Context (s : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}).
-  Example iterate_zero : iterate_stage@{i j h} step s Nat.zero = s := refl _.
-  Example iterate_succ : iterate_stage@{i j h} step s (Nat.succ k) =
-    TypeSequence.F@{h} X step (iterate_stage@{i j h} step s k) := refl _.
+  Example iterate_zero : iterate_stage@{i j h i} step s Nat.zero = s := refl _.
+  Example iterate_succ : iterate_stage@{i j h i} step s (Nat.succ k) =
+    TypeSequence.F@{i j h} X step (iterate_stage@{i j h i} step s k) := refl _.
 End Iteration.
 
 Section CubicalBoundary.
@@ -80,8 +80,21 @@ Example circle_loop_is_propositional (B : Type) (b : B) (p : b=b) :
 Fail Definition circle_loop_is_judgmental (B : Type) (b : B) (p : b=b) :
   ap (circle_map_of_loop B (b,p)) Circle.loop = p := refl _.
 
-Definition initial_stage_at_fiber@{i j h | i <= h, j <= h} := @iterate_initial_stage@{i j h j}.
-Definition initial_stage_at_total@{i j h | i <= h, j <= h} := @iterate_initial_stage@{i j h h}.
+Section InitialStage.
+  Universes i j t h.
+  Constraint i <= h, j <= t, t <= h.
+  Context {X : Nat.Nat@{i} → Type@{j}} (s : ∏ n, X n → X (Nat.succ n))
+    (a : X Nat.zero) (k : Nat.Nat@{i}).
+  Definition initial_stage_at_fiber :
+    iterate_stage@{i j h i} s (Nat.zero,a) k = (k,iterate_from_zero s a k) :=
+    iterate_initial_stage s a k.
+  Definition initial_stage_at_intermediate :
+    iterate_stage@{i t h i} s (Nat.zero,a) k = (k,iterate_from_zero s a k) :=
+    iterate_initial_stage s a k.
+  Definition initial_stage_at_total :
+    iterate_stage@{i h h i} s (Nat.zero,a) k = (k,iterate_from_zero s a k) :=
+    iterate_initial_stage s a k.
+End InitialStage.
 
 From HoTTM.Mathematics Require Import Products DecidablePropositions.
 Section ProductDecisions.

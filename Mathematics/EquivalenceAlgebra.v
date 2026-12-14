@@ -104,8 +104,8 @@ Definition equiv_move_right {A B : Type} (e : A ≃ B) {a : A} {b : B} :
   (λ p ↦ ((Equiv.counit e b)⁻¹ · ap (Equiv.map e) p)%_eq,
    λ q ↦ (ap (Equiv.inverse e) q · (Equiv.unit e a)⁻¹)%_eq).
 
-Definition equiv_contr_contr@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j}}
-  (c : is_contractible A) (d : is_contractible B) : Equiv@{i j k} A B.
+Definition equiv_contr_contr {A : Type} {B : Type}
+  (c : is_contractible A) (d : is_contractible B) : Equiv A B.
 Proof.
   refine '{| Equiv.map := λ _ ↦ d.1; Equiv.inverse := λ _ ↦ c.1;
              Equiv.unit := λ x ↦ (c.2 x)⁻¹%_eq; Equiv.counit := d.2; Equiv.right_coherence := _ |}.

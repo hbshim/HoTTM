@@ -1,26 +1,24 @@
 From HoTTM.Foundation Require Export TypeSequence.
-Local Notation N := Nat.Nat@{Set}.
-Local Notation S := Nat.succ@{Set}.
-Local Notation O := Nat.zero@{Set}.
+Local Notation N := Nat.Nat.
+Local Notation S := Nat.succ.
+Local Notation O := Nat.zero.
 
 (* The one-step truncation freely connects every pair of old points. *)
 Section Construction.
 
-  Universe u.
+  Context (A : Type).
 
-  Context (A : Type@{u}).
-
-  Fixpoint approximation (n : N) : Type@{u} :=
+  Fixpoint approximation (n : N) : Type :=
     match n with
     | Nat.zero => A
     | Nat.succ k =>
-        FreeEqGrpdRel@{u u Set} (approximation k) (λ _ _ ↦ One.One@{Set})
+        FreeEqGrpdRel (approximation k) (λ _ _ ↦ One.One)
     end.
 
   Local Definition step n : approximation n → approximation (S n) :=
-    @FreeEqGrpdRel.obj@{u u Set} _ _.
+    @FreeEqGrpdRel.obj _ _.
 
-  Definition PropTrunc : Type@{u} :=
+  Definition PropTrunc : Type :=
     TypeSequence.colimit approximation step.
 
   Definition ptr (a : A) : PropTrunc :=
@@ -53,7 +51,7 @@ Section Construction.
 
   Local Definition from_witness (a:A) : (is_contractible PropTrunc) :=
     TypeSequence.contract_null_sequence step (lift_point a)
-      (λ n x ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make@{u u} _ _ x (lift_point a n) One.pt@{Set})).
+      (λ n x ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make _ _ x (lift_point a n) One.pt)).
 
   Definition prop_trunc_is_prop (x y: PropTrunc): (x = y) :=
     let d := PropTrunc_rect (λ _ ↦ is_contractible PropTrunc)
@@ -68,8 +66,8 @@ Arguments PropTrunc_rect {A} P h f z.
 Arguments prop_trunc_is_prop {A} x y.
 
 (** The truncation may be formed above the universe of its generators. *)
-Definition PropTrunc_rec@{a b t +} {A: Type@{a}} {B: Type@{b}}
-  (h: ∏ (x y: B), x = y) (f : A → B): (PropTrunc@{t} A → B) :=
+Definition PropTrunc_rec {A: Type} {B: Type}
+  (h: ∏ (x y: B), x = y) (f : A → B): (PropTrunc A → B) :=
     PropTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.
 
 Prod Inductive MerelyDenseRelation {A : Type} := {
@@ -111,15 +109,15 @@ Proof.
   - intros empty x z w. exact (empty x z).
 Defined.
 
-Definition PropTrunc_ump@{a b l r h t +} {A: Type@{a}} {B: Type@{b}}
-  (prop: ∏ (x y:B), x = y) : Equiv@{l r h} (PropTrunc@{t} A → B) (A → B) :=
+Definition PropTrunc_ump {A: Type} {B: Type}
+  (prop: ∏ (x y:B), x = y) : Equiv (PropTrunc A → B) (A → B) :=
   quasi_invertible_map_to_equiv {|
       QuasiInvertibleMap.map := λ k a ↦ k (ptr a);
-      QuasiInvertibleMap.inverse := @PropTrunc_rec@{a b t l} A B prop;
+      QuasiInvertibleMap.inverse := @PropTrunc_rec A B prop;
       QuasiInvertibleMap.unit := λ k ↦
                     funext_equiv _ _ (λ z ↦
                                         prop (k z)
-                                        (@PropTrunc_rec@{a b t l} A B prop
+                                        (@PropTrunc_rec A B prop
                                            (λ a ↦ k (ptr a)) z));
       QuasiInvertibleMap.counit := λ f ↦ refl f
     |}.

@@ -86,7 +86,7 @@ End Conversions.
 
 Example idtoequiv_open@{u h | u < h} {A B : Type@{u}}
   (p : @Equality.eq@{h} Type@{u} A B) :
-  idtoequiv@{u h} p =
+  idtoequiv@{u u h} p =
   eq_rect@{h u} Type@{u} (fun X Y _ => X ≃ Y) id_equiv A B p := refl _.
 
 Example weak_funext_universes@{i j k c t | i <= k, j <= k, k <= c, k < t}

@@ -11,10 +11,10 @@ Prod Inductive HProp := {
 Notation is_prop := HProp.pred.
 Export HProp (HProp_rect, HProp_rec, HProp_ind, HProp_sind).
 
-Theorem prop_valued_pi_is_prop@{i j k u | i <= k, j <= k, k < u}
-  {X : Type@{i}} {P : X → Type@{j}} (h : ∏ x, is_prop (P x)) : is_prop (∏ x, P x).
+Theorem prop_valued_pi_is_prop
+  {X : Type} {P : X → Type} (h : ∏ x, is_prop (P x)) : is_prop (∏ x, P x).
 Proof.
-  intros f g. rewrite <- (funext@{i j k u} f g). exact (λ x ↦ h x (f x) (g x)).
+  intros f g. rewrite <- (funext f g). exact (λ x ↦ h x (f x) (g x)).
 Defined.
 
 Definition contractible_type_prop (A : ContractibleType) : HProp :=
@@ -31,10 +31,10 @@ Proof.
   exact (HProp.witness (contractible_type_prop (@equality_in_contractible_type (Build_ContractibleType A x (h x)) x y)) _ _).
 Defined.
 
-Univalence Definition iff_hprop_eq@{a b t s +}
-  (A : HProp@{a}) (B : HProp@{b}) (d : A ↔ B) : HProp.carrier A = HProp.carrier B :> Type@{t}.
+Univalence Definition iff_hprop_eq
+  (A : HProp) (B : HProp) (d : A ↔ B) : HProp.carrier A = HProp.carrier B :> Type.
 Proof.
-  apply ua@{t b s}. equiv_from_qinv.
+  apply ua. equiv_from_qinv.
   exact {| QuasiInvertibleMap.map := d.1; QuasiInvertibleMap.inverse := d.2;
            QuasiInvertibleMap.unit := λ x ↦ HProp.witness A x _;
            QuasiInvertibleMap.counit := λ y ↦ HProp.witness B _ y |}.
@@ -267,9 +267,9 @@ Definition DNE := ∏ (P:HProp), (¬ ¬ P) → P.
 
 (* Use the decision at the universe of the inner negation. The two
    negations may have different empty types and different carrier levels. *)
-Definition dne@{p nn zn hnn hzn n z hn hz} : DNE@{p nn zn hnn hzn n z hn hz}.
+Definition dne : DNE.
 Proof.
-  intro P. elim (lem@{p n n z hn n hn hz} P) using Sum.Sum_rect@{n nn}.
+  intro P. elim (lem P) using Sum.Sum_rect.
   - intros a _. exact a.
   - intros na nna. elim (nna na) using Zero_rect.
 Defined.

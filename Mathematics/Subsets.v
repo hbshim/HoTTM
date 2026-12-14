@@ -2,7 +2,7 @@
 From HoTTM.Mathematics Require Export Propositions.
 From HoTTM.Mathematics Require Import MapRelations SetsAndEmbeddings.
 
-Definition Subset@{x p |} (X : Type@{x}) := X → HProp@{p}.
+Definition Subset (X : Type) := X → HProp.
 
 Definition subset_classifier_set : is_set HProp.
 Proof.

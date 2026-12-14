@@ -6,27 +6,28 @@ Definition free_eq_grpd_levels@{o a h | o <= h, a <= h} := @FreeEqGrpd@{o a h}.
 Fail Definition free_large_arrows@{h a | h < a} := @FreeEqGrpd@{h a h}.
 Definition realization_mor_levels@{v e h | v <= h, e <= h} := @FreeEqGrpd.mor@{v e h}.
 Definition realization_compt_levels@{v e h m k | v <= h, e <= h, h <= k, m <= k} := @FreeEqGrpd_compt1@{v e h m k}.
-Definition flat_pair_levels@{u h | u <= h} := @RelatedPair@{u h}.
+Definition flat_pair_levels@{u h | u <= h}
+  {A B : Type@{u}} (R : A → B → Type@{u}) : Type@{h} := RelatedPair R.
 Definition flat_witness_levels@{o a h | o <= h, a <= h}
   (A : Type@{o}) (R : EndoRelation@{o a} A) : Type@{h} := EndoRelatedPair@{h h} R.
-Definition fixed_witness_levels@{u h | u <= h}
-  (A : Type@{u}) (R : EndoRelation@{u u} A) (x y : A) :
-  EndoRelatedPair.pred@{u h} A R x y → R x y := λ w ↦ w.
+Definition fixed_witness_levels@{u h |}
+  (A : Type@{u}) (R : EndoRelation@{u h} A) (x y : A) :
+  EndoRelatedPair.pred A R x y → R x y := λ w ↦ w.
 Definition heterogeneous_pair_levels@{a b w h | a <= h, b <= h, w <= h}
   (A : Type@{a}) (B : Type@{b}) (R : A → B → Type@{w}) : Type@{h} :=
-  RelatedPair@{h h} R.
+  RelatedPair R.
 Definition quiver_rec_above@{o a h m | o <= h, a <= h, h < m} := @FreeEqGrpd_rec@{o a h m m}.
 Definition quiver_rec_below@{o a h m | o <= h, a <= h, m < h} := @FreeEqGrpd_comp1@{o a h m h}.
 Definition relation_rec_above@{h o a m | o <= h, a <= h, h < m} := @FreeEqGrpdRel_rec@{h o a m m}.
 Definition relation_rec_below@{h o a m | o <= h, a <= h, m < h} := @FreeEqGrpdRel_comp1@{h o a m h}.
 
 (* The diagram, indices and colimit share u. The motive may live independently. *)
-Definition seq_incl_levels@{u |} := @TypeSequence.incl@{u}.
-Definition seq_cocone_levels@{u |} := @TypeSequence.cocone@{u}.
-Definition seq_rect_levels@{u m k | u <= k, m <= k} := @TypeSequence.rect@{u m k}.
+Definition seq_incl_levels@{u |} := @TypeSequence.incl@{u u u}.
+Definition seq_cocone_levels@{u |} := @TypeSequence.cocone@{u u u}.
+Definition seq_rect_levels@{u m k | u <= k, m <= k} := @TypeSequence.rect@{u u u m k u}.
 Definition seq_rec_above@{u m | u < m} := @TypeSequence.rec_beta_cocone@{u m m}.
 Definition seq_rec_below@{u m | m < u} := @TypeSequence.rec_beta_cocone@{u m u}.
-Definition seq_cocone_beta_levels@{u m k | u <= k, m <= k} := @TypeSequence.rect_beta_cocone@{u m k}.
+Definition seq_cocone_beta_levels@{u m k | u <= k, m <= k} := @TypeSequence.rect_beta_cocone@{u u u m k u}.
 
 Section SequentialLevels.
   Universes s h.
@@ -35,11 +36,11 @@ Section SequentialLevels.
 
   Definition seq_contraction_above (a : ∏ n, X n)
     (null : ∏ n x, step n x = a (Nat.succ n)) :
-    Homotopy.is_contractible@{h} (TypeSequence.colimit@{h} X step) :=
-    @TypeSequence.contract_null_sequence@{h} X step a null.
+    Homotopy.is_contractible@{h} (TypeSequence.colimit@{h h h} X step) :=
+    @TypeSequence.contract_null_sequence@{h h h} X step a null.
 
-  Definition seq_small_fiber_stage (P : TypeSequence.colimit@{h} X step → Type@{s})
-    (n : Nat@{s}) : Type@{s} := @TypeSequence.total_stage@{s h s s} X step P n.
+  Definition seq_small_fiber_stage (P : TypeSequence.colimit@{h h h} X step → Type@{s})
+    (n : Nat@{s}) : Type@{s} := @TypeSequence.total_stage@{s s h s s} X step P n.
 End SequentialLevels.
 
 Definition interval_levels@{h m k | h <= k, m <= k} := @Interval_rect@{h m k}.

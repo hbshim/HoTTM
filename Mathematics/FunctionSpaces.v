@@ -6,21 +6,21 @@ From HoTTM.Mathematics Require Import TruncationLevels.
 
 (* Evaluation in the proof and extensionality in the endpoints can use
    independent witnesses of univalence. Keep both levels on open paths. *)
-Definition funext_concat@{i j hpaths kfun heval | i <= kfun, j <= kfun, kfun < hpaths, kfun < heval}
-  {A : Type@{i}} {P : A → Type@{j}} {f g k : ∏ a, P a} (h : f ∼ g) (d : g ∼ k) :
-  funext_equiv@{i j kfun hpaths} _ _ (λ a ↦ (h a · d a)%_eq) = (funext_equiv _ _ h · funext_equiv _ _ d)%_eq.
+Definition funext_concat
+  {A : Type} {P : A → Type} {f g k : ∏ a, P a} (h : f ∼ g) (d : g ∼ k) :
+  funext_equiv _ _ (λ a ↦ (h a · d a)%_eq) = (funext_equiv _ _ h · funext_equiv _ _ d)%_eq.
 Proof.
-  apply (equiv_injective (HoTTM.Foundation.Equivalence.happly_equivalence@{i j kfun heval} _ _)).
-  exact (happly_funext _ _ · funext_equiv@{i j kfun heval} _ _ (λ a ↦ ((horizontal_eq_composition (happly (happly_funext f h) a)
+  apply (equiv_injective (HoTTM.Foundation.Equivalence.happly_equivalence _ _)).
+  exact (happly_funext _ _ · funext_equiv _ _ (λ a ↦ ((horizontal_eq_composition (happly (happly_funext f h) a)
     (happly (happly_funext g d) a))⁻¹ · (happly_concat _ _ a)⁻¹)%_eq))%_eq.
 Defined.
 
-Definition funext_inv@{i j hpaths kfun heval | i <= kfun, j <= kfun, kfun < hpaths, kfun < heval}
-  {A : Type@{i}} {P : A → Type@{j}} {f g : ∏ a, P a} (h : f ∼ g) :
-  funext_equiv@{i j kfun hpaths} _ _ (λ a ↦ (h a)⁻¹%_eq) = (funext_equiv _ _ h)⁻¹%_eq.
+Definition funext_inv
+  {A : Type} {P : A → Type} {f g : ∏ a, P a} (h : f ∼ g) :
+  funext_equiv _ _ (λ a ↦ (h a)⁻¹%_eq) = (funext_equiv _ _ h)⁻¹%_eq.
 Proof.
-  apply (equiv_injective (HoTTM.Foundation.Equivalence.happly_equivalence@{i j kfun heval} _ _)).
-  exact (happly_funext _ _ · funext_equiv@{i j kfun heval} _ _ (λ a ↦ ((ap Eq.inv (happly (happly_funext f h) a))⁻¹ ·
+  apply (equiv_injective (HoTTM.Foundation.Equivalence.happly_equivalence _ _)).
+  exact (happly_funext _ _ · funext_equiv _ _ (λ a ↦ ((ap Eq.inv (happly (happly_funext f h) a))⁻¹ ·
     (happly_inverse _ a)⁻¹)%_eq))%_eq.
 Defined.
 
@@ -103,11 +103,11 @@ Defined.
 Definition reindex_sections {A B : Type} {P : A → Type} {Q : B → Type}
   (f : B → A) (g : ∏ b, P (f b) → Q b) (h : ∏ a, P a) : ∏ b, Q b := λ b ↦ g b (h (f b)).
 
-Definition ap_reindex_sections@{hpaths heval +} {A B} {P : A → Type} {Q : B → Type} (f : B → A)
+Definition ap_reindex_sections {A B} {P : A → Type} {Q : B → Type} (f : B → A)
   (g : ∏ b, P (f b) → Q b) {s t : ∏ a, P a} (h : s ∼ t) :
-  ap (reindex_sections f g) (funext_equiv@{_ _ _ hpaths} _ _ h) = funext_equiv _ _ (λ b ↦ ap (g b) (h (f b))).
+  ap (reindex_sections f g) (funext_equiv _ _ h) = funext_equiv _ _ (λ b ↦ ap (g b) (h (f b))).
 Proof.
-  refine '(equiv_rect (HoTTM.Foundation.Equivalence.happly_equivalence@{_ _ _ heval} s t) (λ k ↦ ap (reindex_sections f g) (funext_equiv _ _ k) =
+  refine '(equiv_rect (HoTTM.Foundation.Equivalence.happly_equivalence s t) (λ k ↦ ap (reindex_sections f g) (funext_equiv _ _ k) =
     funext_equiv _ _ (λ b ↦ ap (g b) (k (f b)))) _ h).
   intro p.
   revert h.

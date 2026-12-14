@@ -203,8 +203,8 @@ def N Bs Ty Body S :- parameters Ps,
   words ["Definition",N,{words {std.map Ps (named-binder "{" "}")} },Bs,":",Ty,":=",Body] S.
 func realization string, list string -> string.
 realization F As S :-
-  if (std.mem ["FreeEqGrpd_rect","FreeEqGrpd_compt1"] F) (U = "@{hit__h hit__h hit__h _ _}")
-                               (U = "@{hit__h hit__h hit__h}"),
+  % The carrier selects the realization level. Terms at that carrier infer it.
+  if (F = "FreeEqGrpd") (U = "@{hit__h hit__h hit__h}") (U = ""),
   cat ["@HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.",F,U] Head,
   call Head [{applied "hit__quiver" []}|As] S.
 func label-map string, bool, list h-rule -> string.
@@ -212,7 +212,7 @@ label-map N Left Paths S :- V = {applied "hit__Obj" []}, E = {applied "hit__Arro
   def N {cat ["(hit__a : ",E,")"]} V {cases "hit__a" V Paths (endpoint-label Left)} S.
 func quiver-decl -> string.
 quiver-decl S :- def "hit__quiver" "" "HoTTM.Foundation.Quiver.Quiver.Quiver@{hit__h hit__h}"
-  {call "HoTTM.Foundation.Quiver.Quiver.make@{hit__h hit__h}"
+  {call "HoTTM.Foundation.Quiver.Quiver.make"
      [{applied "hit__Obj" []},{applied "hit__Arrow" []},{applied "hit__dom" []},{applied "hit__cod" []}]} S.
 func carrier-decl -> string.
 carrier-decl S :- carrier-name H, parameters Ps,
@@ -278,11 +278,15 @@ computation M Ps Es Op S :- Op = h-op _ Bs R, Ops = {std.append Ps Es},
          Lower = {call "HoTTM.Foundation.DependentEquality.lower_beta" [Self,At]},
          Law = {call "HoTTM.Foundation.Equality.Eq.concat" [{call "HoTTM.Foundation.Equality.Eq.inv" [Lower]},B]},
          Body = {call "HoTTM.Foundation.Equality.Eq.lcancel" [T,Law]})
-        (L = {call "HoTTM.Foundation.DependentEquality.apd" [Self,At]},
+        (if (M = dep) (A = "HoTTM.Foundation.DependentEquality.apd@{hit__k hit__k hit__k}")
+                       (A = "HoTTM.Foundation.DependentEquality.apd"),
+         L = {call A [Self,At]},
          if (M = dep)
            (Body = {realization "FreeEqGrpd_compt1" {std.append {quiver-methods Ps Es} [{applied {icon Op} {args Bs} }]} })
            (Body = {applied {beta-name dep Op} {std.append {rect-args M Ps Es} {args Bs} } }))),
-  def {beta-name M Op} {words [{method-binders M Ops},{binders Bs}]} {eqty L Data} Body S.
+  Name = {beta-name M Op},
+  if (M = dep, R = h-line _ _) (Decl = {cat [Name,"@{hit__k +}"]}) (Decl = Name),
+  def Decl {words [{method-binders M Ops},{binders Bs}]} {eqty L Data} Body S.
 func interface h-mode, list h-rule, list h-rule -> list string, list string.
 interface M Ps Es [D|Bs] [N|Ns] :- elimination M Ps Es D, elim-name M N, Ops = {std.append Ps Es},
   std.map Ops (computation M Ps Es) Bs, std.map Ops (beta-name M) Ns.

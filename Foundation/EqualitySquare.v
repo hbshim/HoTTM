@@ -6,11 +6,11 @@ Local Open Scope eq_scope.
 Declare Scope square_scope.
 Delimit Scope square_scope with square.
 
-Definition EqualitySquare@{u |} {A : Type@{u}} {a b c d : A}
-  (f : a = b) (g : a = c) (h : b = d) (k : c = d) : Type@{u} :=
+Definition EqualitySquare {A : Type} {a b c d : A}
+  (f : a = b) (g : a = c) (h : b = d) (k : c = d) : Type :=
   Cell.square (equality_category A) f g h k.
 
-Definition refl_sq@{u |} {A : Type@{u}} {x : A} :
+Definition refl_sq {A : Type} {x : A} :
   EqualitySquare (refl x) (refl x) (refl x) (refl x) := refl (refl x).
 Bind Scope square_scope with EqualitySquare.
 
@@ -36,17 +36,17 @@ Definition EqualitySquare_sind@{u |} := @eliminate_square@{SProp ; u Set}.
 
 
 Module EqualitySquare.
-  Definition boundary@{u |} {A : Type@{u}} {a b c d : A}
+  Definition boundary {A : Type} {a b c d : A}
     {f : a = b} {g : a = c} {h : b = d} {k : c = d} (s : EqualitySquare f g h k) :
     (f · h)%_eq = (g · k)%_eq := s.
   Definition boundary_rect {A : Type} := EqualitySquare_rect A.
 
-  Definition of_boundary@{u |} {A : Type@{u}} {a a0 a1 a2 : A}
+  Definition of_boundary {A : Type} {a a0 a1 a2 : A}
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} :
     ((p · p0)%_eq = (p' · p1)%_eq) ≃ EqualitySquare p p' p0 p1.
   Proof. exact (id_equiv _). Defined.
 
-  Definition transpose@{u |} {A : Type@{u}} {a b c d : A}
+  Definition transpose {A : Type} {a b c d : A}
     {f : a = b} {g : a = c} {h : b = d} {k : c = d} :
     EqualitySquare f g h k ≃ EqualitySquare g f k h := eq_inversion_equiv _ _.
 
@@ -57,11 +57,11 @@ Module EqualitySquare.
     elim s using (@EqualitySquare_rect A). intro a3. exact (refl (refl (refl a3))).
   Defined.
 
-  Definition horizontal_eq@{u |} {A : Type@{u}} {a a0 : A} {p p' : a = a0} :
+  Definition horizontal_eq {A : Type} {a a0 : A} {p p' : a = a0} :
     (p = p') ≃ EqualitySquare p (refl a) (refl a0) p' :=
     (of_boundary ∘ eq_translation_equiv (Eq.counit p) (Eq.unit p')⁻¹%_eq)%_equiv.
 
-  Definition vertical_eq@{u |} {A : Type@{u}} {a a0 : A} {p p' : a = a0} :
+  Definition vertical_eq {A : Type} {a a0 : A} {p p' : a = a0} :
     (p = p') ≃ EqualitySquare (refl a) p p' (refl a0) :=
     (transpose ∘ horizontal_eq)%_equiv.
 
@@ -208,9 +208,9 @@ Module EqualitySquare.
     is_contractible (∑ p1 : a1 = a2, EqualitySquare p p' p0 p1).
   Proof. exact (SquareFiller.bottom (EqGrpd A) p p' p0). Defined.
 
-  Definition map@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j}} (f : A → B)
+  Definition map {A : Type} {B : Type} (f : A → B)
     {a a0 a1 a2 : A} {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
-    (s : EqualitySquare@{i} p p' p0 p1) : EqualitySquare@{j} (ap@{k} f p) (ap@{k} f p') (ap@{k} f p0) (ap@{k} f p1).
+    (s : EqualitySquare p p' p0 p1) : EqualitySquare (ap f p) (ap f p') (ap f p0) (ap f p1).
   Proof. exact (Cell.map (equality_functor f) s). Defined.
 
   Definition map_horizontal_id {A B} (f : A → B) {a a0 : A} (p : a = a0) :
@@ -254,14 +254,14 @@ Module EqualitySquare.
 
   (* Pairing two equalities gives an equality of pairs. The same equivalence
      at the next dimension identifies equalities between the paired edges. *)
-  Local Definition pair_equalities@{u |} {A B : Type@{u}}
+  Local Definition pair_equalities {A B : Type}
     (a a0 : A) (b b0 : B) : ((a = a0) × (b = b0)) ≃ ((a,b) = (a0,b0)) :=
     ((sigma_eq_equiv (a,b) (a0,b0))⁻¹ ∘
       sigma_fiber_equiv (λ p : a = a0 ↦ @lift_const_equiv A B a a0 p b b0))%_equiv.
 
-  Local Definition pair_equivalences@{i j k | i <= k, j <= k}
-    {A A' : Type@{i}} {B B' : Type@{j}} (e : Equiv@{i i i} A A') (d : Equiv@{j j j} B B') :
-    Equiv@{k k k} (Sig.Sig@{k} A (λ _ ↦ B)) (Sig.Sig@{k} A' (λ _ ↦ B')).
+  Local Definition pair_equivalences
+    {A A' : Type} {B B' : Type} (e : Equiv A A') (d : Equiv B B') :
+    Equiv (Sig.Sig A (λ _ ↦ B)) (Sig.Sig A' (λ _ ↦ B')).
   Proof.
     equiv_from_qinv.
     refine '{| QuasiInvertibleMap.map := λ v ↦ (e v.1, d v.2); QuasiInvertibleMap.inverse := λ v ↦ (Equiv.inverse e v.1, Equiv.inverse d v.2);
@@ -272,20 +272,20 @@ Module EqualitySquare.
       exact (pair_equalities _ a _ b (Equiv.counit e a, Equiv.counit d b)).
   Defined.
 
-  Definition product@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j}}
+  Definition product {A : Type} {B : Type}
     {a a0 a1 a2 : A} {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
     {b b0 b1 b2 : B} {q : b = b0} {q' : b = b1} {q0 : b0 = b2} {q1 : b1 = b2} :
-    Equiv@{k k k} (Sig.Sig@{k} (EqualitySquare@{i} p p' p0 p1) (λ _ ↦ EqualitySquare@{j} q q' q0 q1))
-      (EqualitySquare@{k} (Sig.eq_of_lift@{k} (P:=λ _ : A ↦ B) p (Sig.lift_const@{k} (p:=p) q))
-                (Sig.eq_of_lift@{k} (P:=λ _ : A ↦ B) p' (Sig.lift_const@{k} (p:=p') q'))
-                (Sig.eq_of_lift@{k} (P:=λ _ : A ↦ B) p0 (Sig.lift_const@{k} (p:=p0) q0))
-                (Sig.eq_of_lift@{k} (P:=λ _ : A ↦ B) p1 (Sig.lift_const@{k} (p:=p1) q1))).
+    Equiv (Sig.Sig (EqualitySquare p p' p0 p1) (λ _ ↦ EqualitySquare q q' q0 q1))
+      (EqualitySquare (Sig.eq_of_lift (P:=λ _ : A ↦ B) p (Sig.lift_const (p:=p) q))
+                (Sig.eq_of_lift (P:=λ _ : A ↦ B) p' (Sig.lift_const (p:=p') q'))
+                (Sig.eq_of_lift (P:=λ _ : A ↦ B) p0 (Sig.lift_const (p:=p0) q0))
+                (Sig.eq_of_lift (P:=λ _ : A ↦ B) p1 (Sig.lift_const (p:=p1) q1))).
   Proof.
     revert p' p0. elim p using eq_rect. intro a3. elim p1 using eq_rect. intros a4 p' p0.
     revert q' q0. elim q using eq_rect. intro b3. elim q1 using eq_rect. intros b4 q' q0.
-    exact (vertical_eq@{k} ∘ equiv_ap_equiv@{k k k} (pair_equalities@{k} a3 a4 b3 b4) (p',q') (p0,q0)
-      ∘ pair_equalities@{k} p' p0 q' q0
-      ∘ pair_equivalences@{i j k} vertical_eq@{i}⁻¹%_equiv vertical_eq@{j}⁻¹%_equiv)%_equiv.
+    exact (vertical_eq ∘ equiv_ap_equiv (pair_equalities a3 a4 b3 b4) (p',q') (p0,q0)
+      ∘ pair_equalities p' p0 q' q0
+      ∘ pair_equivalences vertical_eq⁻¹%_equiv vertical_eq⁻¹%_equiv)%_equiv.
   Defined.
 
 End EqualitySquare.
@@ -295,14 +295,14 @@ End EqualitySquare.
 
 (** Equality over the specified base square between the two composite lifts.
     The endpoints lie in one small fibre even when the indexing type is large. *)
-Definition DependentEqualitySquare@{i j k | i <= k, j <= k}
+Definition DependentEqualitySquare@{i j k +}
   {A : Type@{i}} (B : A → Type@{j}) {a a0 a1 a2 : A}
   {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
-  (s : EqualitySquare@{i} p p' p0 p1) {b : B a} {b0 : B a0} {b1 : B a1} {b2 : B a2}
-  (q : Sig.lift@{k} B p b b0) (q' : Sig.lift@{k} B p' b b1)
-  (q0 : Sig.lift@{k} B p0 b0 b2) (q1 : Sig.lift@{k} B p1 b1 b2) : Type@{j} :=
-  ProjectionLift.coordinate_type@{k j k}
-    (λ r ↦ ProjectionLift.coordinate_type@{i j k} B r b b2) s
+  (s : EqualitySquare@{i i} p p' p0 p1) {b : B a} {b0 : B a0} {b1 : B a1} {b2 : B a2}
+  (q : Sig.lift@{k k k k} B p b b0) (q' : Sig.lift@{k k k k} B p' b b1)
+  (q0 : Sig.lift@{k k k k} B p0 b0 b2) (q1 : Sig.lift@{k k k k} B p1 b1 b2) : Type@{j} :=
+  ProjectionLift.coordinate_type
+    (λ r ↦ ProjectionLift.coordinate_type B r b b2) s
     (Sig.lift_concat q q0) (Sig.lift_concat q' q1).
 
 Module DependentEqualitySquare.

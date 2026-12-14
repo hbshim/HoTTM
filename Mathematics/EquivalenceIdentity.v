@@ -10,7 +10,7 @@ Definition homotopy_induction {A : Type} {B : A → Type} (f : ∏ x, B x)
   transport (P g) (happly_funext f h)
     (eq_dom_rect f (λ g p ↦ P g (happly p)) d g (funext_equiv _ _ h)).
 
-Local Definition identity_hae_contr@{hind hpaths +} (A : Type) : is_contractible (is_equiv (id A)).
+Local Definition identity_hae_contr (A : Type) : is_contractible (is_equiv (id A)).
 Proof.
   pose (base := {| HalfAdjointEquivalence.inverse := id A; HalfAdjointEquivalence.counit := λ x ↦ refl x;
     HalfAdjointEquivalence.right_coherence := @Build_RightCoherence A A (id A) (id A) (λ x ↦ refl x)
@@ -18,7 +18,7 @@ Proof.
       : is_equiv (id A)).
   refine '(base, _).
   intros [g eps [eta coh]]. revert eps coh. revert g eta.
-  refine '(homotopy_induction@{_ _ _ _ hind} (id A) (λ g eta ↦ ∏ (eps : g ∼ id A)
+  refine '(homotopy_induction (id A) (λ g eta ↦ ∏ (eps : g ∼ id A)
     (coh : ∏ x, ap (id A) (eta x) = (eps x)⁻¹%_eq),
     base = @Build_HalfAdjointEquivalence A A (id A) g eps
       (@Build_RightCoherence A A (id A) g eps eta coh)) _).
@@ -31,7 +31,7 @@ Proof.
       : is_equiv (id A))).
   pose (s := (λ x : A ↦ @Sig.pair (x = x) (λ p ↦ refl x = p⁻¹%_eq) (refl x) (refl (refl x))) : T).
   pose (t := (λ x : A ↦ @Sig.pair (x = x) (λ p ↦ refl x = p⁻¹%_eq) (eps x) (coh x)) : T).
-  change (pack s = pack t). apply (ap pack). refine '(funext_equiv@{_ _ _ hpaths} _ _ _). intro x.
+  change (pack s = pack t). apply (ap pack). refine '(funext_equiv _ _ _). intro x.
   pose (c := Equivalence.contractible_equiv_fiber (eq_inversion_equiv x x) (refl x)).
   exact ((c.2 (s x))⁻¹ · c.2 (t x))%_eq.
 Defined.

@@ -3,15 +3,15 @@ Local Open Scope eq_scope.
 
 (** A composition over a category assigns a type above each arrow between the
     chosen vertices. Its associator lies over the specified base associator. *)
-Prod Inductive DisplayedComposition@{o h i v k | h <= k, v <= k}
-  (C : Category@{o h}) {I : Type@{i}} (V : I → C) := {
-  hom : ∏ a b : I, IndexedQuiver.hom C (V a) (V b) → Type@{v};
+Prod Inductive DisplayedComposition
+  (C : Category) {I : Type} (V : I → C) := {
+  hom : ∏ a b : I, IndexedQuiver.hom C (V a) (V b) → Type;
   compose : ∏ {a b c : I} {g : IndexedQuiver.hom C (V b) (V c)} {f : IndexedQuiver.hom C (V a) (V b)},
     hom b c g → hom a b f → hom a c (Category.compose C g f);
   assoc : ∏ {a b c d : I} {h : IndexedQuiver.hom C (V c) (V d)}
     {g : IndexedQuiver.hom C (V b) (V c)} {f : IndexedQuiver.hom C (V a) (V b)}
     (w : hom c d h) (v : hom b c g) (u : hom a b f),
-    ProjectionLift.coordinate_type@{h v k} (hom a d) (Category.assoc C h g f)
+    ProjectionLift.coordinate_type (hom a d) (Category.assoc C h g f)
       (compose (compose w v) u) (compose w (compose v u))
 }.
 Arguments DisplayedComposition.hom {C I V} _ {a b} _.
@@ -94,15 +94,15 @@ Module DisplayedCell.
 End DisplayedCell.
 
 Definition projection_composition@{i j k | i <= k, j <= k} {A : Type@{i}} (B : A → Type@{j}) :
-  @DisplayedComposition@{i i k j k} (equality_category A) (Sig.Sig@{k} A B) (@Sig.pr1 A B).
+  @DisplayedComposition@{k j k i i} (equality_category A) (Sig.Sig@{k} A B) (@Sig.pr1 A B).
 Proof.
-  refine '(@DisplayedComposition.Build_DisplayedComposition@{i i k j k} (equality_category@{i} A) (Sig.Sig@{k} A B) (@Sig.pr1 A B)
-    (λ a b p ↦ ProjectionLift.coordinate_type@{i j k} B p a.2 b.2)
-    (λ a b c g f v u ↦ Sig.lift_concat@{k} u v) _).
+  refine '(@DisplayedComposition.Build_DisplayedComposition@{k j k i i} (equality_category A) (Sig.Sig@{k} A B) (@Sig.pr1 A B)
+    (λ a b p ↦ ProjectionLift.coordinate_type@{i j k j} B p a.2 b.2)
+    (λ a b c g f v u ↦ Sig.lift_concat@{k k} u v) _).
   intros [a x] [b y] [c z] [d t] h g f. cbn in f,g,h.
   revert x y z t g h. destruct f as [a]. intros x y z t g. revert x y z t.
   destruct g as [a]. intros x y z t h. revert x y z t. destruct h as [a].
-  intros x y z t w v u. exact (Eq.assoc@{k} u v w).
+  intros x y z t w v u. exact (Eq.assoc u v w).
 Defined.
 
 Module LiftLaw.
