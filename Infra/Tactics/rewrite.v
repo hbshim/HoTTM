@@ -2,6 +2,7 @@
     occurrences and elaborates lemma arguments in the current proof context. *)
 From Ltac2 Require Import Ltac2 Printf.
 From HoTTM.Infra.Tactics Require TacticEnv.
+Declare ML Module "HoTTM.rewrite".
 
 Module SyntheticRewrite.
   Ltac2 miss () := Control.zero Match_failure.
@@ -18,17 +19,17 @@ Module SyntheticRewrite.
      elimination branch is sufficient up to and including Equivalence. *)
   Ltac2 mutable computation (_p : constr) (_f : constr) (_forward : bool) : constr := miss ().
 
+  Ltac2 @ external abstract_selected : constr -> bool -> int list -> constr -> constr option :=
+    "HoTTM.rewrite" "abstract_selected".
+
   Ltac2 abstract_occurrences src occs ty :=
-    let abs := Std.eval_pattern [(src, occs)] ty in
-    match Constr.Unsafe.kind abs with
-    | Constr.Unsafe.App fn _ =>
-      match Constr.Unsafe.kind fn with
-      | Constr.Unsafe.Lambda _ body =>
-        if Constr.Unsafe.is_closed body then miss () else fn
-      | _ => miss ()
-      end
-    | _ => miss ()
-    end.
+    let result := match occs with
+      | Std.AllOccurrences => abstract_selected src false [] ty
+      | Std.AllOccurrencesBut ns => abstract_selected src false ns ty
+      | Std.OnlyOccurrences ns => abstract_selected src true ns ty
+      | Std.NoOccurrences => None
+      end in
+    match result with Some f => f | None => miss () end.
 
   Ltac2 family src occs ty :=
     Control.once_plus (fun () =>

@@ -23,3 +23,10 @@
  (modules hit_syntax hit_declare hit_command)
  (libraries rocq-runtime.vernac rocq-elpi.elpi)
  (flags :standard -rectypes))
+
+(library
+ (name hottm_rewrite)
+ (public_name HoTTM.rewrite)
+ (modules hottm_rewrite)
+ (libraries rocq-runtime.plugins.ltac2)
+ (flags :standard -rectypes))

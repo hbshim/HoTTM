@@ -67,6 +67,52 @@ Example dependent_fibre (P : A → Type) (Q : B → Type) (k : ∏ a, P a ≃ Q 
 Proof. rewrite (ua (k a)) in x. exact x. Defined.
 End Univalence.
 
+(* The additions have the same kernel behavior at these instances. The two
+   occurrences below deliberately have different printed universe slots. *)
+Section MixedInstances.
+  Universes i j t k m.
+  Constraint Set < i, i < j, j < t, Set < k, Set < m.
+  Context (a b c z : Nat.Nat@{t}) (P : Nat.Nat@{t} → Type@{m})
+    (Q : Nat.Nat@{t} → Nat.Nat@{t} → Type@{m}).
+  Local Notation uniform := (Nat.add@{k k} (Nat.add@{k k} a b) c).
+  Local Notation mixed := (Nat.add@{i j} (Nat.add@{t t} a b) c).
+  Context (p : uniform = z) (r : z = uniform).
+
+  Example compatible_above : mixed = uniform := refl _.
+  Example mixed_forward (v : P z) : P mixed.
+  Proof. rewrite p. exact v. Defined.
+  Example mixed_numbered (v : Q uniform z) : Q uniform mixed.
+  Proof. Fail rewrite p at 3. rewrite p at 2. exact v. Defined.
+  Example mixed_all (v : Q z z) : Q mixed uniform.
+  Proof. rewrite p. exact v. Defined.
+  Example mixed_reverse (v : P mixed) : P z.
+  Proof. rewrite <- r in v. exact v. Defined.
+  Example mixed_dependent (v : P mixed) (D : P mixed → Type) (w : D v) : D v.
+  Proof. rewrite p in v. exact w. Defined.
+
+  Local Set Universe Minimization ToSet.
+  Example minimized_mixed_forward (v : P z) : P mixed.
+  Proof. rewrite p. exact v. Defined.
+  Example minimized_mixed_numbered (v : Q z uniform) : Q mixed uniform.
+  Proof. rewrite <- r at 1. exact v. Defined.
+End MixedInstances.
+
+Section DistinctSorts.
+  Universes i j k. Constraint Set < i, i < j, j < k.
+  Context (T : Type@{k}) (p : Type@{i} = T) (P : Type@{k} → Type).
+  Example distinct_sorts (v : P Type@{j}) : P Type@{j}.
+  Proof. Fail rewrite p. exact v. Defined.
+End DistinctSorts.
+
+Section RaisedComputationalRewrite.
+  Universes a b k. Constraint Set < a, a < b, b < k.
+  Context (A : Type@{a}) (B : Type@{b}) (e : Equiv@{k k k} A B).
+  Definition raised_conjugate (f : A → A) : B → B.
+  Proof. rewrite (ua e) in f. exact f. Defined.
+  Example raised_conjugate_computes f y :
+    raised_conjugate f y = e (f (Equiv.inverse e y)) := refl _.
+End RaisedComputationalRewrite.
+
 Module NativeReflexivity.
   Example native_reflexivity (A : Type) (a : A) : @Corelib.Init.Logic.eq A a a.
   Proof. Fail refl. Fail refl a. reflexivity. Qed.

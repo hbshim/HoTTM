@@ -70,6 +70,18 @@ The backend exports rules for HoTTM’s `Zero`, `One`, `Two`, naturals, sums, pr
 
 `rewrite` uses the motive selected in the goal or hypothesis. For a transparent equality `ua e`, an element, a constant-domain or constant-codomain function, or an endomorphism has an explicit computational action. The arrow cases use Trocq’s existing covariant and contravariant maps. The criteria `substitution_realization` and `inverse_substitution_realization` prove agreement with transport by equality induction and the counit of univalence. An arbitrary motive retains its ordinary transport. The traversals serve different purposes. Rocq selects occurrences in a term for substitution. Elpi translates a judgement under a relation and registrations. [Bridge](../Infra/TrocqBridge.v) · [Checked computation laws](../Tests/Integration/SyntheticRewrite.v)
 
+A printed universe instance can distinguish two occurrences that compute to the same term. In HoTTM natural addition, consider the following two left endpoints, with `Set < i < j < t`.
+
+```coq
+Nat.add@{b c} (Nat.add@{a b} x y) z
+Nat.add@{i j} (Nat.add@{t t} x y) z
+```
+
+Rocq 9.1.1's `pattern` matches these constant heads structurally. The outer addition requests `b = i` and `c = j`. The inner one requests `a = t` and `b = t`. Together they require `i = t`. Checking the two terms by kernel conversion succeeds in the existing universe graph. The natural-number universe has irrelevant variance. Reduction of the open additions suffices even when all six levels are rigid. [Rocq occurrence matching](https://github.com/rocq-prover/rocq/blob/V9.1.1/pretyping/find_subterm.ml#L130-L147) · [Rocq pattern abstraction](https://github.com/rocq-prover/rocq/blob/V9.1.1/pretyping/tacred.ml#L1357-L1380)
+
+HoTTM compares the elaborated lemma endpoint with actual goal or hypothesis subterms. For matching syntax with different universe slots it first checks conversion in the existing graph, then asks Rocq to infer constraints if needed. It uses Rocq's occurrence traversal for selections and exclusions, checks the resulting dependent motive and applies the original equality proof. The same motive remains available to the computational Trocq action. Nonconvertible sorts and unrelated expressions retain their original meaning. [Matcher](../Infra/plugin/hottm_rewrite.ml) · [Substitution tactic](../Infra/Tactics/rewrite.v) · [Dependent and mixed-instance regressions](../Tests/Integration/SyntheticRewrite.v)
+
+
 In the arithmetic experiment `residue_eq_fin m nz` identifies the residue carrier with the finite index type. Rewriting a squaring function transports it to those indices by conjugation. The map from integers onto residues instead supports a split-surjection transfer. In topology a homeomorphism identifies the types of open sets using continuity in both directions. [Arithmetic](../FermatLittleTheorem.v) · [Applications](../Tests/Integration/ModularTransfer.v) · [Topology](../Mathematics/Topology/Homeomorphisms.v)
 
 ### From paths to equivalences

@@ -4,4 +4,5 @@
 (rocq.theory
  (name HoTTM.Infra.Tactics)
  (theories Ltac2)
+ (plugins HoTTM.rewrite)
  (flags (:standard -emacs -noinit -bytecode-compiler yes)))

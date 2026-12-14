@@ -11,7 +11,8 @@
 ; Build the native archives before Dune exposes their package metadata.
 (rule
  (target META.HoTTM.template)
- (deps %{lib:HoTTM.predicates:hottm_predicates.cmxs}
+ (deps %{lib:HoTTM.rewrite:hottm_rewrite.cmxs}
+       %{lib:HoTTM.predicates:hottm_predicates.cmxs}
        %{lib:HoTTM.ua:hottm_ua.cmxs}
        %{lib:HoTTM.hits:hottm_hits.cmxs})
  (action (write-file %{target} "# DUNE_GEN\n")))
