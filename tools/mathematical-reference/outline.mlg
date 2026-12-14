@@ -77,11 +77,43 @@ let kind = function
   | VernacSynterp (VernacExtend (e,_)) -> e.ext_entry
   | _ -> ""
 
+(* Keep written binder groups even when section discharge prepends parameters or
+   Arguments changes their printing names. Generated rules use the exported type. *)
+let written = Hashtbl.create 127
+let remember_binders a expr =
+  let save id bs =
+    let names = List.concat (List.mapi (fun group -> function
+      | Constrexpr.CLocalAssum (ns,_,_,_) -> List.filter_map (fun n ->
+          match n.CAst.v with Name.Name id -> Some (id,group) | Anonymous -> None) ns
+      | _ -> []) bs) in
+    if names <> [] then Hashtbl.replace written (a,Id.to_string id) names in
+  match expr with
+  | VernacSynPure (VernacDefinition (_,({CAst.v=Name.Name id;_},_),body)) ->
+    (match body with DefineBody (bs,_,_,_) | ProveBody (bs,_) -> save id bs)
+  | VernacSynPure (VernacFixpoint (_,(_,fs)) | VernacCoFixpoint (_,fs)) ->
+    List.iter (fun f -> save f.fname.CAst.v f.binders) fs
+  | _ -> ()
+
+let report_binders a name gr =
+  match Hashtbl.find_opt written (a,Computation.basename name) with
+  | None -> ()
+  | Some written ->
+    let rec groups previous ty = match Constr.kind ty with
+      | Constr.Prod (b,_,rest) ->
+        let g = match b.Context.binder_name with
+          | Name.Name id -> List.assoc_opt id written | Anonymous -> None in
+        (match g with None -> "?" | Some _ when g = previous -> "+" | _ -> "-") ^ groups g rest
+      | Constr.LetIn (_,_,_,rest) -> groups previous rest
+      | _ -> "" in
+    let ty,_ = Typeops.type_of_global_in_context (Global.env ()) gr in
+    row ["binders";name;groups None ty]
+
 let observe ~doc id ~in_cache =
   if not in_cache then match Stm.get_ast ~doc id with
     | Some { CAst.loc = Some loc; v = { expr; control; _ }} when control = [] ->
       let a,b = loc.Loc.bp,loc.Loc.ep in
       let k = kind expr in
+      remember_binders a expr;
       if k <> "" then begin
         row [s "sentence"; i a; i b; s k]; Hashtbl.replace kinds a k;
         match k with
@@ -169,7 +201,15 @@ let () = remember := (fun name k gr ->
 
 let finish () =
   let emit name k gr = match describe name k gr with
-    | Some data -> row data
+    | Some data ->
+      row data;
+      let a,_ = Stdlib.Option.value ~default:(-1,-1) (Hashtbl.find_opt origins name) in
+      if (match gr with GlobRef.ConstRef c -> Environ.mem_constant c (Global.env ()) | _ -> false)
+      then report_binders a name gr;
+      let statement = Hashtbl.find_opt kinds a = Some "statement" in
+      let printer env sigma t = Flags.without_option Detyping.print_universes
+        (fun () -> pretty (fun () -> Printer.pr_leconstr_env env sigma t)) () in
+      Computation.inspect ~emit:row ~printer ~statement (Global.env ()) name gr
     | None -> CErrors.user_err Pp.(str ("Cannot read the mathematical signature of " ^ name)) in
   List.iter (fields emit (Global.current_modpath ()))
     (List.rev (Safe_typing.structure_body_of_safe_env (Global.safe_env ())));

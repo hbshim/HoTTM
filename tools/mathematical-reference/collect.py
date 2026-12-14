@@ -91,6 +91,7 @@ def compile_reader(work):
     plugin = work / "hottm-outline"
     plugin.mkdir()
     shutil.copyfile(HERE / "outline.mlg", plugin / "outline.mlg")
+    shutil.copyfile(HERE / "computation.ml", plugin / "computation.ml")
     (plugin / "META").write_text(
         'package "reader" (directory = "." plugin(native) = "outline.cmxs")\n'
     )
@@ -106,6 +107,7 @@ def compile_reader(work):
             "rocq-runtime.stm",
             "-o",
             "outline.cmxs",
+            "computation.ml",
             "outline.ml",
         ],
         plugin,
@@ -274,6 +276,7 @@ def inventory(index, jobs):
         ),
         run(["rocq", "-v"]),
         (HERE / "outline.mlg").read_bytes(),
+        (HERE / "computation.ml").read_bytes(),
         Path(__file__).read_bytes(),
     ]:
         h.update(part)

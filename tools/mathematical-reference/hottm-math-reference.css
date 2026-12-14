@@ -1,11 +1,15 @@
-/* Declaration blocks in mathematical reference notes, including Live Preview. */
-.hottm-math-reference .callout[data-callout="hottm-declaration"] {
+/* Mathematical reading copy. The note's cssclass also scopes Live Preview. */
+.hottm-math-reference {
+  --link-decoration: none;
+  --link-decoration-hover: none;
+}
+.hottm-math-reference .callout:is([data-callout="hottm-declaration"], [data-callout="hottm-computation"]) {
   --callout-color: var(--mono-rgb-100);
   --callout-icon: none;
   background: transparent;
+  border: 0;
   box-shadow: none;
-  border-inline-start: 2px solid var(--background-modifier-border);
-  padding: .1em .8em;
+  padding: .1em .25em;
   margin-block: .45em;
 }
 .hottm-math-reference .callout[data-callout="hottm-declaration"] .callout-title {
@@ -23,6 +27,30 @@
 .hottm-math-reference .callout[data-callout="hottm-declaration"] .callout-content p {
   margin-block: .35em;
 }
+.hottm-math-reference :is(a.internal-link, .cm-hmd-internal-link, .cm-hmd-internal-link .cm-underline) {
+  color: var(--link-color);
+  text-decoration: none;
+  border: 0;
+  box-shadow: none;
+  background-image: none;
+}
 .hottm-math-reference .callout[data-callout="hottm-declaration"] .internal-link {
   white-space: nowrap;
+}
+@media (hover: hover) {
+  .hottm-math-reference :is(a.internal-link, .cm-hmd-internal-link):hover {
+    color: var(--link-color-hover);
+    text-decoration: none;
+  }
+}
+.hottm-math-reference a:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.hottm-math-reference .callout[data-callout="hottm-computation"] .callout-content {
+  overflow-x: auto;
+}
+.hottm-math-reference .callout[data-callout="hottm-computation"] ul {
+  margin-block: .25em .5em;
 }

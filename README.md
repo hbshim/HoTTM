@@ -86,7 +86,7 @@ The vendored Trocq backend transfers results across relations and equivalences u
 
 The [mathematical naming guide](docs/naming.md) distinguishes laws on fixed objects, bundled structures and identifications by equality or equivalence.
 
-A browsable Obsidian reference follows the foundation and the subject libraries in source order. It includes mathematical declarations, their generated rules, diagrams and separate notes for personal annotations. [Generate the mathematical reference](docs/mathematical-reference.md)
+A browsable Obsidian reference follows the foundation and the subject libraries in source order. It places kernel-checked computation clauses and linked propositional laws beside the declarations, with diagrams and separate notes for personal annotations. [Generate the mathematical reference](docs/mathematical-reference.md)
 
 ## Build and check
 

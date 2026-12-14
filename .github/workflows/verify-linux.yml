@@ -49,6 +49,7 @@ jobs:
           nix develop --command make -j4 integration
           nix develop --command dune runtest --force
           nix develop --command python3 -B tools/mathematical-reference/test_reference.py
+          nix develop --command python3 -B tools/mathematical-reference/check_computations.py
 
       - name: Recheck the compiled libraries with the Rocq kernel
         run: nix develop --command make -j4 check-kernel

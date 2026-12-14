@@ -45,6 +45,8 @@ Module CategoricalExamples.
     (u : Fiber.Fiber f a) (v : Fiber.Fiber f b) := FiberSquare.over f p u v.
   Example projection_fibre {A : Type} (P : A → Type) (x y : ∑ a, P a) (p : x.1 = y.1) :=
     ProjectionLift.compare P x y p.
+  Example coordinate_type_refl {A : Type} (P : A → Type) (a : A) (u v : P a) :
+    ProjectionLift.coordinate_type P (refl a) u v = (u = v) := refl _.
   Example projection_refl {A : Type} (P : A → Type) (a : A) (u : P a) :
     Fiber.point (@ProjectionLift.realize A P (a,u) (a,u) (refl a) (refl u)) = refl (a,u) := refl _.
 

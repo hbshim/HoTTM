@@ -70,6 +70,9 @@ Definition small_prop_trunc@{u |} (A : Type@{u}) : Type@{u} := PropTrunc A.
 Definition small_set_trunc@{u i j | u < i, i < j} (A : Type@{u}) : Type@{u} := SetTrunc@{u i j} A.
 Definition small_quotient@{u i j | u < i, i < j} {A : Type@{u}} (R : A → A → Type@{u}) : Type@{u} :=
   SetQuotient R.
+Example prop_trunc_rect_beta {A} (P : PropTrunc A → Type)
+  (h : ∏ z, is_prop (P z)) (f : ∏ a, P (ptr a)) (a : A) :
+  PropTrunc_rect P h f (ptr a) = f a := refl _.
 Definition prop_trunc_judgmental {A B} (h : is_prop B) (f : A → B) (x : A) :
   PropTrunc_rec h f (ptr x) = f x := refl _.
 Definition set_trunc_judgmental {A B} (h : is_set B) (f : A → B) (x : A) :

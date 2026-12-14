@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from generate import STATE, migrated_names, publish, write_reference
 from reference import Decl, Reference, escaped, install_ids, wikilink
+from rules import Rule, section
 
 
 class AnnotationTests(unittest.TestCase):
@@ -138,6 +139,37 @@ class AnnotationTests(unittest.TestCase):
         self.assertIn("&nbsp;&nbsp;</span>x", Reference.block("∏ A,\n  x"))
         self.assertNotIn("\x60\x60\x60", Reference.block("A → A"))
         self.assertIn("&#95;", escaped("x_y"))
+
+
+class ComputationTests(unittest.TestCase):
+    @staticmethod
+    def link(name, label=None):
+        return "[[Reference/Rules#^" + name + "|" + (label or name) + "]]"
+
+    def test_argument_conventions_and_law_navigation(self):
+        op = "\x1eLib.op\x1fop\x1d"
+        rule = Rule.from_row(["computation", "Lib.op", "", "judgmental", op + " A a b p", "a", "",
+                              "A a b p", "bracket", "A", "brace", "a", "brace+", "b", "explicit", "p"])
+        self.assertEqual(rule.formula(), r"$[A \mapsto]\; \{a,\, b \mapsto\}\; p \mapsto a$")
+        law = Rule.from_row(["computation", "Lib.op", "Lib.loop_beta", "propositional", op + " p", "q", "", "p q"])
+        block = section("Lib.op", {"Lib.op": [rule, law]}, {}, self.link)
+        self.assertIn("**Judgmental**", block)
+        self.assertIn("**Propositional**", block)
+        self.assertIn(r"$\mathsf{op}\,p = q$ · [[Reference/Rules#^Lib.loop_beta", block)
+        self.assertNotIn("further rules", block)
+        self.assertEqual(section("Lib.other", {}, {}, self.link), "")
+
+    def test_fold_only_long_collections_and_keep_named_evidence(self):
+        rows = [Rule.from_row(["computation", "Lib.op", "", "judgmental", "op x " + str(i), "x", "",
+                               "x", "explicit", "x", "explicit", str(i)]) for i in range(6)]
+        other = Rule.from_row(["computation", "Lib.op", "Lib.base_beta", "judgmental", "op a 0", "a", "",
+                               "a", "explicit", "a", "explicit", "0"])
+        self.assertEqual(rows[0].display_key(), other.display_key())
+        block = section("Lib.op", {"Lib.op": [*rows, other]}, {}, self.link)
+        self.assertEqual(block.count(" · [[Reference/Rules#^Lib.base_beta"), 1)
+        self.assertEqual(block.count("\n> - $"), 2)
+        self.assertEqual(block.count("\n> > - $"), 4)
+        self.assertIn("4 further rules", block)
 
 
 if __name__ == "__main__":

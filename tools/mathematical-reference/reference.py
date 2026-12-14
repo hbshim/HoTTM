@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from collect import PREFIX, ROOT
+from rules import Rule, index_rules, section as computation_section
 
 MARKED = re.compile(r"\x1e([^\x1f]+)\x1f([^\x1d]*)\x1d")
 IDENT = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*\Z")
@@ -135,6 +136,9 @@ class Page:
         self.path = path
         self.lib = item["lib"]
         self.expected_failure = item.get("expected_failure")
+        self.rule_hypotheses = {r[1]: tuple(r[2:]) for r in item["rows"] if r[0] == "hypotheses"}
+        self.binder_groups = {r[1]: r[2] for r in item["rows"] if r[0] == "binders"}
+        self.rules = [Rule.from_row(row) for row in item["rows"] if row[0] == "computation"]
         self.stem = str(Path(path).with_suffix(""))
         self.source = (ROOT / path).read_bytes()
         if hashlib.sha256(self.source).hexdigest() != item["sha"]:
@@ -307,6 +311,7 @@ class Reference:
                         d.name += "@" + str(d.line)
                     self.decls[d.name] = d
                     self.by_short[p.lib, d.name.rsplit(".", 1)[-1]].append(d)
+        self.rules, self.eliminators = index_rules(pages, self.decls)
         self.extra = {}
         self.context = {}
 
@@ -317,13 +322,16 @@ class Reference:
         self.links += 1
         return self.wiki(d.page + "#^" + d.ident, shown)
 
+    def declaration_link(self, name, label=None):
+        d = self.decls.get(name)
+        return self.link(d, escaped(label or d.short())) if d else None
+
     def marked(self, txt):
         pieces = []
         pos = 0
         for m in MARKED.finditer(txt):
             pieces.append(escaped(txt[pos : m.start()]))
-            d = self.decls.get(m[1])
-            pieces.append(self.link(d, escaped(m[2])) if d else escaped(m[2]))
+            pieces.append(self.declaration_link(m[1], m[2]) or escaped(m[2]))
             pos = m.end()
         pieces.append(escaped(txt[pos:]))
         return "".join(pieces)
@@ -476,12 +484,18 @@ class Reference:
                 and not is_script
                 and not is_proof
             )
-            if not is_script and not (is_proof and ":=" in original):
+            source_visible = not is_script and not (is_proof and ":=" in original)
+            if source_visible:
                 page.append(self.block(self.source_text(p, s), "Declaration"))
             for d in [main] + [f for f in s.items if f is not main]:
                 if d is not main:
                     page.append(heading(d))
                 if d.kind not in {"abbrev", "not"}:
+                    rules = computation_section(
+                        d.name, self.rules, self.eliminators, self.declaration_link,
+                    )
+                    if rules and source_visible and d is main:
+                        page.append(rules)
                     if d.typ:
                         sig = self.marked(d.reading_type or d.typ)
                         page.append(
@@ -493,6 +507,8 @@ class Reference:
                                 and not (is_proof and ":=" in original),
                             )
                         )
+                        if rules and not (source_visible and d is main):
+                            page.append(rules)
                         if d.universe.strip():
                             detail = self.marked(d.typ)
                             if len(detail) > 4500:
