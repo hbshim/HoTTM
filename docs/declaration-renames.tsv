@@ -134,6 +134,21 @@ HoTTM.FermatLittleTheorem.selected_path_constant	HoTTM.FermatLittleTheorem.selec
 HoTTM.FermatLittleTheorem.selected_path_normalizes	HoTTM.FermatLittleTheorem.selected_eq_normalizes	rename
 HoTTM.FermatLittleTheorem.subtype_path	HoTTM.FermatLittleTheorem.subtype_eq	rename
 HoTTM.Foundation.BaseChange.Fiber.pt	HoTTM.Foundation.BaseChange.Fiber.point	rename
+HoTTM.Foundation.BasicHigherInductiveTypes.Circle.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Circle.hit__quiver	quiver and related-pair terminology
+HoTTM.Foundation.BasicHigherInductiveTypes.CirclePresentation.Circle_HIT.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.CirclePresentation.Circle_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.Foundation.BasicHigherInductiveTypes.Coequalizer.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Coequalizer.hit__quiver	quiver and related-pair terminology
+HoTTM.Foundation.BasicHigherInductiveTypes.Interval_HIT.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Interval_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.Foundation.BasicHigherInductiveTypes.Pushout.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Pushout.hit__quiver	quiver and related-pair terminology
+HoTTM.Foundation.BasicHigherInductiveTypes.Suspension_HIT.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Suspension_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Category.graph	HoTTM.Foundation.Categories.Category.quiver	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Category.graph_pred	HoTTM.Foundation.Categories.Category.quiver_pred	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Functor.graph_map	HoTTM.Foundation.Categories.Functor.quiver_morphism	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Functor.graph_map_pred	HoTTM.Foundation.Categories.Functor.quiver_morphism_pred	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_category	HoTTM.Foundation.Categories.induce_category	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_coherence	HoTTM.Foundation.Categories.induce_category_coherence	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_functor	HoTTM.Foundation.Categories.induce_functor	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_groupoid	HoTTM.Foundation.Categories.induce_groupoid	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_opposite	HoTTM.Foundation.Categories.induce_opposite_category	quiver and related-pair terminology
 HoTTM.Foundation.DependentEquality.Sig.ap_pr1_path	HoTTM.Foundation.DependentEquality.Sig.ap_pr1_eq_of_lift	rename
 HoTTM.Foundation.DependentEquality.Sig.path	HoTTM.Foundation.DependentEquality.Sig.eq_of_lift	rename
 HoTTM.Foundation.EqCube.DepEqCube	HoTTM.Foundation.EqualityCube.DependentEqualityCube	rename
@@ -266,6 +281,7 @@ HoTTM.Foundation.EqSquare.EqSq_rect	HoTTM.Foundation.EqualitySquare.EqualitySqua
 HoTTM.Foundation.EqSquare.EqSq_sind	HoTTM.Foundation.EqualitySquare.EqualitySquare_sind	rename
 HoTTM.Foundation.EqSquare.eliminate_square	HoTTM.Foundation.EqualitySquare.eliminate_square	rename
 HoTTM.Foundation.EqSquare.refl_sq	HoTTM.Foundation.EqualitySquare.refl_sq	rename
+HoTTM.Foundation.EqualityAlgebra.equality_graph	HoTTM.Foundation.EqualityAlgebra.equality_quiver	quiver and related-pair terminology
 HoTTM.Foundation.Equivalence.Build_Equiv	HoTTM.Foundation.Equivalence.Equiv.Build_Equiv	rename
 HoTTM.Foundation.Equivalence.Equiv	HoTTM.Foundation.Equivalence.Equiv.Equiv	rename
 HoTTM.Foundation.Equivalence.Equiv_ind	HoTTM.Foundation.Equivalence.Equiv.Equiv_ind	rename
@@ -273,6 +289,8 @@ HoTTM.Foundation.Equivalence.Equiv_rec	HoTTM.Foundation.Equivalence.Equiv.Equiv_
 HoTTM.Foundation.Equivalence.Equiv_rect	HoTTM.Foundation.Equivalence.Equiv.Equiv_rect	rename
 HoTTM.Foundation.Equivalence.Equiv_sind	HoTTM.Foundation.Equivalence.Equiv.Equiv_sind	rename
 HoTTM.Foundation.Equivalence.Fiber.equiv_path	HoTTM.Foundation.Equivalence.Fiber.eq_equiv	rename
+HoTTM.Foundation.Equivalence.GraphPresentation.equivalence	HoTTM.Foundation.Equivalence.QuiverPresentation.equivalence	quiver and related-pair terminology
+HoTTM.Foundation.Equivalence.GraphPresentation.same_endpoints	HoTTM.Foundation.Equivalence.QuiverPresentation.same_endpoints	quiver and related-pair terminology
 HoTTM.Foundation.Equivalence.based_path_contr	HoTTM.Foundation.Equivalence.based_equalities_are_contractible	rename
 HoTTM.Foundation.Equivalence.equiv_path_ind	HoTTM.Foundation.Equivalence.equiv_induction_by_eq	rename
 HoTTM.Foundation.Equivalence.equiv_sig_eq	HoTTM.Foundation.Equivalence.sigma_eq_equiv	rename
@@ -289,8 +307,71 @@ HoTTM.Foundation.Equivalence.qinvmap_to_equiv	HoTTM.Foundation.Equivalence.quasi
 HoTTM.Foundation.Equivalence.sig_eq	HoTTM.Foundation.Equivalence.sigma_eq_type	rename
 HoTTM.Foundation.Graphs.Graph.Arrow	HoTTM.Foundation.Graphs.Graph.arrow	rename
 HoTTM.Foundation.Graphs.Graph.Arrow_pred	HoTTM.Foundation.Graphs.Graph.arrow_pred	rename
+HoTTM.Foundation.Graphs.Graph.Graph	HoTTM.Foundation.Quiver.Quiver.Quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.Graph_ind	HoTTM.Foundation.Quiver.Quiver.Quiver_ind	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.Graph_rec	HoTTM.Foundation.Quiver.Quiver.Quiver_rec	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.Graph_rect	HoTTM.Foundation.Quiver.Quiver.Quiver_rect	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.Graph_sind	HoTTM.Foundation.Quiver.Quiver.Quiver_sind	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.Graph.Obj	HoTTM.Foundation.Graphs.Graph.obj	rename
 HoTTM.Foundation.Graphs.Graph.Obj_pred	HoTTM.Foundation.Graphs.Graph.obj_pred	rename
+HoTTM.Foundation.Graphs.Graph.arrow	HoTTM.Foundation.Quiver.Quiver.arrow	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.arrow_pred	HoTTM.Foundation.Quiver.Quiver.arrow_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.cod	HoTTM.Foundation.Quiver.Quiver.cod	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.dom	HoTTM.Foundation.Quiver.Quiver.dom	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.dom_pred	HoTTM.Foundation.Quiver.Quiver.dom_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.make	HoTTM.Foundation.Quiver.Quiver.make	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.obj	HoTTM.Foundation.Quiver.Quiver.obj	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.obj_pred	HoTTM.Foundation.Quiver.Quiver.obj_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Graph.pred	HoTTM.Foundation.Quiver.Quiver.pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.Build_GraphMap	HoTTM.Foundation.Quiver.QuiverMorphism.Build_QuiverMorphism	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.GraphMap	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.GraphMap_ind	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism_ind	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.GraphMap_rec	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism_rec	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.GraphMap_rect	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism_rect	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.GraphMap_sind	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism_sind	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.hom	HoTTM.Foundation.Quiver.QuiverMorphism.hom	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.obj	HoTTM.Foundation.Quiver.QuiverMorphism.obj	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.obj_pred	HoTTM.Foundation.Quiver.QuiverMorphism.obj_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.pred	HoTTM.Foundation.Quiver.QuiverMorphism.pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMorphism.assoc	HoTTM.Foundation.Quiver.QuiverMorphism.assoc	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMorphism.compose	HoTTM.Foundation.Quiver.QuiverMorphism.compose	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMorphism.identity	HoTTM.Foundation.Quiver.QuiverMorphism.identity	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMorphism.left_unit	HoTTM.Foundation.Quiver.QuiverMorphism.left_unit	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMorphism.right_unit	HoTTM.Foundation.Quiver.QuiverMorphism.right_unit	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.Build_IndexedGraph	HoTTM.Foundation.Quiver.IndexedQuiver.Build_IndexedQuiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.IndexedGraph	HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.IndexedGraph_ind	HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_ind	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.IndexedGraph_rec	HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_rec	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.IndexedGraph_rect	HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_rect	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.IndexedGraph_sind	HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_sind	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.hom	HoTTM.Foundation.Quiver.IndexedQuiver.hom	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.obj	HoTTM.Foundation.Quiver.IndexedQuiver.obj	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.obj_pred	HoTTM.Foundation.Quiver.IndexedQuiver.obj_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.IndexedGraph.pred	HoTTM.Foundation.Quiver.IndexedQuiver.pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.Relation	HoTTM.Foundation.Quiver.Relation	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.RelationPair	HoTTM.Foundation.Quiver.RelatedPair.RelatedPair	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.RelationPair_ind	HoTTM.Foundation.Quiver.RelatedPair.RelatedPair_ind	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.RelationPair_rec	HoTTM.Foundation.Quiver.RelatedPair.RelatedPair_rec	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.RelationPair_rect	HoTTM.Foundation.Quiver.RelatedPair.RelatedPair_rect	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.RelationPair_sind	HoTTM.Foundation.Quiver.RelatedPair.RelatedPair_sind	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.cod	HoTTM.Foundation.Quiver.RelatedPair.cod	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.cod_pred	HoTTM.Foundation.Quiver.RelatedPair.cod_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.dom	HoTTM.Foundation.Quiver.RelatedPair.dom	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.dom_pred	HoTTM.Foundation.Quiver.RelatedPair.dom_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.make	HoTTM.Foundation.Quiver.RelatedPair.make	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.pred	HoTTM.Foundation.Quiver.RelatedPair.pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.RelationPair.witness	HoTTM.Foundation.Quiver.RelatedPair.witness	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.function_graph	HoTTM.Foundation.Quiver.function_graph	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.graph_reindex	HoTTM.Foundation.Quiver.induce_indexed_quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.graph_reindex_compose	HoTTM.Foundation.Quiver.induce_indexed_quiver_compose	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.graph_reindex_identity	HoTTM.Foundation.Quiver.induce_indexed_quiver_identity	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.indexed_graph	HoTTM.Foundation.Quiver.index_quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.indexed_roundtrip	HoTTM.Foundation.Quiver.index_total_hom	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.map_into_reindex	HoTTM.Foundation.Quiver.morphism_into_induced_quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.opposite_graph	HoTTM.Foundation.Quiver.opposite_quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.opposite_graph_map	HoTTM.Foundation.Quiver.opposite_quiver_morphism	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.reindex_map	HoTTM.Foundation.Quiver.induce_quiver_morphism	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.rel_hom	HoTTM.Foundation.Quiver.EndoRelatedPair.EndoRelatedPair	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.rel_pair.cod	HoTTM.Foundation.Graphs.RelationPair.cod	rename
 HoTTM.Foundation.Graphs.rel_pair.cod_pred	HoTTM.Foundation.Graphs.RelationPair.cod_pred	rename
 HoTTM.Foundation.Graphs.rel_pair.dom	HoTTM.Foundation.Graphs.RelationPair.dom	rename
@@ -303,7 +384,12 @@ HoTTM.Foundation.Graphs.rel_pair.rel_pair_rec	HoTTM.Foundation.Graphs.RelationPa
 HoTTM.Foundation.Graphs.rel_pair.rel_pair_rect	HoTTM.Foundation.Graphs.RelationPair.RelationPair_rect	rename
 HoTTM.Foundation.Graphs.rel_pair.rel_pair_sind	HoTTM.Foundation.Graphs.RelationPair.RelationPair_sind	rename
 HoTTM.Foundation.Graphs.rel_pair.witness	HoTTM.Foundation.Graphs.RelationPair.witness	rename
+HoTTM.Foundation.Graphs.relation_arrows	HoTTM.Foundation.Quiver.relation_arrows	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.relation_composite	HoTTM.Foundation.Quiver.relation_composite	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.relation_converse	HoTTM.Foundation.Quiver.relation_converse	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.relation_graph	HoTTM.Foundation.Graphs.function_graph	rename
+HoTTM.Foundation.Graphs.total_graph	HoTTM.Foundation.Quiver.total_quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.total_roundtrip	HoTTM.Foundation.Quiver.total_index_arrow	quiver and related-pair terminology
 HoTTM.Foundation.Homotopy.BiInverse	HoTTM.Foundation.Homotopy.BiInverse.BiInverse	rename
 HoTTM.Foundation.Homotopy.BiInverse_ind	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_ind	rename
 HoTTM.Foundation.Homotopy.BiInverse_rec	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_rec	rename
@@ -409,6 +495,8 @@ HoTTM.Foundation.Homotopy.rinv	HoTTM.Foundation.Homotopy.RightInverse.inverse	re
 HoTTM.Foundation.Homotopy.rinv_pred	HoTTM.Foundation.Homotopy.RightInverse.inverse_pred	rename
 HoTTM.Foundation.Homotopy.sigma_qinvmap_roundtrip	HoTTM.Foundation.Homotopy.sigma_quasi_invertible_map_roundtrip	rename
 HoTTM.Foundation.Homotopy.sigma_to_qinvmap	HoTTM.Foundation.Homotopy.sigma_to_quasi_invertible_map	rename
+HoTTM.Foundation.IsoComma.IsoComma.graph	HoTTM.Foundation.IsoComma.IsoComma.quiver	quiver and related-pair terminology
+HoTTM.Foundation.IsoComma.equality_pullback_graph	HoTTM.Foundation.IsoComma.equality_pullback_quiver	quiver and related-pair terminology
 HoTTM.Foundation.Logic.DNeg	HoTTM.Foundation.Logic.double_negation_intro	rename
 HoTTM.Foundation.Logic.InitialMap	HoTTM.Foundation.Logic.maps_from_empty_contractible	rename
 HoTTM.Foundation.Logic.NegProd_Fun	HoTTM.Foundation.Logic.negated_product_to_negation_map	rename
@@ -539,6 +627,82 @@ HoTTM.Foundation.SmallImage.paths_from_point	HoTTM.Foundation.SmallImage.equalit
 HoTTM.Foundation.Truncation.SetTrunc_isSet	HoTTM.Foundation.Truncation.set_trunc_is_set	rename
 HoTTM.Foundation.Truncation.SetTrunc_path	HoTTM.Foundation.Truncation.mere_eq_of_set_trunc_eq	rename
 HoTTM.Foundation.Truncation.paths_contr_of_prop	HoTTM.Foundation.Truncation.equality_is_contractible_of_prop	rename
+HoTTM.HITTests.Elimination.graph_elim	HoTTM.HITTests.Elimination.quiver_elim	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_explicit	HoTTM.HITTests.Elimination.quiver_explicit	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_methods	HoTTM.HITTests.Elimination.quiver_methods	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_path	HoTTM.HITTests.Elimination.quiver_path	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_point	HoTTM.HITTests.Elimination.quiver_point	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_point_rule	HoTTM.HITTests.Elimination.quiver_point_rule	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_rec_path	HoTTM.HITTests.Elimination.quiver_rec_path	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_rec_point	HoTTM.HITTests.Elimination.quiver_rec_point	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_rec_point_rule	HoTTM.HITTests.Elimination.quiver_rec_point_rule	quiver and related-pair terminology
+HoTTM.HITTests.Elimination.graph_using	HoTTM.HITTests.Elimination.quiver_using	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.G	HoTTM.HITTests.InputQuiver.G	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_ind	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_ind	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_ind_beta_mor	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_ind_beta_mor	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_ind_beta_obj	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_ind_beta_obj	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_rec	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_rec	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_rec_beta_mor	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_rec_beta_mor	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_rec_beta_obj	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_rec_beta_obj	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_rect	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_rect	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_rect_beta_mor	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_rect_beta_mor	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.WitnessPaths_rect_beta_obj	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.WitnessPaths_rect_beta_obj	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__Arrow	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__Arrow	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__Obj	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__Obj	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__arrow_mor	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__arrow_mor	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__cod	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__cod	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__dom	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__dom	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__graph	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__mor_method	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__mor_method	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__obj_method	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__obj_method	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.hit__obj_obj	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.hit__obj_obj	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.mor	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.mor	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.WitnessPaths_HIT.obj	HoTTM.HITTests.InputQuiver.WitnessPaths_HIT.obj	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.a	HoTTM.HITTests.InputQuiver.a	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.codomain_inferred	HoTTM.HITTests.InputQuiver.codomain_inferred	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.coerced_morphism	HoTTM.HITTests.InputQuiver.coerced_morphism	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.coercion_computes	HoTTM.HITTests.InputQuiver.coercion_computes	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.computes_mor	HoTTM.HITTests.InputQuiver.computes_mor	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.computes_obj	HoTTM.HITTests.InputQuiver.computes_obj	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.domain_inferred	HoTTM.HITTests.InputQuiver.domain_inferred	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.generated_cod	HoTTM.HITTests.InputQuiver.generated_cod	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.generated_dom	HoTTM.HITTests.InputQuiver.generated_dom	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.i	HoTTM.HITTests.InputQuiver.i	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.interval_cod	HoTTM.HITTests.InputQuiver.interval_cod	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.interval_dom	HoTTM.HITTests.InputQuiver.interval_dom	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.interval_graph	HoTTM.HITTests.InputQuiver.interval_quiver	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.mor_computes	HoTTM.HITTests.InputQuiver.mor_computes	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.object_coercion	HoTTM.HITTests.InputQuiver.object_coercion	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.object_of_graph	HoTTM.HITTests.InputQuiver.object_of_quiver	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.point_computes	HoTTM.HITTests.InputQuiver.point_computes	quiver and related-pair terminology
+HoTTM.HITTests.InputGraph.realized_arrow	HoTTM.HITTests.InputQuiver.realized_arrow	quiver and related-pair terminology
+HoTTM.HITTests.Protection.Bouquet_HIT.hit__graph	HoTTM.HITTests.Protection.Bouquet_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Protection.UnitGraph1758.Q	HoTTM.HITTests.Protection.UnitQuiver1758.Q	quiver and related-pair terminology
+HoTTM.HITTests.Protection.UnitGraph1758.R	HoTTM.HITTests.Protection.UnitQuiver1758.R	quiver and related-pair terminology
+HoTTM.HITTests.Protection.UnitGraph1758.constant_like	HoTTM.HITTests.Protection.UnitQuiver1758.constant_like	quiver and related-pair terminology
+HoTTM.HITTests.Protection.UnitGraph1758.constant_mor	HoTTM.HITTests.Protection.UnitQuiver1758.constant_mor	quiver and related-pair terminology
+HoTTM.HITTests.Protection.UnitGraph1758.i	HoTTM.HITTests.Protection.UnitQuiver1758.i	quiver and related-pair terminology
+HoTTM.HITTests.Protection.UnitGraph1758.identity_like	HoTTM.HITTests.Protection.UnitQuiver1758.identity_like	quiver and related-pair terminology
+HoTTM.HITTests.Protection.UnitGraph1758.same_on_objects	HoTTM.HITTests.Protection.UnitQuiver1758.same_on_objects	quiver and related-pair terminology
+HoTTM.HITTests.Protection.Wtil_HIT.hit__graph	HoTTM.HITTests.Protection.Wtil_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.Alias.hit__graph	HoTTM.HITTests.Syntax.Alias.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.Fresh_HIT.hit__graph	HoTTM.HITTests.Syntax.Fresh_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.ImplicitAmbient.Suspension_HIT.hit__graph	HoTTM.HITTests.Syntax.ImplicitAmbient.Suspension_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.Indexed_HIT.hit__graph	HoTTM.HITTests.Syntax.Indexed_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.MultilineBars.Interval_HIT.hit__graph	HoTTM.HITTests.Syntax.MultilineBars.Interval_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.NoTrailing.Singleton_HIT.hit__graph	HoTTM.HITTests.Syntax.NoTrailing.Singleton_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.PathOperations.Oriented_HIT.hit__graph	HoTTM.HITTests.Syntax.PathOperations.Oriented_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.PathOperations.Word_HIT.hit__graph	HoTTM.HITTests.Syntax.PathOperations.Word_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.QualifiedNames.LoopPoint.hit__graph	HoTTM.HITTests.Syntax.QualifiedNames.LoopPoint.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.Retry_HIT.hit__graph	HoTTM.HITTests.Syntax.Retry_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Syntax.SpacedBar.Singleton_HIT.hit__graph	HoTTM.HITTests.Syntax.SpacedBar.Singleton_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Universes.ExplicitSort.Typed_HIT.hit__graph	HoTTM.HITTests.Universes.ExplicitSort.Typed_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Universes.Phantom_HIT.hit__graph	HoTTM.HITTests.Universes.Phantom_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Universes.graph_large_arrows	HoTTM.HITTests.Universes.quiver_large_arrows	quiver and related-pair terminology
+HoTTM.HITTests.Universes.graph_large_objects	HoTTM.HITTests.Universes.quiver_large_objects	quiver and related-pair terminology
+HoTTM.HITTests.Universes.graph_rec_above	HoTTM.HITTests.Universes.quiver_rec_above	quiver and related-pair terminology
+HoTTM.HITTests.Universes.graph_rec_below	HoTTM.HITTests.Universes.quiver_rec_below	quiver and related-pair terminology
 HoTTM.Mathematics.Decidability.based_collapsible_paths	HoTTM.Mathematics.Decidability.based_collapsible_eq	rename
 HoTTM.Mathematics.DecidablePropositions.DecidableProp.dec_carrier	HoTTM.Mathematics.DecidablePropositions.DecidableProp.carrier	rename
 HoTTM.Mathematics.DecidablePropositions.DecidableProp.dec_carrier_pred	HoTTM.Mathematics.DecidablePropositions.DecidableProp.carrier_pred	rename
@@ -583,6 +747,41 @@ HoTTM.Mathematics.FamiliesAndBundles.pointed_carrier	HoTTM.Mathematics.FamiliesA
 HoTTM.Mathematics.FamiliesAndBundles.pointed_map	HoTTM.Mathematics.FamiliesAndBundles.PointedBundle.projection	retired abbreviation
 HoTTM.Mathematics.FamiliesAndBundles.pointed_total	HoTTM.Mathematics.FamiliesAndBundles.PointedBundle.total	retired abbreviation
 HoTTM.Mathematics.FamiliesAndBundles.total_point	HoTTM.Mathematics.FamiliesAndBundles.PointedBundle.point	retired abbreviation
+HoTTM.Mathematics.GraphRealizations.GraphDescent.Build_GraphDescent	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.Build_QuiverDescent	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.GraphDescent	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.QuiverDescent	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.GraphDescent_ind	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.QuiverDescent_ind	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.GraphDescent_rec	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.QuiverDescent_rec	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.GraphDescent_rect	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.QuiverDescent_rect	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.GraphDescent_sind	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.QuiverDescent_sind	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.edge_equiv	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.edge_equiv	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.pred	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.pred	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.vertex_family	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.vertex_family	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescent.vertex_family_pred	HoTTM.Mathematics.QuiverRealizations.QuiverDescent.vertex_family_pred	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.Build_GraphDescentSection	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.Build_QuiverDescentSection	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.GraphDescentSection	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.QuiverDescentSection	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.GraphDescentSection_ind	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.QuiverDescentSection_ind	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.GraphDescentSection_rec	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.QuiverDescentSection_rec	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.GraphDescentSection_rect	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.QuiverDescentSection_rect	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.GraphDescentSection_sind	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.QuiverDescentSection_sind	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.pred	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.pred	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.section_edge	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.section_edge	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.vertex_section	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.vertex_section	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.GraphDescentSection.vertex_section_pred	HoTTM.Mathematics.QuiverRealizations.QuiverDescentSection.vertex_section_pred	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.edge_equiv	HoTTM.Mathematics.QuiverRealizations.edge_equiv	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.realization_map	HoTTM.Mathematics.QuiverRealizations.realization_map	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.realization_map_compose	HoTTM.Mathematics.QuiverRealizations.realization_map_compose	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.realization_map_edge	HoTTM.Mathematics.QuiverRealizations.realization_map_edge	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.realization_map_id	HoTTM.Mathematics.QuiverRealizations.realization_map_id	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.realize_family	HoTTM.Mathematics.QuiverRealizations.realize_family	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.realize_section	HoTTM.Mathematics.QuiverRealizations.realize_section	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.realize_section_edge	HoTTM.Mathematics.QuiverRealizations.realize_section_edge	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.restrict_family	HoTTM.Mathematics.QuiverRealizations.restrict_family	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.section_edge	HoTTM.Mathematics.QuiverRealizations.section_edge	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.total_edge	HoTTM.Mathematics.QuiverRealizations.total_edge	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.total_vertex	HoTTM.Mathematics.QuiverRealizations.total_vertex	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.transport_edge	HoTTM.Mathematics.QuiverRealizations.transport_edge	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.vertex_family	HoTTM.Mathematics.QuiverRealizations.vertex_family	quiver and related-pair terminology
+HoTTM.Mathematics.GraphRealizations.vertex_section	HoTTM.Mathematics.QuiverRealizations.vertex_section	quiver and related-pair terminology
 HoTTM.Mathematics.Products.ap_pair_path	HoTTM.Mathematics.Products.ap_pair_eq	rename
 HoTTM.Mathematics.Products.ap_pr1_pair_path	HoTTM.Mathematics.Products.ap_pr1_pair_eq	rename
 HoTTM.Mathematics.Products.ap_pr2_pair_path	HoTTM.Mathematics.Products.ap_pr2_pair_eq	rename
@@ -632,10 +831,27 @@ HoTTM.Mathematics.UniverseSymmetries.component_path_carrier	HoTTM.Mathematics.Un
 HoTTM.Mathematics.UniverseSymmetries.component_path_equiv	HoTTM.Mathematics.UniverseSymmetries.component_eq_equiv	rename
 HoTTM.Mathematics.UniverseSymmetries.paths_to_rigid_type	HoTTM.Mathematics.UniverseSymmetries.eq_to_rigid_type	rename
 HoTTM.Mathematics.UniverseSymmetries.transport_component_path	HoTTM.Mathematics.UniverseSymmetries.transport_component_eq	rename
+HoTTM.Tests.Integration.CategoricalAlgebra.CategoricalExamples.distinct_graph_levels	HoTTM.Tests.Integration.CategoricalAlgebra.CategoricalExamples.distinct_quiver_levels	quiver and related-pair terminology
+HoTTM.Tests.Integration.CategoricalAlgebra.CategoricalExamples.equivalence_of_graph_presentations	HoTTM.Tests.Integration.CategoricalAlgebra.CategoricalExamples.equivalence_of_quiver_presentations	quiver and related-pair terminology
 HoTTM.Tests.Integration.FunctionExtensionality.Previous.based_path_contr	HoTTM.Tests.Integration.FunctionExtensionality.Previous.based_equalities_are_contractible	rename
+HoTTM.Tests.Integration.HigherInductives.ParallelArcs_HIT.hit__graph	HoTTM.Tests.Integration.HigherInductives.ParallelArcs_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.Tests.Integration.NativeReplacements.DecisionCompletion.dec_carrier_completion	HoTTM.Tests.Integration.NativeReplacements.DecisionCompletion.carrier_completion	rename
 HoTTM.Tests.Integration.NativeReplacements.DecisionCompletion.dec_carrier_prop_completion	HoTTM.Tests.Integration.NativeReplacements.DecisionCompletion.is_prop_completion	rename
 HoTTM.Tests.Integration.NativeReplacements.DecisionCompletion.dec_value_completion	HoTTM.Tests.Integration.NativeReplacements.DecisionCompletion.decision_completion	rename
+HoTTM.docs.examples.Manual.GraphImports.interpret	HoTTM.docs.examples.Manual.QuiverImports.interpret	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Graphs.crossing	HoTTM.docs.examples.Manual.QuiverExamples.crossing	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Graphs.edge_graph	HoTTM.docs.examples.Manual.QuiverExamples.edge_quiver	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Graphs.endpoint	HoTTM.docs.examples.Manual.QuiverExamples.endpoint	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Graphs.on_edges	HoTTM.docs.examples.Manual.QuiverExamples.on_edges	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Graphs.on_vertices	HoTTM.docs.examples.Manual.QuiverExamples.on_vertices	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Graphs.realize	HoTTM.docs.examples.Manual.QuiverExamples.realize	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Graphs.realize_family	HoTTM.docs.examples.Manual.QuiverExamples.realize_family	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Levels.TypeLabels.Tagged_HIT.hit__graph	HoTTM.docs.examples.Manual.Levels.TypeLabels.Tagged_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Presentations.Coeq_HIT.hit__graph	HoTTM.docs.examples.Manual.Presentations.Coeq_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Presentations.JoinSpan_HIT.hit__graph	HoTTM.docs.examples.Manual.Presentations.JoinSpan_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Presentations.Line_HIT.hit__graph	HoTTM.docs.examples.Manual.Presentations.Line_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Presentations.Poles_HIT.hit__graph	HoTTM.docs.examples.Manual.Presentations.Poles_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.docs.examples.Manual.Presentations.Ring_HIT.hit__graph	HoTTM.docs.examples.Manual.Presentations.Ring_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.docs.examples.Manual.ProofChoices.pair_path	HoTTM.docs.examples.Manual.ProofChoices.pair_eq	rename
 HoTTMNamespaceTests.Client.ComparePredicates.type_pred	HoTTMNamespaceTests.Client.ComparePredicates.carrier_pred	rename
 HoTTMNamespaceTests.Naming.hProp.hProp	HoTTMNamespaceTests.Naming.HProp.HProp	rename

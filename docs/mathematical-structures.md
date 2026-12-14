@@ -84,9 +84,9 @@ For `A : HProp` and `B : A → HProp`, `sigma_prop A B : HProp` packages the dep
 
 ## Relation witnesses
 
-For `R : Relation A B`, the constructor `RelationPair.make A B R x y w` bundles two endpoints with `w : R x y`. The type `RelationPair.pred A B R x y` computes to `R x y`, and `RelationPair.witness` projects the stored witness. For an endorelation, `rel_hom R` supplies these pairs as generating arrows of the free equality groupoid. [Related pairs](../Foundation/Relation.v) · [Graph realization](../Foundation/FreeEqGrpd.v)
+For `R : Relation A B`, the constructor `RelatedPair.make A B R x y w` bundles two endpoints with `w : R x y`. The type `RelatedPair.pred A B R x y` computes to `R x y`, and `RelatedPair.witness` projects the stored witness. For `R : EndoRelation A`, `EndoRelatedPair R` is the type of generating arrows of the free equality groupoid. The fiber at `x,y` is the generated type `EndoRelatedPair.pred A R x y`, which reduces to `R x y`. [Related pairs](../Foundation/Quiver.v) · [Quiver realization](../Foundation/FreeEqGrpd.v)
 
-For an endorelation `R : Relation A A`, the carrier `A` is an implicit parameter of each relation bundle. For the single-law bundles, `S.pred R` gives the law and `S.witness` recovers the proof stored with the relation. For example, `SymmetricRelation.witness s x y p` reverses the edge `p`.
+For an endorelation `R : EndoRelation A`, the carrier `A` is an implicit parameter of each relation bundle. For the single-law bundles, `S.pred R` gives the law and `S.witness` recovers the proof stored with the relation. For example, `SymmetricRelation.witness s x y p` reverses the edge `p`.
 
 | Law | Bundle |
 | --- | --- |
@@ -101,7 +101,7 @@ For an endorelation `R : Relation A A`, the carrier `A` is an implicit parameter
 
 `EquivalenceRelation.relation_pred R` contains the three laws for a fixed relation as a nested pair `(reflexivity, (symmetry, transitivity))`. For a bundled equivalence relation, the projections are `EquivalenceRelation.reflexivity`, `EquivalenceRelation.symmetry` and `EquivalenceRelation.transitivity`. On `equality_equivalence_relation A`, these compute to path reflexivity, inversion and concatenation. [Definitions](../Foundation/Relation.v)
 
-For any type-valued `R : Relation A A`, irreflexivity, asymmetry, and antitransitivity are propositions. The lemmas are `irreflexivity_is_prop`, `asymmetry_is_prop`, and `antitransitivity_is_prop`. Irreflexivity is a negation. The other two laws are families of negations, so function extensionality identifies any two witnesses. [Relation laws](../Foundation/Relation.v)
+For any type-valued `R : EndoRelation A`, irreflexivity, asymmetry, and antitransitivity are propositions. The lemmas are `irreflexivity_is_prop`, `asymmetry_is_prop`, and `antitransitivity_is_prop`. Irreflexivity is a negation. The other two laws are families of negations, so function extensionality identifies any two witnesses. [Relation laws](../Foundation/Relation.v)
 
 For any family `P : X → Type`, the theorem `prop_valued_pi_is_prop` gives `is_prop (∏ x, P x)` from `∏ x, is_prop (P x)`. For `R : A → A → HProp`, it gives the propositionality of reflexivity, left and right quasi-reflexivity, two-sided quasi-reflexivity, symmetry, and transitivity. The three equivalence-relation laws for fixed `R` form a proposition by `equivalence_relation_laws_are_prop`. [Dependent products of propositions](../Foundation/Logic.v)
 

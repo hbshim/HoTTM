@@ -149,7 +149,7 @@
           (find-file client)
           (setq-local indent-tabs-mode nil)
           (hottm-pg-structure-test--process)
-          (insert "Prod Inductive ReflexiveRelation := { type : Type; relation : Relation type type;"
+          (insert "Prod Inductive ReflexiveRelation := { type : Type; relation : EndoRelation type;"
                   " witness : ∏ x : type, relation x x }.\nGoal ReflexiveRelation.\nProof.\n")
           (hottm-pg-structure-test--process)
           (insert "refine '(")

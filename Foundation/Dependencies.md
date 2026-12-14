@@ -10,7 +10,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 4 | [../Infra/RocqNumberBridge.v](../Infra/RocqNumberBridge.v) | Decimal and hexadecimal digit folds, unary and binary natural literals, and native `option` for signed readers. |
 | 5 | [./Equality.v](./Equality.v) | Synthetic equality, elimination, composition and transport. The two based eliminators support native `rewrite`. Digit operations are qualified in ordinary mathematics. |
 | 6 | [./Homotopy.v](./Homotopy.v) | Pointwise equality, split maps, inverses and contractibility. |
-| 7 | [./Graphs.v](./Graphs.v) | Type-valued relations, witnessed composition and converse, indexed and total graphs, endpoint fibres, graph maps, opposites and reindexing. |
+| 7 | [./Quiver.v](./Quiver.v) | Type-valued relations, witnessed composition and converse, indexed and total quivers, endpoint fibres, quiver morphisms, opposites and induced quivers. |
 | 8 | [./Categories.v](./Categories.v) | Categories and groupoids with independent object and hom universes, functors, duality, inverse preservation and finite coherence. |
 | 9 | [./GroupoidAlgebra.v](./GroupoidAlgebra.v) | Witnessed squares, pasting, whiskering and the six-route cube and its image under a coherent functor. |
 | 10 | [./BaseChange.v](./BaseChange.v) | Fibres, pullbacks, their pasting, and fixed-endpoint morphism lifts. |
@@ -19,7 +19,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 13 | [./Equivalence.v](./Equivalence.v) | Equivalences, univalence, Sigma equality by decomposition of a projection lift, and function extensionality. Last prerequisite of the Trocq backend. |
 | 14 | [../Infra/TrocqBridge.v](../Infra/TrocqBridge.v) | Trocq registrations, computational rewriting along univalence, Ltac2 transfer, `trocq_path` and `Univalence Definition`. Equality notation comes from HoTTM. |
 | 15 | [./CubePasting.v](./CubePasting.v) | Transport between opposite faces, groupoid horns and pasting given a subdivision comparison. |
-| 16 | [./IsoComma.v](./IsoComma.v) | Iso-comma graphs, groupoids under the stated cell hypotheses, and mapping properties for pullbacks and functor cones. |
+| 16 | [./IsoComma.v](./IsoComma.v) | Iso-comma quivers, groupoids under the stated cell hypotheses, and mapping properties for pullbacks and functor cones. |
 | 17 | [./DiagramLifts.v](./DiagramLifts.v) | Relative unit and composition laws, lifted squares and the six-face lifting family for cubes. |
 | 18 | [./EqualitySquare.v](./EqualitySquare.v) | Ordinary and dependent equality squares. |
 | 19 | [./EqualityCube.v](./EqualityCube.v) | Ordinary and dependent equality cubes and their fillers. |
@@ -27,7 +27,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 21 | [./Set.v](./Set.v) | The predicate that a type is a set. |
 | 22 | [./NaturalNumber.v](./NaturalNumber.v) | Natural arithmetic, order and binary numeral syntax. |
 | 23 | [./Relation.v](./Relation.v) | Laws of endorelations, the equality equivalence relation and transitive incomparability. |
-| 24 | [./FreeEqGrpd.v](./FreeEqGrpd.v) | Free equality groupoids, graph and relation presentations. Loads the graph elimination tactics from [../Infra/Tactics/elim.v](../Infra/Tactics/elim.v) after their rules exist. |
+| 24 | [./FreeEqGrpd.v](./FreeEqGrpd.v) | Free equality groupoids, quiver and relation presentations. Loads the quiver elimination tactics from [../Infra/Tactics/elim.v](../Infra/Tactics/elim.v) after their rules exist. |
 | 25 | [../Infra/TrocqHITTranslation.v](../Infra/TrocqHITTranslation.v) | Elpi translation of higher inductive signatures into free equality groupoids. Provides `Higher Inductive` and its preview. |
 | 26 | [./BasicHigherInductiveTypes.v](./BasicHigherInductiveTypes.v) | The interval, circle, suspension, coequalizer and pushout. Use `Circle.base` and `Circle.loop`. |
 | 27 | [./TypeSequence.v](./TypeSequence.v) | Sequential colimits, their cocone, elimination and computation. |
@@ -39,4 +39,4 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 33 | [./Category.v](./Category.v) | Isomorphisms, categorical univalence, product and functor categories, natural isomorphisms, specified equivalences and terminal objects. The earlier diagram algebra also applies to higher hom-types. |
 | 34 | [../Foundation.v](../Foundation.v) | The public import for ordinary mathematics, including all preceding facilities. |
 
-The OCaml plugins and Ltac2 implementation compile independently. Predicate generation needs the dependent pair and unit from `BasicTypes`. Trocq compiles against the prefix through `Equivalence`, then the bridge exports the backend with HoTTM’s equality notation. The higher inductive frontend loads its translator once the graph eliminators exist. [../Infra/README.md](../Infra/README.md) lists the infrastructure files and their stages.
+The OCaml plugins and Ltac2 implementation compile independently. Predicate generation needs the dependent pair and unit from `BasicTypes`. Trocq compiles against the prefix through `Equivalence`, then the bridge exports the backend with HoTTM’s equality notation. The higher inductive frontend loads its translator once the quiver eliminators exist. [../Infra/README.md](../Infra/README.md) lists the infrastructure files and their stages.

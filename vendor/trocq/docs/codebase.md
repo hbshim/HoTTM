@@ -22,7 +22,7 @@ a foundation declaration.
 | Path induction, transport, action of a function on a path | `Equality.eq_dom_rect`, `transport`, `ap` |
 | Inversion, concatenation, cancellation and involution | `Equality.Eq` |
 | Pointwise paths and evaluation | `Homotopy.homotopy` and `happly` |
-| Pairs, relation composition and split maps | `BasicTypes.Sig.Sig`, `Graphs.relation_composite`, `Homotopy.LeftInverse.LeftInverse` and `RightInverse` |
+| Pairs, relation composition and split maps | `BasicTypes.Sig.Sig`, `HoTTM.Foundation.Quiver.relation_composite`, `Homotopy.LeftInverse.LeftInverse` and `RightInverse` |
 | Graph of an equivalence | `Common.equiv_to_param` uses `Equiv.inverse`, `Equiv.unit`, `Equiv.counit` and `Equiv.right_coherence` |
 | Equality of full relation records | `RelPaths.param44_ext` uses native sigma paths, contractibility of equivalence fibres and the forward map of `funext_equiv` |
 

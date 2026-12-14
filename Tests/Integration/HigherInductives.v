@@ -29,7 +29,7 @@ Section Relations.
 End Relations.
 
 Section Density.
-  Context {A : Type} (R : Relation A A).
+  Context {A : Type} (R : EndoRelation A).
 
   Example mere_density_condition :
     MerelyDenseRelation.pred R = (∏ x z, R x z → PropTrunc (∑ y, R x y × R y z)) := refl _.
@@ -68,7 +68,7 @@ End Curves.
 
 Definition small_prop_trunc@{u |} (A : Type@{u}) : Type@{u} := PropTrunc A.
 Definition small_set_trunc@{u i j | u < i, i < j} (A : Type@{u}) : Type@{u} := SetTrunc@{u i j} A.
-Definition small_quotient@{u i j | u < i, i < j} {A : Type@{u}} (R : A → A → Type@{u}) : Type@{u} :=
+Definition small_quotient@{u i j | u < i, i < j} {A : Type@{u}} (R : EndoRelation@{u u} A) : Type@{u} :=
   SetQuotient R.
 Example prop_trunc_rect_beta {A} (P : PropTrunc A → Type)
   (h : ∏ z, is_prop (P z)) (f : ∏ a, P (ptr a)) (a : A) :
@@ -91,7 +91,7 @@ Section QuotientEffectiveness.
 End QuotientEffectiveness.
 
 Section DependentQuotientOperation.
-  Context {A : Type} {R : A → A → Type} (T : SetQuotient R → SetQuotient R → Type)
+  Context {A : Type} {R : EndoRelation A} (T : SetQuotient R → SetQuotient R → Type)
     (h : ∏ x y, is_set (T x y)) (f : ∏ a b, T (quot a) (quot b))
     (l : ∏ a c b (r : R a c), Sig.lift (λ x ↦ T x (quot b)) (Quotient.cocone r) (f a b) (f c b))
     (k : ∏ a b c (r : R b c), Sig.lift (T (quot a)) (Quotient.cocone r) (f a b) (f a c)).

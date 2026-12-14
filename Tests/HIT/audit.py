@@ -24,7 +24,7 @@ def loadpath():
 
 
 def check_kernel(evidence):
-    modules = ["HoTTM.Foundation", "HoTTM.HITTests.InputGraph",
+    modules = ["HoTTM.Foundation", "HoTTM.HITTests.InputQuiver",
                "HoTTM.HITTests.Elimination", "HoTTM.HITTests.Protection", "HoTTM.Tests.Integration.HigherInductives",
                "HoTTM.Tests.Integration.FoundationalInterfaces"]
     command = ["rocq", "check", "-silent", "-o", *loadpath(), *modules]
@@ -45,7 +45,7 @@ def check_kernel(evidence):
         raise ValueError(summary)
     if evidence:
         evidence.write_text(" ".join(modules) + "\n\n" + summary)
-    print("Kernel checked the public client, generated graph and privacy fixtures with the seven expected axioms.")
+    print("Kernel checked the public client, generated quiver and privacy fixtures with the seven expected axioms.")
 
 def without_locations(output):
     # Alternative layouts change only the line numbers attached to source declarations.
@@ -126,7 +126,7 @@ def inspect(directory, evidence):
     # Each public rule and selected mathematical theorem has an exact assumption set.
     generated = {}
     for shape, (points, paths) in SHAPES.items():
-        owner = "HoTTM.HITTests.InputGraph.WitnessPaths_HIT." if shape == "WitnessPaths" else ""
+        owner = "HoTTM.HITTests.InputQuiver.WitnessPaths_HIT." if shape == "WitnessPaths" else ""
         qualified = shape in ("Coequalizer", "Pushout")
         if qualified:
             owner = shape + "."
@@ -174,12 +174,12 @@ def inspect(directory, evidence):
         "negative_transitivity_implies_cotransitivity": ua_beta | {MOR, "lem"},
     })
     names = generated | math
-    decls = ["From HoTTM Require Import Foundation.", "Require HoTTM.HITTests.InputGraph HoTTM.HITTests.Elimination.",
+    decls = ["From HoTTM Require Import Foundation.", "Require HoTTM.HITTests.InputQuiver HoTTM.HITTests.Elimination.",
              "Set Printing Universes."]
     # The two eliminators agree by conversion on a relation carrier. Inspect
     # the constants in the completed proofs to verify presentation selection.
     tactic_rules = {
-        "FreeEqGrpd_rect": ("graph_elim", "graph_using"),
+        "FreeEqGrpd_rect": ("quiver_elim", "quiver_using"),
         "FreeEqGrpdRel_rect": ("relation_elim", "relation_using", "relation_local",
                                "relation_abbreviation", "set_motive", "prop_motive"),
     }
@@ -214,12 +214,12 @@ def inspect(directory, evidence):
         return without_locations(read(label + "-preview"))
     if public_preview("first") != public_preview("second"):
         raise ValueError("Singleton signature previews differ")
-    for reference in ("hit__graph", "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd",
+    for reference in ("hit__quiver", "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd",
                       "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_compt1",
                       "HoTTM.Foundation.DependentEquality.Sig.lift",
                       "HoTTM.Foundation.Equality.transportconst", "HoTTM.Foundation.DependentEquality.lower_beta"):
         if reference not in public_preview("first"):
-            raise ValueError(f"Missing {reference} from the generated graph or its computation rules")
+            raise ValueError(f"Missing {reference} from the generated quiver or its computation rules")
     report = []
     for name in names:
         about, term, assumptions = (read(name + "-" + k) for k in ("about", "term", "assumptions"))

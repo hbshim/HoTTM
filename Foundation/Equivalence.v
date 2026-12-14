@@ -670,35 +670,35 @@ Definition prod_eq@{a b c d t s | a <= t, b <= t, c <= t, d <= t, t < s}
    ap@{s} (λ Y : Type@{t} ↦ Sig.Sig@{t} C (λ _ ↦ Y)) (ua@{t d s} d))%_eq.
 
 Local Open Scope eq_scope.
-Module GraphPresentation.
+Module QuiverPresentation.
 
 Definition same_endpoints {A B C : Type} (e : B ≃ C) (d c : B → A) (d' c' : C → A)
   (left : ∏ t, d t = d' (e t)) (right : ∏ t, c t = c' (e t)) :
-  Graph.make A B d c = Graph.make A C d' c'.
+  Quiver.make A B d c = Quiver.make A C d' c'.
 Proof.
   revert d c d' c' left right. pathelim e. intros p. elim p using eq_rect.
   intros X d c d' c' l r.
-  exact (ap (λ v ↦ Graph.make A X v c) (funext_equiv d d' l) ·
-         ap (Graph.make A X d') (funext_equiv c c' r)).
+  exact (ap (λ v ↦ Quiver.make A X v c) (funext_equiv d d' l) ·
+         ap (Quiver.make A X d') (funext_equiv c c' r)).
 Defined.
 
 
 Section Presentations.
   Universes o h. Constraint o <= h.
-  Definition equivalence : IndexedGraph@{o h} ≃ Graph@{o h}.
+  Definition equivalence : IndexedQuiver@{o h} ≃ Quiver@{o h}.
   Proof.
     equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-      total_graph@{o h h} indexed_graph@{o h h} _ _).
-    - intros [A R]. refine '(ap (@IndexedGraph.Build_IndexedGraph@{o h} A) _).
+      total_quiver@{o h h} index_quiver@{o h h} _ _).
+    - intros [A R]. refine '(ap (@IndexedQuiver.Build_IndexedQuiver@{o h} A) _).
       apply (funext_equiv _ _). intro a.
       apply (funext_equiv _ _). intro b.
-      exact (ua (quasi_invertible_map_to_equiv (indexed_roundtrip (@IndexedGraph.Build_IndexedGraph A R) a b))).
+      exact (ua (quasi_invertible_map_to_equiv (index_total_hom (@IndexedQuiver.Build_IndexedQuiver A R) a b))).
     - intros [A E d c]. exact (same_endpoints
-        (quasi_invertible_map_to_equiv (total_roundtrip (@Graph.make A E d c))) d c _ _ (λ t ↦ refl (d t)) (λ t ↦ refl (c t)))⁻¹.
+        (quasi_invertible_map_to_equiv (total_index_arrow (@Quiver.make A E d c))) d c _ _ (λ t ↦ refl (d t)) (λ t ↦ refl (c t)))⁻¹.
   Defined.
 End Presentations.
 
-End GraphPresentation.
+End QuiverPresentation.
 
 Definition transport_undo {A : Type} (P : A → Type) {x y : A} (p : x=y) (v : P y) :
   transport P p (transport P p⁻¹ v) = v.
@@ -716,15 +716,15 @@ Proof.
   - intros [y t]. exact (Sig.eq_of_lift (Equiv.counit e y) (transport_undo P (Equiv.counit e y) t)).
 Defined.
 
-Definition functor_laws {C D : Category} (m : GraphMap C D) :=
-  (∏ x : C, GraphMap.hom m (Category.identity C x) = Category.identity D (GraphMap.obj m x)) ×
-  (∏ (x y z : C) (g : IndexedGraph.hom C y z) (f : IndexedGraph.hom C x y),
-    GraphMap.hom m (Category.compose C g f) = Category.compose D (GraphMap.hom m g) (GraphMap.hom m f)).
-Definition functor_data (C D : Category) : Functor C D ≃ (∑ m : GraphMap C D, functor_laws m).
+Definition functor_laws {C D : Category} (m : QuiverMorphism C D) :=
+  (∏ x : C, QuiverMorphism.hom m (Category.identity C x) = Category.identity D (QuiverMorphism.obj m x)) ×
+  (∏ (x y z : C) (g : IndexedQuiver.hom C y z) (f : IndexedQuiver.hom C x y),
+    QuiverMorphism.hom m (Category.compose C g f) = Category.compose D (QuiverMorphism.hom m g) (QuiverMorphism.hom m f)).
+Definition functor_data (C D : Category) : Functor C D ≃ (∑ m : QuiverMorphism C D, functor_laws m).
 Proof.
   equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-    (λ f : Functor C D ↦ (Functor.graph_map f,(Functor.identity f,@Functor.compose C D f)))
-    (λ q : ∑ m : GraphMap C D, functor_laws m ↦ @Functor.Build_Functor C D q.1 q.2.1 q.2.2) _ _).
+    (λ f : Functor C D ↦ (Functor.quiver_morphism f,(Functor.identity f,@Functor.compose C D f)))
+    (λ q : ∑ m : QuiverMorphism C D, functor_laws m ↦ @Functor.Build_Functor C D q.1 q.2.1 q.2.2) _ _).
   - intros [m i c]. exact (refl _).
   - intros [m [i c]]. exact (refl _).
 Defined.

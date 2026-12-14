@@ -1,4 +1,4 @@
-(* Expose the three explicit Derive commands for inductive field families. *)
+(* Expose explicit derivation commands for inductive field families. *)
 DECLARE PLUGIN "HoTTM.predicates"
 
 {
@@ -7,6 +7,7 @@ open Derive_inductive_predicates
 }
 
 VERNAC COMMAND EXTEND DerivePredicates CLASSIFIED AS SIDEFF
+| [ "Derive" "Structure" "Predicates" global(s) ] -> { derive ~structure:true Predicate s }
 | [ "Derive" "Predicates" global(s) ] -> { derive Predicate s }
 | [ "Derive" "Completions" global(s) ] -> { derive Completion s }
 | [ "Derive" "Admissibilities" global(s) ] -> { derive Admissibility s }

@@ -6,8 +6,8 @@ From HoTTM.Mathematics Require Import DependentSums.
 
 Section FullSubcategory.
   Context (C : Category) (P : C → HProp).
-  Definition full_subcategory := reindex_category C (@Sig.pr1 C (λ x ↦ HProp.carrier (P x))).
-  Local Notation inclusion := (reindex_functor C (@Sig.pr1 C (λ x ↦ HProp.carrier (P x)))).
+  Definition full_subcategory := induce_category C (@Sig.pr1 C (λ x ↦ HProp.carrier (P x))).
+  Local Notation inclusion := (induce_functor C (@Sig.pr1 C (λ x ↦ HProp.carrier (P x)))).
 
   Local Lemma full_subcategory_eq_to_iso {s t : full_subcategory} (p : s = t) :
     Isomorphism.map (eq_to_iso p) = Isomorphism.map (@eq_to_iso C _ _ (ap Sig.pr1 p)).
@@ -33,11 +33,11 @@ Section Completion.
   Local Notation Y := (yoneda_embedding C sets).
   Local Notation presheaves := (presheaf_category C).
 
-  Definition rezk_completion : Category := full_subcategory presheaves (image_pred (GraphMap.obj Y)).
+  Definition rezk_completion : Category := full_subcategory presheaves (image_pred (QuiverMorphism.obj Y)).
 
   Definition completion_inclusion : Functor C rezk_completion :=
     @Functor.Build_Functor C rezk_completion
-      (@GraphMap.Build_GraphMap C rezk_completion (corestrict_image (GraphMap.obj Y)) (λ x y f ↦ GraphMap.hom Y f))
+      (@QuiverMorphism.Build_QuiverMorphism C rezk_completion (corestrict_image (QuiverMorphism.obj Y)) (λ x y f ↦ QuiverMorphism.hom Y f))
       (Functor.identity Y) (λ x y z g f ↦ Functor.compose Y g f).
 
   Definition completion_has_hom_sets : has_hom_sets rezk_completion :=
@@ -54,7 +54,7 @@ Section Completion.
 
   Theorem completion_essentially_surjective : essentially_surjective completion_inclusion.
   Proof.
-    intro s. refine '(PropTrunc_rec prop_trunc_is_prop _ (corestrict_surjective (GraphMap.obj Y) s)).
+    intro s. refine '(PropTrunc_rec prop_trunc_is_prop _ (corestrict_surjective (QuiverMorphism.obj Y) s)).
     intros [x p]. exact (ptr (x, @eq_to_iso rezk_completion _ _ p)).
   Defined.
   Definition completion_of_univalent_category (u : categorically_univalent C) : CategoryEquivalence C rezk_completion :=

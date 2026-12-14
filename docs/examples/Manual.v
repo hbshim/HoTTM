@@ -71,37 +71,37 @@ Check fixed_completion.
 Check step_admissible.
 End FixedPoints.
 
-Module GraphImports.
+Module QuiverImports.
 Import HoTTM.Foundation.NaturalNumber.
 Section WithNaturalNumberReopened.
-  Context (D : Graph) (P : FreeEqGrpd D → Type)
+  Context (D : Quiver) (P : FreeEqGrpd D → Type)
           (v : ∏ x : D, P (FreeEqGrpd.obj x))
-          (e : ∏ a : Graph.arrow D, Sig.lift P (FreeEqGrpd.mor a) (v (Graph.dom a)) (v (Graph.cod a))).
+          (e : ∏ a : Quiver.arrow D, Sig.lift P (FreeEqGrpd.mor a) (v (Quiver.dom a)) (v (Quiver.cod a))).
   Definition interpret (z : FreeEqGrpd D) : P z.
   Proof. Fail elim z. exact (FreeEqGrpd_rect P v e z). Defined.
 End WithNaturalNumberReopened.
-End GraphImports.
+End QuiverImports.
 
-Module Graphs.
-Definition edge_graph : Graph :=
-  Graph.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
-Definition endpoint (b : Two) : FreeEqGrpd edge_graph := @FreeEqGrpd.obj edge_graph b.
+Module QuiverExamples.
+Definition edge_quiver : Quiver :=
+  Quiver.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
+Definition endpoint (b : Two) : FreeEqGrpd edge_quiver := @FreeEqGrpd.obj edge_quiver b.
 Definition crossing : endpoint Two.zero = endpoint Two.one :=
-  @FreeEqGrpd.mor edge_graph One.pt.
+  @FreeEqGrpd.mor edge_quiver One.pt.
 
 Section Interpret.
-  Context (D : Graph) (Y : Type) (k : D → Y)
-          (w : ∏ a, k (Graph.dom a) = k (Graph.cod a)).
+  Context (D : Quiver) (Y : Type) (k : D → Y)
+          (w : ∏ a, k (Quiver.dom a) = k (Quiver.cod a)).
   Definition realize := FreeEqGrpd_rec (𝒢 := D) Y k w.
   Example on_vertices (x : D) : realize (FreeEqGrpd.obj x) = k x := refl _.
-  Example on_edges (a : Graph.arrow D) : ap realize (FreeEqGrpd.mor a) = w a :=
+  Example on_edges (a : Quiver.arrow D) : ap realize (FreeEqGrpd.mor a) = w a :=
     FreeEqGrpd_comp1 (𝒢 := D) Y k w a.
   Definition realize_family (P : FreeEqGrpd D → Type) (s : ∏ x : D, P (FreeEqGrpd.obj x))
-    (t : ∏ a : Graph.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Graph.dom a)) (s (Graph.cod a)))
+    (t : ∏ a : Quiver.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Quiver.dom a)) (s (Quiver.cod a)))
     (z : FreeEqGrpd D) : P z.
   Proof. elim z. exact s. exact t. Defined.
 End Interpret.
-End Graphs.
+End QuiverExamples.
 
 Definition remember_witness {A : Type} (P : A → Type) (x : A) (w : P x) : ∃ a, P a :=
   Sig.exists P x w.
@@ -332,7 +332,7 @@ Module OrdinaryMaps.
 Prod Inductive SetObject := pack { carrier :> Type; sethood : is_set carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
-  @Category.Build_Category {| IndexedGraph.obj := SetObject; IndexedGraph.hom := arrow |}
+  @Category.Build_Category {| IndexedQuiver.obj := SetObject; IndexedQuiver.hom := arrow |}
     (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
     (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
 Section Evaluate.
@@ -342,7 +342,7 @@ Section Evaluate.
   Definition post {X Y : SetObject} (f : arrow X Y) : arrow (power X) (power Y) :=
     λ u ↦ (f ∘ u)%_function.
   Definition powers : Functor sets sets :=
-    @Functor.Build_Functor sets sets (@GraphMap.Build_GraphMap sets sets power (@post))
+    @Functor.Build_Functor sets sets (@QuiverMorphism.Build_QuiverMorphism sets sets power (@post))
       (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
   Definition evaluation : NaturalTransformation powers (Functoriality.identity sets) :=
     @NaturalTransformation.Build_NaturalTransformation sets sets powers (Functoriality.identity sets)

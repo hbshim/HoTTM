@@ -31,15 +31,15 @@ Defined.
 
 Section FunctorUnivalence.
   Context (C D : Category) (sets : has_hom_sets D).
-  Local Notation objects := (λ K : Functor C D ↦ GraphMap.obj K).
+  Local Notation objects := (λ K : Functor C D ↦ QuiverMorphism.obj K).
 
   (** After identifying the object functions, naturality at identity
       components identifies the arrow functions. Both functor laws then
       belong to propositions. Keep track of the original object equality. *)
   Local Lemma functor_eq_over_objects (F G : Functor C D) (p : objects F = objects G)
-    (n : ∏ x y (f : IndexedGraph.hom C x y),
-      Category.compose D (GraphMap.hom G f) (Isomorphism.map (eq_to_iso (happly p x))) =
-      Category.compose D (Isomorphism.map (eq_to_iso (happly p y))) (GraphMap.hom F f)) :
+    (n : ∏ x y (f : IndexedQuiver.hom C x y),
+      Category.compose D (QuiverMorphism.hom G f) (Isomorphism.map (eq_to_iso (happly p x))) =
+      Category.compose D (Isomorphism.map (eq_to_iso (happly p y))) (QuiverMorphism.hom F f)) :
     ∑ e : F = G, ap objects e = p.
   Proof.
     destruct F as [[a f] fi fc]. destruct G as [[b g] gi gc]. cbn in p. destruct p.
@@ -83,7 +83,7 @@ End FunctorUnivalence.
 Local Notation zero_level := (trunc_index_S@{Set} (trunc_index_S@{Set} minus_two@{Set})).
 Definition set_category@{u o | u < o} : Category@{o u} :=
   @Category.Build_Category@{o u}
-    (@IndexedGraph.Build_IndexedGraph@{o u} (TruncatedType@{u} zero_level)
+    (@IndexedQuiver.Build_IndexedQuiver@{o u} (TruncatedType@{u} zero_level)
       (λ A B ↦ TruncatedType.carrier@{u} A → TruncatedType.carrier@{u} B))
     (λ A ↦ id (TruncatedType.carrier A)) (λ A B C g f ↦ g ∘ f)
     (λ A B f ↦ refl f) (λ A B f ↦ refl f) (λ A B C D h g f ↦ refl _).

@@ -27,7 +27,7 @@ Import HoTTNotations.
 Definition R_trans@{a b c r s out total pair | b <= total, r <= pair, s <= pair, total <= out, pair <= total}
   {A : Type@{a}} {B : Type@{b}} {C : Type@{c}}
   (R1 : A -> B -> Type@{r}) (R2 : B -> C -> Type@{s}) : A -> C -> Type@{out} :=
-  Graphs.relation_composite@{a b c r s pair total} R1 R2.
+  HoTTM.Foundation.Quiver.relation_composite@{a b c r s pair total} R1 R2.
 
 Definition map_trans {A B C : Type} (R1 : Param10.Rel A B) (R2 : Param10.Rel B C) : A -> C :=
   map R2 o map R1.

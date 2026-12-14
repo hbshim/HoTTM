@@ -1,6 +1,15 @@
 # Categorical equality and base change
 
-A type-valued relation on an object type gives a graph with fixed-endpoint arrows. Taking the total space gives the arrow type of a graph with domain and codomain maps. In the other direction an arrow over $(a,b)$ carries an equality for each endpoint. Both round trips are equivalences, even for higher object types. The **bundled** presentations are equivalent by univalence whenever the object universe fits in the arrow universe. Otherwise forming the total space can raise the arrow universe, and both round trips are available in a common upper universe. [Graphs](../Foundation/Graphs.v) · [Graph presentation equivalence](../Foundation/Equivalence.v)
+A quiver admits two presentations. `Quiver` stores a total arrow type with domain and codomain maps. `IndexedQuiver` stores a family of hom-types indexed by two objects.
+
+```text
+Quiver       ── index_quiver ──→ IndexedQuiver
+Quiver       ←── total_quiver ── IndexedQuiver
+```
+
+For `G : IndexedQuiver`, `index_total_hom G a b` recovers the hom-type at `a,b` after forming and indexing the total quiver. An indexed arrow in this presentation includes the equalities of its endpoints with `a,b`. For `D : Quiver`, `total_index_arrow D` recovers its original arrow type after indexing and taking the total space. Both comparisons are quasi-invertible even when the object type has higher equalities. If the object universe fits in the arrow universe, univalence also identifies the two bundled presentations up to equivalence. Otherwise the comparisons use a common upper universe. [Quiver constructions](../Foundation/Quiver.v) · [Presentation equivalence](../Foundation/Equivalence.v)
+
+For a map `u : B → G` the induced indexed quiver has objects `B` and homs `IndexedQuiver.hom G (u x) (u y)`. The morphism `induce_quiver_morphism G u` acts by `u` on objects and by identity on these homs. Giving a morphism to the induced quiver amounts to giving an object map into `B` and an arrow action over its composite with `u`. This is the mapping property of `morphism_into_induced_quiver`. [Induced quivers](../Foundation/Quiver.v)
 
 ## Categories, size and sethood
 
@@ -10,12 +19,12 @@ In `Category@{o h}` and `Groupoid@{o h}`, objects live in universe $o$ and hom-t
 | --- | --- |
 | `Category`, `Groupoid`, `Functor` | Type-valued homs, composition with specified units and associator, inverses for groupoids, and preservation of composition and identities for functors. |
 | `opposite_category`, `opposite_groupoid`, `opposite_functor` | Reverse arrows and composition together. Precomposition with a groupoid arrow and postcomposition with its opposite have the same inverse construction. |
-| `graph_reindex`, `reindex_category` | Pull the hom-family back along any map of object types. The domain of the map carries no preceding categorical structure. |
+| `induce_indexed_quiver`, `induce_category` | Pull the hom-family back along any map of object types. The domain of the map carries no preceding categorical structure. |
 | `Cell.square C f g h k` | A witness $h\circ f=k\circ g$. Whiskering and two pasting operations use associators. Invertible arrows permit reflection and cancellation. |
 | `Cell.cube` | Equality between the routes $123,213,231,321$ and $123,132,312,321$. Each triple is bracketed $h\circ(g\circ f)$. A coherent functor acts on all six faces and their comparison by `CubeImage.map`. |
 | `Pullback.object f u` | A triple $(y,x,p)$ with $p:u(y)=f(x)$. Its mapping property retains the comparison on each point. Its fibre above $y$ is the fibre of $f$ above $u(y)$. |
 | `Lift.arrow F p` | The fibre of $F_1$ over $p$, with endpoints fixed upstairs. Every arrow decomposes into its image and its lift. Reindexing this family requires only a map into the base hom-type. |
-| `IsoComma.graph F U` | Objects carry an arrow $U(h)\to F(e)$. Morphisms carry two component arrows and a naturality square. |
+| `IsoComma.quiver F U` | Objects carry an arrow $U(h)\to F(e)$. Morphisms carry two component arrows and a naturality square. |
 | `DiagramLift.square`, `DiagramLift.cube` | Fibres with prescribed boundaries. In dimension three the two endpoints are routes of three lifted faces each. |
 | `EqGrpd A`, `equality_functor f` | Equality, composition and inversion in any type. The arrow map of a function is `ap f`. |
 | `DependentEqualitySquare`, `DependentEqualityCube` | Equality between composite lifts and between routes of lifted faces over their prescribed base cells. The transport coordinates specialize to ordinary squares and cubes in a constant diagram. |
@@ -33,7 +42,7 @@ For the projection $\pi:\sum_a P(a)\to A$, a lift of $p$ from $(a,s)$ to $(b,t)$
 
 Fixing the four lateral faces of a cube in a groupoid gives an equivalence between the types of opposite faces. Subdivision compares transport across the outer frame with transport across its two pieces. A proposition-valued outer face supplies this comparison. `CategoryCoherence` records the triangle and pentagon separately. [Cell algebra](../Foundation/GroupoidAlgebra.v) · [Face transport and pasting](../Foundation/CubePasting.v) · [Equality cubes](../Foundation/EqualityCube.v)
 
-`FunctorCoherence` governs the units and associator of lifts, and `InverseCoherence` governs the inverse laws. An iso-comma morphism also carries a naturality square. The laws must compare those square witnesses over the component laws. The projections have a natural comparison. For equality groupoids, `equality_pullback_graph` identifies the resulting graph with the equality graph of the pullback of types. [Iso-comma constructions](../Foundation/IsoComma.v) · [Lifting laws](../Foundation/DiagramLifts.v)
+`FunctorCoherence` governs the units and associator of lifts, and `InverseCoherence` governs the inverse laws. An iso-comma morphism also carries a naturality square. The laws must compare those square witnesses over the component laws. The projections have a natural comparison. For equality groupoids, `equality_pullback_quiver` identifies the resulting quiver with the equality quiver of the pullback of types. [Iso-comma constructions](../Foundation/IsoComma.v) · [Lifting laws](../Foundation/DiagramLifts.v)
 
 Three questions remain open in this development.
 
@@ -43,6 +52,6 @@ Three questions remain open in this development.
 | Which higher coherence suffices to construct the iso-comma groupoid uniformly? | `IsoComma.groupoid_from_cells` takes `UnitAssoc` and `InverseLaws`. Set-valued target homs give one sufficient case. |
 | Does the cone correspondence extend to a bicategorical universal property? | `IsoCommaFunctor.universal` identifies the type of functors into the constructed category with the type of functor cones. A mapping-category equivalence on natural transformations remains to be proved. |
 
-The two-element group under addition modulo two supplies a diagram whose arrows are group elements. The regression constructs a lifted cube over twelve prescribed arrows and six square lifts. In the iso-comma graph the identity and the flip label unequal objects joined by a morphism. A separate example instantiates the equality groupoid at the universe of types. [Checked examples](../Tests/Integration/CategoricalAlgebra.v)
+The two-element group under addition modulo two supplies a diagram whose arrows are group elements. The regression constructs a lifted cube over twelve prescribed arrows and six square lifts. In the iso-comma quiver the identity and the flip label unequal objects joined by a morphism. A separate example instantiates the equality groupoid at the universe of types. [Checked examples](../Tests/Integration/CategoricalAlgebra.v)
 
 The foundations implement these topics in one cumulative order. Diagram algebra and base change are conceptually parallel. The ordinary categorical pullback represents compatible pairs of maps with set-valued homs. The internal pullback used here retains a chosen equality. [Foundation order](../Foundation/Dependencies.md) · [Stacks Project, fibre products](https://stacks.math.columbia.edu/tag/001U) · [Stacks Project, 2-fibre products](https://stacks.math.columbia.edu/tag/003O) · [nLab, homotopy pullback](https://ncatlab.org/nlab/show/homotopy+pullback)

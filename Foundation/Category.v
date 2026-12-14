@@ -4,11 +4,11 @@
     The hom-set hypothesis below singles out ordinary category theory. *)
 From HoTTM.Foundation Require Export RelationalComposition.
 
-Definition has_hom_sets (C : Category) := ∏ x y : C, is_set (IndexedGraph.hom C x y).
+Definition has_hom_sets (C : Category) := ∏ x y : C, is_set (IndexedQuiver.hom C x y).
 
 Prod Inductive Isomorphism (C : Category) (x y : C) := {
-  map : IndexedGraph.hom C x y;
-  inverse : IndexedGraph.hom C y x;
+  map : IndexedQuiver.hom C x y;
+  inverse : IndexedQuiver.hom C y x;
   left_inverse : Category.compose C inverse map = Category.identity C x;
   right_inverse : Category.compose C map inverse = Category.identity C y
 }.
@@ -19,7 +19,7 @@ Arguments Isomorphism.right_inverse {C x y} _.
 
 Section Isomorphisms.
   Context {C : Category}.
-  Local Notation Hom := (IndexedGraph.hom C).
+  Local Notation Hom := (IndexedQuiver.hom C).
   Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
@@ -73,11 +73,11 @@ Section Isomorphisms.
 End Isomorphisms.
 
 Definition functor_isomorphism {C D : Category} (F : Functor C D) {x y} (i : Isomorphism C x y) :
-  Isomorphism D (GraphMap.obj F x) (GraphMap.obj F y) :=
-  {| Isomorphism.map := GraphMap.hom F (Isomorphism.map i);
-     Isomorphism.inverse := GraphMap.hom F (Isomorphism.inverse i);
-     Isomorphism.left_inverse := ((Functor.compose F _ _)⁻¹ · ap (GraphMap.hom F) (Isomorphism.left_inverse i) · Functor.identity F x)%_eq;
-     Isomorphism.right_inverse := ((Functor.compose F _ _)⁻¹ · ap (GraphMap.hom F) (Isomorphism.right_inverse i) · Functor.identity F y)%_eq |}.
+  Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj F y) :=
+  {| Isomorphism.map := QuiverMorphism.hom F (Isomorphism.map i);
+     Isomorphism.inverse := QuiverMorphism.hom F (Isomorphism.inverse i);
+     Isomorphism.left_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.left_inverse i) · Functor.identity F x)%_eq;
+     Isomorphism.right_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.right_inverse i) · Functor.identity F y)%_eq |}.
 
 (** The comparison must be the canonical one. Object sethood is a separate condition. *)
 Definition categorically_univalent (C : Category) := ∏ x y : C, is_equiv (@eq_to_iso C x y).
@@ -117,7 +117,7 @@ Section FunctorCategory.
   Definition functor_category : Category.
   Proof.
     refine '(@Category.Build_Category
-      {| IndexedGraph.obj := Functor C D; IndexedGraph.hom := NaturalTransformation |}
+      {| IndexedQuiver.obj := Functor C D; IndexedQuiver.hom := NaturalTransformation |}
       (λ F ↦ Transformation.identity F) (λ F G K b a ↦ Transformation.compose b a) _ _ _).
     - intros F G a. apply transformation_ext. intro x. apply Category.left_unit.
     - intros F G a. apply transformation_ext. intro x. apply Category.right_unit.
@@ -130,7 +130,7 @@ Definition NaturalIsomorphism {C D : Category} (sets : has_hom_sets D) (F G : Fu
   Isomorphism (functor_category C D sets) F G.
 
 Definition component_isomorphism {C D : Category} {sets : has_hom_sets D} {F G : Functor C D}
-  (i : NaturalIsomorphism sets F G) (x : C) : Isomorphism D (GraphMap.obj F x) (GraphMap.obj G x) :=
+  (i : NaturalIsomorphism sets F G) (x : C) : Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj G x) :=
   {| Isomorphism.map := NaturalTransformation.component (Isomorphism.map i) x;
      Isomorphism.inverse := NaturalTransformation.component (Isomorphism.inverse i) x;
      Isomorphism.left_inverse := ap (λ a ↦ NaturalTransformation.component a x) (Isomorphism.left_inverse i);
@@ -139,19 +139,19 @@ Definition component_isomorphism {C D : Category} {sets : has_hom_sets D} {F G :
 (** The inverse squares follow by multiplying a naturality square by the
     two component inverses. This also constructs the natural inverse. *)
 Definition natural_iso_from_components {C D : Category} (sets : has_hom_sets D) {F G : Functor C D}
-  (i : ∏ x : C, Isomorphism D (GraphMap.obj F x) (GraphMap.obj G x))
-  (n : ∏ x y (f : IndexedGraph.hom C x y),
-    Category.compose D (GraphMap.hom G f) (Isomorphism.map (i x)) =
-    Category.compose D (Isomorphism.map (i y)) (GraphMap.hom F f)) : NaturalIsomorphism sets F G.
+  (i : ∏ x : C, Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj G x))
+  (n : ∏ x y (f : IndexedQuiver.hom C x y),
+    Category.compose D (QuiverMorphism.hom G f) (Isomorphism.map (i x)) =
+    Category.compose D (Isomorphism.map (i y)) (QuiverMorphism.hom F f)) : NaturalIsomorphism sets F G.
 Proof.
   refine '(@Isomorphism.Build_Isomorphism (functor_category C D sets) F G
     (@NaturalTransformation.Build_NaturalTransformation _ _ F G (λ x ↦ Isomorphism.map (i x)) n)
     (@NaturalTransformation.Build_NaturalTransformation _ _ G F (λ x ↦ Isomorphism.inverse (i x)) _) _ _).
   - intros x y f. unfold Cell.square.
-    rewrite <- (Category.left_unit D (GraphMap.hom F f)). rewrite <- (Isomorphism.left_inverse (i y)).
+    rewrite <- (Category.left_unit D (QuiverMorphism.hom F f)). rewrite <- (Isomorphism.left_inverse (i y)).
     rewrite (Category.assoc D (Isomorphism.inverse (i y))).
     rewrite (Category.assoc D (Isomorphism.inverse (i y))). rewrite <- (n x y f).
-    rewrite (Category.assoc D (GraphMap.hom G f)). rewrite (Isomorphism.right_inverse (i x)).
+    rewrite (Category.assoc D (QuiverMorphism.hom G f)). rewrite (Isomorphism.right_inverse (i x)).
     apply (ap (Category.compose D (Isomorphism.inverse (i y)))). apply Category.right_unit.
   - apply (transformation_ext sets). intro x. exact (Isomorphism.left_inverse (i x)).
   - apply (transformation_ext sets). intro x. exact (Isomorphism.right_inverse (i x)).
@@ -160,8 +160,8 @@ Defined.
 Definition product_category (C D : Category) : Category.
 Proof.
   refine '(@Category.Build_Category
-    {| IndexedGraph.obj := C × D;
-       IndexedGraph.hom := λ x y : C × D ↦ IndexedGraph.hom C x.1 y.1 × IndexedGraph.hom D x.2 y.2 |}
+    {| IndexedQuiver.obj := C × D;
+       IndexedQuiver.hom := λ x y : C × D ↦ IndexedQuiver.hom C x.1 y.1 × IndexedQuiver.hom D x.2 y.2 |}
     (λ x ↦ (Category.identity C x.1, Category.identity D x.2))
     (λ x y z g f ↦ (Category.compose C g.1 f.1, Category.compose D g.2 f.2)) _ _ _).
   - intros x y [f g]. cbn. rewrite (Category.left_unit C f). rewrite (Category.left_unit D g). exact (refl _).
@@ -171,10 +171,10 @@ Proof.
 Defined.
 
 Definition fully_faithful {C D : Category} (F : Functor C D) :=
-  ∏ x y : C, is_equiv (@GraphMap.hom C D F x y).
+  ∏ x y : C, is_equiv (@QuiverMorphism.hom C D F x y).
 
 Definition essentially_surjective {C D : Category} (F : Functor C D) :=
-  ∏ y : D, PropTrunc (∑ x : C, Isomorphism D (GraphMap.obj F x) y).
+  ∏ y : D, PropTrunc (∑ x : C, Isomorphism D (QuiverMorphism.obj F x) y).
 
 (** A fully faithful functor with specified representatives determines a
     quasi-inverse by conjugating arrows by their comparison isomorphisms.
@@ -182,7 +182,7 @@ Definition essentially_surjective {C D : Category} (F : Functor C D) :=
 Prod Inductive CategoryEquivalence (C D : Category) := {
   functor : Functor C D;
   hom_equivalence : fully_faithful functor;
-  representative : ∏ y : D, ∑ x : C, Isomorphism D (GraphMap.obj functor x) y
+  representative : ∏ y : D, ∑ x : C, Isomorphism D (QuiverMorphism.obj functor x) y
 }.
 Arguments CategoryEquivalence.functor {C D} _.
 Arguments CategoryEquivalence.hom_equivalence {C D} _ _ _.
@@ -192,7 +192,7 @@ Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEqui
   essentially_surjective (CategoryEquivalence.functor e) := λ y ↦ ptr (CategoryEquivalence.representative e y).
 
 (** A terminal object represents the constant singleton functor on the opposite category. *)
-Definition is_terminal (C : Category) (t : C) := ∏ x : C, is_contractible (IndexedGraph.hom C x t).
+Definition is_terminal (C : Category) (t : C) := ∏ x : C, is_contractible (IndexedQuiver.hom C x t).
 Definition is_initial (C : Category) (i : C) := is_terminal (opposite_category C) i.
 
 Prod Inductive TerminalObject (C : Category) := {

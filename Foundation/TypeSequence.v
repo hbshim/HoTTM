@@ -17,13 +17,13 @@ Section SequentialColimit.
   Local Definition F (x: TotX): TotX.
   Proof. destruct x as [n xn]. exact (pair@{u} (succ@{u} n) (f n xn)). Defined.
 
-  (* The graph and the realization share the specified colimit level. *)
+  (* The quiver and the realization share the specified colimit level. *)
   Local Notation 𝒳 :=
-    {| Graph.obj   := TotX;
+    {| Quiver.obj   := TotX;
       (* each x:TotX is considered as a morphism ∈ Hom(x, F(x)) *)
-       Graph.arrow := TotX;
-       Graph.dom   := (id TotX);
-       Graph.cod   := F |}.
+       Quiver.arrow := TotX;
+       Quiver.dom   := (id TotX);
+       Quiver.cod   := F |}.
 
   Definition colimit :=
     FreeEqGrpd@{u u u} 𝒳.

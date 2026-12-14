@@ -2,12 +2,20 @@ From HoTTM.Foundation Require Import Relation.
 
 Section RelatedEndpoints.
   Context {A B : Type} (R : Relation A B) (x : A) (y : B) (w : R x y).
-  Let pair := RelationPair.make A B R x y w.
-  Example domain_computes : RelationPair.dom pair = x := refl _.
-  Example codomain_computes : RelationPair.cod pair = y := refl _.
-  Example witness_computes : RelationPair.witness pair = w := refl _.
-  Example pair_condition : RelationPair.pred A B R x y = R x y := refl _.
+  Let pair := RelatedPair.make A B R x y w.
+  Example domain_computes : RelatedPair.dom pair = x := refl _.
+  Example codomain_computes : RelatedPair.cod pair = y := refl _.
+  Example witness_computes : RelatedPair.witness pair = w := refl _.
+  Example pair_condition : RelatedPair.pred A B R x y = R x y := refl _.
 End RelatedEndpoints.
+
+Section EndorelationArrows.
+  Context (A : Type) (R : EndoRelation A) (x y : A) (w : R x y).
+  Let edge := EndoRelatedPair.make A R x y w.
+  Example endpoints_compute : (EndoRelatedPair.dom edge, EndoRelatedPair.cod edge) = (x,y) := refl _.
+  Example endo_pair_condition : EndoRelatedPair.pred A R x y = R x y := refl _.
+  Example endo_witness_computes : EndoRelatedPair.witness edge = w := refl _.
+End EndorelationArrows.
 
 Fail Print Instances HProp.
 Fail Print Instances ReflexiveRelation.
@@ -224,14 +232,14 @@ Section NegatedProduct.
   Example negPi_path_computes : negated_pi_eq_sigma_of_negations A B = ua (negated_pi_eq_sigma_of_negations_equiv A B) := refl _.
 End NegatedProduct.
 
-Definition reflexivity_at_levels@{i j |} (A : Type@{i}) (R : A → A → Type@{j})
+Definition reflexivity_at_levels@{i j |} (A : Type@{i}) (R : EndoRelation@{i j} A)
     (h : ∏ x : A, R x x) : ReflexiveRelation.pred R := h.
 
 Example equality_on_a_universe@{u v | u < v} :
   @EquivalenceRelation@{v v} Type@{u} := equality_equivalence_relation@{v} Type@{u}.
 
 Section RelationWitnesses.
-  Context {A : Type} (R : Relation A A).
+  Context {A : Type} (R : EndoRelation A).
   Let e := equality_equivalence_relation A.
   Example equality_relation (x y : A) : EquivalenceRelation.relation e x y = (x = y) := refl _.
   Example equality_witness (x : A) : EquivalenceRelation.reflexivity e x = refl x := refl _.
@@ -335,7 +343,7 @@ Proof.
 Defined.
 
 Section Incomparability.
-  Context {A : Type} (R : Relation A A).
+  Context {A : Type} (R : EndoRelation A).
 
   Example incomparable_is_negated_comparison (x y : A) :
     HProp.carrier (¬ (R x y + R y x)) = incomparable R x y := negated_coproduct_eq_product_of_negations (R x y) (R y x).
@@ -374,7 +382,7 @@ End Incomparability.
 Example transitive_incomparability_at_levels@{a r p l n h b m q s t out top |
     r <= l, n <= l, l < h, n < b, r <= m, q <= m, m < s, q < t,
     l <= p, m <= p, a <= out, p <= out, out < top}
-    {A : Type@{a}} (R : Relation@{a r} A A) :
+    {A : Type@{a}} (R : EndoRelation@{a r} A) :
     @eq@{top} Type@{out} (TransitiveIncomparabilityRelation.pred@{a r h} R)
       (TransitiveRelation.pred@{a p} (incomparable@{a r p l n h b m q s t} R)) :=
     @refl@{top} Type@{out} _.
@@ -432,15 +440,15 @@ From HoTTM Require Import Foundation.
 
 Module RelationComparisons.
   Example semiconnexity_at_levels@{a r s | a <= s, r <= s}
-    {A : Type@{a}} (R : Relation@{a r} A A)
+    {A : Type@{a}} (R : EndoRelation@{a r} A)
     (h : ∏ x y : A, PropTrunc@{s} (Sum@{s} (Sum@{r} (R x y) (R y x)) (eq@{a} x y))) :
     SemiconnexRelation.pred@{a r s} R := h.
 
-  Example connexity_at_levels@{a r |} {A : Type@{a}} (R : Relation@{a r} A A)
+  Example connexity_at_levels@{a r |} {A : Type@{a}} (R : EndoRelation@{a r} A)
     (h : ∏ x y : A, PropTrunc@{r} (Sum@{r} (R x y) (R y x))) :
     ConnexRelation.pred@{a r} R := h.
 
-  Example cotransitivity_at_levels@{a r |} {A : Type@{a}} (R : Relation@{a r} A A)
+  Example cotransitivity_at_levels@{a r |} {A : Type@{a}} (R : EndoRelation@{a r} A)
     (h : ∏ x y z : A, R x z → PropTrunc@{r} (Sum@{r} (R x y) (R y z))) :
     CotransitiveRelation.pred@{a r} R := h.
 

@@ -44,14 +44,14 @@ Definition loop_contraction_refl {A : Type} (k : loop_contraction A) (x : A) :
   let c := equality_is_contractible (refl x, λ q ↦ (k x q)⁻¹%_eq) (refl x) (refl x) in
   ((c.2 _)⁻¹ · c.2 _)%_eq.
 
-Definition set_of_reflexive_prop_relation {A : Type} (R : A → A → Type)
+Definition set_of_reflexive_prop_relation {A : Type} (R : EndoRelation A)
   (r : ∏ x, R x x) (h : ∏ x y (s t : R x y), s = t) (f : ∏ x y, R x y → x = y) :
   ∏ (x y : A) (p q : x = y), p = q :=
   (λ c x ↦ based_collapsible_eq x (c x)) (λ x y ↦
     {| collapse := λ p : x = y ↦ f x y (transport (R x) p (r x));
        collapse_constant := λ p q ↦ ap (f x y) (h x y _ _) |}).
 
-Definition reflexive_prop_relation_eq_equiv {A : Type} (R : A → A → Type)
+Definition reflexive_prop_relation_eq_equiv {A : Type} (R : EndoRelation A)
   (r : ∏ x, R x x) (h : ∏ x y (s t : R x y), s = t) (f : ∏ x y, R x y → x = y)
   (x y : A) : R x y ≃ (x = y) :=
   Logic.iff_hprop_eq_equiv {| HProp.carrier := R x y; HProp.witness := h x y |}

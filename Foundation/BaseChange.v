@@ -99,37 +99,37 @@ Defined.
 End Pullback.
 
 Module Lift.
-  Definition arrow {E G : IndexedGraph} (F : GraphMap E G) {x y : E}
-    (p : IndexedGraph.hom G (GraphMap.obj F x) (GraphMap.obj F y)) :=
-    Fiber.Fiber (@GraphMap.hom E G F x y) p.
+  Definition arrow {E G : IndexedQuiver} (F : QuiverMorphism E G) {x y : E}
+    (p : IndexedQuiver.hom G (QuiverMorphism.obj F x) (QuiverMorphism.obj F y)) :=
+    Fiber.Fiber (@QuiverMorphism.hom E G F x y) p.
 
-  Definition family {E G : IndexedGraph} (F : GraphMap E G) (x y : E) {T : Type}
-    (u : T → IndexedGraph.hom G (GraphMap.obj F x) (GraphMap.obj F y)) :=
+  Definition family {E G : IndexedQuiver} (F : QuiverMorphism E G) (x y : E) {T : Type}
+    (u : T → IndexedQuiver.hom G (QuiverMorphism.obj F x) (QuiverMorphism.obj F y)) :=
     ∑ t : T, arrow F (u t).
-  Definition family_fiber {E G : IndexedGraph} (F : GraphMap E G) (x y : E) {T : Type}
-    (u : T → IndexedGraph.hom G (GraphMap.obj F x) (GraphMap.obj F y)) (t : T) :=
+  Definition family_fiber {E G : IndexedQuiver} (F : QuiverMorphism E G) (x y : E) {T : Type}
+    (u : T → IndexedQuiver.hom G (QuiverMorphism.obj F x) (QuiverMorphism.obj F y)) (t : T) :=
     Fiber.projection (λ s ↦ @arrow E G F x y (u s)) t.
-  Definition decomposition {E G : IndexedGraph} (F : GraphMap E G) (x y : E) :=
-    Fiber.decomposition (@GraphMap.hom E G F x y).
+  Definition decomposition {E G : IndexedQuiver} (F : QuiverMorphism E G) (x y : E) :=
+    Fiber.decomposition (@QuiverMorphism.hom E G F x y).
 
-  Definition composite {E G H : IndexedGraph} (V : GraphMap G H) (F : GraphMap E G) (x y : E)
-    (p : IndexedGraph.hom H (GraphMap.obj V (GraphMap.obj F x)) (GraphMap.obj V (GraphMap.obj F y))) :=
-    Fiber.composite (@GraphMap.hom E G F x y) (@GraphMap.hom G H V (GraphMap.obj F x) (GraphMap.obj F y)) p.
+  Definition composite {E G H : IndexedQuiver} (V : QuiverMorphism G H) (F : QuiverMorphism E G) (x y : E)
+    (p : IndexedQuiver.hom H (QuiverMorphism.obj V (QuiverMorphism.obj F x)) (QuiverMorphism.obj V (QuiverMorphism.obj F y))) :=
+    Fiber.composite (@QuiverMorphism.hom E G F x y) (@QuiverMorphism.hom G H V (QuiverMorphism.obj F x) (QuiverMorphism.obj F y)) p.
 
   Definition identity {E G : Category} (F : Functor E G) (x : E) :
-    @arrow E G F x x (Category.identity G (GraphMap.obj F x)) :=
+    @arrow E G F x x (Category.identity G (QuiverMorphism.obj F x)) :=
     {| Fiber.point := Category.identity E x; Fiber.eq := Functor.identity F x |}.
 
   Definition compose {E G : Category} (F : Functor E G) {x y z : E}
-    {p : IndexedGraph.hom G (GraphMap.obj F x) (GraphMap.obj F y)}
-    {r : IndexedGraph.hom G (GraphMap.obj F y) (GraphMap.obj F z)}
+    {p : IndexedQuiver.hom G (QuiverMorphism.obj F x) (QuiverMorphism.obj F y)}
+    {r : IndexedQuiver.hom G (QuiverMorphism.obj F y) (QuiverMorphism.obj F z)}
     (b : @arrow E G F y z r) (a : @arrow E G F x y p) : @arrow E G F x z (Category.compose G r p) :=
     {| Fiber.point := Category.compose E (Fiber.point b) (Fiber.point a);
        Fiber.eq := Functor.compose F _ _ · ap (λ t ↦ Category.compose G t _) (Fiber.eq b) ·
                       ap (Category.compose G r) (Fiber.eq a) |}.
 
   Definition inverse {E G : Groupoid} (F : Functor E G) {x y : E}
-    {p : IndexedGraph.hom G (GraphMap.obj F x) (GraphMap.obj F y)}
+    {p : IndexedQuiver.hom G (QuiverMorphism.obj F x) (QuiverMorphism.obj F y)}
     (a : @arrow E G F x y p) : @arrow E G F y x (Groupoid.inverse G p) :=
     {| Fiber.point := Groupoid.inverse E (Fiber.point a);
        Fiber.eq := functor_inverse F _ · ap (Groupoid.inverse G) (Fiber.eq a) |}.

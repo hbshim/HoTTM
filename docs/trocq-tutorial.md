@@ -56,16 +56,16 @@ Use `rewrite <- (funext _ _)` when the goal determines both functions. If an arg
 
 ## Substitute in a family
 
-If the family is already given, `transport` expresses the whole argument. For relations `R,S` between possibly different carriers, an equality of relations carries a pair of endpoints with its witness from `RelationPair R` to `RelationPair S`. For an endorelation the same substitution carries its reflexivity witness. [Relation pairs and predicates](../Foundation/Relation.v)
+If the family is already given, `transport` expresses the whole argument. For relations `R,S` between possibly different carriers, an equality of relations carries a pair of endpoints with its witness from `RelatedPair R` to `RelatedPair S`. For an endorelation the same substitution carries its reflexivity witness. [Relation pairs and predicates](../Foundation/Relation.v)
 
 ```rocq
 Definition change_pair {A B : Type} {R S : Relation A B} (p : R = S) :
-  RelationPair R → RelationPair S := transport (λ T ↦ RelationPair T) p.
+  RelatedPair R → RelatedPair S := transport (λ T ↦ RelatedPair T) p.
 
-Example change_pair_refl {A B : Type} {R : Relation A B} (w : RelationPair R) :
+Example change_pair_refl {A B : Type} {R : Relation A B} (w : RelatedPair R) :
   change_pair (refl R) w = w := refl _.
 
-Definition change_reflexivity {A : Type} {R S : Relation A A} (p : R = S) :
+Definition change_reflexivity {A : Type} {R S : EndoRelation A} (p : R = S) :
   ReflexiveRelation.pred R → ReflexiveRelation.pred S :=
   transport (@ReflexiveRelation.pred A) p.
 ```

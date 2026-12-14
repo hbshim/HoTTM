@@ -328,7 +328,7 @@ Local Definition integer_law3 (f g : Integer → Integer → Integer → Integer
   quotient_ind_prop3 (λ x y z ↦ {| HProp.carrier := _; HProp.witness := integer_set (f x y z) (g x y z) |}) d.
 
 Local Ltac2 Notation "balance" :=
-  apply (@Quotient.cocone Difference balanced); unfold balanced;
+  apply (@Quotient.cocone Difference balanced); unfold EndoRelatedPair.pred, balanced;
   cbn [sum_pair product_pair neg_pair Sig.pr1 Sig.pr2]; polynomial.
 
 Definition integer_add_comm : ∏ x y, x ⊕ y = y ⊕ x.

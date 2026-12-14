@@ -15,16 +15,16 @@ Section Calculations.
   Context (C : Category) (sets : has_hom_sets C) (r : C) (F : Functor C set_category).
   Example yoneda_evaluates_at_identity (a : NaturalTransformation (covariant_hom C sets r) F) :
     yoneda C sets r F a = NaturalTransformation.component a r (Category.identity C r) := refl _.
-  Example yoneda_inverse_evaluates (u : TruncatedType.carrier (GraphMap.obj F r)) (x : C) (f : IndexedGraph.hom C r x) :
-    NaturalTransformation.component (Equiv.inverse (yoneda C sets r F) u) x f = GraphMap.hom F f u := refl _.
+  Example yoneda_inverse_evaluates (u : TruncatedType.carrier (QuiverMorphism.obj F r)) (x : C) (f : IndexedQuiver.hom C r x) :
+    NaturalTransformation.component (Equiv.inverse (yoneda C sets r F) u) x f = QuiverMorphism.hom F f u := refl _.
   Example completion_at_object (x : C) :
-    (GraphMap.obj (completion_inclusion C sets) x).1 = GraphMap.obj (yoneda_embedding C sets) x := refl _.
+    (QuiverMorphism.obj (completion_inclusion C sets) x).1 = QuiverMorphism.obj (yoneda_embedding C sets) x := refl _.
   Example induced_object_identity (D : Category) (s : has_hom_sets D) (u : categorically_univalent D) (K L : Functor C D) :
     (K = L) ≃ NaturalIsomorphism s K L := object_eq_equiv_iso (functor_category_univalent C D s u) K L.
 End Calculations.
 
 Example underlying_discrete (X : set_category) :
-  TruncatedType.carrier (GraphMap.obj underlying_set_functor (GraphMap.obj discrete_space_functor X)) =
+  TruncatedType.carrier (QuiverMorphism.obj underlying_set_functor (QuiverMorphism.obj discrete_space_functor X)) =
   TruncatedType.carrier X := refl _.
 
 Check @right_adjoint_preserves_limits.

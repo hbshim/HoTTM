@@ -101,10 +101,10 @@ Proof.
       @Sig.pair _ (λ t ↦ f x = t) (f x) (refl _) = @Sig.pair _ (λ t ↦ f x = t) y p)).
     exact (refl _).
 Defined.
-Definition identification_topology {X} (T : Topology X) (R : X → X → Type) :=
+Definition identification_topology {X} (T : Topology X) (R : EndoRelation X) :=
   final_topology T (@quot X R).
 
-Definition identification_quotient {X} (T : Topology X) (R : X → X → Type) :
+Definition identification_quotient {X} (T : Topology X) (R : EndoRelation X) :
   is_quotient_map T (identification_topology T R) (@quot X R) :=
   quotient_space T _ (quotient_surjective R).
 

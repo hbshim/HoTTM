@@ -43,7 +43,7 @@ BOOTSTRAP_SOURCES = (
     )),
     "Foundation/Notations.v", "Foundation/BasicTypes.v",
     "Infra/RocqNumberBridge.v", "Foundation/Equality.v", "Foundation/Homotopy.v",
-    "Foundation/Graphs.v", "Foundation/Categories.v", "Foundation/GroupoidAlgebra.v",
+    "Foundation/Quiver.v", "Foundation/Categories.v", "Foundation/GroupoidAlgebra.v",
     "Foundation/BaseChange.v", "Foundation/EqualityAlgebra.v", "Foundation/DependentEquality.v",
     "Foundation/Equivalence.v",
 )

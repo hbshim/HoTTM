@@ -62,7 +62,7 @@ abstract Bs T S :- par {cat ["fun ",{binders Bs}," => ",T]} S.
 
 func valid-user-name string.
 valid-user-name N :- if (rex.match "^hit__" N)
-  (coq.error "The hit__ prefix is reserved for generated binders and graph labels:" N) true.
+  (coq.error "The hit__ prefix is reserved for generated binders and quiver labels:" N) true.
 func distinct list string.
 distinct [].
 distinct [N|Ns] :- if (std.mem Ns N) (coq.error "Duplicate HIT name or shadowed binder:" N) true,
@@ -173,7 +173,7 @@ func algebra-type string, list h-binder, list h-rule -> string.
 algebra-type H Ps Ops S :- words ["forall",{binders Ps},{cat ["(",H," : Type)"]},
   {words {std.map Ops (abstract-intro H)} },",",H] S.
 
-% Graph realization. Each telescope becomes a constructor of an ordinary
+% Quiver realization. Each telescope becomes a constructor of an ordinary
 % label type. Domain and codomain are the two endpoint substitutions.
 func icon h-rule -> string.
 icon (h-op N _ h-carrier) I :- I is "hit__obj_" ^ N.
@@ -206,13 +206,13 @@ realization F As S :-
   if (std.mem ["FreeEqGrpd_rect","FreeEqGrpd_compt1"] F) (U = "@{hit__h hit__h hit__h _ _}")
                                (U = "@{hit__h hit__h hit__h}"),
   cat ["@HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.",F,U] Head,
-  call Head [{applied "hit__graph" []}|As] S.
+  call Head [{applied "hit__quiver" []}|As] S.
 func label-map string, bool, list h-rule -> string.
 label-map N Left Paths S :- V = {applied "hit__Obj" []}, E = {applied "hit__Arrow" []},
   def N {cat ["(hit__a : ",E,")"]} V {cases "hit__a" V Paths (endpoint-label Left)} S.
-func graph-decl -> string.
-graph-decl S :- def "hit__graph" "" "HoTTM.Foundation.Graphs.Graph.Graph@{hit__h hit__h}"
-  {call "HoTTM.Foundation.Graphs.Graph.make@{hit__h hit__h}"
+func quiver-decl -> string.
+quiver-decl S :- def "hit__quiver" "" "HoTTM.Foundation.Quiver.Quiver.Quiver@{hit__h hit__h}"
+  {call "HoTTM.Foundation.Quiver.Quiver.make@{hit__h hit__h}"
      [{applied "hit__Obj" []},{applied "hit__Arrow" []},{applied "hit__dom" []},{applied "hit__cod" []}]} S.
 func carrier-decl -> string.
 carrier-decl S :- carrier-name H, parameters Ps,
@@ -254,13 +254,13 @@ func rect-args h-mode, list h-rule, list h-rule -> list string.
 rect-args constant Ps Es [Mot|Ms] :- !, Mot = {cat ["(fun _ : ",{carrier}," => hit__P)"]},
   std.append {methods Ps} {std.map Es lift-method} Ms.
 rect-args _ Ps Es ["hit__P"|Ms] :- std.append {methods Ps} {methods Es} Ms.
-func graph-methods list h-rule, list h-rule -> list string.
-graph-methods Ps Es ["hit__P",V,E] :-
+func quiver-methods list h-rule, list h-rule -> list string.
+quiver-methods Ps Es ["hit__P",V,E] :-
   V = {applied "hit__obj_method" ["hit__P"|{methods Ps}]},
   E = {applied "hit__mor_method" {rect-args dep Ps Es} }.
 func elimination h-mode, list h-rule, list h-rule -> string.
 elimination M Ps Es S :-
-  if (M = dep) (Body = {realization "FreeEqGrpd_rect" {graph-methods Ps Es} })
+  if (M = dep) (Body = {realization "FreeEqGrpd_rect" {quiver-methods Ps Es} })
                (Body = {applied {elim-name dep} {rect-args M Ps Es} }),
   if (M = constant) (Ty = {cat [{carrier}," -> hit__P"]})
                (Ty = {cat ["forall hit__x : ",{carrier},", hit__P hit__x"]}),
@@ -280,7 +280,7 @@ computation M Ps Es Op S :- Op = h-op _ Bs R, Ops = {std.append Ps Es},
          Body = {call "HoTTM.Foundation.Equality.Eq.lcancel" [T,Law]})
         (L = {call "HoTTM.Foundation.DependentEquality.apd" [Self,At]},
          if (M = dep)
-           (Body = {realization "FreeEqGrpd_compt1" {std.append {graph-methods Ps Es} [{applied {icon Op} {args Bs} }]} })
+           (Body = {realization "FreeEqGrpd_compt1" {std.append {quiver-methods Ps Es} [{applied {icon Op} {args Bs} }]} })
            (Body = {applied {beta-name dep Op} {std.append {rect-args M Ps Es} {args Bs} } }))),
   def {beta-name M Op} {words [{method-binders M Ops},{binders Bs}]} {eqty L Data} Body S.
 func interface h-mode, list h-rule, list h-rule -> list string, list string.
@@ -296,10 +296,10 @@ hit-generate N Prefix Params Ctors Algebra Commands Public Inspect :-
     (Ops = {std.append Ps Es}, algebra-type N Params Ops Algebra,
      interface dep Ps Es D Ds, interface prop-valued Ps Es I Is, interface constant Ps Es R Rs,
      std.flatten [[{labels "hit__Obj" Ps},{labels "hit__Arrow" Es},
-        {label-map "hit__dom" tt Es},{label-map "hit__cod" ff Es},{graph-decl},{carrier-decl}],
+        {label-map "hit__dom" tt Es},{label-map "hit__cod" ff Es},{quiver-decl},{carrier-decl}],
         {std.map Ops introduction},[{obj-method Ps},{mor-method Ps Es}],D,I,R] Commands,
      std.flatten [[N],{std.map Ops rule-name},Ds,Is,Rs] Public,
-     std.flatten [["hit__Obj","hit__Arrow","hit__dom","hit__cod","hit__graph","hit__obj_method","hit__mor_method"],
+     std.flatten [["hit__Obj","hit__Arrow","hit__dom","hit__cod","hit__quiver","hit__obj_method","hit__mor_method"],
         {std.map Ops icon},Public] Inspect)).
 }}.
 

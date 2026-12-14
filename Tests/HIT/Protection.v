@@ -6,7 +6,7 @@ Fail Check FreeEqGrpdRel.FreeEqGrpdRel_ind.
 
 (* Both the primitive and its transparent derived carriers deny direct
    matching. The proposed branches have valid types inside the owner. *)
-Fail Definition raw {D : Graph} (x : FreeEqGrpd D) : Graph.obj D :=
+Fail Definition raw {D : Quiver} (x : FreeEqGrpd D) : Quiver.obj D :=
   match x with FreeEqGrpd.obj v => v end.
 Fail Definition discriminate_interval (x : Interval) : Two.Two :=
   match x with FreeEqGrpd.obj v =>
@@ -18,8 +18,8 @@ Fail Definition discriminate_interval (x : Interval) : Two.Two :=
 Fail Scheme unguarded := Induction for FreeEqGrpd.FreeEqGrpd Sort Type.
 Fail Check FreeEqGrpd.FreeEqGrpd_case.
 Fail Check FreeEqGrpd.FreeEqGrpd_sind.
-Fail Definition point_only {D : Graph} (g : FreeEqGrpd D) : Graph.obj D :=
-  @FreeEqGrpd_rect D (λ _ ↦ Graph.obj D) (λ x ↦ x) g.
+Fail Definition point_only {D : Quiver} (g : FreeEqGrpd D) : Quiver.obj D :=
+  @FreeEqGrpd_rect D (λ _ ↦ Quiver.obj D) (λ x ↦ x) g.
 
 Section Interval1758.
   Context (P : Interval → Type) (a : P i0) (b : P i1)
@@ -30,17 +30,17 @@ Section Interval1758.
   Definition agree_on_point : Interval_rect P a b s i0 = Interval_rect P a b t i0 := refl _.
 End Interval1758.
 
-(* The unit graph with one generating arrow has the shape of a circle. The two recursors
+(* The unit quiver with one generating arrow has the shape of a circle. The two recursors
    have exactly the same data at every object. *)
-Module UnitGraph1758.
+Module UnitQuiver1758.
   Definition R (_ _ : One.One) := One.One.
   Local Notation Q := (FreeEqGrpdRel One.One R).
   Local Notation i := (@FreeEqGrpdRel.obj One.One R).
   Definition identity_like : Q → Q :=
     FreeEqGrpdRel_rec Q i (@FreeEqGrpdRel.mor One.One R).
-  Definition constant_mor (r : rel_hom R) : i (RelationPair.dom r) = i (RelationPair.cod r).
+  Definition constant_mor (r : EndoRelatedPair R) : i (EndoRelatedPair.dom r) = i (EndoRelatedPair.cod r).
   Proof.
-    elim r using RelationPair.RelationPair_rect. intros x y w.
+    elim r using EndoRelatedPair.EndoRelatedPair_rect. intros x y w.
     (* Generalizing the incident witness in One_rect adds a universe. *)
     destruct x. destruct y. exact (refl _).
   Defined.
@@ -48,7 +48,7 @@ Module UnitGraph1758.
     FreeEqGrpdRel_rec Q i constant_mor.
   Fail Definition collapsed : identity_like = constant_like := refl _.
   Definition same_on_objects (v : One.One) : identity_like (i v) = constant_like (i v) := refl _.
-End UnitGraph1758.
+End UnitQuiver1758.
 
 Higher Inductive Bouquet := {
   { star : Bouquet };

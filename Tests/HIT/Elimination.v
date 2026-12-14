@@ -3,30 +3,30 @@ From HoTTM.Foundation Require Import FreeEqGrpd.
 Section Incidence.
   Universes o a h m.
   Constraint o <= h, a <= h.
-  Context (D : Graph@{o a}).
+  Context (D : Quiver@{o a}).
   Local Notation G := (FreeEqGrpd@{o a h} D).
   Local Notation i := (@FreeEqGrpd.obj@{o a h} D).
   Fail Definition strict_motive (S : G → SProp) := @FreeEqGrpd_rect D S.
   Context (P : G → Type@{m}) (f : ∏ x, P (i x))
-    (d : ∏ a, transport P (FreeEqGrpd.mor a) (f (Graph.dom a)) = f (Graph.cod a)).
+    (d : ∏ a, transport P (FreeEqGrpd.mor a) (f (Quiver.dom a)) = f (Quiver.cod a)).
 
-  Definition graph_elim (g : G) : P g.
+  Definition quiver_elim (g : G) : P g.
   Proof. elim g. exact f. exact d. Defined.
-  Definition graph_using (g : G) : P g.
+  Definition quiver_using (g : G) : P g.
   Proof. elim g using FreeEqGrpd_rect. exact f. exact d. Defined.
-  Example graph_methods : graph_elim = FreeEqGrpd_rect P f d := refl _.
-  Example graph_explicit : graph_using = graph_elim := refl _.
-  Example graph_point x : graph_elim (i x) = f x := refl _.
-  Example graph_point_rule x : FreeEqGrpd_compt0 P f d x = refl (f x) := refl _.
-  Example graph_path a : apd graph_elim (FreeEqGrpd.mor a) = d a := FreeEqGrpd_compt1 P f d a.
-  Fail Definition graph_path_by_conversion a : apd graph_elim (FreeEqGrpd.mor a) = d a := refl _.
+  Example quiver_methods : quiver_elim = FreeEqGrpd_rect P f d := refl _.
+  Example quiver_explicit : quiver_using = quiver_elim := refl _.
+  Example quiver_point x : quiver_elim (i x) = f x := refl _.
+  Example quiver_point_rule x : FreeEqGrpd_compt0 P f d x = refl (f x) := refl _.
+  Example quiver_path a : apd quiver_elim (FreeEqGrpd.mor a) = d a := FreeEqGrpd_compt1 P f d a.
+  Fail Definition quiver_path_by_conversion a : apd quiver_elim (FreeEqGrpd.mor a) = d a := refl _.
 
-  Context (B : Type@{m}) (k : D → B) (w : ∏ a, k (Graph.dom a) = k (Graph.cod a)).
+  Context (B : Type@{m}) (k : D → B) (w : ∏ a, k (Quiver.dom a) = k (Quiver.cod a)).
   Local Notation extend := (FreeEqGrpd_rec (𝒢:=D) B k w).
-  Example graph_rec_point x : extend (i x) = k x := refl _.
-  Example graph_rec_point_rule x : FreeEqGrpd_comp0 (𝒢:=D) B k w x = refl (k x) := refl _.
-  Example graph_rec_path a : ap extend (FreeEqGrpd.mor a) = w a := FreeEqGrpd_comp1 (𝒢:=D) B k w a.
-  Fail Definition graph_rec_path_by_conversion a : ap extend (FreeEqGrpd.mor a) = w a := refl _.
+  Example quiver_rec_point x : extend (i x) = k x := refl _.
+  Example quiver_rec_point_rule x : FreeEqGrpd_comp0 (𝒢:=D) B k w x = refl (k x) := refl _.
+  Example quiver_rec_path a : ap extend (FreeEqGrpd.mor a) = w a := FreeEqGrpd_comp1 (𝒢:=D) B k w a.
+  Fail Definition quiver_rec_path_by_conversion a : ap extend (FreeEqGrpd.mor a) = w a := refl _.
 
   Goal ∏ g : G, P g.
   Proof.
@@ -39,16 +39,16 @@ End Incidence.
 Section Witnesses.
   Universes h o a m.
   Constraint o <= h, a <= h.
-  Context (A : Type@{o}) (R : A → A → Type@{a}).
-  Local Notation W := (rel_hom@{h h} R).
+  Context (A : Type@{o}) (R : EndoRelation@{o a} A).
+  Local Notation W := (EndoRelatedPair@{h h} R).
   Local Notation G := (FreeEqGrpdRel@{h o a} A R).
   Local Notation i := (@FreeEqGrpdRel.obj@{h o a} A R).
   Local Notation line := (@FreeEqGrpdRel.mor@{h o a} A R).
   (* The object coercion over the variable A is local to its defining section. *)
   Fail Definition coerce_arbitrary (x : A) : G := x.
-  Definition inferred (w : W) : i (RelationPair.dom w) = i (RelationPair.cod w) :> G := FreeEqGrpdRel.mor w.
+  Definition inferred (w : W) : i (EndoRelatedPair.dom w) = i (EndoRelatedPair.cod w) :> G := FreeEqGrpdRel.mor w.
   Context (P : G → Type@{m}) (f : ∏ x, P (i x))
-    (d : ∏ w : W, transport P (line w) (f (RelationPair.dom w)) = f (RelationPair.cod w)).
+    (d : ∏ w : W, transport P (line w) (f (EndoRelatedPair.dom w)) = f (EndoRelatedPair.cod w)).
 
   Definition relation_elim (g : G) : P g.
   Proof. elim g. exact f. exact d. Defined.
@@ -67,7 +67,7 @@ Section Witnesses.
   Example relation_path w : apd relation_elim (line w) = d w := FreeEqGrpdRel_compt1 P f d w.
   Fail Definition relation_path_by_conversion w : apd relation_elim (line w) = d w := refl _.
 
-  Context (B : Type@{m}) (k : A → B) (c : ∏ w : W, k (RelationPair.dom w) = k (RelationPair.cod w)).
+  Context (B : Type@{m}) (k : A → B) (c : ∏ w : W, k (EndoRelatedPair.dom w) = k (EndoRelatedPair.cod w)).
   Local Notation extend := (@FreeEqGrpdRel_rec A R B k c).
   Example relation_rec_point x : extend (i x) = k x := refl _.
   Example relation_rec_point_rule x : @FreeEqGrpdRel_comp0 A R B k c x = refl (k x) := refl _.
@@ -76,12 +76,12 @@ Section Witnesses.
   Fail Definition match_on_relation (g : G) : A := match g with FreeEqGrpd.obj x => x end.
 
   Context (Q : G → Set) (q : ∏ x, Q (i x))
-    (u : ∏ w : W, transport Q (line w) (q (RelationPair.dom w)) = q (RelationPair.cod w)).
+    (u : ∏ w : W, transport Q (line w) (q (EndoRelatedPair.dom w)) = q (EndoRelatedPair.cod w)).
   Definition set_motive (g : G) : Q g.
   Proof. elim g. exact q. exact u. Defined.
 
   Context (S : G → Prop) (s : ∏ x, S (i x))
-    (v : ∏ w : W, transport S (line w) (s (RelationPair.dom w)) = s (RelationPair.cod w)).
+    (v : ∏ w : W, transport S (line w) (s (EndoRelatedPair.dom w)) = s (EndoRelatedPair.cod w)).
   Definition prop_motive (g : G) : S g.
   Proof. elim g. exact s. exact v. Defined.
 End Witnesses.

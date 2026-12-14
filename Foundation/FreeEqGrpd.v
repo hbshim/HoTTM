@@ -1,24 +1,24 @@
 From HoTTM.Foundation Require Export Relation.
 
 Module FreeEqGrpd.
-  (* This module provides a primitive HIT freely realizing a graph
+  (* This module provides a primitive HIT freely realizing a quiver
      as a higher groupoid with identity paths as morphisms.
      The `Higher Inductive` vernacular will use this to construct
      other HITs and derive their elimination and computation rules.
      See HoTTB §6.2, Induction principles and dependent paths. *)
 
-  (* `FreeEqGrpd` will be constructed from `Graph` *)
-  Local Notation Obj := Graph.obj.
-  Local Notation Arrow := Graph.arrow.
-  Local Notation dom := Graph.dom.
-  Local Notation cod := Graph.cod.
+  (* `FreeEqGrpd` will be constructed from `Quiver` *)
+  Local Notation Obj := Quiver.obj.
+  Local Notation Arrow := Quiver.arrow.
+  Local Notation dom := Quiver.dom.
+  Local Notation cod := Quiver.cod.
 
   (* The eliminator must account for external `mor` not just internal `obj`. *)
   Local Unset Elimination Schemes.
 
   (* Ordinary case analysis would allow a retraction of `obj`.
      Applying this retraction to `mor` would imply `dom a = cod a`
-     in `Graph.obj`, rather than in `FreeEqGrpd`. *)
+     in `Quiver.obj`, rather than in `FreeEqGrpd`. *)
   Local Unset Case Analysis Schemes.
 
   (* TODO: Investigate universe variance in the presence of `mor`
@@ -31,10 +31,10 @@ Module FreeEqGrpd.
     Inductive FreeEqGrpd@{o a h | o <= h, a <= h}
     (* The point constructor implies o <= h. The explicit a <= h
        prevents resizing of the generating arrows. *)
-    (𝒢: Graph@{o a}): Type@{h} :=
+    (𝒢: Quiver@{o a}): Type@{h} :=
     | obj :> (Obj 𝒢) → (FreeEqGrpd 𝒢).
   Axiom mor@{o a h | o <= h, a <= h}:
-    ∏ (𝒢: Graph@{o a}) (a:Arrow 𝒢),
+    ∏ (𝒢: Quiver@{o a}) (a:Arrow 𝒢),
       (dom a) = (cod a) :> (FreeEqGrpd@{o a h} 𝒢).
   Arguments obj {_} _.
   Arguments mor {_} _.
@@ -43,7 +43,7 @@ Module FreeEqGrpd.
 
     Universes o a h m.
     Constraint o <= h, a <= h.
-    Context {𝒢: Graph@{o a}}.
+    Context {𝒢: Quiver@{o a}}.
     Local Notation G := (FreeEqGrpd@{o a h} 𝒢).
     Context (P: G → Type@{m}) (pf_obj: ∏ (x:(Obj 𝒢)), (P x)).
 
@@ -68,7 +68,7 @@ Module FreeEqGrpd.
   Section Recursion.
     Universes o a h m.
     Constraint o <= h, a <= h.
-    Context {𝒢: Graph@{o a}}.
+    Context {𝒢: Quiver@{o a}}.
     Local Notation G := (FreeEqGrpd@{o a h} 𝒢).
     Context (B:Type@{m}) (f:Obj 𝒢 → B)
       (d: ∏ (a:Arrow 𝒢), f (dom a) = f (cod a)).
@@ -103,13 +103,13 @@ Section Relation.
   Constraint o <= h, a <= h.
 
   (* The endpoints and their witnesses both fit in h, with independent levels o and a. *)
-  Context (Obj : Type@{o}) (R : Obj → Obj → Type@{a}).
-  Local Notation Mor := (rel_hom@{h h} R).
+  Context (Obj : Type@{o}) (R : EndoRelation@{o a} Obj).
+  Local Notation Mor := (EndoRelatedPair@{h h} R).
 
-  Local Notation dom := RelationPair.dom.
-  Local Notation cod := RelationPair.cod.
+  Local Notation dom := EndoRelatedPair.dom.
+  Local Notation cod := EndoRelatedPair.cod.
 
-  Local Notation 𝒢 := (Graph.make@{o h} Obj Mor dom cod).
+  Local Notation 𝒢 := (Quiver.make@{o h} Obj Mor dom cod).
 
   Definition FreeEqGrpdRel : Type@{h} := (FreeEqGrpd@{o h h} 𝒢).
 

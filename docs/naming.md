@@ -4,9 +4,9 @@ Use the mathematical object and the type of the result to choose a name. Read a 
 
 | Construction | Convention | Examples |
 | --- | --- | --- |
-| Bundled object or namespace | PascalCase. Conventional names for type constructors also use this form. | `HProp`, `ContractibleType`, `IrreflexiveRelation`, `RelationPair`, `Fin` |
+| Bundled object or namespace | PascalCase. Conventional names for type constructors also use this form. | `HProp`, `ContractibleType`, `IrreflexiveRelation`, `RelatedPair`, `Fin` |
 | Ordinary operation, hypothesis or theorem | Lowercase snake case. Keep established short mathematical names. | `transport`, `ap`, `ua`, `refl`, `lem_is_prop` |
-| Projection | Name its role within the owning structure. | `HProp.carrier`, `IndexedGraph.obj`, `Graph.arrow`, `Bundle.total`, `Bundle.projection`, `Fiber.point` |
+| Projection | Name its role within the owning structure. | `HProp.carrier`, `IndexedQuiver.obj`, `Quiver.arrow`, `Bundle.total`, `Bundle.projection`, `Fiber.point` |
 | Map and inverse | `map` for a stored forward map, `inverse` for its inverse function. Name the laws separately. | `Equiv.map`, `Equiv.inverse`, `Equiv.unit`, `Equiv.counit`, `GroupHom.map` |
 | Fixed law and bundled result | Use nouns for implications between laws, adjectives for properties of objects. A conversion of bundles names its source and target. | `symmetry_and_transitivity_imply_quasi_reflexivity`, `incomparability_is_symmetric`, `reflexive_relation_to_quasi_reflexive_relation` |
 | Mathematical comparison | `eq` for a synthetic equality, `equiv` for a specified equivalence, `iff` for maps in both directions. | `residue_eq_fin`, `residue_fin_equiv`, `coreflexivity_iff_symmetry_and_antisymmetry` |
@@ -15,6 +15,10 @@ Use the mathematical object and the type of the result to choose a name. Read a 
 A `QuasiInverse f` supplies inverse data for a **fixed** map. Its inverse function is `@QuasiInverse.inverse _ _ f q`. A `QuasiInvertibleMap A B` stores both maps. A `DenseRelation` supplies a midpoint for each edge, and a `MerelyDenseRelation` asserts the propositional truncation of that choice for each edge. Keep distinctions of this kind in names even when the two formulations can be identified under an additional hypothesis.
 
 Use `witness` for a single defining condition unless its mathematical role supplies a more informative name. The nonfinal fields of a `Prod Inductive` generate `field_pred`. The last generates `pred`, which includes completion data when independent fields remain. Rocq’s `Build_S`, `S_rect`, `S_rec`, `S_ind` and `S_sind` follow constructor and elimination conventions. Inside a mathematical namespace use short names such as `TypeSequence.rect` and `TypeSequence.rec_beta_cocone`. Generated higher-inductive rules use the generator’s dimension and constructor indices. [Generated predicates](derive-predicates.md) · [Higher inductives](higher-inductives.md)
+
+Use `Quiver` for a total arrow type with endpoint maps and `IndexedQuiver` for its presentation by a hom-family. Use `index_quiver` and `total_quiver` for the two constructions. Name their comparisons for the data recovered, `index_total_hom` and `total_index_arrow`. An object map induces an indexed quiver and its canonical quiver morphism. The identity, composition and laws for morphisms belong to `QuiverMorphism`. The graph of a function has its usual relational meaning, `function_graph f x y` computes to `f x = y`. [Quiver terminology and constructions](categorical-equality.md)
+
+Use `RelatedPair R` for endpoints and a witness of `R : Relation A B`. For `R : EndoRelation A`, use `EndoRelatedPair R` for the whole arrow and `EndoRelatedPair.pred A R x y` for its witness type at the specified endpoints. [Related pairs](../Foundation/Quiver.v)
 
 Use the full names `EqualitySquare` and `EqualityCube` for the types of equality diagrams and their mathematical namespaces. The source files and the elimination rules use those same names. The corresponding dependent types are `DependentEqualitySquare` and `DependentEqualityCube`.
 

@@ -53,7 +53,7 @@ Section Construction.
 
   Local Definition from_witness (a:A) : (is_contractible PropTrunc) :=
     TypeSequence.contract_null_sequence step (lift_point a)
-      (λ n x ↦ FreeEqGrpdRel.mor (RelationPair.make@{u u} _ _ _ x (lift_point a n) One.pt@{Set})).
+      (λ n x ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make@{u u} _ _ x (lift_point a n) One.pt@{Set})).
 
   Definition prop_trunc_is_prop (x y: PropTrunc): (x = y) :=
     let d := PropTrunc_rect (λ _ ↦ is_contractible PropTrunc)
@@ -73,22 +73,22 @@ Definition PropTrunc_rec@{a b t +} {A: Type@{a}} {B: Type@{b}}
     PropTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.
 
 Prod Inductive MerelyDenseRelation {A : Type} := {
-  relation : Relation A A;
+  relation : EndoRelation A;
   witness : density_with_midpoint_operator PropTrunc relation
 }.
 Arguments MerelyDenseRelation.Build_MerelyDenseRelation {A} _ _.
 Arguments MerelyDenseRelation.relation_pred {A} _.
 Arguments MerelyDenseRelation.pred {A} _.
 
-Lemma mere_density_is_prop {A : Type} (R : Relation A A) :
+Lemma mere_density_is_prop {A : Type} (R : EndoRelation A) :
   is_prop (MerelyDenseRelation.pred R).
 Proof. exact (density_with_midpoint_operator_is_prop PropTrunc (@prop_trunc_is_prop) R). Defined.
 
-Theorem density_implies_mere_density {A : Type} (R : Relation A A) :
+Theorem density_implies_mere_density {A : Type} (R : EndoRelation A) :
   DenseRelation.pred R → MerelyDenseRelation.pred R.
 Proof. intros d x z r. exact (ptr (d x z r)). Defined.
 
-Univalence Theorem density_eq_mere_density {A : Type} (R : Relation A A)
+Univalence Theorem density_eq_mere_density {A : Type} (R : EndoRelation A)
   (unique : ∏ (x z : A), R x z → is_prop (∑ y : A, R x y × R y z)) :
   DenseRelation.pred R = MerelyDenseRelation.pred R.
 Proof.
@@ -101,7 +101,7 @@ Defined.
 
 (* A refutation of a direct edge can be obtained by eliminating its mere
    factorization into the empty type. *)
-Theorem merely_dense_antitransitive_iff_empty {A : Type} (R : Relation A A)
+Theorem merely_dense_antitransitive_iff_empty {A : Type} (R : EndoRelation A)
   (d : MerelyDenseRelation.pred R) :
   AntitransitiveRelation.pred R ↔ (∏ x z : A, ¬ (R x z)).
 Proof.

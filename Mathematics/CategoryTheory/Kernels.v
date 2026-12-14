@@ -4,9 +4,9 @@
 From HoTTM Require Export Foundation.
 From HoTTM.Mathematics Require Import DependentSums.
 
-Definition is_monomorphism {C : Category} {x y : C} (m : IndexedGraph.hom C x y) :=
-  ∏ (w : C) (a b : IndexedGraph.hom C w x), Category.compose C m a = Category.compose C m b → a = b.
-Definition is_epimorphism {C : Category} {x y : C} (e : IndexedGraph.hom C x y) :=
+Definition is_monomorphism {C : Category} {x y : C} (m : IndexedQuiver.hom C x y) :=
+  ∏ (w : C) (a b : IndexedQuiver.hom C w x), Category.compose C m a = Category.compose C m b → a = b.
+Definition is_epimorphism {C : Category} {x y : C} (e : IndexedQuiver.hom C x y) :=
   @is_monomorphism (opposite_category C) y x e.
 
 Prod Inductive ZeroObject (C : Category) := {
@@ -25,32 +25,32 @@ Section ZeroArrows.
 
   Definition zero_morphism (x y : C) := (ZeroObject.initial z y).1 ∘ (ZeroObject.terminal z x).1.
 
-  Theorem postcompose_zero {x y w : C} (f : IndexedGraph.hom C y w) :
+  Theorem postcompose_zero {x y w : C} (f : IndexedQuiver.hom C y w) :
     f ∘ zero_morphism x y = zero_morphism x w.
   Proof.
     exact ((Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ (ZeroObject.terminal z x).1) ((ZeroObject.initial z w).2 _)⁻¹)%_eq.
   Defined.
 
-  Theorem precompose_zero {x y w : C} (f : IndexedGraph.hom C x y) :
+  Theorem precompose_zero {x y w : C} (f : IndexedQuiver.hom C x y) :
     zero_morphism y w ∘ f = zero_morphism x w.
   Proof.
     exact (Category.assoc C _ _ _ · ap (Category.compose C _) ((ZeroObject.terminal z x).2 _)⁻¹)%_eq.
   Defined.
 End ZeroArrows.
 
-Prod Inductive Equalizer {C : Category} {x y : C} (f g : IndexedGraph.hom C x y) := {
+Prod Inductive Equalizer {C : Category} {x y : C} (f g : IndexedQuiver.hom C x y) := {
   obj : C;
-  arrow : IndexedGraph.hom C obj x;
+  arrow : IndexedQuiver.hom C obj x;
   commutes : Category.compose C f arrow = Category.compose C g arrow;
-  universal : ∏ (w : C) (h : IndexedGraph.hom C w x), Category.compose C f h = Category.compose C g h →
-    is_contractible (∑ u : IndexedGraph.hom C w obj, Category.compose C arrow u = h)
+  universal : ∏ (w : C) (h : IndexedQuiver.hom C w x), Category.compose C f h = Category.compose C g h →
+    is_contractible (∑ u : IndexedQuiver.hom C w obj, Category.compose C arrow u = h)
 }.
 Arguments Equalizer.obj {C x y f g} _.
 Arguments Equalizer.arrow {C x y f g} _.
 Arguments Equalizer.commutes {C x y f g} _.
 Arguments Equalizer.universal {C x y f g} _ _ _ _.
 
-Theorem equalizer_monic {C : Category} {x y : C} {f g : IndexedGraph.hom C x y} (e : Equalizer f g) :
+Theorem equalizer_monic {C : Category} {x y : C} {f g : IndexedQuiver.hom C x y} (e : Equalizer f g) :
   is_monomorphism (Equalizer.arrow e).
 Proof.
   intros w a b p. pose (k := Equalizer.arrow e).
@@ -59,16 +59,16 @@ Proof.
   exact (ap Sig.pr1 ((factor.2 (a, refl _))⁻¹ · factor.2 (b, p⁻¹%_eq))%_eq).
 Defined.
 
-Definition Kernel {C : Category} (z : ZeroObject C) {x y : C} (f : IndexedGraph.hom C x y) :=
+Definition Kernel {C : Category} (z : ZeroObject C) {x y : C} (f : IndexedQuiver.hom C x y) :=
   Equalizer f (zero_morphism z x y).
-Definition Cokernel {C : Category} (z : ZeroObject C) {x y : C} (f : IndexedGraph.hom C x y) :=
+Definition Cokernel {C : Category} (z : ZeroObject C) {x y : C} (f : IndexedQuiver.hom C x y) :=
   @Equalizer (opposite_category C) y x f (zero_morphism z x y).
 
-Definition cokernel_epic {C : Category} {z : ZeroObject C} {x y : C} {f : IndexedGraph.hom C x y}
+Definition cokernel_epic {C : Category} {z : ZeroObject C} {x y : C} {f : IndexedQuiver.hom C x y}
   (e : Cokernel z f) : @is_epimorphism C y (Equalizer.obj e) (Equalizer.arrow e) := equalizer_monic e.
 
 Theorem kernel_of_monomorphism {C : Category} (sets : has_hom_sets C) (z : ZeroObject C)
-  {x y : C} (f : IndexedGraph.hom C x y) (mono : is_monomorphism f) : Kernel z f.
+  {x y : C} (f : IndexedQuiver.hom C x y) (mono : is_monomorphism f) : Kernel z f.
 Proof.
   refine '(@Equalizer.Build_Equalizer C x y f (zero_morphism z x y) (ZeroObject.obj z) (ZeroObject.initial z x).1 _ _).
   - exact (((ZeroObject.initial z y).2 _)⁻¹ · (ZeroObject.initial z y).2 _)%_eq.

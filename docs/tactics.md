@@ -57,9 +57,9 @@ Proof. simplify_concat. exact (refl _). Defined.
 
 The implementation reads the ordered factors of both concatenation trees. It compares factors by judgmental conversion with existing existential variables held fixed. Cancellation uses only contiguous factors at the two boundaries. Simplification can cancel the inverse of a whole block, expose another inverse pair after a reduction, and simplify the operand of an equality inverse. Local abbreviations can name a concatenation or an inverse. Other function applications are atomic. Each tactic fails with an explanation when it has no work. The diagnostic spelling reports that outcome successfully. [Rocq conversion](https://github.com/rocq-prover/rocq/blob/V9.1.1/theories/Ltac2/Unification.v) · [Worked proofs](../Tests/Integration/Concatenation.v)
 
-## Elimination for graph realizations
+## Elimination for quiver realizations
 
-Importing `HoTTM.Foundation.FreeEqGrpd` makes `elim g.` and `elim g using FreeEqGrpdRel_rect.` available for graph realizations in Ltac2. Both forms expose the object method and its dependent morphism obligation. Ordinary subjects keep Rocq’s standard elimination. [Mathematical interface](higher-inductives.md#graphs-and-their-realizations) · [Executable examples](../Tests/HIT/Elimination.v)
+Importing `HoTTM.Foundation.FreeEqGrpd` makes `elim g.` and `elim g using FreeEqGrpdRel_rect.` available for quiver realizations in Ltac2. Both forms expose the object method and its dependent morphism obligation. Ordinary subjects keep Rocq’s standard elimination. [Mathematical interface](higher-inductives.md#quivers-and-their-realizations) · [Executable examples](../Tests/HIT/Elimination.v)
 
 ## Writing a tactic with a later dependency
 

@@ -55,7 +55,7 @@ Proof.
   exact (@Sig.pair _ _ p (prop_trunc_is_prop _ _)).
 Defined.
 
-Definition quotient_surjective {A} (R : A → A → Type) : surjective (@quot A R) :=
+Definition quotient_surjective {A} (R : EndoRelation A) : surjective (@quot A R) :=
   quotient_ind_prop (image_pred (@quot A R))
     (λ a ↦ ptr {| Fiber.point := a; Fiber.eq := refl _ |}).
 
@@ -67,14 +67,14 @@ Proof.
   pose (s := e.2.1).
   pose (t := e.2.2).
   pose (lift := @FreeEqGrpdRel_rec A (λ x y ↦ HProp.carrier (R x y)) HProp (R a)
-    (λ w ↦ let x := RelationPair.dom w in let y := RelationPair.cod w in let l := RelationPair.witness w in
+    (λ w ↦ let x := EndoRelatedPair.dom w in let y := EndoRelatedPair.cod w in let l := EndoRelatedPair.witness w in
       hprop_ext (R a x) (R a y) (λ m ↦ t a x y m l, λ m ↦ t a y x m (s x y l)))).
   refine '(_, λ l ↦ Quotient.cocone l).
   intro p. refine '(PropTrunc_rec (HProp.witness (R a b)) _ (mere_eq_of_set_trunc_eq _ _ _ p)).
   intro q. exact (transport (λ z ↦ HProp.carrier (lift z)) q (r a)).
 Defined.
 
-Definition quotient_binary_operation {A : Type} {R : A → A → Type} (f : A → A → A)
+Definition quotient_binary_operation {A : Type} {R : EndoRelation A} (f : A → A → A)
   (l : ∏ a a', R a a' → ∏ b, R (f a b) (f a' b))
   (r : ∏ a b b', R b b' → R (f a b) (f a b')) : SetQuotient R → SetQuotient R → SetQuotient R :=
   quotient_descend2 (quotient_is_set R) (λ a b ↦ quot (f a b))
@@ -86,7 +86,7 @@ Definition quotient_eq_equiv {A : Type} (R : PropRelation A A)
   equiv_inverse (iff_hprop_eq_equiv {| HProp.carrier := _; HProp.witness := quotient_is_set _ _ _ |} (R a b) (quotient_effective R e a b)).
 
 Section QuotientKernel.
-  Context {A B : Type} (hB : is_set B) (f : A → B) (R : A → A → Type)
+  Context {A B : Type} (hB : is_set B) (f : A → B) (R : EndoRelation A)
     (sound : ∏ a b, R a b → f a = f b)
     (complete : ∏ a b, f a = f b → R a b).
 
@@ -111,7 +111,7 @@ End QuotientKernel.
 (** Comparability of a binary relation. Each disjunction asserts mere
     existence of an alternative. Semiconnexity also admits equality. *)
 Prod Inductive SemiconnexRelation@{a r s | a <= s, r <= s} {A : Type@{a}} := {
-  relation : Relation@{a r} A A;
+  relation : EndoRelation@{a r} A;
   witness : ∏ x y : A, PropTrunc@{s} (Sum@{s} (Sum@{r} (relation x y) (relation y x)) (eq@{a} x y))
 }.
 Arguments SemiconnexRelation.Build_SemiconnexRelation {A} _ _.
@@ -119,26 +119,26 @@ Arguments SemiconnexRelation.relation_pred {A} _.
 Arguments SemiconnexRelation.pred {A} _.
 
 Prod Inductive ConnexRelation@{a r |} {A : Type@{a}} := {
-  relation : Relation@{a r} A A;
+  relation : EndoRelation@{a r} A;
   witness : ∏ x y : A, PropTrunc@{r} (Sum@{r} (relation x y) (relation y x))
 }.
 Arguments ConnexRelation.Build_ConnexRelation {A} _ _.
 Arguments ConnexRelation.relation_pred {A} _.
 Arguments ConnexRelation.pred {A} _.
 
-Lemma semiconnexity_is_prop {A : Type} (R : Relation A A) : is_prop (SemiconnexRelation.pred R).
+Lemma semiconnexity_is_prop {A : Type} (R : EndoRelation A) : is_prop (SemiconnexRelation.pred R).
 Proof.
   apply prop_valued_pi_is_prop. intro x. apply prop_valued_pi_is_prop. intro y.
   exact prop_trunc_is_prop.
 Defined.
 
-Lemma connexity_is_prop {A : Type} (R : Relation A A) : is_prop (ConnexRelation.pred R).
+Lemma connexity_is_prop {A : Type} (R : EndoRelation A) : is_prop (ConnexRelation.pred R).
 Proof.
   apply prop_valued_pi_is_prop. intro x. apply prop_valued_pi_is_prop. intro y.
   exact prop_trunc_is_prop.
 Defined.
 
-Theorem connexity_implies_semiconnexity {A : Type} (R : Relation A A) :
+Theorem connexity_implies_semiconnexity {A : Type} (R : EndoRelation A) :
   ConnexRelation.pred R → SemiconnexRelation.pred R.
 Proof.
   intros c x y. exact (PropTrunc_rec prop_trunc_is_prop (λ d ↦ ptr (Sum.inl d)) (c x y)).
@@ -151,7 +151,7 @@ Proof.
   intros [r|r]; exact r.
 Defined.
 
-Theorem semiconnexity_and_reflexivity_imply_connexity {A : Type} (R : Relation A A) :
+Theorem semiconnexity_and_reflexivity_imply_connexity {A : Type} (R : EndoRelation A) :
   SemiconnexRelation.pred R → ReflexiveRelation.pred R → ConnexRelation.pred R.
 Proof.
   intros c d x y. refine '(PropTrunc_rec prop_trunc_is_prop _ (c x y)).
@@ -171,7 +171,7 @@ Proof.
 Defined.
 
 Theorem semiconnexity_implies_coreflexivity_of_incomparability {A : Type} (s : is_set A)
-  (R : Relation A A) : SemiconnexRelation.pred R → CoreflexiveRelation.pred (incomparable R).
+  (R : EndoRelation A) : SemiconnexRelation.pred R → CoreflexiveRelation.pred (incomparable R).
 Proof.
   intros c x y n. refine '(PropTrunc_rec (s x y) _ (c x y)).
   intros [[r|r]|p].
@@ -180,7 +180,7 @@ Proof.
   - exact p.
 Defined.
 
-Theorem semiconnexity_of_coreflexive_incomparability {A : Type} (R : Relation A A)
+Theorem semiconnexity_of_coreflexive_incomparability {A : Type} (R : EndoRelation A)
   (h : CoreflexiveRelation.pred (incomparable R)) : SemiconnexRelation.pred R.
 Proof.
   intros x y. apply (dne (merely ((R x y + R y x) + (x = y)))). intro none.
@@ -195,14 +195,14 @@ Proof.
   intros [xy|yx]. exact (initial_to _ (n xy)). exact yx.
 Defined.
 
-Theorem connexity_of_reverse_on_unrelated_pairs {A : Type} (R : Relation A A)
+Theorem connexity_of_reverse_on_unrelated_pairs {A : Type} (R : EndoRelation A)
   (h : ∏ x y, (¬ (R x y)) → R y x) : ConnexRelation.pred R.
 Proof.
   intros x y. apply (dne (merely (R x y + R y x))). intro neither.
   exact (neither (ptr (Sum.inr (h x y (λ xy ↦ neither (ptr (Sum.inl xy))))))).
 Defined.
 
-Theorem comparison_at_distinct_points {A : Type} (R : Relation A A)
+Theorem comparison_at_distinct_points {A : Type} (R : EndoRelation A)
   (c : SemiconnexRelation.pred R) (x y : A) (n : ¬ (x = y)) : PropTrunc (R x y + R y x).
 Proof.
   refine '(PropTrunc_rec prop_trunc_is_prop _ (c x y)).
@@ -210,7 +210,7 @@ Proof.
 Defined.
 
 Theorem semiconnexity_of_comparison_at_distinct_points {A : Type} (s : is_set A)
-  (d : has_decidable_equality A s) (R : Relation A A)
+  (d : has_decidable_equality A s) (R : EndoRelation A)
   (c : ∏ x y : A, (¬ (x = y)) → PropTrunc (R x y + R y x)) : SemiconnexRelation.pred R.
 Proof.
   intros x y. destruct (d x y) as [p|n].
@@ -218,7 +218,7 @@ Proof.
   - exact (PropTrunc_rec prop_trunc_is_prop (λ edge ↦ ptr (Sum.inl edge)) (c x y n)).
 Defined.
 
-Univalence Theorem incomparability_eq_equality {A : Type} (s : is_set A) (R : Relation A A)
+Univalence Theorem incomparability_eq_equality {A : Type} (s : is_set A) (R : EndoRelation A)
   (i : IrreflexiveRelation.pred R) (c : SemiconnexRelation.pred R) (x y : A) :
   incomparable R x y = (x = y).
 Proof.
@@ -232,28 +232,28 @@ Defined.
 (** Positive cotransitivity tests every intermediate point. Negative
     transitivity is the existing transitivity predicate on the complement. *)
 Prod Inductive CotransitiveRelation@{a r |} {A : Type@{a}} := {
-  relation : Relation@{a r} A A;
+  relation : EndoRelation@{a r} A;
   witness : ∏ x y z : A, relation x z → PropTrunc@{r} (Sum@{r} (relation x y) (relation y z))
 }.
 Arguments CotransitiveRelation.Build_CotransitiveRelation {A} _ _.
 Arguments CotransitiveRelation.relation_pred {A} _.
 Arguments CotransitiveRelation.pred {A} _.
 
-Lemma cotransitivity_is_prop {A : Type} (R : Relation A A) : is_prop (CotransitiveRelation.pred R).
+Lemma cotransitivity_is_prop {A : Type} (R : EndoRelation A) : is_prop (CotransitiveRelation.pred R).
 Proof.
   apply prop_valued_pi_is_prop. intro x. apply prop_valued_pi_is_prop. intro y.
   apply prop_valued_pi_is_prop. intro z. apply prop_valued_pi_is_prop. intro r.
   exact prop_trunc_is_prop.
 Defined.
 
-Theorem cotransitivity_implies_negative_transitivity {A : Type} (R : Relation A A) :
+Theorem cotransitivity_implies_negative_transitivity {A : Type} (R : EndoRelation A) :
   CotransitiveRelation.pred R → TransitiveRelation.pred (λ x y ↦ ¬ (R x y)).
 Proof.
   intros c x y z nxy nyz xz. refine '(PropTrunc_rec (HProp.witness empty_prop) _ (c x y z xz)).
   intros [xy|yz]. exact (nxy xy). exact (nyz yz).
 Defined.
 
-Theorem negative_transitivity_implies_cotransitivity {A : Type} (R : Relation A A) :
+Theorem negative_transitivity_implies_cotransitivity {A : Type} (R : EndoRelation A) :
   TransitiveRelation.pred (λ x y ↦ ¬ (R x y)) → CotransitiveRelation.pred R.
 Proof.
   intros n x y z xz. apply (dne (merely (R x y + R y z))). intro neither.

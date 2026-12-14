@@ -151,9 +151,9 @@
           (find-file client)
           (hottm-pg-eldoc-test--process)
           (insert "\nModule ElDocExample.\nProd Inductive ReflexiveRelation := { type : Type;"
-                  " relation : Relation type type; witness : ∏ x:type, relation x x }.\n"
+                  " relation : EndoRelation type; witness : ∏ x:type, relation x x }.\n"
                   "Set Printing Universes.\nSet Printing Width 54.\n"
-                  "Goal ∏ (A : Type) (R : Relation A A), (∏ x : A, R x x) → ReflexiveRelation.\n"
+                  "Goal ∏ (A : Type) (R : EndoRelation A), (∏ x : A, R x x) → ReflexiveRelation.\n"
                   "Proof. intros A R h.\n")
           (hottm-pg-eldoc-test--process)
           (let ((state (hottm-pg-eldoc-test--state)) (start (point-max)))

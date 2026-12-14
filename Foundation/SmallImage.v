@@ -5,7 +5,7 @@ Local Notation O := Nat.zero@{Set}.
 
 (* A locally small presentation is enough here. The carrier of the ambient
    family Y may lie above the universe of A. All labels in the successive
-   graphs live in the universe of A. *)
+   quivers live in the universe of A. *)
 Section SmallImage.
   Universes u v.
   Context {A : Type@{u}} {Y : Type@{v}} (f : A → Y)
@@ -13,7 +13,7 @@ Section SmallImage.
   Local Definition diagram_next (d : ∑ X : Type@{u}, X → Y) : ∑ X : Type@{u}, X → Y :=
     @Sig.pair _ (λ X : Type@{u} ↦ X → Y)
       (FreeEqGrpdRel _ (λ x y : d.1 ↦ code (d.2 x) (d.2 y)))
-      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (RelationPair.dom r)) (d.2 (RelationPair.cod r)) (RelationPair.witness r))).
+      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (EndoRelatedPair.dom r)) (d.2 (EndoRelatedPair.cod r)) (EndoRelatedPair.witness r))).
   Local Fixpoint diagram (n : N) : ∑ X : Type@{u}, X → Y :=
     match n with Nat.zero => (A,f) | Nat.succ k => diagram_next (diagram k) end.
   Local Notation X := (λ n ↦ (diagram n).1).
@@ -27,7 +27,7 @@ Section SmallImage.
   (* Realize a code between two representatives at the next stage, then
      use the cocone equalities to return to their original images. *)
   Definition image_eq_of_code {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
-    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (RelationPair.make A A (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
+    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (EndoRelatedPair.make A (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
 
   Section PropElimination.
     Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
@@ -59,7 +59,7 @@ Section SmallImage.
     Proof.
       apply (Equiv.inverse (sigma_eq_equiv _ _)).
       pose (to_center := ctrans _ _ _ (csym _ _ v.2) (center n).2).
-      pose (edge := RelationPair.make (X n) (X n) (λ x y ↦ code (F n x) (F n y))
+      pose (edge := EndoRelatedPair.make (X n) (λ x y ↦ code (F n x) (F n y))
                        v.1 (center n).1 to_center).
       refine '(@Sig.pair _ _ (FreeEqGrpdRel.mor edge) _).
       apply cprop.

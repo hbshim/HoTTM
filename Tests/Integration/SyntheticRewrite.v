@@ -20,7 +20,7 @@ Section Ordinary.
   Proof. rewrite h. exact v. Defined.
   Example dependent_context (D : ∏ x, P x → Type) (x : P a) (d : D a x) : D a x.
   Proof. Fail rewrite p in x at 2. rewrite p in x. exact d. Defined.
-  Example dependent_occurrence (R : A → A → Type) (C : R a a → Type)
+  Example dependent_occurrence (R : EndoRelation A) (C : R a a → Type)
     (v : R a a) (d : C v) : C v.
   Proof. rewrite p in v at 1. pose (selected := (v : R b a)). exact d. Defined.
   Example dependent_selection (D : ∏ x, P x → Type) (x : P a) (d : D a x) : D a x.

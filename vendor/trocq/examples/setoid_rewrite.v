@@ -14,7 +14,7 @@
 From HoTTM Require Import Foundation.
 
 Section Addition.
-  Context (A : Type) (R : Relation A A) (add : A → A → A).
+  Context (A : Type) (R : EndoRelation A) (add : A → A → A).
   Context (reflexive : ReflexiveRelation.pred R).
   Context (preserves : ∏ x x' y y', R x x' → R y y' → R (add x y) (add x' y')).
 

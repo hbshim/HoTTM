@@ -24,7 +24,7 @@ Fail Check Homotopy.islinv.
 Module Fresh.
   Prod Inductive Reflexive_Relation := make {
     type : Type;
-    relation : Relation type type;
+    relation : EndoRelation type;
     witness : ∏ x : type, relation x x
   }.
   Print Reflexive_Relation.type_pred.
@@ -42,7 +42,7 @@ Module Fresh.
   Derive Completions PointedRelation.
 
   Section Computation.
-    Context (A : Type) (R : Relation A A) (h : ∏ x : A, R x x) (a : A).
+    Context (A : Type) (R : EndoRelation A) (h : ∏ x : A, R x x) (a : A).
     Let r := Reflexive_Relation.make A R h.
     Example carrier : Reflexive_Relation.type r = A := refl _.
     Example relation : Reflexive_Relation.relation r = R := refl _.

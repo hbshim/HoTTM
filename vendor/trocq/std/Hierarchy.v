@@ -98,7 +98,7 @@ Register Map4.R_in_mapK as trocq.map4.r_in_mapk.
 Elpi Query lp:{{register-map-classes}}.
 
 Definition sym_rel@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) :=
-  Graphs.relation_converse@{i i i} R.
+  HoTTM.Foundation.Quiver.relation_converse@{i i i} R.
 Arguments sym_rel {A B} R b a : rename.
 
 Register sym_rel as trocq.sym_rel.

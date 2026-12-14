@@ -1,10 +1,10 @@
 (** Native mathematical clients and closed universe contracts. *)
 From HoTTM Require Import Foundation.
 From HoTTM.Mathematics Require Import SmallTypes IdentityFamilies SequentialColimits Spheres.
-From HoTTM.Mathematics Require Coequalizers GraphRealizations Pushouts.
+From HoTTM.Mathematics Require Coequalizers QuiverRealizations Pushouts.
 
 Definition descent_edge_levels@{o a f h k | o <= h, a <= h, h <= k, f < k} :=
-  @GraphRealizations.transport_edge@{o a f h k f f f}.
+  @QuiverRealizations.transport_edge@{o a f h k f f f}.
 
 Definition domain_elimination_levels@{a m t k h | a <= k, m <= k, k <= t, t < h} :=
   @IdentityFamilies.eq_dom_rect_equiv@{a m t k h}.

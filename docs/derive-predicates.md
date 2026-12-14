@@ -30,6 +30,7 @@ For an independent field, completion presents the fiber of projection to its can
 | Command | Constants generated | Arguments and result |
 | --- | --- | --- |
 | `Prod Inductive S … .` | `S.f_pred` for nonfinal fields, `S.pred` for the last | Completion on its candidate when fields remain, otherwise the declared type on its dependencies. |
+| `Derive Structure Predicates S.` | `f_pred` and terminal `pred` | The same field calculation as `Prod Inductive` inside an explicitly opened owner module, as in `QuiverMorphism`. |
 | `Derive Predicates S.` | `f_pred` | Completion when fields remain, otherwise admissibility, for every field in the calling module. |
 | `Derive Completions S.` | `f_completion` | Dependencies and candidate, returning the remaining data. |
 | `Derive Admissibilities S.` | `f_admissible` | Dependencies, returning the field's declared type. |

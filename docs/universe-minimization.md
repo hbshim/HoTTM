@@ -12,15 +12,15 @@ HoTTM exports `Unset Universe Minimization ToSet` from `BasicTypes`. In Rocq 9.1
 
 ## Indices and fibres
 
-For a hom-family $H : A \to A \to \mathcal U_h$ with $A : \mathcal U_o$, the level $o$ bounds the object type and $h$ bounds each hom-type. In `Category@{o h}` a fixed pair of objects can index a small hom even when all objects together form a larger type. The total type of arrows $\sum_{a,b:A} H(a,b)$ stores the objects as well. Accordingly, `total_graph@{o h s}` asks for $o \leq s$ and $h \leq s$. This concerns size. A hom being a set is a condition on its equalities. [Indexed graphs](../Foundation/Graphs.v) · [Categories](../Foundation/Categories.v)
+For a hom-family $H : A \to A \to \mathcal U_h$ with $A : \mathcal U_o$, the level $o$ bounds the object type and $h$ bounds each hom-type. In `Category@{o h}` a fixed pair of objects can index a small hom even when all objects together form a larger type. The total type of arrows $\sum_{a,b:A} H(a,b)$ stores the objects as well. Accordingly, `total_quiver@{o h s}` asks for $o \leq s$ and $h \leq s$. This concerns size. A hom being a set is a condition on its equalities. [Indexed quivers](../Foundation/Quiver.v) · [Categories](../Foundation/Categories.v)
 
-Rocq’s `-indices-matter` makes the types of inductive indices contribute to the universe of each fibre. For example, an edgeless graph can have arbitrarily many objects and an empty, small hom at every pair.
+Rocq’s `-indices-matter` makes the types of inductive indices contribute to the universe of each fibre. For example, an edgeless quiver can have arbitrarily many objects and an empty, small hom at every pair.
 
 ```coq
 Inductive NoArrow@{o h |} (A : Type@{o}) : A → A → Type@{h} := .
 ```
 
-With HoTTM’s default, Rocq accepts this closed universe context. With `-indices-matter`, the same declaration requires $o \leq h$, ruling out a small fibre over a large index type. HoTTM keeps the default and states the bounds required by each presentation. Its native equality on a type at level $u$ takes values at $u$, so the edgeless graph example makes no resizing claim about identity types. This typing flag governs inductive declarations. `Universe Minimization ToSet` separately governs flexible levels during elaboration. [Native equality](../Foundation/Equality.v) · [Rocq 9.1.1, correctness rules for inductive types](https://rocq-prover.org/doc/V9.1.1/refman/language/core/inductive.html)
+With HoTTM’s default, Rocq accepts this closed universe context. With `-indices-matter`, the same declaration requires $o \leq h$, ruling out a small fibre over a large index type. HoTTM keeps the default and states the bounds required by each presentation. Its native equality on a type at level $u$ takes values at $u$, so the edgeless quiver example makes no resizing claim about identity types. This typing flag governs inductive declarations. `Universe Minimization ToSet` separately governs flexible levels during elaboration. [Native equality](../Foundation/Equality.v) · [Rocq 9.1.1, correctness rules for inductive types](https://rocq-prover.org/doc/V9.1.1/refman/language/core/inductive.html)
 
 ## Results from the library
 

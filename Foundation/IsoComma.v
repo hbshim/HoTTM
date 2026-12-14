@@ -4,15 +4,15 @@ Local Open Scope eq_scope.
 Module IsoComma.
 Section Diagram.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).
-  Local Notation V := GraphMap.obj.
-  Local Notation M := GraphMap.hom.
-  Local Notation Hom := IndexedGraph.hom.
+  Local Notation V := QuiverMorphism.obj.
+  Local Notation M := QuiverMorphism.hom.
+  Local Notation Hom := IndexedQuiver.hom.
 
   Definition object := ∑ h : H, ∑ e : E, Hom G (V U h) (V F e).
   Definition hom (x y : object) :=
     ∑ v : Hom H x.1 y.1, ∑ q : Hom E x.2.1 y.2.1,
       Cell.square G x.2.2 (M U v) (M F q) y.2.2.
-  Definition graph : IndexedGraph := {| IndexedGraph.obj := object; IndexedGraph.hom := hom |}.
+  Definition quiver : IndexedQuiver := {| IndexedQuiver.obj := object; IndexedQuiver.hom := hom |}.
 
   Definition identity (x : object) : hom x x :=
     (Category.identity H x.1,(Category.identity E x.2.1,
@@ -29,10 +29,10 @@ Section Diagram.
        Cell.reedge (refl _) (functor_inverse U _)⁻¹ (functor_inverse F _)⁻¹ (refl _)
          (Cell.reflect_vertical a.2.2))).
 
-  Definition to_left : GraphMap graph H :=
-    @GraphMap.Build_GraphMap graph H (λ x ↦ x.1) (λ _ _ a ↦ a.1).
-  Definition to_right : GraphMap graph E :=
-    @GraphMap.Build_GraphMap graph E (λ x ↦ x.2.1) (λ _ _ a ↦ a.2.1).
+  Definition to_left : QuiverMorphism quiver H :=
+    @QuiverMorphism.Build_QuiverMorphism quiver H (λ x ↦ x.1) (λ _ _ a ↦ a.1).
+  Definition to_right : QuiverMorphism quiver E :=
+    @QuiverMorphism.Build_QuiverMorphism quiver E (λ x ↦ x.2.1) (λ _ _ a ↦ a.2.1).
 
   (** A comparison of arrows consists of equalities of their two components
       and a comparison of the two square witnesses over these equalities. *)
@@ -69,7 +69,7 @@ End Diagram.
 Section Laws.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).
   Definition category_from_cells (laws : UnitAssoc F U) : Category :=
-    @Category.Build_Category (graph F U) (identity F U) (@compose E H G F U)
+    @Category.Build_Category (quiver F U) (identity F U) (@compose E H G F U)
       (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAssoc.left_unit laws x y f))
       (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAssoc.right_unit laws x y f))
       (λ a b c d h g f ↦ hom_eq F U _ _ _ _ (UnitAssoc.assoc laws a b c d h g f)).
@@ -81,7 +81,7 @@ Section Laws.
 
   (** Set-valued target homs supply every comparison. *)
   Section OrdinaryTarget.
-    Context (locally_set : ∏ (a b : G) (f g : IndexedGraph.hom G a b) (p q : f = g), p = q).
+    Context (locally_set : ∏ (a b : G) (f g : IndexedQuiver.hom G a b) (p q : f = g), p = q).
     Definition ordinary_cells : UnitAssoc F U :=
       {| UnitAssoc.left_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
          UnitAssoc.right_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
@@ -118,32 +118,32 @@ Proof. ua. exact (pullback_universal f u). Defined.
 
 Module IsoCommaCone.
   Section Cones.
-    Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (K : IndexedGraph).
-    Local Notation obj := GraphMap.obj.
-    Local Notation mor := GraphMap.hom.
+    Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (K : IndexedQuiver).
+    Local Notation obj := QuiverMorphism.obj.
+    Local Notation mor := QuiverMorphism.hom.
 
-    Definition cone := ∑ h : GraphMap K H, ∑ e : GraphMap K E,
-      ∑ θ : ∏ a : K, IndexedGraph.hom G (obj U (obj h a)) (obj F (obj e a)),
-        ∏ (a b : K) (k : IndexedGraph.hom K a b),
+    Definition cone := ∑ h : QuiverMorphism K H, ∑ e : QuiverMorphism K E,
+      ∑ θ : ∏ a : K, IndexedQuiver.hom G (obj U (obj h a)) (obj F (obj e a)),
+        ∏ (a b : K) (k : IndexedQuiver.hom K a b),
           Cell.square G (θ a) (mor U (mor h k)) (mor F (mor e k)) (θ b).
 
-    Definition assemble (c : cone) : GraphMap K (IsoComma.graph F U) :=
-      @GraphMap.Build_GraphMap K (IsoComma.graph F U)
+    Definition assemble (c : cone) : QuiverMorphism K (IsoComma.quiver F U) :=
+      @QuiverMorphism.Build_QuiverMorphism K (IsoComma.quiver F U)
         (λ x ↦ (obj c.1 x,(obj c.2.1 x,c.2.2.1 x)))
         (λ a b k ↦ (mor c.1 k,(mor c.2.1 k,c.2.2.2 a b k))).
 
-    Definition evaluate (m : GraphMap K (IsoComma.graph F U)) : cone :=
-      (GraphMorphism.compose (IsoComma.to_left F U) m,
-       (GraphMorphism.compose (IsoComma.to_right F U) m,(λ a ↦ (obj m a).2.2,λ a b k ↦ (mor m k).2.2))).
+    Definition evaluate (m : QuiverMorphism K (IsoComma.quiver F U)) : cone :=
+      (QuiverMorphism.compose (IsoComma.to_left F U) m,
+       (QuiverMorphism.compose (IsoComma.to_right F U) m,(λ a ↦ (obj m a).2.2,λ a b k ↦ (mor m k).2.2))).
 
-    Definition universal : GraphMap K (IsoComma.graph F U) ≃ cone.
+    Definition universal : QuiverMorphism K (IsoComma.quiver F U) ≃ cone.
     Proof.
       equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _ evaluate assemble _ _).
       - intros [o k]. revert k. revert o.
         refine '(equiv_rect (equiv_inverse (@maps_to_total_relation K H E
-          (λ h e ↦ IndexedGraph.hom G (obj U h) (obj F e)))) _ _).
+          (λ h e ↦ IndexedQuiver.hom G (obj U h) (obj F e)))) _ _).
         intros [h [e θ]] k.
-        refine '(ap (λ m ↦ @GraphMap.Build_GraphMap K (IsoComma.graph F U)
+        refine '(ap (λ m ↦ @QuiverMorphism.Build_QuiverMorphism K (IsoComma.quiver F U)
           (λ a ↦ (h a,(e a,θ a))) m) _).
         apply (funext_equiv _ _). intro a. apply (funext_equiv _ _). intro b.
         apply (funext_equiv _ _). intro z.
@@ -203,11 +203,11 @@ Proof.
   exact (eq_translation_equiv (Eq.counit s) (Eq.unit t)⁻¹).
 Defined.
 
-Definition equality_pullback_graph {E H G : Type} (f : E → G) (u : H → G) :
-  equality_graph (Pullback.object f u) = @IsoComma.graph (EqGrpd E) (EqGrpd H) (EqGrpd G)
+Definition equality_pullback_quiver {E H G : Type} (f : E → G) (u : H → G) :
+  equality_quiver (Pullback.object f u) = @IsoComma.quiver (EqGrpd E) (EqGrpd H) (EqGrpd G)
        (equality_functor f) (equality_functor u).
 Proof.
-  refine '(ap (@IndexedGraph.Build_IndexedGraph (Pullback.object f u)) _).
+  refine '(ap (@IndexedQuiver.Build_IndexedQuiver (Pullback.object f u)) _).
   apply (funext_equiv _ _). intro a. apply (funext_equiv _ _). intro b.
   exact (ua (equality_pullback_hom f u a b)).
 Defined.

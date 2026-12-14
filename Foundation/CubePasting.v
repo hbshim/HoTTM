@@ -20,7 +20,7 @@ Defined.
 Module SquareFiller.
  Section Sides.
  Context (C : Groupoid) {a b c d : C}.
- Local Notation H := (IndexedGraph.hom C).
+ Local Notation H := (IndexedQuiver.hom C).
  Definition left (f : H a b) (h : H b d) (k : H c d) :
    is_contractible (∑ g : H a c, Cell.square C f g h k) :=
    contractible_equiv_fiber (quasi_invertible_map_to_equiv (postcomposition C k)) (Category.compose C h f).
@@ -39,7 +39,7 @@ End SquareFiller.
 Module GroupoidHorn.
 Section Horn.
   Context (C : Groupoid).
-  Local Notation H := (IndexedGraph.hom C).
+  Local Notation H := (IndexedQuiver.hom C).
   Definition whisker_before {a b c d e : C} (u : H e a)
     {f : H a b} {g : H a c} {h : H b d} {k : H c d} :
     Cell.square C f g h k ≃ (Category.compose C h (Category.compose C f u)
@@ -87,7 +87,7 @@ Module CubeBoundary.
 
   Section Boundary.
     Context (C : Groupoid).
-    Local Notation H := (IndexedGraph.hom C).
+    Local Notation H := (IndexedQuiver.hom C).
     Local Notation mul := (Category.compose C).
     Context {a b c d e f g h : C}
       {i00 : H a b} {i10 : H c d} {i01 : H e f} {i11 : H g h}
@@ -121,7 +121,7 @@ Module CubeBoundary.
 
   Section Pasting.
     Context (C : Groupoid).
-    Local Notation H := (IndexedGraph.hom C).
+    Local Notation H := (IndexedQuiver.hom C).
     Context {a b c d e f g h w x y z : C}
       {i0 : H a b} {i1 : H c d} {i2 : H e f} {i3 : H g h} {i4 : H w x} {i5 : H y z}
       {j0 : H a c} {j1 : H b d} {j2 : H e g} {j3 : H f h} {j4 : H w y} {j5 : H x z}
@@ -150,7 +150,7 @@ Module CubeBoundary.
   End Pasting.
   Section Axes.
     Context (C : Groupoid).
-    Local Notation H := (IndexedGraph.hom C).
+    Local Notation H := (IndexedQuiver.hom C).
     Local Notation mul := (Category.compose C).
     Context {a b c d e f g h : C}
       {i00 : H a b} {i10 : H c d} {i01 : H e f} {i11 : H g h}
@@ -192,7 +192,7 @@ Module CubeBoundary.
   End Axes.
   Section Pasting_i.
     Context (C : Groupoid).
-    Local Notation H := (IndexedGraph.hom C).
+    Local Notation H := (IndexedQuiver.hom C).
     Context {a b c d e f g h w x y z : C}
       {u0 : H a b} {u1 : H c d} {u2 : H e f} {u3 : H g h} {u4 : H w x} {u5 : H y z}
       {v0 : H a c} {v1 : H b d} {v2 : H e g} {v3 : H f h} {v4 : H w y} {v5 : H x z}
@@ -217,7 +217,7 @@ Module CubeBoundary.
 
   Section Pasting_j.
     Context (C : Groupoid).
-    Local Notation H := (IndexedGraph.hom C).
+    Local Notation H := (IndexedQuiver.hom C).
     Context {a b c d e f g h w x y z : C}
       {u0 : H a b} {u1 : H c d} {u2 : H e f} {u3 : H g h} {u4 : H w x} {u5 : H y z}
       {v0 : H a c} {v1 : H b d} {v2 : H e g} {v3 : H f h} {v4 : H w y} {v5 : H x z}

@@ -33,9 +33,9 @@ Section Registered.
   Example computes (b : B) : moved_back b = back b := refl _.
 End Registered.
 """
-GRAPH = """Definition on_graph {D : Graph} (P : FreeEqGrpd D → Type)
+QUIVER = """Definition on_quiver {D : Quiver} (P : FreeEqGrpd D → Type)
   (s : ∏ x : D, P (FreeEqGrpd.obj x))
-  (t : ∏ a : Graph.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Graph.dom a)) (s (Graph.cod a)))
+  (t : ∏ a : Quiver.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Quiver.dom a)) (s (Quiver.cod a)))
   (z : FreeEqGrpd D) : P z.
 Proof. elim z. exact s. exact t. Defined.
 """
@@ -61,13 +61,13 @@ STAGES = [
                               "Check RocqNumberBridge.HexadecimalDigits.digit_count."),
     ("Foundation/Equality", EQUALITY),
     ("Foundation/Homotopy", "Check @homotopy."),
-    ("Foundation/Graphs", "Check @indexed_roundtrip. Check @total_roundtrip. Check @graph_reindex_compose."),
+    ("Foundation/Quiver", "Check @index_total_hom. Check @total_index_arrow. Check @induce_indexed_quiver_compose."),
     ("Foundation/Categories", "Check @opposite_groupoid. Check @functor_inverse. Check CategoryCoherence."),
     ("Foundation/GroupoidAlgebra", "Check @Cell.horizontal. Check @Cell.cube. Check @Transformation.opposite."),
     ("Foundation/BaseChange", "Check @Pullback.fiber. Check @Lift.decomposition."),
     ("Foundation/EqualityAlgebra", "Check EqGrpd. Check @FiberSquare.over. Check @ProjectionLift.compare."),
     ("Foundation/DependentEquality", "Check @Sig.lift. Check @Sig.eq_of_lift. Check @apd."),
-    ("Foundation/Equivalence", "Check @funext_equiv. Check GraphPresentation.equivalence."),
+    ("Foundation/Equivalence", "Check @funext_equiv. Check QuiverPresentation.equivalence."),
     ("Infra/TrocqBridge", TRANSFER),
     ("Foundation/CubePasting", "Check @CubeBoundary.paste_i. Check @GroupoidHorn.fill."),
     ("Foundation/IsoComma", "Check @IsoComma.compose. Check @IsoCommaFunctor.universal. Check @pullback_universal."),
@@ -79,7 +79,7 @@ STAGES = [
     ("Foundation/Set", "Check @is_set."),
     ("Foundation/NaturalNumber", "Check @nat_add. Check (10%binNat : BinNat)."),
     ("Foundation/Relation", "Check @Relation."),
-    ("Foundation/FreeEqGrpd", GRAPH),
+    ("Foundation/FreeEqGrpd", QUIVER),
     ("Infra/TrocqHITTranslation", HIT),
     ("Foundation/BasicHigherInductiveTypes", """Check Circle.base. Check Circle.loop. Check @Circle_rec_beta_loop. Check @Pushout.cocone.
 Goal forall (A : Type) (base loop : A), A × A.

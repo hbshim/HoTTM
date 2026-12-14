@@ -6,14 +6,17 @@ Definition free_eq_grpd_levels@{o a h | o <= h, a <= h} := @FreeEqGrpd@{o a h}.
 Fail Definition free_large_arrows@{h a | h < a} := @FreeEqGrpd@{h a h}.
 Definition realization_mor_levels@{v e h | v <= h, e <= h} := @FreeEqGrpd.mor@{v e h}.
 Definition realization_compt_levels@{v e h m k | v <= h, e <= h, h <= k, m <= k} := @FreeEqGrpd_compt1@{v e h m k}.
-Definition flat_pair_levels@{u h | u <= h} := @RelationPair@{u h}.
+Definition flat_pair_levels@{u h | u <= h} := @RelatedPair@{u h}.
 Definition flat_witness_levels@{o a h | o <= h, a <= h}
-  (A : Type@{o}) (R : A → A → Type@{a}) : Type@{h} := rel_hom@{h h} R.
+  (A : Type@{o}) (R : EndoRelation@{o a} A) : Type@{h} := EndoRelatedPair@{h h} R.
+Definition fixed_witness_levels@{u h | u <= h}
+  (A : Type@{u}) (R : EndoRelation@{u u} A) (x y : A) :
+  EndoRelatedPair.pred@{u h} A R x y → R x y := λ w ↦ w.
 Definition heterogeneous_pair_levels@{a b w h | a <= h, b <= h, w <= h}
   (A : Type@{a}) (B : Type@{b}) (R : A → B → Type@{w}) : Type@{h} :=
-  RelationPair@{h h} R.
-Definition graph_rec_above@{o a h m | o <= h, a <= h, h < m} := @FreeEqGrpd_rec@{o a h m m}.
-Definition graph_rec_below@{o a h m | o <= h, a <= h, m < h} := @FreeEqGrpd_comp1@{o a h m h}.
+  RelatedPair@{h h} R.
+Definition quiver_rec_above@{o a h m | o <= h, a <= h, h < m} := @FreeEqGrpd_rec@{o a h m m}.
+Definition quiver_rec_below@{o a h m | o <= h, a <= h, m < h} := @FreeEqGrpd_comp1@{o a h m h}.
 Definition relation_rec_above@{h o a m | o <= h, a <= h, h < m} := @FreeEqGrpdRel_rec@{h o a m m}.
 Definition relation_rec_below@{h o a m | o <= h, a <= h, m < h} := @FreeEqGrpdRel_comp1@{h o a m h}.
 
@@ -49,8 +52,8 @@ Definition pushout_levels@{h a b c m k | a <= h, b <= h, c <= h, h <= k, m <= k}
 Definition eliminate_up@{h m | h < m} := @Interval_rect@{h m m}.
 Definition eliminate_down@{h m | m < h} := @Interval_rect@{h m h}.
 Definition eliminate_set := @Interval_rec@{Set Set Set}.
-Definition graph_large_arrows@{v e m | v < e, e < m} := @FreeEqGrpdRel_rect@{e v e m m}.
-Definition graph_large_objects@{v e m | e < v, m < v} := @FreeEqGrpdRel_rect@{v v e m v}.
+Definition quiver_large_arrows@{v e m | v < e, e < m} := @FreeEqGrpdRel_rect@{e v e m m}.
+Definition quiver_large_objects@{v e m | e < v, m < v} := @FreeEqGrpdRel_rect@{v v e m v}.
 Fail Definition no_arrow_resizing@{h e | h < e} := @FreeEqGrpdRel@{h h e}.
 
 (* The carrier keeps even unused parameters. Only stored fields impose

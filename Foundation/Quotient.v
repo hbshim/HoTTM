@@ -3,14 +3,14 @@ From HoTTM.Foundation Require Export Truncation.
 Section Quotient.
   Universes u v h.
   Constraint u <= h, v <= h.
-  Context {A : Type@{u}} (R : A → A → Type@{v}).
+  Context {A : Type@{u}} (R : EndoRelation@{u v} A).
   Local Notation G := (FreeEqGrpdRel@{h u v} A R).
   Definition SetQuotient : Type@{h} := SetTrunc@{h _ _} G.
   Definition quot (a : A) : SetQuotient := str (@FreeEqGrpdRel.obj A R a).
   (* The leg quot and its compatibility on each relation witness form
      the canonical cocone for maps into sets. *)
-  Definition cocone {a b : A} (r : R a b) : quot a = quot b :=
-    ap (@str G) (FreeEqGrpdRel.mor (RelationPair.make A A R a b r)).
+  Definition cocone {a b : A} (r : EndoRelatedPair.pred@{h h} A R a b) : quot a = quot b :=
+    ap (@str G) (FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)).
   Definition quotient_is_set : is_set SetQuotient := set_trunc_is_set.
 
   Section Elimination.
@@ -21,7 +21,7 @@ Section Quotient.
     Proof.
       refine '(SetTrunc_rect P hP (@FreeEqGrpdRel_rect A R (λ x ↦ P (str x)) f _)).
       intro edge. elim edge. intros a b r.
-      pose (p := FreeEqGrpdRel.mor (RelationPair.make A A R a b r)).
+      pose (p := FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)).
       exact (Equiv.inverse (lift_reindex_equiv (@str G) P p) (respect a b r)).
     Defined.
     Definition rect_beta_quot a : rect (quot a) = f a := refl _.
@@ -49,13 +49,13 @@ Proof.
   rewrite <- (funext@{i j k u} (happly p) (happly q)). intro x. apply h.
 Defined.
 
-Definition quotient_ind_prop {A} {R : A → A → Type} (P : SetQuotient R → HProp)
+Definition quotient_ind_prop {A} {R : EndoRelation A} (P : SetQuotient R → HProp)
   (k : ∏ a, P (quot a)) : ∏ z, P z :=
   rect R (λ z ↦ P z) (λ z ↦ prop_is_set (HProp.witness (P z))) k (λ a b r ↦ HProp.witness (P _) _ _).
 
 (* A binary map respecting the relation in each argument descends to the
    quotient. Its value on two representatives computes judgmentally. *)
-Definition quotient_descend2 {A B : Type} {R : A → A → Type} (hB : is_set B) (f : A → A → B)
+Definition quotient_descend2 {A B : Type} {R : EndoRelation A} (hB : is_set B) (f : A → A → B)
   (left : ∏ a a', R a a' → ∏ b, f a b = f a' b)
   (right : ∏ a b b', R b b' → f a b = f a b') : SetQuotient R → SetQuotient R → B.
 Proof.
@@ -66,7 +66,7 @@ Proof.
   exact (left a b r).
 Defined.
 
-Definition maps_equiv {A B : Type} {R : A → A → Type} (h : is_set B) :
+Definition maps_equiv {A B : Type} {R : EndoRelation A} (h : is_set B) :
   (SetQuotient R → B) ≃ (∑ f : A → B, ∏ a b, R a b → f a = f b).
 Proof.
   equiv_from_qinv.
@@ -85,16 +85,16 @@ Proof.
     exact (h (f a) (f b) _ (d a b r)).
 Defined.
 
-Definition quotient_ind_prop2 {A : Type} {R : A → A → Type}
+Definition quotient_ind_prop2 {A : Type} {R : EndoRelation A}
   (P : SetQuotient R → SetQuotient R → HProp) (d : ∏ a b, P (quot a) (quot b)) :
   ∏ x y, P x y :=
   λ x y ↦ quotient_ind_prop (P x) (λ b ↦ quotient_ind_prop (λ z ↦ P z (quot b)) (λ a ↦ d a b) x) y.
-Definition quotient_ind_prop3 {A : Type} {R : A → A → Type}
+Definition quotient_ind_prop3 {A : Type} {R : EndoRelation A}
   (P : SetQuotient R → SetQuotient R → SetQuotient R → HProp)
   (d : ∏ a b c, P (quot a) (quot b) (quot c)) : ∏ x y z, P x y z :=
   λ x y z ↦ quotient_ind_prop (P x y)
     (λ c ↦ quotient_ind_prop2 (λ u v ↦ P u v (quot c)) (λ a b ↦ d a b c) x y) z.
-Definition rect2 {A : Type} (R : A → A → Type)
+Definition rect2 {A : Type} (R : EndoRelation A)
   (P : SetQuotient R → SetQuotient R → Type) (h : ∏ x y, is_set (P x y))
   (d : ∏ a b, P (quot a) (quot b))
   (l : ∏ a a' b (r : R a a'), Sig.lift (λ x ↦ P x (quot b)) (cocone r) (d a b) (d a' b))
@@ -108,19 +108,19 @@ Proof.
     (λ z ↦ {| HProp.carrier := Sig.lift (P z) (cocone r) (row b z) (row c z); HProp.witness := h z _ _ _ |}) _).
   exact (λ a ↦ k a b c r).
 Defined.
-Definition quotient_map {A B : Type} (R : A → A → Type) (S : B → B → Type)
+Definition quotient_map {A B : Type} (R : EndoRelation A) (S : EndoRelation B)
   (f : A → B) (h : ∏ a b, R a b → S (f a) (f b)) : SetQuotient R → SetQuotient S :=
   rec R _ (quotient_is_set S) (λ x ↦ quot (f x)) (λ a b r ↦ cocone (h a b r)).
-Definition quotient_map_id {A : Type} (R : A → A → Type) :
+Definition quotient_map_id {A : Type} (R : EndoRelation A) :
   quotient_map R R (id A) (λ a b ↦ id (R a b)) ∼ id (SetQuotient R) :=
   quotient_ind_prop (λ z ↦ {| HProp.carrier := _ = z; HProp.witness := quotient_is_set R _ _ |}) (λ _ ↦ refl _).
-Definition quotient_map_compose {A B C} (R : A → A → Type) (S : B → B → Type) (T : C → C → Type)
+Definition quotient_map_compose {A B C} (R : EndoRelation A) (S : EndoRelation B) (T : EndoRelation C)
   (f : A → B) (d : ∏ x y, R x y → S (f x) (f y))
   (g : B → C) (e : ∏ x y, S x y → T (g x) (g y)) :
   quotient_map R T (g ∘ f) (λ x y ↦ e _ _ ∘ d x y) ∼ quotient_map S T g e ∘ quotient_map R S f d.
 Proof. refine '(quotient_ind_prop (λ z ↦ {| HProp.carrier := _ = _; HProp.witness := quotient_is_set T _ _ |}) (λ _ ↦ refl _)). Defined.
 
-Definition quotient_equiv {A B} (R : A → A → Type) (S : B → B → Type) (e : A ≃ B)
+Definition quotient_equiv {A B} (R : EndoRelation A) (S : EndoRelation B) (e : A ≃ B)
   (d : ∏ a b, R a b ↔ S (e a) (e b)) : SetQuotient R ≃ SetQuotient S.
 Proof.
   assert (back : ∏ x y : B, S x y → R (Equiv.inverse e x) (Equiv.inverse e y)).

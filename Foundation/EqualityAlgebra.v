@@ -1,11 +1,11 @@
 From HoTTM.Foundation Require Export BaseChange.
 Local Open Scope eq_scope.
 
-Definition equality_graph@{u |} (A : Type@{u}) : IndexedGraph@{u u} :=
-  {| IndexedGraph.obj := A; IndexedGraph.hom := @eq@{u} A |}.
+Definition equality_quiver@{u |} (A : Type@{u}) : IndexedQuiver@{u u} :=
+  {| IndexedQuiver.obj := A; IndexedQuiver.hom := @eq@{u} A |}.
 
 Definition equality_category@{u |} (A : Type@{u}) : Category@{u u} :=
-  {| Category.graph := equality_graph A; Category.identity := @refl A;
+  {| Category.quiver := equality_quiver A; Category.identity := @refl A;
      Category.compose := λ _ _ _ g f ↦ f · g;
      Category.left_unit := λ _ _ f ↦ (Eq.counit f)⁻¹;
      Category.right_unit := λ _ _ f ↦ Eq.unit f;
@@ -21,7 +21,7 @@ Definition equality_functor@{i j k | i <= k, j <= k} {A : Type@{i}} {B : Type@{j
   Functor (equality_category A) (equality_category B).
 Proof.
   refine '(@Functor.Build_Functor (equality_category A) (equality_category B)
-    (@GraphMap.Build_GraphMap (equality_graph A) (equality_graph B) f (λ _ _ p ↦ ap@{k} f p)) _ _).
+    (@QuiverMorphism.Build_QuiverMorphism (equality_quiver A) (equality_quiver B) f (λ _ _ p ↦ ap@{k} f p)) _ _).
   - intro x. exact (refl _).
   - intros x y z g h. exact (ap_concat@{k} f h g).
 Defined.
@@ -37,7 +37,7 @@ Proof.
 Defined.
 
 Definition lifted_equality {E A : Type} (f : E → A) {x y : E} (p : f x = f y) :=
-  @Lift.arrow (equality_graph E) (equality_graph A) (equality_functor f) x y p.
+  @Lift.arrow (equality_quiver E) (equality_quiver A) (equality_functor f) x y p.
 
 (** Equality in an ordinary fibre with fixed base. Both maps are obtained
     by elementary equality elimination; the second coordinate is retained. *)

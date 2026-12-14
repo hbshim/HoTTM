@@ -43,7 +43,7 @@ Local Ltac2 dispatch subject use :=
   | Some (p, bindings) =>
       let strict () := Std.elim false subject (Some (Constr.pretype p, bindings)) in
       Control.once (fun () => Control.plus strict (fun original =>
-        (* For a bare graph rule the scrutinee supplies the implicit
+        (* For a bare quiver rule the scrutinee supplies the implicit
            parameters, including through a transparent type abbreviation. *)
         let flags := Constr.Pretype.Flags.set_allow_evars true Constr.Pretype.Flags.constr_flags in
         let e := Control.plus
