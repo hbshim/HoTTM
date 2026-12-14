@@ -5,7 +5,7 @@ Definition Relation@{u u0} (A:Type@{u}) (B:Type@{u}) :=
 
 (** The graph of a map and the converse and composite of type-valued
     relations. A composite retains the middle object and both witnesses. *)
-Definition relation_graph@{a b |} {A : Type@{a}} {B : Type@{b}} (f : A → B) :=
+Definition function_graph@{a b |} {A : Type@{a}} {B : Type@{b}} (f : A → B) :=
   λ (x : A) (y : B) ↦ eq@{b} (f x) y.
 
 Definition relation_converse@{a b r |} {A : Type@{a}} {B : Type@{b}}

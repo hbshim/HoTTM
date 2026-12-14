@@ -303,6 +303,7 @@ HoTTM.Foundation.Graphs.rel_pair.rel_pair_rec	HoTTM.Foundation.Graphs.RelationPa
 HoTTM.Foundation.Graphs.rel_pair.rel_pair_rect	HoTTM.Foundation.Graphs.RelationPair.RelationPair_rect	rename
 HoTTM.Foundation.Graphs.rel_pair.rel_pair_sind	HoTTM.Foundation.Graphs.RelationPair.RelationPair_sind	rename
 HoTTM.Foundation.Graphs.rel_pair.witness	HoTTM.Foundation.Graphs.RelationPair.witness	rename
+HoTTM.Foundation.Graphs.relation_graph	HoTTM.Foundation.Graphs.function_graph	rename
 HoTTM.Foundation.Homotopy.BiInverse	HoTTM.Foundation.Homotopy.BiInverse.BiInverse	rename
 HoTTM.Foundation.Homotopy.BiInverse_ind	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_ind	rename
 HoTTM.Foundation.Homotopy.BiInverse_rec	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_rec	rename

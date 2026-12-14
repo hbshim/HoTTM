@@ -17,7 +17,7 @@ Set Universe Polymorphism.
 
 Import HoTTNotations.
 
-Definition graph@{i} {A B : Type@{i}} (f : A -> B) := Graphs.relation_graph@{i i} f.
+Definition graph@{i} {A B : Type@{i}} (f : A -> B) := Graphs.function_graph@{i i} f.
 Arguments graph {A B} f a _ : rename.
 
 Module Fun.
