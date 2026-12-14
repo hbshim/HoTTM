@@ -18,11 +18,11 @@ Section SequentialColimit.
 
   (* The quiver and the realization share the specified colimit level. *)
   Local Notation 𝒳 :=
-    {| Quiver.obj   := TotX;
+    Quiver.literal {| obj   := TotX;
       (* each x:TotX is considered as a morphism ∈ Hom(x, F(x)) *)
-       Quiver.arrow := TotX;
-       Quiver.dom   := (id TotX);
-       Quiver.cod   := F |}.
+       arrow := TotX;
+       dom   := (id TotX);
+       cod   := F |}.
 
   Definition colimit :=
     FreeEqGrpd 𝒳.

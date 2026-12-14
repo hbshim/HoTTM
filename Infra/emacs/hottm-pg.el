@@ -652,6 +652,27 @@ Enter a paragraph directly, or a sequence of quoted paragraphs and
 (defvar-local hottm-pg--topic nil)
 (defvar-local hottm-pg--origin nil)
 
+(define-derived-mode hottm-pg-help-mode help-mode "Rocq Help"
+  "Browse declarations in the originating Proof General environment.")
+
+(defun hottm-pg--help-source ()
+  (interactive)
+  (let ((source (next-button (point-min) t)))
+    (unless (and source (button-get source 'hottm-pg-source))
+      (user-error "No verified source location for this declaration"))
+    (button-activate source)))
+
+(defun hottm-pg--help-follow ()
+  (interactive)
+  (if-let* ((button (button-at (point))))
+      (button-activate button)
+    (let ((name (coq-id-at-point)))
+      (unless (hottm-pg--name-p name) (user-error "No Rocq identifier at point"))
+      (hottm-pg--describe name hottm-pg--origin))))
+
+(keymap-set hottm-pg-help-mode-map "<remap> <help-view-source>" #'hottm-pg--help-source)
+(keymap-set hottm-pg-help-mode-map "<remap> <help-follow-symbol>" #'hottm-pg--help-follow)
+
 (defun hottm-pg--class (kind keyword parent)
   (cond (parent (concat "a projection of " parent))
         ((member keyword '("Definition" "Lemma" "Theorem" "Fact"
@@ -690,7 +711,7 @@ Enter a paragraph directly, or a sequence of quoted paragraphs and
         (insert-text-button (if root
                                 (file-relative-name (file-truename file) (file-truename root))
                               (abbreviate-file-name file))
-                            'help-echo (abbreviate-file-name file) 'follow-link t
+                            'help-echo (abbreviate-file-name file) 'follow-link t 'hottm-pg-source t
                             'action (lambda (_) (hottm-pg--visit-source loc)))
         (insert "’."))
        (file (insert (format "\nSource file: %s (position unverified)"
@@ -711,7 +732,7 @@ Enter a paragraph directly, or a sequence of quoted paragraphs and
   ;; Native Help history holds snapshots, including their buttons.  Only
   ;; refresh needs a live process.
   (with-current-buffer (get-buffer-create hottm-pg--help)
-    (unless (derived-mode-p 'help-mode) (help-mode))
+    (unless (derived-mode-p 'hottm-pg-help-mode) (hottm-pg-help-mode))
     (let ((help-xref-following t)
           (item (list #'hottm-pg--show page name origin)))
       (if refresh (setq help-xref-stack-item item)
@@ -723,13 +744,17 @@ Enter a paragraph directly, or a sequence of quoted paragraphs and
       (insert page)
       (goto-char (point-min))
       (set-buffer-modified-p nil)))
-  (let ((window (or (get-buffer-window hottm-pg--help)
+  ;; Let display-buffer update the native quit-restore information when
+  ;; another source window reuses Help. History and refresh stay in Help.
+  (let ((window (or (and (eq (window-buffer) (get-buffer hottm-pg--help))
+                         (selected-window))
                     (display-buffer hottm-pg--help
                                     '((display-buffer-reuse-window display-buffer-pop-up-window)
                                       (inhibit-same-window . t))))))
     (when (window-live-p window)
       (set-window-point window 1)
-      (set-window-start window 1))))
+      (set-window-start window 1)
+      window)))
 
 (defun hottm-pg--describe (name origin &optional refresh)
   (unless (hottm-pg--name-p name) (user-error "Enter a Rocq identifier or qualified name"))
@@ -754,9 +779,11 @@ Enter a paragraph directly, or a sequence of quoted paragraphs and
 ;;;###autoload
 (defun hottm-pg-describe (name)
   "Read a Rocq NAME at point and show its source, type and definition.
-Use the imports and proof state of the active Proof General script."
+Select the Help window.  Type q to return to the originating window."
   (interactive (list (hottm-pg--read-name "Describe Rocq identifier: ")))
-  (hottm-pg--describe name (point-marker)))
+  (when-let* ((window (hottm-pg--describe name (point-marker)))
+              ((window-live-p window)))
+    (select-window window)))
 
 ;;;; Reviewed project renaming
 
@@ -1030,16 +1057,32 @@ Each assignable field gets an ordinary Rocq hole."
            ;; its fields.  Rocq validates either choice before insertion.
            (owner (completing-read "Structure: " structures))
            (fields (hottm-pg--structure-fields session owner structures))
-           (assignments (mapcar (lambda (field) (concat field " := _")) fields))
-           (column (+ (current-column) 3)))
-      (hottm-pg--query session (concat "Check {| " (string-join assignments "; ") " |}"))
+           (first (car fields))
+           (full (if (string-search "." first) first
+                   (hottm-pg--locate-global session first "Constant")))
+           (module (and full (string-search "." full)
+                        (string-join (butlast (split-string full "\\." t)) ".")))
+           (short (mapcar #'hottm-pg--leaf fields))
+           (labels (lambda (xs) (mapcar (lambda (x) (concat x " := _")) xs)))
+           (scoped (and module
+                        (hottm-pg--query session
+                          (format "Check %s.literal {| %s |}" module
+                                  (string-join (funcall labels short) "; ")) t)))
+           (assignments (funcall labels (if scoped short fields)))
+           (start (current-column)))
+      (unless scoped
+        (hottm-pg--query session (concat "Check {| " (string-join assignments "; ") " |}")))
       (atomic-change-group
-        (insert "{| " (car assignments))
-        (dolist (assignment (cdr assignments))
-          (insert ";\n")
-          (indent-to column)
-          (insert assignment))
-        (insert " |}")))))
+        (when scoped
+          (insert module ".literal\n")
+          (indent-to (+ start 2)))
+        (let ((column (+ (current-column) 3)))
+          (insert "{| " (car assignments))
+          (dolist (assignment (cdr assignments))
+            (insert ";\n")
+            (indent-to column)
+            (insert assignment))
+          (insert " |}"))))))
 
 ;;;; Live Rocq ElDoc
 
@@ -1125,12 +1168,26 @@ Each assignable field gets an ordinary Rocq hole."
       (push (buffer-substring-no-properties beg end) pieces)
       (apply #'concat (nreverse pieces)))))
 
-(defun hottm-pg--eldoc-field-query (open beg label)
+(defun hottm-pg--literal-marker (open)
+  "Return the owner and start of the marker preceding OPEN."
+  (save-excursion
+    (goto-char open)
+    (forward-comment (- (point-max)))
+    (let ((end (point)))
+      (while (and (> (point) (point-min))
+                  (or (eq (char-before) ?.) (hottm-pg--id-char-p (char-before))))
+        (backward-char))
+      (let ((name (buffer-substring-no-properties (point) end)))
+        (when (string-suffix-p ".literal" name)
+          (let ((owner (string-remove-suffix ".literal" name)))
+            (when (hottm-pg--name-p owner) (cons owner (point)))))))))
+
+(defun hottm-pg--eldoc-field-query (open beg label marker)
   ;; Only specialize a direct term in the live context.  An unprocessed
   ;; binder or an earlier sentence can give an existing name a new meaning.
   (let ((boundary (proof-unprocessed-begin)))
     (when (and (<= boundary open) (< (- open boundary) 2048))
-      (let* ((before (string-trim (hottm-pg--eldoc-text boundary open)))
+      (let* ((before (string-trim (hottm-pg--eldoc-text boundary (or (cdr marker) open))))
              (prefix (hottm-pg--eldoc-text (+ open 2) beg))
              ;; Only copy simple term text.  A dot must continue a qualified
              ;; name, and a tactic quotation cannot occur in a field value.
@@ -1148,7 +1205,8 @@ Each assignable field gets an ordinary Rocq hole."
                                  "[[:space:]]*\\(?::[[:space:]]*\\(" tokens "+?\\)\\)?"
                                  "[[:space:]]*:=" parens) before)
                         (progn (setq type (match-string 1 before)) t))))
-          (let ((literal (concat "{| " prefix label " := ?[hottm_pg_eldoc_field] |}")))
+          (let ((literal (concat (when marker (concat (car marker) ".literal "))
+                                 "{| " prefix label " := ?[hottm_pg_eldoc_field] |}")))
             (concat "Timeout 1 Check " (if type (concat "(" literal " : " type ")") literal))))))))
 
 (defun hottm-pg--eldoc-field (pos name)
@@ -1178,7 +1236,9 @@ Use `projection' when only the general signature can be determined."
                               (save-excursion
                                 (forward-char) (forward-comment (point-max))
                                 (or (eobp) (looking-at-p ";\\||}"))))))
-            (cons label (or (hottm-pg--eldoc-field-query open beg label) 'projection))))))))
+            (let* ((marker (hottm-pg--literal-marker open))
+                   (field (if marker (concat (car marker) "." label) label)))
+              (cons field (or (hottm-pg--eldoc-field-query open beg label marker) 'projection)))))))))
 
 (defun hottm-pg--eldoc-target ()
   (when (and (or (hottm-pg--id-char-p (char-after))

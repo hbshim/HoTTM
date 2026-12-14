@@ -8,7 +8,7 @@ Module CategoricalExamples.
     match f with Two.zero => Two.one | Two.one => Two.zero end end.
 
   Definition arrows : IndexedQuiver :=
-    {| IndexedQuiver.obj := One; IndexedQuiver.hom := λ _ _ ↦ Two |}.
+    IndexedQuiver.literal {| obj := One; hom := λ _ _ ↦ Two |}.
   Definition category : Category.
   Proof.
     refine '(@Category.Build_Category arrows (λ _ ↦ Two.zero) (λ _ _ _ ↦ add) _ _ _).

@@ -249,20 +249,18 @@ End CubeImage.
 
 Prod Inductive NaturalTransformation {C D : Category} (F G : Functor C D) := {
   component : ∏ x : C, IndexedQuiver.hom D (QuiverMorphism.obj F x) (QuiverMorphism.obj G x);
-  naturality : ∏ (x y : C) (f : IndexedQuiver.hom C x y),
+  naturality {x y : C} (f : IndexedQuiver.hom C x y) :
     Cell.square D (component x) (QuiverMorphism.hom F f) (QuiverMorphism.hom G f) (component y)
 }.
-Arguments NaturalTransformation.component {C D F G} _ _.
-Arguments NaturalTransformation.naturality {C D F G} _ {x y} _.
 Module Transformation.
   Definition identity {C D : Category} (F : Functor C D) : NaturalTransformation F F :=
-    {| NaturalTransformation.component := λ x ↦ Category.identity D (QuiverMorphism.obj F x);
-       NaturalTransformation.naturality := λ _ _ f ↦ Cell.horizontal_id D (QuiverMorphism.hom F f) |}.
+    NaturalTransformation.literal {| component := λ x ↦ Category.identity D (QuiverMorphism.obj F x);
+       naturality := λ _ _ f ↦ Cell.horizontal_id D (QuiverMorphism.hom F f) |}.
   Definition compose {C D : Category} {F G K : Functor C D}
     (b : NaturalTransformation G K) (a : NaturalTransformation F G) : NaturalTransformation F K :=
-    {| NaturalTransformation.component := λ x ↦ Category.compose D (NaturalTransformation.component b x)
+    NaturalTransformation.literal {| component := λ x ↦ Category.compose D (NaturalTransformation.component b x)
                                                                 (NaturalTransformation.component a x);
-       NaturalTransformation.naturality := λ _ _ f ↦ Cell.horizontal D (NaturalTransformation.naturality a f)
+       naturality := λ _ _ f ↦ Cell.horizontal D (NaturalTransformation.naturality a f)
                                                                (NaturalTransformation.naturality b f) |}.
   Definition postcompose {C D E : Category} {F G : Functor C D} (K : Functor D E)
     (a : NaturalTransformation F G) : NaturalTransformation (Functoriality.compose K F) (Functoriality.compose K G) :=

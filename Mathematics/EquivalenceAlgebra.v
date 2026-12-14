@@ -67,8 +67,8 @@ Definition change_center {A : Type} (c : is_contractible A) (x : A) : is_contrac
 (** ** Equivalences of maps *)
 
 Definition transport_equiv {A : Type} (P : A → Type) {x y : A} (p : x = y) : P x ≃ P y :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := @transport A P _ _ p; QuasiInvertibleMap.inverse := @transport A P _ _ p⁻¹%_eq;
-    QuasiInvertibleMap.unit := λ b ↦ (transport_unit P p b)⁻¹%_eq; QuasiInvertibleMap.counit := transport_counit P p |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := @transport A P _ _ p; inverse := @transport A P _ _ p⁻¹%_eq;
+    unit := λ b ↦ (transport_unit P p b)⁻¹%_eq; counit := transport_counit P p |}.
 
 Definition transport_section_equiv {A : Type} (B : A → Type) (C : ∏ x, B x → Type)
   {x y : A} (p : x = y) (b : B x) : C x b ≃ C y (transport B p b).
@@ -81,18 +81,18 @@ Definition transport_over_lift_equiv {A : Type} (B : A → Type) (C : ∏ x, B x
   equiv_compose (transport_section_equiv B C p b) (transport_equiv (C y) q).
 
 Definition equiv_of_homotopy {A B : Type} (e : A ≃ B) (g : A → B) (h : e ∼ g) : A ≃ B :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := g; QuasiInvertibleMap.inverse := Equiv.inverse e;
-    QuasiInvertibleMap.unit := λ x ↦ (Equiv.unit e x · ap (Equiv.inverse e) (h x))%_eq;
-    QuasiInvertibleMap.counit := λ y ↦ ((h (Equiv.inverse e y))⁻¹ · Equiv.counit e y)%_eq |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := g; inverse := Equiv.inverse e;
+    unit := λ x ↦ (Equiv.unit e x · ap (Equiv.inverse e) (h x))%_eq;
+    counit := λ y ↦ ((h (Equiv.inverse e y))⁻¹ · Equiv.counit e y)%_eq |}.
 
 Definition equiv_replace_maps {A B : Type} (e : A ≃ B) (f : A → B) (g : B → A)
   (h : f ∼ Equiv.map e) (k : g ∼ Equiv.inverse e) : A ≃ B :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := g;
-    QuasiInvertibleMap.unit := λ x ↦ (Equiv.unit e x · (k (e x))⁻¹ · ap g (h x)⁻¹%_eq)%_eq;
-    QuasiInvertibleMap.counit := λ y ↦ (ap f (k y) · h (Equiv.inverse e y) · Equiv.counit e y)%_eq |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := f; inverse := g;
+    unit := λ x ↦ (Equiv.unit e x · (k (e x))⁻¹ · ap g (h x)⁻¹%_eq)%_eq;
+    counit := λ y ↦ (ap f (k y) · h (Equiv.inverse e y) · Equiv.counit e y)%_eq |}.
 
 Definition equiv_involution {A : Type} (f : A → A) (h : ∏ x, f (f x) = x) : A ≃ A :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := f; QuasiInvertibleMap.unit := λ x ↦ (h x)⁻¹%_eq; QuasiInvertibleMap.counit := h |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := f; inverse := f; unit := λ x ↦ (h x)⁻¹%_eq; counit := h |}.
 
 Definition equiv_move_left {A B : Type} (e : A ≃ B) {a : A} {b : B} :
   (e a = b) ↔ (a = Equiv.inverse e b) :=
@@ -113,17 +113,17 @@ Proof.
 Defined.
 
 Definition equiv_precompose {A B : Type} (e : A ≃ B) (C : Type) : (B → C) ≃ (A → C) :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := λ f ↦ f ∘ Equiv.map e; QuasiInvertibleMap.inverse := λ g ↦ g ∘ Equiv.inverse e;
-    QuasiInvertibleMap.unit := λ f ↦ funext_equiv _ _ (λ y ↦ (ap f (Equiv.counit e y))⁻¹%_eq);
-    QuasiInvertibleMap.counit := λ g ↦ funext_equiv _ _ (λ x ↦ (ap g (Equiv.unit e x))⁻¹%_eq) |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := λ f ↦ f ∘ Equiv.map e; inverse := λ g ↦ g ∘ Equiv.inverse e;
+    unit := λ f ↦ funext_equiv _ _ (λ y ↦ (ap f (Equiv.counit e y))⁻¹%_eq);
+    counit := λ g ↦ funext_equiv _ _ (λ x ↦ (ap g (Equiv.unit e x))⁻¹%_eq) |}.
 
 Definition equiv_of_precomposition {A B : Type} (f : A → B)
   (h : is_equiv (λ g : B → A ↦ g ∘ f)) (k : is_equiv (λ g : B → B ↦ g ∘ f)) : A ≃ B.
 Proof.
   pose (g := HalfAdjointEquivalence.inverse _ h (id A)).
   pose (p := HalfAdjointEquivalence.counit _ h (id A)).
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := g;
-    QuasiInvertibleMap.unit := λ x ↦ (happly p x)⁻¹%_eq; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := f; inverse := g;
+    unit := λ x ↦ (happly p x)⁻¹%_eq; counit := _ |}.
   apply happly. apply (equiv_injective (equiv_sigma_isequiv _ _ (_, k))).
   exact (ap (λ v : A → A ↦ f ∘ v) p).
 Defined.
@@ -133,8 +133,8 @@ Definition equiv_of_postcomposition {A B : Type} (f : A → B)
 Proof.
   pose (g := HalfAdjointEquivalence.inverse _ k (id B)).
   pose (p := HalfAdjointEquivalence.counit _ k (id B)).
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := g;
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := happly p |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := f; inverse := g;
+    unit := _; counit := happly p |}.
   intro x. apply Eq.inv. refine '(@happly A (λ _ ↦ A) (g ∘ f) (id A) _ x).
   apply (equiv_injective (equiv_sigma_isequiv _ _ (_, h))).
   exact (ap (λ v : B → B ↦ v ∘ f) p).

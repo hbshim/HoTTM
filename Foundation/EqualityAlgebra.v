@@ -2,20 +2,20 @@ From HoTTM.Foundation Require Export BaseChange.
 Local Open Scope eq_scope.
 
 Definition equality_quiver (A : Type) : IndexedQuiver :=
-  {| IndexedQuiver.obj := A; IndexedQuiver.hom := @eq A |}.
+  IndexedQuiver.literal {| obj := A; hom := @eq A |}.
 
 Definition equality_category (A : Type) : Category :=
-  {| Category.quiver := equality_quiver A; Category.identity := @refl A;
-     Category.compose := λ _ _ _ g f ↦ f · g;
-     Category.left_unit := λ _ _ f ↦ (Eq.counit f)⁻¹;
-     Category.right_unit := λ _ _ f ↦ Eq.unit f;
-     Category.assoc := λ _ _ _ _ h g f ↦ Eq.assoc f g h |}.
+  Category.literal {| quiver := equality_quiver A; identity := @refl A;
+     compose := λ _ _ _ g f ↦ f · g;
+     left_unit := λ _ _ f ↦ (Eq.counit f)⁻¹;
+     right_unit := λ _ _ f ↦ Eq.unit f;
+     assoc := λ _ _ _ _ h g f ↦ Eq.assoc f g h |}.
 
 Definition EqGrpd (A : Type) : Groupoid :=
-  {| Groupoid.category := equality_category A;
-     Groupoid.inverse := λ _ _ f ↦ f⁻¹;
-     Groupoid.left_inverse := λ _ _ f ↦ Eq.rinv f;
-     Groupoid.right_inverse := λ _ _ f ↦ Eq.linv f |}.
+  Groupoid.literal {| category := equality_category A;
+     inverse := λ _ _ f ↦ f⁻¹;
+     left_inverse := λ _ _ f ↦ Eq.rinv f;
+     right_inverse := λ _ _ f ↦ Eq.linv f |}.
 
 Definition equality_functor {A : Type} {B : Type} (f : A → B) :
   Functor (equality_category A) (equality_category B).

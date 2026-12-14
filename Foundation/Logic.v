@@ -18,14 +18,14 @@ Proof.
 Defined.
 
 Definition contractible_type_prop (A : ContractibleType) : HProp :=
-  {| HProp.carrier := A; HProp.witness := λ x y ↦ ((ContractibleType.contraction A x)⁻¹ · ContractibleType.contraction A y)%_eq |}.
+  HProp.literal {| carrier := A; witness := λ x y ↦ ((ContractibleType.contraction A x)⁻¹ · ContractibleType.contraction A y)%_eq |}.
 
 Definition contractibility_prop (A : Type) : HProp :=
-  {| HProp.carrier := is_contractible A; HProp.witness := λ c ↦ ContractibleType.contraction (contractible_contractions c) |}.
+  HProp.literal {| carrier := is_contractible A; witness := λ c ↦ ContractibleType.contraction (contractible_contractions c) |}.
 
 Definition propositionality_prop (A : Type) : HProp.
 Proof.
-  refine '{| HProp.carrier := ∏ x y : A, x = y; HProp.witness := _ |}.
+  refine 'HProp.literal {| carrier := ∏ x y : A, x = y; witness := _ |}.
   intros h k. rewrite <- (funext h k). intro x.
   rewrite <- (funext (h x) (k x)). intro y.
   exact (HProp.witness (contractible_type_prop (@equality_in_contractible_type (Build_ContractibleType A x (h x)) x y)) _ _).
@@ -35,20 +35,20 @@ Univalence Definition iff_hprop_eq
   (A : HProp) (B : HProp) (d : A ↔ B) : HProp.carrier A = HProp.carrier B :> Type.
 Proof.
   apply ua. equiv_from_qinv.
-  exact {| QuasiInvertibleMap.map := d.1; QuasiInvertibleMap.inverse := d.2;
-           QuasiInvertibleMap.unit := λ x ↦ HProp.witness A x _;
-           QuasiInvertibleMap.counit := λ y ↦ HProp.witness B _ y |}.
+  exact QuasiInvertibleMap.literal {| map := d.1; inverse := d.2;
+           unit := λ x ↦ HProp.witness A x _;
+           counit := λ y ↦ HProp.witness B _ y |}.
 Defined.
 
 Definition empty_prop: HProp.
 Proof.
-  refine '{| HProp.carrier := 0; HProp.witness := _ |}.
+  refine 'HProp.literal {| carrier := 0; witness := _ |}.
   intros x. elim x.
 Defined.
 
 Definition unit_prop: HProp.
 Proof.
-  refine '{| HProp.carrier := 1; HProp.witness := _ |}.
+  refine 'HProp.literal {| carrier := 1; witness := _ |}.
   intros x y. elim x. elim y. exact (refl One.pt).
 Defined.
 
@@ -86,7 +86,7 @@ Include HoTTM.Infra.Tactics.contradiction.
 
 Theorem sigma_prop (A:HProp) (B:A→HProp): HProp.
 Proof.
-  refine '{| HProp.carrier := ∑ (x:A), B x; HProp.witness := _ |}.
+  refine 'HProp.literal {| carrier := ∑ (x:A), B x; witness := _ |}.
   intros u v. rewrite (sigma_eq_type u v).
   exact (HProp.witness A u.1 v.1, HProp.witness (B v.1) _ v.2).
 Defined.
@@ -124,11 +124,11 @@ Defined.
 (****************************)
 
 Definition split_mono_to_qinvmap {A:Type} {B:HProp} (m:SplitMono A B):QuasiInvertibleMap A B :=
-  {|
-    QuasiInvertibleMap.map := SplitMono.map m;
-    QuasiInvertibleMap.inverse := SplitMono.inverse m;
-    QuasiInvertibleMap.unit := SplitMono.unit m;
-    QuasiInvertibleMap.counit := λ y ↦ ((HProp.witness B) _ y)
+  QuasiInvertibleMap.literal {|
+    map := SplitMono.map m;
+    inverse := SplitMono.inverse m;
+    unit := SplitMono.unit m;
+    counit := λ y ↦ ((HProp.witness B) _ y)
   |}.
 
 (************)
@@ -137,7 +137,7 @@ Definition split_mono_to_qinvmap {A:Type} {B:HProp} (m:SplitMono A B):QuasiInver
 
 Theorem negation_prop : Type → HProp.
 Proof.
-  intros A. refine '{| HProp.carrier := A→0; HProp.witness := _ |}.
+  intros A. refine 'HProp.literal {| carrier := A→0; witness := _ |}.
   intros notA notA0.
   rewrite <- (funext _ _).
   intros a.
@@ -173,7 +173,7 @@ Defined.
 Definition decidability_prop : HProp → HProp.
 Proof.
   intros A.
-  refine '{| HProp.carrier := A + (¬ A); HProp.witness := _ |}.
+  refine 'HProp.literal {| carrier := A + (¬ A); witness := _ |}.
   intros [a | na] [b | nb].
   - exact (ap (fun x => Sum.inl x) (HProp.witness A a b)).
   - contradiction (nb a).
@@ -186,7 +186,7 @@ Axiom lem@{p d s z hd n hn hz} : LEM@{p d s z hd n hn hz}.
 
 Definition has_decidable_equality (A:Type) (p:∏ (x y:A), is_prop (x=y)) :=
   (* Decidable Equality *)
-  ∏ (x y:A), decidability_prop {| HProp.carrier := x = y; HProp.witness := p x y |}.
+  ∏ (x y:A), decidability_prop HProp.literal {| carrier := x = y; witness := p x y |}.
 
 (*******************)
 (* DeMorgan's Laws *)
@@ -197,8 +197,8 @@ Univalence Theorem negated_coproduct_eq_product_of_negations (A B:Type):
 Proof.
   ua.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ h ↦ (λ a ↦ h (Sum.inl a), λ b ↦ h (Sum.inr b));
-             QuasiInvertibleMap.inverse := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ h ↦ (λ a ↦ h (Sum.inl a), λ b ↦ h (Sum.inr b));
+             inverse := _; unit := _; counit := _ |}.
   - intros h s. elim s.
     + exact h.1.
     + exact h.2.
@@ -342,7 +342,7 @@ Defined.
 
 Definition and (A B:HProp) : HProp.
 Proof.
-  refine '{| HProp.carrier := (HProp.carrier A) × (HProp.carrier B); HProp.witness := _ |}.
+  refine 'HProp.literal {| carrier := (HProp.carrier A) × (HProp.carrier B); witness := _ |}.
   intros x. elim x. intros a b y. elim y. intros a' b'.
   exact (ap (λ z ↦ (z, b)) (HProp.witness A a a')
        · ap (λ z ↦ (a', z)) (HProp.witness B b b'))%_eq.

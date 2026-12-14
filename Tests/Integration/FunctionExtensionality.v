@@ -10,7 +10,7 @@ Local Arguments eq_dom_rect [A] a Q _ b q.
 
 Local Definition based_equalities_are_contractible {A:Type} (x:A) : ContractibleType.
 Proof.
-  refine '{| ContractibleType.carrier := ∑ (y:A), x = y; ContractibleType.center := (x, refl x); ContractibleType.contraction := _ |}.
+  refine 'ContractibleType.literal {| carrier := ∑ (y:A), x = y; center := (x, refl x); contraction := _ |}.
   intros s. elim s. intros y p.
   revert y p. apply (eq_dom_rect x). exact (refl _).
 Defined.
@@ -57,8 +57,8 @@ Section FunctionExtensionality.
 End FunctionExtensionality.
 
 Definition equiv_funext {A : Type} {B : A → Type} (f g : ∏ x, B x) : (f = g) ≃ (f ∼ g) :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := happly; QuasiInvertibleMap.inverse := funext;
-                      QuasiInvertibleMap.unit := λ p ↦ (funext_happly f p)⁻¹%_eq; QuasiInvertibleMap.counit := happly_funext f |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := happly; inverse := funext;
+                      unit := λ p ↦ (funext_happly f p)⁻¹%_eq; counit := happly_funext f |}.
 
 Definition funext_eq@{i j k h | i <= k, j <= k, k < h}
   {A : Type@{i}} {B : A → Type@{j}} (f g : ∏ x, B x) : (f ∼ g) = (@eq@{k} _ f g) :> Type@{k} :=

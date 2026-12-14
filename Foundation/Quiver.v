@@ -26,9 +26,10 @@ Prod Inductive RelatedPair
          cod: B;
          witness: (R dom cod) }.
 
-Arguments RelatedPair.dom {_ _ _} _.
-Arguments RelatedPair.cod {_ _ _} _.
-Arguments RelatedPair.witness {_ _ _} _.
+
+(** The total graph stores an argument, a value and their equality witness. *)
+Definition FunctionGraph {A B : Type} (f : A → B) :=
+  @RelatedPair A B (function_graph f).
 
 Prod Inductive EndoRelatedPair
   {A:Type} (R: EndoRelation A): Type :=
@@ -54,8 +55,8 @@ Prod Inductive IndexedQuiver := {
 }.
 
 Definition index_quiver (D : Quiver) : IndexedQuiver :=
-  {| IndexedQuiver.obj := Quiver.obj D;
-     IndexedQuiver.hom := λ a b ↦ Sig.Sig (Quiver.arrow D) (λ f ↦
+  IndexedQuiver.literal {| obj := Quiver.obj D;
+     hom := λ a b ↦ Sig.Sig (Quiver.arrow D) (λ f ↦
        Sig.Sig (eq (Quiver.dom f) a) (λ _ ↦ eq (Quiver.cod f) b)) |}.
 
 Definition total_quiver (G : IndexedQuiver) : Quiver :=
@@ -64,8 +65,8 @@ Definition total_quiver (G : IndexedQuiver) : Quiver :=
     (λ f ↦ f.1) (λ f ↦ f.2.1).
 
 Definition induce_indexed_quiver {B : Type} (G : IndexedQuiver) (u : B → G) : IndexedQuiver :=
-  {| IndexedQuiver.obj := B;
-    IndexedQuiver.hom := λ x y ↦ IndexedQuiver.hom G (u x) (u y) |}.
+  IndexedQuiver.literal {| obj := B;
+    hom := λ x y ↦ IndexedQuiver.hom G (u x) (u y) |}.
 
 Module QuiverMorphism.
   Inductive QuiverMorphism (G H : IndexedQuiver) := {
@@ -97,8 +98,8 @@ Definition induce_quiver_morphism {B : Type} (G : IndexedQuiver) (u : B → G) :
 Definition index_total_hom (G : IndexedQuiver) (a b : G) :
   QuasiInvertibleMap (IndexedQuiver.hom G a b) (IndexedQuiver.hom (index_quiver (total_quiver G)) a b).
 Proof.
-  refine '{| QuasiInvertibleMap.map := λ f ↦ ((a,(b,f)),(refl a,refl b));
-             QuasiInvertibleMap.inverse := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ f ↦ ((a,(b,f)),(refl a,refl b));
+             inverse := _; unit := _; counit := _ |}.
   - intros [[x [y f]] [p q]]. cbn in p,q.
     exact (transport (λ z ↦ IndexedQuiver.hom G z b) p (transport (IndexedQuiver.hom G x) q f)).
   - intro f. exact (refl f).
@@ -108,14 +109,14 @@ Defined.
 Definition total_index_arrow (D : Quiver) :
   QuasiInvertibleMap (Quiver.arrow D) (Quiver.arrow (total_quiver (index_quiver D))).
 Proof.
-  refine '{| QuasiInvertibleMap.map := λ f ↦ (Quiver.dom f,(Quiver.cod f,(f,(refl _,refl _))));
-             QuasiInvertibleMap.inverse := λ s ↦ s.2.2.1;
-             QuasiInvertibleMap.unit := λ f ↦ refl f; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ f ↦ (Quiver.dom f,(Quiver.cod f,(f,(refl _,refl _))));
+             inverse := λ s ↦ s.2.2.1;
+             unit := λ f ↦ refl f; counit := _ |}.
   intros [a [b [f [p q]]]]. cbn in p,q. elim p using eq_dom_rect. elim q using eq_dom_rect. exact (refl _).
 Defined.
 
 Definition opposite_quiver (G : IndexedQuiver) : IndexedQuiver :=
-  {| IndexedQuiver.obj := G; IndexedQuiver.hom := relation_converse (IndexedQuiver.hom G) |}.
+  IndexedQuiver.literal {| obj := G; hom := relation_converse (IndexedQuiver.hom G) |}.
 Definition opposite_quiver_morphism {G H : IndexedQuiver} (f : QuiverMorphism G H) : QuiverMorphism (opposite_quiver G) (opposite_quiver H) :=
   @QuiverMorphism.Build_QuiverMorphism (opposite_quiver G) (opposite_quiver H) (QuiverMorphism.obj f)
     (λ a b k ↦ @QuiverMorphism.hom G H f b a k).
@@ -138,7 +139,7 @@ Proof.
 Defined.
 
 Definition relation_arrows {A : Type} (R : EndoRelation A) :
-  QuasiInvertibleMap (EndoRelatedPair R) (∑ x : A, ∑ y : A, EndoRelatedPair.pred A R x y).
+  QuasiInvertibleMap (EndoRelatedPair R) (∑ x : A, ∑ y : A, EndoRelatedPair.pred R x y).
 Proof.
   refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
     (λ f ↦ (EndoRelatedPair.dom f,(EndoRelatedPair.cod f,EndoRelatedPair.witness f)))

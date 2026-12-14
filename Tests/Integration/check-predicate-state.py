@@ -19,8 +19,10 @@ Fail Check replay.
 Fail Check Replay_rect.
 Fail Check Replay.item.
 Fail Check Replay.pred.
+Fail Check Replay.literal {| item := One.pt |}.
 Prod Inductive Replay := replay { item : 2; extra : 1 }.
 Example replay_computes (t : 2) : Replay.item_pred t = 1 := refl _.
+Example replay_literal : Replay.item (Replay.literal {| extra := One.pt; item := Two.zero |}) = Two.zero := refl _.
 Example replay_final (u : 1) : Replay.pred u = 2 := refl _.
 Fail Check Replay.extra_pred.
 Reset Replay.
@@ -42,6 +44,12 @@ Fail Prod Inductive PredCollision := { pred : 1 }.
 Fail Check PredCollision.pred.
 Fail Prod Inductive Branch := branch_l (l : 1) | branch_r (r : 2).
 Fail Prod Inductive Chain := link (rest : Chain).
+Prod Inductive Modes {A : Type} [B : Type] (R : A → B → Type) :=
+  make { first : A; second : B; evidence : R first second }.
+Print Implicit Modes.make.
+Print Implicit Modes.first_pred.
+Print Implicit Modes.pred.
+Print Implicit Modes.evidence.
 Quit.
 """
 
@@ -63,7 +71,10 @@ def main():
     expected = ("reserved_pred already exists", "expected exactly one constructor",
                 "recursive constructor fields are unsupported", "is a primitive projection",
                 "imported_computes is defined", "retry_computes is defined")
-    if (output.count("Error:") != 1 or "Anomaly" in output
+    if (output.count("Argument B is implicit\nArgument A is implicit and maximally inserted") != 3
+            or "Arguments A, B, R are implicit and maximally inserted" not in output
+            or "replay_literal is defined" not in output
+            or output.count("Error:") != 1 or "Anomaly" in output
             or any(message not in output for message in expected)
             or output.count("item_pred is defined\npred is defined\nModule Replay is defined") != 2
             or "early_pred is defined\npred is defined\nModule Retry is defined" not in output):

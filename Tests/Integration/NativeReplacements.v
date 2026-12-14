@@ -352,8 +352,8 @@ Example check_trunc_carrier_member {n X} (h : truncated n X) (Z : type_component
 Proof. exact (component_carrier_truncated h Z). Qed.
 
 Example check_equiv_iff_prop {A B : Type} (h : ∏ x y : A, x = y) (k : ∏ x y : B, x = y) (d : A ↔ B) : A ≃ B :=
-  Logic.iff_hprop_eq_equiv {| HProp.carrier := A; HProp.witness := h |}
-    {| HProp.carrier := B; HProp.witness := k |} d.
+  Logic.iff_hprop_eq_equiv HProp.literal {| carrier := A; witness := h |}
+    HProp.literal {| carrier := B; witness := k |} d.
 
 Example check_pack_prod {A B} (P : A × B → Type) (s : A × B) : P s → P (s.1,s.2) :=
   transport P (sigma_eta s).

@@ -5,7 +5,7 @@ Local Open Scope subset_scope.
 
 Definition binary_sum_topology {X Y} (T : Topology X) (S : Topology Y) : Topology (X + Y).
 Proof.
-  refine '{| is_open := λ U ↦ and (is_open T (preimage Sum.inl U)) (is_open S (preimage Sum.inr U));
+  refine 'Topology.literal {| is_open := λ U ↦ and (is_open T (preimage Sum.inl U)) (is_open S (preimage Sum.inr U));
     open_full := (open_full T,open_full S);
     open_meet := λ U V u v ↦ (open_meet T u.1 v.1,open_meet S u.2 v.2); open_local := _ |}.
   intros U l. refine '(_, _).
@@ -45,7 +45,7 @@ Section Attaching.
   Definition right_injective (sy : is_set Y) : injective inr.
   Proof.
     intros y z p.
-    pose (V := λ w ↦ {| HProp.carrier := y = w; HProp.witness := sy y w |}).
+    pose (V := λ w ↦ HProp.literal {| carrier := y = w; witness := sy y w |}).
     pose (U := λ x ↦ exists_merely (λ a : A x ↦ y = f (x,a))).
     assert (h : ∏ w : ∑ x, A x, U w.1 ↔ V (f w)).
     { intros [x a]. refine '(_, _).
@@ -58,7 +58,7 @@ Section Attaching.
   Definition outside_injective (sx : is_set X) : injective attach_outside.
   Proof.
     intros [x n] [y m] p. apply (Equiv.inverse (subtype_eq_equiv (λ z ↦ HProp.witness (complement A z)) _ _)).
-    pose (U := λ z ↦ {| HProp.carrier := x = z; HProp.witness := sx x z |}).
+    pose (U := λ z ↦ HProp.literal {| carrier := x = z; witness := sx x z |}).
     assert (h : ∏ a : ∑ z, A z, U a.1 ↔ empty (f a)).
     { intros [z a]. refine '(_, initial_to _). intro e.
       exact (n (transport (λ w ↦ HProp.carrier (A w)) e⁻¹%_eq a)). }

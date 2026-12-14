@@ -55,3 +55,12 @@ Section Translate.
   Definition transfer_option (q : Q (RocqNumberBridge.option B)) : P (RocqNumberBridge.option A).
   Proof. trocq to (Q (RocqNumberBridge.option B)). exact q. Defined.
 End Translate.
+
+Section FunctionGraphTransfer.
+  Context {A B : Type} (f : A → B) (x : A) (y : B) (p : f x = y).
+  Example graph_transfer_fiber : Param40.R A B (Fun.toParam f) x y = function_graph f x y := refl _.
+  Definition graph_transfer_point : FunctionGraph f :=
+    RelatedPair.literal {| dom := x; cod := y; witness := p |}.
+  Example graph_transfer_witness :
+    (RelatedPair.witness graph_transfer_point : Param40.R A B (Fun.toParam f) x y) = p := refl _.
+End FunctionGraphTransfer.

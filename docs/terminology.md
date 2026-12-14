@@ -50,3 +50,5 @@
 | Fibre of a morphism map | Lifts with fixed endpoints |
 | Homotopy pullback | Pullback with a specified comparison |
 | Lift of a dependent sum projection | Equality after substitution in the fibre |
+
+At fixed endpoints, the graph relation of a map is `function_graph f x y`. Its total graph `FunctionGraph f` is the type of related pairs for that relation. With one endpoint fixed, the fibre of a map retains the other endpoint and its equality witness. [Function graphs](../Foundation/Quiver.v)

@@ -110,7 +110,7 @@ Local Set Polymorphic Inductive Cumulativity.
     definition of a quotient map. *)
 Definition final_topology {X Y} (T : Topology X) (f : X → Y) : Topology Y.
 Proof.
-  refine '{| is_open := λ V ↦ is_open T (preimage f V); open_full := open_full T;
+  refine 'Topology.literal {| is_open := λ V ↦ is_open T (preimage f V); open_full := open_full T;
     open_meet := λ U V u v ↦ open_meet T u v; open_local := _ |}.
   intros U h. apply (open_local T). intros x a.
   refine '(PropTrunc_rec prop_trunc_is_prop _ (h (f x) a)). intros [V [v [b s]]].

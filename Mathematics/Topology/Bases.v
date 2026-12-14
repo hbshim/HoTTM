@@ -50,7 +50,7 @@ Section Generate.
 
   Definition basis_topology : Topology X.
   Proof.
-    refine '{| is_open := basic_open B; open_full := _; open_meet := _; open_local := _ |}.
+    refine 'Topology.literal {| is_open := basic_open B; open_full := _; open_meet := _; open_local := _ |}.
     - intros x _. refine '(PropTrunc_rec prop_trunc_is_prop _ (cover x)).
       intros [i a]. exact (basic_intro B (U := full) i a (λ _ _ ↦ One.pt)).
     - intros U V u v x a.

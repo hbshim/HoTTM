@@ -10,10 +10,10 @@ Definition sigma_reindex {A B : Type} (e : A ≃ B) (P : B → Type) :
   (∑ a : A, P (e a)) ≃ (∑ b : B, P b).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s : ∑ a : A, P (e a) ↦ @Sig.pair B P (e s.1) s.2;
-             QuasiInvertibleMap.inverse := λ s : ∑ b : B, P b ↦ @Sig.pair A (λ a ↦ P (e a)) (Equiv.inverse e s.1)
+  refine 'QuasiInvertibleMap.literal {| map := λ s : ∑ a : A, P (e a) ↦ @Sig.pair B P (e s.1) s.2;
+             inverse := λ s : ∑ b : B, P b ↦ @Sig.pair A (λ a ↦ P (e a)) (Equiv.inverse e s.1)
                          (transport P (Equiv.counit e s.1)⁻¹%_eq s.2);
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+             unit := _; counit := _ |}.
   - intros [a u]. apply (Equiv.inverse (sigma_eq_equiv _ _)).
     refine '(Equiv.unit e a, _).
     exact (transport_compose P (Equiv.map e) (Equiv.unit e a) u ·
@@ -28,7 +28,7 @@ Proof.
   apply (equiv_compose (sigma_eq_equiv s t)).
   apply (@equiv_sigma_contractible _ (λ p : s.1 = t.1 ↦
     let c := equality_is_contractible (t.2, h t.1 t.2) (transport P p s.2) t.2 in
-    {| ContractibleType.carrier := transport P p s.2 = t.2; ContractibleType.center := c.1; ContractibleType.contraction := c.2 |})).
+    ContractibleType.literal {| carrier := transport P p s.2 = t.2; center := c.1; contraction := c.2 |})).
 Defined.
 
 Definition sigma_eq_from_inverse_lift {A} {P : A → Type} (s t : ∑ a, P a)
@@ -140,16 +140,16 @@ Defined.
 Definition sigma_assoc_equiv {A} {B : A → Type} (P : (∑ a, B a) → Type) :
   (∑ a, ∑ b, P (a,b)) ≃ (∑ s, P s).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s : ∑ a, ∑ b, P (a,b) ↦
-    @Sig.pair _ P (s.1,s.2.1) s.2.2; QuasiInvertibleMap.inverse := unassociate P; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ s : ∑ a, ∑ b, P (a,b) ↦
+    @Sig.pair _ P (s.1,s.2.1) s.2.2; inverse := unassociate P; unit := _; counit := _ |}.
   - intros [a [b d]]. exact (refl _).
   - intros [[a b] d]. exact (refl _).
 Defined.
 
 Definition sigma_swap_equiv {A B} (P : A → B → Type) : (∑ a, ∑ b, P a b) ≃ (∑ b, ∑ a, P a b).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s : ∑ a, ∑ b, P a b ↦ @Sig.pair B (λ b ↦ ∑ a, P a b) s.2.1 (@Sig.pair A (λ a ↦ P a s.2.1) s.1 s.2.2);
-    QuasiInvertibleMap.inverse := λ s : ∑ b, ∑ a, P a b ↦ @Sig.pair A (λ a ↦ ∑ b, P a b) s.2.1 (@Sig.pair B (P s.2.1) s.1 s.2.2); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |};
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ s : ∑ a, ∑ b, P a b ↦ @Sig.pair B (λ b ↦ ∑ a, P a b) s.2.1 (@Sig.pair A (λ a ↦ P a s.2.1) s.1 s.2.2);
+    inverse := λ s : ∑ b, ∑ a, P a b ↦ @Sig.pair A (λ a ↦ ∑ b, P a b) s.2.1 (@Sig.pair B (P s.2.1) s.1 s.2.2); unit := _; counit := _ |};
     intros [a [b d]]; exact (refl _).
 Defined.
 
@@ -157,8 +157,8 @@ Definition sigma_rect_equiv {A} {B : A → Type} (P : (∑ a, B a) → Type) :
   (∏ a b, P (a,b)) ≃ (∏ s, P s).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ f s ↦ match s as t return P t with Sig.pair a b => f a b end;
-    QuasiInvertibleMap.inverse := λ g a b ↦ g (a,b); QuasiInvertibleMap.unit := λ f ↦ refl f; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ f s ↦ match s as t return P t with Sig.pair a b => f a b end;
+    inverse := λ g a b ↦ g (a,b); unit := λ f ↦ refl f; counit := _ |}.
   intro g. rewrite <- (funext _ _). intros [a b]. exact (refl _).
 Defined.
 
@@ -168,8 +168,8 @@ Definition pair_sections {X} {A : X → Type} (P : ∏ x, A x → Type)
 Definition sigma_sections_equiv {X} {A : X → Type} (P : ∏ x, A x → Type) :
   (∑ f : ∏ x, A x, ∏ x, P x (f x)) ≃ (∏ x, ∑ a, P x a).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := pair_sections P;
-    QuasiInvertibleMap.inverse := λ g ↦ (λ x ↦ (g x).1, λ x ↦ (g x).2); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := pair_sections P;
+    inverse := λ g ↦ (λ x ↦ (g x).1, λ x ↦ (g x).2); unit := _; counit := _ |}.
   - intros [f g]. exact (refl _).
   - intro g. rewrite <- (funext _ _). intro x. exact ((sigma_eta (g x))⁻¹%_eq).
 Defined.
@@ -211,9 +211,9 @@ Definition fiber_sigma {A B : Type} (f : A → B) (y : B) :
   (∑ x : A, f x = y) ≃ Fiber.Fiber f y.
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s : ∑ x : A, f x = y ↦ {| Fiber.point := s.1; Fiber.eq := s.2 |};
-             QuasiInvertibleMap.inverse := λ w : Fiber.Fiber f y ↦ @Sig.pair A (λ x ↦ f x = y) (Fiber.point w) (Fiber.eq w);
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ s : ∑ x : A, f x = y ↦ {| Fiber.point := s.1; Fiber.eq := s.2 |};
+             inverse := λ w : Fiber.Fiber f y ↦ @Sig.pair A (λ x ↦ f x = y) (Fiber.point w) (Fiber.eq w);
+             unit := _; counit := _ |}.
   - intros [a p]. exact (refl _).
   - intros [a p]. exact (refl _).
 Defined.

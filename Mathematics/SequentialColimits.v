@@ -12,9 +12,9 @@ Definition maps_equiv {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
   (∑ φ : ∏ n, X n → B, ∏ n x, φ n x = φ (Nat.succ n) (f n x)) ≃ (TypeSequence.colimit X f → B).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s ↦ TypeSequence.rec B s.1 s.2;
-             QuasiInvertibleMap.inverse := λ k ↦ (λ n x ↦ k (TypeSequence.incl n x), λ n x ↦ ap k (TypeSequence.cocone n x));
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ s ↦ TypeSequence.rec B s.1 s.2;
+             inverse := λ k ↦ (λ n x ↦ k (TypeSequence.incl n x), λ n x ↦ ap k (TypeSequence.cocone n x));
+             unit := _; counit := _ |}.
   - intros [φ h]. apply (Equiv.inverse (sigma_eq_equiv _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
     rewrite <- (funext _ _). intro n.
@@ -28,9 +28,9 @@ Defined.
 
 Definition maps_to_prop {X : Nat.Nat → Type} (step : ∏ n, X n → X (Nat.succ n))
   (P : Type) (prop : ∏ u v : P, u = v) : (TypeSequence.colimit X step → P) ≃ (∏ n, X n → P) :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := λ f n x ↦ f (@TypeSequence.incl X step n x);
-    QuasiInvertibleMap.inverse := λ d ↦ @TypeSequence.rec X step P d (λ n x ↦ prop _ _);
-    QuasiInvertibleMap.unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); QuasiInvertibleMap.counit := λ d ↦ refl d |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := λ f n x ↦ f (@TypeSequence.incl X step n x);
+    inverse := λ d ↦ @TypeSequence.rec X step P d (λ n x ↦ prop _ _);
+    unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); counit := λ d ↦ refl d |}.
 
 Fixpoint iterate_from_zero {X : Nat.Nat → Type}
   (s : ∏ n, X n → X (Nat.succ n)) (a : X Nat.zero) (k : Nat.Nat) : X k :=

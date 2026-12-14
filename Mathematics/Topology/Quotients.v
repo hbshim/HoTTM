@@ -93,7 +93,7 @@ Defined.
 
 Definition fiber_decomposition {X Y} (sy : is_set Y) (f : X → Y) (onto : surjective f) : Decomposition X Y.
 Proof.
-  refine '{| block := λ y x ↦ {| HProp.carrier := f x = y; HProp.witness := sy (f x) y |}; block_inhabited := _; unique_block := _ |}.
+  refine 'Decomposition.literal {| block := λ y x ↦ HProp.literal {| carrier := f x = y; witness := sy (f x) y |}; block_inhabited := _; unique_block := _ |}.
   - intro y. refine '(PropTrunc_rec prop_trunc_is_prop _ (onto y)). intros [x p].
     exact (ptr (@Sig.pair _ (λ a ↦ f a = y) x p)).
   - intro x. refine '(@Sig.pair _ _ (@Sig.pair _ (λ y ↦ f x = y) (f x) (refl _)) _).
@@ -112,7 +112,7 @@ Definition identification_quotient {X} (T : Topology X) (R : EndoRelation X) :
 Definition final_homeomorphism {X Y Z} (T : Topology X) (p : X → Y) (q : X → Z)
   (e : Y ≃ Z) (h : (e ∘ p) ∼ q) : Homeomorphism (final_topology T p) (final_topology T q).
 Proof.
-  refine '{| homeo_equiv := e; homeo_continuous := _; homeo_inverse_continuous := _ |}.
+  refine 'Homeomorphism.literal {| homeo_equiv := e; homeo_continuous := _; homeo_inverse_continuous := _ |}.
   - apply ((final_universal T _ p (Equiv.map e)).2).
     exact (continuous_homotopy (λ x ↦ (h x)⁻¹%_eq) (final_continuous T q)).
   - apply ((final_universal T _ q (Equiv.inverse e)).2).
@@ -122,9 +122,9 @@ Defined.
 
 Local Definition equiv_from_fibers {A B} (f : A → B)
   (inj : ∏ x z, f x = f z → x = z) (w : ∏ y, Fiber.Fiber f y) : A ≃ B :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := λ y ↦ Fiber.point (w y);
-    QuasiInvertibleMap.unit := λ x ↦ (inj _ x (Fiber.eq (w (f x))))⁻¹%_eq;
-    QuasiInvertibleMap.counit := λ y ↦ Fiber.eq (w y) |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := f; inverse := λ y ↦ Fiber.point (w y);
+    unit := λ x ↦ (inj _ x (Fiber.eq (w (f x))))⁻¹%_eq;
+    counit := λ y ↦ Fiber.eq (w y) |}.
 
 Section FiberDecomposition.
   Context {X Y : Type} (sy : is_set Y) (f : X → Y) (onto : surjective f).
@@ -200,7 +200,7 @@ Defined.
 
 Definition sum_topology {J} {X : J → Type} (T : ∏ j, Topology (X j)) : Topology (∑ j, X j).
 Proof.
-  refine '{| is_open := λ U ↦ forall_hprop (λ j ↦ is_open (T j) (preimage (Sig.pair j) U));
+  refine 'Topology.literal {| is_open := λ U ↦ forall_hprop (λ j ↦ is_open (T j) (preimage (Sig.pair j) U));
     open_full := λ j ↦ open_full (T j); open_meet := λ U V u v j ↦ open_meet (T j) (u j) (v j);
     open_local := _ |}.
   intros U l j. apply (open_local (T j)). intros x a.

@@ -62,9 +62,9 @@ Defined.
 Definition equiv_postcompose_equiv {A B : Type} (e : A ≃ B) (T : Type) : (T ≃ A) ≃ (T ≃ B).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ d : T ≃ A ↦ equiv_compose d e;
-             QuasiInvertibleMap.inverse := λ d : T ≃ B ↦ equiv_compose d (equiv_inverse e);
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ d : T ≃ A ↦ equiv_compose d e;
+             inverse := λ d : T ≃ B ↦ equiv_compose d (equiv_inverse e);
+             unit := _; counit := _ |}.
   - intro d. apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (funext_equiv _ _ (λ x ↦ Equiv.unit e (d x))).
   - intro d. apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (funext_equiv _ _ (λ x ↦ Equiv.counit e (d x))).
 Defined.

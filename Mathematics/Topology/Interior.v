@@ -63,20 +63,20 @@ Proof.
 Defined.
 
 Definition discrete_interiors (X : Type) : Interiors (discrete X) :=
-  {| interior := id (Subset X); interior_spec := λ A x ↦
+  Interiors.literal {| interior := id (Subset X); interior_spec := λ A x ↦
        (λ a ↦ open_neighborhood (discrete X) (U := A) One.pt a, neighborhood_point) |}.
 
 Definition interiors_from_small_neighborhoods {X : Type} (T : Topology X)
   (small : ∏ (A : Subset X) x, Small (neighborhood T x A)) : Interiors T.
 Proof.
-  refine '{| interior := λ A x ↦ {| HProp.carrier := Small.carrier (small A x); HProp.witness := _ |}; interior_spec := _ |}.
+  refine 'Interiors.literal {| interior := λ A x ↦ HProp.literal {| carrier := Small.carrier (small A x); witness := _ |}; interior_spec := _ |}.
   - intros a b. apply (equiv_injective (Small.equiv (small A x))). apply (HProp.witness (neighborhood T x A)).
   - intros A x. exact (Equiv.map (Small.equiv (small A x)),Equiv.inverse (Small.equiv (small A x))).
 Defined.
 
 Definition interiors_from_decisions {X} (T : Topology X)
   (dec : ∏ (A : Subset X) x, decidability_prop (neighborhood T x A)) : Interiors T :=
-  {| interior := λ A x ↦ decided_truth _ (dec A x);
+  Interiors.literal {| interior := λ A x ↦ decided_truth _ (dec A x);
      interior_spec := λ A x ↦ decided_truth_spec _ (dec A x) |}.
 
 Definition classical_interiors {X} (T : Topology X) : Interiors T :=

@@ -10,7 +10,7 @@ Fail Check ReflexiveRelation.witness_pred.
 (* Imported names, notation and projections compute with open arguments. *)
 Section MathematicalNames.
   Context (A : Type) (a : A) (h : ∏ x y : A, x = y).
-  Let P : HProp := {| HProp.carrier := A; HProp.witness := h |}.
+  Let P : HProp := HProp.literal {| carrier := A; witness := h |}.
   Example witness_on_carrier : HProp.witness P = h := refl _.
   Example carrier_completion : HProp.carrier_pred A = is_prop A := refl _.
   Example fixed_inverse (B : Type) (f : A → B) (g : B → A) (u : unit f g) :

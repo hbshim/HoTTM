@@ -32,9 +32,9 @@ Section Yoneda.
   (** Naturality at k : r → x recovers the value on k from the value on 1_r. *)
   Theorem yoneda : NaturalTransformation (covariant_hom r) F ≃ Fr.
   Proof.
-    equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ a : NaturalTransformation (covariant_hom r) F ↦
+    equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ a : NaturalTransformation (covariant_hom r) F ↦
       NaturalTransformation.component a r (Category.identity C r);
-      QuasiInvertibleMap.inverse := yoneda_extension |}.
+      inverse := yoneda_extension |}.
     - intro a. apply (transformation_ext set_category_has_hom_sets). intro x. apply funext_equiv. intro k.
       exact ((ap (NaturalTransformation.component a x) (Category.right_unit C k))⁻¹ ·
              (happly (NaturalTransformation.naturality a k) (Category.identity C r))⁻¹)%_eq.

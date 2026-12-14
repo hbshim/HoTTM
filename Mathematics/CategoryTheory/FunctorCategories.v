@@ -97,13 +97,13 @@ Defined.
 Definition set_equiv_isomorphism (A B : set_category) :
   (TruncatedType.carrier A ≃ TruncatedType.carrier B) ≃ Isomorphism set_category A B.
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ e ↦
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ e ↦
     @Isomorphism.Build_Isomorphism set_category A B (Equiv.map e) (Equiv.inverse e)
       (funext_equiv _ _ (λ x ↦ (Equiv.unit e x)⁻¹%_eq)) (funext_equiv _ _ (Equiv.counit e));
-    QuasiInvertibleMap.inverse := λ i ↦ quasi_invertible_map_to_equiv
-      {| QuasiInvertibleMap.map := Isomorphism.map i; QuasiInvertibleMap.inverse := Isomorphism.inverse i;
-         QuasiInvertibleMap.unit := λ x ↦ (happly (Isomorphism.left_inverse i) x)⁻¹%_eq;
-         QuasiInvertibleMap.counit := happly (Isomorphism.right_inverse i) |} |}.
+    inverse := λ i ↦ quasi_invertible_map_to_equiv
+      QuasiInvertibleMap.literal {| map := Isomorphism.map i; inverse := Isomorphism.inverse i;
+         unit := λ x ↦ (happly (Isomorphism.left_inverse i) x)⁻¹%_eq;
+         counit := happly (Isomorphism.right_inverse i) |} |}.
   - intro e. apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (refl _).
   - intro i. apply (isomorphism_ext set_category_has_hom_sets). exact (refl _).
 Defined.

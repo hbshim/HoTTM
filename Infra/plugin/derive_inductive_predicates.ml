@@ -102,7 +102,7 @@ let family env sigma mode params fields target =
   let body = List.fold_right lambda args result in
   let needed = closure params (Environ.global_vars_set env body) in
   let params = List.filter (fun b -> Id.Set.mem (id b) needed) params in
-  sigma, EConstr.of_constr (List.fold_right lambda params body)
+  sigma, params, EConstr.of_constr (List.fold_right lambda params body)
 
 (* Rocq normally prepends each section variable's own implicit status at End.
    Reapply the explicit Arguments declaration to the discharged signature.
@@ -112,7 +112,7 @@ let explicit_arguments = Libobject.(declare_object (local_object
   ~cache:(fun gr -> Impargs.set_implicits (Lib.sections_are_opened ()) gr [[]])
   ~discharge:Option.make))
 
-let declare env sigma ~udecl ~poly name body =
+let declare env sigma ~udecl ~poly ~arguments name body =
   let sigma, typ = Typing.type_of env sigma body in
   let sigma = Evd.minimize_universes ~collapse_sort_variables:false sigma in
   let body = EConstr.to_constr sigma body in
@@ -123,7 +123,10 @@ let declare env sigma ~udecl ~poly name body =
   let entry = Declare.definition_entry ~types:typ ~univs body in
   let c = Declare.declare_constant ~name ~kind:Decls.(IsDefinition Definition)
     (Declare.DefinitionEntry entry) in
-  Lib.add_leaf (explicit_arguments (GlobRef.ConstRef c));
+  let gr = GlobRef.ConstRef c in
+  (match arguments with
+   | None -> Lib.add_leaf (explicit_arguments gr)
+   | Some kinds -> Impargs.set_implicits false gr [kinds]);
   Declare.definition_message name
 
 let derive ?(structure=false) mode reference =
@@ -143,6 +146,13 @@ let derive ?(structure=false) mode reference =
     | Sorts.Prop | Sorts.Set | Sorts.Type _ -> ())
     (CList.firstn mip.mind_consnrealdecls.(0) sorts);
   let params, fields = CList.chop mib.mind_nparams (open_telescope env context) in
+  let inherited =
+    if structure || Structure_literal.is_owner ind then
+      let kinds = Impargs.select_stronger_impargs (Impargs.implicits_of_global (GlobRef.IndRef ind)) in
+      Some (List.mapi (fun i p ->
+        let status = Stdlib.Option.join (List.nth_opt kinds i) in
+        id p, (Name.Anonymous, Impargs.binding_kind_of_status status)) params)
+    else None in
   let suffix = match mode with
     | Predicate -> "_pred" | Completion -> "_completion" | Admissibility -> "_admissible" in
   let terminal = id (CList.last fields) in
@@ -157,5 +167,6 @@ let derive ?(structure=false) mode reference =
   in
   let _, outputs = List.fold_left_map check_name Id.Set.empty fields in
   List.iter (fun (name, field) ->
-    let sigma, body = family env sigma mode params fields field in
-    declare env sigma ~udecl ~poly name body) outputs
+    let sigma, retained, body = family env sigma mode params fields field in
+    let arguments = Option.map (fun kinds -> List.map (fun p -> List.assoc (id p) kinds) retained) inherited in
+    declare env sigma ~udecl ~poly ~arguments name body) outputs

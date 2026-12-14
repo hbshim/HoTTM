@@ -34,7 +34,7 @@ Definition truncated_forall (n : trunc_index) {A : Type} {B : A → Type} :
 Proof.
   revert A B. elim n using trunc_index_rect.
   - intros A B h. refine '(funext_weak (B := λ x ↦
-      {| ContractibleType.carrier := B x; ContractibleType.center := (h x).1; ContractibleType.contraction := (h x).2 |})).
+      ContractibleType.literal {| carrier := B x; center := (h x).1; contraction := (h x).2 |})).
   - intros k ih A B h f g.
     apply (truncated_equiv k (funext_equiv f g)).
     exact (ih A (λ x ↦ f x = g x) (λ x ↦ h x (f x) (g x))).
@@ -51,17 +51,17 @@ Definition truncated_square (n : trunc_index) {A : Type}
   truncated_equiv n EqualitySquare.of_boundary (h a a2 (p · p0)%_eq (p' · p1)%_eq).
 
 Definition merely (A : Type) : HProp :=
-  {| HProp.carrier := PropTrunc A; HProp.witness := @prop_trunc_is_prop A |}.
+  HProp.literal {| carrier := PropTrunc A; witness := @prop_trunc_is_prop A |}.
 
 Definition hprop_ext (P Q : HProp) (e : P ↔ Q) : P = Q.
 Proof.
   revert e. elim P using HProp.HProp_rect. intros X h.
   elim Q using HProp.HProp_rect. intros Y k e. cbn in e.
   assert (p : X = Y).
-  { exact (iff_hprop_eq {| HProp.carrier := X; HProp.witness := h |} {| HProp.carrier := Y; HProp.witness := k |} e). }
+  { exact (iff_hprop_eq HProp.literal {| carrier := X; witness := h |} HProp.literal {| carrier := Y; witness := k |} e). }
   clear e.
   revert h k. elim p. intros Z h k.
-  exact (ap (λ w ↦ {| HProp.carrier := Z; HProp.witness := w |}) (HProp.witness (propositionality_prop Z) h k)).
+  exact (ap (λ w ↦ HProp.literal {| carrier := Z; witness := w |}) (HProp.witness (propositionality_prop Z) h k)).
 Defined.
 
 Section SetReflection.

@@ -83,7 +83,7 @@ Defined.
 Definition topology_of_open_family {X} (O : Subset X → HProp) (whole : O full)
   (inter : ∏ U V, O U → O V → O (U ∩ V)) (unions : open_family_unions O) : Topology X.
 Proof.
-  refine '{| is_open := O; open_full := whole; open_meet := inter; open_local := _ |}.
+  refine 'Topology.literal {| is_open := O; open_full := whole; open_meet := inter; open_local := _ |}.
   intros U h. apply (unions (λ V ↦ and (O V) (V ⊆ U)) U (λ _ i ↦ i.1)). intro x. refine '(_, _).
   - intro a. refine '(PropTrunc_rec prop_trunc_is_prop _ (h x a)). intros [V [v [b s]]].
     exact (ptr (@Sig.pair _ (λ W : Subset X ↦ (O W × (W ⊆ U)) × W x) V ((v,s),b))).
@@ -145,7 +145,7 @@ Proof.
 Defined.
 
 Definition discrete (X : Type) : Topology X :=
-  {| is_open := λ _ ↦ unit_prop; open_full := One.pt;
+  Topology.literal {| is_open := λ _ ↦ unit_prop; open_full := One.pt;
      open_meet := λ _ _ _ _ ↦ One.pt; open_local := λ _ _ ↦ One.pt |}.
 
 Definition discrete_finest {X} (T : Topology X) : coarser T (discrete X) :=
@@ -155,7 +155,7 @@ Definition discrete_finest {X} (T : Topology X) : coarser T (discrete X) :=
     presentation includes all unions of copies of the whole space. *)
 Definition indiscrete (X : Type) : Topology X.
 Proof.
-  refine '{| is_open := λ U ↦ forall_hprop (λ x ↦ forall_hprop (λ _ : U x ↦
+  refine 'Topology.literal {| is_open := λ U ↦ forall_hprop (λ x ↦ forall_hprop (λ _ : U x ↦
     forall_hprop (λ y ↦ U y))); open_full := λ _ _ _ ↦ One.pt;
     open_meet := λ U V a b x w y ↦ (a x w.1 y,b x w.2 y); open_local := _ |}.
   intros U cover x a y. refine '(PropTrunc_rec (HProp.witness (U y)) _ (cover x a)).

@@ -17,21 +17,18 @@ Set Universe Polymorphism.
 
 Import HoTTNotations.
 
-Definition graph@{i} {A B : Type@{i}} (f : A -> B) := HoTTM.Foundation.Quiver.function_graph f.
-Arguments graph {A B} f a _ : rename.
-
 Module Fun.
 Section Fun.
 Universe i.
 Context {A B : Type@{i}} (f : A -> B) (g : B -> A).
 Definition toParam : Param40.Rel@{i} A B :=
-  @Param40.BuildRel A B (graph f)
+  @Param40.BuildRel A B (HoTTM.Foundation.Quiver.function_graph f)
      (@Map4.BuildHas@{i} _ _ _ _
        (fun _ _ => idmap) (fun _ _ => idmap) (fun _ _ _ => (Equality.refl _)))
      (@Map0.BuildHas@{i} _ _ _).
 
 Definition toParamSym : Param04.Rel@{i} A B :=
-  @Param04.BuildRel A B (sym_rel (graph g))
+  @Param04.BuildRel A B (sym_rel (HoTTM.Foundation.Quiver.function_graph g))
      (@Map0.BuildHas@{i} _ _ _)
      (@Map4.BuildHas@{i} _ _ _ g (fun _ _ => idmap) (fun _ _ => idmap)
         (fun _ _ _ => (Equality.refl _))).
@@ -53,7 +50,7 @@ Let section_in_retract b a (p : f a = b) : g b = a :=
   Equality.transport (fun y => g y = a) p (Homotopy.LeftInverse.unit f s a)^.
 
 Definition toParam : Param42b.Rel@{i} A B :=
-  @Param42b.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
+  @Param42b.BuildRel A B (HoTTM.Foundation.Quiver.function_graph f) (Param40.covariant _ _ (Fun.toParam f))
     (@Map2b.BuildHas B A _ g section_in_retract).
 
 Definition toParamSym : Param2b4.Rel@{i} B A := Param42b_sym _ _ toParam.
@@ -77,7 +74,7 @@ Let section_in_retract b a (p : g b = a) : f a = b :=
   Equality.transport (fun x => f x = b) p (Homotopy.RightInverse.counit f s b).
 
 Definition toParam : Param42a.Rel@{i} A B :=
-  @Param42a.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
+  @Param42a.BuildRel A B (HoTTM.Foundation.Quiver.function_graph f) (Param40.covariant _ _ (Fun.toParam f))
     (@Map2a.BuildHas B A _ g section_in_retract).
 
 Definition toParamSym : Param2a4.Rel@{i} B A := Param42a_sym _ _ toParam.
@@ -108,7 +105,7 @@ Section EquivalenceGraph.
   Defined.
 
   Definition equiv_to_param : Param44.Rel@{i} A B :=
-    @Param44.BuildRel A B (graph f) (Param40.covariant _ _ (Fun.toParam f))
+    @Param44.BuildRel A B (HoTTM.Foundation.Quiver.function_graph f) (Param40.covariant _ _ (Fun.toParam f))
       (@Map4.BuildHas B A _ g from_inverse to_inverse inverse_section).
 End EquivalenceGraph.
 
@@ -127,13 +124,13 @@ Definition mkParam11@{i} {X Y : Type@{i}} (f : X -> Y) (g : Y -> X) : Param11.Re
   := Param11.BuildRel X Y (fun _ _ => BasicTypes.One.One@{i}) (Map1.BuildHas X Y _ f) (Map1.BuildHas Y X _ g).
 
 Definition mkParam2a0 {X Y : Type} (f : X -> Y) : Param2a0.Rel X Y
-  := Param2a0.BuildRel X Y (graph f) (Map2a.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
+  := Param2a0.BuildRel X Y (HoTTM.Foundation.Quiver.function_graph f) (Map2a.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
 
 Definition mkParam2b0 {X Y : Type} (f : X -> Y) : Param2b0.Rel X Y
-  := Param2b0.BuildRel X Y (graph f) (Map2b.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
+  := Param2b0.BuildRel X Y (HoTTM.Foundation.Quiver.function_graph f) (Map2b.BuildHas X Y _ f (fun _ _ e => e)) (Map0.BuildHas Y X _).
 
 Definition mkParam30 {X Y : Type} (f : X -> Y) : Param30.Rel X Y
-  := Param30.BuildRel X Y (graph f) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)) (Map0.BuildHas Y X _).
+  := Param30.BuildRel X Y (HoTTM.Foundation.Quiver.function_graph f) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)) (Map0.BuildHas Y X _).
 
 Definition mkParam03 {X Y : Type} (f : X -> Y) : Param03.Rel Y X
-  := Param03.BuildRel Y X (sym_rel (graph f)) (Map0.BuildHas Y X _) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)).
+  := Param03.BuildRel Y X (sym_rel (HoTTM.Foundation.Quiver.function_graph f)) (Map0.BuildHas Y X _) (Map3.BuildHas X Y _ f (fun _ _ e => e) (fun _ _ e => e)).

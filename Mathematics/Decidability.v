@@ -64,8 +64,8 @@ Defined.
 Definition collapsible_decidable {A : Type} (d : decidable A) : Collapsible A.
 Proof.
   elim d using Sum.Sum_rect > [ intro a | intro n ].
-  - exact {| collapse := λ _ ↦ a; collapse_constant := λ x y ↦ refl a |}.
-  - exact {| collapse := id A; collapse_constant := λ x y ↦ match n x with end |}.
+  - exact Collapsible.literal {| collapse := λ _ ↦ a; collapse_constant := λ x y ↦ refl a |}.
+  - exact Collapsible.literal {| collapse := id A; collapse_constant := λ x y ↦ match n x with end |}.
 Defined.
 
 (** Normalize each path by its value at reflexivity. The resulting

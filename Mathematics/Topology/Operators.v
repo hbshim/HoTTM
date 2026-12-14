@@ -63,7 +63,7 @@ Defined.
 Definition topology_of_closed_family {X} (C : Subset X → HProp) (e : C empty)
   (unions : ∏ U V, C U → C V → C (U ∪ V)) (intersections : closed_family_intersections C) : Topology X.
 Proof.
-  refine '{| is_open := λ U ↦ C (complement U);
+  refine 'Topology.literal {| is_open := λ U ↦ C (complement U);
     open_full := transport (λ V ↦ HProp.carrier (C V)) not_full⁻¹%_eq e; open_meet := _; open_local := _ |}.
   - intros U V u v. exact (transport (λ W ↦ HProp.carrier (C W)) (not_meet U V)⁻¹%_eq (unions _ _ u v)).
   - intros U l. apply (intersections (λ V ↦ and (C V) (complement U ⊆ V)) (complement U) (λ _ s ↦ s.1)).
@@ -98,7 +98,7 @@ Arguments int_meet {X} _ _ _.
 Arguments int_full {X} _.
 
 Definition topology_interior_operator {X} {T : Topology X} (I : Interiors T) : InteriorOperator X :=
-  {| int_op := interior I; int_below := interior_below I; int_idem := interior_idempotent I;
+  InteriorOperator.literal {| int_op := interior I; int_below := interior_below I; int_idem := interior_idempotent I;
      int_meet := interior_meet I; int_full := interior_full I |}.
 
 Definition int_monotone {X} (I : InteriorOperator X) {A B : Subset X}
@@ -110,7 +110,7 @@ Defined.
 
 Definition topology_of_interior {X} (I : InteriorOperator X) : Topology X.
 Proof.
-  refine '{| is_open := λ U ↦ U ⊆ int_op I U; open_full := mem_eq (int_full I)⁻¹%_eq;
+  refine 'Topology.literal {| is_open := λ U ↦ U ⊆ int_op I U; open_full := mem_eq (int_full I)⁻¹%_eq;
     open_meet := _; open_local := _ |}.
   - intros U V u v x a. exact (mem_eq (int_meet I U V)⁻¹%_eq x (u x a.1,v x a.2)).
   - intros U l x a. refine '(local_rec (int_op I U x) _ (l x a)).
@@ -119,7 +119,7 @@ Defined.
 
 Definition interiors_of_operator {X} (I : InteriorOperator X) : Interiors (topology_of_interior I).
 Proof.
-  refine '{| interior := int_op I; interior_spec := _ |}. intros A x. refine '(_, _).
+  refine 'Interiors.literal {| interior := int_op I; interior_spec := _ |}. intros A x. refine '(_, _).
   - intro a. exact (local_intro (B := is_open (topology_of_interior I))
       (V := int_op I A) (mem_eq (int_idem I A)⁻¹%_eq) a (int_below I A)).
   - intro n. refine '(local_rec (int_op I A x) _ n). intros V v a s. exact (int_monotone I s x (v x a)).
@@ -152,12 +152,12 @@ Arguments cl_join {X} _ _ _.
 Arguments cl_empty {X} _.
 
 Definition topology_closure_operator {X} {T : Topology X} (I : Interiors T) : ClosureOperator X :=
-  {| cl_op := closure I; cl_above := closure_above I; cl_idem := closure_idempotent I;
+  ClosureOperator.literal {| cl_op := closure I; cl_above := closure_above I; cl_idem := closure_idempotent I;
      cl_join := closure_join I; cl_empty := closure_empty I |}.
 
 Definition dual_interior {X} (K : ClosureOperator X) : InteriorOperator X.
 Proof.
-  refine '{| int_op := λ A ↦ complement (cl_op K (complement A));
+  refine 'InteriorOperator.literal {| int_op := λ A ↦ complement (cl_op K (complement A));
     int_below := λ A x n ↦ dne (A x) (λ a ↦ n (cl_above K _ x a)); int_idem := _;
     int_meet := _; int_full := _ |}.
   - intro A. exact (ap complement

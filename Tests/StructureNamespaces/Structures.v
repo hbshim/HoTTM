@@ -17,3 +17,12 @@ Module Families.
     apply_at {i : A} (x : B i) : B i
   }.
 End Families.
+
+Prod Inductive MixedFields {A : Type} [B : Type] (R : A → B → Type) := make {
+  first : A;
+  second : B;
+  evidence : R first second
+}.
+
+Definition same_file_literal (A : Type) (x : A) : PointedRelation A :=
+  PointedRelation.literal {| point := x; operation := λ _ _ ↦ One.One; property := λ _ ↦ One.pt |}.

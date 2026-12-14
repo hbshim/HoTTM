@@ -13,11 +13,11 @@ Prod Inductive DecidableProp := {
 Export DecidableProp (DecidableProp(..)).
 
 Definition true_prop : DecidableProp :=
-  {| DecidableProp.carrier := 1; DecidableProp.is_prop := λ x y ↦ ((one_contr.2 x)⁻¹ · one_contr.2 y)%_eq;
-     DecidableProp.decision := Sum.inl One.pt |}.
+  DecidableProp.literal {| carrier := 1; is_prop := λ x y ↦ ((one_contr.2 x)⁻¹ · one_contr.2 y)%_eq;
+     decision := Sum.inl One.pt |}.
 
 Definition false_prop : DecidableProp :=
-  {| DecidableProp.carrier := 0; DecidableProp.is_prop := λ x ↦ match x with end; DecidableProp.decision := Sum.inr (id 0) |}.
+  DecidableProp.literal {| carrier := 0; is_prop := λ x ↦ match x with end; decision := Sum.inr (id 0) |}.
 
 Definition dec_bool (P : DecidableProp) : 2 :=
   match DecidableProp.decision P with Sum.inl _ => 1_2 | Sum.inr _ => 0_2 end.
@@ -29,9 +29,9 @@ Definition decidable_prop_sigma_equiv :
   DecidableProp ≃ (∑ A : Type, ∑ h : (∏ x y : A, x = y), decidable A).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s : DecidableProp ↦ (DecidableProp.carrier s, (DecidableProp.is_prop s, DecidableProp.decision s));
-    QuasiInvertibleMap.inverse := λ w : ∑ A : Type, ∑ h : (∏ x y : A, x = y), decidable A ↦
-      Build_DecidableProp w.1 w.2.1 w.2.2; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ s : DecidableProp ↦ (DecidableProp.carrier s, (DecidableProp.is_prop s, DecidableProp.decision s));
+    inverse := λ w : ∑ A : Type, ∑ h : (∏ x y : A, x = y), decidable A ↦
+      Build_DecidableProp w.1 w.2.1 w.2.2; unit := _; counit := _ |}.
   - intros [A h d]. exact (refl _).
   - intros [A [h d]]. exact (refl _).
 Defined.
@@ -64,7 +64,7 @@ Defined.
 Definition dec_prop_bool_equiv : DecidableProp ≃ 2.
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := dec_bool; QuasiInvertibleMap.inverse := bool_prop; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := dec_bool; inverse := bool_prop; unit := _; counit := _ |}.
   - intros [A h d]. revert d. intros [a|n]; apply decidable_prop_eq.
     + exact (ua (equiv_inhabited_prop_one h a)).
     + exact (ua (equiv_empty n)).
@@ -73,7 +73,7 @@ Defined.
 
 Definition dec_prop_and (P Q : DecidableProp) : DecidableProp.
 Proof.
-  refine '{| DecidableProp.carrier := DecidableProp.carrier P × DecidableProp.carrier Q; DecidableProp.is_prop := _; DecidableProp.decision := _ |}.
+  refine 'DecidableProp.literal {| carrier := DecidableProp.carrier P × DecidableProp.carrier Q; is_prop := _; decision := _ |}.
   - intros [p q] [r s]. exact (ap (λ t ↦ (t, q)) (DecidableProp.is_prop P p r) ·
       ap (Sig.pair r) (DecidableProp.is_prop Q q s))%_eq.
   - elim (DecidableProp.decision P) using Sum.Sum_rect.
@@ -92,8 +92,8 @@ Definition dec_prop_or (P Q : DecidableProp) : DecidableProp :=
 
 Definition dec_prop_imp (P Q : DecidableProp) : DecidableProp.
 Proof.
-  refine '{| DecidableProp.carrier := DecidableProp.carrier P → DecidableProp.carrier Q;
-    DecidableProp.is_prop := λ f g ↦ funext_equiv _ _ (λ x ↦ DecidableProp.is_prop Q (f x) (g x)); DecidableProp.decision := _ |}.
+  refine 'DecidableProp.literal {| carrier := DecidableProp.carrier P → DecidableProp.carrier Q;
+    is_prop := λ f g ↦ funext_equiv _ _ (λ x ↦ DecidableProp.is_prop Q (f x) (g x)); decision := _ |}.
   elim (DecidableProp.decision Q) using Sum.Sum_rect > [ intro q | intro nq ].
   - exact (Sum.inl (λ _ ↦ q)).
   - elim (DecidableProp.decision P) using Sum.Sum_rect > [ intro p | intro np ].

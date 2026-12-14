@@ -8,8 +8,8 @@ Prod Inductive HProp@{u} := pack {
 Export (coercions) HProp.
 
 Definition stored_witness (P : HProp) : HProp.pred (HProp.carrier P) := HProp.witness P.
-Example carrier_computes (A : Type) (h : HProp.pred A) : HProp.carrier {| HProp.carrier := A; HProp.witness := h |} = A := refl _.
-Example witness_computes (A : Type) (h : HProp.pred A) : HProp.witness {| HProp.carrier := A; HProp.witness := h |} = h := refl _.
+Example carrier_computes (A : Type) (h : HProp.pred A) : HProp.carrier HProp.literal {| carrier := A; witness := h |} = A := refl _.
+Example witness_computes (A : Type) (h : HProp.pred A) : HProp.witness HProp.literal {| carrier := A; witness := h |} = h := refl _.
 Example condition_computes@{u v | u < v} (A : Type@{u}) :
   @Equality.eq@{v} Type@{u} (HProp.pred@{u} A) (∏ (x y : A), x = y) := refl _.
 Example cumulative@{u v | u < v} (P : HProp@{u}) : HProp@{v} := P.

@@ -51,7 +51,7 @@ Section Construction.
 
   Local Definition from_witness (a:A) : (is_contractible PropTrunc) :=
     TypeSequence.contract_null_sequence step (lift_point a)
-      (λ n x ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make _ _ x (lift_point a n) One.pt)).
+      (λ n x ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make _ x (lift_point a n) One.pt)).
 
   Definition prop_trunc_is_prop (x y: PropTrunc): (x = y) :=
     let d := PropTrunc_rect (λ _ ↦ is_contractible PropTrunc)
@@ -74,9 +74,6 @@ Prod Inductive MerelyDenseRelation {A : Type} := {
   relation : EndoRelation A;
   witness : density_with_midpoint_operator PropTrunc relation
 }.
-Arguments MerelyDenseRelation.Build_MerelyDenseRelation {A} _ _.
-Arguments MerelyDenseRelation.relation_pred {A} _.
-Arguments MerelyDenseRelation.pred {A} _.
 
 Lemma mere_density_is_prop {A : Type} (R : EndoRelation A) :
   is_prop (MerelyDenseRelation.pred R).
@@ -91,10 +88,10 @@ Univalence Theorem density_eq_mere_density {A : Type} (R : EndoRelation A)
   DenseRelation.pred R = MerelyDenseRelation.pred R.
 Proof.
   ua. equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := density_implies_mere_density R;
-             QuasiInvertibleMap.inverse := λ d x z r ↦ PropTrunc_rec (unique x z r) (id _) (d x z r);
-             QuasiInvertibleMap.unit := λ d ↦ refl d;
-             QuasiInvertibleMap.counit := λ d ↦ mere_density_is_prop R _ d |}.
+  refine 'QuasiInvertibleMap.literal {| map := density_implies_mere_density R;
+             inverse := λ d x z r ↦ PropTrunc_rec (unique x z r) (id _) (d x z r);
+             unit := λ d ↦ refl d;
+             counit := λ d ↦ mere_density_is_prop R _ d |}.
 Defined.
 
 (* A refutation of a direct edge can be obtained by eliminating its mere
@@ -111,13 +108,13 @@ Defined.
 
 Definition PropTrunc_ump {A: Type} {B: Type}
   (prop: ∏ (x y:B), x = y) : Equiv (PropTrunc A → B) (A → B) :=
-  quasi_invertible_map_to_equiv {|
-      QuasiInvertibleMap.map := λ k a ↦ k (ptr a);
-      QuasiInvertibleMap.inverse := @PropTrunc_rec A B prop;
-      QuasiInvertibleMap.unit := λ k ↦
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {|
+      map := λ k a ↦ k (ptr a);
+      inverse := @PropTrunc_rec A B prop;
+      unit := λ k ↦
                     funext_equiv _ _ (λ z ↦
                                         prop (k z)
                                         (@PropTrunc_rec A B prop
                                            (λ a ↦ k (ptr a)) z));
-      QuasiInvertibleMap.counit := λ f ↦ refl f
+      counit := λ f ↦ refl f
     |}.

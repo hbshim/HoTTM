@@ -90,11 +90,11 @@ Polymorphic Prod Inductive Ranked@{i j | i < j} {X : Type@{i}} {Y : Type@{j}} :=
 | ranked (low : X) (high : Y).
 Derive Admissibilities Ranked.
 Example ranked_computes@{i j k | i < j, j < k} (X : Type@{i}) (Y : Type@{j}) (x : X) :
-  @Equality.eq@{k} Type@{j} (Ranked.low_pred@{i j} X Y x) Y := refl _.
+  @Equality.eq@{k} Type@{j} (Ranked.low_pred@{i j} (Y:=Y) x) Y := refl _.
 Example ranked_admissible@{i j | i < j} (X : Type@{i}) :
-  @Equality.eq@{j} Type@{i} (low_admissible@{i j} X) X := refl _.
+  @Equality.eq@{j} Type@{i} (@low_admissible@{i j} X) X := refl _.
 Example final_rank@{i j | i < j} (X : Type@{i}) (Y : Type@{j}) (y : Y) :
-  @Equality.eq@{j} Type@{i} (Ranked.pred@{i j} X Y y) X := refl _.
+  @Equality.eq@{j} Type@{i} (Ranked.pred@{i j} (X:=X) y) X := refl _.
 Fail Check Ranked.pred@{Set Set}.
 Fail Check Ranked.high_pred.
 Fail Check Ranked.low_pred@{Set Set}.

@@ -87,8 +87,8 @@ Section Computation.
     IdempotentFamily.type_pred I X =
       (∑ g : I → X → X, ∏ (i : I) (x : X), g i (g i x) = g i x) := refl _.
   Example record_literal_computes :
-    {| IdempotentFamily.type := X; IdempotentFamily.operation := f;
-       IdempotentFamily.property := h |} = s := refl _.
+    IdempotentFamily.literal {| type := X; operation := f;
+       property := h |} = s := refl _.
 End Computation.
 
 Section RelComputation.
@@ -154,3 +154,25 @@ Module CompareCompletions.
   Example remaining_point (A : Type) (R : A → A → Type) (h : ∏ x : A, R x x) :
     property_completion A R h = PointedRelation.pred A R h := refl _.
 End CompareCompletions.
+
+Module MixedAlias := MixedFields.
+
+Section LiteralClient.
+  Universes i j k. Constraint Set < i, Set < j, Set < k.
+  Context {A : Type@{i}} {B : Type@{j}} (R : A → B → Type@{k}) (x : A) (y : B) (h : R x y).
+  Let r : MixedFields R := MixedFields.literal {| evidence := h; second := y; first := x |}.
+  Example literal_is_native : r = {| MixedFields.first := x; MixedFields.second := y;
+                                     MixedFields.evidence := h |} := refl _.
+  Example aliases_compute : MixedAlias.literal {| first := x; second := y; evidence := h |} = r := refl _.
+  Example omitted_fields : (MixedFields.literal {| evidence := h |} : MixedFields R) = r := refl _.
+  Example constructor_uses_parameters : MixedFields.make (A := A) (B := B) R x y h = r := refl _.
+  Example explicit_constructor : @MixedFields.make A B R x y h = r := refl _.
+  Example terminal_completion : MixedFields.pred R x y = R x y := refl _.
+  Example first_completion : MixedFields.first_pred R x = (∑ z : B, R x z) := refl _.
+  Example projected_proof : MixedFields.evidence r = h := refl _.
+  Example explicit_projection : @MixedFields.evidence A B R r = h := refl _.
+  Definition nested_literal : PointedRelation (MixedFields R) :=
+    PointedRelation.literal {| point := MixedFields.literal {| first := x; second := y; evidence := h |};
+                              operation := λ _ _ ↦ One.One; property := λ _ ↦ One.pt |}.
+  Example nested_computes : PointedRelation.point nested_literal = r := refl _.
+End LiteralClient.

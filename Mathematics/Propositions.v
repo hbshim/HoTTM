@@ -11,8 +11,8 @@ Definition stable_unit_equiv
 Proof.
   (* The double negation is the carrier of the target proposition at level t. *)
   refine '(Logic.iff_hprop_eq_equiv
-    {| HProp.carrier := A; HProp.witness := p |}
-    {| HProp.carrier := ((A → Zero) → Zero : Type); HProp.witness := _ |}
+    HProp.literal {| carrier := A; witness := p |}
+    HProp.literal {| carrier := ((A → Zero) → Zero : Type); witness := _ |}
     (λ x n ↦ n x, s)).
   intros f g. refine '(funext_equiv f g _).
   intro n. exact (match f n with end).
@@ -20,17 +20,17 @@ Defined.
 
 Definition prop_pointwise_eq_equiv (A : Type) :
   truncated (trunc_index_S minus_two) A ≃ (∏ x y : A, x = y) :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := prop_of_eq_contr; QuasiInvertibleMap.inverse := equality_is_contractible_of_prop;
-    QuasiInvertibleMap.unit := λ h ↦ truncated_witness_unique _ A h _;
-    QuasiInvertibleMap.counit := λ h ↦ (Logic.HProp.witness (Logic.propositionality_prop _)) _ h |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := prop_of_eq_contr; inverse := equality_is_contractible_of_prop;
+    unit := λ h ↦ truncated_witness_unique _ A h _;
+    counit := λ h ↦ (Logic.HProp.witness (Logic.propositionality_prop _)) _ h |}.
 
 Definition inhabited_contr_prop (A : Type) : truncated (trunc_index_S minus_two) A ≃ (A → is_contractible A) :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := λ (h : truncated (trunc_index_S minus_two) A) (x : A) ↦
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := λ (h : truncated (trunc_index_S minus_two) A) (x : A) ↦
     @Sig.pair A (λ a ↦ ∏ y, a = y) x (prop_of_eq_contr h x);
-    QuasiInvertibleMap.inverse := λ (c : A → is_contractible A) ↦ equality_is_contractible_of_prop
+    inverse := λ (c : A → is_contractible A) ↦ equality_is_contractible_of_prop
       (λ x y ↦ (((c x).2 x)⁻¹ · (c x).2 y)%_eq);
-    QuasiInvertibleMap.unit := λ h ↦ truncated_witness_unique _ _ h _;
-    QuasiInvertibleMap.counit := λ c ↦ funext_equiv _ _ (λ x ↦ (Logic.HProp.witness (Logic.contractibility_prop _)) _ _) |}.
+    unit := λ h ↦ truncated_witness_unique _ _ h _;
+    counit := λ c ↦ funext_equiv _ _ (λ x ↦ (Logic.HProp.witness (Logic.contractibility_prop _)) _ _) |}.
 
 Definition diagonal_prop {A : Type} (e : is_equiv (λ a : A ↦ (a, a))) :
   ∏ x y : A, x = y :=
@@ -39,8 +39,8 @@ Definition diagonal_prop {A : Type} (e : is_equiv (λ a : A ↦ (a, a))) :
 
 Definition prop_diagonal {A : Type} (h : ∏ x y : A, x = y) : A ≃ (A × A).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ a : A ↦ (a, a); QuasiInvertibleMap.inverse := @Sig.pr1 A (λ _ ↦ A);
-    QuasiInvertibleMap.unit := λ x ↦ refl x; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ a : A ↦ (a, a); inverse := @Sig.pr1 A (λ _ ↦ A);
+    unit := λ x ↦ refl x; counit := _ |}.
   intros [x y]. exact (ap (Sig.pair x) (h x y)).
 Defined.
 
@@ -56,9 +56,9 @@ Defined.
 Definition contractibility_equiv_point_and_all_equal (A : Type) : is_contractible A ≃ (A × (∏ x y : A, x = y)).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s : is_contractible A ↦ (s.1, λ x y ↦ ((s.2 x)⁻¹ · s.2 y)%_eq);
-    QuasiInvertibleMap.inverse := λ t : A × (∏ x y : A, x = y) ↦ @Sig.pair A (λ a ↦ ∏ y, a = y) t.1 (t.2 t.1);
-    QuasiInvertibleMap.unit := λ s ↦ (Logic.HProp.witness (Logic.contractibility_prop _)) _ _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ s : is_contractible A ↦ (s.1, λ x y ↦ ((s.2 x)⁻¹ · s.2 y)%_eq);
+    inverse := λ t : A × (∏ x y : A, x = y) ↦ @Sig.pair A (λ a ↦ ∏ y, a = y) t.1 (t.2 t.1);
+    unit := λ s ↦ (Logic.HProp.witness (Logic.contractibility_prop _)) _ _; counit := _ |}.
   intros [a h]. exact (ap (Sig.pair a) ((Logic.HProp.witness (Logic.propositionality_prop _)) _ h)).
 Defined.
 
@@ -66,10 +66,10 @@ Definition hprop_iff_equiv {A B : Type} (h : ∏ x y : A, x = y) (k : ∏ x y : 
   (A ↔ B) ≃ (A ≃ B).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := Logic.iff_hprop_eq_equiv
-               {| HProp.carrier := A; HProp.witness := h |} {| HProp.carrier := B; HProp.witness := k |};
-             QuasiInvertibleMap.inverse := iff_equiv;
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := Logic.iff_hprop_eq_equiv
+               HProp.literal {| carrier := A; witness := h |} HProp.literal {| carrier := B; witness := k |};
+             inverse := iff_equiv;
+             unit := _; counit := _ |}.
   - intros [f g]. exact (refl _).
   - intro e. apply (Equiv.inverse (equiv_eq_equiv_map_eq _ _)). exact (refl _).
 Defined.
@@ -79,8 +79,8 @@ Definition equiv_inhabited_prop_one {A : Type} (h : ∏ x y : A, x = y) (a : A) 
 
 Definition equiv_empty {A : Type} (n : A → 0) : A ≃ 0.
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := n; QuasiInvertibleMap.inverse := λ z : 0 ↦ match z with end;
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := n; inverse := λ z : 0 ↦ match z with end;
+    unit := _; counit := _ |}.
   - intro x. elim (n x) using Zero_rect.
   - intros [].
 Defined.
@@ -99,8 +99,8 @@ Defined.
 Definition stable_unit_characterization (A : Type) :
   is_equiv (λ (a : A) (n : A → 0) ↦ n a) ≃ ((((A → 0) → 0) → A) × truncated (trunc_index_S minus_two) A).
 Proof.
-  apply (Logic.iff_hprop_eq_equiv {| HProp.carrier := _; HProp.witness := λ a b ↦ hae_unique a b |}
-    {| HProp.carrier := _; HProp.witness := stable_prop_proof_unique |}). refine '(_, _).
+  apply (Logic.iff_hprop_eq_equiv HProp.literal {| carrier := _; witness := λ a b ↦ hae_unique a b |}
+    HProp.literal {| carrier := _; witness := stable_prop_proof_unique |}). refine '(_, _).
   - intro h. pose (e := equiv_sigma_isequiv _ _ ((λ (a : A) (n : A → 0) ↦ n a), h)).
     refine '(Equiv.inverse e, _). apply equality_is_contractible_of_prop. intros a b.
     apply (equiv_injective e).
@@ -113,12 +113,12 @@ Defined.
 (** ** Families of propositions and changes of universe *)
 
 Definition forall_hprop {I : Type} (P : I → HProp) : HProp :=
-  {| HProp.carrier := ∏ i, P i; HProp.witness := λ f g ↦ funext_equiv _ _ (λ i ↦ HProp.witness (P i) (f i) (g i)) |}.
+  HProp.literal {| carrier := ∏ i, P i; witness := λ f g ↦ funext_equiv _ _ (λ i ↦ HProp.witness (P i) (f i) (g i)) |}.
 
 (** Rebundling a proposition in a higher universe preserves its carrier judgmentally. *)
 Definition lift_hprop (P : HProp) : HProp :=
-  {| HProp.carrier := (HProp.carrier P : Type);
-     HProp.witness := λ x y ↦ @eq_rect (HProp.carrier P)
+  HProp.literal {| carrier := (HProp.carrier P : Type);
+     witness := λ x y ↦ @eq_rect (HProp.carrier P)
        (λ a b _ ↦ @eq (HProp.carrier P) a b) (λ a ↦ refl a) x y (HProp.witness P x y) |}.
 
 (** Restrict a given logical principle from level j to level i. Both maps

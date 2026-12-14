@@ -8,8 +8,8 @@ From HoTTM.Mathematics Require Import Propositions.
 Definition sigma_is_set {A} {B : A → Type} (s : is_set A) (t : ∏ a, is_set (B a)) : is_set (∑ a, B a).
 Proof.
   intros x y p q. apply (equiv_injective (sigma_eq_equiv x y)).
-  exact (HProp.witness (sigma_prop {| HProp.carrier := _; HProp.witness := s x.1 y.1 |}
-    (λ r ↦ {| HProp.carrier := Sig.lift B r x.2 y.2; HProp.witness := t y.1 _ _ |})) _ _).
+  exact (HProp.witness (sigma_prop HProp.literal {| carrier := _; witness := s x.1 y.1 |}
+    (λ r ↦ HProp.literal {| carrier := Sig.lift B r x.2 y.2; witness := t y.1 _ _ |})) _ _).
 Defined.
 
 Definition loop_contraction (A : Type) := ∏ (x : A) (p : x = x), p = refl x.
@@ -24,8 +24,8 @@ Definition set_equiv_loop_contraction (A : Type) :
   (∏ (x y : A) (p q : x = y), p = q) ≃ loop_contraction A.
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ (h : ∏ (x y : A) (p q : x = y), p = q) (x : A) (p : x = x) ↦ h x x p (refl x);
-             QuasiInvertibleMap.inverse := λ k ↦ set_of_loop_contraction k; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ (h : ∏ (x y : A) (p q : x = y), p = q) (x : A) (p : x = x) ↦ h x x p (refl x);
+             inverse := λ k ↦ set_of_loop_contraction k; unit := _; counit := _ |}.
   - intro h. rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro y. exact ((Logic.HProp.witness (Logic.propositionality_prop _)) (h x y) _).
   - intro k. rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro p.
     pose (c := equality_is_contractible (refl x, λ r ↦ (k x r)⁻¹%_eq) p (refl x)).
@@ -48,14 +48,14 @@ Definition set_of_reflexive_prop_relation {A : Type} (R : EndoRelation A)
   (r : ∏ x, R x x) (h : ∏ x y (s t : R x y), s = t) (f : ∏ x y, R x y → x = y) :
   ∏ (x y : A) (p q : x = y), p = q :=
   (λ c x ↦ based_collapsible_eq x (c x)) (λ x y ↦
-    {| collapse := λ p : x = y ↦ f x y (transport (R x) p (r x));
+    Collapsible.literal {| collapse := λ p : x = y ↦ f x y (transport (R x) p (r x));
        collapse_constant := λ p q ↦ ap (f x y) (h x y _ _) |}).
 
 Definition reflexive_prop_relation_eq_equiv {A : Type} (R : EndoRelation A)
   (r : ∏ x, R x x) (h : ∏ x y (s t : R x y), s = t) (f : ∏ x y, R x y → x = y)
   (x y : A) : R x y ≃ (x = y) :=
-  Logic.iff_hprop_eq_equiv {| HProp.carrier := R x y; HProp.witness := h x y |}
-    {| HProp.carrier := x = y; HProp.witness := set_of_reflexive_prop_relation R r h f x y |}
+  Logic.iff_hprop_eq_equiv HProp.literal {| carrier := R x y; witness := h x y |}
+    HProp.literal {| carrier := x = y; witness := set_of_reflexive_prop_relation R r h f x y |}
     (f x y, λ p ↦ transport (R x) p (r x)).
 
 Definition monic {A B : Type} (f : A → B) :=

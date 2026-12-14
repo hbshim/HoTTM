@@ -12,7 +12,7 @@ Definition flat_witness_levels@{o a h | o <= h, a <= h}
   (A : Type@{o}) (R : EndoRelation@{o a} A) : Type@{h} := EndoRelatedPair@{h h} R.
 Definition fixed_witness_levels@{u h |}
   (A : Type@{u}) (R : EndoRelation@{u h} A) (x y : A) :
-  EndoRelatedPair.pred A R x y → R x y := λ w ↦ w.
+  EndoRelatedPair.pred R x y → R x y := λ w ↦ w.
 Definition heterogeneous_pair_levels@{a b w h | a <= h, b <= h, w <= h}
   (A : Type@{a}) (B : Type@{b}) (R : A → B → Type@{w}) : Type@{h} :=
   RelatedPair R.

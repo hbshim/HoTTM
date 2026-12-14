@@ -7,13 +7,13 @@ From HoTTM.Mathematics Require Import Decidability.
 (** ** Equivalence classes *)
 
 Definition quotient_class {A} (R : PropRelation A A) (z : SetQuotient (λ x y ↦ HProp.carrier (R x y))) (b : A) : HProp :=
-  {| HProp.carrier := z=quot b; HProp.witness := quotient_is_set _ z (quot b) |}.
+  HProp.literal {| carrier := z=quot b; witness := quotient_is_set _ z (quot b) |}.
 
 Definition decidable_quotient_class {A} (R : PropRelation A A) (e : EquivalenceRelation.relation_pred (λ x y ↦ HProp.carrier (R x y)))
   (dec : ∏ a b, decidable (HProp.carrier (R a b))) (z : SetQuotient (λ x y ↦ HProp.carrier (R x y))) (b : A) :
   decidable (quotient_class R z b) :=
-  quotient_ind_prop (λ t ↦ {| HProp.carrier := decidable (quotient_class R t b);
-                              HProp.witness := decidable_prop_unique (HProp.witness (quotient_class R t b)) |})
+  quotient_ind_prop (λ t ↦ HProp.literal {| carrier := decidable (quotient_class R t b);
+                              witness := decidable_prop_unique (HProp.witness (quotient_class R t b)) |})
     (λ a ↦ decidable_iff ((quotient_effective R e a b).2,(quotient_effective R e a b).1) (dec a b)) z.
 
 (** ** Surjections *)

@@ -57,9 +57,9 @@ Definition replacement {A : Type} (x : A) (f : A → A) {s t : f x = x} (p : s =
 Definition as_pairs (A : Type) : FixedMap A ≃ (∑ f : A → A, ∑ x : A, f x = x).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ m ↦ (FixedMap.step m, (FixedMap.point m, FixedMap.fixed m));
-             QuasiInvertibleMap.inverse := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ m ↦ (FixedMap.step m, (FixedMap.point m, FixedMap.fixed m));
+             inverse := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
+             unit := _; counit := _ |}.
   - intro m. elim m using FixedMap.FixedMap_rect. intros x f s. exact (refl _).
   - intro w. elim w using Sig.Sig_rect. intros f z.
     elim z using Sig.Sig_rect. intros x s. exact (refl _).
@@ -170,7 +170,7 @@ Proof.
 Defined.
 
 Definition same (n m : ℕ) := parity n = parity m.
-Definition parity_relation (n m : ℕ) : HProp := {| HProp.carrier := same n m; HProp.witness := bit_set _ _ |}.
+Definition parity_relation (n m : ℕ) : HProp := HProp.literal {| carrier := same n m; witness := bit_set _ _ |}.
 Definition parity_equivalence : EquivalenceRelation.relation_pred same :=
   ((λ n ↦ refl (parity n)), ((λ n m p ↦ p⁻¹%_eq), (λ n m k p q ↦ (p · q)%_eq))).
 
@@ -206,7 +206,7 @@ Definition double_flip (b : Two) : flip (flip b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition class_period (x : Q) : flip (flip (read_bit x)) = read_bit x :=
   quotient_ind_prop
-    (λ z ↦ {| HProp.carrier := flip (flip (read_bit z)) = read_bit z; HProp.witness := bit_set _ _ |})
+    (λ z ↦ HProp.literal {| carrier := flip (flip (read_bit z)) = read_bit z; witness := bit_set _ _ |})
     (λ n ↦ double_flip (parity n)) x.
 
 Definition congr_left (n n' : ℕ) (r : same n n') (m : ℕ) :
@@ -332,7 +332,7 @@ Module OrdinaryMaps.
 Prod Inductive SetObject := pack { carrier :> Type; sethood : is_set carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
-  @Category.Build_Category {| IndexedQuiver.obj := SetObject; IndexedQuiver.hom := arrow |}
+  @Category.Build_Category IndexedQuiver.literal {| obj := SetObject; hom := arrow |}
     (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
     (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
 Section Evaluate.
@@ -446,7 +446,7 @@ Proof.
   intros a ih. exact (ap Nat.succ ih).
 Defined.
 
-Definition equal_classes (x y : Q) : HProp := {| HProp.carrier := x = y; HProp.witness := quotient_is_set same x y |}.
+Definition equal_classes (x y : Q) : HProp := HProp.literal {| carrier := x = y; witness := quotient_is_set same x y |}.
 Definition zero_class := class_of Nat.zero.
 Definition residues : Monoid Q :=
   Monoid.make Q (quotient_is_set same) zero_class plus
@@ -466,8 +466,8 @@ Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
     (λ n ↦ @Quotient.cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := read_bit; QuasiInvertibleMap.inverse := λ b ↦ class_of (pick b);
-                     QuasiInvertibleMap.unit := representative; QuasiInvertibleMap.counit := read_pick |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := read_bit; inverse := λ b ↦ class_of (pick b);
+                     unit := representative; counit := read_pick |}.
 End ResidueAlgebra.
 
 Module PushoutMaps.
@@ -505,9 +505,9 @@ Section Span.
   Defined.
 
   Definition mapping_out : (Z → Y) ≃ target_cocones :=
-    quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := restrict; QuasiInvertibleMap.inverse := extend;
-                       QuasiInvertibleMap.unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
-                       QuasiInvertibleMap.counit := restrict_extend |}.
+    quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := restrict; inverse := extend;
+                       unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
+                       counit := restrict_extend |}.
 End Span.
 End PushoutMaps.
 

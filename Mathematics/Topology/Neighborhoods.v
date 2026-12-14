@@ -58,7 +58,7 @@ Defined.
 
 Definition interiors_from_basis {X J} {T : Topology X} {B : J → Subset X}
   (base : is_basis T B) : Interiors T :=
-  {| interior := λ U x ↦ basic_neighborhood B x U;
+  Interiors.literal {| interior := λ U x ↦ basic_neighborhood B x U;
      interior_spec := λ U x ↦ ((basis_neighborhood base x U).2,(basis_neighborhood base x U).1) |}.
 
 Definition local_base_member {X J} {T : Topology X} {x : X} {B : J → Subset X}
@@ -129,7 +129,7 @@ Section System.
 
   Definition topology_of_neighborhoods : Topology X.
   Proof.
-    refine '{| is_open := λ U ↦ forall_hprop (λ x ↦ forall_hprop (λ _ : U x ↦ N x U));
+    refine 'Topology.literal {| is_open := λ U ↦ forall_hprop (λ x ↦ forall_hprop (λ _ : U x ↦ N x U));
       open_full := λ x _ ↦ whole x; open_meet := λ U V u v x a ↦ inter x U V (u x a.1) (v x a.2);
       open_local := _ |}.
     intros U l x a. refine '(local_rec (N x U) _ (l x a)). intros V v b s.
@@ -208,7 +208,7 @@ Proof.
     intros [i [_ s]]. exact (neighborhood_upward s (((c x).2 _).2 (h x i))).
 Defined.
 
-Definition singleton {X} (s : is_set X) (x : X) : Subset X := λ y ↦ {| HProp.carrier := y = x; HProp.witness := s y x |}.
+Definition singleton {X} (s : is_set X) (x : X) : Subset X := λ y ↦ HProp.literal {| carrier := y = x; witness := s y x |}.
 Definition derived_set {X} (s : is_set X) {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
   λ x ↦ closure I (A ∩ complement (singleton s x)) x.
 

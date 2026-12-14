@@ -17,7 +17,7 @@ Definition map_small_eq {A : Type} {B : Type} (f : A → B) {x y : A}
 
 Definition equivalence_from_inverses {A B : Type} (f : A → B) (g : B → A)
   (u : ∏ x, x=g (f x)) (v : ∏ y, f (g y)=y) : A ≃ B :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := g; QuasiInvertibleMap.unit := u; QuasiInvertibleMap.counit := v |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := f; inverse := g; unit := u; counit := v |}.
 
 (** Unary and binary representations of a natural number. The digit reader
     uses only constructors and arithmetic; the identification belongs here. *)
@@ -161,7 +161,7 @@ Proof.
 Defined.
 
 Definition finite_decides_equality {A : Type} (f : is_finite A) : equality_decision A :=
-  λ x y ↦ PropTrunc_rec (HProp.witness (decidability_prop {| HProp.carrier := x=y; HProp.witness := finite_is_set f x y |}))
+  λ x y ↦ PropTrunc_rec (HProp.witness (decidability_prop HProp.literal {| carrier := x=y; witness := finite_is_set f x y |}))
     (λ w ↦ enumeration_decides_equality w x y) f.
 
 Definition choose_if {P A : Type} (d : decidable P) (yes no : A) : A :=
@@ -192,8 +192,8 @@ Section Transposition.
       + intro k. exact (ap exchange (exchange_fixed x h k) · exchange_fixed x h k)%_eq.
   Defined.
   Definition transposition : A ≃ A := quasi_invertible_map_to_equiv
-    {| QuasiInvertibleMap.map := exchange; QuasiInvertibleMap.inverse := exchange; QuasiInvertibleMap.unit := λ x ↦ (exchange_twice x)⁻¹%_eq;
-       QuasiInvertibleMap.counit := exchange_twice |}.
+    QuasiInvertibleMap.literal {| map := exchange; inverse := exchange; unit := λ x ↦ (exchange_twice x)⁻¹%_eq;
+       counit := exchange_twice |}.
 End Transposition.
 
 Definition injective {A B} (f : A → B) := ∏ x y, f x=f y → x=y.
@@ -474,7 +474,7 @@ Definition finite_surjective_image {A : Type} {B : Type} (f : A → B) (surj : s
 Proof.
   refine '(PropTrunc_rec prop_trunc_is_prop _ fa). intro w.
   pose (s := select_preimage w f surj d).
-  pose (P := λ a ↦ {| HProp.carrier := (s (f a)).1=a; HProp.witness := finite_is_set fa _ _ |}).
+  pose (P := λ a ↦ HProp.literal {| carrier := (s (f a)).1=a; witness := finite_is_set fa _ _ |}).
   pose (t := finite_subset fa P (λ a ↦ finite_decides_equality fa _ _)).
   refine '(finite_equiv _ t).
   apply (equivalence_from_inverses (λ u : ∑ a, P a ↦ f u.1)
@@ -488,7 +488,7 @@ Section FiniteQuotient.
     (laws : EquivalenceRelation.relation_pred (λ x y ↦ HProp.carrier (R x y))) (d : ∏ x y, decidable (R x y)).
   Local Notation Q := (SetQuotient (λ x y ↦ HProp.carrier (R x y))).
   Definition quotient_decides_equality : equality_decision Q :=
-    quotient_ind_prop2 (λ x y ↦ decidability_prop {| HProp.carrier := x=y; HProp.witness := quotient_is_set _ x y |})
+    quotient_ind_prop2 (λ x y ↦ decidability_prop HProp.literal {| carrier := x=y; witness := quotient_is_set _ x y |})
       (λ a b ↦ decide_along (quotient_effective R laws a b).2 (quotient_effective R laws a b).1 (d a b)).
   Definition finite_quotient (f : is_finite A) : is_finite Q :=
     finite_surjective_image quot (quotient_surjective _) f quotient_decides_equality.
@@ -572,7 +572,7 @@ Section LeftCosets.
   Local Notation Hs := (subgroup_carrier H).
   Local Infix "⋆" := (Group.multiply G) (at level 50, left associativity).
   Definition coset_relation (x y : G) : HProp.
-  Proof. refine '{| HProp.carrier := ∑ h : Hs, x ⋆ h.1=y; HProp.witness := _ |}.
+  Proof. refine 'HProp.literal {| carrier := ∑ h : Hs, x ⋆ h.1=y; witness := _ |}.
     intros u v. apply (subtype_eq (λ _ ↦ Group.carrier_set G _ _)).
     apply (subtype_eq (λ a ↦ HProp.witness (Subgroup.member H a))).
     exact (group_cancel_left G x _ _ (u.2 · v.2⁻¹)%_eq).
@@ -762,8 +762,8 @@ Definition le_transitive {a b c : ℕ} (h : nat_le a b) (k : nat_le b c) : nat_l
 Definition first_unique (P : ℕ → HProp) : is_prop (∑ n, first_witness (λ k ↦ HProp.carrier (P k)) n).
 Proof.
   intros [a [p ha]] [b [q hb]].
-  apply (subtype_eq (λ n ↦ HProp.witness (and (P n) {| HProp.carrier := _;
-    HProp.witness := forall_prop (λ i ↦ forall_prop (λ _ ↦ HProp.witness (negation_prop (P i)))) |}))).
+  apply (subtype_eq (λ n ↦ HProp.witness (and (P n) HProp.literal {| carrier := _;
+    witness := forall_prop (λ i ↦ forall_prop (λ _ ↦ HProp.witness (negation_prop (P i)))) |}))).
   elim (compare_gap a b) using Sum.Sum_rect.
   - intro h. elim (le_cases h) using Sum.Sum_rect. exact (id _).
     intro lt. exact (disprove (hb a lt p)).
@@ -794,7 +794,7 @@ Section Periods.
   Defined.
   Definition least_return (g : group_is_finite G) : ∑ k, first_witness returns k.
   Proof.
-    refine '(PropTrunc_rec (first_unique (λ i ↦ {| HProp.carrier := returns i; HProp.witness := Group.carrier_set G _ _ |})) _ g).
+    refine '(PropTrunc_rec (first_unique (λ i ↦ HProp.literal {| carrier := returns i; witness := Group.carrier_set G _ _ |})) _ g).
     intros [n a]. elim (first_below returns (λ i ↦ finite_decides_equality g _ _) n) using Sum.Sum_rect.
     - intro w. exact (w.1,w.2.2).
     - intro none. apply disprove. apply (lt_irreflexive n).
@@ -947,7 +947,7 @@ Definition multiple_is_prop (m a : Integer) (nz : unequal m (of_nat 0)) : is_pro
 Proof. intros u v. apply (subtype_eq (λ k ↦ integer_set _ _)).
   exact (integer_cancel m nz _ _ (u.2⁻¹ · v.2)%_eq). Defined.
 Definition congruence_prop m (nz : unequal m 0) a b : HProp :=
-  {| HProp.carrier := modular_congruence m a b; HProp.witness := multiple_is_prop _ _ (nonzero_embedding nz) |}.
+  HProp.literal {| carrier := modular_congruence m a b; witness := multiple_is_prop _ _ (nonzero_embedding nz) |}.
 Definition congruence_laws m : EquivalenceRelation.relation_pred (modular_congruence m) :=
   (modular_refl m, (modular_sym m, modular_trans m)).
 Definition Residue (m : ℕ) : Set := SetQuotient (modular_congruence m).
@@ -992,11 +992,11 @@ Section QuotientRing.
   Local Notation Q := (Residue m).
   Local Notation q := (residue m).
   Local Definition law1 (f g : Q → Q) (p : ∏ x, f (q x)=g (q x)) : ∏ x, f x=g x :=
-    quotient_ind_prop (λ x ↦ {| HProp.carrier := _; HProp.witness := quotient_is_set _ (f x) (g x) |}) p.
+    quotient_ind_prop (λ x ↦ HProp.literal {| carrier := _; witness := quotient_is_set _ (f x) (g x) |}) p.
   Local Definition law2 (f g : Q → Q → Q) (p : ∏ x y, f (q x) (q y)=g (q x) (q y)) : ∏ x y, f x y=g x y :=
-    quotient_ind_prop2 (λ x y ↦ {| HProp.carrier := _; HProp.witness := quotient_is_set _ (f x y) (g x y) |}) p.
+    quotient_ind_prop2 (λ x y ↦ HProp.literal {| carrier := _; witness := quotient_is_set _ (f x y) (g x y) |}) p.
   Local Definition law3 (f g : Q → Q → Q → Q) (p : ∏ x y z, f (q x) (q y) (q z)=g (q x) (q y) (q z)) :
-    ∏ x y z, f x y z=g x y z := quotient_ind_prop3 (λ x y z ↦ {| HProp.carrier := _; HProp.witness := quotient_is_set _ (f x y z) (g x y z) |}) p.
+    ∏ x y z, f x y z=g x y z := quotient_ind_prop3 (λ x y z ↦ HProp.literal {| carrier := _; witness := quotient_is_set _ (f x y z) (g x y z) |}) p.
 End QuotientRing.
 (* Residue m fixes a concrete quotient in Set. Share its ring laws across uses
    so that comparing two units does not expand independently instantiated laws. *)
@@ -1063,7 +1063,7 @@ Section Remainders.
   Definition residue_fin_equiv : Residue m ≃ Fin m.
   Proof.
     apply (equivalence_from_inverses residue_index (λ i ↦ residue m (of_nat (fin_value i)))).
-    - refine '(quotient_ind_prop (λ z ↦ {| HProp.carrier := z=residue m (of_nat (fin_value (residue_index z))); HProp.witness := quotient_is_set _ _ _ |}) _).
+    - refine '(quotient_ind_prop (λ z ↦ HProp.literal {| carrier := z=residue m (of_nat (fin_value (residue_index z))); witness := quotient_is_set _ _ _ |}) _).
       intro a. pose (v := standard_remainder a).
       exact (Quotient.cocone v.2.2 · ap (λ k ↦ residue m (of_nat k)) (bounded_value _ _ v.2.1)⁻¹%_eq)%_eq.
     - intro i. pose (v := standard_remainder (of_nat (fin_value i))). apply fin_value_injective.
@@ -1149,7 +1149,7 @@ Section RingLaws.
   Definition unit_value (u : Units) : R := u.1.
   Definition units_group : Group.
   Proof.
-    refine '(Group.Build_Group Units (subtype_is_set (CommutativeRing.carrier_set R) (λ x ↦ {| HProp.carrier := _; HProp.witness := unit_is_prop x |}))
+    refine '(Group.Build_Group Units (subtype_is_set (CommutativeRing.carrier_set R) (λ x ↦ HProp.literal {| carrier := _; witness := unit_is_prop x |}))
       (1,one_unit R) (λ u v ↦ (u.1 ⊠ v.1,ring_unit_product u.2 v.2))
       (λ u ↦ (u.2.1,(u.1,(u.2.2 · CommutativeRing.mul_comm R _ _)%_eq))) _ _ _ _ _).
     - intros u v w. apply (subtype_eq unit_is_prop). apply (CommutativeRing.mul_assoc R).
@@ -1164,10 +1164,10 @@ Section RingLaws.
     intros k ih. exact (ap (CommutativeRing.mul R u.1) ih).
   Defined.
   Definition decide_unit (f : is_finite (CommutativeRing.carrier R)) (a : R) : decidable (unit R a) :=
-    PropTrunc_rec (HProp.witness (decidability_prop {| HProp.carrier := _; HProp.witness := unit_is_prop a |}))
+    PropTrunc_rec (HProp.witness (decidability_prop HProp.literal {| carrier := _; witness := unit_is_prop a |}))
       (λ w ↦ search_enumeration w (λ b ↦ 1=a ⊠ b) (λ b ↦ finite_decides_equality f _ _)) f.
   Definition finite_units (f : is_finite (CommutativeRing.carrier R)) : group_is_finite units_group :=
-    finite_subset f (λ x ↦ {| HProp.carrier := _; HProp.witness := unit_is_prop x |}) (decide_unit f).
+    finite_subset f (λ x ↦ HProp.literal {| carrier := _; witness := unit_is_prop x |}) (decide_unit f).
   Definition unit_power_cardinal (f : is_finite (CommutativeRing.carrier R)) (a : R) (u : unit R a) :
     ring_power R a (cardinal (finite_units f))=1 :=
     ((unit_value_power (a,u) _)⁻¹ · ap unit_value (finite_group_power units_group (a,u) (finite_units f)))%_eq.
@@ -1257,8 +1257,8 @@ Proof.
   apply Field.Build_Field.
   - intro h. apply (succ_ne_zero (n:=0)). refine '(bounded_residue_unique p 1 0 pr.1 _ ((residue_effective p nz _ _).1 h)).
     exact (Nat.succ pr.1.1,pr.1.2).
-  - refine '(quotient_ind_prop (λ z ↦ {| HProp.carrier := unequal z (residue p (of_nat 0)) → unit (residue_ring p) z;
-      HProp.witness := forall_prop (λ _ ↦ unit_is_prop (residue_ring p) z) |}) _).
+  - refine '(quotient_ind_prop (λ z ↦ HProp.literal {| carrier := unequal z (residue p (of_nat 0)) → unit (residue_ring p) z;
+      witness := forall_prop (λ _ ↦ unit_is_prop (residue_ring p) z) |}) _).
     intros a h. apply (residue_unit_coprime p nz a).2.
     apply (prime_coprime p pr a). intro d. exact (h ((mod_zero_iff p nz a).2 d)).
 Defined.
@@ -1383,12 +1383,12 @@ Definition residue_reduction_hom {m n} (d : natural_divides m n) :
 Proof.
   pose (f := residue_reduction d).
   refine '(@RingHom.Build_RingHom (residue_ring n) (residue_ring m) f (refl _) (refl _) _ _ _).
-  - exact (quotient_ind_prop2 (λ x y ↦ {| HProp.carrier := f (residue_add n x y) = residue_add m (f x) (f y);
-      HProp.witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
-  - exact (quotient_ind_prop (λ x ↦ {| HProp.carrier := f (residue_neg n x) = residue_neg m (f x);
-      HProp.witness := quotient_is_set _ _ _ |}) (λ _ ↦ refl _)).
-  - exact (quotient_ind_prop2 (λ x y ↦ {| HProp.carrier := f (residue_mul n x y) = residue_mul m (f x) (f y);
-      HProp.witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
+  - exact (quotient_ind_prop2 (λ x y ↦ HProp.literal {| carrier := f (residue_add n x y) = residue_add m (f x) (f y);
+      witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
+  - exact (quotient_ind_prop (λ x ↦ HProp.literal {| carrier := f (residue_neg n x) = residue_neg m (f x);
+      witness := quotient_is_set _ _ _ |}) (λ _ ↦ refl _)).
+  - exact (quotient_ind_prop2 (λ x y ↦ HProp.literal {| carrier := f (residue_mul n x y) = residue_mul m (f x) (f y);
+      witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
 Defined.
 
 Definition residue_remainder m n q r (division : n = r + m*q) :

@@ -160,8 +160,8 @@ Defined.
 Definition product_map_equiv {A B C D : Type} (e : A ≃ C) (d : B ≃ D) : (A × B) ≃ (C × D).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s ↦ (e s.1, d s.2); QuasiInvertibleMap.inverse := λ s ↦ (Equiv.inverse e s.1, Equiv.inverse d s.2);
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ s ↦ (e s.1, d s.2); inverse := λ s ↦ (Equiv.inverse e s.1, Equiv.inverse d s.2);
+             unit := _; counit := _ |}.
   - intro s.
     elim s using Sig.Sig_rect.
     intros x y.
@@ -177,14 +177,14 @@ Definition product_map_iff {A B C D} (d : A ↔ C) (e : B ↔ D) :
 
 Definition prod_swap_equiv (A B : Type) : (A × B) ≃ (B × A).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s : A × B ↦ @Sig.pair B (λ _ ↦ A) s.2 s.1; QuasiInvertibleMap.inverse := λ t : B × A ↦ @Sig.pair A (λ _ ↦ B) t.2 t.1;
-  QuasiInvertibleMap.unit := sigma_eta; QuasiInvertibleMap.counit := λ s ↦ (sigma_eta s)⁻¹%_eq |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ s : A × B ↦ @Sig.pair B (λ _ ↦ A) s.2 s.1; inverse := λ t : B × A ↦ @Sig.pair A (λ _ ↦ B) t.2 t.1;
+  unit := sigma_eta; counit := λ s ↦ (sigma_eta s)⁻¹%_eq |}.
 Defined.
 
 Definition prod_empty_r (A : Type) : (A × 0) ≃ 0.
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := @Sig.pr2 A (λ _ ↦ 0);
-  QuasiInvertibleMap.inverse := λ z ↦ match z with end; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := @Sig.pr2 A (λ _ ↦ 0);
+  inverse := λ z ↦ match z with end; unit := _; counit := _ |}.
   - intros [a z]. elim z using Zero_rect.
   - intro z. elim z using Zero_rect.
 Defined.
@@ -193,8 +193,8 @@ Definition prod_empty_l (A : Type) : (0 × A) ≃ 0 := equiv_compose (prod_swap_
 
 Definition prod_unit_r (A : Type) : (A × 1) ≃ A.
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := Sig.pr1; QuasiInvertibleMap.inverse := λ a ↦ (a,One.pt);
-  QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ a ↦ refl a |}. intros [a u]. elim u using One.One_rect. exact (refl _).
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := Sig.pr1; inverse := λ a ↦ (a,One.pt);
+  unit := _; counit := λ a ↦ refl a |}. intros [a u]. elim u using One.One_rect. exact (refl _).
 Defined.
 
 Definition prod_unit_l (A : Type) : (1 × A) ≃ A := equiv_compose (prod_swap_equiv _ _) (prod_unit_r A).
@@ -221,12 +221,12 @@ Definition fiber_product_map {A B C D} (f : A → C) (g : B → D) (y : C × D) 
   Fiber.Fiber (product_map f g) y ≃ (Fiber.Fiber f y.1 × Fiber.Fiber g y.2).
 Proof.
   elim y using Sig.Sig_rect. intros c d. equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ s : Fiber.Fiber (product_map f g) (c,d) ↦
+  refine 'QuasiInvertibleMap.literal {| map := λ s : Fiber.Fiber (product_map f g) (c,d) ↦
     ({| Fiber.point := (Fiber.point s).1; Fiber.eq := ap Sig.pr1 (Fiber.eq s) |},
      {| Fiber.point := (Fiber.point s).2; Fiber.eq := ap (@Sig.pr2 C (λ _ ↦ D)) (Fiber.eq s) |});
-    QuasiInvertibleMap.inverse := λ s : Fiber.Fiber f c × Fiber.Fiber g d ↦
+    inverse := λ s : Fiber.Fiber f c × Fiber.Fiber g d ↦
       {| Fiber.point := (Fiber.point s.1, Fiber.point s.2); Fiber.eq := pair_eq (Fiber.eq s.1) (Fiber.eq s.2) |};
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+    unit := _; counit := _ |}.
   - intros [[a b] p]. cbn in p. apply (Equiv.inverse (Fiber.eq_equiv _ _)).
     refine '(@Sig.pair _ _ (refl _) _). cbn.
     exact (Eq.unit _ · pair_eq_eta p)%_eq.

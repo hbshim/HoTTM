@@ -7,8 +7,8 @@ Section Quotient.
   Definition quot (a : A) : SetQuotient := str (@FreeEqGrpdRel.obj A R a).
   (* The leg quot and its compatibility on each relation witness form
      the canonical cocone for maps into sets. *)
-  Definition cocone {a b : A} (r : EndoRelatedPair.pred A R a b) : quot a = quot b :=
-    ap (@str G) (FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)).
+  Definition cocone {a b : A} (r : EndoRelatedPair.pred R a b) : quot a = quot b :=
+    ap (@str G) (FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)).
   Definition quotient_is_set : is_set SetQuotient := set_trunc_is_set.
 
   Section Elimination.
@@ -19,7 +19,7 @@ Section Quotient.
     Proof.
       refine '(SetTrunc_rect P hP (@FreeEqGrpdRel_rect A R (λ x ↦ P (str x)) f _)).
       intro edge. elim edge. intros a b r.
-      pose (p := FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)).
+      pose (p := FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)).
       exact (Equiv.inverse (lift_reindex_equiv (@str G) P p) (respect a b r)).
     Defined.
     Definition rect_beta_quot a : rect (quot a) = f a := refl _.
@@ -60,7 +60,7 @@ Proof.
   pose (row := λ a ↦ rec R B hB (f a) (right a)).
   refine '(rec R _ (forall_is_set (λ _ ↦ hB)) row _).
   intros a b r. refine '(funext_equiv _ _ _). intro z.
-  refine '(quotient_ind_prop (λ t ↦ {| HProp.carrier := row a t = row b t; HProp.witness := hB _ _ |}) _ z).
+  refine '(quotient_ind_prop (λ t ↦ HProp.literal {| carrier := row a t = row b t; witness := hB _ _ |}) _ z).
   exact (left a b r).
 Defined.
 
@@ -68,13 +68,13 @@ Definition maps_equiv {A B : Type} {R : EndoRelation A} (h : is_set B) :
   (SetQuotient R → B) ≃ (∑ f : A → B, ∏ a b, R a b → f a = f b).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ g ↦ @Sig.pair _ (λ f : A → B ↦ ∏ a b, R a b → f a=f b)
+  refine 'QuasiInvertibleMap.literal {| map := λ g ↦ @Sig.pair _ (λ f : A → B ↦ ∏ a b, R a b → f a=f b)
       (λ a ↦ g (quot a)) (λ a b r ↦ ap g (cocone r));
-    QuasiInvertibleMap.inverse := λ s ↦ rec R B h s.1 s.2;
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+    inverse := λ s ↦ rec R B h s.1 s.2;
+    unit := _; counit := _ |}.
   - intro g. refine '(funext_equiv _ _ _). intro z.
-    refine '(quotient_ind_prop (λ t ↦ {| HProp.carrier := g t = rec R B h
-      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (cocone r)) t; HProp.witness := h _ _ |}) (λ _ ↦ refl _) z).
+    refine '(quotient_ind_prop (λ t ↦ HProp.literal {| carrier := g t = rec R B h
+      (λ a ↦ g (quot a)) (λ a b r ↦ ap g (cocone r)) t; witness := h _ _ |}) (λ _ ↦ refl _) z).
   - intros [f d]. apply (Equiv.inverse (sigma_eq_equiv _ _)).
     refine '(@Sig.pair _ _ (refl _) _).
     refine '(funext_equiv _ _ _). intro a.
@@ -103,7 +103,7 @@ Proof.
     (λ a a' r ↦ l a a' b r)).
   intro x. refine '(rect R (P x) (h x) (λ b ↦ row b x) _).
   intros b c r. revert x. refine '(quotient_ind_prop
-    (λ z ↦ {| HProp.carrier := Sig.lift (P z) (cocone r) (row b z) (row c z); HProp.witness := h z _ _ _ |}) _).
+    (λ z ↦ HProp.literal {| carrier := Sig.lift (P z) (cocone r) (row b z) (row c z); witness := h z _ _ _ |}) _).
   exact (λ a ↦ k a b c r).
 Defined.
 Definition quotient_map {A B : Type} (R : EndoRelation A) (S : EndoRelation B)
@@ -111,12 +111,12 @@ Definition quotient_map {A B : Type} (R : EndoRelation A) (S : EndoRelation B)
   rec R _ (quotient_is_set S) (λ x ↦ quot (f x)) (λ a b r ↦ cocone (h a b r)).
 Definition quotient_map_id {A : Type} (R : EndoRelation A) :
   quotient_map R R (id A) (λ a b ↦ id (R a b)) ∼ id (SetQuotient R) :=
-  quotient_ind_prop (λ z ↦ {| HProp.carrier := _ = z; HProp.witness := quotient_is_set R _ _ |}) (λ _ ↦ refl _).
+  quotient_ind_prop (λ z ↦ HProp.literal {| carrier := _ = z; witness := quotient_is_set R _ _ |}) (λ _ ↦ refl _).
 Definition quotient_map_compose {A B C} (R : EndoRelation A) (S : EndoRelation B) (T : EndoRelation C)
   (f : A → B) (d : ∏ x y, R x y → S (f x) (f y))
   (g : B → C) (e : ∏ x y, S x y → T (g x) (g y)) :
   quotient_map R T (g ∘ f) (λ x y ↦ e _ _ ∘ d x y) ∼ quotient_map S T g e ∘ quotient_map R S f d.
-Proof. refine '(quotient_ind_prop (λ z ↦ {| HProp.carrier := _ = _; HProp.witness := quotient_is_set T _ _ |}) (λ _ ↦ refl _)). Defined.
+Proof. refine '(quotient_ind_prop (λ z ↦ HProp.literal {| carrier := _ = _; witness := quotient_is_set T _ _ |}) (λ _ ↦ refl _)). Defined.
 
 Definition quotient_equiv {A B} (R : EndoRelation A) (S : EndoRelation B) (e : A ≃ B)
   (d : ∏ a b, R a b ↔ S (e a) (e b)) : SetQuotient R ≃ SetQuotient S.
@@ -126,10 +126,10 @@ Proof.
     pose (at_source := transport (λ u ↦ S u y) (Equiv.counit e x)⁻¹%_eq r).
     pose (at_target := transport (λ v ↦ S (e (Equiv.inverse e x)) v) (Equiv.counit e y)⁻¹%_eq at_source).
     exact ((d (Equiv.inverse e x) (Equiv.inverse e y)).2 at_target). }
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := quotient_map R S (Equiv.map e) (λ a b ↦ (d a b).1);
-    QuasiInvertibleMap.inverse := quotient_map S R (Equiv.inverse e) back; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
-  - refine '(quotient_ind_prop (λ z ↦ {| HProp.carrier := _=_; HProp.witness := quotient_is_set R _ _ |}) _).
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := quotient_map R S (Equiv.map e) (λ a b ↦ (d a b).1);
+    inverse := quotient_map S R (Equiv.inverse e) back; unit := _; counit := _ |}.
+  - refine '(quotient_ind_prop (λ z ↦ HProp.literal {| carrier := _=_; witness := quotient_is_set R _ _ |}) _).
     exact (λ a ↦ ap (@quot A R) (Equiv.unit e a)).
-  - refine '(quotient_ind_prop (λ z ↦ {| HProp.carrier := _=_; HProp.witness := quotient_is_set S _ _ |}) _).
+  - refine '(quotient_ind_prop (λ z ↦ HProp.literal {| carrier := _=_; witness := quotient_is_set S _ _ |}) _).
     exact (λ b ↦ ap (@quot B S) (Equiv.counit e b)).
 Defined.

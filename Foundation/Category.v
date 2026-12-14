@@ -12,10 +12,6 @@ Prod Inductive Isomorphism (C : Category) (x y : C) := {
   left_inverse : Category.compose C inverse map = Category.identity C x;
   right_inverse : Category.compose C map inverse = Category.identity C y
 }.
-Arguments Isomorphism.map {C x y} _.
-Arguments Isomorphism.inverse {C x y} _.
-Arguments Isomorphism.left_inverse {C x y} _.
-Arguments Isomorphism.right_inverse {C x y} _.
 
 Section Isomorphisms.
   Context {C : Category}.
@@ -24,12 +20,12 @@ Section Isomorphisms.
   Local Open Scope category_scope.
 
   Definition identity_isomorphism (x : C) : Isomorphism C x x :=
-    {| Isomorphism.map := Category.identity C x; Isomorphism.inverse := Category.identity C x;
-       Isomorphism.left_inverse := Category.left_unit C _; Isomorphism.right_inverse := Category.left_unit C _ |}.
+    Isomorphism.literal {| map := Category.identity C x; inverse := Category.identity C x;
+       left_inverse := Category.left_unit C _; right_inverse := Category.left_unit C _ |}.
 
   Definition inverse_isomorphism {x y} (i : Isomorphism C x y) : Isomorphism C y x :=
-    {| Isomorphism.map := Isomorphism.inverse i; Isomorphism.inverse := Isomorphism.map i;
-       Isomorphism.left_inverse := Isomorphism.right_inverse i; Isomorphism.right_inverse := Isomorphism.left_inverse i |}.
+    Isomorphism.literal {| map := Isomorphism.inverse i; inverse := Isomorphism.map i;
+       left_inverse := Isomorphism.right_inverse i; right_inverse := Isomorphism.left_inverse i |}.
 
   (** A left inverse and a right inverse of the same arrow agree. *)
   Theorem inverses_agree {x y : C} (f : Hom x y) (l r : Hom y x)
@@ -58,8 +54,8 @@ Section Isomorphisms.
   Definition compose_isomorphism {x y z} (j : Isomorphism C y z) (i : Isomorphism C x y) :
     Isomorphism C x z.
   Proof.
-    refine '{| Isomorphism.map := Isomorphism.map j ∘ Isomorphism.map i;
-      Isomorphism.inverse := Isomorphism.inverse i ∘ Isomorphism.inverse j |}.
+    refine 'Isomorphism.literal {| map := Isomorphism.map j ∘ Isomorphism.map i;
+      inverse := Isomorphism.inverse i ∘ Isomorphism.inverse j |}.
     - rewrite (Category.assoc C). rewrite <- (Category.assoc C (Isomorphism.inverse j)).
       rewrite (Isomorphism.left_inverse j). rewrite (Category.left_unit C).
       exact (Isomorphism.left_inverse i).
@@ -74,10 +70,10 @@ End Isomorphisms.
 
 Definition functor_isomorphism {C D : Category} (F : Functor C D) {x y} (i : Isomorphism C x y) :
   Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj F y) :=
-  {| Isomorphism.map := QuiverMorphism.hom F (Isomorphism.map i);
-     Isomorphism.inverse := QuiverMorphism.hom F (Isomorphism.inverse i);
-     Isomorphism.left_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.left_inverse i) · Functor.identity F x)%_eq;
-     Isomorphism.right_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.right_inverse i) · Functor.identity F y)%_eq |}.
+  Isomorphism.literal {| map := QuiverMorphism.hom F (Isomorphism.map i);
+     inverse := QuiverMorphism.hom F (Isomorphism.inverse i);
+     left_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.left_inverse i) · Functor.identity F x)%_eq;
+     right_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.right_inverse i) · Functor.identity F y)%_eq |}.
 
 (** The comparison must be the canonical one. Object sethood is a separate condition. *)
 Definition categorically_univalent (C : Category) := ∏ x y : C, is_equiv (@eq_to_iso C x y).
@@ -117,7 +113,7 @@ Section FunctorCategory.
   Definition functor_category : Category.
   Proof.
     refine '(@Category.Build_Category
-      {| IndexedQuiver.obj := Functor C D; IndexedQuiver.hom := NaturalTransformation |}
+      IndexedQuiver.literal {| obj := Functor C D; hom := NaturalTransformation |}
       (λ F ↦ Transformation.identity F) (λ F G K b a ↦ Transformation.compose b a) _ _ _).
     - intros F G a. apply transformation_ext. intro x. apply Category.left_unit.
     - intros F G a. apply transformation_ext. intro x. apply Category.right_unit.
@@ -131,10 +127,10 @@ Definition NaturalIsomorphism {C D : Category} (sets : has_hom_sets D) (F G : Fu
 
 Definition component_isomorphism {C D : Category} {sets : has_hom_sets D} {F G : Functor C D}
   (i : NaturalIsomorphism sets F G) (x : C) : Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj G x) :=
-  {| Isomorphism.map := NaturalTransformation.component (Isomorphism.map i) x;
-     Isomorphism.inverse := NaturalTransformation.component (Isomorphism.inverse i) x;
-     Isomorphism.left_inverse := ap (λ a ↦ NaturalTransformation.component a x) (Isomorphism.left_inverse i);
-     Isomorphism.right_inverse := ap (λ a ↦ NaturalTransformation.component a x) (Isomorphism.right_inverse i) |}.
+  Isomorphism.literal {| map := NaturalTransformation.component (Isomorphism.map i) x;
+     inverse := NaturalTransformation.component (Isomorphism.inverse i) x;
+     left_inverse := ap (λ a ↦ NaturalTransformation.component a x) (Isomorphism.left_inverse i);
+     right_inverse := ap (λ a ↦ NaturalTransformation.component a x) (Isomorphism.right_inverse i) |}.
 
 (** The inverse squares follow by multiplying a naturality square by the
     two component inverses. This also constructs the natural inverse. *)
@@ -160,8 +156,8 @@ Defined.
 Definition product_category (C D : Category) : Category.
 Proof.
   refine '(@Category.Build_Category
-    {| IndexedQuiver.obj := C × D;
-       IndexedQuiver.hom := λ x y : C × D ↦ IndexedQuiver.hom C x.1 y.1 × IndexedQuiver.hom D x.2 y.2 |}
+    IndexedQuiver.literal {| obj := C × D;
+       hom := λ x y : C × D ↦ IndexedQuiver.hom C x.1 y.1 × IndexedQuiver.hom D x.2 y.2 |}
     (λ x ↦ (Category.identity C x.1, Category.identity D x.2))
     (λ x y z g f ↦ (Category.compose C g.1 f.1, Category.compose D g.2 f.2)) _ _ _).
   - intros x y [f g]. cbn. rewrite (Category.left_unit C f). rewrite (Category.left_unit D g). exact (refl _).
@@ -184,9 +180,6 @@ Prod Inductive CategoryEquivalence (C D : Category) := {
   hom_equivalence : fully_faithful functor;
   representative : ∏ y : D, ∑ x : C, Isomorphism D (QuiverMorphism.obj functor x) y
 }.
-Arguments CategoryEquivalence.functor {C D} _.
-Arguments CategoryEquivalence.hom_equivalence {C D} _ _ _.
-Arguments CategoryEquivalence.representative {C D} _ _.
 
 Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEquivalence C D) :
   essentially_surjective (CategoryEquivalence.functor e) := λ y ↦ ptr (CategoryEquivalence.representative e y).
@@ -199,14 +192,12 @@ Prod Inductive TerminalObject (C : Category) := {
   obj : C;
   witness : is_terminal C obj
 }.
-Arguments TerminalObject.obj {C} _.
-Arguments TerminalObject.witness {C} _ _.
 
 Definition terminal_isomorphism {C : Category} {s t : C} (hs : is_terminal C s) (ht : is_terminal C t) :
   Isomorphism C s t :=
-  {| Isomorphism.map := (ht s).1; Isomorphism.inverse := (hs t).1;
-     Isomorphism.left_inverse := (((hs s).2 _)⁻¹ · (hs s).2 (Category.identity C s))%_eq;
-     Isomorphism.right_inverse := (((ht t).2 _)⁻¹ · (ht t).2 (Category.identity C t))%_eq |}.
+  Isomorphism.literal {| map := (ht s).1; inverse := (hs t).1;
+     left_inverse := (((hs s).2 _)⁻¹ · (hs s).2 (Category.identity C s))%_eq;
+     right_inverse := (((ht t).2 _)⁻¹ · (ht t).2 (Category.identity C t))%_eq |}.
 
 Theorem terminal_objects_form_prop {C : Category} (u : categorically_univalent C) : is_prop (TerminalObject C).
 Proof.

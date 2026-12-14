@@ -76,10 +76,6 @@ Prod Inductive QuasiInvertibleMap (A B : Type) := {
   unit : Homotopy.unit map inverse;
   counit : Homotopy.counit map inverse
 }.
-Arguments QuasiInvertibleMap.map {A B} _.
-Arguments QuasiInvertibleMap.inverse {A B} _.
-Arguments QuasiInvertibleMap.unit {A B} _.
-Arguments QuasiInvertibleMap.counit {A B} _.
 
 Prod Inductive SplitMono (A B : Type) := {
   map : A → B;
@@ -87,9 +83,6 @@ Prod Inductive SplitMono (A B : Type) := {
   unit : Homotopy.unit map inverse
 }.
 Export SplitMono (Build_SplitMono, SplitMono_rect, SplitMono_rec, SplitMono_ind, SplitMono_sind).
-Arguments SplitMono.map {A B} _.
-Arguments SplitMono.inverse {A B} _.
-Arguments SplitMono.unit {A B} _.
 
 Prod Inductive SplitEpi (A B : Type) := {
   map : A → B;
@@ -97,9 +90,6 @@ Prod Inductive SplitEpi (A B : Type) := {
   counit : Homotopy.counit map inverse
 }.
 Export SplitEpi (Build_SplitEpi, SplitEpi_rect, SplitEpi_rec, SplitEpi_ind, SplitEpi_sind).
-Arguments SplitEpi.map {A B} _.
-Arguments SplitEpi.inverse {A B} _.
-Arguments SplitEpi.counit {A B} _.
 
 Section InverseBundles.
   Context {A B : Type}.
@@ -108,8 +98,8 @@ Section InverseBundles.
     {| QuasiInverse.inverse := QuasiInvertibleMap.inverse m; QuasiInverse.unit := QuasiInvertibleMap.unit m; QuasiInverse.counit := QuasiInvertibleMap.counit m |}.
 
   Definition quasi_invertible_map_of_quasi_inverse (f : A → B) (q : QuasiInverse f) : QuasiInvertibleMap A B :=
-    {| QuasiInvertibleMap.map := f; QuasiInvertibleMap.inverse := @QuasiInverse.inverse _ _ f q;
-       QuasiInvertibleMap.unit := QuasiInverse.unit f q; QuasiInvertibleMap.counit := QuasiInverse.counit f q |}.
+    QuasiInvertibleMap.literal {| map := f; inverse := @QuasiInverse.inverse _ _ f q;
+       unit := QuasiInverse.unit f q; counit := QuasiInverse.counit f q |}.
 
   Definition quasi_invertible_map_to_sigma (m : QuasiInvertibleMap A B) : ∑ f : A → B, QuasiInverse f :=
     (QuasiInvertibleMap.map m, quasi_invertible_map_quasi_inverse m).
@@ -132,21 +122,21 @@ Section InverseBundles.
     {| LeftInverse.inverse := SplitMono.inverse m; LeftInverse.unit := SplitMono.unit m |}.
 
   Definition split_mono_of_left_inverse (f : A → B) (l : LeftInverse f) : SplitMono A B :=
-    {| SplitMono.map := f; SplitMono.inverse := @LeftInverse.inverse _ _ f l; SplitMono.unit := LeftInverse.unit f l |}.
+    SplitMono.literal {| map := f; inverse := @LeftInverse.inverse _ _ f l; unit := LeftInverse.unit f l |}.
 
   Definition split_epi_right_inverse (e : SplitEpi A B) : RightInverse (SplitEpi.map e) :=
     {| RightInverse.inverse := SplitEpi.inverse e; RightInverse.counit := SplitEpi.counit e |}.
 
   Definition split_epi_of_right_inverse (f : A → B) (r : RightInverse f) : SplitEpi A B :=
-    {| SplitEpi.map := f; SplitEpi.inverse := @RightInverse.inverse _ _ f r; SplitEpi.counit := RightInverse.counit f r |}.
+    SplitEpi.literal {| map := f; inverse := @RightInverse.inverse _ _ f r; counit := RightInverse.counit f r |}.
 
   Definition split_mono_to_epi (m : SplitMono A B) : SplitEpi B A :=
-    {| SplitEpi.map := SplitMono.inverse m; SplitEpi.inverse := SplitMono.map m;
-       SplitEpi.counit := λ a ↦ (SplitMono.unit m a)⁻¹%_eq |}.
+    SplitEpi.literal {| map := SplitMono.inverse m; inverse := SplitMono.map m;
+       counit := λ a ↦ (SplitMono.unit m a)⁻¹%_eq |}.
 
   Definition split_epi_to_mono (e : SplitEpi B A) : SplitMono A B :=
-    {| SplitMono.map := SplitEpi.inverse e; SplitMono.inverse := SplitEpi.map e;
-       SplitMono.unit := λ a ↦ (SplitEpi.counit e a)⁻¹%_eq |}.
+    SplitMono.literal {| map := SplitEpi.inverse e; inverse := SplitEpi.map e;
+       unit := λ a ↦ (SplitEpi.counit e a)⁻¹%_eq |}.
 End InverseBundles.
 
 Definition quasi_inverse_to_left_inverse {A B: Type} (f: A → B) (g: QuasiInverse f):=
@@ -400,16 +390,16 @@ Coercion ContractibleType.carrier: ContractibleType >-> Sortclass.
 
 Definition equality_in_contractible_type {A : ContractibleType} (x y : A) : ContractibleType.
 Proof.
-  refine '{| ContractibleType.carrier := x = y :> A; ContractibleType.center := ((ContractibleType.contraction A x)⁻¹ · ContractibleType.contraction A y)%_eq;
-             ContractibleType.contraction := _ |}.
+  refine 'ContractibleType.literal {| carrier := x = y :> A; center := ((ContractibleType.contraction A x)⁻¹ · ContractibleType.contraction A y)%_eq;
+             contraction := _ |}.
   intro p; elim p. intro a.
   exact (Eq.linv (ContractibleType.contraction A a)).
 Defined.
 
 Definition retract_contr {A : ContractibleType} (r : ∑ B : Type, SplitEpi A B) : ContractibleType :=
-  {| ContractibleType.carrier := r.1;
-     ContractibleType.center := SplitEpi.map r.2 (ContractibleType.center A);
-     ContractibleType.contraction := λ y ↦ (ap (SplitEpi.map r.2) (ContractibleType.contraction A (SplitEpi.inverse r.2 y)) · SplitEpi.counit r.2 y)%_eq |}.
+  ContractibleType.literal {| carrier := r.1;
+     center := SplitEpi.map r.2 (ContractibleType.center A);
+     contraction := λ y ↦ (ap (SplitEpi.map r.2) (ContractibleType.contraction A (SplitEpi.inverse r.2 y)) · SplitEpi.counit r.2 y)%_eq |}.
 
 (****************)
 (* 2-equalities *)

@@ -12,7 +12,7 @@ Section Diagram.
   Definition hom (x y : object) :=
     ∑ v : Hom H x.1 y.1, ∑ q : Hom E x.2.1 y.2.1,
       Cell.square G x.2.2 (M U v) (M F q) y.2.2.
-  Definition quiver : IndexedQuiver := {| IndexedQuiver.obj := object; IndexedQuiver.hom := hom |}.
+  Definition quiver : IndexedQuiver := IndexedQuiver.literal {| obj := object; hom := hom |}.
 
   Definition identity (x : object) : hom x x :=
     (Category.identity H x.1,(Category.identity E x.2.1,
@@ -83,13 +83,13 @@ Section Laws.
   Section OrdinaryTarget.
     Context (locally_set : ∏ (a b : G) (f g : IndexedQuiver.hom G a b) (p q : f = g), p = q).
     Definition ordinary_cells : UnitAssoc F U :=
-      {| UnitAssoc.left_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
-         UnitAssoc.right_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
-         UnitAssoc.assoc := λ _ _ _ _ _ _ _ ↦ locally_set _ _ _ _ _ _ |}.
+      UnitAssoc.literal {| left_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
+         right_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
+         assoc := λ _ _ _ _ _ _ _ ↦ locally_set _ _ _ _ _ _ |}.
     Definition category : Category := category_from_cells ordinary_cells.
     Definition groupoid : Groupoid := groupoid_from_cells ordinary_cells
-      {| InverseLaws.left_inverse := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
-         InverseLaws.right_inverse := λ _ _ _ ↦ locally_set _ _ _ _ _ _ |}.
+      InverseLaws.literal {| left_inverse := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
+         right_inverse := λ _ _ _ ↦ locally_set _ _ _ _ _ _ |}.
   End OrdinaryTarget.
 End Laws.
 End IsoComma.

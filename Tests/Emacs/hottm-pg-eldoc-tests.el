@@ -157,11 +157,10 @@
                   "Proof. intros A R h.\n")
           (hottm-pg-eldoc-test--process)
           (let ((state (hottm-pg-eldoc-test--state)) (start (point-max)))
-            (insert "  refine '({| ReflexiveRelation.type := A;\n"
-                    "             ReflexiveRelation.relation := R;\n"
-                    "             ReflexiveRelation.witness := _ |}).\n"
+            (insert "  refine '(ReflexiveRelation.literal\n"
+                    "           {| type := A; relation := R; witness := _ |}).\n"
                     "Check eq_dom_rect. Check Sig.lift. Check ReflexiveRelation.pred. Check refl. Check h.\n")
-            (dolist (name '("ReflexiveRelation.witness" "_ |}"))
+            (dolist (name '("witness :=" "_ |}"))
               (should (equal '("∏ x : A, R x x" :thing "ReflexiveRelation.witness (expected)")
                              (hottm-pg-eldoc-test--doc name))))
             (dolist (name '("eq_dom_rect" "Sig.lift" "ReflexiveRelation.pred" "refl"))

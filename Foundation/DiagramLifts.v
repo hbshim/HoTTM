@@ -5,18 +5,15 @@ Local Open Scope eq_scope.
     chosen vertices. Its associator lies over the specified base associator. *)
 Prod Inductive DisplayedComposition
   (C : Category) {I : Type} (V : I → C) := {
-  hom : ∏ a b : I, IndexedQuiver.hom C (V a) (V b) → Type;
+  hom {a b : I} (f : IndexedQuiver.hom C (V a) (V b)) : Type;
   compose : ∏ {a b c : I} {g : IndexedQuiver.hom C (V b) (V c)} {f : IndexedQuiver.hom C (V a) (V b)},
-    hom b c g → hom a b f → hom a c (Category.compose C g f);
+    @hom b c g → @hom a b f → @hom a c (Category.compose C g f);
   assoc : ∏ {a b c d : I} {h : IndexedQuiver.hom C (V c) (V d)}
     {g : IndexedQuiver.hom C (V b) (V c)} {f : IndexedQuiver.hom C (V a) (V b)}
-    (w : hom c d h) (v : hom b c g) (u : hom a b f),
-    ProjectionLift.coordinate_type (hom a d) (Category.assoc C h g f)
+    (w : @hom c d h) (v : @hom b c g) (u : @hom a b f),
+    ProjectionLift.coordinate_type (@hom a d) (Category.assoc C h g f)
       (compose (compose w v) u) (compose w (compose v u))
 }.
-Arguments DisplayedComposition.hom {C I V} _ {a b} _.
-Arguments DisplayedComposition.compose {C I V} _ {a b c g f} _ _.
-Arguments DisplayedComposition.assoc {C I V} _ {a b c d h g f} _ _ _.
 
 Module DisplayedCell.
   Section Cells.

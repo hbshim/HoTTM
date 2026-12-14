@@ -264,8 +264,8 @@ Module EqualitySquare.
     Equiv (Sig.Sig A (λ _ ↦ B)) (Sig.Sig A' (λ _ ↦ B')).
   Proof.
     equiv_from_qinv.
-    refine '{| QuasiInvertibleMap.map := λ v ↦ (e v.1, d v.2); QuasiInvertibleMap.inverse := λ v ↦ (Equiv.inverse e v.1, Equiv.inverse d v.2);
-               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+    refine 'QuasiInvertibleMap.literal {| map := λ v ↦ (e v.1, d v.2); inverse := λ v ↦ (Equiv.inverse e v.1, Equiv.inverse d v.2);
+               unit := _; counit := _ |}.
     - intro v. elim v using Sig.Sig_rect. intros a b.
       exact (pair_equalities a _ b _ (Equiv.unit e a, Equiv.unit d b)).
     - intro v. elim v using Sig.Sig_rect. intros a b.

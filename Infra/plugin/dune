@@ -6,7 +6,7 @@
 (library
  (name hottm_predicates)
  (public_name HoTTM.predicates)
- (modules derive_inductive_predicates prod_inductive_namespace predicate_command)
+ (modules derive_inductive_predicates structure_literal prod_inductive_namespace predicate_command)
  (libraries rocq-runtime.vernac)
  (flags :standard -rectypes))
 

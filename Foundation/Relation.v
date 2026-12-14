@@ -6,9 +6,6 @@ Prod Inductive ReflexiveRelation {A:Type} :=
   { relation: EndoRelation A;
     witness: (∏ (x:A), relation x x);
   }.
-Arguments ReflexiveRelation.Build_ReflexiveRelation {A} _ _.
-Arguments ReflexiveRelation.relation_pred {A} _.
-Arguments ReflexiveRelation.pred {A} _.
 
 Lemma reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (ReflexiveRelation.pred R).
@@ -20,9 +17,6 @@ Prod Inductive IrreflexiveRelation {A:Type} :=
   { relation: EndoRelation A;
     witness: (¬ (∑ (x:A), relation x x));
   }.
-Arguments IrreflexiveRelation.Build_IrreflexiveRelation {A} _ _.
-Arguments IrreflexiveRelation.relation_pred {A} _.
-Arguments IrreflexiveRelation.pred {A} _.
 
 Lemma irreflexivity_is_prop {A:Type} (R: EndoRelation A):
   is_prop (IrreflexiveRelation.pred R).
@@ -32,9 +26,6 @@ Prod Inductive LeftQuasiReflexiveRelation {A:Type} :=
   { relation: EndoRelation A;
     witness: (∏ (x:A), (∑ (y:A), relation x y) → relation x x);
   }.
-Arguments LeftQuasiReflexiveRelation.Build_LeftQuasiReflexiveRelation {A} _ _.
-Arguments LeftQuasiReflexiveRelation.relation_pred {A} _.
-Arguments LeftQuasiReflexiveRelation.pred {A} _.
 
 Lemma left_quasi_reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (LeftQuasiReflexiveRelation.pred R).
@@ -49,9 +40,6 @@ Prod Inductive RightQuasiReflexiveRelation {A:Type} :=
   { relation: EndoRelation A;
     witness: (∏ (y:A), (∑ (x:A), relation x y) → relation y y);
   }.
-Arguments RightQuasiReflexiveRelation.Build_RightQuasiReflexiveRelation {A} _ _.
-Arguments RightQuasiReflexiveRelation.relation_pred {A} _.
-Arguments RightQuasiReflexiveRelation.pred {A} _.
 
 Lemma right_quasi_reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (RightQuasiReflexiveRelation.pred R).
@@ -67,9 +55,6 @@ Prod Inductive QuasiReflexiveRelation {A:Type} :=
   { relation: EndoRelation A;
     witness: (∏ (x y:A), (relation x y) → (relation x x) × (relation y y));
   }.
-Arguments QuasiReflexiveRelation.Build_QuasiReflexiveRelation {A} _ _.
-Arguments QuasiReflexiveRelation.relation_pred {A} _.
-Arguments QuasiReflexiveRelation.pred {A} _.
 
 Lemma quasi_reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (QuasiReflexiveRelation.pred R).
@@ -87,9 +72,6 @@ Prod Inductive CoreflexiveRelation {A:Type} :=
   { relation: EndoRelation A;
     witness: (∏ (x y:A), (relation x y) → (x = y));
   }.
-Arguments CoreflexiveRelation.Build_CoreflexiveRelation {A} _ _.
-Arguments CoreflexiveRelation.relation_pred {A} _.
-Arguments CoreflexiveRelation.pred {A} _.
 
 (* Normalize the coreflexivity witness at x. Equality elimination then
    recovers each equality from x to a related element y. *)
@@ -118,9 +100,6 @@ Prod Inductive BireflexiveRelation {A:Type} :=
   { relation: EndoRelation A;
     witness: (∏ (x y:A), (x = y) ↔ (relation x y));
   }.
-Arguments BireflexiveRelation.Build_BireflexiveRelation {A} _ _.
-Arguments BireflexiveRelation.relation_pred {A} _.
-Arguments BireflexiveRelation.pred {A} _.
 
 Lemma bireflexivity_is_prop
   {A:Type} (R: A → A → HProp):
@@ -144,9 +123,6 @@ Prod Inductive SymmetricRelation {A:Type} :=
     witness: (∏ (x y:A),
                (relation x y) → (relation y x));
   }.
-Arguments SymmetricRelation.Build_SymmetricRelation {A} _ _.
-Arguments SymmetricRelation.relation_pred {A} _.
-Arguments SymmetricRelation.pred {A} _.
 
 Lemma symmetry_is_prop {A:Type} (R: A → A → HProp):
   is_prop (SymmetricRelation.pred R).
@@ -160,9 +136,6 @@ Prod Inductive AsymmetricRelation {A:Type} :=
     witness: (∏ (x y:A),
                (relation x y) → ¬ (relation y x));
   }.
-Arguments AsymmetricRelation.Build_AsymmetricRelation {A} _ _.
-Arguments AsymmetricRelation.relation_pred {A} _.
-Arguments AsymmetricRelation.pred {A} _.
 
 Lemma asymmetry_is_prop {A:Type} (R: EndoRelation A):
   is_prop (AsymmetricRelation.pred R).
@@ -179,9 +152,6 @@ Prod Inductive AntisymmetricRelation {A:Type} :=
     witness: (∏ (x y:A),
                (relation x y) × (relation y x) → (x = y));
   }.
-Arguments AntisymmetricRelation.Build_AntisymmetricRelation {A} _ _.
-Arguments AntisymmetricRelation.relation_pred {A} _.
-Arguments AntisymmetricRelation.pred {A} _.
 
 Lemma antisymmetry_is_prop {A:Type} (R: A → A → HProp):
   is_prop (AntisymmetricRelation.pred R).
@@ -194,9 +164,6 @@ Prod Inductive TransitiveRelation {A:Type} :=
     witness: (∏ (x y z:A),
                (relation x y) → (relation y z) → (relation x z));
   }.
-Arguments TransitiveRelation.Build_TransitiveRelation {A} _ _.
-Arguments TransitiveRelation.relation_pred {A} _.
-Arguments TransitiveRelation.pred {A} _.
 
 Lemma transitivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (TransitiveRelation.pred R).
@@ -212,9 +179,6 @@ Prod Inductive AntitransitiveRelation {A:Type} :=
                (∑ (y:A), (relation x y) × (relation y z)) →
                ¬(relation x z));
   }.
-Arguments AntitransitiveRelation.Build_AntitransitiveRelation {A} _ _.
-Arguments AntitransitiveRelation.relation_pred {A} _.
-Arguments AntitransitiveRelation.pred {A} _.
 
 Lemma antitransitivity_is_prop {A:Type} (R: EndoRelation A):
   is_prop (AntitransitiveRelation.pred R).
@@ -230,9 +194,6 @@ Prod Inductive DenseRelation {A:Type} :=
     witness: ((∏ (x z:A), (relation x z) →
                              ∑ (y:A), (relation x y) × (relation y z)));
   }.
-Arguments DenseRelation.Build_DenseRelation {A} _ _.
-Arguments DenseRelation.relation_pred {A} _.
-Arguments DenseRelation.pred {A} _.
 
 (* PropTrunc is built from sequential colimits of free equality groupoids,
    which already use Relation. Here the direct proof needs only that each
@@ -255,18 +216,13 @@ Prod Inductive EquivalenceRelation {A:Type} :=
     symmetry: (SymmetricRelation.pred relation);
     transitivity: (TransitiveRelation.pred relation)
   }.
-Arguments EquivalenceRelation.Build_EquivalenceRelation {A} _ _ _ _.
-Arguments EquivalenceRelation.relation_pred {A} _.
-Arguments EquivalenceRelation.reflexivity_pred {A} _ _.
-Arguments EquivalenceRelation.symmetry_pred {A} _ _.
-Arguments EquivalenceRelation.pred {A} _ _.
 
 Lemma equivalence_relation_laws_are_prop {A:Type} (R: A → A → HProp):
   is_prop (EquivalenceRelation.relation_pred R).
 Proof.
-  pose (reflexive := {| HProp.carrier := _; HProp.witness := reflexivity_is_prop R |}).
-  pose (symmetric := {| HProp.carrier := _; HProp.witness := symmetry_is_prop R |}).
-  pose (transitive := {| HProp.carrier := _; HProp.witness := transitivity_is_prop R |}).
+  pose (reflexive := HProp.literal {| carrier := _; witness := reflexivity_is_prop R |}).
+  pose (symmetric := HProp.literal {| carrier := _; witness := symmetry_is_prop R |}).
+  pose (transitive := HProp.literal {| carrier := _; witness := transitivity_is_prop R |}).
   exact (HProp.witness (sigma_prop reflexive (λ _ ↦ sigma_prop symmetric (λ _ ↦ transitive)))).
 Defined.
 
@@ -274,8 +230,8 @@ Theorem reflexive_relation_to_quasi_reflexive_relation {A:Type}:
   @ReflexiveRelation A → @QuasiReflexiveRelation A.
 Proof.
   intros [R reflexivity].
-  refine '{| QuasiReflexiveRelation.relation := R;
-            QuasiReflexiveRelation.witness := _ |}.
+  refine 'QuasiReflexiveRelation.literal {| relation := R;
+            witness := _ |}.
   intros x y r.
   exact (@Sig.pair (R x x) (λ _ ↦ (R y y)) (reflexivity x) (reflexivity y)).
 Defined.
@@ -290,10 +246,10 @@ Proof.
   unfold LeftQuasiReflexiveRelation.pred.
   unfold RightQuasiReflexiveRelation.pred.
   unfold QuasiReflexiveRelation.pred.
-  refine '{| QuasiInvertibleMap.map := _;
-             QuasiInvertibleMap.inverse := _;
-             QuasiInvertibleMap.unit := _;
-            QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := _;
+             inverse := _;
+             unit := _;
+            counit := _ |}.
   - (* QuasiInvertibleMap.map *)
     intros [lqrefl rqrefl].
     intros x y r.
@@ -329,10 +285,10 @@ Univalence Theorem reflexivity_and_coreflexivity_eq_bireflexivity
   = (BireflexiveRelation.pred R).
 Proof.
   ua. equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := _;
-             QuasiInvertibleMap.inverse := _;
-             QuasiInvertibleMap.unit := _;
-             QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := _;
+             inverse := _;
+             unit := _;
+             counit := _ |}.
   - intros [d c] x y.
     exact ((λ p : x = y ↦ transport (R x) p (d x)), c x y).
   - intro b.
@@ -348,10 +304,10 @@ Proof.
 Defined.
 
 Definition equality_equivalence_relation (A:Type) : @EquivalenceRelation A :=
-  {| EquivalenceRelation.relation := (@eq A);
-     EquivalenceRelation.reflexivity := (@refl A);
-     EquivalenceRelation.symmetry := (@Eq.inv A);
-     EquivalenceRelation.transitivity := (@Eq.concat A) |}.
+  EquivalenceRelation.literal {| relation := (@eq A);
+     reflexivity := (@refl A);
+     symmetry := (@Eq.inv A);
+     transitivity := (@Eq.concat A) |}.
 
 Theorem asymmetry_implies_irreflexivity {A:Type} (R: EndoRelation A):
   AsymmetricRelation.pred R → IrreflexiveRelation.pred R.
@@ -377,10 +333,10 @@ Univalence Theorem transitive_asymmetry_eq_irreflexivity {A:Type} (R: EndoRelati
   AsymmetricRelation.pred R = IrreflexiveRelation.pred R.
 Proof.
   ua. equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := asymmetry_implies_irreflexivity R;
-             QuasiInvertibleMap.inverse := λ i x y r s ↦ i (x, t x y x r s);
-             QuasiInvertibleMap.unit := λ a ↦ asymmetry_is_prop R a _;
-             QuasiInvertibleMap.counit := λ i ↦ irreflexivity_is_prop R _ i |}.
+  refine 'QuasiInvertibleMap.literal {| map := asymmetry_implies_irreflexivity R;
+             inverse := λ i x y r s ↦ i (x, t x y x r s);
+             unit := λ a ↦ asymmetry_is_prop R a _;
+             counit := λ i ↦ irreflexivity_is_prop R _ i |}.
 Defined.
 
 (* Either endpoint can serve as a midpoint when it carries a loop. *)
@@ -460,8 +416,8 @@ Section IncomparablePairs.
     ReflexiveRelation.pred incomparability = IrreflexiveRelation.pred R.
   Proof.
     apply (iff_hprop_eq
-      {| HProp.carrier := _; HProp.witness := prop_valued_pi_is_prop (λ x ↦ incomparability_is_prop x x) |}
-      {| HProp.carrier := _; HProp.witness := irreflexivity_is_prop R |}).
+      HProp.literal {| carrier := _; witness := prop_valued_pi_is_prop (λ x ↦ incomparability_is_prop x x) |}
+      HProp.literal {| carrier := _; witness := irreflexivity_is_prop R |}).
     refine '(_, _).
     - intros d [x rxx]. exact ((d x).1 rxx).
     - intros i x. exact ((λ rxx ↦ i (x,rxx)), (λ rxx ↦ i (x,rxx))).
@@ -473,24 +429,21 @@ Prod Inductive TransitiveIncomparabilityRelation
   relation : EndoRelation A;
   witness : TransitiveRelation.pred (incomparable relation)
 }.
-Arguments TransitiveIncomparabilityRelation.Build_TransitiveIncomparabilityRelation {A} _ _.
-Arguments TransitiveIncomparabilityRelation.relation_pred {A} _.
-Arguments TransitiveIncomparabilityRelation.pred {A} _.
 
 Lemma transitive_incomparability_is_prop {A : Type} (R : EndoRelation A) :
   is_prop (TransitiveIncomparabilityRelation.pred R).
 Proof.
-  exact (transitivity_is_prop (λ x y ↦ {| HProp.carrier := _; HProp.witness := incomparability_is_prop R x y |})).
+  exact (transitivity_is_prop (λ x y ↦ HProp.literal {| carrier := _; witness := incomparability_is_prop R x y |})).
 Defined.
 
 Definition incomparability_equivalence_relation {A : Type} (R : EndoRelation A)
   (i : IrreflexiveRelation.pred R) (t : TransitiveIncomparabilityRelation.pred R) :
   @EquivalenceRelation A.
 Proof.
-  refine '{| EquivalenceRelation.relation := incomparable R;
-             EquivalenceRelation.reflexivity := _;
-             EquivalenceRelation.symmetry := incomparability_is_symmetric R;
-             EquivalenceRelation.transitivity := t |}.
+  refine 'EquivalenceRelation.literal {| relation := incomparable R;
+             reflexivity := _;
+             symmetry := incomparability_is_symmetric R;
+             transitivity := t |}.
   rewrite (reflexivity_of_incomparability_eq_irreflexivity R). exact i.
 Defined.
 
@@ -499,10 +452,10 @@ Univalence Theorem incomparability_equivalence_laws_eq_irreflexivity_and_transit
     (IrreflexiveRelation.pred R × TransitiveIncomparabilityRelation.pred R).
 Proof.
   apply (iff_hprop_eq
-    {| HProp.carrier := _; HProp.witness := equivalence_relation_laws_are_prop
-      (λ x y ↦ {| HProp.carrier := _; HProp.witness := incomparability_is_prop R x y |}) |}
-    (sigma_prop {| HProp.carrier := _; HProp.witness := irreflexivity_is_prop R |}
-      (λ _ ↦ {| HProp.carrier := _; HProp.witness := transitive_incomparability_is_prop R |}))).
+    HProp.literal {| carrier := _; witness := equivalence_relation_laws_are_prop
+      (λ x y ↦ HProp.literal {| carrier := _; witness := incomparability_is_prop R x y |}) |}
+    (sigma_prop HProp.literal {| carrier := _; witness := irreflexivity_is_prop R |}
+      (λ _ ↦ HProp.literal {| carrier := _; witness := transitive_incomparability_is_prop R |}))).
   refine '(_, _).
   - intro laws. assert (i : IrreflexiveRelation.pred R).
     { rewrite <- (reflexivity_of_incomparability_eq_irreflexivity R). exact laws.1. }
@@ -523,8 +476,8 @@ Univalence Theorem transitive_incomparability_eq_negative_transitivity
   {A : Type} (R : EndoRelation A) (t : TransitiveRelation.pred R) :
   TransitiveIncomparabilityRelation.pred R = TransitiveRelation.pred (λ x y ↦ ¬ (R x y)).
 Proof.
-  apply (iff_hprop_eq {| HProp.carrier := _; HProp.witness := transitive_incomparability_is_prop R |}
-    {| HProp.carrier := _; HProp.witness := transitivity_is_prop (λ x y ↦ ¬ (R x y)) |}).
+  apply (iff_hprop_eq HProp.literal {| carrier := _; witness := transitive_incomparability_is_prop R |}
+    HProp.literal {| carrier := _; witness := transitivity_is_prop (λ x y ↦ ¬ (R x y)) |}).
   refine '(_, negative_transitivity_implies_transitive_incomparability R).
   intros h x y z nxy nyz rxz.
   pose (xy := (nxy, λ ryx ↦ nyz (t y x z ryx rxz)) : incomparable R x y).

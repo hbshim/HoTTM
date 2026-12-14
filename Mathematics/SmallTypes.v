@@ -9,8 +9,6 @@ Prod Inductive Small@{i j h | i <= h, j <= h} (X : Type@{j}) := {
   equiv : Equiv@{i j h} carrier X
 }.
 Export Small (Small(..)).
-Arguments Small.carrier {X} _.
-Arguments Small.equiv {X} _.
 
 Definition small_witness_unique@{i j h +} {X : Type@{j}} (s t : Small@{i j h} X) : s = t.
 Proof.
@@ -25,17 +23,17 @@ Proof.
 Defined.
 
 Definition small_in@{i j k +} (X : Type@{i}) : Small@{i j k} X :=
-  {| Small.carrier := X; Small.equiv := id_equiv X |}.
+  Small.literal {| carrier := X; equiv := id_equiv X |}.
 
 Definition small_under_equiv@{i j k l h +} {A : Type@{j}} {B : Type@{l}}
   (e : Equiv@{j l h} A B) (s : Small@{i j h} A) : Small@{k l h} B :=
-  {| Small.carrier := Small.carrier s; Small.equiv := equiv_compose (Small.equiv s) e |}.
+  Small.literal {| carrier := Small.carrier s; equiv := equiv_compose (Small.equiv s) e |}.
 
 Definition small_sigma@{i j k +} {A : Type@{j}} (P : A → Type@{j})
   (s : Small@{i j k} A) (t : ∏ a, Small@{i j k} (P a)) : Small@{i j k} (∑ a : A, P a).
 Proof.
-  refine '{| Small.carrier := ∑ a : Small.carrier s, Small.carrier (t (Small.equiv s a));
-             Small.equiv := _ |}.
+  refine 'Small.literal {| carrier := ∑ a : Small.carrier s, Small.carrier (t (Small.equiv s a));
+             equiv := _ |}.
   exact (equiv_compose (sigma_fiber_equiv (λ a ↦ Small.equiv (t (Small.equiv s a))))
                        (sigma_reindex (Small.equiv s) P)).
 Defined.
@@ -45,7 +43,7 @@ Definition small_codomain_fibers@{i j k +} {X Y : Type@{j}} (f : X → Y)
   small_under_equiv (total_fibers f) (small_sigma _ s t).
 
 Definition small_contr@{i j k +} {A : Type@{j}} (c : is_contractible A) : Small@{i j k} A :=
-  {| Small.carrier := One.One@{i}; Small.equiv := equiv_contr_contr one_contr c |}.
+  Small.literal {| carrier := One.One@{i}; equiv := equiv_contr_contr one_contr c |}.
 
 Definition small_if_inhabited_small@{i j k +} {X : Type@{j}}
   (resize : ∏ P : Type@{k}, (∏ x y : P, x = y) → Small@{i k k} P)

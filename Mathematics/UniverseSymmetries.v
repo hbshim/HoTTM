@@ -17,9 +17,9 @@ Definition rigid_prop {A : Type} (h : ∏ x y : A, x = y) : rigid A :=
 
 Definition aut_homomorphism {A B : Type} (M : (A → A) → (B → B))
   (one : M (id A) ∼ id B) (mul : ∏ f g, M (g ∘ f) ∼ (M g ∘ M f)) (e : A ≃ A) : B ≃ B :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := M (Equiv.map e); QuasiInvertibleMap.inverse := M (Equiv.inverse e);
-    QuasiInvertibleMap.unit := λ b ↦ ((one b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (Equiv.unit e)) · mul _ _ b)%_eq;
-    QuasiInvertibleMap.counit := λ b ↦ ((mul _ _ b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (Equiv.counit e)) · one b)%_eq |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := M (Equiv.map e); inverse := M (Equiv.inverse e);
+    unit := λ b ↦ ((one b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (Equiv.unit e)) · mul _ _ b)%_eq;
+    counit := λ b ↦ ((mul _ _ b)⁻¹ · ap (λ h ↦ M h b) (funext_equiv _ _ (Equiv.counit e)) · one b)%_eq |}.
 
 (** ** Automorphisms of the universe *)
 
@@ -28,8 +28,8 @@ Definition aut_homomorphism {A B : Type} (M : (A → A) → (B → B))
 
 Definition prop_product_carrier {A P : Type} (h : ∏ x y : P, x = y) (p : P) : (P × A) ≃ A.
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := @Sig.pr2 P (λ _ ↦ A);
-    QuasiInvertibleMap.inverse := λ x : A ↦ (p, x); QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ x ↦ refl x |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := @Sig.pr2 P (λ _ ↦ A);
+    inverse := λ x : A ↦ (p, x); unit := _; counit := λ x ↦ refl x |}.
   intros [q x]. exact (ap (λ u : P ↦ (u, x)) (h q p)).
 Defined.
 
@@ -92,8 +92,8 @@ Defined.
 Definition swap_rigid_types
   (A B : Type) (a : rigid A) (b : rigid B) (ne : A ≃ B → 0) : Type ≃ Type.
 Proof.
-  pose (d := λ X : Type ↦ lem {| HProp.carrier := X = A; HProp.witness := eq_to_rigid_type a |}).
-  pose (k := λ X : Type ↦ lem {| HProp.carrier := X = B; HProp.witness := eq_to_rigid_type b |}).
+  pose (d := λ X : Type ↦ lem HProp.literal {| carrier := X = A; witness := eq_to_rigid_type a |}).
+  pose (k := λ X : Type ↦ lem HProp.literal {| carrier := X = B; witness := eq_to_rigid_type b |}).
   exact (equiv_involution (swap_decided A B d k) (swap_decided_involution A B (λ p ↦ ne (idtoequiv p)) d k)).
 Defined.
 
@@ -152,7 +152,7 @@ Definition type_component (X : Type) : Type :=
 
 Definition component_point (X : Type) : type_component X := (X,ptr (refl X)).
 
-Definition pointed_component (X : Type) : PointedType := {| PointedType.carrier := type_component X; point := component_point X |}.
+Definition pointed_component (X : Type) : PointedType := PointedType.literal {| carrier := type_component X; point := component_point X |}.
 
 Local Definition carrier_eq_equiv {X} (Z W : type_component X) : (Z=W) ≃ (Z.1=W.1) :=
   subtype_eq_equiv (λ _ ↦ prop_trunc_is_prop) Z W.

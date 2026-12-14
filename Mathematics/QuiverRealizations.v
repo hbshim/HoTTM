@@ -17,8 +17,8 @@ Definition realize_family {A : Type} {R : A → A → Type} (d : @QuiverDescent 
   @FreeEqGrpdRel_rec A R Type (vertex_family d) (λ r ↦ ua (edge_equiv d (EndoRelatedPair.dom r) (EndoRelatedPair.cod r) (EndoRelatedPair.witness r))).
 
 Definition restrict_family {A : Type} {R : A → A → Type} (P : FreeEqGrpdRel A R → Type) : @QuiverDescent A R :=
-  {| vertex_family := λ a ↦ P (@FreeEqGrpdRel.obj A R a);
-     edge_equiv := λ a b r ↦ EquivalenceAlgebra.transport_equiv P (FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)) |}.
+  QuiverDescent.literal {| vertex_family := λ a ↦ P (@FreeEqGrpdRel.obj A R a);
+     edge_equiv := λ a b r ↦ EquivalenceAlgebra.transport_equiv P (FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)) |}.
 
 (** Keep the universe of the recursor family independent of the one used to
     apply the edge equivalence. Each factor can be instantiated separately. *)
@@ -44,25 +44,25 @@ Definition realize_section {A : Type} {R : A → A → Type} {d : @QuiverDescent
   @FreeEqGrpdRel_rect A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (EndoRelatedPair.dom w) (EndoRelatedPair.cod w) (EndoRelatedPair.witness w))%_eq).
 
 Definition realize_section_edge {A : Type} {R : A → A → Type} {d : @QuiverDescent A R} (s : @QuiverDescentSection A R d) a b (r : R a b) :
-  apd (realize_section s) (FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)) = (transport_edge d (EndoRelatedPair.make A R a b r) _ · section_edge s a b r)%_eq :=
-  @FreeEqGrpdRel_compt1 A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (EndoRelatedPair.dom w) (EndoRelatedPair.cod w) (EndoRelatedPair.witness w))%_eq) (EndoRelatedPair.make A R a b r).
+  apd (realize_section s) (FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)) = (transport_edge d (EndoRelatedPair.make R a b r) _ · section_edge s a b r)%_eq :=
+  @FreeEqGrpdRel_compt1 A R (realize_family d) (vertex_section s) (λ w ↦ (transport_edge d w _ · section_edge s (EndoRelatedPair.dom w) (EndoRelatedPair.cod w) (EndoRelatedPair.witness w))%_eq) (EndoRelatedPair.make R a b r).
 
 Definition total_vertex {A : Type} {R : A → A → Type} (d : @QuiverDescent A R) (a : A) (x : vertex_family d a) : ∑ z, realize_family d z := (@FreeEqGrpdRel.obj A R a,x).
 
 Definition total_edge {A : Type} {R : A → A → Type} (d : @QuiverDescent A R) a b (r : R a b) (x : vertex_family d a) (y : vertex_family d b)
   (q : edge_equiv d a b r x=y) : total_vertex d a x=total_vertex d b y :=
-  Sig.eq_of_lift (P:=realize_family d) (FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)) (transport_edge d (EndoRelatedPair.make A R a b r) x · q)%_eq.
+  Sig.eq_of_lift (P:=realize_family d) (FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)) (transport_edge d (EndoRelatedPair.make R a b r) x · q)%_eq.
 
 Definition realization_map {A B} (f : A → B) {R : A → A → Type} {S : B → B → Type}
   (d : ∏ a b, R a b → S (f a) (f b)) : FreeEqGrpdRel A R → FreeEqGrpdRel B S :=
-  FreeEqGrpdRel_rec _ (λ a ↦ @FreeEqGrpdRel.obj B S (f a)) (λ w ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make B S (f (EndoRelatedPair.dom w)) (f (EndoRelatedPair.cod w))
+  FreeEqGrpdRel_rec _ (λ a ↦ @FreeEqGrpdRel.obj B S (f a)) (λ w ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make S (f (EndoRelatedPair.dom w)) (f (EndoRelatedPair.cod w))
       (d (EndoRelatedPair.dom w) (EndoRelatedPair.cod w) (EndoRelatedPair.witness w)))).
 
 Definition realization_map_edge {A B} (f : A → B) {R : A → A → Type} {S : B → B → Type}
   (d : ∏ a b, R a b → S (f a) (f b)) a b (r : R a b) :
-  ap (realization_map f d) (FreeEqGrpdRel.mor (EndoRelatedPair.make A R a b r)) =
-    FreeEqGrpdRel.mor (EndoRelatedPair.make B S (f a) (f b) (d a b r)) :=
-  @FreeEqGrpdRel_comp1 A R _ _ _ (EndoRelatedPair.make A R a b r).
+  ap (realization_map f d) (FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)) =
+    FreeEqGrpdRel.mor (EndoRelatedPair.make S (f a) (f b) (d a b r)) :=
+  @FreeEqGrpdRel_comp1 A R _ _ _ (EndoRelatedPair.make R a b r).
 
 Definition realization_map_id {A} (R : A → A → Type) : realization_map (id A) (λ a b ↦ id (R a b)) ∼ id _.
 Proof.

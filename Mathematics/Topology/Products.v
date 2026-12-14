@@ -108,7 +108,7 @@ Section Product.
 
   Definition projection_open_classical (sj : is_set J) (j : J) :
     open_map T (S j) (λ z : P ↦ z j) :=
-    projection_open j sj (λ i ↦ lem {| HProp.carrier := j = i; HProp.witness := sj j i |}).
+    projection_open j sj (λ i ↦ lem HProp.literal {| carrier := j = i; witness := sj j i |}).
 End Product.
 
 Definition evaluation {X J} {Y : J → Type} (f : ∏ j, X → Y j) (x : X) (j : J) := f j x.
@@ -147,11 +147,11 @@ Section Evaluation.
     separates_points ↔ injective e.
   Proof.
     refine '(_, _).
-    - intros sep x z p. apply (dne {| HProp.carrier := _; HProp.witness := sx x z |}). intro n.
+    - intros sep x z p. apply (dne HProp.literal {| carrier := _; witness := sx x z |}). intro n.
       refine '(PropTrunc_rec (HProp.witness empty_prop) _ (sep x z n)). intros [j k]. exact (k (happly p j)).
     - intros inj x z n. apply (dne (exists_merely (λ j ↦ (f j x = f j z) → 0))). intro no.
       apply n. apply inj. rewrite <- (funext _ _). intro j.
-      apply (dne {| HProp.carrier := _; HProp.witness := sy j (f j x) (f j z) |}). intro k.
+      apply (dne HProp.literal {| carrier := _; witness := sy j (f j x) (f j z) |}). intro k.
       exact (no (ptr (@Sig.pair _ (λ i ↦ (f i x = f i z) → 0) j k))).
   Defined.
 
@@ -203,7 +203,7 @@ Definition separating_evaluation_embedding {X J} {Y : J → Type} (T : Topology 
   embedding T (product_topology S) (evaluation f).
 Proof.
   apply (evaluation_embedding T S f). refine '(_, _).
-  - intros x z p. apply (dne {| HProp.carrier := _; HProp.witness := sx x z |}). intro n.
+  - intros x z p. apply (dne HProp.literal {| carrier := _; witness := sx x z |}). intro n.
     refine '(PropTrunc_rec (HProp.witness empty_prop) _ (sep (singleton sx z) (t1 z) x n)). intros [j dis].
     apply dis. refine '(closure_above (K j) _ _ _). apply ptr.
     exact {| Fiber.point := (z,refl z); Fiber.eq := (happly p j)⁻¹%_eq |}.

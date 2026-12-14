@@ -12,11 +12,11 @@ Definition family_sections_equiv {B : Type} (Q : Type → Type) :
   (B → ∑ X : Type, Q X) ≃ (∑ P : B → Type, ∏ b, Q (P b)).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ f : B → ∑ X : Type, Q X ↦
+  refine 'QuasiInvertibleMap.literal {| map := λ f : B → ∑ X : Type, Q X ↦
                @Sig.pair (B → Type) (λ P ↦ ∏ b, Q (P b)) (λ b ↦ (f b).1) (λ b ↦ (f b).2);
-             QuasiInvertibleMap.inverse := λ s : ∑ P : B → Type, ∏ b, Q (P b) ↦
+             inverse := λ s : ∑ P : B → Type, ∏ b, Q (P b) ↦
                λ b ↦ @Sig.pair Type Q (s.1 b) (s.2 b);
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+             unit := _; counit := _ |}.
   - intro f. refine '(funext_equiv _ _ _). intro b.
     (* The carrier of this pair is itself a type. Its primitive eta case
        allows the total-family and classifier universes to remain independent. *)
@@ -30,8 +30,6 @@ Prod Inductive Bundle (B : Type) := {
   projection : total → B
 }.
 Export Bundle (Bundle(..)).
-Arguments Bundle.total {B} _.
-Arguments Bundle.projection {B} _.
 
 (* The constructor case here allows a motive in the maximum of independent
    universes. Giving that maximum a fresh name in eq_rect changes the exported context. *)
@@ -51,16 +49,12 @@ Prod Inductive PointedBundle (B : Type) (b : B) := {
   point_over : projection point = b
 }.
 Export PointedBundle (PointedBundle(..)).
-Arguments PointedBundle.total {B b} _.
-Arguments PointedBundle.projection {B b} _.
-Arguments PointedBundle.point {B b} _.
-Arguments PointedBundle.point_over {B b} _.
 
 Definition forget_bundle_point {B : Type} {b : B} (r : PointedBundle B b) : Bundle B :=
   Build_Bundle B (PointedBundle.total r) (PointedBundle.projection r).
 
 Definition family_bundle {B : Type} (P : B → Type) : Bundle B :=
-  {| Bundle.total := ∑ b : B, P b; Bundle.projection := @Sig.pr1 B P |}.
+  Bundle.literal {| total := ∑ b : B, P b; projection := @Sig.pr1 B P |}.
 
 Definition bundle_family {B : Type} (s : Bundle B) (b : B) : Type :=
   Fiber.Fiber (Bundle.projection s) b.
@@ -72,8 +66,8 @@ Definition bundle_fiber_point {B : Type} {b : B} (r : PointedBundle B b) :
 Definition family_bundle_equiv (B : Type) : (B → Type) ≃ Bundle B.
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := @family_bundle B; QuasiInvertibleMap.inverse := @bundle_family B;
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := @family_bundle B; inverse := @bundle_family B;
+             unit := _; counit := _ |}.
   - intro P. refine '(funext_equiv _ _ _). intro b. exact (ua (equiv_inverse (fiber_projection P b))).
   - intros [X f]. pose (e := total_fibers f).
     apply (bundle_eq _ _ (ua e)).
@@ -84,13 +78,13 @@ Definition classifier_square {A : Type} (P : A → Type) :
   (∑ a : A, P a) ≃ (∑ a : A, ∑ T : PointedType, P a = PointedType.carrier T).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ z : ∑ a : A, P a ↦
+  refine 'QuasiInvertibleMap.literal {| map := λ z : ∑ a : A, P a ↦
     @Sig.pair A (λ a ↦ ∑ T : PointedType, P a = PointedType.carrier T) z.1
       (@Sig.pair PointedType (λ T ↦ P z.1 = PointedType.carrier T)
         (Build_PointedType (P z.1) z.2) (refl _));
-    QuasiInvertibleMap.inverse := λ w : ∑ a : A, ∑ T : PointedType, P a = PointedType.carrier T ↦
+    inverse := λ w : ∑ a : A, ∑ T : PointedType, P a = PointedType.carrier T ↦
       @Sig.pair A P w.1 (transport (λ T : Type ↦ T) w.2.2⁻¹%_eq (point w.2.1));
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+    unit := _; counit := _ |}.
   - intros [a u]. exact (refl _).
   - intros [a [[T t] p]]. cbn in p.
     revert t. pattern T, p.
@@ -117,9 +111,9 @@ Proof.
   pose (S := ∑ s : Bundle B, bundle_family s b ≃ F).
   pose (C := λ s : S ↦ Equivalence.contractible_equiv_fiber s.2 z).
   refine '(equiv_compose (equiv_inverse (@equiv_sigma_contractible S
-    (λ s ↦ {| ContractibleType.carrier := ∑ w : bundle_family s.1 b, z = s.2 w;
-              ContractibleType.center := (C s).1; ContractibleType.contraction := (C s).2 |}))) _).
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := _; QuasiInvertibleMap.inverse := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+    (λ s ↦ ContractibleType.literal {| carrier := ∑ w : bundle_family s.1 b, z = s.2 w;
+              center := (C s).1; contraction := (C s).2 |}))) _).
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := _; inverse := _; unit := _; counit := _ |}.
   - intros [[[X f] e] [[x p] h]].
     exact (@Sig.pair _ (λ t : PointedBundle B b ↦ ∑ d : bundle_family (forget_bundle_point t) b ≃ F,
       z = d (bundle_fiber_point t)) (Build_PointedBundle B b X f x p) (e, h)).
@@ -163,12 +157,12 @@ Proof.
   pose (D := λ s : S ↦ ∏ y, Q (bundle_family s.1 y)).
   pose (e := equiv_inverse (mark_fiber_equiv b z)).
   refine '(equiv_compose _ (equiv_compose (equiv_inverse (sigma_reindex e D)) _)).
-  - equiv_from_qinv. refine '{| QuasiInvertibleMap.map := _; QuasiInvertibleMap.inverse := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := _; inverse := _; unit := _; counit := _ |}.
     + intros [[s q] d]. exact (((s,d) : S), q).
     + intros [[s d] q]. exact ((s,q), d).
     + intros [[s q] d]. exact (refl _).
     + intros [[s d] q]. exact (refl _).
-  - equiv_from_qinv. refine '{| QuasiInvertibleMap.map := _; QuasiInvertibleMap.inverse := _; QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  - equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := _; inverse := _; unit := _; counit := _ |}.
     + intros [[[X f x p] [d h]] q]. exact ((Build_PointedBundle B b X f x p,q), (d,h)).
     + intros [[[X f x p] q] [d h]]. exact (((Build_PointedBundle B b X f x p, (d,h)) : T), q).
     + intros [[[X f x p] [d h]] q]. exact (refl _).

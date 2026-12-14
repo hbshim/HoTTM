@@ -25,8 +25,8 @@ Definition restrict_map {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P
 Definition maps_equiv {A B} (f g : A → B) (P : Type) :
   (∑ k : B → P, ∏ a, k (f a)=k (g a)) ≃ (Coequalizer A B f g → P).
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ s ↦ Coequalizer.rec P s.1 s.2; QuasiInvertibleMap.inverse := restrict_map;
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := λ h ↦ (rec_eta h)⁻¹%_eq |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ s ↦ Coequalizer.rec P s.1 s.2; inverse := restrict_map;
+    unit := _; counit := λ h ↦ (rec_eta h)⁻¹%_eq |}.
   intros [k d]. apply (Equiv.inverse (sigma_eq_equiv _ _)). refine '(@Sig.pair _ _ (refl _) _).
   rewrite <- (funext _ _). intro a. exact ((Coequalizer.rec_beta_cocone P k d a)⁻¹%_eq).
 Defined.
@@ -54,7 +54,7 @@ Definition family {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g)
   @Coequalizer.rec A B f g Type (object_family d) (λ a ↦ ua (relation_equiv d a)).
 
 Definition restrict_family {A B : Type} {f g : A → B} (P : Coequalizer A B f g → Type) : @CoequalizerDescent A B f g :=
-  {| object_family := λ a ↦ P (@Coequalizer.incl A B f g a);
+  CoequalizerDescent.literal {| object_family := λ a ↦ P (@Coequalizer.incl A B f g a);
      relation_equiv := λ a ↦ EquivalenceAlgebra.transport_equiv P (@Coequalizer.cocone A B f g a) |}.
 
 (** Keep the universe of the recursor family independent of the one used to

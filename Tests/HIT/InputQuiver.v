@@ -43,7 +43,7 @@ End CheckGeneratedQuiver.
 Section GeneratedIncidence.
   Import WitnessPaths_HIT.
   Context (A : Type) (R : EndoRelation A) (x y : A) (r : R x y).
-  Local Notation a := (@hit__arrow_mor A R (EndoRelatedPair.make A R x y r)).
+  Local Notation a := (@hit__arrow_mor A R (EndoRelatedPair.make R x y r)).
   Example generated_dom : hit__dom a = @hit__obj_obj A R x := refl _.
   Example generated_cod : hit__cod a = @hit__obj_obj A R y := refl _.
 End GeneratedIncidence.

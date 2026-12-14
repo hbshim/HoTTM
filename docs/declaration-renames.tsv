@@ -864,6 +864,7 @@ HoTTMNamespaceTests.Naming.hProp.pred	HoTTMNamespaceTests.Naming.HProp.pred	rena
 HoTTMNamespaceTests.Naming.hProp.type	HoTTMNamespaceTests.Naming.HProp.carrier	rename
 HoTTMNamespaceTests.Naming.hProp.type_pred	HoTTMNamespaceTests.Naming.HProp.carrier_pred	rename
 HoTTMNamespaceTests.Naming.hProp.witness	HoTTMNamespaceTests.Naming.HProp.witness	rename
+Trocq.Common.graph	HoTTM.Foundation.Quiver.function_graph	retired specialization
 Trocq.Stdlib.FunextBeta	Trocq.Stdlib.funext_beta_rule	rename
 Trocq.Stdlib.FunextPath	Trocq.Stdlib.funext_rule	rename
 Trocq.TypeWitness.RelationPath	Trocq.TypeWitness.relation_type_eq	rename

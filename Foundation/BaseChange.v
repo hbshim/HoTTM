@@ -12,18 +12,18 @@ Module Fiber.
 
   Definition decomposition {X Y : Type} (f : X → Y) : QuasiInvertibleMap X (∑ y, Fiber f y).
   Proof.
-    refine '{| QuasiInvertibleMap.map := λ x ↦ (f x,{| point := x; eq := refl (f x) |});
-               QuasiInvertibleMap.inverse := λ s ↦ point s.2;
-               QuasiInvertibleMap.unit := λ x ↦ refl x; QuasiInvertibleMap.counit := _ |}.
+    refine 'QuasiInvertibleMap.literal {| map := λ x ↦ (f x,{| point := x; eq := refl (f x) |});
+               inverse := λ s ↦ point s.2;
+               unit := λ x ↦ refl x; counit := _ |}.
     intros [y [x e]]. elim e using eq_dom_rect. exact (refl _).
   Defined.
 
   Definition projection {A : Type} (P : A → Type) (a : A) :
     QuasiInvertibleMap (P a) (Fiber (@Sig.pr1 A P) a).
   Proof.
-    refine '{| QuasiInvertibleMap.map := λ s ↦ @Build_Fiber _ _ (@Sig.pr1 A P) a (a,s) (refl a);
-               QuasiInvertibleMap.inverse := λ v ↦ transport P (eq v) (point v).2;
-               QuasiInvertibleMap.unit := λ s ↦ refl s; QuasiInvertibleMap.counit := _ |}.
+    refine 'QuasiInvertibleMap.literal {| map := λ s ↦ @Build_Fiber _ _ (@Sig.pr1 A P) a (a,s) (refl a);
+               inverse := λ v ↦ transport P (eq v) (point v).2;
+               unit := λ s ↦ refl s; counit := _ |}.
     intros [[b s] e]. cbn in e. elim e using eq_dom_rect. exact (refl _).
   Defined.
   (** A lift through g ∘ f is a lift through g together with a lift
@@ -66,10 +66,10 @@ Module Pullback.
     QuasiInvertibleMap (Fiber.Fiber (@Sig.pr1 Y (λ b ↦ ∑ x, u b = f x)) y) (Fiber.Fiber f (u y)).
   Proof.
     pose (P := λ b : Y ↦ ∑ x : X, u b = f x).
-    refine '{| QuasiInvertibleMap.map := λ v ↦ let z := QuasiInvertibleMap.inverse (Fiber.projection P y) v in
+    refine 'QuasiInvertibleMap.literal {| map := λ v ↦ let z := QuasiInvertibleMap.inverse (Fiber.projection P y) v in
                 {| Fiber.point := z.1; Fiber.eq := (z.2)⁻¹ |};
-               QuasiInvertibleMap.inverse := λ v ↦ QuasiInvertibleMap.map (Fiber.projection P y) (Fiber.point v,(Fiber.eq v)⁻¹);
-               QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+               inverse := λ v ↦ QuasiInvertibleMap.map (Fiber.projection P y) (Fiber.point v,(Fiber.eq v)⁻¹);
+               unit := _; counit := _ |}.
     - intros [[b [x p]] q]. cbn in q. elim q using eq_dom_rect.
       exact (ap (λ t ↦ QuasiInvertibleMap.map (Fiber.projection P b) (x,t)) (Eq.invol p)⁻¹).
     - intros [x p]. exact (ap (λ t ↦ {| Fiber.point := x; Fiber.eq := t |}) (Eq.invol p)).
@@ -78,11 +78,11 @@ Module Pullback.
   Definition paste {T X Y Z : Type} (f : X → Z) (u : Y → Z) (v : T → Y) :
     QuasiInvertibleMap (object (@Sig.pr1 Y (λ y ↦ ∑ x, u y = f x)) v) (object f (u ∘ v)%_function).
   Proof.
-    refine '{| QuasiInvertibleMap.map := λ s : object (@Sig.pr1 Y (λ y ↦ ∑ x, u y = f x)) v ↦
+    refine 'QuasiInvertibleMap.literal {| map := λ s : object (@Sig.pr1 Y (λ y ↦ ∑ x, u y = f x)) v ↦
       (s.1,(s.2.1.2.1, transport (λ y ↦ u y = f s.2.1.2.1) (s.2.2)⁻¹ s.2.1.2.2));
-      QuasiInvertibleMap.inverse := λ s : object f (u ∘ v)%_function ↦
+      inverse := λ s : object f (u ∘ v)%_function ↦
         ((s.1,((v s.1,s.2),refl (v s.1))) : object (@Sig.pr1 Y (λ y ↦ ∑ x, u y = f x)) v);
-      QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+      unit := _; counit := _ |}.
     - intros [t [[y [x p]] q]]. cbn in q. revert p. elim q using eq_dom_rect. intro p. exact (refl _).
     - intros [t [x p]]. exact (refl _).
   Defined.

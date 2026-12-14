@@ -156,7 +156,7 @@
           (let ((start (point)))
             (hottm-pg-structure-test--insert
              "ReflexiveRelation"
-             "{| ReflexiveRelation.type := _;\n            ReflexiveRelation.relation := _;\n            ReflexiveRelation.witness := _ |}")
+             "ReflexiveRelation.literal\n           {| type := _;\n              relation := _;\n              witness := _ |}")
             (save-excursion
               (goto-char start)
               (search-forward "type := _") (delete-char -1) (insert "One")
@@ -167,7 +167,7 @@
           (let ((start (point)))
             (hottm-pg-structure-test--insert
              "AsymmetricRelation"
-             "{| AsymmetricRelation.relation := _;\n            AsymmetricRelation.witness := _ |}")
+             "AsymmetricRelation.literal\n           {| relation := _;\n              witness := _ |}")
             (save-excursion
               (goto-char start)
               (search-forward "relation := _") (delete-char -1) (insert "(fun _ _ => Zero)")))

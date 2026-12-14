@@ -2,18 +2,18 @@ From HoTTM.Foundation Require Import Relation.
 
 Section RelatedEndpoints.
   Context {A B : Type} (R : Relation A B) (x : A) (y : B) (w : R x y).
-  Let pair := RelatedPair.make A B R x y w.
+  Let pair := RelatedPair.make R x y w.
   Example domain_computes : RelatedPair.dom pair = x := refl _.
   Example codomain_computes : RelatedPair.cod pair = y := refl _.
   Example witness_computes : RelatedPair.witness pair = w := refl _.
-  Example pair_condition : RelatedPair.pred A B R x y = R x y := refl _.
+  Example pair_condition : RelatedPair.pred R x y = R x y := refl _.
 End RelatedEndpoints.
 
 Section EndorelationArrows.
   Context (A : Type) (R : EndoRelation A) (x y : A) (w : R x y).
-  Let edge := EndoRelatedPair.make A R x y w.
+  Let edge := EndoRelatedPair.make R x y w.
   Example endpoints_compute : (EndoRelatedPair.dom edge, EndoRelatedPair.cod edge) = (x,y) := refl _.
-  Example endo_pair_condition : EndoRelatedPair.pred A R x y = R x y := refl _.
+  Example endo_pair_condition : EndoRelatedPair.pred R x y = R x y := refl _.
   Example endo_witness_computes : EndoRelatedPair.witness edge = w := refl _.
 End EndorelationArrows.
 
@@ -57,7 +57,7 @@ Section CanonicalMaps.
 End CanonicalMaps.
 
 Example hprop_carrier_computes@{u v | u < v} (A : Type@{u}) (p : is_prop A) :
-  @Equality.eq@{v} Type@{u} (HProp.carrier@{u} ({| HProp.carrier := A; HProp.witness := p |} : HProp@{u})) A := refl _.
+  @Equality.eq@{v} Type@{u} (HProp.carrier@{u} (HProp.literal {| carrier := A; witness := p |} : HProp@{u})) A := refl _.
 
 Example hprop_cumulative@{u v | u < v} (P : HProp@{u}) : HProp@{v} := P.
 
@@ -79,14 +79,14 @@ Example hprop_final_condition@{u v | u < v} (A : Type@{u}) :
   @Equality.eq@{v} Type@{u} (is_prop@{u} A) (∏ (x y : A), x = y) := refl _.
 
 Example hprop_witness_computes (A : Type) (p : is_prop A) :
-  HProp.witness {| HProp.carrier := A; HProp.witness := p |} = p := refl _.
+  HProp.witness HProp.literal {| carrier := A; witness := p |} = p := refl _.
 
-Example hprop_rebuild (P : HProp) : {| HProp.carrier := HProp.carrier P; HProp.witness := HProp.witness P |} = P.
+Example hprop_rebuild (P : HProp) : HProp.literal {| carrier := HProp.carrier P; witness := HProp.witness P |} = P.
 Proof. elim P using HProp.HProp_rect. intros X h. exact (refl _). Defined.
 
 Example hprop_eliminator_computes (F : HProp → Type)
-    (k : ∏ (A : Type) (p : is_prop A), F {| HProp.carrier := A; HProp.witness := p |}) (A : Type) (p : is_prop A) :
-  HProp_rect F k {| HProp.carrier := A; HProp.witness := p |} = k A p := refl _.
+    (k : ∏ (A : Type) (p : is_prop A), F HProp.literal {| carrier := A; witness := p |}) (A : Type) (p : is_prop A) :
+  HProp_rect F k HProp.literal {| carrier := A; witness := p |} = k A p := refl _.
 
 Example neg_zero_carrier_computes : ((¬ 0) : Type) = (0 → 0) := refl _.
 Example zero_carrier_computes : (empty_prop : Type) = 0 := refl _.
@@ -173,7 +173,7 @@ Section DeMorganRetraction.
     split_mono_left_inverse m =
       {| LeftInverse.inverse := g; LeftInverse.unit := λ n ↦ (SplitEpi.counit e n)⁻¹%_eq |} := refl _.
   Example deMorgan_dual_computes :
-    m = {| SplitMono.map := f; SplitMono.inverse := g; SplitMono.unit := λ n ↦ (SplitEpi.counit e n)⁻¹%_eq |} := refl _.
+    m = SplitMono.literal {| map := f; inverse := g; unit := λ n ↦ (SplitEpi.counit e n)⁻¹%_eq |} := refl _.
   Example deMorgan_dual_roundtrip : split_mono_to_epi m = e := split_epi_roundtrip e.
   Let r : Param42b.Rel N S := SplitInj.toParam (split_mono_left_inverse m).
   Let r_back : Param42a.Rel S N := SplitSurj.toParam (split_epi_right_inverse e).
@@ -524,3 +524,16 @@ Module RelationComparisons.
     exact ((t Two.zero Two.one Two.zero h (incomparability_is_symmetric (@eq Two) _ _ h)).1 (refl Two.zero)).
   Defined.
 End RelationComparisons.
+
+Section FunctionGraphs.
+  Universes i j k. Constraint Set < i, Set < j, i <= k, j <= k.
+  Context {A : Type@{i}} {B : Type@{j}} (f : A → B) (x : A) (y : B) (h : f x = y).
+  Definition graph_witness_type : Type@{j} := function_graph f x y.
+  Definition graph_total_type : Type@{k} := FunctionGraph f.
+  Let pair : FunctionGraph f := RelatedPair.literal {| dom := x; cod := y; witness := h |}.
+  Example graph_as_related_pair : FunctionGraph f = @RelatedPair A B (λ a b ↦ f a = b) := refl _.
+  Example graph_fixed_endpoint : RelatedPair.pred (function_graph f) x y = (f x = y) := refl _.
+  Example graph_first : RelatedPair.dom pair = x := refl _.
+  Example graph_second : RelatedPair.cod pair = y := refl _.
+  Example graph_proof : RelatedPair.witness pair = h := refl _.
+End FunctionGraphs.

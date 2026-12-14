@@ -16,12 +16,6 @@ Prod Inductive Monad (C : Category) := {
     (NaturalTransformation.component multiplication (QuiverMorphism.obj functor x)) =
     Category.compose C (NaturalTransformation.component multiplication x) (QuiverMorphism.hom functor (NaturalTransformation.component multiplication x))
 }.
-Arguments Monad.functor {C} _.
-Arguments Monad.unit {C} _.
-Arguments Monad.multiplication {C} _.
-Arguments Monad.left_unit {C} _ _.
-Arguments Monad.right_unit {C} _ _.
-Arguments Monad.assoc {C} _ _.
 
 Section MonadOfAnAdjunction.
   Context {C D : Category} {F : Functor C D} {G : Functor D C} (a : Adjunction F G).
@@ -85,7 +79,7 @@ Section Construction.
   Definition category : Category.
   Proof.
     refine '(@Category.Build_Category
-      {| IndexedQuiver.obj := C; IndexedQuiver.hom := λ x y : C ↦ IndexedQuiver.hom C x (QuiverMorphism.obj T y) |}
+      IndexedQuiver.literal {| obj := C; hom := λ x y : C ↦ IndexedQuiver.hom C x (QuiverMorphism.obj T y) |}
       eta (λ x y z g f ↦ extend g ∘ f) _ _ _).
     - intros x y f. exact (ap (λ k ↦ k ∘ f) (Monad.right_unit M y) · Category.left_unit C f)%_eq.
     - intros x y f. exact (extend_unit f).
@@ -121,10 +115,6 @@ Prod Inductive MonadAlgebra {C : Category} (M : Monad C) := {
   assoc : Category.compose C action (NaturalTransformation.component (Monad.multiplication M) carrier) =
           Category.compose C action (QuiverMorphism.hom (Monad.functor M) action)
 }.
-Arguments MonadAlgebra.carrier {C M} _.
-Arguments MonadAlgebra.action {C M} _.
-Arguments MonadAlgebra.unit {C M} _.
-Arguments MonadAlgebra.assoc {C M} _.
 
 Section Algebras.
   Context {C : Category} (M : Monad C).
@@ -147,7 +137,7 @@ Section Algebras.
 
   Definition algebra_category : Category.
   Proof.
-    refine '(@Category.Build_Category {| IndexedQuiver.obj := MonadAlgebra M; IndexedQuiver.hom := algebra_morphisms |}
+    refine '(@Category.Build_Category IndexedQuiver.literal {| obj := MonadAlgebra M; hom := algebra_morphisms |}
       (λ a ↦ (Category.identity C (MonadAlgebra.carrier a), _)) (λ a b c g f ↦ (g.1 ∘ f.1, _)) _ _ _).
     - exact (Category.left_unit C _ · (Category.right_unit C _)⁻¹ ·
         ap (Category.compose C (MonadAlgebra.action a)) (Functor.identity T _)⁻¹)%_eq.
@@ -162,8 +152,8 @@ Section Algebras.
   Theorem free_algebra_universal (x : C) (a : MonadAlgebra M) :
     algebra_morphisms (free_algebra x) a ≃ IndexedQuiver.hom C x (MonadAlgebra.carrier a).
   Proof.
-    equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ h : algebra_morphisms (free_algebra x) a ↦ h.1 ∘ eta x;
-      QuasiInvertibleMap.inverse := λ f ↦ (MonadAlgebra.action a ∘ QuiverMorphism.hom T f, _) |}.
+    equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ h : algebra_morphisms (free_algebra x) a ↦ h.1 ∘ eta x;
+      inverse := λ f ↦ (MonadAlgebra.action a ∘ QuiverMorphism.hom T f, _) |}.
     - exact (Category.assoc C _ _ _ · ap (Category.compose C _) (NaturalTransformation.naturality (Monad.multiplication M) f) ·
         (Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ QuiverMorphism.hom T (QuiverMorphism.hom T f)) (MonadAlgebra.assoc a) ·
         Category.assoc C _ _ _ · ap (Category.compose C _) (Functor.compose T _ _)⁻¹)%_eq.

@@ -15,7 +15,7 @@ Local Definition continuous_map_eq {X Y : TopologicalSpace} (f g : continuous_ma
 
 Definition topological_spaces : Category.
 Proof.
-  refine '(@Category.Build_Category {| IndexedQuiver.obj := TopologicalSpace; IndexedQuiver.hom := continuous_maps |}
+  refine '(@Category.Build_Category IndexedQuiver.literal {| obj := TopologicalSpace; hom := continuous_maps |}
     (λ X ↦ (id _, continuous_id (topology X))) (λ X Y Z g f ↦ (g.1 ∘ f.1, continuous_compose f.2 g.2)) _ _ _).
   - intros X Y f. apply continuous_map_eq. exact (refl _).
   - intros X Y f. apply continuous_map_eq. exact (refl _).
@@ -46,8 +46,8 @@ Defined.
 Definition discrete_space_adjunction : Adjunction discrete_space_functor underlying_set_functor.
 Proof.
   refine '(@Adjunction.Build_Adjunction _ _ discrete_space_functor underlying_set_functor _ _ _).
-  - intros X Y. equiv_from_qinv. refine '{| QuasiInvertibleMap.map := Sig.pr1;
-      QuasiInvertibleMap.inverse := λ f ↦ (f, λ V v ↦ One.pt) |}.
+  - intros X Y. equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := Sig.pr1;
+      inverse := λ f ↦ (f, λ V v ↦ One.pt) |}.
     + intro f. apply (@continuous_map_eq (QuiverMorphism.obj discrete_space_functor X) Y). exact (refl _).
     + intro f. exact (refl _).
   - intros W X Y f g. exact (refl _).
@@ -70,8 +70,8 @@ Defined.
 Definition indiscrete_space_adjunction : Adjunction underlying_set_functor indiscrete_space_functor.
 Proof.
   refine '(@Adjunction.Build_Adjunction _ _ underlying_set_functor indiscrete_space_functor _ _ _).
-  - intros X Y. equiv_from_qinv. refine '{| QuasiInvertibleMap.map := λ f ↦ (f, @continuous_into_indiscrete X Y f);
-      QuasiInvertibleMap.inverse := Sig.pr1 |}.
+  - intros X Y. equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ f ↦ (f, @continuous_into_indiscrete X Y f);
+      inverse := Sig.pr1 |}.
     + intro f. exact (refl _).
     + intro f. apply (@continuous_map_eq X (QuiverMorphism.obj indiscrete_space_functor Y)). exact (refl _).
   - intros W X Y f g. apply (@continuous_map_eq W (QuiverMorphism.obj indiscrete_space_functor Y)). exact (refl _).

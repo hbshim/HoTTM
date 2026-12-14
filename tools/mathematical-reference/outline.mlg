@@ -206,6 +206,17 @@ let finish () =
       let a,_ = Stdlib.Option.value ~default:(-1,-1) (Hashtbl.find_opt origins name) in
       if (match gr with GlobRef.ConstRef c -> Environ.mem_constant c (Global.env ()) | _ -> false)
       then report_binders a name gr;
+      (match gr, Hashtbl.find_opt kinds a with
+       | GlobRef.IndRef ind, Some "ProdInductive" ->
+         (match Structures.Structure.find ind with
+          | exception Not_found -> ()
+          | record ->
+            let fields = List.filter_map (fun p ->
+              if p.Structures.Structure.proj_true then
+                Option.map Constant.to_string p.Structures.Structure.proj_body
+              else None) record.projections in
+            if fields <> [] then row ("literal" :: name :: fields))
+       | _ -> ());
       let statement = Hashtbl.find_opt kinds a = Some "statement" in
       let printer env sigma t = Flags.without_option Detyping.print_universes
         (fun () -> pretty (fun () -> Printer.pr_leconstr_env env sigma t)) () in

@@ -185,9 +185,9 @@ Definition replacement {A : Type} (x : A) (f : A → A) {s t : f x = x} (p : s =
 Definition as_pairs (A : Type) : FixedMap A ≃ (∑ f : A → A, ∑ x : A, f x = x).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ m ↦ (FixedMap.step m, (FixedMap.point m, FixedMap.fixed m));
-             QuasiInvertibleMap.inverse := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
-             QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ m ↦ (FixedMap.step m, (FixedMap.point m, FixedMap.fixed m));
+             inverse := λ w ↦ FixedMap.pack A w.2.1 w.1 w.2.2;
+             unit := _; counit := _ |}.
   - intro m. elim m using FixedMap.FixedMap_rect. intros x f s. exact (refl _).
   - intro w. elim w using Sig.Sig_rect. intros f z.
     elim z using Sig.Sig_rect. intros x s. exact (refl _).
@@ -227,7 +227,7 @@ A directed edge can become a path in a space, a proof that two classes in a set 
 | `SetQuotient R` | A type `A` and `R : A → A → Type` | A representative map into a set plus equality of outputs for each generator. |
 | Effective quotient of `R` | In addition, `R : PropRelation A A` and an equivalence-relation witness | The same quotient together with a way to decode a path of classes back into `R a b`. |
 
-In the quiver construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. A relation `R` has a quiver with vertices `A` and arrows `EndoRelatedPair.make A R a b r : EndoRelatedPair R`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the quiver realization. In the set quotient, two paths between the same classes are themselves equal. [Quiver realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
+In the quiver construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. For a map `f`, the type `FunctionGraph f := RelatedPair (function_graph f)` bundles an argument, a value and the equality between its image and that value. The expression `RelatedPair.literal {| dom := x; cod := f x; witness := refl (f x) |}` supplies a point of this graph. A relation `R` has a quiver with vertices `A` and arrows `EndoRelatedPair.make R a b r : EndoRelatedPair R`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the quiver realization. In the set quotient, two paths between the same classes are themselves equal. [Quiver realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
 
 Importing `Foundation` makes the quiver-aware `elim` available. Reopening `NaturalNumber` later selects its ordinary elimination notation. The first example deliberately reopens it inside a module and uses the named quiver eliminator. After the module closes, the second example uses `elim` to obtain the vertex and edge methods. [Limits](#limits)
 
@@ -357,7 +357,7 @@ Proof.
 Defined.
 
 Definition same (n m : ℕ) := parity n = parity m.
-Definition parity_relation (n m : ℕ) : HProp := {| HProp.carrier := same n m; HProp.witness := bit_set _ _ |}.
+Definition parity_relation (n m : ℕ) : HProp := HProp.literal {| carrier := same n m; witness := bit_set _ _ |}.
 Definition parity_equivalence : EquivalenceRelation.relation_pred same :=
   ((λ n ↦ refl (parity n)), ((λ n m p ↦ p⁻¹%_eq), (λ n m k p q ↦ (p · q)%_eq))).
 
@@ -415,7 +415,7 @@ Definition double_flip (b : Two) : flip (flip b) = b.
 Proof. elim b using Two.Two_rect. exact (refl Two.zero). exact (refl Two.one). Defined.
 Definition class_period (x : Q) : flip (flip (read_bit x)) = read_bit x :=
   quotient_ind_prop
-    (λ z ↦ {| HProp.carrier := flip (flip (read_bit z)) = read_bit z; HProp.witness := bit_set _ _ |})
+    (λ z ↦ HProp.literal {| carrier := flip (flip (read_bit z)) = read_bit z; witness := bit_set _ _ |})
     (λ n ↦ double_flip (parity n)) x.
 ```
 
@@ -661,7 +661,7 @@ Module OrdinaryMaps.
 Prod Inductive SetObject := pack { carrier :> Type; sethood : is_set carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
-  @Category.Build_Category {| IndexedQuiver.obj := SetObject; IndexedQuiver.hom := arrow |}
+  @Category.Build_Category IndexedQuiver.literal {| obj := SetObject; hom := arrow |}
     (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
     (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
 Section Evaluate.
@@ -836,7 +836,7 @@ Proof.
   intros a ih. exact (ap Nat.succ ih).
 Defined.
 
-Definition equal_classes (x y : Q) : HProp := {| HProp.carrier := x = y; HProp.witness := quotient_is_set same x y |}.
+Definition equal_classes (x y : Q) : HProp := HProp.literal {| carrier := x = y; witness := quotient_is_set same x y |}.
 Definition zero_class := class_of Nat.zero.
 Definition residues : Monoid Q :=
   Monoid.make Q (quotient_is_set same) zero_class plus
@@ -856,8 +856,8 @@ Definition representative : ∏ x : Q, x = class_of (pick (read_bit x)) :=
   quotient_ind_prop (λ x ↦ equal_classes x (class_of (pick (read_bit x))))
     (λ n ↦ @Quotient.cocone ℕ same n (pick (parity n)) (read_pick (parity n))⁻¹%_eq).
 Definition classification : Q ≃ Two :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := read_bit; QuasiInvertibleMap.inverse := λ b ↦ class_of (pick b);
-                     QuasiInvertibleMap.unit := representative; QuasiInvertibleMap.counit := read_pick |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := read_bit; inverse := λ b ↦ class_of (pick b);
+                     unit := representative; counit := read_pick |}.
 End ResidueAlgebra.
 ```
 
@@ -911,9 +911,9 @@ Section Span.
   Defined.
 
   Definition mapping_out : (Z → Y) ≃ target_cocones :=
-    quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := restrict; QuasiInvertibleMap.inverse := extend;
-                       QuasiInvertibleMap.unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
-                       QuasiInvertibleMap.counit := restrict_extend |}.
+    quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := restrict; inverse := extend;
+                       unit := λ k ↦ (extend_restrict k)⁻¹%_eq;
+                       counit := restrict_extend |}.
 End Span.
 End PushoutMaps.
 ```
@@ -1137,7 +1137,7 @@ The two digit modules in `RocqNumberBridge` share names such as `digit_count`. U
 | A section over `x = y` | `elim p using eq_rect.`, `eq_dom_rect`, `eq_cod_based_rect`. Preview a motive with `eq_elim? p.` |
 | A path of functions or pairs | `rewrite <- (funext f g).`, `happly`, `Sig.eq_of_lift p q` or `sigma_eq_equiv` |
 | A construction over an equivalent carrier | `rewrite (ua e) in H.`, `e a`, `Equiv.inverse e b`, `equiv_rect e P d`, `transport P (ua e)` |
-| A parameterized structure and its fields | `Prod Inductive`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
+| A parameterized structure and its fields | `Prod Inductive`, `S.literal {| f := _ |}`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
 | A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` or `H_ind` for a section. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
 | A map out of a quiver or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `TypeSequence.incl`, `TypeSequence.cocone`, `TypeSequence.rect` and `TypeSequence.rect_beta_cocone`. [Sequential colimits](../Foundation/TypeSequence.v) |
 | A map from classes to a set | `SetQuotient R`, `quot a`, `Quotient.cocone r`, `Quotient.rec R B hB f respect`, `Quotient.maps_equiv` |

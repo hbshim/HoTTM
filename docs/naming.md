@@ -18,7 +18,7 @@ Use `witness` for a single defining condition unless its mathematical role suppl
 
 Use `Quiver` for a total arrow type with endpoint maps and `IndexedQuiver` for its presentation by a hom-family. Use `index_quiver` and `total_quiver` for the two constructions. Name their comparisons for the data recovered, `index_total_hom` and `total_index_arrow`. An object map induces an indexed quiver and its canonical quiver morphism. The identity, composition and laws for morphisms belong to `QuiverMorphism`. The graph of a function has its usual relational meaning, `function_graph f x y` computes to `f x = y`. [Quiver terminology and constructions](categorical-equality.md)
 
-Use `RelatedPair R` for endpoints and a witness of `R : Relation A B`. For `R : EndoRelation A`, use `EndoRelatedPair R` for the whole arrow and `EndoRelatedPair.pred A R x y` for its witness type at the specified endpoints. [Related pairs](../Foundation/Quiver.v)
+Use `function_graph f x y` for the equality `f x = y`, and `FunctionGraph f` for its total space. The total graph specializes `RelatedPair` and uses its projections. Write `RelatedPair.literal {| dom := x; cod := y; witness := p |}` to specify the owner once. Use `RelatedPair R` for endpoints and a witness of `R : Relation A B`. For `R : EndoRelation A`, use `EndoRelatedPair R` for the whole arrow and `EndoRelatedPair.pred R x y` for its witness type at the specified endpoints. [Related pairs](../Foundation/Quiver.v)
 
 Use the full names `EqualitySquare` and `EqualityCube` for the types of equality diagrams and their mathematical namespaces. The source files and the elimination rules use those same names. The corresponding dependent types are `DependentEqualitySquare` and `DependentEqualityCube`.
 

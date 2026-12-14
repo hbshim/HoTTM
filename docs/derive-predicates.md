@@ -35,7 +35,7 @@ For an independent field, completion presents the fiber of projection to its can
 | `Derive Completions S.` | `f_completion` | Dependencies and candidate, returning the remaining data. |
 | `Derive Admissibilities S.` | `f_admissible` | Dependencies, returning the field's declared type. |
 
-The role-specific commands give uniform access to both operations on every field, including a one-field structure. All term arguments to the generated families are explicit, including retained structure parameters and generalized section variables. A completion keeps its candidate argument even when the result is constant in that argument.
+The role-specific commands give uniform access to both operations on every field, including a one-field structure. For a `Prod Inductive`, constructors and generated families inherit the binding convention of each retained structure parameter. Parentheses expose an explicit argument, braces insert an implicit argument maximally, and square brackets use ordinary implicit insertion. Field dependencies and completion candidates remain explicit. Standalone derivation on an ordinary inductive retains its explicit interface, including generalized section variables. A completion keeps its candidate argument even when the result is constant in that argument.
 
 ## Examples
 
@@ -91,9 +91,19 @@ Example completion (A : Type) (R : A → A → Type) :
   PointedRelation.operation_pred A R = (∑ _ : A, ∏ x : A, R x x) := refl _.
 ```
 
-The command performs the equivalent of `Export PointedRelation(PointedRelation).` and exports the owner's coercions so a `:>` field works on import. A projection infers the structure parameters from its explicit receiver and keeps the binding conventions of any further field arguments. The automatic predicate families take their retained parameters explicitly. Unrelated structures can reuse every field name. [Declarations](../Tests/StructureNamespaces/Structures.v) · [Compiled clients](../Tests/StructureNamespaces/Client.v)
+The command performs the equivalent of `Export PointedRelation(PointedRelation).` and exports the owner's coercions so a `:>` field works on import. A projection infers the structure parameters from its explicit receiver and keeps the binding conventions of any further field arguments. Here the declaration makes `A` explicit in the constructor and generated predicates. The native eliminators keep Rocq’s conventions. Use `@` to supply every argument or a named argument to choose an implicit parameter. Unrelated structures can reuse every field name. [Declarations](../Tests/StructureNamespaces/Structures.v) · [Compiled clients](../Tests/StructureNamespaces/Client.v)
 
-Use `witness` for a new final field that stores a defining condition. For example, `ReflexiveRelation.pred R` expresses reflexivity and `ReflexiveRelation.witness r x` supplies the diagonal witness. Final position determines the name `pred`.
+Construct a value by writing the owner once and naming its fields within the braces.
+
+```coq
+Definition diagonal_relation (A : Type) (x : A) : PointedRelation A :=
+  PointedRelation.literal
+    {| point := x; operation := @eq A; property := refl |}.
+```
+
+The parser qualifies these labels and hands the record expression to Rocq. Reordering, omitted inferable fields, holes, and nested literals have Rocq’s usual meaning. This spelling requires a nonempty named-field literal for a registered structure. Each label inside it is unqualified. Ordinary records and qualified Rocq literals retain their usual spelling. The marker has no kernel declaration.
+
+Use `witness` for a new final field that stores a defining condition. For example, `ReflexiveRelation.pred R` expresses reflexivity and `ReflexiveRelation.witness r x` supplies the diagonal witness. Final position determines the name `pred`. In the total quiver, `Quiver.dom a` and `Quiver.cod a` infer the quiver itself from its arrow. These two projections deliberately override the ordinary explicit-receiver convention.
 
 The default constructor here is `PointedRelation.Build_PointedRelation`, and the dependent eliminator is `PointedRelation.PointedRelation_rect`. An explicit `:= pack { … }` names the constructor `PointedRelation.pack`. A client can opt into the short constructor and elimination names with `Import PointedRelation(PointedRelation(..)).` Fields and generated predicates stay qualified under this import.
 

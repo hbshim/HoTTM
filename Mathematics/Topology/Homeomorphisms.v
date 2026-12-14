@@ -34,8 +34,8 @@ Defined.
 
 Definition equiv_subsets {X Y} (e : X ≃ Y) : Subset X ≃ Subset Y.
 Proof.
-  equiv_from_qinv. refine '{| QuasiInvertibleMap.map := direct_image e; QuasiInvertibleMap.inverse := preimage e;
-    QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := direct_image e; inverse := preimage e;
+    unit := _; counit := _ |}.
   - intro A. apply subset_ext.
     + exact (image_intro e A).
     + intros x w. refine '(PropTrunc_rec (HProp.witness (A x)) _ w). intros [[z a] p].
@@ -116,8 +116,8 @@ Section Image.
 
   Definition equiv_onto_image : X ≃ image f.
   Proof.
-    equiv_from_qinv. refine '{| QuasiInvertibleMap.map := corestrict_image f; QuasiInvertibleMap.inverse := inverse;
-      QuasiInvertibleMap.unit := _; QuasiInvertibleMap.counit := _ |}.
+    equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := corestrict_image f; inverse := inverse;
+      unit := _; counit := _ |}.
     - intro x. exact ((inj _ x (Fiber.eq (fiber_point (corestrict_image f x))))⁻¹%_eq).
     - intro w. exact (Equiv.inverse (subtype_eq_equiv (λ y ↦ HProp.witness (image_pred f y))
         (corestrict_image f (inverse w)) w) (Fiber.eq (fiber_point w))).
@@ -127,7 +127,7 @@ End Image.
 Definition embedding_onto_image {X Y} (sy : is_set Y) {T : Topology X} {S : Topology Y}
   {f : X → Y} (b : embedding T S f) : Homeomorphism T (subspace S (image_pred f)).
 Proof.
-  refine '{| homeo_equiv := equiv_onto_image sy f b.1; homeo_continuous := _; homeo_inverse_continuous := _ |}.
+  refine 'Homeomorphism.literal {| homeo_equiv := equiv_onto_image sy f b.1; homeo_continuous := _; homeo_inverse_continuous := _ |}.
   - apply ((induced_universal T S Sig.pr1 (corestrict_image f)).2). exact b.2.2.
   - pose (R := subspace S (image_pred f)).
     assert (c : continuous R (induced_topology S f) (inverse sy f b.1)).

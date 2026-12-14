@@ -26,7 +26,7 @@ Section Cones.
 
   Definition cone_category : Category.
   Proof.
-    refine '(@Category.Build_Category {| IndexedQuiver.obj := cones; IndexedQuiver.hom := cone_morphisms |}
+    refine '(@Category.Build_Category IndexedQuiver.literal {| obj := cones; hom := cone_morphisms |}
       (λ a ↦ (Category.identity C a.1, λ j ↦ Category.right_unit C (leg a j)))
       (λ a b c g f ↦ (g.1 ∘ f.1, λ j ↦ ((Category.assoc C (leg c j) g.1 f.1)⁻¹ ·
         ap (λ k ↦ k ∘ f.1) (g.2 j) · f.2 j)%_eq)) _ _ _).

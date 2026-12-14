@@ -14,9 +14,6 @@ Prod Inductive ZeroObject (C : Category) := {
   initial : is_initial C obj;
   terminal : is_terminal C obj
 }.
-Arguments ZeroObject.obj {C} _.
-Arguments ZeroObject.initial {C} _ _.
-Arguments ZeroObject.terminal {C} _ _.
 
 Section ZeroArrows.
   Context {C : Category} (z : ZeroObject C).
@@ -45,10 +42,6 @@ Prod Inductive Equalizer {C : Category} {x y : C} (f g : IndexedQuiver.hom C x y
   universal : ∏ (w : C) (h : IndexedQuiver.hom C w x), Category.compose C f h = Category.compose C g h →
     is_contractible (∑ u : IndexedQuiver.hom C w obj, Category.compose C arrow u = h)
 }.
-Arguments Equalizer.obj {C x y f g} _.
-Arguments Equalizer.arrow {C x y f g} _.
-Arguments Equalizer.commutes {C x y f g} _.
-Arguments Equalizer.universal {C x y f g} _ _ _ _.
 
 Theorem equalizer_monic {C : Category} {x y : C} {f g : IndexedQuiver.hom C x y} (e : Equalizer f g) :
   is_monomorphism (Equalizer.arrow e).

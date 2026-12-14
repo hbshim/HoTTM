@@ -24,8 +24,8 @@ Definition maps_equiv {A B C} (f : C → A) (g : C → B) (P : Type) :
   (∑ d : (A → P) × (B → P), ∏ c, d.1 (f c)=d.2 (g c)) ≃ (Pushout A B C f g → P).
 Proof.
   equiv_from_qinv.
-  refine '{| QuasiInvertibleMap.map := λ d ↦ Pushout.rec P d.1.1 d.1.2 d.2; QuasiInvertibleMap.inverse := restrict_map; QuasiInvertibleMap.unit := _;
-    QuasiInvertibleMap.counit := λ h ↦ funext_equiv _ _ (rec_eta h) |}.
+  refine 'QuasiInvertibleMap.literal {| map := λ d ↦ Pushout.rec P d.1.1 d.1.2 d.2; inverse := restrict_map; unit := _;
+    counit := λ h ↦ funext_equiv _ _ (rec_eta h) |}.
   intros [[k l] d]. apply (Equiv.inverse (sigma_eq_equiv _ _)). refine '(@Sig.pair _ _ (refl _) _).
   exact ((funext_equiv _ _ (Pushout.rec_beta_cocone P k l d))⁻¹%_eq).
 Defined.
@@ -45,8 +45,8 @@ Proof.
 Defined.
 
 Definition swap_equiv {A B C} (f : C → A) (g : C → B) : Pushout A B C f g ≃ Pushout B A C g f :=
-  quasi_invertible_map_to_equiv {| QuasiInvertibleMap.map := swap f g; QuasiInvertibleMap.inverse := swap g f;
-    QuasiInvertibleMap.unit := λ z ↦ (swap_involution f g z)⁻¹%_eq; QuasiInvertibleMap.counit := swap_involution g f |}.
+  quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := swap f g; inverse := swap g f;
+    unit := λ z ↦ (swap_involution f g z)⁻¹%_eq; counit := swap_involution g f |}.
 
 Prod Inductive PushoutDescent {A B C : Type} {f : C → A} {g : C → B} := {
   left_family : A → Type;
@@ -62,7 +62,7 @@ Definition family {A B C : Type} {f : C → A} {g : C → B} (d : @PushoutDescen
   @Pushout.rec A B C f g Type (left_family d) (right_family d) (λ a ↦ ua (overlap_equiv d a)).
 
 Definition restrict_family {A B C : Type} {f : C → A} {g : C → B} (P : Pushout A B C f g → Type) : @PushoutDescent A B C f g :=
-  {| left_family := λ a ↦ P (@Pushout.inl A B C f g a); right_family := λ a ↦ P (@Pushout.inr A B C f g a);
+  PushoutDescent.literal {| left_family := λ a ↦ P (@Pushout.inl A B C f g a); right_family := λ a ↦ P (@Pushout.inr A B C f g a);
      overlap_equiv := λ a ↦ EquivalenceAlgebra.transport_equiv P (@Pushout.cocone A B C f g a) |}.
 
 (** Keep the universe of the recursor family independent of the one used to

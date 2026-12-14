@@ -16,14 +16,11 @@ Definition universal_factorization {C D : Category} (G : Functor D C) {x : C} {r
 
 Prod Inductive Adjunction {C D : Category} (F : Functor C D) (G : Functor D C) := {
   transpose : ∏ (x : C) (y : D), IndexedQuiver.hom D (QuiverMorphism.obj F x) y ≃ IndexedQuiver.hom C x (QuiverMorphism.obj G y);
-  natural_in_source : ∏ (w x : C) (y : D) (f : IndexedQuiver.hom C w x) (g : IndexedQuiver.hom D (QuiverMorphism.obj F x) y),
+  natural_in_source {w x : C} {y : D} (f : IndexedQuiver.hom C w x) (g : IndexedQuiver.hom D (QuiverMorphism.obj F x) y) :
     transpose w y (Category.compose D g (QuiverMorphism.hom F f)) = Category.compose C (transpose x y g) f;
-  natural_in_target : ∏ (x : C) (y z : D) (g : IndexedQuiver.hom D (QuiverMorphism.obj F x) y) (h : IndexedQuiver.hom D y z),
+  natural_in_target {x : C} {y z : D} (g : IndexedQuiver.hom D (QuiverMorphism.obj F x) y) (h : IndexedQuiver.hom D y z) :
     transpose x z (Category.compose D h g) = Category.compose C (QuiverMorphism.hom G h) (transpose x y g)
 }.
-Arguments Adjunction.transpose {C D F G} _ _ _.
-Arguments Adjunction.natural_in_source {C D F G} _ {w x y} _ _.
-Arguments Adjunction.natural_in_target {C D F G} _ {x y z} _ _.
 
 Section UnitAndCounit.
   Context {C D : Category} {F : Functor C D} {G : Functor D C} (a : Adjunction F G).

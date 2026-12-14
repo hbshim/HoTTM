@@ -83,7 +83,7 @@ Definition quotient_binary_operation {A : Type} {R : EndoRelation A} (f : A → 
 Definition quotient_eq_equiv {A : Type} (R : PropRelation A A)
   (e : EquivalenceRelation.relation_pred (λ x y ↦ HProp.carrier (R x y))) (a b : A) :
   HProp.carrier (R a b) ≃ (@quot A (λ x y ↦ HProp.carrier (R x y)) a = quot b) :=
-  equiv_inverse (iff_hprop_eq_equiv {| HProp.carrier := _; HProp.witness := quotient_is_set _ _ _ |} (R a b) (quotient_effective R e a b)).
+  equiv_inverse (iff_hprop_eq_equiv HProp.literal {| carrier := _; witness := quotient_is_set _ _ _ |} (R a b) (quotient_effective R e a b)).
 
 Section QuotientKernel.
   Context {A B : Type} (hB : is_set B) (f : A → B) (R : EndoRelation A)
@@ -95,8 +95,8 @@ Section QuotientKernel.
 
   Definition quotient_factor_injective : ∏ x y, quotient_factor_map x = quotient_factor_map y → x = y.
   Proof.
-    refine '(quotient_ind_prop2 (λ x y ↦ {| HProp.carrier := quotient_factor_map x = quotient_factor_map y → x=y;
-      HProp.witness := λ k l ↦ funext_equiv _ _ (λ p ↦ quotient_is_set R x y (k p) (l p)) |}) _).
+    refine '(quotient_ind_prop2 (λ x y ↦ HProp.literal {| carrier := quotient_factor_map x = quotient_factor_map y → x=y;
+      witness := λ k l ↦ funext_equiv _ _ (λ p ↦ quotient_is_set R x y (k p) (l p)) |}) _).
     exact (λ a b p ↦ Quotient.cocone (complete a b p)).
   Defined.
 
@@ -114,17 +114,11 @@ Prod Inductive SemiconnexRelation {A : Type} := {
   relation : EndoRelation A;
   witness : ∏ x y : A, PropTrunc (Sum (Sum (relation x y) (relation y x)) (eq x y))
 }.
-Arguments SemiconnexRelation.Build_SemiconnexRelation {A} _ _.
-Arguments SemiconnexRelation.relation_pred {A} _.
-Arguments SemiconnexRelation.pred {A} _.
 
 Prod Inductive ConnexRelation {A : Type} := {
   relation : EndoRelation A;
   witness : ∏ x y : A, PropTrunc (Sum (relation x y) (relation y x))
 }.
-Arguments ConnexRelation.Build_ConnexRelation {A} _ _.
-Arguments ConnexRelation.relation_pred {A} _.
-Arguments ConnexRelation.pred {A} _.
 
 Lemma semiconnexity_is_prop {A : Type} (R : EndoRelation A) : is_prop (SemiconnexRelation.pred R).
 Proof.
@@ -163,9 +157,9 @@ Defined.
 Univalence Theorem connexity_eq_semiconnexity_and_reflexivity {A : Type} (R : PropRelation A A) :
   ConnexRelation.pred R = (SemiconnexRelation.pred R × ReflexiveRelation.pred R).
 Proof.
-  apply (iff_hprop_eq {| HProp.carrier := _; HProp.witness := connexity_is_prop R |}
-    (and {| HProp.carrier := _; HProp.witness := semiconnexity_is_prop R |}
-         {| HProp.carrier := _; HProp.witness := reflexivity_is_prop R |})).
+  apply (iff_hprop_eq HProp.literal {| carrier := _; witness := connexity_is_prop R |}
+    (and HProp.literal {| carrier := _; witness := semiconnexity_is_prop R |}
+         HProp.literal {| carrier := _; witness := reflexivity_is_prop R |})).
   exact ((λ c ↦ (connexity_implies_semiconnexity R c, connexity_implies_reflexivity R c)),
     (λ p ↦ semiconnexity_and_reflexivity_imply_connexity R p.1 p.2)).
 Defined.
@@ -222,8 +216,8 @@ Univalence Theorem incomparability_eq_equality {A : Type} (s : is_set A) (R : En
   (i : IrreflexiveRelation.pred R) (c : SemiconnexRelation.pred R) (x y : A) :
   incomparable R x y = (x = y).
 Proof.
-  apply (iff_hprop_eq {| HProp.carrier := _; HProp.witness := incomparability_is_prop R x y |}
-    {| HProp.carrier := x = y; HProp.witness := s x y |}).
+  apply (iff_hprop_eq HProp.literal {| carrier := _; witness := incomparability_is_prop R x y |}
+    HProp.literal {| carrier := x = y; witness := s x y |}).
   refine '(_, _).
   - exact (semiconnexity_implies_coreflexivity_of_incomparability s R c x y).
   - intro p. exact (transport (incomparable R x) p ((λ r ↦ i (x,r)), (λ r ↦ i (x,r)))).
@@ -235,9 +229,6 @@ Prod Inductive CotransitiveRelation {A : Type} := {
   relation : EndoRelation A;
   witness : ∏ x y z : A, relation x z → PropTrunc (Sum (relation x y) (relation y z))
 }.
-Arguments CotransitiveRelation.Build_CotransitiveRelation {A} _ _.
-Arguments CotransitiveRelation.relation_pred {A} _.
-Arguments CotransitiveRelation.pred {A} _.
 
 Lemma cotransitivity_is_prop {A : Type} (R : EndoRelation A) : is_prop (CotransitiveRelation.pred R).
 Proof.

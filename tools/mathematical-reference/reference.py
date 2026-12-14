@@ -138,6 +138,7 @@ class Page:
         self.expected_failure = item.get("expected_failure")
         self.rule_hypotheses = {r[1]: tuple(r[2:]) for r in item["rows"] if r[0] == "hypotheses"}
         self.binder_groups = {r[1]: r[2] for r in item["rows"] if r[0] == "binders"}
+        self.literal_fields = {r[1]: r[2:] for r in item["rows"] if r[0] == "literal"}
         self.rules = [Rule.from_row(row) for row in item["rows"] if row[0] == "computation"]
         self.stem = str(Path(path).with_suffix(""))
         self.source = (ROOT / path).read_bytes()
@@ -491,6 +492,14 @@ class Reference:
             source_visible = not is_script and not (is_proof and ":=" in original)
             if source_visible:
                 page.append(self.block(self.source_text(p, s), "Declaration"))
+            fields = p.literal_fields.get(main.name)
+            if fields:
+                owner = main.short()
+                labels = [name.rsplit(".", 1)[-1] for name in fields]
+                example = owner + ".literal {| " + "; ".join(label + " := _" for label in labels) + " |}"
+                page.append(self.block(example, "Named-field construction"))
+                page.append("Fields · " + " · ".join(
+                    self.declaration_link(name, label) or f"`{label}`" for name, label in zip(fields, labels)))
             for d in [main] + [f for f in s.items if f is not main]:
                 if d is not main:
                     page.append(heading(d))

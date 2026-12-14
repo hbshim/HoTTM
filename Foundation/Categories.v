@@ -13,10 +13,6 @@ Prod Inductive Category := {
   assoc : ∏ {a b c d} (h : IndexedQuiver.hom quiver c d) (g : IndexedQuiver.hom quiver b c)
     (f : IndexedQuiver.hom quiver a b), compose (compose h g) f = compose h (compose g f)
 }.
-Arguments Category.compose _ {x y z} _ _.
-Arguments Category.left_unit _ {x y} _.
-Arguments Category.right_unit _ {x y} _.
-Arguments Category.assoc _ {a b c d} _ _ _.
 
 Prod Inductive Groupoid := {
   category :> Category;
@@ -26,9 +22,6 @@ Prod Inductive Groupoid := {
   right_inverse : ∏ {a b} (f : IndexedQuiver.hom category a b),
     Category.compose category f (inverse f) = Category.identity category b
 }.
-Arguments Groupoid.inverse _ {a b} _.
-Arguments Groupoid.left_inverse _ {a b} _.
-Arguments Groupoid.right_inverse _ {a b} _.
 
 Prod Inductive Functor (C D : Category) := {
   quiver_morphism :> QuiverMorphism C D;
@@ -38,8 +31,6 @@ Prod Inductive Functor (C D : Category) := {
     QuiverMorphism.hom quiver_morphism (Category.compose C g f) =
     Category.compose D (QuiverMorphism.hom quiver_morphism g) (QuiverMorphism.hom quiver_morphism f)
 }.
-Arguments Functor.identity {C D} _ _.
-Arguments Functor.compose {C D} _ {x y z} _ _.
 
 Definition left_inverse_unique (G : Groupoid) {x y : G}
   (f : IndexedQuiver.hom G x y) (g : IndexedQuiver.hom G y x)

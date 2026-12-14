@@ -64,7 +64,7 @@ For any `f : 0 → A`, `ContractibleType.contraction (maps_from_empty_contractib
 
 ## Propositions
 
-`HProp@{u}` bundles a type `A : Type@{u}` with `p : is_prop A`. The literal `{| HProp.carrier := A; HProp.witness := p |}` has carrier `A` and stored proof `p` by judgmental computation. With a local `Import HProp.`, write `{| type := A; witness := p |}`. The bundle is cumulative and lives in `Type@{u+1}`.
+`HProp@{u}` bundles a type `A : Type@{u}` with `p : is_prop A`. The literal `HProp.literal {| carrier := A; witness := p |}` has carrier `A` and stored proof `p` by judgmental computation. With a local `Import HProp.`, write `{| carrier := A; witness := p |}`. The bundle is cumulative and lives in `Type@{u+1}`.
 
 `Prod Inductive HProp` generates `HProp.carrier_pred A`, the data needed to complete the carrier, and `HProp.pred A`, the declared type of the witness. Both reduce to `∏ (x y : A), x = y`. The notation `is_prop A` abbreviates `HProp.pred A` and is used in `has_decidable_equality`, `lem_is_prop`, and `dne_is_prop`. [Deriving predicates](derive-predicates.md)
 
@@ -84,7 +84,9 @@ For `A : HProp` and `B : A → HProp`, `sigma_prop A B : HProp` packages the dep
 
 ## Relation witnesses
 
-For `R : Relation A B`, the constructor `RelatedPair.make A B R x y w` bundles two endpoints with `w : R x y`. The type `RelatedPair.pred A B R x y` computes to `R x y`, and `RelatedPair.witness` projects the stored witness. For `R : EndoRelation A`, `EndoRelatedPair R` is the type of generating arrows of the free equality groupoid. The fiber at `x,y` is the generated type `EndoRelatedPair.pred A R x y`, which reduces to `R x y`. [Related pairs](../Foundation/Quiver.v) · [Quiver realization](../Foundation/FreeEqGrpd.v)
+For a map `f : A → B`, `FunctionGraph f` abbreviates `RelatedPair (function_graph f)`. A point has an argument, a value and an equality between the image and that value. The fixed-endpoint relation uses independent domain and codomain universes. Its total space has a universe large enough for both. The terminal predicate takes the chosen relation as an input.
+
+For `R : Relation A B`, the constructor `RelatedPair.make R x y w` bundles two endpoints with `w : R x y`. The type `RelatedPair.pred R x y` computes to `R x y`, and `RelatedPair.witness` projects the stored witness. For `R : EndoRelation A`, `EndoRelatedPair R` is the type of generating arrows of the free equality groupoid. The fiber at `x,y` is the generated type `EndoRelatedPair.pred R x y`, which reduces to `R x y`. [Related pairs](../Foundation/Quiver.v) · [Quiver realization](../Foundation/FreeEqGrpd.v)
 
 For an endorelation `R : EndoRelation A`, the carrier `A` is an implicit parameter of each relation bundle. For the single-law bundles, `S.pred R` gives the law and `S.witness` recovers the proof stored with the relation. For example, `SymmetricRelation.witness s x y p` reverses the edge `p`.
 
