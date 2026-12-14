@@ -11,6 +11,7 @@ FILES = [
     "FundamentalTheoremOfArithmetic.v", "Tests/Integration/CategoricalAlgebra.v",
     "Tests/Integration/HigherInductives.v", "Tests/Integration/SyntheticRewrite.v",
     "Foundation/EqualityAlgebra.v", "Foundation/PropositionalTruncation.v", "Infra/TrocqBridge.v",
+    "Foundation/IsoComma.v",
 ]
 
 
@@ -31,6 +32,8 @@ def main():
     assert ref.eliminators[nat + "Fin"] == nat + "Fin_rect"
     assert len([r for r in ref.rules[nat + "Fin_rect"] if not r.law]) == 2
     assert nat + "fin_empty" not in ref.rules  # No constructor of Fin zero.
+    # Its universal equivalence is a constructed record with large proof fields.
+    assert all(r.law for r in ref.rules.get(foundation + "IsoComma.IsoCommaCone.universal", ()))
     assert any(r.arguments[0][0] == "bracket" for r in ref.rules[foundation + "Equality.eq_dom_rect"])
     assert any(r.arguments[0][0] == "brace" for r in ref.rules[foundation + "Equality.transport"])
     for field in ["pr1", "pr2"]:

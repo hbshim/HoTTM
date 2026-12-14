@@ -89,13 +89,17 @@ let arguments print env sigma gr lhs =
       | _ -> mode in
     previous := Some (mode,ty); [group;print a]) (Array.to_list args))
 
-let rec scrutinized env sigma t =
-  let h,args = E.decompose_app sigma (Reductionops.whd_all env sigma t) in
-  match E.kind sigma h with
-  | Constr.Evar (v, _) -> v
-  | Constr.Case (_,_,_,_,_,x,_) | Constr.Proj (_,_,x) -> scrutinized env sigma x
-  | Constr.Fix ((indices,k),_) when indices.(k) < Array.length args ->
-    scrutinized env sigma args.(indices.(k))
+(* Stop when Rocq's lazy evaluator reaches the argument scrutinized by an
+   elimination. Constructed records may contain large proofs in their fields. *)
+let scrutinized env sigma t =
+  let infos = Evarutil.create_clos_infos env sigma RedFlags.all in
+  let head, stack = CClosure.whd_stack infos (CClosure.create_tab ())
+    (CClosure.inject (E.to_constr ~abort_on_undefined_evars:false sigma t)) CClosure.empty_stack in
+  let elimination = function
+    | CClosure.ZcaseT _ | CClosure.Zproj _ | CClosure.Zfix _ -> true
+    | _ -> false in
+  match CClosure.fterm_of head with
+  | CClosure.FEvar (key,_,_,_) when List.exists elimination stack -> key
   | _ -> raise No_clause
 
 let short_expression sigma t =
@@ -115,9 +119,6 @@ let is_eliminator gr =
 
 let branch_rows ~emit ~printer env sigma gr name binders result_type f =
   let lhs = app f (terms binders) in
-  (* An identity or a constant returning an arbitrary argument is not a case split. *)
-  let h,_ = E.decompose_app sigma (Reductionops.whd_all env sigma lhs) in
-  (match E.kind sigma h with Constr.Case _ | Constr.Proj _ | Constr.Fix _ -> () | _ -> raise No_clause);
   let key = scrutinized env sigma lhs in
   let _,_,scrut = List.find (fun (v,_,_) -> Evar.equal v key) binders in
   let ty = Retyping.get_type_of env sigma scrut in
