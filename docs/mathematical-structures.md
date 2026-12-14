@@ -84,7 +84,7 @@ For `A : HProp` and `B : A → HProp`, `sigma_prop A B : HProp` packages the dep
 
 ## Relation witnesses
 
-For a map `f : A → B`, `FunctionGraph f` abbreviates `RelatedPair (function_graph f)`. A point has an argument, a value and an equality between the image and that value. The fixed-endpoint relation uses independent domain and codomain universes. Its total space has a universe large enough for both. The terminal predicate takes the chosen relation as an input.
+For a map `f : A → B`, `function_relation f x y` computes to `f x = y`. For sets, this expresses that the ordered pair `(x,y)` belongs to the graph of the function. For arbitrary types, a witness is a path in `B`. The total space `FunctionGraph f := RelatedPair (function_relation f)` stores an argument, a value and such a witness. The domain and codomain universes are independent, and the total space fits in their maximum.
 
 For `R : Relation A B`, the constructor `RelatedPair.make R x y w` bundles two endpoints with `w : R x y`. The type `RelatedPair.pred R x y` computes to `R x y`, and `RelatedPair.witness` projects the stored witness. For `R : EndoRelation A`, `EndoRelatedPair R` is the type of generating arrows of the free equality groupoid. The fiber at `x,y` is the generated type `EndoRelatedPair.pred R x y`, which reduces to `R x y`. [Related pairs](../Foundation/Quiver.v) · [Quiver realization](../Foundation/FreeEqGrpd.v)
 

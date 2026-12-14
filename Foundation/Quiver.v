@@ -6,10 +6,6 @@ Definition Relation (A:Type) (B:Type) :=
 Definition EndoRelation (A:Type) :=
   A → A → Type.
 
-(** (x ↦ (f x)) ↦ (x ↦ y ↦ ((f x) = y)) *)
-Definition function_graph {A : Type} {B : Type} (f : A → B) :=
-  λ (x : A) (y : B) ↦ eq (f x) y.
-
 (** (x ↦ y ↦ (R x y)) ↦ (y ↦ x ↦ (R x y))  *)
 Definition relation_converse {A : Type} {B : Type}
   (R : A → B → Type) := λ (y : B) (x : A) ↦ R x y.
@@ -26,10 +22,13 @@ Prod Inductive RelatedPair
          cod: B;
          witness: (R dom cod) }.
 
+(** (x ↦ (f x)) ↦ (x ↦ y ↦ ((f x) = y)) *)
+Definition function_relation {A B : Type} (f : A → B) :=
+  λ (x : A) (y : B) ↦ ((f x) = y).
 
 (** The total graph stores an argument, a value and their equality witness. *)
 Definition FunctionGraph {A B : Type} (f : A → B) :=
-  @RelatedPair A B (function_graph f).
+  RelatedPair (function_relation f).
 
 Prod Inductive EndoRelatedPair
   {A:Type} (R: EndoRelation A): Type :=

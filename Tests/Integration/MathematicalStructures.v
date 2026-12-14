@@ -528,11 +528,13 @@ End RelationComparisons.
 Section FunctionGraphs.
   Universes i j k. Constraint Set < i, Set < j, i <= k, j <= k.
   Context {A : Type@{i}} {B : Type@{j}} (f : A → B) (x : A) (y : B) (h : f x = y).
-  Definition graph_witness_type : Type@{j} := function_graph f x y.
+  Example function_relation_computes :
+    function_relation f = (λ (a : A) (b : B) ↦ f a = b) := refl _.
+  Definition graph_witness_type : Type@{j} := function_relation f x y.
   Definition graph_total_type : Type@{k} := FunctionGraph f.
   Let pair : FunctionGraph f := RelatedPair.literal {| dom := x; cod := y; witness := h |}.
   Example graph_as_related_pair : FunctionGraph f = @RelatedPair A B (λ a b ↦ f a = b) := refl _.
-  Example graph_fixed_endpoint : RelatedPair.pred (function_graph f) x y = (f x = y) := refl _.
+  Example graph_fixed_endpoint : RelatedPair.pred (function_relation f) x y = (f x = y) := refl _.
   Example graph_first : RelatedPair.dom pair = x := refl _.
   Example graph_second : RelatedPair.cod pair = y := refl _.
   Example graph_proof : RelatedPair.witness pair = h := refl _.

@@ -549,6 +549,7 @@ HoTTM.Foundation.NaturalNumber.decimalSucc	HoTTM.Foundation.NaturalNumber.decima
 HoTTM.Foundation.NaturalNumber.natLE	HoTTM.Foundation.NaturalNumber.decide_nat_le	rename
 HoTTM.Foundation.NaturalNumber.natLT	HoTTM.Foundation.NaturalNumber.nat_lt_recursive	rename
 HoTTM.Foundation.PropositionalTruncation.PropTrunc_isprop	HoTTM.Foundation.PropositionalTruncation.prop_trunc_is_prop	rename
+HoTTM.Foundation.Quiver.function_graph	HoTTM.Foundation.Quiver.function_relation	rename
 HoTTM.Foundation.Quotient.quotient_isSet	HoTTM.Foundation.Quotient.quotient_is_set	rename
 HoTTM.Foundation.Relation.AntiSymmetricRelation.AntiSymmetricRelation	HoTTM.Foundation.Relation.AntisymmetricRelation.AntisymmetricRelation	rename
 HoTTM.Foundation.Relation.AntiSymmetricRelation.AntiSymmetricRelation_ind	HoTTM.Foundation.Relation.AntisymmetricRelation.AntisymmetricRelation_ind	rename

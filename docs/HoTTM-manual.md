@@ -33,7 +33,7 @@ When two representations describe one object, first seek its identity principle.
 | Dependent path | Lift |
 | Homotopy | Pointwise equality |
 | Function extensionality | Equality of maps from pointwise equality |
-| Relation defined by a map | Equality of the image and the specified value (`function_graph f x y`) |
+| Relation defined by a map | Equality of the image and the specified value (`function_relation f x y`) |
 | Dependent sum over the graph relation | Total graph of a function (`FunctionGraph f`) |
 | Path square | Equality square |
 | Path cube | Equality cube |
@@ -229,7 +229,7 @@ A directed edge can become a path in a space, a proof that two classes in a set 
 | `SetQuotient R` | A type `A` and `R : A → A → Type` | A representative map into a set plus equality of outputs for each generator. |
 | Effective quotient of `R` | In addition, `R : PropRelation A A` and an equivalence-relation witness | The same quotient together with a way to decode a path of classes back into `R a b`. |
 
-In the quiver construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. For a map `f`, the type `FunctionGraph f := RelatedPair (function_graph f)` bundles an argument, a value and the equality between its image and that value. The expression `RelatedPair.literal {| dom := x; cod := f x; witness := refl (f x) |}` supplies a point of this graph. A relation `R` has a quiver with vertices `A` and arrows `EndoRelatedPair.make R a b r : EndoRelatedPair R`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the quiver realization. In the set quotient, two paths between the same classes are themselves equal. [Quiver realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
+In the quiver construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. For a map `f`, the type `FunctionGraph f := RelatedPair (function_relation f)` bundles an argument, a value and the equality between its image and that value. The expression `RelatedPair.literal {| dom := x; cod := f x; witness := refl (f x) |}` supplies a point of this graph. A relation `R` has a quiver with vertices `A` and arrows `EndoRelatedPair.make R a b r : EndoRelatedPair R`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the quiver realization. In the set quotient, two paths between the same classes are themselves equal. [Quiver realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
 
 Importing `Foundation` makes the quiver-aware `elim` available. Reopening `NaturalNumber` later selects its ordinary elimination notation. The first example deliberately reopens it inside a module and uses the named quiver eliminator. After the module closes, the second example uses `elim` to obtain the vertex and edge methods. [Limits](#limits)
 

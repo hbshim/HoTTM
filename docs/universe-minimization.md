@@ -30,7 +30,7 @@ With `-indices-matter`, the same declaration requires `o <= h`. The library does
 
 | Declaration | Before | Inferred interface |
 | --- | --- | --- |
-| `function_graph` | Two independent levels and no inequalities | The same two levels. The witness remains native equality in the codomain. |
+| `function_relation` | Two independent levels and no inequalities | The same two levels. The witness remains native equality in the codomain. |
 | `Relation A B` and `RelatedPair R` | The presentation uses a common carrier level | The two endpoint types and the relation witnesses can each have their own level. The total pair fits in their maximum. |
 | `Category` and `funext_equiv` | Two independent category levels, four extensionality levels and three bounds | These contexts survive inference. |
 | `TypeSequence.cocone` and `TypeSequence.rect` | One and three levels respectively | Three and six levels. The natural-number index and the stage fibers can be chosen independently and still fit in a common colimit. |
