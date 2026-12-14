@@ -9,12 +9,13 @@ let abstract_selected src only numbers subject =
     let env = Proofview.Goal.env goal and sigma = Proofview.Goal.sigma goal in
     let standard = Find_subterm.make_eq_univs_test env sigma src in
     let match_fun depth sigma node =
-      if EConstr.eq_constr sigma src node then Ok sigma
-      else if EConstr.eq_constr_nounivs sigma src node then
+      match standard.match_fun depth sigma node with
+      | Ok _ as matched -> matched
+      | Error () when EConstr.eq_constr_nounivs sigma src node ->
         if Reductionops.is_conv env sigma src node then Ok sigma
         else Stdlib.Option.to_result ~none:()
           (Reductionops.infer_conv ~pb:Conversion.CONV env sigma src node)
-      else standard.match_fun depth sigma node in
+      | Error () -> Error () in
     let test = { standard with match_fun } in
     let occs = if only then Locus.OnlyOccurrences numbers else Locus.AllOccurrencesBut numbers in
     try
