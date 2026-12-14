@@ -23,6 +23,8 @@
 | Dependent path | Lift |
 | Homotopy | Pointwise equality |
 | Function extensionality | Equality of maps from pointwise equality |
+| Relation defined by a map | Equality of the image and the specified value (`function_graph f x y`) |
+| Dependent sum over the graph relation | Total graph of a function (`FunctionGraph f`) |
 | Path square | Equality square |
 | Path cube | Equality cube |
 | Inductive type | Initial algebra (where applicable) |
@@ -50,5 +52,3 @@
 | Fibre of a morphism map | Lifts with fixed endpoints |
 | Homotopy pullback | Pullback with a specified comparison |
 | Lift of a dependent sum projection | Equality after substitution in the fibre |
-
-At fixed endpoints, the graph relation of a map is `function_graph f x y`. Its total graph `FunctionGraph f` is the type of related pairs for that relation. With one endpoint fixed, the fibre of a map retains the other endpoint and its equality witness. [Function graphs](../Foundation/Quiver.v)

@@ -33,6 +33,8 @@ When two representations describe one object, first seek its identity principle.
 | Dependent path | Lift |
 | Homotopy | Pointwise equality |
 | Function extensionality | Equality of maps from pointwise equality |
+| Relation defined by a map | Equality of the image and the specified value (`function_graph f x y`) |
+| Dependent sum over the graph relation | Total graph of a function (`FunctionGraph f`) |
 | Path square | Equality square |
 | Path cube | Equality cube |
 | Inductive type | Initial algebra (where applicable) |
