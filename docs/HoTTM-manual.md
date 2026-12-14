@@ -595,6 +595,16 @@ The present command takes a single carrier, externally indexed point data and ge
 
 ## Categories
 
+### Ordinary and univalent categories
+
+An indexed graph supplies an object type and a family of morphism types. `Category` adds identities, composition, and their laws. To work with ordinary categories, `has_hom_sets C` expresses that equalities between parallel morphisms are propositions. For objects to be identified by their isomorphisms requires a separate hypothesis, `categorically_univalent C`. Its comparison sends the reflexive equality to the identity isomorphism. In a univalent category with hom-sets each object equality is a set. Automorphisms can still be distinct. [Foundational interface](../Foundation/Category.v) · [Functor categories and sets](../Mathematics/CategoryTheory/FunctorCategories.v)
+
+The Yoneda equivalence evaluates a transformation at an identity. Its inverse sends an element to all its functorial images. Applied in the opposite category this gives the fully faithful embedding into presheaves. Taking the image on objects constructs a univalent category with a fully faithful, essentially surjective inclusion of the original category. Its object universe can grow. [Representability](../Mathematics/CategoryTheory/Representability.v) · [Univalent completion](../Mathematics/CategoryTheory/UnivalentCompletion.v)
+
+A limit is a terminal cone. The family of arrows factorizing each cone, together with their leg equations, is contractible. In a univalent category the type of limiting cones is a proposition. Transposing cone legs under an adjunction proves that right adjoints preserve limits. For a diagram of sets the limiting set consists of compatible tuples. [Limits](../Mathematics/CategoryTheory/Limits.v) · [Adjunctions](../Mathematics/CategoryTheory/Adjunctions.v)
+
+Import `From HoTTM.Mathematics Require Import CategoryTheory.` for the subject. Its examples include the Kleisli adjunction and the discrete and indiscrete adjoints of the underlying-set functor. The two constructions use the same naturality laws for transposing a morphism. [Monads](../Mathematics/CategoryTheory/Monads.v) · [Topological spaces](../Mathematics/CategoryTheory/TopologicalSpaces.v) · [Compiled examples](../Tests/Integration/OrdinaryCategoryTheory.v)
+
 ### first_witness choose the morphisms
 
 In a type $A$, each path has an inverse and each function acts on paths by `ap`. `ap_concat` compares the image of a composite with the composite of the images. A homotopy $h:f\sim g$ assigns a path to each object. For `p : x = y` these data form the following square.

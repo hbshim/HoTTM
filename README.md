@@ -64,6 +64,10 @@ Example discrete_interior_example {X : Type} (A : Subset X) :
   interior (discrete_interiors X) A = A := refl A.
 ```
 
+## Category theory
+
+The foundation exports categories and functors, isomorphisms, categorical univalence, functor categories and terminal objects. Specify `has_hom_sets C` for ordinary hom-sets. Neither the object type nor its equality types are assumed discrete. The further development includes both forms of Yoneda, an enlarged-universe Rezk completion, limits, adjunctions, monads and Kan extension along a left adjoint. The category of topological spaces uses the project's existing topologies and continuous maps. [Foundation interface](Foundation/Category.v) · [Category theory](Mathematics/CategoryTheory.v) · [Mathematical guide](docs/HoTTM-manual.md#ordinary-and-univalent-categories)
+
 ## Foundations and proof tools
 
 Start an ordinary mathematical development with one import.

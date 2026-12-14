@@ -2,6 +2,8 @@
 
 An ordinary mathematical file obtains the complete environment with `From HoTTM Require Import Foundation.` The stage numbers below follow the [foundational dependency order](../Foundation/Dependencies.md). The native plugins compile independently. Their commands become available at the stage that supplies the mathematics they use.
 
+The ordinary categorical interface at [stage 33](../Foundation/Category.v) uses the structure predicates introduced at stage 3 and the equality and univalence infrastructure through stage 14.
+
 | Stage | Files | Role |
 | --- | --- | --- |
 | 1 · before notation | [Tactics/All.v](Tactics/All.v), [Tactics/dune](Tactics/dune) | The first stage exports the elementary Ltac2 tactics. They look up their mathematical rules when invoked. |

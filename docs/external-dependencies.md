@@ -1,6 +1,6 @@
 # Mathematical dependencies and Rocq facilities
 
-The foundation, arithmetic, topology and the Trocq backend use HoTTM types and equality.
+The foundation, arithmetic, topology, category theory and the Trocq backend use HoTTM types and equality.
 The public transfer rules target HoTTM’s empty, unit, two-element, natural, list, optional,
 sum and product types. Their vector indices and addition are native. A client can run
 the same derivation on a Rocq datatype. The isolated registry test does so explicitly

@@ -36,6 +36,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 30 | [./Truncation.v](./Truncation.v) | Truncation levels and set reflection. |
 | 31 | [./Quotient.v](./Quotient.v) | Set quotients of relations and descent. |
 | 32 | [./RelationalComposition.v](./RelationalComposition.v) | Relation composition, its idempotence for transitive merely dense relations, images, quotient factorization, and the semiconnex, connex and cotransitive laws. |
-| 33 | [../Foundation.v](../Foundation.v) | The public import for ordinary mathematics, including all preceding facilities. |
+| 33 | [./Category.v](./Category.v) | Isomorphisms, categorical univalence, product and functor categories, natural isomorphisms, specified equivalences and terminal objects. The earlier diagram algebra also applies to higher hom-types. |
+| 34 | [../Foundation.v](../Foundation.v) | The public import for ordinary mathematics, including all preceding facilities. |
 
 The OCaml plugins and Ltac2 implementation compile independently. Predicate generation needs the dependent pair and unit from `BasicTypes`. Trocq compiles against the prefix through `Equivalence`, then the bridge exports the backend with HoTTM’s equality notation. The higher inductive frontend loads its translator once the graph eliminators exist. [../Infra/README.md](../Infra/README.md) lists the infrastructure files and their stages.

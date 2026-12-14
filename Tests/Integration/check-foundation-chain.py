@@ -91,6 +91,7 @@ Qed."""),
     ("Foundation/Truncation", "Check @SetTrunc_rect."),
     ("Foundation/Quotient", "Check @Quotient.rect."),
     ("Foundation/RelationalComposition", "Check @rel_comp."),
+    ("Foundation/Category", "Check @isomorphism_ext. Check @functor_category. Check @terminal_objects_form_prop."),
     ("Foundation", ""),
 ]
 

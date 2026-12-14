@@ -312,6 +312,11 @@ def notes(
         + sorted(p for p in pool if p.startswith("Mathematics/Topology/")),
     )
     section(
+        "Category theory",
+        ["Mathematics/CategoryTheory.v"]
+        + sorted(p for p in pool if p.startswith("Mathematics/CategoryTheory/")),
+    )
+    section(
         "Further mathematics", sorted(p for p in pool if p.startswith("Mathematics/"))
     )
     section(
