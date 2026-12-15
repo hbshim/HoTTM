@@ -1,0 +1,59 @@
+(* Read-only completion index for the editor. No changes to Search options. *)
+DECLARE PLUGIN "HoTTM.discovery"
+
+{
+open Names
+open Decls
+
+let category env ref kind =
+  match ref with
+  | GlobRef.VarRef id ->
+    if Context.Named.Declaration.is_local_def (Environ.lookup_named id env)
+    then "let" else "variable"
+  | GlobRef.ConstructRef _ -> "constructor"
+  | GlobRef.IndRef ind ->
+    (match Structures.Structure.find ind with _ -> "record" | exception Not_found -> "inductive")
+  | GlobRef.ConstRef c when Structures.Structure.is_projection c -> "field"
+  | GlobRef.ConstRef _ ->
+    match kind with
+    | Some (IsProof Lemma) -> "lemma"
+    | Some (IsProof _) -> "theorem"
+    | Some (IsAssumption Definitional) -> "parameter"
+    | Some (IsAssumption _) -> "axiom"
+    | Some (IsDefinition Scheme) -> "scheme"
+    | Some (IsDefinition Instance) -> "instance"
+    | Some (IsDefinition (StructureComponent | Method)) -> "field"
+    | Some IsPrimitive -> "primitive"
+    | _ -> "definition"
+
+let names ~pstate =
+  let sigma, env = match pstate with
+    | Some p -> Declare.Proof.get_current_context p
+    | None -> let env = Global.env () in Evd.from_env env, env
+  in
+  let avoid = Environ.ids_of_named_context_val (Environ.named_context_val env) in
+  let rows = Buffer.create 65536 in
+  let add ref kind env sigma typ =
+    try
+      let short, full = match ref with
+        | GlobRef.VarRef id -> Id.to_string id, ""
+        | _ ->
+          let q = Nametab.shortest_qualid_of_global avoid ref in
+          Libnames.string_of_qualid q, Libnames.string_of_path (Nametab.path_of_global ref)
+      in
+      let text =
+        try
+          Printer.pr_ltype_env env sigma typ |> Pp.string_of_ppcmds
+          |> String.map (function '\n' | '\r' | '\t' -> ' ' | c -> c)
+        with e when CErrors.noncritical e -> ""
+      in
+      Printf.bprintf rows "%s\t%s\t%s\t%s\n" short full (category env ref kind) text
+    with Not_found -> () (* A kernel object may have no accessible user name. *)
+  in
+  Search.generic_search env sigma add;
+  Feedback.msg_notice (Pp.str (Buffer.contents rows))
+}
+
+VERNAC COMMAND EXTEND HoTTMNames CLASSIFIED AS QUERY STATE CUSTOM
+| [ "Print" "HoTTM" "Names" ] -> { Vernactypes.vtreadproofopt names }
+END

@@ -510,12 +510,12 @@ With a prefix argument, replay to the cursor instead."
      (when (string-empty-p target) (error "Empty reference target")))
     (_ (error "Invalid documentation reference %S" ref))))
 
-(defun hottm-pg--registry-entry (file name)
-  "Insert registry FILE into an empty buffer.  Return (ENTRY BEGIN END) for NAME."
+(defun hottm-pg--read-registry (file visit)
+  "Read registry FILE into an empty buffer and VISIT its validated entries."
   (when (or (file-exists-p file) (file-symlink-p file))
     (let ((coding-system-for-read 'utf-8) (format-alist nil))
       (insert-file-contents file)))
-  (let (keys found)
+  (let ((keys (make-hash-table :test #'equal)))
     (hottm-pg--doc-forms
      file
      (lambda (entry beg end)
@@ -525,11 +525,18 @@ With a prefix argument, replay to the cursor instead."
                        (not (file-name-absolute-p source))
                        (not (member ".." (split-string source "/"))))
             (error "Expected a project-relative .v source for %s" key))
-          (when (member key keys) (error "Duplicate entry for %s" key))
-          (push key keys)
+          (when (gethash key keys) (error "Duplicate entry for %s" key))
+          (puthash key t keys)
           (mapc #'hottm-pg--check-reference refs)
-          (when (equal name key) (setq found (list entry beg end))))
-         (_ (error "Expected (\"Qualified.name\" (:source \"path.v\") REFERENCE...)")))))
+          (funcall visit entry beg end))
+         (_ (error "Expected (\"Qualified.name\" (:source \"path.v\") REFERENCE...)")))))))
+
+(defun hottm-pg--registry-entry (file name)
+  "Insert registry FILE into an empty buffer.  Return (ENTRY BEGIN END) for NAME."
+  (let (found)
+    (hottm-pg--read-registry
+     file (lambda (entry beg end)
+            (when (equal name (car entry)) (setq found (list entry beg end)))))
     found))
 
 (defun hottm-pg--print-forms (forms separator)
@@ -1329,6 +1336,9 @@ Use `projection' when only the general signature can be determined."
   (add-hook 'eldoc-documentation-functions #'hottm-pg-eldoc nil t)
   (when (eq eldoc-echo-area-use-multiline-p 'truncate-sym-name-if-fit)
     (setq-local eldoc-echo-area-use-multiline-p 3)))
+
+(require 'hottm-pg-discovery
+         (expand-file-name "hottm-pg-discovery" (file-name-directory hottm-pg--dune-top)))
 
 ;;;; HoTTM vernacular, binders and constructor indentation
 

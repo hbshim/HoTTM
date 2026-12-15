@@ -19,6 +19,6 @@ The ordinary categorical interface at [stage 33](../Foundation/Category.v) uses 
 | 25 · after FreeEqGrpd | [TrocqHITTranslation.v](TrocqHITTranslation.v) | Elpi translates a higher inductive signature into a free equality groupoid presentation and generates elimination and computation rules. [BasicHigherInductiveTypes.v](../Foundation/BasicHigherInductiveTypes.v) uses the command at stage 26. |
 | 25 · native commands | [hit_command.mlg](plugin/hit_command.mlg), [hit_syntax.ml](plugin/hit_syntax.ml), [hit_declare.ml](plugin/hit_declare.ml) | `HoTTM.hits` parses a signature and invokes the translator for `Higher Inductive` and `Higher Inductive?`. |
 | Native build | [plugin/dune](plugin/dune) | Builds the independently loadable Rocq plugins. |
-| Optional editor support | [hottm-pg.el](emacs/hottm-pg.el), [hottm-pg-dune-top](emacs/hottm-pg-dune-top), [editor guide](emacs/README.md) | Proof General editing and a launcher for Dune-managed Rocq sessions. Emacs is outside the mathematical build. |
+| Optional editor support | [hottm-pg.el](emacs/hottm-pg.el), [discovery](emacs/hottm-pg-discovery.el), [editor query](emacs/hottm_discovery.mlg), [plugin build](emacs/dune), [Dune launcher](emacs/hottm-pg-dune-top), [editor guide](emacs/README.md) | Proof General editing and completion. Only the editor launcher loads the read-only name query. Mathematical files do not import it. |
 
 Source notices and licenses are listed in the [project license guide](../LICENSE.md). The [Rocq license text](LICENSE) accompanies the derived numeral code.

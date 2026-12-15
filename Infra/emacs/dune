@@ -1,0 +1,20 @@
+(include_subdirs no)
+
+(rocq.pp (modules hottm_discovery))
+
+(library
+ (name hottm_discovery)
+ (public_name HoTTM.discovery)
+ (modules hottm_discovery)
+ (libraries rocq-runtime.vernac)
+ (flags :standard -rectypes))
+
+; The editor bootstrap belongs with the plugin, outside the foundation.
+(rule
+ (target hottm-pg-init.v)
+ (action (write-file %{target} "Declare ML Module \"HoTTM.discovery\".\n")))
+
+(install
+ (package HoTTM)
+ (section lib)
+ (files (hottm-pg-init.v as discovery/hottm-pg-init.v)))
