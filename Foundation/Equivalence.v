@@ -688,13 +688,13 @@ Section Presentations.
   Definition equivalence : IndexedQuiver@{o h} ≃ Quiver@{o h}.
   Proof.
     equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-      total_quiver@{o h h h} index_quiver@{o h h} _ _).
+      unindex_quiver@{o h h h} index_quiver@{o h h} _ _).
     - intros [A R]. refine '(ap (@IndexedQuiver.Build_IndexedQuiver A) _).
       apply (funext_equiv _ _). intro a.
       apply (funext_equiv _ _). intro b.
-      exact (ua (quasi_invertible_map_to_equiv (index_total_hom (@IndexedQuiver.Build_IndexedQuiver A R) a b))).
+      exact (ua (quasi_invertible_map_to_equiv (index_unindex_hom (@IndexedQuiver.Build_IndexedQuiver A R) a b))).
     - intros [A E d c]. exact (same_endpoints
-        (quasi_invertible_map_to_equiv (total_index_arrow (@Quiver.make A E d c))) d c _ _ (λ t ↦ refl (d t)) (λ t ↦ refl (c t)))⁻¹.
+        (quasi_invertible_map_to_equiv (unindex_index_arrow (@Quiver.make A E d c))) d c _ _ (λ t ↦ refl (d t)) (λ t ↦ refl (c t)))⁻¹.
   Defined.
 End Presentations.
 
@@ -717,9 +717,9 @@ Proof.
 Defined.
 
 Definition functor_laws {C D : Category} (m : QuiverMorphism C D) :=
-  (∏ x : C, QuiverMorphism.hom m (Category.identity C x) = Category.identity D (QuiverMorphism.obj m x)) ×
+  (∏ x : C, QuiverMorphism.map1 m (Category.identity C x) = Category.identity D (QuiverMorphism.map0 m x)) ×
   (∏ (x y z : C) (g : IndexedQuiver.hom C y z) (f : IndexedQuiver.hom C x y),
-    QuiverMorphism.hom m (Category.compose C g f) = Category.compose D (QuiverMorphism.hom m g) (QuiverMorphism.hom m f)).
+    QuiverMorphism.map1 m (Category.compose C g f) = Category.compose D (QuiverMorphism.map1 m g) (QuiverMorphism.map1 m f)).
 Definition functor_data (C D : Category) : Functor C D ≃ (∑ m : QuiverMorphism C D, functor_laws m).
 Proof.
   equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _

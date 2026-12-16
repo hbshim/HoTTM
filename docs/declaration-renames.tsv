@@ -329,9 +329,9 @@ HoTTM.Foundation.Graphs.GraphMap.GraphMap_ind	HoTTM.Foundation.Quiver.QuiverMorp
 HoTTM.Foundation.Graphs.GraphMap.GraphMap_rec	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism_rec	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.GraphMap.GraphMap_rect	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism_rect	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.GraphMap.GraphMap_sind	HoTTM.Foundation.Quiver.QuiverMorphism.QuiverMorphism_sind	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.GraphMap.hom	HoTTM.Foundation.Quiver.QuiverMorphism.hom	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.GraphMap.obj	HoTTM.Foundation.Quiver.QuiverMorphism.obj	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.GraphMap.obj_pred	HoTTM.Foundation.Quiver.QuiverMorphism.obj_pred	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.hom	HoTTM.Foundation.Quiver.QuiverMorphism.map1	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.obj	HoTTM.Foundation.Quiver.QuiverMorphism.map0	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.GraphMap.obj_pred	HoTTM.Foundation.Quiver.QuiverMorphism.map0_pred	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.GraphMap.pred	HoTTM.Foundation.Quiver.QuiverMorphism.pred	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.GraphMorphism.assoc	HoTTM.Foundation.Quiver.QuiverMorphism.assoc	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.GraphMorphism.compose	HoTTM.Foundation.Quiver.QuiverMorphism.compose	quiver and related-pair terminology
@@ -366,7 +366,7 @@ HoTTM.Foundation.Graphs.graph_reindex	HoTTM.Foundation.Quiver.induce_indexed_qui
 HoTTM.Foundation.Graphs.graph_reindex_compose	HoTTM.Foundation.Quiver.induce_indexed_quiver_compose	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.graph_reindex_identity	HoTTM.Foundation.Quiver.induce_indexed_quiver_identity	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.indexed_graph	HoTTM.Foundation.Quiver.index_quiver	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.indexed_roundtrip	HoTTM.Foundation.Quiver.index_total_hom	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.indexed_roundtrip	HoTTM.Foundation.Quiver.index_unindex_hom	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.map_into_reindex	HoTTM.Foundation.Quiver.morphism_into_induced_quiver	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.opposite_graph	HoTTM.Foundation.Quiver.opposite_quiver	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.opposite_graph_map	HoTTM.Foundation.Quiver.opposite_quiver_morphism	quiver and related-pair terminology
@@ -388,8 +388,8 @@ HoTTM.Foundation.Graphs.relation_arrows	HoTTM.Foundation.Quiver.relation_arrows	
 HoTTM.Foundation.Graphs.relation_composite	HoTTM.Foundation.Quiver.relation_composite	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.relation_converse	HoTTM.Foundation.Quiver.relation_converse	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.relation_graph	HoTTM.Foundation.Graphs.function_graph	rename
-HoTTM.Foundation.Graphs.total_graph	HoTTM.Foundation.Quiver.total_quiver	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.total_roundtrip	HoTTM.Foundation.Quiver.total_index_arrow	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.total_graph	HoTTM.Foundation.Quiver.unindex_quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.total_roundtrip	HoTTM.Foundation.Quiver.unindex_index_arrow	quiver and related-pair terminology
 HoTTM.Foundation.Homotopy.BiInverse	HoTTM.Foundation.Homotopy.BiInverse.BiInverse	rename
 HoTTM.Foundation.Homotopy.BiInverse_ind	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_ind	rename
 HoTTM.Foundation.Homotopy.BiInverse_rec	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_rec	rename
@@ -549,6 +549,12 @@ HoTTM.Foundation.NaturalNumber.decimalSucc	HoTTM.Foundation.NaturalNumber.decima
 HoTTM.Foundation.NaturalNumber.natLE	HoTTM.Foundation.NaturalNumber.decide_nat_le	rename
 HoTTM.Foundation.NaturalNumber.natLT	HoTTM.Foundation.NaturalNumber.nat_lt_recursive	rename
 HoTTM.Foundation.PropositionalTruncation.PropTrunc_isprop	HoTTM.Foundation.PropositionalTruncation.prop_trunc_is_prop	rename
+HoTTM.Foundation.Quiver.QuiverMorphism.hom	HoTTM.Foundation.Quiver.QuiverMorphism.map1	quiver morphism projections
+HoTTM.Foundation.Quiver.QuiverMorphism.obj	HoTTM.Foundation.Quiver.QuiverMorphism.map0	quiver morphism projections
+HoTTM.Foundation.Quiver.QuiverMorphism.obj_pred	HoTTM.Foundation.Quiver.QuiverMorphism.map0_pred	quiver morphism projections
+HoTTM.Foundation.Quiver.index_total_hom	HoTTM.Foundation.Quiver.index_unindex_hom	quiver indexing and unindexing
+HoTTM.Foundation.Quiver.total_index_arrow	HoTTM.Foundation.Quiver.unindex_index_arrow	quiver indexing and unindexing
+HoTTM.Foundation.Quiver.total_quiver	HoTTM.Foundation.Quiver.unindex_quiver	quiver indexing and unindexing
 HoTTM.Foundation.Quiver.function_graph	HoTTM.Foundation.Quiver.function_relation	rename
 HoTTM.Foundation.Quotient.quotient_isSet	HoTTM.Foundation.Quotient.quotient_is_set	rename
 HoTTM.Foundation.Relation.AntiSymmetricRelation.AntiSymmetricRelation	HoTTM.Foundation.Relation.AntisymmetricRelation.AntisymmetricRelation	rename

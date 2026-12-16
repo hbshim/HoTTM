@@ -4,8 +4,8 @@ Local Open Scope eq_scope.
 Module IsoComma.
 Section Diagram.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).
-  Local Notation V := QuiverMorphism.obj.
-  Local Notation M := QuiverMorphism.hom.
+  Local Notation V := QuiverMorphism.map0.
+  Local Notation M := QuiverMorphism.map1.
   Local Notation Hom := IndexedQuiver.hom.
 
   Definition object := ∑ h : H, ∑ e : E, Hom G (V U h) (V F e).
@@ -119,8 +119,8 @@ Proof. ua. exact (pullback_universal f u). Defined.
 Module IsoCommaCone.
   Section Cones.
     Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (K : IndexedQuiver).
-    Local Notation obj := QuiverMorphism.obj.
-    Local Notation mor := QuiverMorphism.hom.
+    Local Notation obj := QuiverMorphism.map0.
+    Local Notation mor := QuiverMorphism.map1.
 
     Definition cone := ∑ h : QuiverMorphism K H, ∑ e : QuiverMorphism K E,
       ∑ θ : ∏ a : K, IndexedQuiver.hom G (obj U (obj h a)) (obj F (obj e a)),

@@ -4,10 +4,10 @@ A quiver admits two presentations. `Quiver` stores a total arrow type with domai
 
 ```text
 Quiver       ── index_quiver ──→ IndexedQuiver
-Quiver       ←── total_quiver ── IndexedQuiver
+Quiver       ←─ unindex_quiver ─ IndexedQuiver
 ```
 
-For `G : IndexedQuiver`, `index_total_hom G a b` recovers the hom-type at `a,b` after forming and indexing the total quiver. An indexed arrow in this presentation includes the equalities of its endpoints with `a,b`. For `D : Quiver`, `total_index_arrow D` recovers its original arrow type after indexing and taking the total space. Both comparisons are quasi-invertible even when the object type has higher equalities. If the object universe fits in the arrow universe, univalence also identifies the two bundled presentations up to equivalence. Otherwise the comparisons use a common upper universe. [Quiver constructions](../Foundation/Quiver.v) · [Presentation equivalence](../Foundation/Equivalence.v)
+For `G : IndexedQuiver`, `index_unindex_hom G a b` recovers the hom-type at `a,b` after forming and indexing the total quiver. An indexed arrow in this presentation includes the equalities of its endpoints with `a,b`. For `D : Quiver`, `unindex_index_arrow D` recovers its original arrow type after indexing and taking the total space. Both comparisons are quasi-invertible even when the object type has higher equalities. If the object universe fits in the arrow universe, univalence also identifies the two bundled presentations up to equivalence. Otherwise the comparisons use a common upper universe. [Quiver constructions](../Foundation/Quiver.v) · [Presentation equivalence](../Foundation/Equivalence.v)
 
 For a map `u : B → G` the induced indexed quiver has objects `B` and homs `IndexedQuiver.hom G (u x) (u y)`. The morphism `induce_quiver_morphism G u` acts by `u` on objects and by identity on these homs. Giving a morphism to the induced quiver amounts to giving an object map into `B` and an arrow action over its composite with `u`. This is the mapping property of `morphism_into_induced_quiver`. [Induced quivers](../Foundation/Quiver.v)
 

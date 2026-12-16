@@ -105,14 +105,14 @@ Defined.
 Module LiftLaw.
 Section Functor.
   Context {C D : Category} (F : Functor C D) (coh : FunctorCoherence F).
-  Local Notation M := (QuiverMorphism.hom F).
-  Local Notation V := (QuiverMorphism.obj F).
+  Local Notation M := (QuiverMorphism.map1 F).
+  Local Notation V := (QuiverMorphism.map0 F).
   Local Notation K := (IndexedQuiver.hom D).
   Definition left_unit {a b : C} {f : K (V a) (V b)} (u : @Lift.arrow C D F a b f) :
     Sig.lift (@Lift.arrow C D F a b) (Category.left_unit D f) (Lift.compose F (Lift.identity F b) u) u.
   Proof.
     destruct u as [q p]. elim p using eq_dom_rect.
-    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.hom C D F a b) _ _ _)).
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 C D F a b) _ _ _)).
     refine '(Sig.pair (Category.left_unit C q) _).
     cbn [Fiber.eq Fiber.point Lift.identity Lift.compose].
     exact ((Eq.counit _)⁻¹ · @FunctorCoherence.left_unit C D F coh a b q ·
@@ -122,7 +122,7 @@ Section Functor.
     Sig.lift (@Lift.arrow C D F a b) (Category.right_unit D f) (Lift.compose F u (Lift.identity F a)) u.
   Proof.
     destruct u as [q p]. elim p using eq_dom_rect.
-    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.hom C D F a b) _ _ _)).
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 C D F a b) _ _ _)).
     refine '(Sig.pair (Category.right_unit C q) _).
     cbn [Fiber.eq Fiber.point Lift.identity Lift.compose].
     exact ((Eq.counit _)⁻¹ · @FunctorCoherence.right_unit C D F coh a b q ·
@@ -139,14 +139,14 @@ Section Functor.
   Proof.
     destruct u as [f' p]. destruct v as [g' q]. destruct w as [h' r].
     elim p using eq_dom_rect. elim q using eq_dom_rect. elim r using eq_dom_rect.
-    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.hom C D F a d) _ _ _)).
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 C D F a d) _ _ _)).
     refine '(Sig.pair (Category.assoc C h' g' f') _).
     cbn [Fiber.eq Fiber.point Lift.compose].
     pose (rcomp := Functor.compose F h' (Category.compose C g' f')).
     pose (l := Functor.compose F (Category.compose C h' g') f').
     pose (pre := λ m : K (V b) (V d) ↦ Category.compose D m (M f')).
     pose (post := Category.compose D (M h') (x:=V a)).
-    pose (α := ap (@QuiverMorphism.hom C D F a d) (Category.assoc C h' g' f')).
+    pose (α := ap (@QuiverMorphism.map1 C D F a d) (Category.assoc C h' g' f')).
     pose (β := Category.assoc D (M h') (M g') (M f')).
     refine '(ap (Eq.concat α) (horizontal_eq_composition (Eq.counit rcomp)⁻¹
       (ap (ap post) (units (Functor.compose F g' f')))) · Eq.assoc α rcomp _ ·
@@ -158,36 +158,36 @@ End Functor.
 End LiftLaw.
 
 Definition canonical_lift {E G : IndexedQuiver} (F : QuiverMorphism E G) {a b : E} (q : IndexedQuiver.hom E a b) :
-  @Lift.arrow E G F a b (QuiverMorphism.hom F q) :=
-  {| Fiber.point := q; Fiber.eq := refl (QuiverMorphism.hom F q) |}.
+  @Lift.arrow E G F a b (QuiverMorphism.map1 F q) :=
+  {| Fiber.point := q; Fiber.eq := refl (QuiverMorphism.map1 F q) |}.
 
 Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) := {
   left : ∏ (a b : E) (q : IndexedQuiver.hom E a b),
-    ap (QuiverMorphism.hom F) (Groupoid.left_inverse E q) · Functor.identity F a =
+    ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E q) · Functor.identity F a =
     Fiber.eq (Lift.compose F (@Lift.inverse E G F a b _ (canonical_lift F q)) (canonical_lift F q)) ·
-      Groupoid.left_inverse G (QuiverMorphism.hom F q);
+      Groupoid.left_inverse G (QuiverMorphism.map1 F q);
   right : ∏ (a b : E) (q : IndexedQuiver.hom E a b),
-    ap (QuiverMorphism.hom F) (Groupoid.right_inverse E q) · Functor.identity F b =
+    ap (QuiverMorphism.map1 F) (Groupoid.right_inverse E q) · Functor.identity F b =
     Fiber.eq (Lift.compose F (canonical_lift F q) (@Lift.inverse E G F a b _ (canonical_lift F q))) ·
-      Groupoid.right_inverse G (QuiverMorphism.hom F q)
+      Groupoid.right_inverse G (QuiverMorphism.map1 F q)
 }.
 
 Definition relative_left_inverse {E G : Groupoid} (F : Functor E G) (coh : InverseCoherence F) {a b : E}
-  {p : IndexedQuiver.hom G (QuiverMorphism.obj F a) (QuiverMorphism.obj F b)} (u : @Lift.arrow E G F a b p) :
+  {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)} (u : @Lift.arrow E G F a b p) :
   transport (@Lift.arrow E G F a a) (Groupoid.left_inverse G p) (Lift.compose F (@Lift.inverse E G F a b p u) u)
     = Lift.identity F a.
 Proof.
   destruct u as [q e]. elim e using eq_dom_rect.
-  apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.hom E G F a a) _ _ _)).
+  apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 E G F a a) _ _ _)).
   exact (Groupoid.left_inverse E q, InverseCoherence.left coh a b q).
 Defined.
 Definition relative_right_inverse {E G : Groupoid} (F : Functor E G) (coh : InverseCoherence F) {a b : E}
-  {p : IndexedQuiver.hom G (QuiverMorphism.obj F a) (QuiverMorphism.obj F b)} (u : @Lift.arrow E G F a b p) :
+  {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)} (u : @Lift.arrow E G F a b p) :
   transport (@Lift.arrow E G F b b) (Groupoid.right_inverse G p) (Lift.compose F u (@Lift.inverse E G F a b p u))
     = Lift.identity F b.
 Proof.
   destruct u as [q e]. elim e using eq_dom_rect.
-  apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.hom E G F b b) _ _ _)).
+  apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 E G F b b) _ _ _)).
   exact (Groupoid.right_inverse E q, InverseCoherence.right coh a b q).
 Defined.
 Definition equality_inverse_coherence {X Y : Type} (f : X → Y) :
@@ -199,9 +199,9 @@ Proof.
 Defined.
 
 Definition lift_composition {E G : Category} (F : Functor E G) (coh : FunctorCoherence F) :
-  @DisplayedComposition G E (QuiverMorphism.obj F).
+  @DisplayedComposition G E (QuiverMorphism.map0 F).
 Proof.
-  refine '(@DisplayedComposition.Build_DisplayedComposition G E (QuiverMorphism.obj F)
+  refine '(@DisplayedComposition.Build_DisplayedComposition G E (QuiverMorphism.map0 F)
     (λ a b p ↦ @Lift.arrow E G F a b p) (λ a b c g f v u ↦ Lift.compose F v u) _).
   intros a b c d h g f w v u. exact (LiftLaw.assoc F coh w v u).
 Defined.
@@ -227,33 +227,33 @@ Module DiagramLift.
   Defined.
 
   Definition square {E G : Category} (F : Functor E G) {a b c d : E}
-    {p : IndexedQuiver.hom G (QuiverMorphism.obj F a) (QuiverMorphism.obj F b)}
-    {r : IndexedQuiver.hom G (QuiverMorphism.obj F a) (QuiverMorphism.obj F c)}
-    {s : IndexedQuiver.hom G (QuiverMorphism.obj F b) (QuiverMorphism.obj F d)}
-    {t : IndexedQuiver.hom G (QuiverMorphism.obj F c) (QuiverMorphism.obj F d)}
+    {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)}
+    {r : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F c)}
+    {s : IndexedQuiver.hom G (QuiverMorphism.map0 F b) (QuiverMorphism.map0 F d)}
+    {t : IndexedQuiver.hom G (QuiverMorphism.map0 F c) (QuiverMorphism.map0 F d)}
     (base : Cell.square G p r s t)
     (P : @Lift.arrow E G F a b p) (R : @Lift.arrow E G F a c r)
     (S : @Lift.arrow E G F b d s) (T : @Lift.arrow E G F c d t) :=
-    Fiber.Fiber (boundary (@QuiverMorphism.hom E G F a d) (Fiber.eq (Lift.compose F S P))
+    Fiber.Fiber (boundary (@QuiverMorphism.map1 E G F a d) (Fiber.eq (Lift.compose F S P))
       (Fiber.eq (Lift.compose F T R))) base.
 
   Definition square_coordinate {E G : Category} (F : Functor E G) {a b c d : E}
-    {p : IndexedQuiver.hom G (QuiverMorphism.obj F a) (QuiverMorphism.obj F b)}
-    {r : IndexedQuiver.hom G (QuiverMorphism.obj F a) (QuiverMorphism.obj F c)}
-    {s : IndexedQuiver.hom G (QuiverMorphism.obj F b) (QuiverMorphism.obj F d)}
-    {t : IndexedQuiver.hom G (QuiverMorphism.obj F c) (QuiverMorphism.obj F d)}
+    {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)}
+    {r : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F c)}
+    {s : IndexedQuiver.hom G (QuiverMorphism.map0 F b) (QuiverMorphism.map0 F d)}
+    {t : IndexedQuiver.hom G (QuiverMorphism.map0 F c) (QuiverMorphism.map0 F d)}
     (base : Cell.square G p r s t)
     (P : @Lift.arrow E G F a b p) (R : @Lift.arrow E G F a c r)
     (S : @Lift.arrow E G F b d s) (T : @Lift.arrow E G F c d t) :
     Sig.lift (@Lift.arrow E G F a d) base (Lift.compose F S P) (Lift.compose F T R)
       ≃ square F base P R S T :=
-    action_fiber (@QuiverMorphism.hom E G F a d) (Fiber.eq (Lift.compose F S P))
+    action_fiber (@QuiverMorphism.map1 E G F a d) (Fiber.eq (Lift.compose F S P))
       (Fiber.eq (Lift.compose F T R)) base.
 
   (** Compare the routes of the six specified square lifts in their transport coordinates. *)
   Section Cube.
     Context {E G : Category} (F : Functor E G) (coh : FunctorCoherence F).
-    Local Notation V := (QuiverMorphism.obj F).
+    Local Notation V := (QuiverMorphism.map0 F).
     Local Notation Hom := (IndexedQuiver.hom G).
     Context {a b c d e f g h : E}
         {i00 : Hom (V a) (V b)} {i10 : Hom (V c) (V d)} {i01 : Hom (V e) (V f)} {i11 : Hom (V g) (V h)}

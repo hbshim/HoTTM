@@ -25,11 +25,11 @@ Prod Inductive Groupoid := {
 
 Prod Inductive Functor (C D : Category) := {
   quiver_morphism :> QuiverMorphism C D;
-  identity : ∏ x : C, QuiverMorphism.hom quiver_morphism (Category.identity C x) =
-                         Category.identity D (QuiverMorphism.obj quiver_morphism x);
+  identity : ∏ x : C, QuiverMorphism.map1 quiver_morphism (Category.identity C x) =
+                         Category.identity D (QuiverMorphism.map0 quiver_morphism x);
   compose : ∏ {x y z : C} (g : IndexedQuiver.hom C y z) (f : IndexedQuiver.hom C x y),
-    QuiverMorphism.hom quiver_morphism (Category.compose C g f) =
-    Category.compose D (QuiverMorphism.hom quiver_morphism g) (QuiverMorphism.hom quiver_morphism f)
+    QuiverMorphism.map1 quiver_morphism (Category.compose C g f) =
+    Category.compose D (QuiverMorphism.map1 quiver_morphism g) (QuiverMorphism.map1 quiver_morphism f)
 }.
 
 Definition left_inverse_unique (G : Groupoid) {x y : G}
@@ -42,9 +42,9 @@ Definition left_inverse_unique (G : Groupoid) {x y : G}
 
 Definition functor_inverse {E G : Groupoid} (F : Functor E G) {x y : E}
   (f : IndexedQuiver.hom E x y) :
-  QuiverMorphism.hom F (Groupoid.inverse E f) = Groupoid.inverse G (QuiverMorphism.hom F f) :=
+  QuiverMorphism.map1 F (Groupoid.inverse E f) = Groupoid.inverse G (QuiverMorphism.map1 F f) :=
   left_inverse_unique G _ _ ((Functor.compose F (Groupoid.inverse E f) f)⁻¹ ·
-    ap (QuiverMorphism.hom F) (Groupoid.left_inverse E f) · Functor.identity F x).
+    ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E f) · Functor.identity F x).
 
 Definition cancel_postcompose (G : Groupoid) {x y z : G} (h : IndexedQuiver.hom G y z)
   {f g : IndexedQuiver.hom G x y} (p : Category.compose G h f = Category.compose G h g) : f = g.
@@ -74,8 +74,8 @@ Module Functoriality.
 
   Definition compose {E G H : Category} (K : Functor G H) (F : Functor E G) : Functor E H :=
     @Functor.Build_Functor E H (QuiverMorphism.compose K F)
-      (λ a ↦ ap (QuiverMorphism.hom K) (Functor.identity F a) · Functor.identity K _)
-      (λ a b c g f ↦ ap (QuiverMorphism.hom K) (Functor.compose F g f) · Functor.compose K _ _).
+      (λ a ↦ ap (QuiverMorphism.map1 K) (Functor.identity F a) · Functor.identity K _)
+      (λ a b c g f ↦ ap (QuiverMorphism.map1 K) (Functor.compose F g f) · Functor.compose K _ _).
 End Functoriality.
 
 Definition opposite_category (C : Category) : Category :=
@@ -108,18 +108,18 @@ Definition induce_functor {B : Type} (C : Category) (u : B → C) : Functor (ind
     witnesses of a functor respect the two unitors and the associator. *)
 Prod Inductive FunctorCoherence {C D : Category} (F : Functor C D) := {
   left_unit : ∏ {a b : C} (f : IndexedQuiver.hom C a b),
-    ap (QuiverMorphism.hom F) (Category.left_unit C f) =
+    ap (QuiverMorphism.map1 F) (Category.left_unit C f) =
     Functor.compose F (Category.identity C b) f ·
-    ap (λ t ↦ Category.compose D t (QuiverMorphism.hom F f)) (Functor.identity F b) · Category.left_unit D _;
+    ap (λ t ↦ Category.compose D t (QuiverMorphism.map1 F f)) (Functor.identity F b) · Category.left_unit D _;
   right_unit : ∏ {a b : C} (f : IndexedQuiver.hom C a b),
-    ap (QuiverMorphism.hom F) (Category.right_unit C f) =
+    ap (QuiverMorphism.map1 F) (Category.right_unit C f) =
     Functor.compose F f (Category.identity C a) ·
-    ap (Category.compose D (QuiverMorphism.hom F f)) (Functor.identity F a) · Category.right_unit D _;
+    ap (Category.compose D (QuiverMorphism.map1 F f)) (Functor.identity F a) · Category.right_unit D _;
   assoc : ∏ {a b c d : C} (h : IndexedQuiver.hom C c d) (g : IndexedQuiver.hom C b c) (f : IndexedQuiver.hom C a b),
     Functor.compose F (Category.compose C h g) f ·
-    ap (λ t ↦ Category.compose D t (QuiverMorphism.hom F f)) (Functor.compose F h g) · Category.assoc D _ _ _
-    = ap (QuiverMorphism.hom F) (Category.assoc C h g f) · Functor.compose F h (Category.compose C g f) ·
-      ap (Category.compose D (QuiverMorphism.hom F h)) (Functor.compose F g f)
+    ap (λ t ↦ Category.compose D t (QuiverMorphism.map1 F f)) (Functor.compose F h g) · Category.assoc D _ _ _
+    = ap (QuiverMorphism.map1 F) (Category.assoc C h g f) · Functor.compose F h (Category.compose C g f) ·
+      ap (Category.compose D (QuiverMorphism.map1 F h)) (Functor.compose F g f)
 }.
 
 Definition precomposition (G : Groupoid) {x y z : G} (f : IndexedQuiver.hom G x y) :

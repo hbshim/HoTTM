@@ -129,7 +129,7 @@ let declare env sigma ~udecl ~poly ~arguments name body =
    | Some kinds -> Impargs.set_implicits false gr [kinds]);
   Declare.definition_message name
 
-let derive ?(structure=false) mode reference =
+let derive ?structure mode reference =
   let ind = match Nametab.locate reference with
     | GlobRef.IndRef ind -> ind
     | _ | exception Not_found -> error Pp.(str "expected an inductive, got " ++ Libnames.pr_qualid reference ++ str ".")
@@ -147,7 +147,7 @@ let derive ?(structure=false) mode reference =
     (CList.firstn mip.mind_consnrealdecls.(0) sorts);
   let params, fields = CList.chop mib.mind_nparams (open_telescope env context) in
   let inherited =
-    if structure || Structure_literal.is_owner ind then
+    if Option.has_some structure || Structure_literal.is_prod ind then
       let kinds = Impargs.select_stronger_impargs (Impargs.implicits_of_global (GlobRef.IndRef ind)) in
       Some (List.mapi (fun i p ->
         let status = Stdlib.Option.join (List.nth_opt kinds i) in
@@ -159,7 +159,7 @@ let derive ?(structure=false) mode reference =
   let check_name seen field = match field.label with
     | Anonymous -> error (Pp.str "every constructor field must be named.")
     | Name label ->
-      let terminal_pred = structure && Id.equal (id field) terminal in
+      let terminal_pred = Option.has_some structure && Id.equal (id field) terminal in
       let name = if terminal_pred then Id.of_string "pred" else Nameops.add_suffix label suffix in
       if Id.Set.mem name seen then error Pp.(str "duplicate generated name " ++ Id.print name ++ str ".");
       Declare.check_exists name;
@@ -169,4 +169,5 @@ let derive ?(structure=false) mode reference =
   List.iter (fun (name, field) ->
     let sigma, retained, body = family env sigma mode params fields field in
     let arguments = Option.map (fun kinds -> List.map (fun p -> List.assoc (id p) kinds) retained) inherited in
-    declare env sigma ~udecl ~poly ~arguments name body) outputs
+    declare env sigma ~udecl ~poly ~arguments name body) outputs;
+  Option.iter (fun origin -> Structure_literal.register origin ind) structure

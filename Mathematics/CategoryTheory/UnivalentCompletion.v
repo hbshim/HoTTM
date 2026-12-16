@@ -33,11 +33,11 @@ Section Completion.
   Local Notation Y := (yoneda_embedding C sets).
   Local Notation presheaves := (presheaf_category C).
 
-  Definition rezk_completion : Category := full_subcategory presheaves (image_pred (QuiverMorphism.obj Y)).
+  Definition rezk_completion : Category := full_subcategory presheaves (image_pred (QuiverMorphism.map0 Y)).
 
   Definition completion_inclusion : Functor C rezk_completion :=
     @Functor.Build_Functor C rezk_completion
-      (@QuiverMorphism.Build_QuiverMorphism C rezk_completion (corestrict_image (QuiverMorphism.obj Y)) (λ x y f ↦ QuiverMorphism.hom Y f))
+      (@QuiverMorphism.Build_QuiverMorphism C rezk_completion (corestrict_image (QuiverMorphism.map0 Y)) (λ x y f ↦ QuiverMorphism.map1 Y f))
       (Functor.identity Y) (λ x y z g f ↦ Functor.compose Y g f).
 
   Definition completion_has_hom_sets : has_hom_sets rezk_completion :=
@@ -54,7 +54,7 @@ Section Completion.
 
   Theorem completion_essentially_surjective : essentially_surjective completion_inclusion.
   Proof.
-    intro s. refine '(PropTrunc_rec prop_trunc_is_prop _ (corestrict_surjective (QuiverMorphism.obj Y) s)).
+    intro s. refine '(PropTrunc_rec prop_trunc_is_prop _ (corestrict_surjective (QuiverMorphism.map0 Y) s)).
     intros [x p]. exact (ptr (x, @eq_to_iso rezk_completion _ _ p)).
   Defined.
   Definition completion_of_univalent_category (u : categorically_univalent C) : CategoryEquivalence C rezk_completion :=

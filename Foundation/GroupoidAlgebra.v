@@ -67,8 +67,8 @@ End InCategory.
 Definition map {C D : Category} (F : Functor C D) {a b c d : C}
   {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c}
   {h : IndexedQuiver.hom C b d} {k : IndexedQuiver.hom C c d} (s : square C f g h k) :
-  square D (QuiverMorphism.hom F f) (QuiverMorphism.hom F g) (QuiverMorphism.hom F h) (QuiverMorphism.hom F k) :=
-  (Functor.compose F h f)⁻¹ · ap (QuiverMorphism.hom F) s · Functor.compose F k g.
+  square D (QuiverMorphism.map1 F f) (QuiverMorphism.map1 F g) (QuiverMorphism.map1 F h) (QuiverMorphism.map1 F k) :=
+  (Functor.compose F h f)⁻¹ · ap (QuiverMorphism.map1 F) s · Functor.compose F k g.
 (** Changing four boundary edges acts on the commutativity witness by
     substitution. This operation applies at any dimension of the hom-types. *)
 Definition reedge {C : Category} {a b c d : C}
@@ -136,7 +136,7 @@ Definition reflect_horizontal {C : Groupoid} {a b c d : C}
     {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c} {h : IndexedQuiver.hom C b d}
     {k : IndexedQuiver.hom C c d} (s : square C f g h k) :
     map (Functoriality.compose K F) s = map K (map F s) :=
-    map_between_composites (QuiverMorphism.hom F) (QuiverMorphism.hom K) s (Functor.compose F h f)
+    map_between_composites (QuiverMorphism.map1 F) (QuiverMorphism.map1 K) s (Functor.compose F h f)
       (Functor.compose F k g) (Functor.compose K _ _) (Functor.compose K _ _).
 
 End Cell.
@@ -190,7 +190,7 @@ Module CubeImage.
   Section Functor.
     Context {C D : Category} (F : Functor C D).
     Local Notation H := (IndexedQuiver.hom C).
-    Local Notation M := (QuiverMorphism.hom F).
+    Local Notation M := (QuiverMorphism.map1 F).
     Local Notation src := (Category.compose C).
     Local Notation dst := (Category.compose D).
     Definition triple {a b c d : C} (h : H c d) (g : H b c) (f : H a b) :
@@ -248,14 +248,14 @@ Module CubeImage.
 End CubeImage.
 
 Prod Inductive NaturalTransformation {C D : Category} (F G : Functor C D) := {
-  component : ∏ x : C, IndexedQuiver.hom D (QuiverMorphism.obj F x) (QuiverMorphism.obj G x);
+  component : ∏ x : C, IndexedQuiver.hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x);
   naturality {x y : C} (f : IndexedQuiver.hom C x y) :
-    Cell.square D (component x) (QuiverMorphism.hom F f) (QuiverMorphism.hom G f) (component y)
+    Cell.square D (component x) (QuiverMorphism.map1 F f) (QuiverMorphism.map1 G f) (component y)
 }.
 Module Transformation.
   Definition identity {C D : Category} (F : Functor C D) : NaturalTransformation F F :=
-    NaturalTransformation.literal {| component := λ x ↦ Category.identity D (QuiverMorphism.obj F x);
-       naturality := λ _ _ f ↦ Cell.horizontal_id D (QuiverMorphism.hom F f) |}.
+    NaturalTransformation.literal {| component := λ x ↦ Category.identity D (QuiverMorphism.map0 F x);
+       naturality := λ _ _ f ↦ Cell.horizontal_id D (QuiverMorphism.map1 F f) |}.
   Definition compose {C D : Category} {F G K : Functor C D}
     (b : NaturalTransformation G K) (a : NaturalTransformation F G) : NaturalTransformation F K :=
     NaturalTransformation.literal {| component := λ x ↦ Category.compose D (NaturalTransformation.component b x)
@@ -265,12 +265,12 @@ Module Transformation.
   Definition postcompose {C D E : Category} {F G : Functor C D} (K : Functor D E)
     (a : NaturalTransformation F G) : NaturalTransformation (Functoriality.compose K F) (Functoriality.compose K G) :=
     @NaturalTransformation.Build_NaturalTransformation _ _ (Functoriality.compose K F) (Functoriality.compose K G)
-      (λ x ↦ QuiverMorphism.hom K (NaturalTransformation.component a x)) (λ x y f ↦ Cell.map K (NaturalTransformation.naturality a f)).
+      (λ x ↦ QuiverMorphism.map1 K (NaturalTransformation.component a x)) (λ x y f ↦ Cell.map K (NaturalTransformation.naturality a f)).
   Definition precompose {B C D : Category} {F G : Functor C D} (K : Functor B C)
     (a : NaturalTransformation F G) : NaturalTransformation (Functoriality.compose F K) (Functoriality.compose G K) :=
     @NaturalTransformation.Build_NaturalTransformation _ _ (Functoriality.compose F K) (Functoriality.compose G K)
-      (λ x ↦ NaturalTransformation.component a (QuiverMorphism.obj K x))
-      (λ x y f ↦ NaturalTransformation.naturality a (QuiverMorphism.hom K f)).
+      (λ x ↦ NaturalTransformation.component a (QuiverMorphism.map0 K x))
+      (λ x y f ↦ NaturalTransformation.naturality a (QuiverMorphism.map1 K f)).
   Definition opposite {C D : Category} {F G : Functor C D} (a : NaturalTransformation F G) :
     NaturalTransformation (opposite_functor G) (opposite_functor F) :=
     @NaturalTransformation.Build_NaturalTransformation _ _ (opposite_functor G) (opposite_functor F)

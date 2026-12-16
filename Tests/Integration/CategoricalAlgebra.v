@@ -36,8 +36,8 @@ Module CategoricalExamples.
       s s s s s s z z z z z z z z z z z z z z
       flip_square flip_square (refl z) (refl z) flip_square flip_square (refl z) (refl z)
       flip_square flip_square flip_square (refl _) parity_cube parity_cube.
-  Example total_indexed (G : IndexedQuiver) (a b : G) := index_total_hom G a b.
-  Example indexed_total (D : Quiver) := total_index_arrow D.
+  Example total_indexed (G : IndexedQuiver) (a b : G) := index_unindex_hom G a b.
+  Example indexed_total (D : Quiver) := unindex_index_arrow D.
   Example pullback_fibre {X Y Z : Type} (f : X → Z) (u : Y → Z) (y : Y) := Pullback.fiber f u y.
   Example lift_decomposition (A : Type) (G : IndexedQuiver) (F : QuiverMorphism (equality_quiver A) G) (x y : A) :=
     Lift.decomposition F x y.
@@ -90,7 +90,7 @@ Module CategoricalExamples.
     IndexedQuiver.hom (induce_indexed_quiver G u) x y = IndexedQuiver.hom G (u x) (u y) := refl _.
   Example induced_arrow {B : Type} (G : IndexedQuiver) (u : B → G) (x y : B)
     (f : IndexedQuiver.hom G (u x) (u y)) :
-    @QuiverMorphism.hom _ _ (induce_quiver_morphism G u) x y f = f := refl _.
+    @QuiverMorphism.map1 _ _ (induce_quiver_morphism G u) x y f = f := refl _.
   Example morphism_predicate (G H : IndexedQuiver) (u : G → H) :
     QuiverMorphism.pred G H u =
       (∏ x y : G, IndexedQuiver.hom G x y → IndexedQuiver.hom H (u x) (u y)) := refl _.

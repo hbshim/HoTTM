@@ -76,16 +76,16 @@ Section Cones.
 End Cones.
 
 Definition cone_commutes {J C : Category} {F : Functor J C} (a : cones F) {j k : J} (h : IndexedQuiver.hom J j k) :
-  Category.compose C (QuiverMorphism.hom F h) (NaturalTransformation.component a.2 j) = NaturalTransformation.component a.2 k :=
+  Category.compose C (QuiverMorphism.map1 F h) (NaturalTransformation.component a.2 j) = NaturalTransformation.component a.2 k :=
   (NaturalTransformation.naturality a.2 h · Category.right_unit C _)%_eq.
 
 Definition map_cone {J C D : Category} (G : Functor C D) {F : Functor J C} (a : cones F) :
   cones (Functoriality.compose G F).
 Proof.
-  refine '(@Sig.pair _ _ (QuiverMorphism.obj G a.1)
-    (@NaturalTransformation.Build_NaturalTransformation _ _ (constant_functor J D (QuiverMorphism.obj G a.1))
-      (Functoriality.compose G F) (λ j ↦ QuiverMorphism.hom G (NaturalTransformation.component a.2 j)) _)).
-  intros j k h. exact ((Functor.compose G _ _)⁻¹ · ap (QuiverMorphism.hom G) (cone_commutes a h) · (Category.right_unit D _)⁻¹)%_eq.
+  refine '(@Sig.pair _ _ (QuiverMorphism.map0 G a.1)
+    (@NaturalTransformation.Build_NaturalTransformation _ _ (constant_functor J D (QuiverMorphism.map0 G a.1))
+      (Functoriality.compose G F) (λ j ↦ QuiverMorphism.map1 G (NaturalTransformation.component a.2 j)) _)).
+  intros j k h. exact ((Functor.compose G _ _)⁻¹ · ap (QuiverMorphism.map1 G) (cone_commutes a h) · (Category.right_unit D _)⁻¹)%_eq.
 Defined.
 
 (** Mac Lane V.5. A cone at x over GF transposes to a cone at Lx over F.
@@ -98,10 +98,10 @@ Section Preservation.
 
   Local Definition transpose_cone (a : cones (Functoriality.compose G F)) : cones F.
   Proof.
-    refine '(@Sig.pair _ _ (QuiverMorphism.obj L a.1) (@NaturalTransformation.Build_NaturalTransformation _ _
-      (constant_functor J D (QuiverMorphism.obj L a.1)) F (λ j ↦ Equiv.inverse (T a.1 _) (leg a j)) _)).
+    refine '(@Sig.pair _ _ (QuiverMorphism.map0 L a.1) (@NaturalTransformation.Build_NaturalTransformation _ _
+      (constant_functor J D (QuiverMorphism.map0 L a.1)) F (λ j ↦ Equiv.inverse (T a.1 _) (leg a j)) _)).
     intros j k h. apply (equiv_injective (T a.1 _)).
-    exact (Adjunction.natural_in_target adj _ (QuiverMorphism.hom F h) ·
+    exact (Adjunction.natural_in_target adj _ (QuiverMorphism.map1 F h) ·
       ap (Category.compose C _) (Equiv.counit (T a.1 _) (leg a j)) · cone_commutes a h ·
       (Equiv.counit (T a.1 _) (leg a k))⁻¹ · (ap (T a.1 _) (Category.right_unit D _))⁻¹)%_eq.
   Defined.
@@ -131,13 +131,13 @@ Definition colimits {J C : Category} (F : Functor J C) (sets : has_hom_sets C) :
     maps from the object-indexed product to the arrow-indexed product. *)
 Section LimitsOfSets.
   Context {J : Category} (F : Functor J set_category).
-  Local Notation values := (λ j : J ↦ TruncatedType.carrier (QuiverMorphism.obj F j)).
+  Local Notation values := (λ j : J ↦ TruncatedType.carrier (QuiverMorphism.map0 F j)).
   Local Definition compatible (s : ∏ j, values j) :=
-    ∏ (j k : J) (f : IndexedQuiver.hom J j k), QuiverMorphism.hom F f (s j) = s k.
+    ∏ (j k : J) (f : IndexedQuiver.hom J j k), QuiverMorphism.map1 F f (s j) = s k.
   Local Lemma compatible_is_prop (s : ∏ j, values j) : is_prop (compatible s).
   Proof.
     exact (prop_valued_pi_is_prop (λ j ↦ prop_valued_pi_is_prop (λ k ↦ prop_valued_pi_is_prop
-      (λ f ↦ prop_of_eq_contr (TruncatedType.witness (QuiverMorphism.obj F k) _ _))))).
+      (λ f ↦ prop_of_eq_contr (TruncatedType.witness (QuiverMorphism.map0 F k) _ _))))).
   Defined.
 
   Definition compatible_tuples : set_category.
@@ -145,7 +145,7 @@ Section LimitsOfSets.
     refine '(TruncatedType.Build_TruncatedType (trunc_index_S (trunc_index_S minus_two))
       (∑ s : ∏ j, values j, compatible s) _).
     intros s t. apply equality_is_contractible_of_prop. refine '(sigma_is_set _ _ s t).
-    - exact (forall_is_set (λ j x y ↦ prop_of_eq_contr (TruncatedType.witness (QuiverMorphism.obj F j) x y))).
+    - exact (forall_is_set (λ j x y ↦ prop_of_eq_contr (TruncatedType.witness (QuiverMorphism.map0 F j) x y))).
     - intro f. exact (prop_is_set (compatible_is_prop f)).
   Defined.
 

@@ -48,7 +48,7 @@ Proof.
   refine '(@Adjunction.Build_Adjunction _ _ discrete_space_functor underlying_set_functor _ _ _).
   - intros X Y. equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := Sig.pr1;
       inverse := λ f ↦ (f, λ V v ↦ One.pt) |}.
-    + intro f. apply (@continuous_map_eq (QuiverMorphism.obj discrete_space_functor X) Y). exact (refl _).
+    + intro f. apply (@continuous_map_eq (QuiverMorphism.map0 discrete_space_functor X) Y). exact (refl _).
     + intro f. exact (refl _).
   - intros W X Y f g. exact (refl _).
   - intros X Y Z g h. exact (refl _).
@@ -73,7 +73,7 @@ Proof.
   - intros X Y. equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ f ↦ (f, @continuous_into_indiscrete X Y f);
       inverse := Sig.pr1 |}.
     + intro f. exact (refl _).
-    + intro f. apply (@continuous_map_eq X (QuiverMorphism.obj indiscrete_space_functor Y)). exact (refl _).
-  - intros W X Y f g. apply (@continuous_map_eq W (QuiverMorphism.obj indiscrete_space_functor Y)). exact (refl _).
-  - intros X Y Z g h. apply (@continuous_map_eq X (QuiverMorphism.obj indiscrete_space_functor Z)). exact (refl _).
+    + intro f. apply (@continuous_map_eq X (QuiverMorphism.map0 indiscrete_space_functor Y)). exact (refl _).
+  - intros W X Y f g. apply (@continuous_map_eq W (QuiverMorphism.map0 indiscrete_space_functor Y)). exact (refl _).
+  - intros X Y Z g h. apply (@continuous_map_eq X (QuiverMorphism.map0 indiscrete_space_functor Z)). exact (refl _).
 Defined.

@@ -61,7 +61,7 @@ STAGES = [
                               "Check RocqNumberBridge.HexadecimalDigits.digit_count."),
     ("Foundation/Equality", EQUALITY),
     ("Foundation/Homotopy", "Check @homotopy."),
-    ("Foundation/Quiver", "Check @index_total_hom. Check @total_index_arrow. Check @induce_indexed_quiver_compose."),
+    ("Foundation/Quiver", "Check @unindex_quiver. Check @index_unindex_hom. Check @unindex_index_arrow. Check @induce_indexed_quiver_compose."),
     ("Foundation/Categories", "Check @opposite_groupoid. Check @functor_inverse. Check CategoryCoherence."),
     ("Foundation/GroupoidAlgebra", "Check @Cell.horizontal. Check @Cell.cube. Check @Transformation.opposite."),
     ("Foundation/BaseChange", "Check @Pullback.fiber. Check @Lift.decomposition."),

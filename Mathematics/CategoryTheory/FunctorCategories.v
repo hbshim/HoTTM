@@ -31,15 +31,15 @@ Defined.
 
 Section FunctorUnivalence.
   Context (C D : Category) (sets : has_hom_sets D).
-  Local Notation objects := (λ K : Functor C D ↦ QuiverMorphism.obj K).
+  Local Notation objects := (λ K : Functor C D ↦ QuiverMorphism.map0 K).
 
   (** After identifying the object functions, naturality at identity
       components identifies the arrow functions. Both functor laws then
       belong to propositions. Keep track of the original object equality. *)
   Local Lemma functor_eq_over_objects (F G : Functor C D) (p : objects F = objects G)
     (n : ∏ x y (f : IndexedQuiver.hom C x y),
-      Category.compose D (QuiverMorphism.hom G f) (Isomorphism.map (eq_to_iso (happly p x))) =
-      Category.compose D (Isomorphism.map (eq_to_iso (happly p y))) (QuiverMorphism.hom F f)) :
+      Category.compose D (QuiverMorphism.map1 G f) (Isomorphism.map (eq_to_iso (happly p x))) =
+      Category.compose D (Isomorphism.map (eq_to_iso (happly p y))) (QuiverMorphism.map1 F f)) :
     ∑ e : F = G, ap objects e = p.
   Proof.
     destruct F as [[a f] fi fc]. destruct G as [[b g] gi gc]. cbn in p. destruct p.

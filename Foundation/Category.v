@@ -69,11 +69,11 @@ Section Isomorphisms.
 End Isomorphisms.
 
 Definition functor_isomorphism {C D : Category} (F : Functor C D) {x y} (i : Isomorphism C x y) :
-  Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj F y) :=
-  Isomorphism.literal {| map := QuiverMorphism.hom F (Isomorphism.map i);
-     inverse := QuiverMorphism.hom F (Isomorphism.inverse i);
-     left_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.left_inverse i) · Functor.identity F x)%_eq;
-     right_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.hom F) (Isomorphism.right_inverse i) · Functor.identity F y)%_eq |}.
+  Isomorphism D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y) :=
+  Isomorphism.literal {| map := QuiverMorphism.map1 F (Isomorphism.map i);
+     inverse := QuiverMorphism.map1 F (Isomorphism.inverse i);
+     left_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.map1 F) (Isomorphism.left_inverse i) · Functor.identity F x)%_eq;
+     right_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.map1 F) (Isomorphism.right_inverse i) · Functor.identity F y)%_eq |}.
 
 (** The comparison must be the canonical one. Object sethood is a separate condition. *)
 Definition categorically_univalent (C : Category) := ∏ x y : C, is_equiv (@eq_to_iso C x y).
@@ -126,7 +126,7 @@ Definition NaturalIsomorphism {C D : Category} (sets : has_hom_sets D) (F G : Fu
   Isomorphism (functor_category C D sets) F G.
 
 Definition component_isomorphism {C D : Category} {sets : has_hom_sets D} {F G : Functor C D}
-  (i : NaturalIsomorphism sets F G) (x : C) : Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj G x) :=
+  (i : NaturalIsomorphism sets F G) (x : C) : Isomorphism D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x) :=
   Isomorphism.literal {| map := NaturalTransformation.component (Isomorphism.map i) x;
      inverse := NaturalTransformation.component (Isomorphism.inverse i) x;
      left_inverse := ap (λ a ↦ NaturalTransformation.component a x) (Isomorphism.left_inverse i);
@@ -135,19 +135,19 @@ Definition component_isomorphism {C D : Category} {sets : has_hom_sets D} {F G :
 (** The inverse squares follow by multiplying a naturality square by the
     two component inverses. This also constructs the natural inverse. *)
 Definition natural_iso_from_components {C D : Category} (sets : has_hom_sets D) {F G : Functor C D}
-  (i : ∏ x : C, Isomorphism D (QuiverMorphism.obj F x) (QuiverMorphism.obj G x))
+  (i : ∏ x : C, Isomorphism D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x))
   (n : ∏ x y (f : IndexedQuiver.hom C x y),
-    Category.compose D (QuiverMorphism.hom G f) (Isomorphism.map (i x)) =
-    Category.compose D (Isomorphism.map (i y)) (QuiverMorphism.hom F f)) : NaturalIsomorphism sets F G.
+    Category.compose D (QuiverMorphism.map1 G f) (Isomorphism.map (i x)) =
+    Category.compose D (Isomorphism.map (i y)) (QuiverMorphism.map1 F f)) : NaturalIsomorphism sets F G.
 Proof.
   refine '(@Isomorphism.Build_Isomorphism (functor_category C D sets) F G
     (@NaturalTransformation.Build_NaturalTransformation _ _ F G (λ x ↦ Isomorphism.map (i x)) n)
     (@NaturalTransformation.Build_NaturalTransformation _ _ G F (λ x ↦ Isomorphism.inverse (i x)) _) _ _).
   - intros x y f. unfold Cell.square.
-    rewrite <- (Category.left_unit D (QuiverMorphism.hom F f)). rewrite <- (Isomorphism.left_inverse (i y)).
+    rewrite <- (Category.left_unit D (QuiverMorphism.map1 F f)). rewrite <- (Isomorphism.left_inverse (i y)).
     rewrite (Category.assoc D (Isomorphism.inverse (i y))).
     rewrite (Category.assoc D (Isomorphism.inverse (i y))). rewrite <- (n x y f).
-    rewrite (Category.assoc D (QuiverMorphism.hom G f)). rewrite (Isomorphism.right_inverse (i x)).
+    rewrite (Category.assoc D (QuiverMorphism.map1 G f)). rewrite (Isomorphism.right_inverse (i x)).
     apply (ap (Category.compose D (Isomorphism.inverse (i y)))). apply Category.right_unit.
   - apply (transformation_ext sets). intro x. exact (Isomorphism.left_inverse (i x)).
   - apply (transformation_ext sets). intro x. exact (Isomorphism.right_inverse (i x)).
@@ -167,10 +167,10 @@ Proof.
 Defined.
 
 Definition fully_faithful {C D : Category} (F : Functor C D) :=
-  ∏ x y : C, is_equiv (@QuiverMorphism.hom C D F x y).
+  ∏ x y : C, is_equiv (@QuiverMorphism.map1 C D F x y).
 
 Definition essentially_surjective {C D : Category} (F : Functor C D) :=
-  ∏ y : D, PropTrunc (∑ x : C, Isomorphism D (QuiverMorphism.obj F x) y).
+  ∏ y : D, PropTrunc (∑ x : C, Isomorphism D (QuiverMorphism.map0 F x) y).
 
 (** A fully faithful functor with specified representatives determines a
     quasi-inverse by conjugating arrows by their comparison isomorphisms.
@@ -178,7 +178,7 @@ Definition essentially_surjective {C D : Category} (F : Functor C D) :=
 Prod Inductive CategoryEquivalence (C D : Category) := {
   functor : Functor C D;
   hom_equivalence : fully_faithful functor;
-  representative : ∏ y : D, ∑ x : C, Isomorphism D (QuiverMorphism.obj functor x) y
+  representative : ∏ y : D, ∑ x : C, Isomorphism D (QuiverMorphism.map0 functor x) y
 }.
 
 Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEquivalence C D) :
