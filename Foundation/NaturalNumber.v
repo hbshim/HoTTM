@@ -39,7 +39,7 @@ Local Definition le_succ {n m} (w : nat_le n m) : nat_le (succ n) (succ m) :=
 Local Definition le_pred {n m} (w : nat_le (succ n) (succ m)) : nat_le n m :=
   (w.1, ap pred w.2).
 
-Fixpoint decide_nat_le (n : ℕ) : ∏ m, Sum.Sum (nat_le n m) (nat_le n m → 0%type).
+Fixpoint decide_nat_le (n : ℕ) : ∏ m, Sum (nat_le n m) (nat_le n m → 0%type).
 Proof.
   refine '(match n with zero => _ | succ k => _ end).
   - intro m. exact (Sum.inl (m, refl m)).
@@ -60,7 +60,7 @@ Fixpoint nat_lt_recursive (n m:ℕ) : Type :=
   | succ n', succ m' => (nat_lt_recursive n' m')
   end.
 
-Local Definition strict_or_equal (n m : ℕ) := Sum.Sum (nat_lt n m) (n = m).
+Local Definition strict_or_equal (n m : ℕ) := Sum (nat_lt n m) (n = m).
 Declare Scope nat_comparison_scope.
 Delimit Scope nat_comparison_scope with nat_compare.
 Notation "n > m" := (nat_lt m n) : nat_comparison_scope.

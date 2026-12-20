@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -97,10 +98,10 @@ def make(command, *args, cwd=None):
     subprocess.run([command, *args], cwd=cwd, check=True, close_fds=False)
 
 
-def toolchain():
+def toolchain(generation=None):
     # Mutable installations can supply a generation ID from their provisioner.
     # Without one, each independent invocation starts from known sources.
-    generation = os.environ.get("HOTTM_TOOLCHAIN_ID") or uuid.uuid4().hex
+    generation = os.environ.get("HOTTM_TOOLCHAIN_ID") or generation or uuid.uuid4().hex
     programs = ("rocq", "ocamlc", "ocamlopt", "ocamlfind", "elpi", "dune",
                 "cc", "as", "ar", "ranlib", "ld")
     executables = {p: os.path.realpath(shutil.which(p) or p) for p in programs}
@@ -154,11 +155,15 @@ def load_backend(prefix):
     return result
 
 
+def bootstrap_objects():
+    return {name: digest(obj) for name in BOOTSTRAP_SOURCES
+            if (obj := (DUNE / "default" / name).with_suffix(".vo")).is_file()}
+
+
 def backend(command, identity):
     sources = backend_sources()
     key = fingerprint([identity, digest(Path(__file__)), {str(p): digest(p) for p in sources},
-                       {name: digest(obj) for name in BOOTSTRAP_SOURCES
-                        if (obj := (DUNE / "default" / name).with_suffix(".vo")).is_file()}])
+                       bootstrap_objects()])
     record = read_record(PREFIX / BACKEND_RECORD) if not PREFIX.is_symlink() else {}
     if (record.get("inputs") == key and (PREFIX / "Trocq/generic/Trocq.vo").is_file()
             and record.get("files") == installed_files(PREFIX)
@@ -216,7 +221,138 @@ def dune_files():
     return products
 
 
+def editor_stamp(roots):
+    """Detect edits, replacements and new inputs, including preserved mtimes."""
+    entries = []
+    for root, products in roots:
+        for directory, dirs, names in os.walk(root):
+            if not products:
+                dirs[:] = [d for d in dirs if not d.startswith((".", "_build"))
+                           and d != "bak"]
+            for subdir in dirs:
+                path = os.path.join(directory, subdir)
+                if os.path.islink(path):
+                    entries.append((path, os.readlink(path)))
+            for name in names:
+                suffix = os.path.splitext(name)[1]
+                if products:
+                    if suffix not in {".vo", ".vos", ".cmxs", ".elpi"} and name != "META":
+                        continue
+                elif (name.startswith((".", "#")) or name.endswith("~") or
+                      suffix in {".vo", ".vos", ".vok", ".glob", ".aux", ".pyc"}):
+                    continue
+                path = os.path.join(directory, name)
+                try:
+                    info = os.stat(path)
+                except FileNotFoundError:
+                    entries.append((path, None))
+                    continue
+                if products and suffix == ".vos" and info.st_size == 0:
+                    continue
+                entries.append((path, info.st_ino, info.st_size,
+                                info.st_ctime_ns, info.st_mtime_ns))
+    return fingerprint(sorted(entries))
+
+
+def editor_sources():
+    return editor_stamp([(Path("."), False)])
+
+
+def editor_products():
+    external = Path(os.environ["TROCQ_BUILD_ROCQPATH"])
+    roots = (DUNE / "default", DUNE / "install", PREFIX, external / "elpi", external / "elpi_elpi")
+    return fingerprint([toolchain("mutable"), editor_stamp([(root, True) for root in roots])])
+
+
+def editor_session(identity, products, inputs, env):
+    # Locate Library reports physical object paths. Findlib public package
+    # names identify dynamically loaded native archives in Print ML Modules.
+    libraries = {str((DUNE / name).resolve()): value for name, value in products.items()
+                 if name.endswith((".vo", ".vos"))}
+    installed = read_record(Path(env["TROCQ_PREFIX"]) / BACKEND_RECORD).get("files", {})
+    libraries.update({str(PREFIX / name): value for name, value in installed.items()
+                      if name.endswith(".vo")})
+    external = Path(os.environ["TROCQ_BUILD_ROCQPATH"])
+    for theory in ("elpi", "elpi_elpi"):
+        libraries.update({str(p.resolve()): digest(p.resolve())
+                          for p in (external / theory).rglob("*.vo")})
+    plugins = {}
+    lib = DUNE / "install/default/lib"
+    for archive in (lib / "HoTTM").rglob("*.cmxs"):
+        package = ".".join(archive.parent.relative_to(lib).parts)
+        plugins[package] = digest(archive.resolve())
+    return {"context": [identity, str(DUNE)], "sources": inputs, "products": editor_products(),
+            "libraries": libraries, "plugins": plugins,
+            "environment": {k: env[k] for k in ("DUNE_BUILD_DIR", "DUNE_CACHE", "OCAMLPATH",
+                                                 "ROCQPATH", "TROCQ_PREFIX")},
+            "elpi": fingerprint({p: v for p, v in installed.items() if p.endswith(".elpi")})}
+
+
+def checkpoint(context, dependency, state_path, db, backup):
+    db_digest = digest(db)
+    if not backup.is_file() or db_digest != digest(backup):
+        temp = backup.with_suffix(".tmp")
+        shutil.copyfile(db, temp)
+        temp.replace(backup)
+    products = dune_files()
+    save_record(state_path, {"context": context, "db": db_digest,
+                             "backend": dependency, "files": products})
+    return products
+
+
+def bootstrap_environment():
+    # Dune requires the external theory's directory to exist. The stable
+    # prefix has no Trocq imports. Keep stale vendor objects off its load path.
+    prefix = CACHE / "bootstrap"
+    theory = prefix / "Trocq"
+    if (prefix.is_symlink() or (prefix.exists() and
+            (not prefix.is_dir() or set(prefix.iterdir()) != {theory} or
+             theory.is_symlink() or not theory.is_dir() or any(theory.iterdir())))):
+        remove(prefix)
+    theory.mkdir(parents=True, exist_ok=True)
+    separator = os.environ.get("HOTTM_PATH_SEPARATOR", os.pathsep)
+    rocqpath = separator.join([str(prefix), os.environ["TROCQ_BUILD_ROCQPATH"]])
+    return dict(os.environ, TROCQ_PREFIX=str(prefix), ROCQPATH=rocqpath)
+
+
+def prepare_backend(command, identity, previous, db):
+    cold = not (PREFIX / "Trocq/generic/Trocq.vo").is_file()
+    if cold:
+        env = bootstrap_environment()
+        make(command, "_bootstrap", "ROCQPATH=" + env["ROCQPATH"], "TROCQ_PREFIX=" + env["TROCQ_PREFIX"])
+    else:
+        make(command, "_bootstrap")
+    dependency = backend(command, identity)
+    if cold:
+        # The first Dune invocation uses a provisional external theory path.
+        # Settle its rules with the installed path before accepting the cache.
+        before = bootstrap_objects()
+        make(command, "_bootstrap")
+        if before != bootstrap_objects():
+            dependency = backend(command, identity)
+    if previous is not None and previous != dependency:
+        # rocqdep can omit installed libraries. Reconsider the Dune graph
+        # when the verified external objects change under the same prefix.
+        db.unlink(missing_ok=True)
+        (DUNE / ".digest-db").unlink(missing_ok=True)
+        # Reestablish the plugin installation before any Rocq consumer runs.
+        # This also recreates the rule DB when trocq is the only goal.
+        make(command, "_plugins")
+    return dependency
+
+
 def run(command, goals):
+    # Recursive Make inherits the jobserver. Dune 3.23 accepts a numeric
+    # limit via DUNE_JOBS and otherwise chooses its own parallelism.
+    jobs = re.search(r"(?:^|\s)-j\s*(\d+)(?:\s|$)", os.environ.get("MAKEFLAGS", ""))
+    if jobs:
+        os.environ["DUNE_JOBS"] = jobs[1]
+    if goals & {"file", "rocq-deps"}:
+        path = Path(os.environ.get("HOTTM_FILE", "")).resolve()
+        if not (path.suffix == ".v" and path.is_relative_to(Path.cwd()) and path.is_file()):
+            sys.exit("Set HOTTM_FILE to a .v source in this checkout.")
+        source = "./" + str(path.relative_to(Path.cwd()))
+    inputs = editor_sources() if "rocq-deps" in goals else None
     identity = toolchain()
     context = [identity, str(Path.cwd())]
     state_path = CACHE / "live.json"
@@ -249,26 +385,41 @@ def run(command, goals):
     # Synchronized edits can preserve mtimes. Retain the rule database and
     # recompute file digests so Dune can decide which rules actually changed.
     (DUNE / ".digest-db").unlink(missing_ok=True)
-    make(command, "_bootstrap")
-    dependency = backend(command, identity)
-    if state.get("backend") is not None and state["backend"] != dependency:
-        # rocqdep can omit installed libraries. Reconsider the Dune graph
-        # when the verified external objects change under the same prefix.
-        db.unlink(missing_ok=True)
-        (DUNE / ".digest-db").unlink(missing_ok=True)
-        # Reestablish the plugin installation before any Rocq consumer runs.
-        # This also recreates the rule DB when trocq is the only goal.
+    env = os.environ.copy()
+    dependency = state.get("backend")
+    early = bool(goals) and goals <= {"file", "rocq-deps"} and source[2:] in BOOTSTRAP_SOURCES
+    if early:
+        # This prefix is the input to Trocq. Building its consumers here
+        # would prevent editing an unfinished foundational declaration.
         make(command, "_plugins")
+        env = bootstrap_environment()
+    else:
+        dependency = prepare_backend(command, identity, dependency, db)
+    if goals & {"file", "rocq-deps"} and (not state or state.get("backend") != dependency):
+        # A syntax error in the first edited proof must not discard a verified
+        # native installation and bootstrap on the following invocation.
+        checkpoint(context, dependency, state_path, db, backup)
     for target in ("foundations", "all", "integration", "check-kernel"):
         if target in goals:
             make(command, "_" + target)
-    db_digest = digest(db)
-    if not backup.is_file() or db_digest != digest(backup):
-        temp = backup.with_suffix(".tmp")
-        shutil.copyfile(db, temp)
-        temp.replace(backup)
-    save_record(state_path, {"context": context, "db": db_digest,
-                             "backend": dependency, "files": dune_files()})
+    if "file" in goals:
+        subprocess.run(["dune", "build", "--root", ".", source + "o"], env=env, check=True)
+    if "rocq-deps" in goals:
+        # Dune prepares exactly the session it would launch, even if the
+        # visited proof is unfinished. Include the actual toplevel flags in
+        # the compatibility check (load paths and theory flags can change).
+        launcher = Path("Infra/emacs/hottm-pg-dune-top").resolve()
+        flags = subprocess.check_output(
+            ["dune", "rocq", "top", "--root", ".", "--toplevel", launcher, source],
+            env=dict(env, HOTTM_PG_PRINT_ARGS="1"))
+    products = checkpoint(context, dependency, state_path, db, backup)
+    if inputs is not None:
+        if inputs != editor_sources():
+            sys.exit("HoTTM sources changed during dependency preparation. Repeat the command.")
+        # Return this invocation's snapshot while still holding the lock.
+        session = editor_session(identity, products, inputs, env)
+        session["flags"] = hashlib.sha256(flags).hexdigest()
+        print("HOTTM_SESSION " + json.dumps(session), flush=True)
 
 
 if __name__ == "__main__":
@@ -280,7 +431,16 @@ if __name__ == "__main__":
             print(name)
         sys.exit(0)
     CACHE.mkdir(parents=True, exist_ok=True)
-    with FileLock(str(CACHE / "live.lock")):
+    lock = FileLock(str(CACHE / "live.lock"))
+    if sys.argv[1:] == ["--editor-status"]:
+        from filelock import Timeout
+        try:
+            with lock.acquire(timeout=0):
+                print(editor_sources(), editor_products())
+        except Timeout:
+            sys.exit("HoTTM build in progress. Continue after it finishes.")
+        sys.exit(0)
+    with lock:
         try:
             run(sys.argv[1], set(sys.argv[2:]))
         except subprocess.CalledProcessError as error:

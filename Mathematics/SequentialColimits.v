@@ -26,22 +26,22 @@ Proof.
     exact (Eq.unit _ · (TypeSequence.rec_beta_cocone X f B _ _ n x)⁻¹ · Eq.counit _)%_eq.
 Defined.
 
-Definition maps_to_prop {X : Nat.Nat → Type} (step : ∏ n, X n → X (Nat.succ n))
+Definition maps_to_prop {X : Nat → Type} (step : ∏ n, X n → X (Nat.succ n))
   (P : Type) (prop : ∏ u v : P, u = v) : (TypeSequence.colimit X step → P) ≃ (∏ n, X n → P) :=
   quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := λ f n x ↦ f (@TypeSequence.incl X step n x);
     inverse := λ d ↦ @TypeSequence.rec X step P d (λ n x ↦ prop _ _);
     unit := λ f ↦ funext_equiv _ _ (λ z ↦ prop _ _); counit := λ d ↦ refl d |}.
 
-Fixpoint iterate_from_zero {X : Nat.Nat → Type}
-  (s : ∏ n, X n → X (Nat.succ n)) (a : X Nat.zero) (k : Nat.Nat) : X k :=
+Fixpoint iterate_from_zero {X : Nat → Type}
+  (s : ∏ n, X n → X (Nat.succ n)) (a : X Nat.zero) (k : Nat) : X k :=
   match k with Nat.zero => a | Nat.succ n => s n (iterate_from_zero s a n) end.
 
-Fixpoint iterate_stage {X : Nat.Nat → Type}
-  (s : ∏ n, X n → X (Nat.succ n)) (p : Sig.Sig Nat.Nat X) (k : Nat.Nat) : Sig.Sig Nat.Nat X :=
+Fixpoint iterate_stage {X : Nat → Type}
+  (s : ∏ n, X n → X (Nat.succ n)) (p : Sig Nat X) (k : Nat) : Sig Nat X :=
   match k with Nat.zero => p | Nat.succ n => TypeSequence.F _ s (iterate_stage s p n) end.
 
-Definition iterate_stage_succ {X : Nat.Nat → Type} (s : ∏ n, X n → X (Nat.succ n))
-  (p : Sig.Sig Nat.Nat X) (k : Nat.Nat) :
+Definition iterate_stage_succ {X : Nat → Type} (s : ∏ n, X n → X (Nat.succ n))
+  (p : Sig Nat X) (k : Nat) :
   iterate_stage s (TypeSequence.F _ s p) k = iterate_stage s p (Nat.succ k).
 Proof.
   elim k using Nat.Nat_rect.
@@ -51,8 +51,8 @@ Defined.
 
 (** The initial point and its iterates may be viewed in a cumulative family at
     level t before forming the total space at h. *)
-Definition iterate_initial_stage {X : Nat.Nat → Type} (s : ∏ n, X n → X (Nat.succ n))
-  (a : X Nat.zero) (k : Nat.Nat) :
+Definition iterate_initial_stage {X : Nat → Type} (s : ∏ n, X n → X (Nat.succ n))
+  (a : X Nat.zero) (k : Nat) :
   iterate_stage s (Nat.zero,a) k = (k,iterate_from_zero s a k).
 Proof.
   elim k using Nat.Nat_rect.

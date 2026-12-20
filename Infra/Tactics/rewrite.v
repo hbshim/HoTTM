@@ -76,13 +76,26 @@ Module SyntheticRewrite.
         else miss ()
       end).
 
-  Ltac2 rewrite_concl data forward occs :=
+  (* Only the proof can tell us that a loop reduces to reflexivity. A loop
+     can act even when its motive has the same value at both ends. Do not
+     iterate it indefinitely, including when reindexing changes later types. *)
+  Ltac2 select data forward again occs ty :=
+    let p := proof_for data forward ty in
+    let (x,y) := endpoints p in
+    if again then
+      if Unification.conv_current x y then miss () else ()
+    else if Constr.equal x y then
+      let r := TacticEnv.require_ref (TacticEnv.equality @refl) in
+      if Option.is_some (TacticEnv.application r (eval hnf in $p)) then
+        Control.zero (Tactic_failure (Some (fprintf "%t reduces to reflexivity." p)))
+      else ()
+    else ();
+    (p, family (if forward then x else y) occs ty).
+
+  Ltac2 rewrite_concl select forward occs :=
     let ty := Control.goal () in
     let at_type ty :=
-      let p := proof_for data forward ty in
-      let (x,y) := endpoints p in
-      if Constr.equal x y then miss () else ();
-      let f := family (if forward then x else y) occs ty in
+      let (p, f) := select occs ty in
       let back := map_in_family p f (Bool.neg forward) in
       refine '($back _); (cbv beta) in
     Control.once_plus (fun () => at_type ty) (fun err =>
@@ -98,15 +111,15 @@ Module SyntheticRewrite.
   (* A universally quantified lemma can match an occurrence containing the
      bound variable. Open the binder in Rocq's own context and close it
      again after rewriting. Numbered selections keep their original scope. *)
-  Ltac2 rec concl data forward occs :=
-    Control.once_plus (fun () => rewrite_concl data forward occs) (fun err =>
+  Ltac2 rec concl select forward occs :=
+    Control.once_plus (fun () => rewrite_concl select forward occs) (fun err =>
       match occs with
       | Std.AllOccurrences =>
         match Constr.Unsafe.kind (Control.goal ()) with
         | Constr.Unsafe.Prod binder _ =>
           let name := Fresh.in_goal (Option.default @x (Constr.Binder.name binder)) in
           Std.intro (Some name) None;
-          concl data forward occs;
+          concl select forward occs;
           Std.revert [name]
         | _ => Control.zero err
         end
@@ -116,14 +129,10 @@ Module SyntheticRewrite.
   Ltac2 uses ids term :=
     Bool.neg (Constr.Unsafe.is_closed (Constr.Unsafe.closenl ids 1 term)).
 
-  Ltac2 hyp data forward id occs :=
+  Ltac2 hyp select forward id occs :=
     let original := Control.hyp id in
     let ty := Constr.type original in
-    let p := proof_for data forward ty in
-    let (x,y) := endpoints p in
-    let src := if forward then x else y in
-    if Constr.equal x y then miss () else ();
-    let f := family src occs ty in
+    let (p, f) := select occs ty in
     let names := List.fold_left (fun ids (name,body,ty) =>
       if Bool.or (uses ids ty) (Option.map_default (uses ids) false body)
       then name :: ids else ids) [id] (Control.hyps ()) in
@@ -149,16 +158,18 @@ Module SyntheticRewrite.
       Std.move tmp (Std.MoveAfter id);
       Std.clear [id]; Std.rename [(tmp,id)].
 
-  Ltac2 once_at data forward cl :=
+  Ltac2 once_at data forward cl again :=
+    let select := select data forward again in
     let run_concl () :=
-      match cl.(Std.on_concl) with Std.NoOccurrences => miss () | occs => concl data forward occs end in
+      match cl.(Std.on_concl) with Std.NoOccurrences => miss () | occs => concl select forward occs end in
     match cl.(Std.on_hyps) with
+    | Some [] => run_concl ()
     | Some locs =>
       List.iter (fun (id,occs,part) =>
         match part with
         | Std.InHypValueOnly => Control.zero (Tactic_failure (Some (Message.of_string
             "Synthetic substitution acts on the type of a hypothesis.")))
-        | _ => hyp data forward id occs
+        | _ => hyp select forward id occs
         end) locs;
       match cl.(Std.on_concl) with Std.NoOccurrences => () | _ => run_concl () end
     | None =>
@@ -166,7 +177,7 @@ Module SyntheticRewrite.
       let changed := { contents := false } in
       let attempt k := Control.once_plus (fun () => k (); changed.(contents) := true) (fun _ => ()) in
       List.iter (fun (id,_,_) =>
-        if uses [id] lemma then () else attempt (fun () => hyp data forward id Std.AllOccurrences))
+        if uses [id] lemma then () else attempt (fun () => hyp select forward id Std.AllOccurrences))
         (Control.hyps ());
       attempt run_concl;
       if changed.(contents) then () else miss ()
@@ -174,18 +185,19 @@ Module SyntheticRewrite.
 
   Ltac2 one rw cl side :=
     let forward := match rw.(Std.rew_orient) with Some Std.RTL => false | _ => true end in
-    let step () :=
-      Control.unshelve (fun () => once_at (rw.(Std.rew_equatn) ()) forward cl);
+    let step again :=
+      Control.unshelve (fun () => once_at (rw.(Std.rew_equatn) ()) forward cl again);
       if Int.gt (Control.numgoals ()) 1 then Control.cycle (-1) else ();
       match side with None => () | Some solve => Control.extend [fun () => ()] solve [] end in
-    let rec times n := if Int.gt n 0 then (step (); Control.focus 1 1 (fun () => times (Int.sub n 1))) else () in
+    let rec times n := if Int.gt n 0 then (step false; Control.focus 1 1 (fun () => times (Int.sub n 1))) else () in
     let rec up_to n := if Int.gt n 0 then
-      Control.once_plus (fun () => step (); Control.focus 1 1 (fun () => up_to (Int.sub n 1))) (fun _ => ())
+      Control.once_plus (fun () => step false; Control.focus 1 1 (fun () => up_to (Int.sub n 1))) (fun _ => ())
       else () in
-    let rec many () := Control.once_plus (fun () => step (); Control.focus 1 1 many) (fun _ => ()) in
+    let rec many () := Control.once_plus (fun () => step true; Control.focus 1 1 many) (fun _ => ()) in
+    let first () := step false; Control.focus 1 1 many in
     match rw.(Std.rew_repeat) with
     | Std.Precisely n => times n | Std.UpTo n => up_to n
-    | Std.RepeatStar => many () | Std.RepeatPlus => step (); Control.focus 1 1 many
+    | Std.RepeatStar => Control.once_plus first (fun _ => ()) | Std.RepeatPlus => first ()
     end.
 
   Ltac2 rec ends_in_equality eq ty :=
@@ -210,7 +222,7 @@ Module SyntheticRewrite.
         | Some eq =>
           if ends_in_equality eq (eval hnf in $ty) then
             match err with Match_failure => Control.zero (Tactic_failure (Some (fprintf
-              "No well-typed occurrence for %t at the requested location." lemma))) | _ => Control.zero err end
+              "No well-typed occurrence for %t. Select occurrences with 'at' or expose the family with 'change'." lemma))) | _ => Control.zero err end
           else Std.rewrite false [rw] cl side
         | None => Std.rewrite false [rw] cl side
         end);

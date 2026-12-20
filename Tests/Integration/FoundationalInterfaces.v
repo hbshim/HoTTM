@@ -6,7 +6,7 @@ Section BasicInterfaces.
   Definition nested_witness : (∃ (x : A) (b : P x), Q x b) →
     (∑ (x : A) (b : P x), Q x b) := id _.
   Example witnesses_compute (x : A) (b : P x) (c : Q x b) :
-    (nested_witness (Sig.exists _ x (Sig.exists _ b c))).2.2 = c := refl c.
+    (nested_witness (exists _ x (exists _ b c))).2.2 = c := refl c.
   Definition sigma_eliminator := @Sig.Sig_rect@{u v}.
   Definition sum_eliminator := @Sum.Sum_rect@{u v}.
   Definition unbased_eliminator := @eq_unbased_rect@{u v}.

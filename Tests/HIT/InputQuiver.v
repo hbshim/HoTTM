@@ -25,7 +25,7 @@ Section Incidence.
 End Incidence.
 
 Definition interval_quiver : Quiver@{Set Set} :=
-  Quiver.make Two.Two One.One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
+  Quiver.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
 Example interval_dom : @Quiver.dom interval_quiver One.pt = Two.zero := refl _.
 Example interval_cod : @Quiver.cod interval_quiver One.pt = Two.one := refl _.
 

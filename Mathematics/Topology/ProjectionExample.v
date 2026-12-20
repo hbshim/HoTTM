@@ -7,7 +7,7 @@
 From HoTTM.Mathematics.Topology Require Export Products.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
 Local Open Scope subset_scope.
-Local Notation N := Nat.Nat.
+Local Notation N := Nat.
 Local Notation O := Nat.zero.
 Local Notation S := Nat.succ.
 

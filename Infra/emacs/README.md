@@ -6,7 +6,7 @@ With Emacs 30, Proof General and Rocq available, add this directory to `load-pat
 nix develop --command emacs -L "$PWD/Infra/emacs" -l hottm-pg
 ```
 
-For an existing Emacs, add the absolute path of `Infra/emacs` to `load-path` in your init file and use `(require 'hottm-pg)`. Make the project's Rocq and Dune environment available to the script buffer. The default inherits Emacs's environment. A function on `hottm-pg-environment-hook` can set buffer-local `exec-path` and `process-environment` before Proof General's first Rocq probe. Keep `hottm-pg.el`, `hottm-pg-discovery.el` and the executable `hottm-pg-dune-top` together. Dune installs the editor bootstrap beside the compiled plugin in the local build directory. In a fresh checkout, run `nix develop --command make -j8 foundations` before starting a HoTTM proof. Emacs and Proof General are optional editor tools.
+For an existing Emacs, add the absolute path of `Infra/emacs` to `load-path` in your init file and use `(require 'hottm-pg)`. Make the project's Rocq and Dune environment available to the script buffer. The default inherits Emacs's environment. A function on `hottm-pg-environment-hook` can set buffer-local `exec-path` and `process-environment` before Proof General's first Rocq probe. Keep the Lisp files beside the executable `hottm-pg-dune-top`. Starting a HoTTM proof prepares its dependencies, including the editor plugin, in the checkout's machine-local build directory. Emacs and Proof General are optional editor tools.
 
 | In a Rocq script | Use |
 | --- | --- |
@@ -27,6 +27,29 @@ Proof General sends `rewrite p.` as an ordinary Rocq command. In HoTTM, process 
 
 Dune projects use `dune rocq top` with the visited file's flags and plugins. Standalone scripts use the Rocq selected by Proof General. `hottm-pg-syntax` defaults to enabling HoTTM vernacular highlighting and constructor indentation inside HoTTM checkouts. Use `M-x hottm-pg-setup-syntax` in an external client, or customize the group `hottm-pg` to change syntax roles, declaration weight, and the directories ignored during renaming. [Higher inductive declarations](../../docs/higher-inductives.md) · [Trocq tutorial](../../docs/trocq-tutorial.md)
 
+### Continuing a HoTTM proof
+
+Use the usual Proof General **Compile** operation to save the visited source and build its object. Processing a command also works in an unfinished script. At startup, the build guard asks Dune to prepare the dependencies for that script's toplevel. At the next proof advance, and when an editor compilation finishes, the active script checks for changed sources and compiled libraries. A busy proof queue retains control until its next idle boundary. [Build targets](../../docs/build-portability.md#incremental-and-clean-builds)
+
+Auto Revert refreshes inactive clean buffers. An active proof can accept a changed suffix in place. If a processed command changes, Proof General retracts to before that command. The editor tries to replay to a unique matching command in the same proof. When the enclosing goal statement changed, it leaves the last unambiguous boundary available for inspection. If the source changed after Proof General parsed the next group of commands, press the same processing key again to parse the refreshed text.
+
+A changed loaded library or native plugin, a changed toolchain, or different Dune toplevel arguments can require a fresh Rocq process. Replay uses Proof General's usual queue. A proof error leaves the accepted prefix and the diagnostic available. Use `M-x diff-buffer-with-file` to inspect conflicting disk and buffer edits. Save an edited import before asking Dune to prepare it. Dependency build errors appear in `*HoTTM dependencies*`. After correcting the problem, repeat Compile or advance the proof. An Emacs started with an inherited environment needs the updated development shell when the flake changes. A configured environment hook can import it in place.
+
+## Acting on a Rocq term or declaration
+
+When Embark is installed, `C-;` in `coq-mode` runs `embark-act`. Cycle with Embark's usual cycle key to move from an identifier to enclosing terms, then to a declaration or another editor target. A selection takes priority. For example, inside `Check (S (S M.φ)).`, the name is `M.φ`, and the two applications are separate targets. The last period ends the sentence.
+
+| Target | Actions |
+| --- | --- |
+| Identifier | `p` Print, `a` About, `h` Help, `g` visit source, `d` edit project documentation, plus the term actions |
+| Term | `RET` or `c` Check, `C` Compute, `e` Eval cbv in, `s` Search |
+| Named declaration | `p` process through the last complete command, `r` retract to before the header, `n` move to the next declaration |
+| Completed declaration | Also `a` About, `c` Check and `C` Compute on the object after processing |
+
+Inspection uses the active Proof General process at its accepted boundary. Answers appear in the echo area and remain in `*Rocq Inspection*`. Help and source navigation open their own destinations. Only processing and retraction change the proof boundary. For an unfinished proof, processing stops at its last complete command. A declaration inspection requires a unique source match for the current binding. Use explicit identifiers for mutual, anonymous, generated or nonstandard declarations.
+
+The finder recognizes balanced parentheses and the whole argument of a small set of commands, including `Check`, `Compute`, `Eval cbv in`, `exact`, `apply`, `refine` and simple `Definition x := …` bodies. Select an unparenthesized subterm to specify its extent. Comments, strings, tactic quotations and sentence breaks are excluded from query fragments. An extension can add selection-specific keys to `hottm-pg-region-map`. Embark's other targets remain available.
+
 ## Discovery and insertion
 
 Process an import or another command in the current script and wait for Proof General to finish. Move to the unprocessed part of the script. Invoke a command with `M-x` or bind it in `coq-mode-map`. For example, if `C-c C-a i` is free, the following gives **i**nsert a **n**ame, **t**actic or **c**ommand.
@@ -39,7 +62,9 @@ Process an import or another command in the current script and wait for Proof Ge
     (keymap-set coq-mode-map "C-c C-a i c" #'hottm-pg-insert-command)))
 ```
 
-After `From HoTTM Require Import Foundation.`, try typing `Check ReflexiveRelation.wit`. Invoke the name command and choose `ReflexiveRelation.witness`. It replaces the partial name once. You supply the final period and decide when to process the sentence. `C-g` cancels without editing. A prefix argument (`C-u`) offers full paths in sessions with the editor plugin. A local hypothesis keeps its own spelling even when it shadows a global.
+After `From HoTTM Require Import Foundation.`, type `unfold ` and use `M-x hottm-pg-insert-name` to choose `IndexedQuiver.hom`. The result is `unfold IndexedQuiver.hom`. A prefix argument (`C-u`) offers full paths in sessions with the editor plugin. `C-g` cancels the minibuffer without editing.
+
+The minibuffer, built-in completion and Corfu insert the spelling you select exactly once. Acceptance sends no query to Rocq and leaves the spelling alone even if a local binder or notation shadows it. You can insert names in tactic arguments, unfinished expressions and later unprocessed commands. You decide when to check or process the text.
 
 The tactic command offers, for example, `trocq_path` with an argument hint. It inserts the head or a simple unit application. Supply the remaining arguments yourself. Use `C-u` to include helper functions. Try the vernacular command after `Print Ass` to complete `Print Assumptions`. To add a command, annotate an existing one or choose different insertion text, customize `hottm-pg-command-entries`. A matching label takes precedence. Both properties are optional.
 
@@ -50,22 +75,45 @@ The tactic command offers, for example, `trocq_path` with an argument hint. It i
         ("Private definition" :insert "Local Definition ")))
 ```
 
+### Completion at point
+
+Place point just before the final period in `unfold IndexedQuiver.ho.` and run `completion-at-point` (usually `M-TAB`). Choosing `IndexedQuiver.hom` gives `unfold IndexedQuiver.hom.`. In ordinary Rocq try a local hypothesis or a qualified name from an imported module. The field includes the qualifiers and the remaining identifier text after point. A dot immediately before point must begin a known qualification. Punctuation and text after the field stay in place. Use ordinary undo to reverse the edit.
+
+Names use one table for the minibuffer and completion at point. The category is `hottm-pg-name`. Type and declaration information use the standard annotation and affixation metadata. No frontend package is required. Here is one optional configuration for Orderless, Corfu and on-demand information about the selected candidate.
+
+```elisp
+(with-eval-after-load 'orderless
+  (setf (alist-get 'styles (alist-get 'hottm-pg-name completion-category-overrides))
+        '(orderless basic)))
+(with-eval-after-load 'corfu
+  (add-hook 'coq-mode-hook #'corfu-mode)
+  (when (require 'corfu-popupinfo nil t)
+    (setq corfu-popupinfo-delay nil)
+    (corfu-popupinfo-mode 1)))
+```
+
+Load the desired packages before opening a script. Use `M-t` in Corfu to toggle the preview. The popup uses the same Help text as the minibuffer. This provider responds to explicit completion only. Corfu's automatic probes can still consult other providers.
+
+Each new interaction requests the current environment. Filtering reuses the snapshot. The plugin supplies missing types in one batch for a visible group, up to the frame height. Large unfiltered lists initially show declaration kinds. Ordinary Rocq uses the signatures returned by Search. After a prover command, direct shell input, a retraction or a restart, reopen completion to refresh the choices and previews.
+
+Read-only and processed text remain protected. If the target changes while discovery or a minibuffer read is in progress, invoke completion again at the intended position.
+
 ### Reading the results
 
 The three `completing-read` tables have categories `hottm-pg-name`, `hottm-pg-tactic` and `hottm-pg-command`. They work with Emacs completion alone. Vertico, Orderless, Consult, Embark and Marginalia are optional. For example, with Orderless, try `witness ReflexiveRelation` to compare the different reflexivity conditions.
 
 Names show the first prose paragraph from the current project's `.rocq-documentation.el` when available, otherwise a type. A long telescope may collapse to `∏ …,`. Field types may omit the owner's repeated qualification. These are display abbreviations only. The faces `hottm-pg-kind`, `hottm-pg-signature` and `hottm-pg-origin` inherit the editor's theme. With Marginalia, `M-x marginalia-cycle` switches between this overview, the signature, the kind and origin, and plain candidates. The setting is independent for each category.
 
-In the name minibuffer, `C-c ?` previews the full declaration using the same queries as Help. It follows the current Vertico candidate or an exact name in plain Emacs. The preview closes when you finish or cancel. An existing binding takes precedence. After insertion, use `hottm-pg-describe` or ElDoc for the complete type.
+In the name minibuffer, `C-c ?` previews the full declaration using the same queries as Help. It follows the current Vertico candidate or an exact name in plain Emacs. The preview closes when you finish or cancel. An existing binding takes precedence. A preview can be unavailable in an unfinished expression or tactic. You can still insert the name. After insertion, use `hottm-pg-describe` or ElDoc for the complete type, or `hottm-pg-check` to check an expression explicitly.
 
 ### What the prover exposes
 
-- In a built HoTTM checkout, the Dune launcher loads the read-only `HoTTM.discovery` plugin into the script's own Rocq process. `Print HoTTM Names` uses Rocq's `Search.generic_search` before blacklist filtering. It visits the named context of the focused goal, section variables, constants, inductives and constructors, including generated fields, predicates and elimination schemes. Rocq's name table supplies the shortest unambiguous spelling and the full path. This covers named objects exposed by that traversal, not every notation, module alias, anonymous binder or inaccessible kernel object.
-- Ordinary Rocq and sessions started without the plugin use `Search _`. The current search blacklist and printing settings apply. A repeated spelling triggers a targeted `Locate` to recover qualified alternatives. Types, kinds, paths and shadowed entries can be missing. Discovery never changes search options or starts a second prover.
+- In a built HoTTM checkout, the Dune launcher loads the read-only `HoTTM.discovery` plugin into the script's own Rocq process. `HoTTMInventory` and the diagnostic `Print HoTTM Names` use Rocq's `Search.generic_search` before blacklist filtering. It visits the named context of the focused goal, section variables, constants, inductives and constructors, including generated fields, predicates and elimination schemes. Rocq's name table supplies the shortest unambiguous spelling and the full path. `HoTTMTypes` reads types by declaration identity. Optional declaration previews use `HoTTMVerify` to identify the intended reference in context. Notations, aliases, anonymous binders and inaccessible kernel objects may be absent.
+- Ordinary Rocq and sessions started without the plugin use `Search _`. The current search blacklist and printing settings apply. A repeated spelling triggers a targeted `Locate` to recover qualified alternatives. A qualified prefix can trigger one additional module search. Optional previews use `About` and a read-only `Check` with stock term quotation and comparison. Missing types, hidden names, disabled syntax and unresolved implicits can limit the information displayed. Discovery never changes search options or starts a second prover.
 - `Print Ltac Signatures`, `Print Ltac2 Signatures` and the active tactic grammars supply definitions and literal notation heads. The default view hides most non-tactic Ltac2 functions and some numbered helpers. A `PG hint` pairs a Proof General spelling with a matching live primitive. Identifier aliases can be absent from both signatures and grammar. Availability also depends on proof mode and local syntax.
 - The vernacular grammar, printable forms, declaration tokens and boolean options supply command heads. A few composite forms such as `Local Notation`, `Prod Inductive` and `Univalence Definition` need additional rules. Proof General templates serve as a fallback for missing declaration grammar. Nested alternatives, punctuation-led syntax and arbitrary plugin parsers cannot be enumerated exhaustively. Argument hints summarize a production and do not enforce its grammar.
 
-Discovery batches the queries and caches each category for the current process, script, processed boundary and Proof General command generation. Changing the proof, importing a library, retracting or restarting invalidates the snapshot. Filtering and annotation perform no prover queries. A busy queue or a state change during selection prevents insertion.
+Inspection and completion refuse a busy or inactive Proof General session. They never insert a query into the script. The three plugin queries run in the same proof process and check the request identifier, row count and payload digest on return.
 
 ## Regression tests
 
@@ -76,6 +124,15 @@ nix develop --command emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
   -l hottm-pg -l Tests/Emacs/hottm-pg-syntax-tests.el \
   -l Tests/Emacs/hottm-pg-documentation-tests.el -l Tests/Emacs/hottm-pg-session-tests.el \
   -l Tests/Emacs/hottm-pg-structure-tests.el -l Tests/Emacs/hottm-pg-eldoc-tests.el \
-  -l Tests/Emacs/hottm-pg-discovery-tests.el \
+  -L Tests/Emacs -l hottm-pg-discovery-tests -l hottm-pg-completion-tests \
   -f ert-run-tests-batch-and-exit
+```
+
+Add the installed directories for Embark, Corfu (including its extensions), Orderless, Vertico and their dependencies with `-L` to exercise the optional frontends. The batch tests check Corfu filtering, formatting, documentation and acceptance without creating a graphical child frame.
+
+In a disposable HoTTM checkout, run the guarded editor test from the development shell. It creates a temporary theory and native plugin in that checkout and removes their sources after the test.
+
+```sh
+HOTTM_PG_TEST_ROOT="$PWD" emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
+  -l Tests/Emacs/hottm-pg-guard-tests.el -f ert-run-tests-batch-and-exit
 ```

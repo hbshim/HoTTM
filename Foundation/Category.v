@@ -112,8 +112,7 @@ Section FunctorCategory.
 
   Definition functor_category : Category.
   Proof.
-    refine '(@Category.Build_Category
-      IndexedQuiver.literal {| obj := Functor C D; hom := NaturalTransformation |}
+    refine '(@Category.Build_Category (Functor C D) NaturalTransformation
       (λ F ↦ Transformation.identity F) (λ F G K b a ↦ Transformation.compose b a) _ _ _).
     - intros F G a. apply transformation_ext. intro x. apply Category.left_unit.
     - intros F G a. apply transformation_ext. intro x. apply Category.right_unit.
@@ -155,9 +154,8 @@ Defined.
 
 Definition product_category (C D : Category) : Category.
 Proof.
-  refine '(@Category.Build_Category
-    IndexedQuiver.literal {| obj := C × D;
-       hom := λ x y : C × D ↦ IndexedQuiver.hom C x.1 y.1 × IndexedQuiver.hom D x.2 y.2 |}
+  refine '(@Category.Build_Category (C × D)
+    (λ x y : C × D ↦ Category.Hom C x.1 y.1 × Category.Hom D x.2 y.2)
     (λ x ↦ (Category.identity C x.1, Category.identity D x.2))
     (λ x y z g f ↦ (Category.compose C g.1 f.1, Category.compose D g.2 f.2)) _ _ _).
   - intros x y [f g]. cbn. rewrite (Category.left_unit C f). rewrite (Category.left_unit D g). exact (refl _).

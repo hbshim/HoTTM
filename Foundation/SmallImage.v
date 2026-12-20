@@ -1,5 +1,5 @@
 From HoTTM.Foundation Require Export PropositionalTruncation.
-Local Notation N := Nat.Nat.
+Local Notation N := Nat.
 Local Notation S := Nat.succ.
 Local Notation O := Nat.zero.
 

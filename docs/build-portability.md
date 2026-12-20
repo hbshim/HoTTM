@@ -13,9 +13,10 @@ The lockfile selects Rocq 9.1.1, Rocq-Elpi, OCaml, Dune, the native compiler and
 
 ## Editing a proof
 
-Start a Rocq-aware editor in the development shell after the first build. The shell sets the Rocq and Findlib search paths and the Dune build directory. For a command-line session in the context of a file, use
+Start a Rocq-aware editor in the development shell. The shell sets the Rocq and Findlib search paths and the Dune build directory. Proof General's [HoTTM integration](../Infra/emacs/README.md#continuing-a-hottm-proof) prepares dependencies on first use. For a command-line session in the context of a file, use
 
 ```sh
+make -j8 file HOTTM_FILE=Mathematics/MapRelations.v
 dune rocq top Mathematics/MapRelations.v
 ```
 
@@ -24,6 +25,12 @@ A fresh Dune toplevel rebuilds edited native plugins through their Findlib packa
 ## Incremental and clean builds
 
 Make stores compiled objects and generated Makefiles in a local cache for each checkout. Dune tracks the mathematical source dependencies. Before reusing Trocq, the build checks the compiled foundation, the installation contents and the libraries loaded by the bridge. Concurrent invocations of Make share the checkout’s build lock. [Build driver](../tools/live-build.py)
+
+Use `make -j8 file HOTTM_FILE=path/to/Script.v` for one object and its prerequisites. The native plugin installation is shared. A target in the bootstrap prefix through `Foundation/Equivalence.v` builds against its own prerequisites, with an empty Trocq theory directory on its load path. This also permits opening an unfinished bootstrap proof. A later target checks the compiled prefix and Trocq installation. Changes to the prefix can require rebuilding Trocq. A new installation verifies the bootstrap once more with the installed theory path. A numeric Make job limit also sets Dune's parallelism. The recursive Trocq build inherits Make's jobserver.
+
+The editor uses `make -j8 rocq-deps HOTTM_FILE=path/to/Script.v` to prepare an unfinished script. Dune computes its toplevel arguments and dependencies, and the guard returns the verified object and plugin identities to Emacs. Use `make -j8 foundations` for the cumulative foundation or `make -j8 all` for all consumers.
+
+Run `python3 Tests/Integration/check-file-build.py` in the development shell to exercise file builds, cache repair, locking, and changes to the bootstrap and Trocq in temporary source and build directories. [File build regression](../Tests/Integration/check-file-build.py)
 
 To verify the current sources independently, leave the ordinary cache in place and build into an empty directory. Run this from the repository root.
 

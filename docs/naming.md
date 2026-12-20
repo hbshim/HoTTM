@@ -1,5 +1,7 @@
 # Mathematical names
 
+Use an explicitly exported short name when it resolves to the intended declaration. For example, after `Export Sig (Sig)`, write `Sig A B`. Keep owner-qualified fields such as `Sig.pr1`, unexported names such as `Fiber.Fiber`, and qualifications needed for shadowing or a restricted import. Use canonical paths for registry entries, generated references and checks of declaration identity.
+
 Use the mathematical object and the type of the result to choose a name. Read a qualified name with its owner. For example, `HProp.witness` proves that the carrier is a proposition, and `ContractibleType.contraction` contracts the carrier to its chosen center.
 
 | Construction | Convention | Examples |

@@ -1,6 +1,10 @@
 #!/usr/bin/env sh
 # Proof General probes a Rocq CLI and starts its editor with "top -emacs".
 # Dune supplies the theory's own -topfile, flags, dependencies and load paths.
+if [ "${HOTTM_PG_PRINT_ARGS:-}" = 1 ]; then
+    printf '%s\0' "$PWD" "$@"
+    exit
+fi
 if [ "$1" = top ] && [ "$2" = -emacs ]; then
     shift 2
     if [ "$1" = -topfile ]; then
@@ -11,6 +15,11 @@ if [ "$1" = top ] && [ "$2" = -emacs ]; then
     if [ -n "${DUNE_BUILD_DIR:-}" ] && [ -r "$plugin/hottm-pg-init.v" ] &&
        [ -f "$plugin/hottm_discovery.cmxs" ]; then
         set -- -l "$plugin/hottm-pg-init.v" "$@"
+    fi
+    if [ -n "${HOTTM_PG_GUARDED_ROOT:-}" ]; then
+        cd "$HOTTM_PG_GUARDED_ROOT" || exit 1
+        exec dune rocq top --root . --no-build \
+            "${HOTTM_PG_DUNE_FILE:?Missing Proof General source file}" -- -emacs "$@"
     fi
     exec dune rocq top "${HOTTM_PG_DUNE_FILE:?Missing Proof General source file}" -- -emacs "$@"
 fi

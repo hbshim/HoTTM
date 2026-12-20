@@ -203,7 +203,7 @@ Example check_path_in_class_of {A} (R : PropRelation A A) (z : SetQuotient (λ x
   quotient_class R z b → z=quot b.
 Proof. exact (Equiv.map (id_equiv (z=quot b))). Qed.
 
-Example check_seq_pair_shift {X : Nat.Nat@{Set} → Type}
+Example check_seq_pair_shift {X : Nat@{Set} → Type}
   (s : ∏ n, X n → X (Nat.succ n)) (p : ∑ n, X n) : ∑ n, X n.
 Proof. exact (TypeSequence.F X s p). Qed.
 

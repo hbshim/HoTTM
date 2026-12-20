@@ -8,14 +8,14 @@ Fail Check FreeEqGrpdRel.FreeEqGrpdRel_ind.
    matching. The proposed branches have valid types inside the owner. *)
 Fail Definition raw {D : Quiver} (x : FreeEqGrpd D) : Quiver.obj D :=
   match x with FreeEqGrpd.obj v => v end.
-Fail Definition discriminate_interval (x : Interval) : Two.Two :=
+Fail Definition discriminate_interval (x : Interval) : Two :=
   match x with FreeEqGrpd.obj v =>
     match v with
     | Interval_HIT.hit__obj_i0 => Two.zero
     | Interval_HIT.hit__obj_i1 => Two.one
     end
   end.
-Fail Scheme unguarded := Induction for FreeEqGrpd.FreeEqGrpd Sort Type.
+Fail Scheme unguarded := Induction for FreeEqGrpd Sort Type.
 Fail Check FreeEqGrpd.FreeEqGrpd_case.
 Fail Check FreeEqGrpd.FreeEqGrpd_sind.
 Fail Definition point_only {D : Quiver} (g : FreeEqGrpd D) : Quiver.obj D :=
@@ -33,11 +33,11 @@ End Interval1758.
 (* The unit quiver with one generating arrow has the shape of a circle. The two recursors
    have exactly the same data at every object. *)
 Module UnitQuiver1758.
-  Definition R (_ _ : One.One) := One.One.
-  Local Notation Q := (FreeEqGrpdRel One.One R).
-  Local Notation i := (@FreeEqGrpdRel.obj One.One R).
+  Definition R (_ _ : One) := One.
+  Local Notation Q := (FreeEqGrpdRel One R).
+  Local Notation i := (@FreeEqGrpdRel.obj One R).
   Definition identity_like : Q → Q :=
-    FreeEqGrpdRel_rec Q i (@FreeEqGrpdRel.mor One.One R).
+    FreeEqGrpdRel_rec Q i (@FreeEqGrpdRel.mor One R).
   Definition constant_mor (r : EndoRelatedPair R) : i (EndoRelatedPair.dom r) = i (EndoRelatedPair.cod r).
   Proof.
     elim r using EndoRelatedPair.EndoRelatedPair_rect. intros x y w.
@@ -47,7 +47,7 @@ Module UnitQuiver1758.
   Definition constant_like : Q → Q :=
     FreeEqGrpdRel_rec Q i constant_mor.
   Fail Definition collapsed : identity_like = constant_like := refl _.
-  Definition same_on_objects (v : One.One) : identity_like (i v) = constant_like (i v) := refl _.
+  Definition same_on_objects (v : One) : identity_like (i v) = constant_like (i v) := refl _.
 End UnitQuiver1758.
 
 Higher Inductive Bouquet := {

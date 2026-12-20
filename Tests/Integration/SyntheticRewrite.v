@@ -72,8 +72,8 @@ End Univalence.
 Section MixedInstances.
   Universes i j t k m.
   Constraint Set < i, i < j, j < t, Set < k, Set < m.
-  Context (a b c z : Nat.Nat@{t}) (P : Nat.Nat@{t} → Type@{m})
-    (Q : Nat.Nat@{t} → Nat.Nat@{t} → Type@{m}).
+  Context (a b c z : Nat@{t}) (P : Nat@{t} → Type@{m})
+    (Q : Nat@{t} → Nat@{t} → Type@{m}).
   Local Notation uniform := (Nat.add@{k k} (Nat.add@{k k} a b) c).
   Local Notation mixed := (Nat.add@{i j} (Nat.add@{t t} a b) c).
   Context (p : uniform = z) (r : z = uniform).
@@ -117,3 +117,83 @@ Module NativeReflexivity.
   Example native_reflexivity (A : Type) (a : A) : @Corelib.Init.Logic.eq A a a.
   Proof. Fail refl. Fail refl a. reflexivity. Qed.
 End NativeReflexivity.
+
+Module LoopAction.
+  Section Elimination.
+    Context {A : Type} (a : A) (p : a = a) (P : A → Type).
+
+    (* The displayed types do not distinguish either map from the identity. *)
+    Definition push (x : P a) : P a.
+    Proof. rewrite p in x. exact x. Defined.
+    Definition pull (x : P a) : P a.
+    Proof. rewrite p. exact x. Defined.
+    Example push_computes x : push x = eq_dom_rect a (λ t _ ↦ P t) x a p := refl _.
+    Example pull_computes x : pull x = eq_cod_rect a (λ t _ ↦ P t) x a p := refl _.
+
+    Example dependent (R : A → A → Type) (D : R a a → Type) (x : R a a) (d : D x) : D x.
+    Proof.
+      Timeout 5 rewrite !p in x at 2.
+      exact (d : D (eq_cod_rect a (λ t _ ↦ R a t) x a p)).
+    Defined.
+    Example reverse_dependent (D : P a → Type) (x : P a) (d : D x) : D x.
+    Proof.
+      rewrite <- p in x.
+      exact (d : D (eq_cod_rect a (λ t _ ↦ P t) x a p⁻¹%_eq)).
+    Defined.
+
+    (* Keep a visible application around the next possible occurrence. *)
+    Let alias (t : A) := t.
+    Definition convertible (q : a = alias a) (x : P a) : P a.
+    Proof. Timeout 5 rewrite !q in x. exact x. Defined.
+    Example convertible_computes q x :
+      convertible q x = eq_dom_rect a (λ t _ ↦ P t) x a q := refl _.
+
+    Example no_action (x : P a) : P a.
+    Proof.
+      pose (r := refl a).
+      Fail rewrite (refl a). Fail rewrite r in x.
+      Fail rewrite !(refl a). Timeout 5 rewrite ?(refl a) in x.
+      Fail rewrite p in x at -1. Fail rewrite p at 2.
+      Fail rewrite p in |- . Timeout 5 rewrite ?p in |- .
+      exact x.
+    Defined.
+  End Elimination.
+
+  (* An arbitrary automorphism distinguishes the two directions even when
+     the example below happens to be an involution. *)
+  Section Automorphism.
+    Context {A : Type} (e : A ≃ A).
+    Definition forward (x : A) : A. Proof. rewrite (ua e) in x. exact x. Defined.
+    Definition backward (x : A) : A. Proof. rewrite <- (ua e) in x. exact x. Defined.
+    Definition goal (x : A) : A. Proof. rewrite (ua e). exact x. Defined.
+    Definition reverse_goal (x : A) : A. Proof. rewrite <- (ua e). exact x. Defined.
+    Example forward_computes x : forward x = e x := refl _.
+    Example backward_computes x : backward x = Equiv.inverse e x := refl _.
+    Example goal_computes x : goal x = Equiv.inverse e x := refl _.
+    Example reverse_goal_computes x : reverse_goal x = e x := refl _.
+
+    Definition domain (f : A → A) : A → A.
+    Proof. rewrite (ua e) in f at 1. exact f. Defined.
+    Definition codomain (f : A → A) : A → A.
+    Proof. rewrite <- (ua e) at 2. exact f. Defined.
+    Example domain_computes f x : domain f x = f (Equiv.inverse e x) := refl _.
+    Example codomain_computes f x : codomain f x = e (f x) := refl _.
+
+    Definition once (x : A) : A. Proof. Timeout 5 rewrite ?(ua e) in x. exact x. Defined.
+    Definition twice (x : A) : A. Proof. rewrite 2!(ua e) in x. exact x. Defined.
+    Example once_computes x : once x = e x := refl _.
+    Example twice_computes x : twice x = e (e x) := refl _.
+  End Automorphism.
+End LoopAction.
+
+From HoTTM.Mathematics Require Import UnivalentFamilies.
+
+Module TwoSwap.
+  Definition swap := equiv_involution (A := Two) two_swap two_swap_involution.
+  Definition flip (x : Two) : Two.
+  Proof. rewrite (ua swap) in x. exact x. Defined.
+  Example flip_zero : flip Two.zero = Two.one := refl _.
+  Example flip_one : flip Two.one = Two.zero := refl _.
+  Example flip_agrees x : transport (λ X : Type ↦ X) (ua swap) x = flip x.
+  Proof. Fail exact (refl _). exact (transport_ua swap x). Defined.
+End TwoSwap.

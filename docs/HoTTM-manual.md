@@ -202,11 +202,13 @@ Check step_admissible.
 End FixedPoints.
 ```
 
-`FixedMap.pack A x f s` builds an instance. Each brace field becomes a projection on a receiver, so the type of `FixedMap.fixed m` already mentions `FixedMap.step m` and `FixedMap.point m`. In `iterate_twice`, applying the endomorphism to its fixed-point path produces the first half of the proof. `FixedMap.FixedMap_rect` exposes the three fields in order. Namespaced projections allow another structure to have a field called `point`. A coercion field uses `:>`, as the carrier of `HProp` does. Without an explicit constructor name the default here would be `FixedMap.Build_FixedMap`. [Structure declarations](mathematical-structures.md)
+To specify the fields by name, write `FixedMap.literal {| point := x; step := f; fixed := s |}`. To supply the carrier as well, write `@FixedMap.literal A {| point := x; step := f; fixed := s; |}`. The `@` form takes all structure parameters in constructor order, including implicit ones. For an ordinary record declared inside `Module S.`, run `Derive Structure Predicates S.` to enable both forms inside the module and after it closes. [Quiver morphism example](derive-predicates.md#explicit-owner-modules)
+
+`FixedMap.pack A x f s` builds the same instance. Each brace field becomes a projection on a receiver, so the type of `FixedMap.fixed m` already mentions `FixedMap.step m` and `FixedMap.point m`. In `iterate_twice`, applying the endomorphism to its fixed-point path produces the first half of the proof. `FixedMap.FixedMap_rect` exposes the three fields in order. Namespaced projections allow another structure to have a field called `point`. A coercion field uses `:>`, as the carrier of `HProp` does. Without an explicit constructor name the default here would be `FixedMap.Build_FixedMap`. [Structure declarations](mathematical-structures.md)
 
 **Use the generated predicate to ask what is missing.** `FixedMap.step_pred A f` computes to $\sum_{x:A} f(x)=x$. A term of it completes `f` to the structure. `FixedMap.pred A x f` computes to the type of the law, so a proof of it is an admissible final field. The two `refl` examples make those statements judgmental. The rule examines a field's transitive dependencies. If other fields remain after fixing the dependencies and candidate, `_pred` returns their completion in declaration order, including an earlier independent field. When the dependencies and candidate account for every field, the predicate gives the field’s declared type. This rule also governs the final `S.pred`. There is no need to define or keep a second predicate in sync. [Predicate generation](derive-predicates.md)
 
-`Derive Completions S.` and `Derive Admissibilities S.` request one interpretation for every field and place the names in the calling module. A completion with several remaining fields is a right-nested dependent sum, with one field it is that field's type, and with none it is `One.One`. `Derive Predicates S.` gives the standard `_pred` choice for an existing eligible inductive. With named constructor binders in place of brace fields, the generator still builds predicates. Use braces when clients also need projections. See [Limits](#limits) for declarations inside a section.
+`Derive Completions S.` and `Derive Admissibilities S.` request one interpretation for every field and place the names in the calling module. A completion with several remaining fields is a right-nested dependent sum, with one field it is that field's type, and with none it is `One`. `Derive Predicates S.` gives the standard `_pred` choice for an existing eligible inductive. With named constructor binders in place of brace fields, the generator still builds predicates. Use braces when clients also need projections. See [Limits](#limits) for declarations inside a section.
 
 **Compare bundles at the right level.** `replacement` gives a path of bundles from a path between two proofs of the fixed-point law. In an arbitrary type $A$ those proofs can carry data. For a general comparison, `as_pairs` identifies the structure with a dependent sum. The forward direction exposes a completion of its endomorphism. The inverse packages it, and the two induction proofs check the round trips. Apply `ap` or `equiv_injective` along this equivalence and use `sigma_eq_equiv` to compare data and transported laws. An equivalence between the underlying carrier types of two structured objects requires an additional comparison of their operations and laws to give a structure-preserving map. The declaration command itself supplies the projections and predicates. The [residue monoid](#residues) shows how to put independently proved laws into the same interface.
 
@@ -277,7 +279,7 @@ Use `∃ a, P a` when a later algorithm will project a witness. In BasicTypes th
 
 ```rocq
 Definition remember_witness {A : Type} (P : A → Type) (x : A) (w : P x) : ∃ a, P a :=
-  Sig.exists P x w.
+  exists P x w.
 Definition hide_witness {A : Type} (P : A → Type) (w : ∃ a, P a) : exists_merely P :=
   ptr w.
 Definition use_hidden {A : Type} {P : A → Type} (H : HProp) (k : ∏ x, P x → H) :
@@ -663,7 +665,7 @@ Module OrdinaryMaps.
 Prod Inductive SetObject := pack { carrier :> Type; sethood : is_set carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
-  @Category.Build_Category IndexedQuiver.literal {| obj := SetObject; hom := arrow |}
+  @Category.Build_Category SetObject arrow
     (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
     (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
 Section Evaluate.
@@ -1070,7 +1072,7 @@ The tested mathematical interfaces can be used directly for set quotients, depen
 | Substitution at an opaque type identification | Ordinary transport is available. For computation use a comparison with the univalent image of a chosen equivalence, as in `TransferChoices.certified`. |
 | Registering the *same* Trocq witness in the labelled and default databases | In `TransferChoices` the second registration attempts to create an existing weakened witness. Use the labelled option directly or give the default witness its own local name as shown. |
 | A warning about the `only` attribute during polymorphic datatype derivation | In this Rocq/Elpi combination, the packet example emits a warning and still generates `Packet_R` and `Packet_rel44`. Check the generated declarations before registering the lifting. |
-| Namespaced structures inside a Rocq `Section` | `Prod Inductive` creates a module and is rejected there. Put the parameters on the declaration at module level, or declare an ordinary single-constructor inductive and run `Derive Predicates` inside the section. |
+| Namespaced structures inside a Rocq `Section` | `Prod Inductive S` can reuse an enclosing `Module S.` opened before the section. Rocq forbids starting a new module there. Otherwise put the parameters on the declaration outside the section or use ordinary `Inductive` and `Derive Predicates`. [Modules and sections](derive-predicates.md#modules-and-sections) |
 | Non-product structures | The generator expects a single nonrecursive, unindexed inductive with one constructor, unrestricted elimination and at least one named field. Mutual blocks, anonymous or let-bound fields, and template-polymorphic inductives are outside this interface. |
 | Recursively generated points, faces between generating paths, or an indexed family of new carriers | The HIT command does not implement these signatures. A parameter may itself be a dependent family already in scope. A dependent motive for an existing HIT is also supported. |
 | Coherence for general categories | `Category`, `Groupoid`, functors and natural transformations allow arbitrary hom-types. Cube subdivision and the iso-comma constructions carry their stated coherence hypotheses. [Categorical results and open questions](categorical-equality.md) |
@@ -1139,7 +1141,7 @@ The two digit modules in `RocqNumberBridge` share names such as `digit_count`. U
 | A section over `x = y` | `elim p using eq_rect.`, `eq_dom_rect`, `eq_cod_based_rect`. Preview a motive with `eq_elim? p.` |
 | A path of functions or pairs | `rewrite <- (funext f g).`, `happly`, `Sig.eq_of_lift p q` or `sigma_eq_equiv` |
 | A construction over an equivalent carrier | `rewrite (ua e) in H.`, `e a`, `Equiv.inverse e b`, `equiv_rect e P d`, `transport P (ua e)` |
-| A parameterized structure and its fields | `Prod Inductive`, `S.literal {| f := _ |}`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
+| A parameterized structure and its fields | `Prod Inductive`, `S.literal {| f := _ |}`, `@S.literal A {| f := _ |}`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
 | A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` or `H_ind` for a section. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
 | A map out of a quiver or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `TypeSequence.incl`, `TypeSequence.cocone`, `TypeSequence.rect` and `TypeSequence.rect_beta_cocone`. [Sequential colimits](../Foundation/TypeSequence.v) |
 | A map from classes to a set | `SetQuotient R`, `quot a`, `Quotient.cocone r`, `Quotient.rec R B hB f respect`, `Quotient.maps_equiv` |
@@ -1290,5 +1292,5 @@ This supplementary index locates the mathematical discussion from a name in sour
 | `TypeSequence.colimit`, `TypeSequence.incl`, `TypeSequence.cocone`, `SequentialColimits.maps_equiv` | [Sequential colimit, point constructor and glue](#colimits-limits-and-quotients) |
 | `Sig.lift`, `sigma_eq_equiv`, `sigma_eq_type` | [Dependent path, identity of dependent pairs](#dependent-and-higher-equalities) |
 | `rewrite`, `trocq_relation`, `trocq_path` | [Substitution and relational transfer](#equality-equivalence-and-transfer) |
-| `Sig.Sig`, `Sum.Sum`, `One`, `Zero`, `family_bundle_equiv` | [Families, sums and sections](#objects-families-and-sections) |
+| `Sig`, `Sum`, `One`, `Zero`, `family_bundle_equiv` | [Families, sums and sections](#objects-families-and-sections) |
 | `Nat.Nat_rect`, `TypeSequence.rect`, `TypeSequence.rec` | [Induction, recursion and computation](#generators-induction-and-computation) |

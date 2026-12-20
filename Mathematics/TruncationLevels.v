@@ -5,10 +5,10 @@
 From HoTTM.Mathematics Require Export EquivalenceAlgebra.
 Import RocqNumberBridge.
 
-Fixpoint index_raise (k : trunc_index) (n : Nat.Nat) : trunc_index :=
+Fixpoint index_raise (k : trunc_index) (n : Nat) : trunc_index :=
   match n with Nat.zero => k | Nat.succ m => trunc_index_S (index_raise k m) end.
 
-Fixpoint index_raise_tail (k : trunc_index) (n : Nat.Nat) : trunc_index :=
+Fixpoint index_raise_tail (k : trunc_index) (n : Nat) : trunc_index :=
   match n with Nat.zero => k | Nat.succ m => index_raise_tail (trunc_index_S k) m end.
 
 Definition index_raise_tail_succ n : ∏ k,
@@ -23,9 +23,9 @@ Proof.
   exact (ap trunc_index_S ih · (index_raise_tail_succ n k)⁻¹)%_eq.
 Defined.
 
-Definition nat_index (n : Nat.Nat) : trunc_index := trunc_index_S (trunc_index_S (index_raise minus_two n)).
+Definition nat_index (n : Nat) : trunc_index := trunc_index_S (trunc_index_S (index_raise minus_two n)).
 
-Definition index_raise_zero (n : Nat.Nat) :
+Definition index_raise_zero (n : Nat) :
   index_raise_tail (nat_index Nat.zero) n = nat_index n.
 Proof.
   induction n as [|n ih]. exact (refl _).
@@ -46,7 +46,7 @@ Definition index_decimal (d : int) : option (trunc_index) :=
 Definition index_numeral (d : num_int) : option (trunc_index) :=
   match d with IntDecimal v => index_decimal v | IntHexadecimal _ => None end.
 
-Fixpoint index_nat (n : trunc_index) : Nat.Nat :=
+Fixpoint index_nat (n : trunc_index) : Nat :=
   match n with minus_two => Nat.zero | trunc_index_S k => Nat.succ (index_nat k) end.
 
 Definition index_digits (n : trunc_index) (acc : uint) : uint :=

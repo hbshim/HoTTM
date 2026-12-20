@@ -552,10 +552,10 @@ HoTTM.Foundation.PropositionalTruncation.PropTrunc_isprop	HoTTM.Foundation.Propo
 HoTTM.Foundation.Quiver.QuiverMorphism.hom	HoTTM.Foundation.Quiver.QuiverMorphism.map1	quiver morphism projections
 HoTTM.Foundation.Quiver.QuiverMorphism.obj	HoTTM.Foundation.Quiver.QuiverMorphism.map0	quiver morphism projections
 HoTTM.Foundation.Quiver.QuiverMorphism.obj_pred	HoTTM.Foundation.Quiver.QuiverMorphism.map0_pred	quiver morphism projections
+HoTTM.Foundation.Quiver.function_graph	HoTTM.Foundation.Quiver.function_relation	rename
 HoTTM.Foundation.Quiver.index_total_hom	HoTTM.Foundation.Quiver.index_unindex_hom	quiver indexing and unindexing
 HoTTM.Foundation.Quiver.total_index_arrow	HoTTM.Foundation.Quiver.unindex_index_arrow	quiver indexing and unindexing
 HoTTM.Foundation.Quiver.total_quiver	HoTTM.Foundation.Quiver.unindex_quiver	quiver indexing and unindexing
-HoTTM.Foundation.Quiver.function_graph	HoTTM.Foundation.Quiver.function_relation	rename
 HoTTM.Foundation.Quotient.quotient_isSet	HoTTM.Foundation.Quotient.quotient_is_set	rename
 HoTTM.Foundation.Relation.AntiSymmetricRelation.AntiSymmetricRelation	HoTTM.Foundation.Relation.AntisymmetricRelation.AntisymmetricRelation	rename
 HoTTM.Foundation.Relation.AntiSymmetricRelation.AntiSymmetricRelation_ind	HoTTM.Foundation.Relation.AntisymmetricRelation.AntisymmetricRelation_ind	rename

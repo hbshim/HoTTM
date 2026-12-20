@@ -4,8 +4,8 @@ Fail Require HoTTM.Equivalence.
 Fail Require HoTTM.Logic.
 Check HoTTM.Foundation.Logic.is_prop.
 Fail Check HoTTM.Foundation.Homotopy.contraction.
-Check (Logic.maps_from_empty_contractible : forall A : Type, Homotopy.ContractibleType.ContractibleType).
-Check (Logic.maps_to_unit_contractible : forall A : Type, Homotopy.ContractibleType.ContractibleType).
+Check (Logic.maps_from_empty_contractible : forall A : Type, ContractibleType).
+Check (Logic.maps_to_unit_contractible : forall A : Type, ContractibleType).
 Check (fun (A B : Type) (e : A ≃ B) =>
   refl (ua e) : ua e = HoTTM.Foundation.Equivalence.ua e).
 Check (Equality.refl Logic.lem_eq_dne :

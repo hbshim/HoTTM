@@ -8,11 +8,30 @@ On a goal `A ≃ B`, `equiv_from_qinv.` applies `quasi_invertible_map_to_equiv` 
 
 ## Rewriting synthetic equalities
 
-For `p : a = b`, use `rewrite p.` in the goal or `rewrite p in H.` in a hypothesis. Use `<-` for the inverse direction. For example, `rewrite p at 2.` selects the second occurrence and `rewrite p, q.` makes two successive substitutions. A conditional lemma can leave proof obligations, or discharge them with `by`. The notation uses Rocq’s occurrence abstraction and lemma instantiation. Its mathematical rules are HoTTM’s based equality eliminators. Substitution along reflexivity computes even in an arbitrary family. [Implementation](../Infra/Tactics/rewrite.v) · [Examples](../Tests/Integration/SyntheticRewrite.v)
+For `p : a = b`, use `rewrite p.` in the goal or `rewrite p in H.` in a hypothesis. Use `<-` for the inverse direction. For example, `rewrite p at 2.` selects the second occurrence and `rewrite p, q.` makes two successive substitutions. A conditional lemma can leave proof obligations, or discharge them with `by`. The notation uses Rocq’s occurrence abstraction and lemma instantiation. Its mathematical rules are HoTTM’s based equality eliminators. When the path is later specialized to reflexivity, the resulting transport computes even in an arbitrary family. [Implementation](../Infra/Tactics/rewrite.v) · [Examples](../Tests/Integration/SyntheticRewrite.v)
 
 A hypothesis can occur in the types of later hypotheses and in the goal. Rewriting it reindexes those dependent uses together. An explicit partial selection must form a well-typed motive. The tactic reports an incompatible selection. For a type identification `ua e`, rewriting a value can compute by the maps of `e`. On an endomorphism it computes by conjugation. Other families admit substitution by equality elimination. A split surjection or a relation between independently supplied operations can support transfer without identifying the carriers. Use `trocq_relation` or a registered Trocq translation in those cases. [Mathematical bridge](../Infra/TrocqBridge.v) · [Transfer guide](trocq-tutorial.md)
 
 Rewriting a local definition acts on its type. A value-only clause such as `in (value of H)` is unsupported for synthetic equality. Under a binder, explicitly instantiating the lemma can resolve a match that depends on the bound variable. When inference gives the wrong universe to a dependent motive, state the family in `transport`. The proof of `fermat_little_nondivisible` records one such case. [Fermat’s little theorem](../FermatLittleTheorem.v)
+
+### Rewriting along a loop
+
+For `p : a = a` and `x : P a`, `rewrite p in x.` transports the element around the loop. Its type still displays as `P a`. In a goal, `rewrite p.` takes a solution back along the loop. The prefix `<-` reverses each direction.
+
+```coq
+From HoTTM.Mathematics Require Import UnivalentFamilies.
+
+Definition swap := equiv_involution (A := Two) two_swap two_swap_involution.
+Definition flip (x : Two) : Two.
+Proof. rewrite (ua swap) in x. exact x. Defined.
+Example flip_zero : flip Two.zero = Two.one := refl _.
+Example flip_agrees x : transport (λ X : Type ↦ X) (ua swap) x = flip x :=
+  transport_ua swap x.
+```
+
+The selected map computes judgmentally on `Two.zero`. Its agreement with ordinary transport uses the counit of univalence. For `e : A ≃ A` and `f : A → A`, `rewrite (ua e) in f at 1.` precomposes with the inverse of `e`. Selecting `at 2` postcomposes with `e`. To expose a particular family before selecting occurrences, use `change (P a) in x.` or `change (P a).` in the goal.
+
+An explicit rewrite rejects a loop that reduces to `refl`. Unbounded `rewrite !p.` and `rewrite ?p.` apply a matching loop once, even if reindexing changes later hypotheses. Further automatic steps require nonconvertible endpoints. Use `rewrite 2!p.` to request two actions. Avoid wrapping a loop rewrite in Ltac2’s general `repeat`. Its proof-state progress check can discard a substitution that leaves the goal unchanged or keep reindexing dependent hypotheses indefinitely. [Checked loop actions](../Tests/Integration/SyntheticRewrite.v)
 
 ## Foundational reduction
 

@@ -13,16 +13,16 @@ Proof. trocq_path (DeMorgan.split_refutation A B) in h as parts. exact parts. De
 Example automatic_split_computes (A B : Type) (h : (A + B) → 0) :
   automatic_split A B h = (fun a => h (Sum.inl a), fun b => h (Sum.inr b)) := refl _.
 
-Definition automatic_encode (n : Nat.Nat) : LowBit.Number.
+Definition automatic_encode (n : Nat) : LowBit.Number.
 Proof. trocq_path LowBit.representation in n as bits. exact bits. Defined.
 
-Definition automatic_decode (bits : LowBit.Number) : Nat.Nat.
+Definition automatic_decode (bits : LowBit.Number) : Nat.
 Proof. trocq_path LowBit.representation in bits as n. exact n. Defined.
 
-Definition inverse_decode (bits : LowBit.Number) : Nat.Nat.
+Definition inverse_decode (bits : LowBit.Number) : Nat.
 Proof. trocq_path (LowBit.representation⁻¹%_eq) in bits as n. exact n. Defined.
 
-Definition inverse_encode (n : Nat.Nat) : LowBit.Number.
+Definition inverse_encode (n : Nat) : LowBit.Number.
 Proof. trocq_path (LowBit.representation⁻¹%_eq) in n as bits. exact bits. Defined.
 
 Example encode_is_map : automatic_encode = LowBit.encode := refl _.
@@ -34,13 +34,13 @@ Example checked_inverse : eq_relation (LowBit.representation⁻¹%_eq) =
   equiv_to_param_inverse_graph LowBit.representation_equiv.
 Fail Check LowBit.representation_equiv_inv.
 
-Definition argument_conversion (C : Type) (f : Nat.Nat → C) : LowBit.Number → C.
+Definition argument_conversion (C : Type) (f : Nat → C) : LowBit.Number → C.
 Proof. trocq_path LowBit.representation in f as g. exact g. Defined.
 
-Example argument_computes (C : Type) (f : Nat.Nat → C) :
+Example argument_computes (C : Type) (f : Nat → C) :
   argument_conversion C f = (fun b => f (LowBit.decode b)) := refl _.
 
-Definition reverse_argument (C : Type) (f : LowBit.Number → C) : Nat.Nat → C.
+Definition reverse_argument (C : Type) (f : LowBit.Number → C) : Nat → C.
 Proof. trocq_path (LowBit.representation⁻¹%_eq) in f as g. exact g. Defined.
 Example reverse_argument_computes (C : Type) (f : LowBit.Number → C) :
   reverse_argument C f = (fun n => f (LowBit.encode n)) := refl _.

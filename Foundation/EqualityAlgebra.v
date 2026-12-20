@@ -5,7 +5,7 @@ Definition equality_quiver (A : Type) : IndexedQuiver :=
   IndexedQuiver.literal {| obj := A; hom := @eq A |}.
 
 Definition equality_category (A : Type) : Category :=
-  Category.literal {| quiver := equality_quiver A; identity := @refl A;
+  Category.literal {| Obj := A; Hom := @eq A; identity := @refl A;
      compose := λ _ _ _ g f ↦ f · g;
      left_unit := λ _ _ f ↦ (Eq.counit f)⁻¹;
      right_unit := λ _ _ f ↦ Eq.unit f;

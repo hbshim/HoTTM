@@ -60,7 +60,7 @@ End Cylinders.
 (** Elimination at a successor index without index equality or transport. *)
 Local Definition fin_cases {n} (P : Fin (Nat.succ n) → Type)
   (a : P Nat.first) (b : ∏ i, P (Nat.next i)) (i : Fin (Nat.succ n)) : P i :=
-  match i as k in Nat.Fin m return
+  match i as k in Fin m return
     match m as l return Fin l → Type with
     | Nat.zero => λ _ ↦ One
     | Nat.succ l => λ v ↦ ∏ Q : Fin (Nat.succ l) → Type,

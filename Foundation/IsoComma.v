@@ -69,7 +69,7 @@ End Diagram.
 Section Laws.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).
   Definition category_from_cells (laws : UnitAssoc F U) : Category :=
-    @Category.Build_Category (quiver F U) (identity F U) (@compose E H G F U)
+    @Category.Build_Category (object F U) (hom F U) (identity F U) (@compose E H G F U)
       (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAssoc.left_unit laws x y f))
       (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAssoc.right_unit laws x y f))
       (λ a b c d h g f ↦ hom_eq F U _ _ _ _ (UnitAssoc.assoc laws a b c d h g f)).

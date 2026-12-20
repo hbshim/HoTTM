@@ -75,6 +75,50 @@ Module DependentArguments.
     FibreMap.apply_at (@FibreMap.Build_FibreMap A B f) (i := i) x = f i x := refl _.
 End DependentArguments.
 
+(* The enclosing module supplies the namespace. Its selective export opens
+   just the type. Compare the native fields and both predicate families. *)
+Module GraphClient.
+  Fail Check Morphism.
+  Check Graphs.Morphism.Morphism.
+  Check Graphs.Morphism.hom.
+  Import Graphs.
+  Fail Check obj.
+  Fail Check hom.
+  Fail Check pred.
+  Definition copy@{i j k l |} {G : Graph@{i j}} {H : Graph@{k l}} (m : Morphism G H) :
+      Manual.Manual G H :=
+    Manual.Build_Manual G H (Morphism.obj m) (@Morphism.hom G H m).
+  Example objects {G H} (m : Morphism G H) : Manual.obj (copy m) = Morphism.obj m := refl _.
+  Example arrows {G H} (m : Morphism G H) {x y : G} (e : Graph.hom G x y) :
+    Manual.hom (copy m) e = Morphism.hom m e := refl _.
+  Example completion (G H : Graph) (u : G → H) :
+    Morphism.obj_pred G H u = Manual.obj_pred G H u := refl _.
+  Example terminal (G H : Graph) (u : G → H) :
+    Morphism.pred G H u = Manual.pred G H u := refl _.
+  Import Morphism (Morphism(..)).
+  Check Build_Morphism.
+  Check Morphism_rect.
+  Fail Check hom.
+End GraphClient.
+
+Module SectionClient.
+  Module F := Fibre.
+  Fail Check Fibre.pred@{Set Set}.
+  Fail Check Fibre.Fibre@{Set Set}.
+  Example generalized@{i j | i < j} {A : Type@{i}} (B : A → Type@{j})
+      (I : Type@{i}) (a : A) (f : I → B a) (k : I) :
+    F.value (F.literal {| base := a; value := f |} : Fibre B I) (k := k) = f k := refl _.
+  Example explicit_generalized@{i j | i < j} {A : Type@{i}} (B : A → Type@{j})
+      (I : Type@{i}) (a : A) (f : I → B a) :
+    @F.literal A B I {| value := f; base := a; |} = @F.pack A B I a f := refl _.
+  Example generalized_predicate@{i j h | i < j, j < h} {A : Type@{i}} (B : A → Type@{j})
+      (I : Type@{i}) (a : A) :
+    @Equality.eq@{h} Type@{j} (F.pred@{i j} B I a) (I → B a) := refl _.
+  Derive Completions Fibre.
+  Example retained_implicit {A} (B : A → Type) (I : Type) (a : A) :
+    base_completion B I a = F.base_pred B I a := refl _.
+End SectionClient.
+
 Section Computation.
   Context (I X : Type) (f : I → X → X)
           (h : ∏ (i : I) (x : X), f i (f i x) = f i x).
@@ -109,7 +153,7 @@ Fail Definition family_downcast@{i u v | u < v} (I : Type@{i}) (s : IdempotentFa
 
 Example packed_universes@{i u k h | i <= k, u <= k, k < h} (I : Type@{i}) (X : Type@{u}) :
   @Equality.eq@{h} Type@{k} (IdempotentFamily.type_pred@{i u k} I X)
-    (Sig.Sig@{k} (I → X → X)
+    (Sig@{k} (I → X → X)
        (fun f => ∏ (j : I) (x : X), @Equality.eq@{u} X (f j (f j x)) (f j x))) := refl _.
 
 Definition rebuild {A} (r : PointedRelation A) : PointedRelation A :=
@@ -173,6 +217,6 @@ Section LiteralClient.
   Example explicit_projection : @MixedFields.evidence A B R r = h := refl _.
   Definition nested_literal : PointedRelation (MixedFields R) :=
     PointedRelation.literal {| point := MixedFields.literal {| first := x; second := y; evidence := h |};
-                              operation := λ _ _ ↦ One.One; property := λ _ ↦ One.pt |}.
+                              operation := λ _ _ ↦ One; property := λ _ ↦ One.pt |}.
   Example nested_computes : PointedRelation.point nested_literal = r := refl _.
 End LiteralClient.

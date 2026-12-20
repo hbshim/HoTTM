@@ -57,7 +57,7 @@ Section ProductWitnessLevels.
   Universes b o. Constraint b < o.
   Context {J : Type} {Y : J → Type} (S : ∏ j, Topology (Y j)).
   Let P := ∏ i, Y i.
-  Let cylinders := Sig.Sig@{b} J (λ j ↦ Sig.Sig@{b} (Subset (Y j)) (λ V ↦ HProp.carrier (is_open (S j) V))).
+  Let cylinders := Sig@{b} J (λ j ↦ Sig@{b} (Subset (Y j)) (λ V ↦ HProp.carrier (is_open (S j) V))).
   Let subbasis : cylinders → Subset P := initial_subbasis S (λ j (z : P) ↦ z j).
   Let T : Topology@{_ o _ _ _ _ _ _ _ _ _ _ _ _} P := generated_topology subbasis.
   Local Notation OpenProjection j := (open_map T (S j) (λ z : P ↦ z j)).

@@ -103,7 +103,7 @@ Definition swap_rigid_types_left
   swap_decided_left A B _ _.
 
 Definition lem_from_aut_unit_empty (f : Type ≃ Type)
-  (swap : f One.One = Zero) :
+  (swap : f One = Zero) :
   ∏ (P : Type) (h : ∏ x y : P, x = y), decidable P.
 Proof.
   assert (stability : ∏ (P : Type) (h : ∏ x y : P, x = y), stable P).
@@ -148,7 +148,7 @@ Defined.
 (** ** The component of a type *)
 
 Definition type_component (X : Type) : Type :=
-  Sig.Sig (Type) (λ Z ↦ PropTrunc (@eq (Type) Z X)).
+  Sig (Type) (λ Z ↦ PropTrunc (@eq (Type) Z X)).
 
 Definition component_point (X : Type) : type_component X := (X,ptr (refl X)).
 

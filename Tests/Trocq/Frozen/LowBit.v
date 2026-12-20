@@ -3,32 +3,32 @@ From HoTTM.Foundation Require Import Equivalence.
 
 (* Store the low bit separately from the unary quotient by two. *)
 Inductive Number : Type :=
-| even (q : Nat.Nat)
-| odd (q : Nat.Nat).
+| even (q : Nat)
+| odd (q : Nat).
 
 Definition next (v : Number) : Number :=
   match v with even q => odd q | odd q => even (Nat.succ q) end.
 
-Fixpoint encode (n : Nat.Nat) : Number :=
+Fixpoint encode (n : Nat) : Number :=
   match n with Nat.zero => even Nat.zero | Nat.succ k => next (encode k) end.
 
-Fixpoint twice (q : Nat.Nat) : Nat.Nat :=
+Fixpoint twice (q : Nat) : Nat :=
   match q with Nat.zero => Nat.zero | Nat.succ k => Nat.succ (Nat.succ (twice k)) end.
 
-Definition decode (v : Number) : Nat.Nat :=
+Definition decode (v : Number) : Nat :=
   match v with even q => twice q | odd q => Nat.succ (twice q) end.
 
 Lemma decode_next (v : Number) : decode (next v) = Nat.succ (decode v).
 Proof. destruct v; exact (refl _). Defined.
 
-Lemma decode_encode (n : Nat.Nat) : n = decode (encode n).
+Lemma decode_encode (n : Nat) : n = decode (encode n).
 Proof.
   induction n as [|k ih].
   - exact (refl _).
   - exact (ap Nat.succ ih · (decode_next (encode k))⁻¹)%_eq.
 Defined.
 
-Lemma encode_twice (q : Nat.Nat) : encode (twice q) = even q.
+Lemma encode_twice (q : Nat) : encode (twice q) = even q.
 Proof.
   induction q as [|k ih].
   - exact (refl _).
@@ -42,9 +42,9 @@ Proof.
   - exact (ap next (encode_twice q)).
 Defined.
 
-Definition encoding : Nat.Nat ≃ Number :=
+Definition encoding : Nat ≃ Number :=
   sigma_quasi_inverse_iff_equiv.1
     (encode, {| QuasiInverse.inverse := decode; QuasiInverse.unit := decode_encode; QuasiInverse.counit := encode_decode |}).
 
-Univalence Theorem representation : Nat.Nat = Number.
+Univalence Theorem representation : Nat = Number.
 Proof. ua. exact encoding. Defined.

@@ -261,7 +261,7 @@ Module EqualitySquare.
 
   Local Definition pair_equivalences
     {A A' : Type} {B B' : Type} (e : Equiv A A') (d : Equiv B B') :
-    Equiv (Sig.Sig A (λ _ ↦ B)) (Sig.Sig A' (λ _ ↦ B')).
+    Equiv (Sig A (λ _ ↦ B)) (Sig A' (λ _ ↦ B')).
   Proof.
     equiv_from_qinv.
     refine 'QuasiInvertibleMap.literal {| map := λ v ↦ (e v.1, d v.2); inverse := λ v ↦ (Equiv.inverse e v.1, Equiv.inverse d v.2);
@@ -275,7 +275,7 @@ Module EqualitySquare.
   Definition product {A : Type} {B : Type}
     {a a0 a1 a2 : A} {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
     {b b0 b1 b2 : B} {q : b = b0} {q' : b = b1} {q0 : b0 = b2} {q1 : b1 = b2} :
-    Equiv (Sig.Sig (EqualitySquare p p' p0 p1) (λ _ ↦ EqualitySquare q q' q0 q1))
+    Equiv (Sig (EqualitySquare p p' p0 p1) (λ _ ↦ EqualitySquare q q' q0 q1))
       (EqualitySquare (Sig.eq_of_lift (P:=λ _ : A ↦ B) p (Sig.lift_const (p:=p) q))
                 (Sig.eq_of_lift (P:=λ _ : A ↦ B) p' (Sig.lift_const (p:=p') q'))
                 (Sig.eq_of_lift (P:=λ _ : A ↦ B) p0 (Sig.lift_const (p:=p0) q0))
@@ -312,7 +312,7 @@ Module DependentEqualitySquare.
     {x : B a} {y : B b} {z : B c} {w : B d}
     (P : Sig.lift B p x y) (R : Sig.lift B r x z) (S : Sig.lift B s y w) (T : Sig.lift B t z w) :
     DependentEqualitySquare B base P R S T ≃
-    @DiagramLift.square (equality_category (Sig.Sig A B)) (equality_category A)
+    @DiagramLift.square (equality_category (Sig A B)) (equality_category A)
       (equality_functor (@Sig.pr1 A B)) (a,x) (b,y) (c,z) (d,w) p r s t base
       (@ProjectionLift.realize A B (a,x) (b,y) p P) (@ProjectionLift.realize A B (a,x) (c,z) r R)
       (@ProjectionLift.realize A B (b,y) (d,w) s S) (@ProjectionLift.realize A B (c,z) (d,w) t T).
@@ -322,7 +322,7 @@ Module DependentEqualitySquare.
     refine '(equiv_compose (coordinate_equiv e base (Sig.lift_concat P S) (Sig.lift_concat R T)) _).
     refine '(equiv_compose (eq_translation_equiv (ap (transport (@Lift.arrow _ _ F (a,x) (d,w)) base)
       (Sig.realize_concat B P S)) (Sig.realize_concat B R T)) _).
-    exact (@DiagramLift.square_coordinate (equality_category (Sig.Sig A B)) (equality_category A)
+    exact (@DiagramLift.square_coordinate (equality_category (Sig A B)) (equality_category A)
       F (a,x) (b,y) (c,z) (d,w) p r s t base _ _ _ _).
   Defined.
 

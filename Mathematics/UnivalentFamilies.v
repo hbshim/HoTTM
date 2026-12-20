@@ -307,10 +307,10 @@ Definition universe_eq_is_truncated (n : trunc_index) {A B : Type}
 Definition universe_not_set :
   (∏ (A B : Type) (p q : @Equality.eq Type A B), p = q) → Zero.
 Proof.
-  intro h. pose (s := equiv_involution (A := Two.Two) two_swap two_swap_involution).
-  pose (p := h (Two.Two) (Two.Two) (ua s) (refl _)).
+  intro h. pose (s := equiv_involution (A := Two) two_swap two_swap_involution).
+  pose (p := h (Two) (Two) (ua s) (refl _)).
   assert (r : Two.one = Two.zero).
-  { exact (ap (λ e : Two.Two ≃ Two.Two ↦ e Two.zero)
-      ((ua_counit s)⁻¹ · ap (@idtoequiv (Two.Two) (Two.Two)) p)%_eq). }
+  { exact (ap (λ e : Two ≃ Two ↦ e Two.zero)
+      ((ua_counit s)⁻¹ · ap (@idtoequiv (Two) (Two)) p)%_eq). }
   exact (two_one_ne_zero r).
 Defined.

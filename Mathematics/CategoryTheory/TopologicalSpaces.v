@@ -15,7 +15,7 @@ Local Definition continuous_map_eq {X Y : TopologicalSpace} (f g : continuous_ma
 
 Definition topological_spaces : Category.
 Proof.
-  refine '(@Category.Build_Category IndexedQuiver.literal {| obj := TopologicalSpace; hom := continuous_maps |}
+  refine '(@Category.Build_Category TopologicalSpace continuous_maps
     (λ X ↦ (id _, continuous_id (topology X))) (λ X Y Z g f ↦ (g.1 ∘ f.1, continuous_compose f.2 g.2)) _ _ _).
   - intros X Y f. apply continuous_map_eq. exact (refl _).
   - intros X Y f. apply continuous_map_eq. exact (refl _).

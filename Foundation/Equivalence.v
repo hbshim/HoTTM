@@ -409,7 +409,7 @@ Section SigmaIdentity.
 End SigmaIdentity.
 
 Definition lift_sigma_equiv {A : Type} {B : A → Type}
-  {C : Sig.Sig _ B → Type} {x1 x2 : A} {p : x1 = x2}
+  {C : Sig _ B → Type} {x1 x2 : A} {p : x1 = x2}
   (y1 : ∑ y : B x1, C (x1, y)) (y2 : ∑ y : B x2, C (x2, y))
   : (∑ n : Sig.lift B p y1.1 y2.1, Sig.lift C (Sig.eq_of_lift p n) y1.2 y2.2)
      ≃ Sig.lift (λ x ↦ ∑ y : B x, C (x, y)) p y1 y2.
@@ -578,7 +578,7 @@ Section FunctionExtensionalityLaws.
     path_from_happly f p.
 End FunctionExtensionalityLaws.
 
-Definition lift_forall_equiv {A : Type} {B : A → Type} {C : Sig.Sig _ B → Type}
+Definition lift_forall_equiv {A : Type} {B : A → Type} {C : Sig _ B → Type}
   {a1 a2 : A} {p : a1 = a2} {f : forall x, C (a1, x)} {g : forall x, C (a2, x)}
   : (forall (x : B a1) (y : B a2) (q : Sig.lift B p x y),
     Sig.lift C (Sig.eq_of_lift p q) (f x) (g y))
@@ -638,14 +638,14 @@ Section SplitDuality.
   Lemma split_mono_roundtrip (m : SplitMono A B) :
     split_epi_to_mono (split_mono_to_epi m) = m.
   Proof.
-    elim m using SplitMono.SplitMono_rect. intros f g eta.
+    elim m using SplitMono_rect. intros f g eta.
     exact (ap (Build_SplitMono A B f g) (funext_equiv _ _ (λ a ↦ Eq.invol (eta a)))).
   Defined.
 
   Lemma split_epi_roundtrip (e : SplitEpi B A) :
     split_mono_to_epi (split_epi_to_mono e) = e.
   Proof.
-    elim e using SplitEpi.SplitEpi_rect. intros g f eps.
+    elim e using SplitEpi_rect. intros g f eps.
     exact (ap (Build_SplitEpi B A g f) (funext_equiv _ _ (λ a ↦ Eq.invol (eps a)))).
   Defined.
 
@@ -658,16 +658,16 @@ End SplitDuality.
 
 Definition sigma_fiber_eq
   {A : Type} {P : A → Type} {Q : A → Type} (e : ∏ x, Equiv (P x) (Q x)) :
-  @eq Type (Sig.Sig A P) (Sig.Sig A Q) :=
-  @ap (A → Type) Type (Sig.Sig A) P Q
+  @eq Type (Sig A P) (Sig A Q) :=
+  @ap (A → Type) Type (Sig A) P Q
     (@funext_equiv A (λ _ ↦ Type) P Q (λ x ↦ ua (e x))).
 
 Definition prod_eq
   {A : Type} {B : Type} {C : Type} {D : Type}
   (e : Equiv A C) (d : Equiv B D) :
-  @eq Type (Sig.Sig A (λ _ ↦ B)) (Sig.Sig C (λ _ ↦ D)) :=
-  (ap (λ X : Type ↦ Sig.Sig X (λ _ ↦ B)) (ua e) ·
-   ap (λ Y : Type ↦ Sig.Sig C (λ _ ↦ Y)) (ua d))%_eq.
+  @eq Type (Sig A (λ _ ↦ B)) (Sig C (λ _ ↦ D)) :=
+  (ap (λ X : Type ↦ Sig X (λ _ ↦ B)) (ua e) ·
+   ap (λ Y : Type ↦ Sig C (λ _ ↦ Y)) (ua d))%_eq.
 
 Local Open Scope eq_scope.
 Module QuiverPresentation.

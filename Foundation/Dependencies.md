@@ -40,3 +40,5 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 34 | [../Foundation.v](../Foundation.v) | The public import for ordinary mathematics, including all preceding facilities. |
 
 The OCaml plugins and Ltac2 implementation compile independently. Predicate generation needs the dependent pair and unit from `BasicTypes`. Trocq compiles against the prefix through `Equivalence`, then the bridge exports the backend with HoTTM’s equality notation. The higher inductive frontend loads its translator once the quiver eliminators exist. [../Infra/README.md](../Infra/README.md) lists the infrastructure files and their stages.
+
+Proof General prepares a script's prerequisites through the same guarded build. The optional [Embark actions](../Infra/emacs/hottm-pg-embark.el) and [completion at point](../Infra/emacs/hottm-pg-discovery.el) belong to the development environment. [Editor workflow](../Infra/emacs/README.md#continuing-a-hottm-proof)

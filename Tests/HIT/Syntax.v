@@ -67,9 +67,9 @@ Fail Higher Inductive? MissingParameter (A : Type) := {
   { w : MissingParameter A }; line_w : w = w :> MissingParameter;
 }.
 Fail Higher Inductive BadImplicit := {{ w : BadImplicit }; line_w : w = missing;}.
-Fail Higher Inductive Wrong := {{ w : One.One }; line_w : w = w :> Wrong;}.
+Fail Higher Inductive Wrong := {{ w : One }; line_w : w = w :> Wrong;}.
 Fail Higher Inductive Rec := {{ mk : Rec → Rec }; line_r : mk = mk :> Rec;}.
-Fail Higher Inductive Neg := {{ mk : (Neg → One.One) → Neg }; again : mk = mk :> Neg;}.
+Fail Higher Inductive Neg := {{ mk : (Neg → One) → Neg }; again : mk = mk :> Neg;}.
 Fail Higher Inductive HigherRec := {
   { p : HigherRec }; h : forall x : HigherRec, p = x :> HigherRec;
 }.
@@ -88,14 +88,14 @@ Fail Higher Inductive Forward := {
   { p : Forward }; a : later = p :> Forward; later : p = p :> Forward;
 }.
 Fail Higher Inductive BadArity := {
-  { p : One.One → BadArity }; a : p = p :> BadArity;
+  { p : One → BadArity }; a : p = p :> BadArity;
 }.
 Fail Higher Inductive Doubled := {{| p : Doubled | p : Doubled |}; a : p = p :> Doubled;}.
 Fail Higher Inductive Capture (hit__P : Type) := {
   { p : Capture hit__P }; a : p = p :> Capture hit__P;
 }.
 Fail Higher Inductive IllTyped := {
-  { p : One.One → IllTyped }; a : p Type = p Type :> IllTyped;
+  { p : One → IllTyped }; a : p Type = p Type :> IllTyped;
 }.
 Fail Check IllTyped_HIT.hit__Obj.
 Fail Higher Inductive? NoScope := {

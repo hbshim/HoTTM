@@ -78,8 +78,8 @@ Section Construction.
 
   Definition category : Category.
   Proof.
-    refine '(@Category.Build_Category
-      IndexedQuiver.literal {| obj := C; hom := λ x y : C ↦ IndexedQuiver.hom C x (QuiverMorphism.map0 T y) |}
+    refine '(@Category.Build_Category (Category.Obj C)
+      (λ x y : C ↦ Category.Hom C x (QuiverMorphism.map0 T y))
       eta (λ x y z g f ↦ extend g ∘ f) _ _ _).
     - intros x y f. exact (ap (λ k ↦ k ∘ f) (Monad.right_unit M y) · Category.left_unit C f)%_eq.
     - intros x y f. exact (extend_unit f).
@@ -137,7 +137,7 @@ Section Algebras.
 
   Definition algebra_category : Category.
   Proof.
-    refine '(@Category.Build_Category IndexedQuiver.literal {| obj := MonadAlgebra M; hom := algebra_morphisms |}
+    refine '(@Category.Build_Category (MonadAlgebra M) algebra_morphisms
       (λ a ↦ (Category.identity C (MonadAlgebra.carrier a), _)) (λ a b c g f ↦ (g.1 ∘ f.1, _)) _ _ _).
     - exact (Category.left_unit C _ · (Category.right_unit C _)⁻¹ ·
         ap (Category.compose C (MonadAlgebra.action a)) (Functor.identity T _)⁻¹)%_eq.

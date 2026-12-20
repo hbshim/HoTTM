@@ -1,7 +1,7 @@
 (* Unique factorization in the ring of formal differences of natural numbers. *)
 From HoTTM Require Import Foundation.
 
-Local Notation N := Nat.Nat.
+Local Notation N := Nat.
 Local Open Scope nat_scope.
 Local Infix "+" := nat_add.
 
@@ -243,7 +243,7 @@ Local Ltac2 Notation "polynomial" :=
 (* Rigid instances reproduce the open sums inside the monomorphic integer quotient. *)
 Section PolynomialUniverses.
   Universes i j t. Constraint Set < i, i < j, j < t.
-  Context (a b c d : Nat.Nat@{t}).
+  Context (a b c d : Nat@{t}).
   Goal Nat.add@{i j} ((a + b) + c) d = Nat.add@{i j} (a + (b + c)) d.
   Proof. polynomial. Defined.
   Goal (a + b) * c = c * a + c * b.

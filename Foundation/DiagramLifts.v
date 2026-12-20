@@ -91,9 +91,9 @@ Module DisplayedCell.
 End DisplayedCell.
 
 Definition projection_composition@{i j k | i <= k, j <= k} {A : Type@{i}} (B : A → Type@{j}) :
-  @DisplayedComposition@{k j k i i} (equality_category A) (Sig.Sig@{k} A B) (@Sig.pr1 A B).
+  @DisplayedComposition@{k j k i i} (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B).
 Proof.
-  refine '(@DisplayedComposition.Build_DisplayedComposition@{k j k i i} (equality_category A) (Sig.Sig@{k} A B) (@Sig.pr1 A B)
+  refine '(@DisplayedComposition.Build_DisplayedComposition@{k j k i i} (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B)
     (λ a b p ↦ ProjectionLift.coordinate_type@{i j k j} B p a.2 b.2)
     (λ a b c g f v u ↦ Sig.lift_concat@{k k} u v) _).
   intros [a x] [b y] [c z] [d t] h g f. cbn in f,g,h.

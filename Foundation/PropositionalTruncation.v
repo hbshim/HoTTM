@@ -1,5 +1,5 @@
 From HoTTM.Foundation Require Export TypeSequence.
-Local Notation N := Nat.Nat.
+Local Notation N := Nat.
 Local Notation S := Nat.succ.
 Local Notation O := Nat.zero.
 
@@ -12,7 +12,7 @@ Section Construction.
     match n with
     | Nat.zero => A
     | Nat.succ k =>
-        FreeEqGrpdRel (approximation k) (λ _ _ ↦ One.One)
+        FreeEqGrpdRel (approximation k) (λ _ _ ↦ One)
     end.
 
   Local Definition step n : approximation n → approximation (S n) :=

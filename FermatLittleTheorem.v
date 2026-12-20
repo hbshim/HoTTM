@@ -7,7 +7,7 @@ Local Infix "*" := nat_mul : nat_scope.
 
 (** Finite types. An enumeration is data. Finiteness remembers only its mere existence. *)
 Definition Enumeration@{u |} (A : Type@{u}) : Type@{u} :=
-  ∑ n : Nat.Nat@{u}, Equiv A (Nat.Fin@{u} n).
+  ∑ n : Nat@{u}, Equiv A (Fin@{u} n).
 Definition is_finite@{u |} (A : Type@{u}) : Type@{u} :=
   PropTrunc@{_ _ u _ _ u} (Enumeration A).
 
@@ -238,7 +238,7 @@ Definition fin_cardinality_unique {m n : ℕ} (e : Fin m ≃ Fin n) : m=n :=
     (finite_injection_bound n m (Equiv.inverse e) (λ _ _ ↦ equiv_injective (equiv_inverse e))).
 
 Definition cardinal_description@{u |} (A : Type@{u}) : Type@{u} :=
-  ∑ n : Nat.Nat@{u}, PropTrunc@{_ _ u _ _ u} (Equiv A (Nat.Fin@{u} n)).
+  ∑ n : Nat@{u}, PropTrunc@{_ _ u _ _ u} (Equiv A (Fin@{u} n)).
 Definition cardinal_description_prop (A : Type) : is_prop (cardinal_description A).
 Proof.
   intros u v. apply (subtype_eq (λ _ ↦ prop_trunc_is_prop)).
@@ -430,7 +430,7 @@ Definition finite_subset {A} (f : is_finite A) (P : A → HProp) (d : ∏ a, dec
 (** Cardinality of a dependent sum is the sum of its fiber cardinalities. *)
 (* A dependent pair can be rebuilt from its fields in any universe containing them. *)
 Definition repack_total {A : Type} (P : A → Type) :
-  Sig.Sig A P ≃ Sig.Sig A P.
+  Sig A P ≃ Sig A P.
 Proof.
   refine '(equivalence_from_inverses (λ z ↦ (z.1,z.2)) (λ z ↦ (z.1,z.2)) _ _).
   - intros [x y]. exact (refl _).
@@ -438,7 +438,7 @@ Proof.
 Defined.
 
 Definition cardinal_sigma {A : Type} {n : ℕ} (e : Fin n ≃ A) (P : A → Type)
-  (h : ∏ x, is_finite (P x)) (total : is_finite (Sig.Sig A P)) :
+  (h : ∏ x, is_finite (P x)) (total : is_finite (Sig A P)) :
   cardinal total = finite_sum n (λ i ↦ cardinal (h (e i))).
 Proof.
   refine '(PropTrunc_rec (nat_is_set _ _) _

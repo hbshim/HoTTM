@@ -93,7 +93,7 @@ Module Sig.
     Definition realize_inv {A : Type} (B : A → Type) {a b : A}
       {p : a = b} {x : B a} {y : B b} (d : lift B p x y) :
       @ProjectionLift.realize A B (b,y) (a,x) p⁻¹ (lift_inv d) =
-      @Lift.inverse (EqGrpd (Sig.Sig A B)) (EqGrpd A) (equality_functor (@pr1 A B))
+      @Lift.inverse (EqGrpd (Sig A B)) (EqGrpd A) (equality_functor (@pr1 A B))
         (a,x) (b,y) p (@ProjectionLift.realize A B (a,x) (b,y) p d).
     Proof.
       revert x y d. destruct p as [a]. intros x y d. change (x = y) in d.

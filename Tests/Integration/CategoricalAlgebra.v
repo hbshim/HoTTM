@@ -11,7 +11,8 @@ Module CategoricalExamples.
     IndexedQuiver.literal {| obj := One; hom := λ _ _ ↦ Two |}.
   Definition category : Category.
   Proof.
-    refine '(@Category.Build_Category arrows (λ _ ↦ Two.zero) (λ _ _ _ ↦ add) _ _ _).
+    refine '(@Category.Build_Category (IndexedQuiver.obj arrows) (IndexedQuiver.hom arrows)
+      (λ _ ↦ Two.zero) (λ _ _ _ ↦ add) _ _ _).
     - intros x y f. exact (refl f).
     - intros x y f. destruct f; exact (refl _).
     - intros a b c d h g f. destruct h; destruct g; destruct f; exact (refl _).
@@ -36,8 +37,8 @@ Module CategoricalExamples.
       s s s s s s z z z z z z z z z z z z z z
       flip_square flip_square (refl z) (refl z) flip_square flip_square (refl z) (refl z)
       flip_square flip_square flip_square (refl _) parity_cube parity_cube.
-  Example total_indexed (G : IndexedQuiver) (a b : G) := index_unindex_hom G a b.
-  Example indexed_total (D : Quiver) := unindex_index_arrow D.
+  Example index_after_unindex (G : IndexedQuiver) (a b : G) := index_unindex_hom G a b.
+  Example unindex_after_index (D : Quiver) := unindex_index_arrow D.
   Example pullback_fibre {X Y Z : Type} (f : X → Z) (u : Y → Z) (y : Y) := Pullback.fiber f u y.
   Example lift_decomposition (A : Type) (G : IndexedQuiver) (F : QuiverMorphism (equality_quiver A) G) (x y : A) :=
     Lift.decomposition F x y.
@@ -88,9 +89,16 @@ Module CategoricalExamples.
   Example equality_coherence_all_types (A : Type) := equality_coherence A.
   Example induced_hom {B : Type} (G : IndexedQuiver) (u : B → G) (x y : B) :
     IndexedQuiver.hom (induce_indexed_quiver G u) x y = IndexedQuiver.hom G (u x) (u y) := refl _.
+  Example induced_object {B : Type} (G : IndexedQuiver) (u : B → G) (x : B) :
+    QuiverMorphism.map0 (induce_quiver_morphism G u) x = u x := refl _.
   Example induced_arrow {B : Type} (G : IndexedQuiver) (u : B → G) (x y : B)
     (f : IndexedQuiver.hom G (u x) (u y)) :
     @QuiverMorphism.map1 _ _ (induce_quiver_morphism G u) x y f = f := refl _.
+  Example composite_arrow (E G H : IndexedQuiver) (g : QuiverMorphism G H) (f : QuiverMorphism E G)
+    (x y : E) (k : IndexedQuiver.hom E x y) :
+    QuiverMorphism.map1 (QuiverMorphism.compose g f) k = QuiverMorphism.map1 g (QuiverMorphism.map1 f k) := refl _.
+  Example morphism_completion (G H : IndexedQuiver) (u : G → H) :
+    QuiverMorphism.map0_pred G H u = QuiverMorphism.pred G H u := refl _.
   Example morphism_predicate (G H : IndexedQuiver) (u : G → H) :
     QuiverMorphism.pred G H u =
       (∏ x y : G, IndexedQuiver.hom G x y → IndexedQuiver.hom H (u x) (u y)) := refl _.

@@ -253,10 +253,10 @@ Proof.
   exact (id (B x)).
 Defined.
 
-Theorem two_one_ne_zero@{i} (p : @eq@{i} Two.Two@{i} Two.one@{i} Two.zero@{i}) : Zero@{Set}.
+Theorem two_one_ne_zero@{i} (p : @eq@{i} Two@{i} Two.one@{i} Two.zero@{i}) : Zero@{Set}.
 Proof.
-  exact (@transport@{i} Two.Two@{i} (λ b ↦ match b with
-    | Two.zero => Zero@{Set} | Two.one => One.One@{Set} end) _ _ p One.pt@{Set}).
+  exact (@transport@{i} Two@{i} (λ b ↦ match b with
+    | Two.zero => Zero@{Set} | Two.one => One@{Set} end) _ _ p One.pt@{Set}).
 Defined.
 
 Definition transportconst@{u} {A B:Type@{u}} {x y:A}

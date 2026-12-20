@@ -28,7 +28,10 @@ unexport COQPATH
 export DUNE_CACHE := disabled
 
 .DEFAULT_GOAL := all
-live_targets := all foundations trocq integration check-kernel
+live_targets := all foundations trocq integration check-kernel file rocq-deps
+# Pass the source as data, including spaces and literal dollar signs.
+override HOTTM_FILE := $(value HOTTM_FILE)
+export HOTTM_FILE
 .PHONY: $(live_targets) live check check-isolated _bootstrap _foundations _plugins _all _integration _check-kernel
 $(live_targets): live
 live:
@@ -36,12 +39,7 @@ live:
 
 # An external Dune build tree needs the plugin installation before Rocq loads it.
 _bootstrap: _plugins
-	@set -e; if ! test -f "$(TROCQ_PREFIX)/Trocq/generic/Trocq.vo"; then \
-	  bootstrap="$(HOTTM_BUILD_ROOT)/_build-trocq/bootstrap"; \
-	  mkdir -p "$$bootstrap"; \
-	  ln -sfn "$(CURDIR)/vendor/trocq/std" "$$bootstrap/Trocq"; \
-	  export ROCQPATH="$$bootstrap$(HOTTM_PATH_SEPARATOR)$(TROCQ_BUILD_ROCQPATH)"; \
-	fi; dune build --root . Foundation/Equivalence.vo
+	dune build --root . Foundation/Equivalence.vo
 
 _foundations:
 	dune build --root . Foundation.vo

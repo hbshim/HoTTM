@@ -3,6 +3,7 @@ DECLARE PLUGIN "HoTTM.discovery"
 
 {
 open Names
+open Stdarg
 open Decls
 
 let category env ref kind =
@@ -26,34 +27,150 @@ let category env ref kind =
     | Some IsPrimitive -> "primitive"
     | _ -> "definition"
 
-let names ~pstate =
-  let sigma, env = match pstate with
-    | Some p -> Declare.Proof.get_current_context p
-    | None -> let env = Global.env () in Evd.from_env env, env
-  in
+let error msg = CErrors.user_err (Pp.str msg)
+let valid_token s =
+  String.length s = 32 &&
+  String.for_all (function '0'..'9' | 'a'..'f' -> true | _ -> false) s
+
+let rec untag p = match Pp.repr p with
+  | Pp.Ppcmd_tag (_, child) -> untag child
+  | Pp.Ppcmd_glue xs -> Pp.unrepr (Pp.Ppcmd_glue (List.map untag xs))
+  | Pp.Ppcmd_box (box, child) -> Pp.unrepr (Pp.Ppcmd_box (box, untag child))
+  | _ -> p
+
+let plain p = Pp.string_of_ppcmds (untag p)
+  |> String.map (function '\t' | '\r' | '\n' -> ' ' | c -> c)
+
+let focused = function
+  | Some p -> Declare.Proof.get_current_context p
+  | None -> let env = Global.env () in Evd.from_env env, env
+
+let inventory ~types env sigma =
   let avoid = Environ.ids_of_named_context_val (Environ.named_context_val env) in
-  let rows = Buffer.create 65536 in
-  let add ref kind env sigma typ =
+  let rows = ref [] in
+  Search.generic_search env sigma (fun r k e ev typ ->
     try
-      let short, full = match ref with
+      let short, full = match r with
         | GlobRef.VarRef id -> Id.to_string id, ""
-        | _ ->
-          let q = Nametab.shortest_qualid_of_global avoid ref in
-          Libnames.string_of_qualid q, Libnames.string_of_path (Nametab.path_of_global ref)
-      in
-      let text =
-        try
-          Printer.pr_ltype_env env sigma typ |> Pp.string_of_ppcmds
-          |> String.map (function '\n' | '\r' | '\t' -> ' ' | c -> c)
-        with e when CErrors.noncritical e -> ""
-      in
-      Printf.bprintf rows "%s\t%s\t%s\t%s\n" short full (category env ref kind) text
-    with Not_found -> () (* A kernel object may have no accessible user name. *)
-  in
-  Search.generic_search env sigma add;
-  Feedback.msg_notice (Pp.str (Buffer.contents rows))
+        | _ -> Libnames.string_of_qualid (Nametab.shortest_qualid_of_global avoid r),
+               Libnames.string_of_path (Nametab.path_of_global r) in
+      let row = [short; full; category e r k] in
+      let row = if not types then row else
+        let text = try plain (Printer.pr_ltype_env e ev typ)
+          with e when CErrors.noncritical e -> "" in
+        row @ [text] in
+      rows := row :: !rows
+    with Not_found -> ());
+  List.rev !rows
+
+let resolve env key =
+  if String.starts_with ~prefix:"~" key then begin
+    let id = Id.of_string (String.sub key 1 (String.length key - 1)) in
+    ignore (Environ.lookup_named id env); GlobRef.VarRef id
+  end else
+    let r = Nametab.locate (Libnames.qualid_of_string key) in
+    if key <> Libnames.string_of_path (Nametab.path_of_global r)
+    then error "Expected a full declaration name";
+    r
+
+let signature env sigma r =
+  let typ = match r with
+    | GlobRef.VarRef id -> Context.Named.Declaration.get_type (Environ.lookup_named id env)
+    | _ -> fst (Typeops.type_of_global_in_context env r) in
+  plain (Printer.pr_ltype_env env sigma typ)
+
+(* Compare two complete, globalized expressions. In the reference expression
+   only the insertion site is replaced with a CRef to the intended binding.
+   A second replacement checks that the enclosing notation uses the site. *)
+let verify env sigma token key spelling before after =
+  let r = resolve env key in
+  let q = match r with
+    | GlobRef.VarRef id -> Libnames.qualid_of_ident id
+    | _ -> Libnames.qualid_of_path (Nametab.path_of_global r) in
+  let marker = "HoTTMCompletion" ^ token in
+  let mark = Libnames.qualid_of_string marker in
+  let entry = Procq.eoi_entry Procq.Constr.lconstr in
+  let parse word = Procq.parse_string entry (before ^ word ^ after) in
+  let template = parse marker in
+  let reference replacement =
+    let hits = ref 0 in
+    let rec visit scope node = match node.CAst.v with
+      | Constrexpr.CRef (name, None) when Libnames.qualid_eq name mark ->
+        incr hits;
+        (match r with GlobRef.VarRef id when Id.Set.mem id scope -> raise Not_found | _ -> ());
+        CAst.make replacement
+      | _ -> Constrexpr_ops.map_constr_expr_with_binders Id.Set.add visit scope node in
+    let ast = visit Id.Set.empty template in
+    if !hits <> 1 then raise Not_found;
+    Constrintern.intern_constr env sigma ast in
+  let expected = reference (Constrexpr.CRef (q, None)) in
+  (match r with
+   | GlobRef.VarRef id when Id.Set.mem id (Glob_ops.bound_glob_vars expected) -> raise Not_found
+   | _ -> ());
+  let erased = reference (Constrexpr.CHole None) in
+  let actual = parse spelling in
+  if Glob_ops.glob_constr_eq expected erased ||
+     not (Glob_ops.glob_constr_eq expected (Constrintern.intern_constr env sigma actual))
+  then raise Not_found;
+  let sigma', term = Constrintern.interp_open_constr env sigma actual in
+  let typ = Retyping.get_type_of env sigma' term in
+  [key; spelling; signature env sigma r; plain (Printer.pr_econstr_env env sigma' typ)]
+
+(* Keep arbitrary types, prompt fragments and diagnostic text out of PG's
+   control stream. Short lines bound repeated scans of a partial reply. *)
+let base64 s =
+  let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/" in
+  let size = String.length s in
+  let chars = 4 * ((size + 2) / 3) in
+  let out = Buffer.create (chars + chars / 2048) in
+  for i = 0 to (size + 2) / 3 - 1 do
+    if i > 0 && i mod 512 = 0 then Buffer.add_char out '\n';
+    let k = 3*i in
+    let at j = if j < size then Char.code s.[j] else 0 in
+    let bits = (at k lsl 16) lor (at (k+1) lsl 8) lor at (k+2) in
+    let put shift = Buffer.add_char out alphabet.[(bits lsr shift) land 63] in
+    put 18; put 12;
+    if k+1 < size then put 6 else Buffer.add_char out '=';
+    if k+2 < size then put 0 else Buffer.add_char out '='
+  done;
+  Buffer.contents out
+
+let render rows =
+  let out = Buffer.create 4096 in
+  List.iter (fun row ->
+    Buffer.add_string out (String.concat "\t" row);
+    Buffer.add_char out '\n') rows;
+  Buffer.contents out
+
+let names ~pstate =
+  let sigma, env = focused pstate in
+  Feedback.msg_notice (Pp.str (render (inventory ~types:true env sigma)))
+
+(* No files or second process. Echo the request id so a late or truncated
+   reply can never be mistaken for the current inventory or type batch. *)
+let query token op args ~pstate =
+  if not (valid_token token) then error "Invalid completion request";
+  let sigma, env = focused pstate in
+  let rows = match op, args with
+    | "names", [] -> inventory ~types:false env sigma
+    | "types", [keys] ->
+      List.map (fun key -> [key; signature env sigma (resolve env key)])
+        (String.split_on_char ' ' keys)
+    | "verify", [key; word; before; after] ->
+      (try [verify env sigma token key word before after]
+       with e when CErrors.noncritical e -> [])
+    | _ -> error "Unknown completion operation" in
+  let data = render rows in
+  Feedback.msg_notice (Pp.str (Printf.sprintf "HMI %s %s %d %s\n%s\nEND %s"
+    token op (List.length rows) (Digest.to_hex (Digest.string data)) (base64 data) token))
 }
 
 VERNAC COMMAND EXTEND HoTTMNames CLASSIFIED AS QUERY STATE CUSTOM
 | [ "Print" "HoTTM" "Names" ] -> { Vernactypes.vtreadproofopt names }
+| [ "HoTTMInventory" string(token) ] ->
+  { Vernactypes.vtreadproofopt (query token "names" []) }
+| [ "HoTTMTypes" string(token) string(keys) ] ->
+  { Vernactypes.vtreadproofopt (query token "types" [keys]) }
+| [ "HoTTMVerify" string(token) string(key) string(word) string(before) string(after) ] ->
+  { Vernactypes.vtreadproofopt (query token "verify" [key; word; before; after]) }
 END

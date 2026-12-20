@@ -41,6 +41,7 @@
 (declare-function coq-query-result "coq-queries" (command))
 (declare-function proof-shell-invisible-command "proof-shell" (cmd &optional wait invisiblecallback &rest flags))
 (declare-function proof-shell-live-buffer "proof-shell" ())
+(declare-function proof-shell-wait "proof-shell" (&optional interrupt-on-input timeoutsecs))
 (declare-function proof-unprocessed-begin "proof-script" ())
 (declare-function proof-queue-or-locked-end "proof-script" ())
 (declare-function coq-detect-rocq-cli "coq-system" (&optional coq-command))
@@ -63,6 +64,7 @@
 (defvar proof-shell-busy)
 (defvar proof-shell-last-output)
 (defvar proof-shell-last-output-kind)
+(defvar hottm-pg--direct-input)
 
 (declare-function proof-activate-scripting "proof-script" (&optional nosaves queuemode))
 (declare-function proof-assert-until-point "proof-script" (&optional displayflags))
@@ -88,8 +90,11 @@ The default inherits the environment from Emacs."
 
 ;;;; Rocq sessions, Dune and the script environment
 
-(defconst hottm-pg--dune-top
-  (expand-file-name "hottm-pg-dune-top" (file-name-directory (or load-file-name buffer-file-name))))
+(eval-and-compile
+  (defconst hottm-pg--dune-top
+    (expand-file-name "hottm-pg-dune-top"
+                      (file-name-directory (or (bound-and-true-p byte-compile-current-file)
+                                               load-file-name buffer-file-name)))))
 
 (defun hottm-pg--project-directory (&optional file emacs-root)
   "Find the nearest Dune or PG project for FILE, also stopping at EMACS-ROOT."
@@ -111,6 +116,11 @@ The default inherits the environment from Emacs."
     dir))
 
 (defvar-local hottm-pg--environment-checked nil)
+(defvar-local hottm-pg--guarded-root nil)
+(defvar-local hottm-pg--prepared-session nil)
+(declare-function hottm-pg-build-setup "hottm-pg-build" (root))
+(defvar-local hottm-pg-before-compile-hook nil)
+(defvar-local hottm-pg-compilation-finish-function nil)
 
 (defun hottm-pg--ensure-environment (&optional loading-mode)
   "Prepare the source environment once per mode initialization.
@@ -137,6 +147,11 @@ LOADING-MODE also allows the initial lookup before `coq-mode' is defined."
   (setq-local compile-command '(hottm-pg--compile-command))
   (add-hook 'hack-local-variables-hook #'hottm-pg--dune-settings -10 t)
   (hottm-pg--setup-eldoc)
+  (add-hook 'completion-at-point-functions #'hottm-pg-completion-at-point -50 t)
+  ;; Frontends can cycle replacements without ever running the exit
+  ;; function. Every accepted Rocq name must go through that function.
+  (setq-local completion-category-overrides (copy-tree completion-category-overrides))
+  (setf (alist-get 'cycle (alist-get 'hottm-pg-name completion-category-overrides)) nil)
   (when (or (eq hottm-pg-syntax t)
             (and (eq hottm-pg-syntax 'project) buffer-file-name
                  (locate-dominating-file default-directory "Infra/emacs/hottm-pg.el")))
@@ -144,13 +159,17 @@ LOADING-MODE also allows the initial lookup before `coq-mode' is defined."
 
 (defun hottm-pg--dune-settings ()
   "Apply Dune defaults after file locals and before PG reads its project file."
-  (when (and (not (file-remote-p default-directory)) (hottm-pg-dune-root))
+  (when-let* (((not (file-remote-p default-directory))) (root (hottm-pg-dune-root)))
     ;; PG otherwise looks for both companion programs next to the launcher.
     (dolist (setting `((coq-use-project-file . nil) (coq-compile-before-require . nil)
                        (coq-prog-name . ,hottm-pg--dune-top)
                        (coq-compiler . "rocq") (coq-dependency-analyzer . "rocq")))
       (unless (local-variable-p (car setting))
-        (set (make-local-variable (car setting)) (cdr setting))))))
+        (set (make-local-variable (car setting)) (cdr setting))))
+    (when (and (file-regular-p (expand-file-name "tools/live-build.py" root))
+               (file-regular-p (expand-file-name "vendor/trocq/std/_CoqProject" root)))
+      (require 'hottm-pg-build)
+      (hottm-pg-build-setup root))))
 
 ;; The shell changes from scomint-mode to coq-shell-mode after process launch.
 (defvar-local hottm-pg--launch-buffer nil)
@@ -169,19 +188,29 @@ LOADING-MODE also allows the initial lookup before `coq-mode' is defined."
   (when-let* ((script hottm-pg--launch-buffer) ((buffer-live-p script)))
     (let* ((source (buffer-local-value 'buffer-file-name script))
            (dune (and source (equal (buffer-local-value 'coq-prog-name script)
-                                    hottm-pg--dune-top))))
+                                    hottm-pg--dune-top)))
+           (record (and dune (buffer-local-value 'hottm-pg--prepared-session script))))
       (setq-local default-directory (if dune (file-name-directory source)
                                       (buffer-local-value 'default-directory script))
                   exec-path (buffer-local-value 'exec-path script)
                   process-environment (with-current-buffer script
                                         (append coq-prog-env process-environment nil)))
+      (when record
+        (maphash #'setenv (gethash "environment" record))
+        (setenv "COQPATH" nil))
       (if (derived-mode-p 'coq-shell-mode)
           (progn
+            (when-let* (record (process (get-buffer-process (current-buffer))))
+              (process-put process 'hottm-build record))
             (kill-local-variable 'hottm-pg--launch-buffer)
             ;; The Start menu can launch a shell before any script is active.
             (unless proof-script-buffer
               (with-current-buffer script (proof-activate-scripting))))
-        (when dune (setenv "HOTTM_PG_DUNE_FILE" (file-name-nondirectory source)))))))
+        (when dune
+          (let ((root (buffer-local-value 'hottm-pg--guarded-root script)))
+            (setenv "HOTTM_PG_GUARDED_ROOT" root)
+            (setenv "HOTTM_PG_DUNE_FILE" (if root (file-relative-name (file-truename source) root)
+                                           (file-name-nondirectory source)))))))))
 
 (defun hottm-pg-restart-and-replay (&optional to-point)
   "Restart Rocq and replay to the previous processed position.
@@ -240,8 +269,16 @@ With a prefix argument, replay to the cursor instead."
   (interactive)
   (unless (and buffer-file-name (derived-mode-p 'coq-mode))
     (user-error "Visit a Rocq script to compile it"))
+  (run-hooks 'hottm-pg-before-compile-hook)
   (save-buffer)
-  (compile (eval compile-command t)))
+  (let ((finish hottm-pg-compilation-finish-function)
+        (save-predicate compilation-save-buffers-predicate)
+        (buffer (compile (eval compile-command t))))
+    (when finish
+      (with-current-buffer buffer
+        (setq-local compilation-save-buffers-predicate save-predicate)
+        (add-hook 'compilation-finish-functions finish nil t)))
+    buffer))
 
 ;;;; Rocq identifiers and session queries
 
@@ -270,9 +307,80 @@ With a prefix argument, replay to the cursor instead."
                         (cl-every #'hottm-pg--id-char-p part)))
                  (if single (list name) (split-string name "\\." nil)))))
 
+(defun hottm-pg--name-bounds (&optional partial)
+  "Return the bounds of the Rocq name at point, including its qualifiers.
+With PARTIAL allow a trailing dot for completion.  The live inventory
+distinguishes a module prefix from a complete sentence at that position."
+  (when (hottm-pg--code-p (point))
+    (save-excursion
+      (let ((pos (point)) begin)
+        (while (or (hottm-pg--id-char-p (char-before))
+                   (and (eq (char-before) ?.) (> (point) (1+ (point-min)))
+                        (hottm-pg--id-char-p (char-before (1- (point))))
+                        (or (hottm-pg--id-char-p (char-after) t)
+                            (and partial (= (point) pos)))))
+          (backward-char))
+        (setq begin (point))
+        (while (or (hottm-pg--id-char-p (char-after))
+                   (and (eq (char-after) ?.) (> (point) begin)
+                        (or (hottm-pg--id-char-p (char-after (1+ (point))) t)
+                            (and partial (= (1+ (point)) pos)))))
+          (forward-char))
+        (let ((word (buffer-substring-no-properties begin (point))))
+          (when (and (<= begin pos (point))
+                     (or (and partial (equal word "_"))
+                         (hottm-pg--name-p (if partial (string-remove-suffix "." word) word))))
+            (cons begin (point))))))))
+
+(defun hottm-pg--name-at-point ()
+  (when-let* ((bounds (hottm-pg--name-bounds)))
+    (buffer-substring-no-properties (car bounds) (cdr bounds))))
+
+(declare-function coq-script-parse-cmdend-forward "coq-indent" (&optional limit))
+
+(defun hottm-pg--term-bounds (begin &optional partial-end)
+  "Find a single term after a known command head at BEGIN.
+Use Proof General's sentence scanner.  PARTIAL-END is the end of a
+possibly dotted prefix and must be inside this first sentence."
+  (save-excursion
+    (goto-char begin)
+    (forward-comment (point-max))
+    (let* ((case-fold-search nil)
+           (start (cond
+                   ((looking-at (concat "\\(?:Check\\|Compute\\|Eval[ \t]+cbv[ \t]+in"
+                                        "\\|exact\\|refine\\|apply"
+                                        "\\|Definition[ \t]+[[:alpha:]_][[:alnum:]_']*[ \t]*:=\\)"
+                                        "[ \t\n\r]+"))
+                    (match-end 0))
+                   (partial-end (point))))
+           ;; Insertion of a bare name on its own line is also supported
+           ;; between commands. Don't swallow a subsequent command as its
+           ;; argument. For known heads the whole term may span lines.
+           (end (if (and partial-end (= start (point)) (<= (point) partial-end)
+                         (save-excursion (goto-char partial-end) (looking-at "[ \t]*$"))
+                         (or (= start partial-end)
+                             (hottm-pg--name-p
+                              (string-remove-suffix "."
+                               (buffer-substring-no-properties start partial-end)))))
+                    partial-end
+                  (if (eq 'cmd (coq-script-parse-cmdend-forward))
+                      (and (eq (char-before) ?.)
+                           (if (eq (point) partial-end) (point) (1- (point))))
+                    (point-max)))))
+      (when (and start end (<= start end) (or (not partial-end) (<= partial-end end)))
+        (cons start end)))))
+
+(defun hottm-pg--single-term-p (text)
+  "Reject vernacular boundaries and proof quotations in a query fragment.
+Do not let a selected sentence, comment delimiter or embedded command
+escape the surrounding read-only query.  Accept e.g. M.x and s.1."
+  (not (string-match-p
+        "\\.\\(?:[^[:alnum:]_']\\|\\'\\)\\|[(][*]\\|[*][)]\\|\"\\|\\_<ltac2?[ \t\n\r]*:"
+        text)))
+
 (defun hottm-pg--read-name (prompt)
   (unless (derived-mode-p 'coq-mode) (user-error "Visit a Rocq source buffer"))
-  (let ((guess (coq-id-at-point)))
+  (let ((guess (hottm-pg--name-at-point)))
     (read-string prompt (and (hottm-pg--name-p guess) guess)
                  'hottm-pg--history)))
 
@@ -305,7 +413,7 @@ With a prefix argument, replay to the cursor instead."
   (hottm-pg--check-session session)
   ;; This backend waits for the prompt and returns the complete shell
   ;; answer.  Its input omits the final dot.  It returns nil on errors.
-  (let* ((hottm-pg--reading t) (reply (coq-query-result command)))
+  (let* ((hottm-pg--reading (concat command " .")) (reply (coq-query-result command)))
     (hottm-pg--check-session session)
     (cond
      ((eq proof-shell-last-output-kind 'interrupt)
@@ -313,6 +421,9 @@ With a prefix argument, replay to the cursor instead."
      ((and (stringp reply) (not (eq proof-shell-last-output-kind 'error))
            (string-match-p "[^ \t\r\n]" reply))
       (string-trim-right reply "[\r\n]+"))
+     ((and (string-prefix-p "Search (" command) (stringp reply)
+           (not (eq proof-shell-last-output-kind 'error)))
+      "No matching declarations.")
      ((not optional)
       (user-error "%s — %s" command
                   (if (and (eq proof-shell-last-output-kind 'error)
@@ -607,14 +718,14 @@ With a prefix argument, replay to the cursor instead."
       (unlock-file file))))
 
 ;;;###autoload
-(defun hottm-pg-edit-documentation ()
-  "Edit project documentation for the Rocq identifier at point.
+(defun hottm-pg-edit-documentation (&optional name)
+  "Edit documentation for NAME or the Rocq identifier at point.
 Enter a paragraph directly, or a sequence of quoted paragraphs and
 (:file PATH [LABEL]) or (:url URL [LABEL]) forms.  RET saves.  C-g cancels."
   (interactive)
   (unless (derived-mode-p 'coq-mode) (user-error "Visit a Rocq source buffer"))
   (cl-incf hottm-pg--request)
-  (let ((name (coq-id-at-point))
+  (let ((name (or name (hottm-pg--name-at-point)))
         (session (hottm-pg--session)))
     (unless (hottm-pg--name-p name) (user-error "No Rocq identifier at point"))
     (unless (eq (current-buffer) proof-script-buffer)
@@ -1104,6 +1215,7 @@ Each assignable field gets an ordinary Rocq hole."
   ;; Every other PG command can change the proof or printing environment,
   ;; even an invisible command at the same script position.
   (unless hottm-pg--reading
+    (setq hottm-pg--direct-input nil)
     (cl-incf hottm-pg--eldoc-generation)
     ;; Emacs 30 remembers only buffer, edit tick and point.  Proof processing
     ;; can change the meaning at an unmoved cursor in an unedited buffer.
@@ -1130,8 +1242,8 @@ Each assignable field gets an ordinary Rocq hole."
 (defun hottm-pg--eldoc-query (command callback)
   ;; The asynchronous form of the invisible query used by coq-pg-query-result.
   (with-current-buffer proof-shell-buffer (setq hottm-pg--eldoc-reply callback))
-  (let ((hottm-pg--reading t))
-    (proof-shell-invisible-command (concat command " .") nil #'ignore
+  (let ((hottm-pg--reading (concat command " .")))
+    (proof-shell-invisible-command hottm-pg--reading nil #'ignore
                                   'no-response-display 'no-error-display
                                   'no-goals-display 'dont-show-when-silent)))
 
@@ -1255,7 +1367,8 @@ Use `projection' when only the general signature can be determined."
   (when (and (or (hottm-pg--id-char-p (char-after))
                  (hottm-pg--id-char-p (char-before)))
              (hottm-pg--code-p (point)))
-    (when-let* ((name (coq-id-at-point)))
+    (when-let* ((name (or (hottm-pg--name-at-point)
+                          (and (or (eq (char-before) ?_) (eq (char-after) ?_)) "_"))))
       (or (hottm-pg--eldoc-field (point) name)
           (and (hottm-pg--name-p name) (list name))))))
 
@@ -1339,6 +1452,16 @@ Use `projection' when only the general signature can be determined."
 
 (require 'hottm-pg-discovery
          (expand-file-name "hottm-pg-discovery" (file-name-directory hottm-pg--dune-top)))
+
+(declare-function embark-act "ext:embark" (&optional arg))
+(with-eval-after-load 'coq-mode
+  (when (locate-library "embark")
+    (unless (fboundp 'embark-act) (autoload 'embark-act "embark" nil t))
+    (keymap-set coq-mode-map "C-;" #'embark-act)))
+
+(with-eval-after-load 'embark
+  (require 'hottm-pg-embark
+           (expand-file-name "hottm-pg-embark" (file-name-directory hottm-pg--dune-top))))
 
 ;;;; HoTTM vernacular, binders and constructor indentation
 

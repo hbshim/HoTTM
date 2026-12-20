@@ -106,13 +106,13 @@ End Identifications.
 Definition independent_products@{a b c d t s | a <= t, b <= t, c <= t, d <= t, t < s}
   {A : Type@{a}} {B : Type@{b}} {C : Type@{c}} {D : Type@{d}}
   (e : Equiv@{a c t} A C) (f : Equiv@{b d t} B D) :
-  @eq@{s} Type@{t} (Sig.Sig@{t} A (λ _ ↦ B)) (Sig.Sig@{t} C (λ _ ↦ D)) :=
+  @eq@{s} Type@{t} (Sig@{t} A (λ _ ↦ B)) (Sig@{t} C (λ _ ↦ D)) :=
   prod_eq@{a b c d s t t t t t} e f.
 
 Definition independent_fibers@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h}
   {A : Type@{a}} {P : A → Type@{p}} {Q : A → Type@{q}}
   (e : ∏ x, Equiv@{p q t} (P x) (Q x)) :
-  @eq@{s} Type@{t} (Sig.Sig@{t} A P) (Sig.Sig@{t} A Q) :=
+  @eq@{s} Type@{t} (Sig@{t} A P) (Sig@{t} A Q) :=
   sigma_fiber_eq@{a p q s t t t s h t} e.
 
 Section Families.

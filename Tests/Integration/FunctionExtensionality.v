@@ -66,8 +66,8 @@ Definition funext_eq@{i j k h | i <= k, j <= k, k < h}
 
 Definition sigma_fiber_eq@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h}
   {A : Type@{a}} {P : A → Type@{p}} {Q : A → Type@{q}} (e : ∏ x, Equiv@{p q t} (P x) (Q x)) :
-  @eq@{s} Type@{t} (Sig.Sig@{t} A P) (Sig.Sig@{t} A Q) :=
-  @ap@{s} (A → Type@{t}) Type@{t} (Sig.Sig@{t} A) P Q
+  @eq@{s} Type@{t} (Sig@{t} A P) (Sig@{t} A Q) :=
+  @ap@{s} (A → Type@{t}) Type@{t} (Sig@{t} A) P Q
     (@funext@{a s s h h} A (λ _ ↦ Type@{t}) P Q (λ x ↦ ua@{t q s} (e x))).
 
 (* The two operations in the original sethood proof are checked against

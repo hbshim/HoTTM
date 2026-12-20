@@ -58,8 +58,8 @@ End SequentialMaps.
 Section Iteration.
   Universes i j h.
   Constraint i <= h. Constraint j <= h.
-  Context {X : Nat.Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ n)).
-  Context (s : Sig.Sig@{h} Nat.Nat@{i} X) (k : Nat.Nat@{i}).
+  Context {X : Nat@{i} → Type@{j}} (step : ∏ n, X n → X (Nat.succ n)).
+  Context (s : Sig@{h} Nat@{i} X) (k : Nat@{i}).
   Example iterate_zero : iterate_stage@{i j h i} step s Nat.zero = s := refl _.
   Example iterate_succ : iterate_stage@{i j h i} step s (Nat.succ k) =
     TypeSequence.F@{i j h} X step (iterate_stage@{i j h i} step s k) := refl _.
@@ -83,8 +83,8 @@ Fail Definition circle_loop_is_judgmental (B : Type) (b : B) (p : b=b) :
 Section InitialStage.
   Universes i j t h.
   Constraint i <= h, j <= t, t <= h.
-  Context {X : Nat.Nat@{i} → Type@{j}} (s : ∏ n, X n → X (Nat.succ n))
-    (a : X Nat.zero) (k : Nat.Nat@{i}).
+  Context {X : Nat@{i} → Type@{j}} (s : ∏ n, X n → X (Nat.succ n))
+    (a : X Nat.zero) (k : Nat@{i}).
   Definition initial_stage_at_fiber :
     iterate_stage@{i j h i} s (Nat.zero,a) k = (k,iterate_from_zero s a k) :=
     iterate_initial_stage s a k.
@@ -112,13 +112,13 @@ Module NumeralBridgeComputations.
   Import RocqNumberBridge.
 
   Definition hex_printer_instance@{n d p} :
-    Nat.Nat@{n} → hexadecimal_uint@{p} := to_hexadecimal_uint@{n d p}.
+    Nat@{n} → hexadecimal_uint@{p} := to_hexadecimal_uint@{n d p}.
   Definition decimal_reader_instance@{d r k} :
-    int@{d d} → option@{r} Nat.Nat@{r} := of_int@{d r k}.
+    int@{d d} → option@{r} Nat@{r} := of_int@{d r k}.
   Definition hex_reader_instance@{d r k} :
-    hexadecimal_int@{d d} → option@{r} Nat.Nat@{r} := of_hexadecimal_int@{d r k}.
+    hexadecimal_int@{d d} → option@{r} Nat@{r} := of_hexadecimal_int@{d r k}.
   Definition signed_reader_instance@{d h r i j} :
-    num_int@{d d h h} → option@{r} Nat.Nat@{r} := of_num_int@{d h r i j}.
+    num_int@{d d h h} → option@{r} Nat@{r} := of_num_int@{d h r i j}.
 
   Example decimal_print (n : ℕ) :
     to_uint n = DecimalDigits.reverse_digits (to_uint_little n (D0 DNil)) := refl _.

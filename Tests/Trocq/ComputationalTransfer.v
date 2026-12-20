@@ -71,12 +71,12 @@ Defined.
 Example split_hypothesis_computes (A B : Type) (H : (A + B) → 0) :
   split_hypothesis A B H = (fun a => H (Sum.inl a), fun b => H (Sum.inr b)) := refl _.
 
-Definition encode_hypothesis (n : Nat.Nat) : LowBit.Number.
+Definition encode_hypothesis (n : Nat) : LowBit.Number.
 Proof.
   trocq_path (ua LowBit.encoding) using LowBit.encoding in n as digits.
   exact digits.
 Defined.
-Definition decode_hypothesis (digits : LowBit.Number) : Nat.Nat.
+Definition decode_hypothesis (digits : LowBit.Number) : Nat.
 Proof.
   trocq_path ((ua LowBit.encoding)⁻¹%_eq) using LowBit.encoding in digits as n.
   exact n.

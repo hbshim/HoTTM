@@ -773,7 +773,7 @@ Definition DependentEqualityCube@{i j k | i <= k, j <= k}
   (t_front : DependentEqualitySquare@{i j k} B s_front q'' q q3 q0'')
   (t_back : DependentEqualitySquare@{i j k} B s_back q1'' q1 q5 q2'') : Type@{j}.
 Proof.
-  exact (@DisplayedCell.cube (equality_category A) (Sig.Sig@{k} A B) (@Sig.pr1 A B) (projection_composition@{i j k} B)
+  exact (@DisplayedCell.cube (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B) (projection_composition@{i j k} B)
     (a,b) (a3,b3) (a0,b0) (a4,b4) (a1,b1) (a5,b5) (a2,b2) (a6,b6)
     p'' p0'' p1'' p2'' p p3 p1 p5 p' p3' p0' p4'
     s_front s_back s_top s_bottom s_left s_right

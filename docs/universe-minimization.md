@@ -52,7 +52,7 @@ Ltac2 Notation "pattern_source" p(constr) :=
 
 Section MixedLevels.
   Universes i j t. Constraint Set < i, i < j, j < t.
-  Context (a b c : Nat.Nat@{t}).
+  Context (a b c : Nat@{t}).
   Local Infix "⊕" := (Nat.add@{t t}) (at level 50, left associativity).
   Local Infix "⊞" := (Nat.add@{i j}) (at level 50, left associativity).
 

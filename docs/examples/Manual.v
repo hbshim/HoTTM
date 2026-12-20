@@ -104,7 +104,7 @@ End Interpret.
 End QuiverExamples.
 
 Definition remember_witness {A : Type} (P : A → Type) (x : A) (w : P x) : ∃ a, P a :=
-  Sig.exists P x w.
+  exists P x w.
 Definition hide_witness {A : Type} (P : A → Type) (w : ∃ a, P a) : exists_merely P :=
   ptr w.
 Definition use_hidden {A : Type} {P : A → Type} (H : HProp) (k : ∏ x, P x → H) :
@@ -332,7 +332,7 @@ Module OrdinaryMaps.
 Prod Inductive SetObject := pack { carrier :> Type; sethood : is_set carrier }.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
-  @Category.Build_Category IndexedQuiver.literal {| obj := SetObject; hom := arrow |}
+  @Category.Build_Category SetObject arrow
     (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
     (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
 Section Evaluate.

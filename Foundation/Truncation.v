@@ -55,8 +55,8 @@ Definition merely (A : Type) : HProp :=
 
 Definition hprop_ext (P Q : HProp) (e : P ↔ Q) : P = Q.
 Proof.
-  revert e. elim P using HProp.HProp_rect. intros X h.
-  elim Q using HProp.HProp_rect. intros Y k e. cbn in e.
+  revert e. elim P using HProp_rect. intros X h.
+  elim Q using HProp_rect. intros Y k e. cbn in e.
   assert (p : X = Y).
   { exact (iff_hprop_eq HProp.literal {| carrier := X; witness := h |} HProp.literal {| carrier := Y; witness := k |} e). }
   clear e.

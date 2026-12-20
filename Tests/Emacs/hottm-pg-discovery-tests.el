@@ -3,6 +3,8 @@
 (require 'ert)
 (require 'hottm-pg)
 
+(defvar coq-prog-args)
+(defvar coq-compile-before-require)
 (defvar proof-shell-buffer)
 (defvar proof-goals-buffer)
 (defvar proof-response-buffer)
@@ -50,6 +52,146 @@
     (with-current-buffer buf (set-buffer-modified-p nil))
     (kill-buffer buf)))
 
+(defun hottm-pg-test--script (source body &optional native)
+  "Run BODY after processing SOURCE in a private PG script."
+  (unless (and noninteractive (executable-find "rocq")) (ert-skip "Batch Rocq only"))
+  (let* ((init (and native (getenv "DUNE_BUILD_DIR")
+                    (expand-file-name "install/default/lib/HoTTM/discovery/hottm-pg-init.v"
+                                      (getenv "DUNE_BUILD_DIR"))))
+         (dir (make-temp-file "rocq-frontends-" t))
+         (file (expand-file-name "Verification.v" dir))
+         (proof-query-file-save-when-activating-scripting nil)
+         (coq-compile-before-require nil))
+    (unwind-protect
+        (progn
+          (with-temp-file file (insert source))
+          (find-file file)
+          (when native
+            (unless (and init (file-readable-p init)) (ert-skip "Build the discovery plugin"))
+            (setq-local coq-prog-args
+                        (append (list "-q" "-l" init)
+                                (when (eq native 'foundation)
+                                  (list "-noinit" "-R" (expand-file-name "default" (getenv "DUNE_BUILD_DIR"))
+                                        "HoTTM")))))
+          (goto-char (point-max))
+          (should-not (hottm-pg-completion-at-point))
+          (hottm-pg-discovery-test--process)
+          (funcall body))
+      (when completion-in-region-mode (completion-in-region-mode -1))
+      (hottm-pg-discovery-test--close file)
+      (delete-directory dir t))))
+
+(defun hottm-pg-test--input (source prefix)
+  (goto-char (proof-unprocessed-begin))
+  (delete-region (point) (point-max))
+  (insert "\n" source)
+  (search-backward prefix)
+  (forward-char (length prefix)))
+
+(defmacro hottm-pg-test--literal (selection &rest body)
+  "Allow lookups through SELECTION, then count queries and verification in BODY."
+  (declare (indent 1))
+  `(let ((select (symbol-function ',selection))
+         (query (symbol-function 'hottm-pg--query))
+         (verify (symbol-function 'hottm-pg--verified))
+         selected calls)
+     (cl-letf (((symbol-function ',selection)
+                (lambda (&rest args) (prog1 (apply select args) (setq selected t))))
+               ((symbol-function 'hottm-pg--query)
+                (lambda (&rest args)
+                  (when selected (push (cadr args) calls))
+                  (apply query args)))
+               ((symbol-function 'hottm-pg--verified)
+                (lambda (&rest args)
+                  (when selected (push 'verify calls))
+                  (apply verify args))))
+       ,@body
+       (should selected)
+       (should-not calls))))
+
+(defun hottm-pg-test--literal-cases (choose)
+  "Exercise CHOOSE in ordinary Rocq and HoTTM with an open goal."
+  (dolist (native '(nil foundation))
+    (hottm-pg-test--script
+     (if native
+         "From HoTTM Require Import Foundation.\nGoal ∏ φlocal : One, One. Proof. intro φlocal."
+       (concat "Module IndexedQuiver. Definition hom := O. End IndexedQuiver.\n"
+               "Goal forall φlocal : nat, nat. Proof. intro φlocal."))
+     (lambda ()
+       (let ((state (hottm-pg-discovery-test--snapshot))
+             (goal (coq-query-result "Show")))
+         (dolist (row '(("unfold " "" "IndexedQuiver.hom" "")
+                        ("unfold " "IndexedQuiver.ho" "IndexedQuiver.hom" "")
+                        ("unfold " "IndexedQuiver.ho" "IndexedQuiver.hom" ".")
+                        ("unfold " "IndexedQuiver.h" "IndexedQuiver.hom" " in h." "m")
+                        ("cbn in p,q.\n  unfold f, " "IndexedQuiver.ho" "IndexedQuiver.hom" ", g in h; cbn.")
+                        ("refine (fun x => (" "IndexedQuiver.ho" "IndexedQuiver.hom" "")
+                        ("Check (fun φlocal : nat => " "φloc" "φlocal" ").")))
+           (pcase-let ((`(,before ,prefix ,name ,after . ,suffix) row))
+             (hottm-pg-test--input (concat before prefix (car suffix) after) (concat before prefix))
+             (let ((original (buffer-string)))
+               (undo-boundary)
+               (funcall choose prefix name)
+               (should (equal (buffer-substring-no-properties (proof-unprocessed-begin) (point-max))
+                              (concat "\n" before name after)))
+               (should (equal state (hottm-pg-discovery-test--snapshot)))
+               (undo-boundary)
+               (undo-only 1)
+               (should (equal original (buffer-string))))))
+         (should (equal goal (coq-query-result "Show")))))
+     native)))
+
+(ert-deftest hottm-pg-discovery-literal-minibuffer ()
+  (hottm-pg-test--literal-cases
+   (lambda (prefix name)
+     ;; Drive the real completing-read minibuffer, including its initial text.
+     (use-local-map (copy-keymap (current-local-map)))
+     (local-set-key [f11] #'hottm-pg-insert-name)
+     (hottm-pg-test--literal hottm-pg--read
+       (execute-kbd-macro (vconcat [f11] (string-remove-prefix prefix name) [13]))))))
+
+(ert-deftest hottm-pg-discovery-target-safety ()
+  (hottm-pg-test--script
+   "Definition chosen := O."
+   (lambda ()
+     (hottm-pg-test--input "unfold chos." "chos")
+     (let ((state (hottm-pg-discovery-test--snapshot))
+           (original (buffer-string)))
+       (let ((buffer-read-only t))
+         (should-error (call-interactively #'hottm-pg-insert-name) :type 'buffer-read-only)
+         (should-not (let ((this-command 'completion-at-point)) (hottm-pg-completion-at-point))))
+       ;; A callback returning in another buffer must not redirect the edit.
+       (let ((source (current-buffer)))
+         (with-temp-buffer
+           (insert original)
+           (let ((other (current-buffer)))
+             (with-current-buffer source
+               (cl-letf (((symbol-function 'hottm-pg--read)
+                          (lambda (&rest _) (set-buffer other) "chosen")))
+                 (should-error (hottm-pg-insert-name) :type 'user-error))))
+           (should (equal original (buffer-string)))))
+       (should (equal original (buffer-string)))
+       (let ((completing-read-function
+              (lambda (&rest _) (save-excursion (insert "en_by_user")) "chosen")))
+         (should-error (hottm-pg-insert-name) :type 'user-error)
+         (should (string-suffix-p "unfold chosen_by_user." (buffer-string))))
+       (should (equal state (hottm-pg-discovery-test--snapshot)))))))
+
+(ert-deftest hottm-pg-discovery-preview-failure ()
+  (hottm-pg-test--script
+   "Definition chosen := O."
+   (lambda ()
+     (hottm-pg-test--input "unfold chos." "chos")
+     (use-local-map (copy-keymap (current-local-map)))
+     (local-set-key [f11] #'hottm-pg-insert-name)
+     (let (previewed)
+       (cl-letf (((symbol-function 'hottm-pg--name-page)
+                  (lambda (&rest _) (setq previewed t) (error "No preview"))))
+         (hottm-pg-test--literal hottm-pg--read
+           (execute-kbd-macro (vconcat [f11] "en" (kbd "C-c ? RET")))))
+       (should previewed)
+       (should (string-suffix-p "unfold chosen." (buffer-string)))))))
+
 (ert-deftest hottm-pg-discovery-ordinary ()
   (skip-unless (and noninteractive (executable-find "rocq")))
   (let* ((dir (make-temp-file "rocq-completion" t))
@@ -70,7 +212,7 @@
             (dolist (word '("Flag" "Flag_rect" "mark" "contents" "shared" "Right.shared"))
               (should (gethash word names)))
             (should-not (gethash "hidden_in_search" names))
-            (should (eq names (hottm-pg--discover 'hottm-pg-name)))
+            (should-not (eq names (hottm-pg--discover 'hottm-pg-name)))
             (should-not (gethash "airstep" (hottm-pg--discover 'hottm-pg-tactic)))
             (insert "Definition φ := Prop.\nLtac airstep x := exact x.\n"
                     "Tactic Notation \"joinair\" constr(x) \"with\" constr(y) := idtac.\n"
@@ -102,14 +244,14 @@
                 (should (equal contents (buffer-string)))
                 (should (= tick (buffer-chars-modified-tick)))
                 (should (= pos (point))))
-              ;; A state transition must invalidate an in-progress selection.
-              (let ((contents (buffer-string))
-                    (completing-read-function
+              ;; A changed query generation does not change the editable target.
+              (let ((completing-read-function
                      (lambda (&rest _)
                        (with-current-buffer proof-shell-buffer (hottm-pg--eldoc-input))
                        "φ")))
-                (should-error (hottm-pg-insert-name) :type 'user-error)
-                (should (equal contents (buffer-string))))
+                (hottm-pg-insert-name)
+                (should (eq (char-before) ?φ))
+                (delete-char -1))
               (should (equal goal (coq-query-result "Show")))
               (should (equal before (hottm-pg-discovery-test--snapshot))))
             (insert "exact localValue. Qed. End Here.\n")
@@ -140,50 +282,48 @@
       (delete-directory dir t))))
 
 (ert-deftest hottm-pg-discovery-foundation ()
-  (let* ((root (locate-dominating-file default-directory "Foundation/Quiver.v"))
-         (file (and root (expand-file-name "Tests/Integration/HigherInductives.v" root)))
-         (proof-query-file-save-when-activating-scripting nil))
-    (skip-unless (and noninteractive file (file-readable-p file) (executable-find "rocq")))
-    (unwind-protect
-        (progn
-          (find-file file)
-          (goto-char (point-min)) (search-forward "Import Foundation.")
-          (hottm-pg-discovery-test--process)
-          (insert "\nModule ATest. Definition twin := One. End ATest. Import ATest.\n"
-                  "Module BTest. Definition twin := Zero. End BTest.\n"
-                  "Add Search Blacklist \"FreshBlocked\". Definition FreshBlocked := One.\n"
-                  "Section Here. Variable σ : Type. Goal ∏ twin : Type, twin → twin.\n"
-                  "Proof. intros twin h.\n")
-          (hottm-pg-discovery-test--process)
-          (let* ((state (hottm-pg-discovery-test--snapshot))
-                 (start (float-time))
-                 (names (hottm-pg--discover 'hottm-pg-name))
-                 (cold (- (float-time) start))
-                 (warm (float-time)))
-            (should (eq names (hottm-pg--discover 'hottm-pg-name)))
-            (message "Foundation: %d spellings, %.4fs first, %.6fs cached"
-                     (hash-table-count names) cold (- (float-time) warm))
-            (dolist (word '("FreshBlocked" "twin" "ATest.twin" "BTest.twin" "σ" "h" "RelatedPair.pred"
-                            "RelatedPair.witness" "ReflexiveRelation.witness" "Zero_rect" "refl" "ua"))
-              (should (gethash word names)))
-            (let* ((item (gethash "ReflexiveRelation.witness" names))
-                   (full (hottm-pg--item-full item)))
-              (should (string-prefix-p "HoTTM.Foundation." full))
-              (should (eq (gethash full (hottm-pg--choices names 'hottm-pg-name "" t)) item))
-              (should (string-search "∏" (hottm-pg--item-signature item))))
-            (dolist (word '("trocq" "trocq_path" "eq_elim?" "pathelim" "refine" "rewrite"))
-              (should (gethash word (hottm-pg--discover 'hottm-pg-tactic))))
-            (dolist (word '("Local Definition" "Local Notation" "Prod Inductive" "Higher Inductive"
-                            "Univalence Definition" "Print Assumptions" "Set Printing Universes"))
-              (should (gethash word (hottm-pg--discover 'hottm-pg-command))))
-            (hottm-pg-discovery-test--choose #'hottm-pg-insert-name 'hottm-pg-name
-                                             "ReflexiveRelation.wit" "ReflexiveRelation.witness"
-                                             "ReflexiveRelation.witness")
-            (hottm-pg-discovery-test--choose #'hottm-pg-insert-name 'hottm-pg-name
-                                             "HoTTM." "HoTTM.Foundation.Relation.ReflexiveRelation.witness"
-                                             "HoTTM.Foundation.Relation.ReflexiveRelation.witness")
-            (should (equal state (hottm-pg-discovery-test--snapshot)))))
-      (hottm-pg-discovery-test--close file))))
+  (hottm-pg-test--script
+   "From HoTTM Require Import Foundation."
+   (lambda ()
+     (insert "\nModule ATest. Definition twin := One. End ATest. Import ATest.\n"
+             "Module BTest. Definition twin := Zero. End BTest.\n"
+             "Add Search Blacklist \"FreshBlocked\". Definition FreshBlocked := One.\n"
+             "Section Here. Variable σ : Type. Goal ∏ twin : Type, twin → twin.\n"
+             "Proof. intros twin h.\n")
+     (hottm-pg-discovery-test--process)
+     (let* ((state (hottm-pg-discovery-test--snapshot))
+            (start (float-time))
+            (names (hottm-pg--discover 'hottm-pg-name))
+            (cold (- (float-time) start))
+            (warm (float-time)))
+       (should-not (eq names (hottm-pg--discover 'hottm-pg-name)))
+       (message "Foundation: %d spellings, %.4fs first, %.6fs fresh repeat"
+                (hash-table-count names) cold (- (float-time) warm))
+       (dolist (word '("FreshBlocked" "twin" "ATest.twin" "BTest.twin" "σ" "h" "RelatedPair.pred"
+                       "RelatedPair.witness" "ReflexiveRelation.witness" "Zero_rect" "refl" "ua"))
+         (should (gethash word names)))
+       (let* ((item (gethash "ReflexiveRelation.witness" names))
+              (full (hottm-pg--item-full item)))
+         (should (string-prefix-p "HoTTM.Foundation." full))
+         (should (eq (gethash full (hottm-pg--choices names 'hottm-pg-name "" t)) item))
+         (should-not (hottm-pg--item-signature item))
+         (hottm-pg--affix (hottm-pg--view :source (current-buffer) :state (hottm-pg--state)
+                                          :choices names :native t :start (point) :end (point))
+                          '("ReflexiveRelation.witness"))
+         (should (string-search "∏" (hottm-pg--item-signature item))))
+       (dolist (word '("trocq" "trocq_path" "eq_elim?" "pathelim" "refine" "rewrite"))
+         (should (gethash word (hottm-pg--discover 'hottm-pg-tactic))))
+       (dolist (word '("Local Definition" "Local Notation" "Prod Inductive" "Higher Inductive"
+                       "Univalence Definition" "Print Assumptions" "Set Printing Universes"))
+         (should (gethash word (hottm-pg--discover 'hottm-pg-command))))
+       (hottm-pg-discovery-test--choose #'hottm-pg-insert-name 'hottm-pg-name
+                                        "ReflexiveRelation.wit" "ReflexiveRelation.witness"
+                                        "ReflexiveRelation.witness")
+       (hottm-pg-discovery-test--choose #'hottm-pg-insert-name 'hottm-pg-name
+                                        "HoTTM." "HoTTM.Foundation.Relation.ReflexiveRelation.witness"
+                                        "HoTTM.Foundation.Relation.ReflexiveRelation.witness")
+       (should (equal state (hottm-pg-discovery-test--snapshot)))))
+   'foundation))
 
 (ert-deftest hottm-pg-discovery-readable-types ()
   (let* ((signature "∏ (f : ∏ x : A, B x) (x : A), VeryLong.structure f x → VeryLong.structure f x")

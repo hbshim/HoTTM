@@ -21,7 +21,7 @@ For a descent datum, the family computes on point constructors. Transport along 
 
 For a sequence of types, a cocone in `B` supplies a map `φ n : X n → B` at each stage and an equality `φ n x = φ (Nat.succ n) (f n x)` for each transition. The equivalence `SequentialColimits.maps_equiv` sends this data to a map out of the colimit. Its inverse restricts a map `k` along `TypeSequence.incl` and records `ap k (TypeSequence.cocone n x)` as the compatibility of the restricted legs. The target may be any type. When it is a proposition, `SequentialColimits.maps_to_prop` needs only the stage maps. [Sequential colimits](../Mathematics/SequentialColimits.v)
 
-Signed numeral readers return the native `RocqNumberBridge.option`, with constructors `Some` and `None`. Digit operations live in `HoTTM.Infra.RocqNumberBridge.DecimalDigits` and `HoTTM.Infra.RocqNumberBridge.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
+Signed numeral readers return the native `option` exported from `RocqNumberBridge`, with constructors `Some` and `None`. Digit operations live in `HoTTM.Infra.RocqNumberBridge.DecimalDigits` and `HoTTM.Infra.RocqNumberBridge.HexadecimalDigits`. Qualify common names such as `digit_count` and `normalize_unsigned` when using both modules.
 
 The experimental general topology development uses the native set quotients, propositional truncations and equivalences. Its public import, universe conventions and reduction rules are documented in the [general topology guide](general-topology.md).
 

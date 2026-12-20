@@ -1,4 +1,4 @@
-"""Exercise Prod Inductive in a fresh interactive Rocq session."""
+"""Exercise both structure commands in a fresh interactive Rocq session."""
 
 import os
 from pathlib import Path
@@ -10,6 +10,21 @@ From HoTTM.Tests.Integration Require Import Predicates.
 Example imported_computes (A : Type) (B : A → Type) (C : ∏ x, B x → Type)
     (x : A) (y : B x) : PredicateTests.b_pred A B C x y = C x y := refl _.
 About PredicateTests.TwoFields.Pair.first.
+
+Module Manual.
+  Inductive Manual := { item : 1 }.
+  Derive Predicates Manual.
+  Fail Check Manual.literal {| item := One.pt |}.
+  Derive Structure Predicates Manual.
+  Back.
+  Fail Check Manual.literal {| item := One.pt |}.
+  Fail Check @Manual.literal {| item := One.pt; |}.
+  Check Manual.item.
+  Derive Structure Predicates Manual.
+  Definition inside := Manual.literal {| item := One.pt |}.
+End Manual.
+Example manual_replay : Manual.literal {| item := One.pt |} = Manual.inside := refl _.
+Example explicit_replay : @Manual.literal {| item := One.pt; |} = Manual.inside := refl _.
 
 Prod Inductive Replay := replay { item : 1; extra : 2 }.
 Back.
@@ -29,6 +44,27 @@ Reset Replay.
 Fail Import Replay.
 Fail Check Replay.item_pred.
 Fail Check replay_computes.
+
+Module Scoped.
+Section Parameters.
+Context (A : Type).
+Fail Prod Inductive Unowned := { item : A }.
+Prod Inductive Scoped := pack { item : A }.
+Back.
+Fail Check Scoped.
+Fail Check pack.
+Fail Check item.
+Fail Check pred.
+Fail Prod Inductive Scoped := pack { item : A; pred : A }.
+Fail Check item_pred.
+Prod Inductive Scoped := pack { item : A; extra : A }.
+End Parameters.
+Example discharged_literal (A : Type) (x : A) :
+  item (Scoped.literal {| item := x; extra := x |}) = x := refl _.
+Example discharged_parameters (A : Type) (x : A) :
+  @Scoped.literal A {| extra := x; item := x; |} = @pack A x x := refl _.
+End Scoped.
+Example scoped_computes (A : Type) (x : A) : Scoped.item (Scoped.pack A x x) = x := refl _.
 
 Definition reserved_pred := 1.
 Prod Inductive Retry := retry { early : 2; reserved : 1; reserved_pred : 1 }.
@@ -70,10 +106,14 @@ def main():
     # including each Fail check for a withdrawn name, must succeed.
     expected = ("reserved_pred already exists", "expected exactly one constructor",
                 "recursive constructor fields are unsupported", "is a primitive projection",
-                "imported_computes is defined", "retry_computes is defined")
+                "imported_computes is defined", "retry_computes is defined",
+                "Prod Inductive cannot open a module inside a section",
+                "explicit_replay is defined", "discharged_parameters is defined",
+                "discharged_literal is defined", "scoped_computes is defined")
     if (output.count("Argument B is implicit\nArgument A is implicit and maximally inserted") != 3
             or "Arguments A, B, R are implicit and maximally inserted" not in output
             or "replay_literal is defined" not in output
+            or "manual_replay is defined" not in output
             or output.count("Error:") != 1 or "Anomaly" in output
             or any(message not in output for message in expected)
             or output.count("item_pred is defined\npred is defined\nModule Replay is defined") != 2

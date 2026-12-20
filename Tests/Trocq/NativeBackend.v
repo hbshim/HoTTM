@@ -42,9 +42,9 @@ Section NativeSum.
     native_sum_map (Sum.inl a) = Sum.inl (Param44.map _ _ r a) := refl _.
   Definition native_option_map := Param44.map _ _ (Param_native.Option.option_rel44 _ _ r).
   Example native_option_map_computes :
-    native_option_map (HoTTM.Infra.RocqNumberBridge.Some a) = HoTTM.Infra.RocqNumberBridge.Some (Param44.map _ _ r a) := refl _.
+    native_option_map (Some a) = Some (Param44.map _ _ r a) := refl _.
   Example native_option_map_none :
-    native_option_map (@HoTTM.Infra.RocqNumberBridge.None A) = @HoTTM.Infra.RocqNumberBridge.None B := refl _.
+    native_option_map (@None A) = @None B := refl _.
 End NativeSum.
 
 Section Translate.
@@ -52,8 +52,8 @@ Section Translate.
   Context (P Q : Type → Type) (consume : ∏ X Y, Param44.Rel X Y → Q Y → P X).
   Local Definition observe X Y (s : Param44.Rel X Y) := mkParam01 (consume X Y s).
   Trocq Use r observe Param_native.Option.option_rel44.
-  Definition transfer_option (q : Q (RocqNumberBridge.option B)) : P (RocqNumberBridge.option A).
-  Proof. trocq to (Q (RocqNumberBridge.option B)). exact q. Defined.
+  Definition transfer_option (q : Q (option B)) : P (option A).
+  Proof. trocq to (Q (option B)). exact q. Defined.
 End Translate.
 
 Section FunctionGraphTransfer.

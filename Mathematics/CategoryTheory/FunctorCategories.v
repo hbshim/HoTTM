@@ -82,9 +82,8 @@ End FunctorUnivalence.
 (** The existing universe of 0-truncated types supplies the objects of Set. *)
 Local Notation zero_level := (trunc_index_S (trunc_index_S minus_two)).
 Definition set_category : Category :=
-  @Category.Build_Category
-    (@IndexedQuiver.Build_IndexedQuiver (TruncatedType zero_level)
-      (λ A B ↦ TruncatedType.carrier A → TruncatedType.carrier B))
+  @Category.Build_Category (TruncatedType zero_level)
+    (λ A B ↦ TruncatedType.carrier A → TruncatedType.carrier B)
     (λ A ↦ id (TruncatedType.carrier A)) (λ A B C g f ↦ g ∘ f)
     (λ A B f ↦ refl f) (λ A B f ↦ refl f) (λ A B C D h g f ↦ refl _).
 

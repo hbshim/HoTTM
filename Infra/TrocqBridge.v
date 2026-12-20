@@ -53,7 +53,7 @@ Local Ltac2 rec substitution_graph p :=
 Local Ltac2 substitution_map f e forward :=
   let typ := Constr.type e in
   lazy_match! typ with
-  | @Equivalence.Equiv.Equiv ?a _ =>
+  | @Equiv ?a _ =>
     let universe := match Constr.Unsafe.kind f with
       | Constr.Unsafe.Lambda binder _ => Constr.Binder.type binder
       | _ => Control.zero Match_failure
@@ -66,7 +66,9 @@ Local Ltac2 substitution_map f e forward :=
       lazy_match! at_a with
       | ?dom -> ?cod =>
         let graph := constr:(mkParam11 (Equiv.map $e) (Equiv.inverse $e)) in
-        let pick ty := Control.once_plus (fun () => Std.unify ty a; (variable,graph))
+        (* At A both a fixed A and the variable X look like A. Keep the
+           choice open until the whole abstracted arrow agrees with f. *)
+        let pick ty := Control.plus (fun () => Std.unify ty a; (variable,graph))
           (fun _ => (constr:(fun _ : $universe => $ty), constr:(mkParam11 (id $ty) (id $ty)))) in
         let (d, rd) := pick dom in let (c, rc) := pick cod in
         Std.unify f constr:(fun X : $universe => $d X -> $c X);

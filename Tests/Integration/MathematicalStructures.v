@@ -82,7 +82,7 @@ Example hprop_witness_computes (A : Type) (p : is_prop A) :
   HProp.witness HProp.literal {| carrier := A; witness := p |} = p := refl _.
 
 Example hprop_rebuild (P : HProp) : HProp.literal {| carrier := HProp.carrier P; witness := HProp.witness P |} = P.
-Proof. elim P using HProp.HProp_rect. intros X h. exact (refl _). Defined.
+Proof. elim P using HProp_rect. intros X h. exact (refl _). Defined.
 
 Example hprop_eliminator_computes (F : HProp → Type)
     (k : ∏ (A : Type) (p : is_prop A), F HProp.literal {| carrier := A; witness := p |}) (A : Type) (p : is_prop A) :

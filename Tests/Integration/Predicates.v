@@ -150,9 +150,9 @@ Module Rejections.
   Fail Check available_pred.
   Fail Derive Predicates taken_pred.
   Fail Derive Predicates Zero.
-  Fail Derive Predicates One.One.
-  Fail Derive Predicates Two.Two.
-  Fail Derive Predicates Nat.Fin.
+  Fail Derive Predicates One.
+  Fail Derive Predicates Two.
+  Fail Derive Predicates Fin.
 
   Definition Occupied := 1.
   Fail Prod Inductive Occupied := { local_field : 2 }.

@@ -82,7 +82,7 @@ Export Nat (Fin).
 
 (* A constant family presents the ordinary product. Its named head also
    distinguishes a componentwise map from a map of dependent sums. *)
-Definition product@{u} (A B : Type@{u}) : Type@{u} := Sig.Sig@{u} A (λ _ ↦ B).
+Definition product@{u} (A B : Type@{u}) : Type@{u} := Sig@{u} A (λ _ ↦ B).
 
 Module BasicTypeNotations.
   Notation "'id' A" := (fun x : A => x)
@@ -91,11 +91,11 @@ Module BasicTypeNotations.
   Notation "g '∘' f" := (fun x => g%_function (f%_function x)) : function_scope.
 
   Notation "'∑' x .. y , B" :=
-    (Sig.Sig _ (fun x => .. (Sig.Sig _ (fun y => B)) .. )): type_scope.
+    (Sig _ (fun x => .. (Sig _ (fun y => B)) .. )): type_scope.
 
   (* A witness-carrying existential. Print dependent sums with ∑. *)
   Notation "'∃' x .. y , B" :=
-    (Sig.Sig _ (fun x => .. (Sig.Sig _ (fun y => B)) .. )) (only parsing) : type_scope.
+    (Sig _ (fun x => .. (Sig _ (fun y => B)) .. )) (only parsing) : type_scope.
 
   Notation "A '×' B" :=
     (product A B): type_scope.
