@@ -95,9 +95,9 @@ Module Ordinary.
 End Ordinary.
 
 (* The actual explicit owner arrives through a compiled library. *)
-Definition identity (G : IndexedQuiver) : QuiverMorphism G G :=
+Definition identity (G : Quiver) : QuiverMorphism G G :=
   QuiverMorphism.literal
     {| map0 := id G;
        map1 := λ _ _ f ↦ f |}.
-Example identity_computes (G : IndexedQuiver) :
+Example identity_computes (G : QuiverH) :
   identity G = QuiverMorphism.identity G := refl _.

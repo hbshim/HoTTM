@@ -11,7 +11,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 5 | [./Equality.v](./Equality.v) | Synthetic equality, elimination, composition and transport. The two based eliminators support native `rewrite`. Digit operations are qualified in ordinary mathematics. |
 | 6 | [./Homotopy.v](./Homotopy.v) | Pointwise equality, split maps, inverses and contractibility. |
 | 7 | [./Quiver.v](./Quiver.v) | Type-valued relations, witnessed composition and converse, indexed and total quivers, endpoint fibres, quiver morphisms, opposites and induced quivers. |
-| 8 | [./Categories.v](./Categories.v) | Categories and groupoids with independent object and hom universes, functors, duality, inverse preservation and finite coherence. |
+| 8 | [./Categories.v](./Categories.v) | Flat inheritance for categories, groupoids and functors, independent object and hom universes, duality, inverse preservation and finite coherence. |
 | 9 | [./GroupoidAlgebra.v](./GroupoidAlgebra.v) | Witnessed squares, pasting, whiskering and the six-route cube and its image under a coherent functor. |
 | 10 | [./BaseChange.v](./BaseChange.v) | Fibres, pullbacks, their pasting, and fixed-endpoint morphism lifts. |
 | 11 | [./EqualityAlgebra.v](./EqualityAlgebra.v) | Equality groupoids, arbitrary-fibre squares and the coordinate equivalence for projection lifts. |

@@ -115,17 +115,17 @@
     (hottm-pg-test--script
      (if native
          "From HoTTM Require Import Foundation.\nGoal ∏ φlocal : One, One. Proof. intro φlocal."
-       (concat "Module IndexedQuiver. Definition hom := O. End IndexedQuiver.\n"
+       (concat "Module QuiverH. Definition Hom := O. End QuiverH.\n"
                "Goal forall φlocal : nat, nat. Proof. intro φlocal."))
      (lambda ()
        (let ((state (hottm-pg-discovery-test--snapshot))
              (goal (coq-query-result "Show")))
-         (dolist (row '(("unfold " "" "IndexedQuiver.hom" "")
-                        ("unfold " "IndexedQuiver.ho" "IndexedQuiver.hom" "")
-                        ("unfold " "IndexedQuiver.ho" "IndexedQuiver.hom" ".")
-                        ("unfold " "IndexedQuiver.h" "IndexedQuiver.hom" " in h." "m")
-                        ("cbn in p,q.\n  unfold f, " "IndexedQuiver.ho" "IndexedQuiver.hom" ", g in h; cbn.")
-                        ("refine (fun x => (" "IndexedQuiver.ho" "IndexedQuiver.hom" "")
+         (dolist (row '(("unfold " "" "QuiverH.Hom" "")
+                        ("unfold " "QuiverH.Ho" "QuiverH.Hom" "")
+                        ("unfold " "QuiverH.Ho" "QuiverH.Hom" ".")
+                        ("unfold " "QuiverH.H" "QuiverH.Hom" " in h." "m")
+                        ("cbn in p,q.\n  unfold f, " "QuiverH.Ho" "QuiverH.Hom" ", g in h; cbn.")
+                        ("refine (fun x => (" "QuiverH.Ho" "QuiverH.Hom" "")
                         ("Check (fun φlocal : nat => " "φloc" "φlocal" ").")))
            (pcase-let ((`(,before ,prefix ,name ,after . ,suffix) row))
              (hottm-pg-test--input (concat before prefix (car suffix) after) (concat before prefix))

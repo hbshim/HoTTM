@@ -1,8 +1,8 @@
 From HoTTM.Foundation Require Export BaseChange.
 Local Open Scope eq_scope.
 
-Definition equality_quiver (A : Type) : IndexedQuiver :=
-  IndexedQuiver.literal {| obj := A; hom := @eq A |}.
+Definition equality_quiver (A : Type) : QuiverH :=
+  QuiverH.literal {| Obj := A; Hom := @eq A |}.
 
 Definition equality_category (A : Type) : Category :=
   Category.literal {| Obj := A; Hom := @eq A; identity := @refl A;
@@ -12,7 +12,11 @@ Definition equality_category (A : Type) : Category :=
      assoc := λ _ _ _ _ h g f ↦ Eq.assoc f g h |}.
 
 Definition EqGrpd (A : Type) : Groupoid :=
-  Groupoid.literal {| category := equality_category A;
+  Groupoid.literal {| Obj := A; Hom := @eq A; identity := @refl A;
+     compose := λ _ _ _ g f ↦ f · g;
+     left_unit := λ _ _ f ↦ (Eq.counit f)⁻¹;
+     right_unit := λ _ _ f ↦ Eq.unit f;
+     assoc := λ _ _ _ _ h g f ↦ Eq.assoc f g h;
      inverse := λ _ _ f ↦ f⁻¹;
      left_inverse := λ _ _ f ↦ Eq.rinv f;
      right_inverse := λ _ _ f ↦ Eq.linv f |}.
@@ -21,7 +25,7 @@ Definition equality_functor {A : Type} {B : Type} (f : A → B) :
   Functor (equality_category A) (equality_category B).
 Proof.
   refine '(@Functor.Build_Functor (equality_category A) (equality_category B)
-    (@QuiverMorphism.Build_QuiverMorphism (equality_quiver A) (equality_quiver B) f (λ _ _ p ↦ ap f p)) _ _).
+    f (λ _ _ p ↦ ap f p) _ _).
   - intro x. exact (refl _).
   - intros x y z g h. exact (ap_concat f h g).
 Defined.

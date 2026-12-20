@@ -5,7 +5,7 @@ From HoTTM.Mathematics.CategoryTheory Require Export FunctorCategories Adjunctio
 From HoTTM.Mathematics Require Import DependentSums SetsAndEmbeddings TruncatedTypes.
 
 Definition constant_functor (J C : Category) (x : C) : Functor J C :=
-  @Functor.Build_Functor J C (@QuiverMorphism.Build_QuiverMorphism J C (λ _ ↦ x) (λ _ _ _ ↦ Category.identity C x))
+  @Functor.Build_Functor J C (λ _ ↦ x) (λ _ _ _ ↦ Category.identity C x)
     (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ (Category.left_unit C _)⁻¹%_eq).
 
 Section Cones.
@@ -16,7 +16,7 @@ Section Cones.
   Local Open Scope category_scope.
 
   Definition cone_morphisms (a b : cones) :=
-    ∑ f : IndexedQuiver.hom C a.1 b.1, ∏ j : J, leg b j ∘ f = leg a j.
+    ∑ f : QuiverH.Hom C a.1 b.1, ∏ j : J, leg b j ∘ f = leg a j.
 
   Context (sets : has_hom_sets C).
   Local Lemma cone_morphism_eq {a b : cones} (f g : cone_morphisms a b) (p : f.1 = g.1) : f = g.
@@ -37,7 +37,7 @@ Section Cones.
 
   Definition cone_category_has_hom_sets : has_hom_sets cone_category.
   Proof.
-    intros a b. apply sigma_is_set.
+    intros a b. cbn. apply sigma_is_set.
     - exact (sets a.1 b.1).
     - intro f. apply prop_is_set. exact (prop_valued_pi_is_prop (λ j ↦ sets _ _ _ _)).
   Defined.
@@ -46,7 +46,7 @@ Section Cones.
   Definition limits := TerminalObject cone_category.
 
   Definition limit_factorization {l : cones} (h : is_limit l) (a : cones) :
-    is_contractible (∑ f : IndexedQuiver.hom C a.1 l.1, ∏ j : J, leg l j ∘ f = leg a j) := h a.
+    is_contractible (∑ f : QuiverH.Hom C a.1 l.1, ∏ j : J, leg l j ∘ f = leg a j) := h a.
 
   Definition limit_isomorphism {a b : cones} (s : is_limit a) (t : is_limit b) :
     Isomorphism cone_category a b := terminal_isomorphism s t.
@@ -75,7 +75,7 @@ Section Cones.
     terminal_objects_form_prop (cone_category_univalent u).
 End Cones.
 
-Definition cone_commutes {J C : Category} {F : Functor J C} (a : cones F) {j k : J} (h : IndexedQuiver.hom J j k) :
+Definition cone_commutes {J C : Category} {F : Functor J C} (a : cones F) {j k : J} (h : QuiverH.Hom J j k) :
   Category.compose C (QuiverMorphism.map1 F h) (NaturalTransformation.component a.2 j) = NaturalTransformation.component a.2 k :=
   (NaturalTransformation.naturality a.2 h · Category.right_unit C _)%_eq.
 
@@ -113,7 +113,7 @@ Section Preservation.
     refine '((T a.1 l.1 f.1, _), _).
     - intro j. exact ((Adjunction.natural_in_target adj f.1 (leg l j))⁻¹ · ap (T a.1 _) (f.2 j) ·
         Equiv.counit (T a.1 _) (leg a j))%_eq.
-    - intros [g n]. apply (cone_morphism_eq _ sc).
+    - intros [g n]. refine '(cone_morphism_eq (Functoriality.compose G F) sc _ _ _).
       assert (back_legs : ∏ j, Category.compose D (leg l j) (Equiv.inverse (T a.1 l.1) g) = leg (transpose_cone a) j).
       { intro j. apply (equiv_injective (T a.1 _)).
         exact (Adjunction.natural_in_target adj _ (leg l j) · ap (Category.compose C _) (Equiv.counit (T a.1 l.1) g) ·
@@ -133,7 +133,7 @@ Section LimitsOfSets.
   Context {J : Category} (F : Functor J set_category).
   Local Notation values := (λ j : J ↦ TruncatedType.carrier (QuiverMorphism.map0 F j)).
   Local Definition compatible (s : ∏ j, values j) :=
-    ∏ (j k : J) (f : IndexedQuiver.hom J j k), QuiverMorphism.map1 F f (s j) = s k.
+    ∏ (j k : J) (f : QuiverH.Hom J j k), QuiverMorphism.map1 F f (s j) = s k.
   Local Lemma compatible_is_prop (s : ∏ j, values j) : is_prop (compatible s).
   Proof.
     exact (prop_valued_pi_is_prop (λ j ↦ prop_valued_pi_is_prop (λ k ↦ prop_valued_pi_is_prop
@@ -164,7 +164,7 @@ Section LimitsOfSets.
       @Sig.pair _ compatible (λ j ↦ NaturalTransformation.component c j x)
         (λ j k f ↦ happly (NaturalTransformation.naturality c f) x)).
     refine '((tuple, λ j ↦ refl _), _). intros [g n].
-    apply (cone_morphism_eq F set_category_has_hom_sets). apply funext_equiv. intro x.
+    apply (cone_morphism_eq F set_category_has_hom_sets). refine '(funext_equiv _ _ _). intro x.
     apply (Equiv.inverse (subtype_eq_equiv compatible_is_prop _ _)). apply funext_equiv. intro j.
     exact (happly (n j) x)⁻¹%_eq.
   Defined.

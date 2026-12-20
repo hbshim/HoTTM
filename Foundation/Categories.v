@@ -1,40 +1,36 @@
 From HoTTM.Foundation Require Export Quiver.
 Local Open Scope eq_scope.
 
-Local Notation hom := IndexedQuiver.hom.
+Local Notation hom := QuiverH.Hom.
+Declare Scope category_scope.
+Delimit Scope category_scope with cat.
 
 (** Objects live in o and hom-types in h. The unit and associativity laws
     are specified equalities. Sethood of hom-types and further coherence
     can be required separately when a construction uses them. *)
 Prod Inductive Category := {
-    Obj :> Type;
-    Hom : EndoRelation Obj;
+  quiver :> Quiver;
   identity : ∏ (x:Obj), (Hom x x);
   compose : ∏ {x y z:Obj}, Hom y z → Hom x y → Hom x z;
   left_unit : ∏ {x y} (f : Hom x y), compose (identity y) f = f;
   right_unit : ∏ {x y} (f : Hom x y), compose f (identity x) = f;
   assoc : ∏ {a b c d} (h : Hom c d) (g : Hom b c)
-    (f : Hom a b), compose (compose h g) f = compose h (compose g f)
-  }.
+            (f : Hom a b), compose (compose h g) f = compose h (compose g f)
+}.
+Import Category (Obj, Hom).
 
-Theorem category_is_quiver: Category → IndexedQuiver.
-Proof.
-  intros C.
-  exact IndexedQuiver.literal
-          {| obj := Category.Obj C;
-            hom := Category.Hom C |}.
-Defined.
+Notation "'1'" := (Category.identity _) : category_scope.
+Notation "g ∘ f" := (Category.compose _ g f) : category_scope.
 
-Coercion category_is_quiver : Category >-> IndexedQuiver.
-Local Notation Hom := Category.Hom.
+Definition category_is_quiver : Category → QuiverH := Category.quiver.
 
 Prod Inductive Groupoid := {
-  category :> Category;
-  inverse : ∏ {a b : category}, Hom category a b → Hom category b a;
-  left_inverse : ∏ {a b} (f : Hom category a b),
-    Category.compose category (inverse f) f = Category.identity category a;
-  right_inverse : ∏ {a b} (f : Hom category a b),
-    Category.compose category f (inverse f) = Category.identity category b
+  category:> Category;
+  inverse: ∏ {a b: Obj}, (Hom a b) → (Hom b a);
+  left_inverse: ∏ {a b: Obj} (f: Hom a b),
+    (compose (inverse f) f) = (identity a);
+  right_inverse: ∏ {a b: Obj} (f: Hom a b),
+    (compose f (inverse f)) = (identity b)
 }.
 
 Prod Inductive Functor (C D : Category) := {
@@ -84,10 +80,11 @@ Prod Inductive CategoryCoherence (C : Category) := {
 
 Module Functoriality.
   Definition identity (C : Category) : Functor C C :=
-    @Functor.Build_Functor C C (QuiverMorphism.identity C) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+    @Functor.Build_Functor C C (id C) (λ _ _ f ↦ f) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
 
   Definition compose {E G H : Category} (K : Functor G H) (F : Functor E G) : Functor E H :=
-    @Functor.Build_Functor E H (QuiverMorphism.compose K F)
+    @Functor.Build_Functor E H (QuiverMorphism.map0 K ∘ QuiverMorphism.map0 F)
+      (λ _ _ f ↦ QuiverMorphism.map1 K (QuiverMorphism.map1 F f))
       (λ a ↦ ap (QuiverMorphism.map1 K) (Functor.identity F a) · Functor.identity K _)
       (λ a b c g f ↦ ap (QuiverMorphism.map1 K) (Functor.compose F g f) · Functor.compose K _ _).
 End Functoriality.
@@ -99,11 +96,19 @@ Definition opposite_category (C : Category) : Category :=
     (λ _ _ _ _ h g f ↦ (Category.assoc C f g h)⁻¹).
 
 Definition opposite_groupoid (G : Groupoid) : Groupoid :=
-  @Groupoid.Build_Groupoid (opposite_category G) (λ _ _ f ↦ Groupoid.inverse G f)
+  @Groupoid.Build_Groupoid
+    (Category.Obj (opposite_category G))
+    (Category.Hom (opposite_category G))
+    (Category.identity (opposite_category G))
+    (@Category.compose (opposite_category G))
+    (@Category.left_unit (opposite_category G))
+    (@Category.right_unit (opposite_category G))
+    (@Category.assoc (opposite_category G)) (λ _ _ f ↦ Groupoid.inverse G f)
     (λ _ _ f ↦ Groupoid.right_inverse G f) (λ _ _ f ↦ Groupoid.left_inverse G f).
 
 Definition opposite_functor {C D : Category} (F : Functor C D) : Functor (opposite_category C) (opposite_category D) :=
-  @Functor.Build_Functor (opposite_category C) (opposite_category D) (opposite_quiver_morphism F)
+  @Functor.Build_Functor (opposite_category C) (opposite_category D) (QuiverMorphism.map0 F)
+    (λ _ _ f ↦ QuiverMorphism.map1 F f)
     (Functor.identity F) (λ _ _ _ g f ↦ Functor.compose F f g).
 
 Definition induce_category {B : Type} (C : Category) (u : B → C) : Category :=
@@ -112,11 +117,18 @@ Definition induce_category {B : Type} (C : Category) (u : B → C) : Category :=
     (λ _ _ f ↦ Category.right_unit C f) (λ _ _ _ _ h g f ↦ Category.assoc C h g f).
 
 Definition induce_groupoid {B : Type} (G : Groupoid) (u : B → G) : Groupoid :=
-  @Groupoid.Build_Groupoid (induce_category G u) (λ _ _ f ↦ Groupoid.inverse G f)
+  @Groupoid.Build_Groupoid
+    (Category.Obj (induce_category G u))
+    (Category.Hom (induce_category G u))
+    (Category.identity (induce_category G u))
+    (@Category.compose (induce_category G u))
+    (@Category.left_unit (induce_category G u))
+    (@Category.right_unit (induce_category G u))
+    (@Category.assoc (induce_category G u)) (λ _ _ f ↦ Groupoid.inverse G f)
     (λ _ _ f ↦ Groupoid.left_inverse G f) (λ _ _ f ↦ Groupoid.right_inverse G f).
 
 Definition induce_functor {B : Type} (C : Category) (u : B → C) : Functor (induce_category C u) C :=
-  @Functor.Build_Functor (induce_category C u) C (induce_quiver_morphism C u) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+  @Functor.Build_Functor (induce_category C u) C u (λ _ _ f ↦ f) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
 
 (** These three comparisons express how the identity and composition
     witnesses of a functor respect the two unitors and the associator. *)

@@ -62,7 +62,7 @@ Process an import or another command in the current script and wait for Proof Ge
     (keymap-set coq-mode-map "C-c C-a i c" #'hottm-pg-insert-command)))
 ```
 
-After `From HoTTM Require Import Foundation.`, type `unfold ` and use `M-x hottm-pg-insert-name` to choose `IndexedQuiver.hom`. The result is `unfold IndexedQuiver.hom`. A prefix argument (`C-u`) offers full paths in sessions with the editor plugin. `C-g` cancels the minibuffer without editing.
+After `From HoTTM Require Import Foundation.`, type `unfold ` and use `M-x hottm-pg-insert-name` to choose `QuiverH.Hom`. The result is `unfold QuiverH.Hom`. A prefix argument (`C-u`) offers full paths in sessions with the editor plugin. `C-g` cancels the minibuffer without editing.
 
 The minibuffer, built-in completion and Corfu insert the spelling you select exactly once. Acceptance sends no query to Rocq and leaves the spelling alone even if a local binder or notation shadows it. You can insert names in tactic arguments, unfinished expressions and later unprocessed commands. You decide when to check or process the text.
 
@@ -77,7 +77,7 @@ The tactic command offers, for example, `trocq_path` with an argument hint. It i
 
 ### Completion at point
 
-Place point just before the final period in `unfold IndexedQuiver.ho.` and run `completion-at-point` (usually `M-TAB`). Choosing `IndexedQuiver.hom` gives `unfold IndexedQuiver.hom.`. In ordinary Rocq try a local hypothesis or a qualified name from an imported module. The field includes the qualifiers and the remaining identifier text after point. A dot immediately before point must begin a known qualification. Punctuation and text after the field stay in place. Use ordinary undo to reverse the edit.
+Place point just before the final period in `unfold QuiverH.Ho.` and run `completion-at-point` (usually `M-TAB`). Choosing `QuiverH.Hom` gives `unfold QuiverH.Hom.`. In ordinary Rocq try a local hypothesis or a qualified name from an imported module. The field includes the qualifiers and the remaining identifier text after point. A dot immediately before point must begin a known qualification. Punctuation and text after the field stay in place. Use ordinary undo to reverse the edit.
 
 Names use one table for the minibuffer and completion at point. The category is `hottm-pg-name`. Type and declaration information use the standard annotation and affixation metadata. No frontend package is required. Here is one optional configuration for Orderless, Corfu and on-demand information about the selected candidate.
 

@@ -6,13 +6,13 @@ Section Diagram.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).
   Local Notation V := QuiverMorphism.map0.
   Local Notation M := QuiverMorphism.map1.
-  Local Notation Hom := IndexedQuiver.hom.
+  Local Notation Hom := QuiverH.Hom.
 
   Definition object := ∑ h : H, ∑ e : E, Hom G (V U h) (V F e).
   Definition hom (x y : object) :=
     ∑ v : Hom H x.1 y.1, ∑ q : Hom E x.2.1 y.2.1,
       Cell.square G x.2.2 (M U v) (M F q) y.2.2.
-  Definition quiver : IndexedQuiver := IndexedQuiver.literal {| obj := object; hom := hom |}.
+  Definition quiver : QuiverH := QuiverH.literal {| Obj := object; Hom := hom |}.
 
   Definition identity (x : object) : hom x x :=
     (Category.identity H x.1,(Category.identity E x.2.1,
@@ -75,13 +75,20 @@ Section Laws.
       (λ a b c d h g f ↦ hom_eq F U _ _ _ _ (UnitAssoc.assoc laws a b c d h g f)).
 
   Definition groupoid_from_cells (laws : UnitAssoc F U) (inv : InverseLaws F U) : Groupoid :=
-    @Groupoid.Build_Groupoid (category_from_cells laws) (@inverse E H G F U)
+    @Groupoid.Build_Groupoid
+    (Category.Obj (category_from_cells laws))
+    (Category.Hom (category_from_cells laws))
+    (Category.identity (category_from_cells laws))
+    (@Category.compose (category_from_cells laws))
+    (@Category.left_unit (category_from_cells laws))
+    (@Category.right_unit (category_from_cells laws))
+    (@Category.assoc (category_from_cells laws)) (@inverse E H G F U)
       (λ x y f ↦ hom_eq F U _ _ _ _ (InverseLaws.left_inverse inv x y f))
       (λ x y f ↦ hom_eq F U _ _ _ _ (InverseLaws.right_inverse inv x y f)).
 
   (** Set-valued target homs supply every comparison. *)
   Section OrdinaryTarget.
-    Context (locally_set : ∏ (a b : G) (f g : IndexedQuiver.hom G a b) (p q : f = g), p = q).
+    Context (locally_set : ∏ (a b : G) (f g : QuiverH.Hom G a b) (p q : f = g), p = q).
     Definition ordinary_cells : UnitAssoc F U :=
       UnitAssoc.literal {| left_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
          right_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
@@ -118,13 +125,13 @@ Proof. ua. exact (pullback_universal f u). Defined.
 
 Module IsoCommaCone.
   Section Cones.
-    Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (K : IndexedQuiver).
+    Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (K : QuiverH).
     Local Notation obj := QuiverMorphism.map0.
     Local Notation mor := QuiverMorphism.map1.
 
     Definition cone := ∑ h : QuiverMorphism K H, ∑ e : QuiverMorphism K E,
-      ∑ θ : ∏ a : K, IndexedQuiver.hom G (obj U (obj h a)) (obj F (obj e a)),
-        ∏ (a b : K) (k : IndexedQuiver.hom K a b),
+      ∑ θ : ∏ a : K, QuiverH.Hom G (obj U (obj h a)) (obj F (obj e a)),
+        ∏ (a b : K) (k : QuiverH.Hom K a b),
           Cell.square G (θ a) (mor U (mor h k)) (mor F (mor e k)) (θ b).
 
     Definition assemble (c : cone) : QuiverMorphism K (IsoComma.quiver F U) :=
@@ -141,7 +148,7 @@ Module IsoCommaCone.
       equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _ evaluate assemble _ _).
       - intros [o k]. revert k. revert o.
         refine '(equiv_rect (equiv_inverse (@maps_to_total_relation K H E
-          (λ h e ↦ IndexedQuiver.hom G (obj U h) (obj F e)))) _ _).
+          (λ h e ↦ QuiverH.Hom G (obj U h) (obj F e)))) _ _).
         intros [h [e θ]] k.
         refine '(ap (λ m ↦ @QuiverMorphism.Build_QuiverMorphism K (IsoComma.quiver F U)
           (λ a ↦ (h a,(e a,θ a))) m) _).
@@ -174,9 +181,13 @@ Module IsoCommaFunctor.
     Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (laws : IsoComma.UnitAssoc.UnitAssoc F U).
     Local Notation L := (@IsoComma.category_from_cells E H G F U laws).
     Definition left : Functor L H :=
-      @Functor.Build_Functor L H (IsoComma.to_left F U) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+      @Functor.Build_Functor L H (QuiverMorphism.map0 (IsoComma.to_left F U))
+        (λ _ _ f ↦ QuiverMorphism.map1 (IsoComma.to_left F U) f)
+        (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
     Definition right : Functor L E :=
-      @Functor.Build_Functor L E (IsoComma.to_right F U) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+      @Functor.Build_Functor L E (QuiverMorphism.map0 (IsoComma.to_right F U))
+        (λ _ _ f ↦ QuiverMorphism.map1 (IsoComma.to_right F U) f)
+        (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
     Definition comparison : NaturalTransformation (Functoriality.compose U left) (Functoriality.compose F right) :=
       @NaturalTransformation.Build_NaturalTransformation _ _ (Functoriality.compose U left) (Functoriality.compose F right)
         (λ x ↦ x.2.2) (λ x y m ↦ m.2.2).
@@ -207,7 +218,7 @@ Definition equality_pullback_quiver {E H G : Type} (f : E → G) (u : H → G) :
   equality_quiver (Pullback.object f u) = @IsoComma.quiver (EqGrpd E) (EqGrpd H) (EqGrpd G)
        (equality_functor f) (equality_functor u).
 Proof.
-  refine '(ap (@IndexedQuiver.Build_IndexedQuiver (Pullback.object f u)) _).
+  refine '(ap (@QuiverH.Build_QuiverH (Pullback.object f u)) _).
   apply (funext_equiv _ _). intro a. apply (funext_equiv _ _). intro b.
   exact (ua (equality_pullback_hom f u a b)).
 Defined.

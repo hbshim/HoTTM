@@ -6,15 +6,14 @@ From HoTTM.Mathematics Require Import TruncatedTypes.
 
 Section Yoneda.
   Context (C : Category) (sets : has_hom_sets C).
-  Local Notation Hom := (IndexedQuiver.hom C).
+  Local Notation Hom := (QuiverH.Hom C).
 
   Definition covariant_hom (r : C) : Functor C set_category.
   Proof.
     refine '(@Functor.Build_Functor C set_category
-      (@QuiverMorphism.Build_QuiverMorphism C set_category
-        (λ x ↦ TruncatedType.Build_TruncatedType (trunc_index_S (trunc_index_S minus_two)) (Hom r x)
+      (λ x ↦ TruncatedType.Build_TruncatedType (trunc_index_S (trunc_index_S minus_two)) (Hom r x)
           (λ f g ↦ equality_is_contractible_of_prop (sets r x f g)))
-        (λ x y f ↦ Category.compose C f)) _ _).
+        (λ x y f ↦ Category.compose C f) _ _).
     - intro x. exact (funext_equiv _ _ (Category.left_unit C)).
     - intros x y z g f. exact (funext_equiv _ _ (Category.assoc C g f)).
   Defined.
@@ -26,7 +25,7 @@ Section Yoneda.
   Proof.
     refine '(@NaturalTransformation.Build_NaturalTransformation _ _ (covariant_hom r) F
       (λ x (k : Hom r x) ↦ QuiverMorphism.map1 F k a) _).
-    intros x y f. apply funext_equiv. intro k. exact (happly (Functor.compose F f k) a)⁻¹%_eq.
+    intros x y f. refine '(funext_equiv _ _ _). intro k. exact (happly (Functor.compose F f k) a)⁻¹%_eq.
   Defined.
 
   (** Naturality at k : r → x recovers the value on k from the value on 1_r. *)
@@ -35,7 +34,7 @@ Section Yoneda.
     equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ a : NaturalTransformation (covariant_hom r) F ↦
       NaturalTransformation.component a r (Category.identity C r);
       inverse := yoneda_extension |}.
-    - intro a. apply (transformation_ext set_category_has_hom_sets). intro x. apply funext_equiv. intro k.
+    - intro a. apply (transformation_ext set_category_has_hom_sets). intro x. refine '(funext_equiv _ _ _). intro k.
       exact ((ap (NaturalTransformation.component a x) (Category.right_unit C k))⁻¹ ·
              (happly (NaturalTransformation.naturality a k) (Category.identity C r))⁻¹)%_eq.
     - intro a. exact (happly (Functor.identity F r) a).
@@ -50,13 +49,13 @@ Definition yoneda_natural_in_functor {C : Category} (sets : has_hom_sets C) (r :
   yoneda C sets r G (Transformation.compose b a) =
   NaturalTransformation.component b r (yoneda C sets r F a) := refl _.
 
-Definition hom_precompose {C : Category} (sets : has_hom_sets C) {r s : C} (f : IndexedQuiver.hom C r s) :
+Definition hom_precompose {C : Category} (sets : has_hom_sets C) {r s : C} (f : QuiverH.Hom C r s) :
   NaturalTransformation (covariant_hom C sets s) (covariant_hom C sets r) :=
   yoneda_extension C sets s (covariant_hom C sets r) f.
 
 Theorem yoneda_natural_in_object {C : Category} (sets : has_hom_sets C) {r s : C}
   (F : Functor C set_category) (a : NaturalTransformation (covariant_hom C sets r) F)
-  (f : IndexedQuiver.hom C r s) :
+  (f : QuiverH.Hom C r s) :
   yoneda C sets s F (Transformation.compose a (hom_precompose sets f)) =
   QuiverMorphism.map1 F f (yoneda C sets r F a).
 Proof.
@@ -68,12 +67,11 @@ Defined.
 Definition covariant_yoneda_embedding (C : Category) (sets : has_hom_sets C) :
   Functor (opposite_category C) (functor_category C set_category set_category_has_hom_sets).
 Proof.
-  refine '(@Functor.Build_Functor _ _
-    (@QuiverMorphism.Build_QuiverMorphism (opposite_category C) (functor_category C set_category set_category_has_hom_sets)
-      (covariant_hom C sets) (λ r s f ↦ hom_precompose sets f)) _ _).
-  - intro r. apply (transformation_ext set_category_has_hom_sets). intro x. apply funext_equiv.
+  refine '(@Functor.Build_Functor (opposite_category C) (functor_category C set_category set_category_has_hom_sets)
+    (covariant_hom C sets) (λ r s f ↦ hom_precompose sets f) _ _).
+  - intro r. refine '(transformation_ext set_category_has_hom_sets _ _ _). intro x. refine '(funext_equiv _ _ _).
     intro k. exact (Category.right_unit C k).
-  - intros r s t g f. apply (transformation_ext set_category_has_hom_sets). intro x. apply funext_equiv.
+  - intros r s t g f. refine '(transformation_ext set_category_has_hom_sets _ _ _). intro x. refine '(funext_equiv _ _ _).
     intro k. exact (Category.assoc C k f g)⁻¹%_eq.
 Defined.
 
@@ -95,7 +93,7 @@ Definition yoneda_embedding (C : Category) (sets : has_hom_sets C) : Functor C (
 Proof.
   pose (Y := covariant_yoneda_embedding (opposite_category C) (λ x y ↦ sets y x)).
   exact (@Functor.Build_Functor C (presheaf_category C)
-    (@QuiverMorphism.Build_QuiverMorphism C (presheaf_category C) (QuiverMorphism.map0 Y) (λ x y f ↦ QuiverMorphism.map1 Y f))
+    (QuiverMorphism.map0 Y) (λ x y f ↦ QuiverMorphism.map1 Y f)
     (Functor.identity Y) (λ a b c g f ↦ Functor.compose Y g f)).
 Defined.
 
@@ -107,7 +105,7 @@ Definition yoneda_fully_faithful (C : Category) (sets : has_hom_sets C) : fully_
 Prod Inductive UniversalElement {C : Category} (F : Functor C set_category) := {
   obj : C;
   element : TruncatedType.carrier (QuiverMorphism.map0 F obj);
-  witness : ∏ x : C, is_equiv (λ f : IndexedQuiver.hom C obj x ↦ QuiverMorphism.map1 F f element)
+  witness : ∏ x : C, is_equiv (λ f : QuiverH.Hom C obj x ↦ QuiverMorphism.map1 F f element)
 }.
 
 Definition representation_of_universal_element {C : Category} (sets : has_hom_sets C)

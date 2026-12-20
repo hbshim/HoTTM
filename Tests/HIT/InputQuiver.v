@@ -3,31 +3,31 @@ From HoTTM.Infra Require Import TrocqHITTranslation.
 Section Incidence.
   Universes o a h m.
   Constraint o <= h, a <= h.
-  Context (D : Quiver@{o a}).
+  Context (D : QuiverM@{o a}).
   Local Notation G := (FreeEqGrpd@{o a h} D).
   Local Notation i := (@FreeEqGrpd.obj@{o a h} D).
 
-  Definition object_of_quiver (x : D) : Quiver.obj D := x.
-  Example domain_inferred (a : Quiver.arrow D) : Quiver.dom a = @Quiver.dom D a := refl _.
-  Example codomain_inferred (a : Quiver.arrow D) : Quiver.cod a = @Quiver.cod D a := refl _.
-  Example coerced_morphism (a : Quiver.arrow D) : Quiver.dom a = Quiver.cod a :> G := FreeEqGrpd.mor a.
-  Definition object_coercion (x : Quiver.obj D) : G := x.
+  Definition object_of_quiver (x : D) : QuiverM.Obj D := x.
+  Example domain_inferred (a : QuiverM.Mor D) : QuiverM.dom a = @QuiverM.dom D a := refl _.
+  Example codomain_inferred (a : QuiverM.Mor D) : QuiverM.cod a = @QuiverM.cod D a := refl _.
+  Example coerced_morphism (a : QuiverM.Mor D) : QuiverM.dom a = QuiverM.cod a :> G := FreeEqGrpd.mor a.
+  Definition object_coercion (x : QuiverM.Obj D) : G := x.
   Example coercion_computes x : object_coercion x = i x := refl _.
-  Definition realized_arrow (a : Quiver.arrow D) : i (Quiver.dom a) = i (Quiver.cod a) :=
+  Definition realized_arrow (a : QuiverM.Mor D) : i (QuiverM.dom a) = i (QuiverM.cod a) :=
     @FreeEqGrpd.mor D a.
   Context (P : G → Type@{m}) (on_obj : ∏ x, P (i x))
-    (on_mor : ∏ a, transport P (realized_arrow a) (on_obj (Quiver.dom a)) =
-      on_obj (Quiver.cod a)).
+    (on_mor : ∏ a, transport P (realized_arrow a) (on_obj (QuiverM.dom a)) =
+      on_obj (QuiverM.cod a)).
   Example computes_obj x : FreeEqGrpd_rect P on_obj on_mor (i x) = on_obj x := refl _.
   Example computes_mor a :
     apd (FreeEqGrpd_rect P on_obj on_mor) (realized_arrow a) = on_mor a :=
     FreeEqGrpd_compt1 P on_obj on_mor a.
 End Incidence.
 
-Definition interval_quiver : Quiver@{Set Set} :=
-  Quiver.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
-Example interval_dom : @Quiver.dom interval_quiver One.pt = Two.zero := refl _.
-Example interval_cod : @Quiver.cod interval_quiver One.pt = Two.one := refl _.
+Definition interval_quiver : QuiverM@{Set Set} :=
+  QuiverM.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
+Example interval_dom : @QuiverM.dom interval_quiver One.pt = Two.zero := refl _.
+Example interval_cod : @QuiverM.cod interval_quiver One.pt = Two.one := refl _.
 
 Higher Inductive WitnessPaths (A : Type) (R : EndoRelation A) := {
   { obj : A → WitnessPaths A R };

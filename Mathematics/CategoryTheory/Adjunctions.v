@@ -5,20 +5,20 @@ From HoTTM Require Export Foundation.
 (** A universal arrow u from x to G represents maps x → Gd by composition
     with u. Contractibility of each factorization includes its equation. *)
 Definition is_universal_arrow {C D : Category} (G : Functor D C) {x : C} {r : D}
-  (u : IndexedQuiver.hom C x (QuiverMorphism.map0 G r)) :=
-  ∏ d : D, is_equiv (λ f : IndexedQuiver.hom D r d ↦ Category.compose C (QuiverMorphism.map1 G f) u).
+  (u : QuiverH.Hom C x (QuiverMorphism.map0 G r)) :=
+  ∏ d : D, is_equiv (λ f : QuiverH.Hom D r d ↦ Category.compose C (QuiverMorphism.map1 G f) u).
 
 Definition universal_factorization {C D : Category} (G : Functor D C) {x : C} {r : D}
-  (u : IndexedQuiver.hom C x (QuiverMorphism.map0 G r)) (h : is_universal_arrow G u)
-  (d : D) (v : IndexedQuiver.hom C x (QuiverMorphism.map0 G d)) :
-  is_contractible (∑ f : IndexedQuiver.hom D r d, Category.compose C (QuiverMorphism.map1 G f) u = v) :=
+  (u : QuiverH.Hom C x (QuiverMorphism.map0 G r)) (h : is_universal_arrow G u)
+  (d : D) (v : QuiverH.Hom C x (QuiverMorphism.map0 G d)) :
+  is_contractible (∑ f : QuiverH.Hom D r d, Category.compose C (QuiverMorphism.map1 G f) u = v) :=
   contractible_fiber (equiv_sigma_isequiv _ _ (_, h d)) v.
 
 Prod Inductive Adjunction {C D : Category} (F : Functor C D) (G : Functor D C) := {
-  transpose : ∏ (x : C) (y : D), IndexedQuiver.hom D (QuiverMorphism.map0 F x) y ≃ IndexedQuiver.hom C x (QuiverMorphism.map0 G y);
-  natural_in_source {w x : C} {y : D} (f : IndexedQuiver.hom C w x) (g : IndexedQuiver.hom D (QuiverMorphism.map0 F x) y) :
+  transpose : ∏ (x : C) (y : D), QuiverH.Hom D (QuiverMorphism.map0 F x) y ≃ QuiverH.Hom C x (QuiverMorphism.map0 G y);
+  natural_in_source {w x : C} {y : D} (f : QuiverH.Hom C w x) (g : QuiverH.Hom D (QuiverMorphism.map0 F x) y) :
     transpose w y (Category.compose D g (QuiverMorphism.map1 F f)) = Category.compose C (transpose x y g) f;
-  natural_in_target {x : C} {y z : D} (g : IndexedQuiver.hom D (QuiverMorphism.map0 F x) y) (h : IndexedQuiver.hom D y z) :
+  natural_in_target {x : C} {y z : D} (g : QuiverH.Hom D (QuiverMorphism.map0 F x) y) (h : QuiverH.Hom D y z) :
     transpose x z (Category.compose D h g) = Category.compose C (QuiverMorphism.map1 G h) (transpose x y g)
 }.
 
@@ -29,13 +29,13 @@ Section UnitAndCounit.
   Definition adjunction_unit_component (x : C) := T x _ (Category.identity D (QuiverMorphism.map0 F x)).
   Definition adjunction_counit_component (y : D) := Equiv.inverse (T _ y) (Category.identity C (QuiverMorphism.map0 G y)).
 
-  Theorem transpose_by_unit {x : C} {y : D} (h : IndexedQuiver.hom D (QuiverMorphism.map0 F x) y) :
+  Theorem transpose_by_unit {x : C} {y : D} (h : QuiverH.Hom D (QuiverMorphism.map0 F x) y) :
     T x y h = Category.compose C (QuiverMorphism.map1 G h) (adjunction_unit_component x).
   Proof.
     exact ((ap (T x y) (Category.right_unit D h))⁻¹ · Adjunction.natural_in_target a _ h)%_eq.
   Defined.
 
-  Theorem inverse_transpose_by_counit {x : C} {y : D} (f : IndexedQuiver.hom C x (QuiverMorphism.map0 G y)) :
+  Theorem inverse_transpose_by_counit {x : C} {y : D} (f : QuiverH.Hom C x (QuiverMorphism.map0 G y)) :
     Equiv.inverse (T x y) f = Category.compose D (adjunction_counit_component y) (QuiverMorphism.map1 F f).
   Proof.
     apply (equiv_injective (T x y)).
@@ -55,7 +55,7 @@ Section UnitAndCounit.
   Definition adjunction_counit : NaturalTransformation (Functoriality.compose F G) (Functoriality.identity D).
   Proof.
     refine '(@NaturalTransformation.Build_NaturalTransformation D D (Functoriality.compose F G) (Functoriality.identity D) adjunction_counit_component _).
-    intros y z h. apply (equiv_injective (T _ _)).
+    intros y z h. apply (equiv_injective (T (QuiverMorphism.map0 G y) z)).
     exact (Adjunction.natural_in_target a (adjunction_counit_component y) h ·
       ap (Category.compose C (QuiverMorphism.map1 G h)) (Equiv.counit (T _ y) _) · Category.right_unit C _ ·
       (Category.left_unit C _)⁻¹ · (ap (λ k ↦ Category.compose C k (QuiverMorphism.map1 G h)) (Equiv.counit (T _ z) _))⁻¹ ·

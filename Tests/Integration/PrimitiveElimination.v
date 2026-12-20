@@ -61,7 +61,7 @@ Proof.
   - intros k ih. exact (ap Nat.succ ih).
 Defined.
 
-Goal ∏ (D : Quiver) (x : FreeEqGrpd D), Quiver.obj D.
+Goal ∏ (D : QuiverM) (x : FreeEqGrpd D), QuiverM.Obj D.
   intros D x. Fail destruct x.
 Abort.
 

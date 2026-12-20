@@ -99,7 +99,8 @@ let construct loc marker (record : Structures.Structure.t) params fields =
   in
   let path = Nametab.path_of_global (GlobRef.ConstructRef (record.name, 1)) in
   let ctor = Libnames.qualid_of_path ?loc:marker.CAst.loc path in
-  CAst.make ~loc (CAppExpl ((ctor, None), params @ List.map argument record.projections))
+  let stored = List.filter (fun p -> p.Structures.Structure.proj_true) record.projections in
+  CAst.make ~loc (CAppExpl ((ctor, None), params @ List.map argument stored))
 
 let explicit_application args marker () _ loc =
   let ordinary () = CAst.make ~loc (CAppExpl ((marker, None), args)) in

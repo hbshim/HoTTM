@@ -5,11 +5,11 @@ Local Open Scope eq_scope.
     chosen vertices. Its associator lies over the specified base associator. *)
 Prod Inductive DisplayedComposition
   (C : Category) {I : Type} (V : I → C) := {
-  hom {a b : I} (f : IndexedQuiver.hom C (V a) (V b)) : Type;
-  compose : ∏ {a b c : I} {g : IndexedQuiver.hom C (V b) (V c)} {f : IndexedQuiver.hom C (V a) (V b)},
+  hom {a b : I} (f : QuiverH.Hom C (V a) (V b)) : Type;
+  compose : ∏ {a b c : I} {g : QuiverH.Hom C (V b) (V c)} {f : QuiverH.Hom C (V a) (V b)},
     @hom b c g → @hom a b f → @hom a c (Category.compose C g f);
-  assoc : ∏ {a b c d : I} {h : IndexedQuiver.hom C (V c) (V d)}
-    {g : IndexedQuiver.hom C (V b) (V c)} {f : IndexedQuiver.hom C (V a) (V b)}
+  assoc : ∏ {a b c d : I} {h : QuiverH.Hom C (V c) (V d)}
+    {g : QuiverH.Hom C (V b) (V c)} {f : QuiverH.Hom C (V a) (V b)}
     (w : @hom c d h) (v : @hom b c g) (u : @hom a b f),
     ProjectionLift.coordinate_type (@hom a d) (Category.assoc C h g f)
       (compose (compose w v) u) (compose w (compose v u))
@@ -18,7 +18,7 @@ Prod Inductive DisplayedComposition
 Module DisplayedCell.
   Section Cells.
     Context {C : Category} {I : Type} {V : I → C} (D : DisplayedComposition C V).
-    Local Notation Hom := (IndexedQuiver.hom C).
+    Local Notation Hom := (QuiverH.Hom C).
     Local Notation comp := (Category.compose C).
     Local Notation over := (DisplayedComposition.hom D).
     Local Notation mult := (DisplayedComposition.compose D).
@@ -91,9 +91,9 @@ Module DisplayedCell.
 End DisplayedCell.
 
 Definition projection_composition@{i j k | i <= k, j <= k} {A : Type@{i}} (B : A → Type@{j}) :
-  @DisplayedComposition@{k j k i i} (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B).
+  @DisplayedComposition@{k k k j k} (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B).
 Proof.
-  refine '(@DisplayedComposition.Build_DisplayedComposition@{k j k i i} (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B)
+  refine '(@DisplayedComposition.Build_DisplayedComposition@{k k k j k} (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B)
     (λ a b p ↦ ProjectionLift.coordinate_type@{i j k j} B p a.2 b.2)
     (λ a b c g f v u ↦ Sig.lift_concat@{k k} u v) _).
   intros [a x] [b y] [c z] [d t] h g f. cbn in f,g,h.
@@ -107,7 +107,7 @@ Section Functor.
   Context {C D : Category} (F : Functor C D) (coh : FunctorCoherence F).
   Local Notation M := (QuiverMorphism.map1 F).
   Local Notation V := (QuiverMorphism.map0 F).
-  Local Notation K := (IndexedQuiver.hom D).
+  Local Notation K := (QuiverH.Hom D).
   Definition left_unit {a b : C} {f : K (V a) (V b)} (u : @Lift.arrow C D F a b f) :
     Sig.lift (@Lift.arrow C D F a b) (Category.left_unit D f) (Lift.compose F (Lift.identity F b) u) u.
   Proof.
@@ -157,23 +157,23 @@ Section Functor.
 End Functor.
 End LiftLaw.
 
-Definition canonical_lift {E G : IndexedQuiver} (F : QuiverMorphism E G) {a b : E} (q : IndexedQuiver.hom E a b) :
+Definition canonical_lift {E G : QuiverH} (F : QuiverMorphism E G) {a b : E} (q : QuiverH.Hom E a b) :
   @Lift.arrow E G F a b (QuiverMorphism.map1 F q) :=
   {| Fiber.point := q; Fiber.eq := refl (QuiverMorphism.map1 F q) |}.
 
 Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) := {
-  left : ∏ (a b : E) (q : IndexedQuiver.hom E a b),
+  left : ∏ (a b : E) (q : QuiverH.Hom E a b),
     ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E q) · Functor.identity F a =
     Fiber.eq (Lift.compose F (@Lift.inverse E G F a b _ (canonical_lift F q)) (canonical_lift F q)) ·
       Groupoid.left_inverse G (QuiverMorphism.map1 F q);
-  right : ∏ (a b : E) (q : IndexedQuiver.hom E a b),
+  right : ∏ (a b : E) (q : QuiverH.Hom E a b),
     ap (QuiverMorphism.map1 F) (Groupoid.right_inverse E q) · Functor.identity F b =
     Fiber.eq (Lift.compose F (canonical_lift F q) (@Lift.inverse E G F a b _ (canonical_lift F q))) ·
       Groupoid.right_inverse G (QuiverMorphism.map1 F q)
 }.
 
 Definition relative_left_inverse {E G : Groupoid} (F : Functor E G) (coh : InverseCoherence F) {a b : E}
-  {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)} (u : @Lift.arrow E G F a b p) :
+  {p : QuiverH.Hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)} (u : @Lift.arrow E G F a b p) :
   transport (@Lift.arrow E G F a a) (Groupoid.left_inverse G p) (Lift.compose F (@Lift.inverse E G F a b p u) u)
     = Lift.identity F a.
 Proof.
@@ -182,7 +182,7 @@ Proof.
   exact (Groupoid.left_inverse E q, InverseCoherence.left coh a b q).
 Defined.
 Definition relative_right_inverse {E G : Groupoid} (F : Functor E G) (coh : InverseCoherence F) {a b : E}
-  {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)} (u : @Lift.arrow E G F a b p) :
+  {p : QuiverH.Hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)} (u : @Lift.arrow E G F a b p) :
   transport (@Lift.arrow E G F b b) (Groupoid.right_inverse G p) (Lift.compose F u (@Lift.inverse E G F a b p u))
     = Lift.identity F b.
 Proof.
@@ -227,10 +227,10 @@ Module DiagramLift.
   Defined.
 
   Definition square {E G : Category} (F : Functor E G) {a b c d : E}
-    {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)}
-    {r : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F c)}
-    {s : IndexedQuiver.hom G (QuiverMorphism.map0 F b) (QuiverMorphism.map0 F d)}
-    {t : IndexedQuiver.hom G (QuiverMorphism.map0 F c) (QuiverMorphism.map0 F d)}
+    {p : QuiverH.Hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)}
+    {r : QuiverH.Hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F c)}
+    {s : QuiverH.Hom G (QuiverMorphism.map0 F b) (QuiverMorphism.map0 F d)}
+    {t : QuiverH.Hom G (QuiverMorphism.map0 F c) (QuiverMorphism.map0 F d)}
     (base : Cell.square G p r s t)
     (P : @Lift.arrow E G F a b p) (R : @Lift.arrow E G F a c r)
     (S : @Lift.arrow E G F b d s) (T : @Lift.arrow E G F c d t) :=
@@ -238,10 +238,10 @@ Module DiagramLift.
       (Fiber.eq (Lift.compose F T R))) base.
 
   Definition square_coordinate {E G : Category} (F : Functor E G) {a b c d : E}
-    {p : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)}
-    {r : IndexedQuiver.hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F c)}
-    {s : IndexedQuiver.hom G (QuiverMorphism.map0 F b) (QuiverMorphism.map0 F d)}
-    {t : IndexedQuiver.hom G (QuiverMorphism.map0 F c) (QuiverMorphism.map0 F d)}
+    {p : QuiverH.Hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)}
+    {r : QuiverH.Hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F c)}
+    {s : QuiverH.Hom G (QuiverMorphism.map0 F b) (QuiverMorphism.map0 F d)}
+    {t : QuiverH.Hom G (QuiverMorphism.map0 F c) (QuiverMorphism.map0 F d)}
     (base : Cell.square G p r s t)
     (P : @Lift.arrow E G F a b p) (R : @Lift.arrow E G F a c r)
     (S : @Lift.arrow E G F b d s) (T : @Lift.arrow E G F c d t) :
@@ -254,7 +254,7 @@ Module DiagramLift.
   Section Cube.
     Context {E G : Category} (F : Functor E G) (coh : FunctorCoherence F).
     Local Notation V := (QuiverMorphism.map0 F).
-    Local Notation Hom := (IndexedQuiver.hom G).
+    Local Notation Hom := (QuiverH.Hom G).
     Context {a b c d e f g h : E}
         {i00 : Hom (V a) (V b)} {i10 : Hom (V c) (V d)} {i01 : Hom (V e) (V f)} {i11 : Hom (V g) (V h)}
         {j00 : Hom (V a) (V c)} {j10 : Hom (V b) (V d)} {j01 : Hom (V e) (V g)} {j11 : Hom (V f) (V h)}

@@ -239,9 +239,9 @@ Importing `Foundation` makes the quiver-aware `elim` available. Reopening `Natur
 Module QuiverImports.
 Import HoTTM.Foundation.NaturalNumber.
 Section WithNaturalNumberReopened.
-  Context (D : Quiver) (P : FreeEqGrpd D → Type)
+  Context (D : QuiverM) (P : FreeEqGrpd D → Type)
           (v : ∏ x : D, P (FreeEqGrpd.obj x))
-          (e : ∏ a : Quiver.arrow D, Sig.lift P (FreeEqGrpd.mor a) (v (Quiver.dom a)) (v (Quiver.cod a))).
+          (e : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (v (QuiverM.dom a)) (v (QuiverM.cod a))).
   Definition interpret (z : FreeEqGrpd D) : P z.
   Proof. Fail elim z. exact (FreeEqGrpd_rect P v e z). Defined.
 End WithNaturalNumberReopened.
@@ -250,21 +250,21 @@ End QuiverImports.
 
 ```rocq
 Module QuiverExamples.
-Definition edge_quiver : Quiver :=
-  Quiver.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
+Definition edge_quiver : QuiverM :=
+  QuiverM.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
 Definition endpoint (b : Two) : FreeEqGrpd edge_quiver := @FreeEqGrpd.obj edge_quiver b.
 Definition crossing : endpoint Two.zero = endpoint Two.one :=
   @FreeEqGrpd.mor edge_quiver One.pt.
 
 Section Interpret.
-  Context (D : Quiver) (Y : Type) (k : D → Y)
-          (w : ∏ a, k (Quiver.dom a) = k (Quiver.cod a)).
+  Context (D : QuiverM) (Y : Type) (k : D → Y)
+          (w : ∏ a, k (QuiverM.dom a) = k (QuiverM.cod a)).
   Definition realize := FreeEqGrpd_rec (𝒢 := D) Y k w.
   Example on_vertices (x : D) : realize (FreeEqGrpd.obj x) = k x := refl _.
-  Example on_edges (a : Quiver.arrow D) : ap realize (FreeEqGrpd.mor a) = w a :=
+  Example on_edges (a : QuiverM.Mor D) : ap realize (FreeEqGrpd.mor a) = w a :=
     FreeEqGrpd_comp1 (𝒢 := D) Y k w a.
   Definition realize_family (P : FreeEqGrpd D → Type) (s : ∏ x : D, P (FreeEqGrpd.obj x))
-    (t : ∏ a : Quiver.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Quiver.dom a)) (s (Quiver.cod a)))
+    (t : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
     (z : FreeEqGrpd D) : P z.
   Proof. elim z. exact s. exact t. Defined.
 End Interpret.
@@ -601,6 +601,8 @@ The present command takes a single carrier, externally indexed point data and ge
 
 ### Ordinary and univalent categories
 
+A [structure coercion](derive-predicates.md#inheriting-a-structure) in `Prod Inductive` inherits the parent fields by default. For example, the constructor for a functor takes its object map, arrow map and two preservation laws. The projection `Functor.quiver_morphism` reconstructs the underlying quiver morphism.
+
 An indexed quiver supplies an object type and a family of morphism types. `Category` adds identities, composition, and their laws. To work with ordinary categories, `has_hom_sets C` expresses that equalities between parallel morphisms are propositions. For objects to be identified by their isomorphisms requires a separate hypothesis, `categorically_univalent C`. Its comparison sends the reflexive equality to the identity isomorphism. In a univalent category with hom-sets each object equality is a set. Automorphisms can still be distinct. [Foundational interface](../Foundation/Category.v) · [Functor categories and sets](../Mathematics/CategoryTheory/FunctorCategories.v)
 
 The Yoneda equivalence evaluates a transformation at an identity. Its inverse sends an element to all its functorial images. Applied in the opposite category this gives the fully faithful embedding into presheaves. Taking the image on objects constructs a univalent category with a fully faithful, essentially surjective inclusion of the original category. Its object universe can grow. [Representability](../Mathematics/CategoryTheory/Representability.v) · [Univalent completion](../Mathematics/CategoryTheory/UnivalentCompletion.v)
@@ -675,7 +677,7 @@ Section Evaluate.
   Definition post {X Y : SetObject} (f : arrow X Y) : arrow (power X) (power Y) :=
     λ u ↦ (f ∘ u)%_function.
   Definition powers : Functor sets sets :=
-    @Functor.Build_Functor sets sets (@QuiverMorphism.Build_QuiverMorphism sets sets power (@post))
+    @Functor.Build_Functor sets sets power (@post)
       (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
   Definition evaluation : NaturalTransformation powers (Functoriality.identity sets) :=
     @NaturalTransformation.Build_NaturalTransformation sets sets powers (Functoriality.identity sets)

@@ -37,7 +37,7 @@ Section Completion.
 
   Definition completion_inclusion : Functor C rezk_completion :=
     @Functor.Build_Functor C rezk_completion
-      (@QuiverMorphism.Build_QuiverMorphism C rezk_completion (corestrict_image (QuiverMorphism.map0 Y)) (λ x y f ↦ QuiverMorphism.map1 Y f))
+      (corestrict_image (QuiverMorphism.map0 Y)) (λ x y f ↦ QuiverMorphism.map1 Y f)
       (Functor.identity Y) (λ x y z g f ↦ Functor.compose Y g f).
 
   Definition completion_has_hom_sets : has_hom_sets rezk_completion :=

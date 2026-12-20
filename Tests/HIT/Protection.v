@@ -6,7 +6,7 @@ Fail Check FreeEqGrpdRel.FreeEqGrpdRel_ind.
 
 (* Both the primitive and its transparent derived carriers deny direct
    matching. The proposed branches have valid types inside the owner. *)
-Fail Definition raw {D : Quiver} (x : FreeEqGrpd D) : Quiver.obj D :=
+Fail Definition raw {D : QuiverM} (x : FreeEqGrpd D) : QuiverM.Obj D :=
   match x with FreeEqGrpd.obj v => v end.
 Fail Definition discriminate_interval (x : Interval) : Two :=
   match x with FreeEqGrpd.obj v =>
@@ -18,8 +18,8 @@ Fail Definition discriminate_interval (x : Interval) : Two :=
 Fail Scheme unguarded := Induction for FreeEqGrpd Sort Type.
 Fail Check FreeEqGrpd.FreeEqGrpd_case.
 Fail Check FreeEqGrpd.FreeEqGrpd_sind.
-Fail Definition point_only {D : Quiver} (g : FreeEqGrpd D) : Quiver.obj D :=
-  @FreeEqGrpd_rect D (λ _ ↦ Quiver.obj D) (λ x ↦ x) g.
+Fail Definition point_only {D : QuiverM} (g : FreeEqGrpd D) : QuiverM.Obj D :=
+  @FreeEqGrpd_rect D (λ _ ↦ QuiverM.Obj D) (λ x ↦ x) g.
 
 Section Interval1758.
   Context (P : Interval → Type) (a : P i0) (b : P i1)

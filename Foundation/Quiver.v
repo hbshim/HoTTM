@@ -58,47 +58,49 @@ Defined.
 
 (** * Quivers *)
 
-Prod Inductive Quiver :=
-  make {   obj:>Type;
-         arrow: Type;
-           dom: arrow → obj;
-           cod: arrow → obj }.
+Prod Inductive QuiverM :=
+  make { Obj:>Type;
+         Mor: Type;
+         dom: Mor → Obj;
+         cod: Mor → Obj }.
 
-Arguments Quiver.dom {_} _.
-Arguments Quiver.cod {_} _.
+Arguments QuiverM.dom {_} _.
+Arguments QuiverM.cod {_} _.
 
 (** An indexed quiver groups arrows by their two endpoints. *)
-Prod Inductive IndexedQuiver := {
-  obj :> Type;
-  hom : EndoRelation obj
+Prod Inductive QuiverH := {
+  Obj :> Type;
+  Hom : EndoRelation Obj
 }.
 
+Notation Quiver := QuiverH.
+
 (** Indexing an arrow records the equalities of its endpoints with a and b. *)
-Definition index_quiver (D : Quiver) : IndexedQuiver :=
-  IndexedQuiver.literal
-    {| obj := Quiver.obj D;
-      hom :=
+Definition index_quiver (D : QuiverM) : QuiverH :=
+  QuiverH.literal
+    {| Obj := QuiverM.Obj D;
+      Hom :=
         λ a b
-          ↦ ∑ (f:Quiver.arrow D), ((Quiver.dom f)=a) × ((Quiver.cod f)=b) |}.
+          ↦ ∑ (f:QuiverM.Mor D), ((QuiverM.dom f)=a) × ((QuiverM.cod f)=b) |}.
 
 (** The total arrow type is the sum of the hom-types over both endpoints. *)
-Definition unindex_quiver (G : IndexedQuiver) : Quiver :=
-  Quiver.literal
-    {| obj := (IndexedQuiver.obj G);
-      arrow := ∑ (a b:IndexedQuiver.obj G), (IndexedQuiver.hom G a b);
+Definition unindex_quiver (G : QuiverH) : QuiverM :=
+  QuiverM.literal
+    {| Obj := (QuiverH.Obj G);
+      Mor := ∑ (a b:QuiverH.Obj G), (QuiverH.Hom G a b);
       dom := (λ f ↦ f.1);
       cod := (λ f ↦ f.2.1)
     |}.
 
 (** * The two presentations *)
 
-Local Notation hom := IndexedQuiver.hom.
+Local Notation hom := QuiverH.Hom.
 Local Notation index := index_quiver.
 Local Notation unindex := unindex_quiver.
 
 (** Unindexing and then indexing gives a quasi-invertible map from each
     original hom-type to the corresponding new hom-type. *)
-Definition index_unindex_hom (G : IndexedQuiver) (a b : G) :
+Definition index_unindex_hom (G : QuiverH) (a b : G) :
   (hom G a b) ≃ (hom (index (unindex G)) a b).
 Proof.
   refine 'QuasiInvertibleMap.literal
@@ -117,13 +119,13 @@ Proof.
     exact (refl (a, (b, f), (refl a, refl b))).
 Defined.
 
-Local Notation arrow := Quiver.arrow.
-Local Notation dom := Quiver.dom.
-Local Notation cod := Quiver.cod.
+Local Notation arrow := QuiverM.Mor.
+Local Notation dom := QuiverM.dom.
+Local Notation cod := QuiverM.cod.
 
 (** Indexing and then unindexing gives a quasi-invertible map from the
     original total arrow type to the new one. *)
-Definition unindex_index_arrow (D : Quiver) :
+Definition unindex_index_arrow (D : QuiverM) :
   (arrow D) ≃ (arrow (unindex_quiver (index_quiver D))).
 Proof.
   refine 'QuasiInvertibleMap.literal
@@ -143,27 +145,27 @@ Declare Scope quiver_scope.
 Delimit Scope quiver_scope with Quiver.
 
 Module QuiverMorphism.
-  Prod Inductive QuiverMorphism (G H : IndexedQuiver) :=
+  Prod Inductive QuiverMorphism (G H : QuiverH) :=
     { map0 : G → H;
-      map1 {x y:G} : (IndexedQuiver.hom G x y) →
-                       (IndexedQuiver.hom H (map0 x) (map0 y)) }.
+      map1 {x y:G} : (QuiverH.Hom G x y) →
+                       (QuiverH.Hom H (map0 x) (map0 y)) }.
 
   Notation "G → H" := (QuiverMorphism G H) : quiver_scope.
 
-  Definition identity (G : IndexedQuiver) : (G → G)%Quiver :=
+  Definition identity (G : QuiverH) : (G → G)%Quiver :=
     {| map0 := (id G);
       map1 := (λ _ _ f ↦ f); |}.
 
   Notation "'id' G" := (QuiverMorphism.identity G) : quiver_scope.
 
-  Definition compose {E G H : IndexedQuiver}
+  Definition compose {E G H : QuiverH}
     (g : (G → H)%Quiver) (f : (E → G)%Quiver): (E → H)%Quiver :=
     {| map0 := ((map0 g) ∘ (map0 f));
       map1 := (λ x y k ↦ map1 g (map1 f k)); |}.
 
   Notation "g ∘ f" := (QuiverMorphism.compose g f) : quiver_scope.
 
-  Definition left_unit {G H : IndexedQuiver}
+  Definition left_unit {G H : QuiverH}
     (f : (G → H)%Quiver): ((id H) ∘ f = f)%Quiver.
   Proof.
     destruct f as [obj0 hom0].
@@ -172,11 +174,11 @@ Module QuiverMorphism.
     exact (refl _).
   Defined.
 
-  Definition right_unit {G H : IndexedQuiver} (f : (G→H)%Quiver):
+  Definition right_unit {G H : QuiverH} (f : (G→H)%Quiver):
     (f ∘ (id G) = f)%Quiver.
   Proof. destruct f. exact (refl _). Defined.
 
-  Definition assoc {A B C D : IndexedQuiver}
+  Definition assoc {A B C D : QuiverH}
     (h : (C→D)%Quiver) (g : (B→C)%Quiver) (f : (A→B)%Quiver) :
     ((h ∘ g) ∘ f = h ∘ (g ∘ f))%Quiver :=
     refl _.
@@ -193,12 +195,12 @@ Notation "g ∘ f" := (QuiverMorphism.compose g f) : quiver_scope.
 Local Notation map0 := QuiverMorphism.map0.
 Local Notation map1 := QuiverMorphism.map1.
 
-Definition opposite_quiver (G : IndexedQuiver) : IndexedQuiver :=
-  IndexedQuiver.literal
-    {| obj := G;
-      hom := relation_converse (hom G) |}.
+Definition opposite_quiver (G : QuiverH) : QuiverH :=
+  QuiverH.literal
+    {| Obj := G;
+      Hom := relation_converse (hom G) |}.
 
-Definition opposite_quiver_morphism {G H : IndexedQuiver} (f : (G → H)%Quiver):
+Definition opposite_quiver_morphism {G H : QuiverH} (f : (G → H)%Quiver):
   ((opposite_quiver G) → (opposite_quiver H))%Quiver :=
   @QuiverMorphism.literal
     (opposite_quiver G) (opposite_quiver H)
@@ -209,40 +211,40 @@ Definition opposite_quiver_morphism {G H : IndexedQuiver} (f : (G → H)%Quiver)
 
 (** Changing the vertex type along u : B → G gives a quiver on B.
     Its arrows from x to y are the arrows from u x to u y in G. *)
-Definition induce_indexed_quiver {B : Type} (G : IndexedQuiver) (u : B → G) : IndexedQuiver :=
-  IndexedQuiver.literal
-    {| obj := B;
-      hom := λ x y ↦ IndexedQuiver.hom G (u x) (u y) |}.
+Definition induce_indexed_quiver {B : Type} (G : QuiverH) (u : B → G) : QuiverH :=
+  QuiverH.literal
+    {| Obj := B;
+      Hom := λ x y ↦ QuiverH.Hom G (u x) (u y) |}.
 
 (** The canonical morphism acts by u on vertices and by the identity on arrows. *)
-Definition induce_quiver_morphism {B : Type} (G : IndexedQuiver) (u : B → G) :
+Definition induce_quiver_morphism {B : Type} (G : QuiverH) (u : B → G) :
   ((induce_indexed_quiver G u)→ G)%Quiver :=
   @QuiverMorphism.literal (induce_indexed_quiver G u) G
     {| map0 := u;
        map1 := (λ _ _ f ↦ f); |}.
 
-Definition induce_indexed_quiver_compose {A B : Type} (G : IndexedQuiver)
+Definition induce_indexed_quiver_compose {A B : Type} (G : QuiverH)
   (u : B → G) (v : A → B) :
   induce_indexed_quiver (induce_indexed_quiver G u) v
   = induce_indexed_quiver G (u ∘ v).
 Proof.
   unfold induce_indexed_quiver. simpl.
-  exact (refl {| IndexedQuiver.obj:=A;
-                IndexedQuiver.hom :=
+  exact (refl {| QuiverH.Obj:=A;
+                QuiverH.Hom :=
                   (λ x y : A ↦ hom G (u (v x)) (u (v y))); |}).
 Defined.
 
-Definition induce_indexed_quiver_identity (G : IndexedQuiver) :
-  (induce_indexed_quiver G (id G)%type) = G :> IndexedQuiver.
+Definition induce_indexed_quiver_identity (G : QuiverH) :
+  (induce_indexed_quiver G (id G)%type) = G :> QuiverH.
 Proof.
   destruct G as [obj0 hom0]. cbv.
-  lhs ({| IndexedQuiver.obj := obj0; IndexedQuiver.hom := hom0 |}).
+  lhs ({| QuiverH.Obj := obj0; QuiverH.Hom := hom0 |}).
   exact (refl _).
 Defined.
 
 (** A morphism into the quiver induced along u : B → H amounts to a vertex
     map v : G → B and an arrow assignment over the composite u ∘ v. *)
-Definition morphism_into_induced_quiver {B : Type} (G H : IndexedQuiver) (u : B → H) :
+Definition morphism_into_induced_quiver {B : Type} (G H : QuiverH) (u : B → H) :
   (QuiverMorphism G (induce_indexed_quiver H u)) ≃
     (∑ (v: G → B), ∏ (x y:G), (hom G x y) → (hom H (u (v x)) (u (v y)))).
 Proof.

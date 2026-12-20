@@ -56,16 +56,17 @@ let lambda b = Term.mkNamedLambda b.var b.ty
 let open_telescope env context =
   let open Context.Rel.Declaration in
   let open_binder (avoid, subst) = function
-    | LocalDef _ -> error (Pp.str "let-bound parameters and fields are unsupported.")
+    (* Defined parent projections contribute dependencies, never slots. *)
+    | LocalDef (_,value,_) -> (avoid, Vars.substl subst value :: subst), None
     | LocalAssum (na, ty) ->
       let name = Namegen.next_name_away na.binder_name avoid in
       let ty = Vars.substl subst ty in
       let b = { label = na.binder_name; var = Context.map_annot (fun _ -> name) na;
                 ty; uses = Environ.global_vars_set env ty } in
-      (Id.Set.add name avoid, Constr.mkVar name :: subst), b
+      (Id.Set.add name avoid, Constr.mkVar name :: subst), Some b
   in
   let avoid = Environ.ids_of_named_context_val (Environ.named_context_val env) in
-  snd (List.fold_left_map open_binder (avoid, []) (List.rev context))
+  List.filter_map Fun.id (snd (List.fold_left_map open_binder (avoid, []) (List.rev context)))
 
 (* Dependencies point strictly left. One right-to-left pass also includes
    variables used only in the types of the retained arguments. *)
@@ -139,6 +140,10 @@ let derive ?structure mode reference =
   check_shape env ind mib mip;
   let sigma, instance, udecl, poly = source_universes env mib.mind_universes in
   let context = Vars.subst_instance_context instance (fst mip.mind_nf_lc.(0)) in
+  if (structure <> Some Structure_literal.Prod && not (Structure_literal.is_prod ind)
+      && List.exists Context.Rel.Declaration.is_local_def context)
+     || List.exists Context.Rel.Declaration.is_local_def mib.mind_params_ctxt
+  then error (Pp.str "let-bound parameters and fields are unsupported.");
   let sorts = Retyping.sorts_of_context env sigma (EConstr.of_rel_context context) in
   List.iter (fun sort -> match EConstr.ESorts.kind sigma sort with
     | Sorts.SProp | Sorts.QSort _ ->

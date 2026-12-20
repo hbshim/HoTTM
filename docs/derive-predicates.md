@@ -17,6 +17,34 @@ From `HoTTM.Foundation.BasicTypes` onward, prefix an `Inductive` declaration wit
 
 The structure, predicates, and any module and exports created by the command share one vernacular transaction. A derivation error releases the new names. Interactive `Back.` undoes the whole command and leaves an enclosing module or section open. For an automatically created owner, `Reset S.` returns to the state before its declaration. Standalone `Derive Predicates S.` accepts an existing eligible inductive and declares its results in the calling module. [Undo and import tests](../Tests/Integration/check-predicate-state.py)
 
+## Inheriting a structure
+
+A field such as `quiver :> Quiver` in [Category](../Foundation/Categories.v) inherits the stored fields of a fully applied registered record. The plugin resolves `Quiver` to `QuiverH` and expands its constructor telescope before checking the remaining fields. The new declaration can use `Obj`, `Hom` and the original name `quiver` immediately.
+
+```coq
+From HoTTM.Foundation Require Import Categories.
+
+Prod Inductive PointedCategory := {
+  category :> Category;
+  point : Obj
+}.
+
+Example underlying (P : PointedCategory) :
+  Category.Obj (PointedCategory.category P) = PointedCategory.Obj P := refl _.
+```
+
+Rocq reconstructs the parent as a transparent defined projection. A constructor or literal supplies the stored fields only. When destructuring a record, Rocq can also introduce a local definition for the parent. The [functor equality proof](../Mathematics/CategoryTheory/FunctorCategories.v) shows how to substitute that definition.
+
+| Structure | Stored fields in constructor order | Reconstructed parent |
+|---|---|---|
+| `Category` | `Obj`, `Hom`, `identity`, `compose`, `left_unit`, `right_unit`, `assoc` | `Category.quiver` |
+| `Groupoid` | The seven category fields followed by `inverse`, `left_inverse`, `right_inverse` | `Groupoid.category` |
+| `Functor C D` | `map0`, `map1`, `identity`, `compose` | `Functor.quiver_morphism` |
+
+Predicates are generated from the complete child telescope. While `QuiverH.pred A` computes to `EndoRelation A`, `Category.Hom_pred A H` packages identity, composition and the witnesses for both unit laws and associativity. The forgotten data remains available through the original coercion.
+
+Use `#[unflatten] category :> Category` when the constructor must take the category as one argument. The attribute belongs on the inheriting field. Duplicate inherited field names are errors. Ordinary `Inductive` declarations and coercions to sorts or functions retain their usual behavior. [Inheritance, nesting and computation tests](../Tests/StructureNamespaces/Inheritance.v)
+
 ## Which arguments and data belong to a field
 
 For a field `f`, start with the earlier fields that occur free in its checked type. Include the fields needed to type each of those arguments, transitively. This uses the elaborated term, including dependencies under binders and in implicit applications. Dependencies are syntactic. A reducible expression can still mention an argument whose value has no effect on computation.
@@ -35,7 +63,7 @@ For an independent field, completion presents the fiber of projection to its can
 | `Derive Completions S.` | `f_completion` | Dependencies and candidate, returning the remaining data. |
 | `Derive Admissibilities S.` | `f_admissible` | Dependencies, returning the field's declared type. |
 
-For a [quiver morphism](../Foundation/Quiver.v) `F : QuiverMorphism G H`, `QuiverMorphism.map0 F` acts on objects and `QuiverMorphism.map1 F` acts on arrows. Fixing an object map `u : G → H` leaves just the arrow map to supply. Thus `QuiverMorphism.map0_pred G H u` and `QuiverMorphism.pred G H u` both reduce to `∏ x y : G, IndexedQuiver.hom G x y → IndexedQuiver.hom H (u x) (u y)`. [Checked examples](../Tests/Integration/CategoricalAlgebra.v)
+For a [quiver morphism](../Foundation/Quiver.v) `F : QuiverMorphism G H`, `QuiverMorphism.map0 F` acts on objects and `QuiverMorphism.map1 F` acts on arrows. Fixing an object map `u : G → H` leaves just the arrow map to supply. Thus `QuiverMorphism.map0_pred G H u` and `QuiverMorphism.pred G H u` both reduce to `∏ x y : G, QuiverH.Hom G x y → QuiverH.Hom H (u x) (u y)`. [Checked examples](../Tests/Integration/CategoricalAlgebra.v)
 
 The role-specific commands give uniform access to both operations on every field, including a one-field structure. For a `Prod Inductive`, constructors and generated families inherit the binding convention of each retained structure parameter. Parentheses expose an explicit argument, braces insert an implicit argument maximally, and square brackets use ordinary implicit insertion. Field dependencies and completion candidates remain explicit. A completion keeps its candidate argument even when the result is constant in that argument.
 
@@ -122,23 +150,23 @@ To keep operations and laws beside the projections, open the owner module and de
 From HoTTM.Foundation Require Import Quiver.
 
 Module QuiverMorphism.
-  Inductive QuiverMorphism (G H : IndexedQuiver) := {
+  Inductive QuiverMorphism (G H : QuiverH) := {
     map0 : G → H;
-    map1 : ∏ x y : G, IndexedQuiver.hom G x y →
-                       IndexedQuiver.hom H (map0 x) (map0 y)
+    map1 : ∏ x y : G, QuiverH.Hom G x y →
+                       QuiverH.Hom H (map0 x) (map0 y)
   }.
   Derive Structure Predicates QuiverMorphism.
   Arguments map0 {G H} _ _.
   Arguments map1 {G H} _ {x y} _.
 
-  Definition identity (G : IndexedQuiver) : QuiverMorphism G G :=
+  Definition identity (G : QuiverH) : QuiverMorphism G G :=
     QuiverMorphism.literal
       {| map0 := id G;
          map1 := λ _ _ f ↦ f |}.
 End QuiverMorphism.
 Export QuiverMorphism (QuiverMorphism).
 
-Example identity_computes (G : IndexedQuiver) :
+Example identity_computes (G : QuiverH) :
   QuiverMorphism.literal {| map0 := id G; map1 := λ _ _ f ↦ f |} =
   QuiverMorphism.identity G := refl _.
 ```
@@ -149,12 +177,12 @@ For the morphism induced by `u : B → G`, the type `B` alone does not identify 
 
 ```coq
 Definition induce_quiver_morphism {B : Type}
-  (G : IndexedQuiver) (u : B → G)
+  (G : QuiverH) (u : B → G)
   : QuiverMorphism (induce_indexed_quiver G u) G :=
   @QuiverMorphism.literal (induce_indexed_quiver G u) G
     {| map0 := u; map1 := (λ _ _ f ↦ f); |}.
 
-Example induce_quiver_morphism_computes {B : Type} (G : IndexedQuiver) (u : B → G) :
+Example induce_quiver_morphism_computes {B : Type} (G : QuiverH) (u : B → G) :
   induce_quiver_morphism G u =
   @QuiverMorphism.Build_QuiverMorphism
     (induce_indexed_quiver G u) G u (λ _ _ f ↦ f) := refl _.
@@ -166,7 +194,7 @@ Explicit derivation leaves the constructor, projections and exports under the au
 
 ### Projections and exports
 
-Use `witness` for a new final field that stores a defining condition. For example, `ReflexiveRelation.pred R` expresses reflexivity and `ReflexiveRelation.witness r x` supplies the diagonal witness. Final position determines the name `pred`. In the total quiver, `Quiver.dom a` and `Quiver.cod a` infer the quiver itself from its arrow. These two projections deliberately override the ordinary explicit-receiver convention.
+Use `witness` for a new final field that stores a defining condition. For example, `ReflexiveRelation.pred R` expresses reflexivity and `ReflexiveRelation.witness r x` supplies the diagonal witness. Final position determines the name `pred`. In the total quiver, `QuiverM.dom a` and `QuiverM.cod a` infer the quiver itself from its arrow. These two projections deliberately override the ordinary explicit-receiver convention.
 
 The default constructor here is `PointedRelation.Build_PointedRelation`, and the dependent eliminator is `PointedRelation.PointedRelation_rect`. An explicit `:= pack { … }` names the constructor `PointedRelation.pack`. A client can opt into the short constructor and elimination names with `Import PointedRelation(PointedRelation(..)).` Fields and generated predicates stay qualified under this import.
 

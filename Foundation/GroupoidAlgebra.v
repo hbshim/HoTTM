@@ -6,7 +6,7 @@ Delimit Scope category_scope with cat.
 Module Cell.
 Section InCategory.
   Context (C : Category).
-  Local Notation Hom := (IndexedQuiver.hom C).
+  Local Notation Hom := (QuiverH.Hom C).
   Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
@@ -65,21 +65,21 @@ Section InCategory.
 End InCategory.
 
 Definition map {C D : Category} (F : Functor C D) {a b c d : C}
-  {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c}
-  {h : IndexedQuiver.hom C b d} {k : IndexedQuiver.hom C c d} (s : square C f g h k) :
+  {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c}
+  {h : QuiverH.Hom C b d} {k : QuiverH.Hom C c d} (s : square C f g h k) :
   square D (QuiverMorphism.map1 F f) (QuiverMorphism.map1 F g) (QuiverMorphism.map1 F h) (QuiverMorphism.map1 F k) :=
   (Functor.compose F h f)⁻¹ · ap (QuiverMorphism.map1 F) s · Functor.compose F k g.
 (** Changing four boundary edges acts on the commutativity witness by
     substitution. This operation applies at any dimension of the hom-types. *)
 Definition reedge {C : Category} {a b c d : C}
-  {f F : IndexedQuiver.hom C a b} {g G : IndexedQuiver.hom C a c}
-  {h H : IndexedQuiver.hom C b d} {k K : IndexedQuiver.hom C c d}
+  {f F : QuiverH.Hom C a b} {g G : QuiverH.Hom C a c}
+  {h H : QuiverH.Hom C b d} {k K : QuiverH.Hom C c d}
   (u : f = F) (v : g = G) (w : h = H) (x : k = K) (s : square C f g h k) : square C F G H K.
 Proof. destruct u. destruct v. destruct w. destruct x. exact s. Defined.
 
 Definition reflect_vertical {C : Groupoid} {a b c d : C}
-  {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c}
-  {h : IndexedQuiver.hom C b d} {k : IndexedQuiver.hom C c d} (s : square C f g h k) :
+  {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c}
+  {h : QuiverH.Hom C b d} {k : QuiverH.Hom C c d} (s : square C f g h k) :
   square C k (Groupoid.inverse C g) (Groupoid.inverse C h) f.
 Proof.
   apply (cancel_precompose C g).
@@ -93,8 +93,8 @@ Proof.
 Defined.
 
 Definition reflect_horizontal {C : Groupoid} {a b c d : C}
-  {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c}
-  {h : IndexedQuiver.hom C b d} {k : IndexedQuiver.hom C c d} (s : square C f g h k) :
+  {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c}
+  {h : QuiverH.Hom C b d} {k : QuiverH.Hom C c d} (s : square C f g h k) :
   square C (Groupoid.inverse C f) h g (Groupoid.inverse C k) :=
   transpose C (reflect_vertical (transpose C s)).
 
@@ -104,12 +104,12 @@ Definition reflect_horizontal {C : Groupoid} {a b c d : C}
   Proof. destruct l. destruct p. destruct m. destruct q. destruct r. exact (refl _). Defined.
 
   Definition transpose_pasting {C : Category} {a b c d e i : C}
-    {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c} {h : IndexedQuiver.hom C b d}
-    {k : IndexedQuiver.hom C c d} {f' : IndexedQuiver.hom C b e} {j : IndexedQuiver.hom C e i} {k' : IndexedQuiver.hom C d i}
+    {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c} {h : QuiverH.Hom C b d}
+    {k : QuiverH.Hom C c d} {f' : QuiverH.Hom C b e} {j : QuiverH.Hom C e i} {k' : QuiverH.Hom C d i}
     (s : square C f g h k) (t : square C f' h j k') :
     transpose C (horizontal C s t) = vertical C (transpose C s) (transpose C t).
   Proof.
-    pose (pre := λ m : IndexedQuiver.hom C b i ↦ Category.compose C m f). pose (post := Category.compose C k' (x:=a)).
+    pose (pre := λ m : QuiverH.Hom C b i ↦ Category.compose C m f). pose (post := Category.compose C k' (x:=a)).
     refine '(reverse_five _ _ _ _ _ · _).
     exact (ap (λ v ↦ v · Category.assoc C j f' f)
       (horizontal_eq_composition (ap (λ z ↦ z · (Category.assoc C k' h f)⁻¹)
@@ -117,8 +117,8 @@ Definition reflect_horizontal {C : Groupoid} {a b c d : C}
   Defined.
 
   Definition map_identity {C : Category} {a b c d : C}
-    {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c} {h : IndexedQuiver.hom C b d}
-    {k : IndexedQuiver.hom C c d} (s : square C f g h k) :
+    {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c} {h : QuiverH.Hom C b d}
+    {k : QuiverH.Hom C c d} (s : square C f g h k) :
     map (Functoriality.identity C) s = s :=
     (Eq.counit _)⁻¹ · Eq.unit _ · ap_id s.
 
@@ -133,8 +133,8 @@ Definition reflect_horizontal {C : Groupoid} {a b c d : C}
     elim r using eq_dom_rect. elim s using eq_dom_rect. exact (refl _).
   Defined.
   Definition map_compose {C D E : Category} (K : Functor D E) (F : Functor C D) {a b c d : C}
-    {f : IndexedQuiver.hom C a b} {g : IndexedQuiver.hom C a c} {h : IndexedQuiver.hom C b d}
-    {k : IndexedQuiver.hom C c d} (s : square C f g h k) :
+    {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c} {h : QuiverH.Hom C b d}
+    {k : QuiverH.Hom C c d} (s : square C f g h k) :
     map (Functoriality.compose K F) s = map K (map F s) :=
     map_between_composites (QuiverMorphism.map1 F) (QuiverMorphism.map1 K) s (Functor.compose F h f)
       (Functor.compose F k g) (Functor.compose K _ _) (Functor.compose K _ _).
@@ -189,7 +189,7 @@ Module CubeImage.
   Defined.
   Section Functor.
     Context {C D : Category} (F : Functor C D).
-    Local Notation H := (IndexedQuiver.hom C).
+    Local Notation H := (QuiverH.Hom C).
     Local Notation M := (QuiverMorphism.map1 F).
     Local Notation src := (Category.compose C).
     Local Notation dst := (Category.compose D).
@@ -248,8 +248,8 @@ Module CubeImage.
 End CubeImage.
 
 Prod Inductive NaturalTransformation {C D : Category} (F G : Functor C D) := {
-  component : ∏ x : C, IndexedQuiver.hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x);
-  naturality {x y : C} (f : IndexedQuiver.hom C x y) :
+  component : ∏ x : C, QuiverH.Hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x);
+  naturality {x y : C} (f : QuiverH.Hom C x y) :
     Cell.square D (component x) (QuiverMorphism.map1 F f) (QuiverMorphism.map1 G f) (component y)
 }.
 Module Transformation.

@@ -211,8 +211,8 @@ func label-map string, bool, list h-rule -> string.
 label-map N Left Paths S :- V = {applied "hit__Obj" []}, E = {applied "hit__Arrow" []},
   def N {cat ["(hit__a : ",E,")"]} V {cases "hit__a" V Paths (endpoint-label Left)} S.
 func quiver-decl -> string.
-quiver-decl S :- def "hit__quiver" "" "HoTTM.Foundation.Quiver.Quiver.Quiver@{hit__h hit__h}"
-  {call "HoTTM.Foundation.Quiver.Quiver.make"
+quiver-decl S :- def "hit__quiver" "" "HoTTM.Foundation.Quiver.QuiverM.QuiverM@{hit__h hit__h}"
+  {call "HoTTM.Foundation.Quiver.QuiverM.make"
      [{applied "hit__Obj" []},{applied "hit__Arrow" []},{applied "hit__dom" []},{applied "hit__cod" []}]} S.
 func carrier-decl -> string.
 carrier-decl S :- carrier-name H, parameters Ps,

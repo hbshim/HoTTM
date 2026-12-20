@@ -7,7 +7,7 @@ Section FullyFaithful.
   Context {C D : Category} (F : Functor C D) (full : fully_faithful F).
   Definition hom_equiv (x y : C) := equiv_sigma_isequiv _ _ (@QuiverMorphism.map1 C D F x y, full x y).
 
-  Definition hom_inverse_image {x y : C} (f : IndexedQuiver.hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) :
+  Definition hom_inverse_image {x y : C} (f : QuiverH.Hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) :
     QuiverMorphism.map1 F (Equiv.inverse (hom_equiv x y) f) = f := Equiv.counit (hom_equiv x y) f.
 
   Definition lift_isomorphism {x y : C} (i : Isomorphism D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) :
@@ -55,10 +55,10 @@ Section QuasiInverseFunctor.
   Local Infix "∘" := (Category.compose D) : category_scope.
   Local Open Scope category_scope.
 
-  Local Definition inverse_arrow {x y : D} (f : IndexedQuiver.hom D x y) :=
+  Local Definition inverse_arrow {x y : D} (f : QuiverH.Hom D x y) :=
     Equiv.inverse (E (R x) (R y)) (Isomorphism.inverse (i y) ∘ (f ∘ Isomorphism.map (i x))).
 
-  Local Lemma comparison_square {x y : D} (f : IndexedQuiver.hom D x y) :
+  Local Lemma comparison_square {x y : D} (f : QuiverH.Hom D x y) :
     Isomorphism.map (i y) ∘ QuiverMorphism.map1 F (inverse_arrow f) = f ∘ Isomorphism.map (i x).
   Proof.
     refine '((ap (Category.compose D (Isomorphism.map (i y))) (Equiv.counit (E _ _) _) · _)%_eq).
@@ -67,7 +67,7 @@ Section QuasiInverseFunctor.
 
   Definition quasi_inverse_functor : Functor D C.
   Proof.
-    refine '(@Functor.Build_Functor D C (@QuiverMorphism.Build_QuiverMorphism D C R (λ x y f ↦ inverse_arrow f)) _ _).
+    refine '(@Functor.Build_Functor D C R (λ x y f ↦ inverse_arrow f) _ _).
     - intro y. apply (equiv_injective (E _ _)). apply (cancel_isomorphism_left (i y)).
       refine '((comparison_square (Category.identity D y) · _)%_eq).
       rewrite (Functor.identity F). exact (Category.left_unit D _ · (Category.right_unit D _)⁻¹)%_eq.

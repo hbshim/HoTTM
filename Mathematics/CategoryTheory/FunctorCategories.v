@@ -37,12 +37,13 @@ Section FunctorUnivalence.
       components identifies the arrow functions. Both functor laws then
       belong to propositions. Keep track of the original object equality. *)
   Local Lemma functor_eq_over_objects (F G : Functor C D) (p : objects F = objects G)
-    (n : ∏ x y (f : IndexedQuiver.hom C x y),
+    (n : ∏ x y (f : QuiverH.Hom C x y),
       Category.compose D (QuiverMorphism.map1 G f) (Isomorphism.map (eq_to_iso (happly p x))) =
       Category.compose D (Isomorphism.map (eq_to_iso (happly p y))) (QuiverMorphism.map1 F f)) :
     ∑ e : F = G, ap objects e = p.
   Proof.
-    destruct F as [[a f] fi fc]. destruct G as [[b g] gi gc]. cbn in p. destruct p.
+    destruct F as [a f m fi fc]. destruct G as [b g n' gi gc].
+    subst m n'. cbn in p. destruct p.
     assert (arrows : f = g).
     { apply funext_equiv. intro w. apply funext_equiv. intro v. apply funext_equiv. intro k.
       exact ((Category.left_unit D _)⁻¹ · (n w v k)⁻¹ · Category.right_unit D _)%_eq. }
@@ -72,7 +73,7 @@ Section FunctorUnivalence.
     { apply functor_eq_over_objects. intros x y f. rewrite (at_object x). rewrite (at_object y).
       exact (NaturalTransformation.naturality (Isomorphism.map i) f). }
     refine '(e.1, _). apply (isomorphism_ext (functor_category_has_hom_sets C D sets)).
-    apply (transformation_ext sets). intro x.
+    apply (@transformation_ext C D sets F G). intro x.
     exact (eq_to_iso_component e.1 x ·
       ap (λ q ↦ Isomorphism.map (@eq_to_iso D _ _ (happly q x))) e.2 ·
       ap Isomorphism.map (at_object x))%_eq.
@@ -89,7 +90,7 @@ Definition set_category : Category :=
 
 Theorem set_category_has_hom_sets : has_hom_sets set_category.
 Proof.
-  intros A B. apply forall_is_set. intro a. intros x y.
+  intros A B. cbn. apply forall_is_set. intro a. intros x y.
   exact (prop_of_eq_contr (TruncatedType.witness B x y)).
 Defined.
 

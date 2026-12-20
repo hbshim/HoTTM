@@ -27,18 +27,18 @@ Definition topological_spaces_have_hom_sets : has_hom_sets topological_spaces :=
     (λ f ↦ prop_is_set (@continuity_is_prop X Y f)).
 
 Definition underlying_set_functor : Functor topological_spaces set_category :=
-  @Functor.Build_Functor _ _ (@QuiverMorphism.Build_QuiverMorphism topological_spaces set_category
+  @Functor.Build_Functor topological_spaces set_category
     (λ X ↦ TruncatedType.Build_TruncatedType (trunc_index_S (trunc_index_S minus_two)) (TopologicalSpace.carrier X)
       (λ x y ↦ equality_is_contractible_of_prop (TopologicalSpace.carrier_set X x y)))
-    (λ X Y f ↦ f.1)) (λ X ↦ refl _) (λ X Y Z g f ↦ refl _).
+    (λ X Y f ↦ f.1) (λ X ↦ refl _) (λ X Y Z g f ↦ refl _).
 
 Local Definition carrier_is_set (X : set_category) : is_set (TruncatedType.carrier X) :=
   λ x y ↦ prop_of_eq_contr (TruncatedType.witness X x y).
 
 Definition discrete_space_functor : Functor set_category topological_spaces.
 Proof.
-  refine '(@Functor.Build_Functor _ _ (@QuiverMorphism.Build_QuiverMorphism set_category topological_spaces
-    (λ X ↦ discrete_space _ (carrier_is_set X)) (λ X Y f ↦ (f, λ V v ↦ One.pt))) _ _).
+  refine '(@Functor.Build_Functor set_category topological_spaces
+    (λ X ↦ discrete_space _ (carrier_is_set X)) (λ X Y f ↦ (f, λ V v ↦ One.pt)) _ _).
   - intro X. apply continuous_map_eq. exact (refl _).
   - intros X Y Z g f. apply continuous_map_eq. exact (refl _).
 Defined.
@@ -60,9 +60,9 @@ Local Definition continuous_into_indiscrete (X : TopologicalSpace) {Y : set_cate
 
 Definition indiscrete_space_functor : Functor set_category topological_spaces.
 Proof.
-  refine '(@Functor.Build_Functor _ _ (@QuiverMorphism.Build_QuiverMorphism set_category topological_spaces
+  refine '(@Functor.Build_Functor set_category topological_spaces
     (λ X ↦ indiscrete_space _ (carrier_is_set X))
-    (λ X Y f ↦ (f, @continuous_into_indiscrete (indiscrete_space _ (carrier_is_set X)) Y f))) _ _).
+    (λ X Y f ↦ (f, @continuous_into_indiscrete (indiscrete_space _ (carrier_is_set X)) Y f)) _ _).
   - intro X. apply continuous_map_eq. exact (refl _).
   - intros X Y Z g f. apply continuous_map_eq. exact (refl _).
 Defined.

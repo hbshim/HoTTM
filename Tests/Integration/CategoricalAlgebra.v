@@ -7,11 +7,11 @@ Module CategoricalExamples.
   Definition add (g f : Two) := match g with Two.zero => f | Two.one =>
     match f with Two.zero => Two.one | Two.one => Two.zero end end.
 
-  Definition arrows : IndexedQuiver :=
-    IndexedQuiver.literal {| obj := One; hom := λ _ _ ↦ Two |}.
+  Definition arrows : QuiverH :=
+    QuiverH.literal {| Obj := One; Hom := λ _ _ ↦ Two |}.
   Definition category : Category.
   Proof.
-    refine '(@Category.Build_Category (IndexedQuiver.obj arrows) (IndexedQuiver.hom arrows)
+    refine '(@Category.Build_Category (QuiverH.Obj arrows) (QuiverH.Hom arrows)
       (λ _ ↦ Two.zero) (λ _ _ _ ↦ add) _ _ _).
     - intros x y f. exact (refl f).
     - intros x y f. destruct f; exact (refl _).
@@ -19,7 +19,14 @@ Module CategoricalExamples.
   Defined.
   Definition groupoid : Groupoid.
   Proof.
-    refine '(@Groupoid.Build_Groupoid category (λ _ _ f ↦ f) _ _).
+    refine '(@Groupoid.Build_Groupoid
+    (Category.Obj category)
+    (Category.Hom category)
+    (Category.identity category)
+    (@Category.compose category)
+    (@Category.left_unit category)
+    (@Category.right_unit category)
+    (@Category.assoc category) (λ _ _ f ↦ f) _ _).
     - intros x y f. destruct f; exact (refl _).
     - intros x y f. destruct f; exact (refl _).
   Defined.
@@ -37,10 +44,10 @@ Module CategoricalExamples.
       s s s s s s z z z z z z z z z z z z z z
       flip_square flip_square (refl z) (refl z) flip_square flip_square (refl z) (refl z)
       flip_square flip_square flip_square (refl _) parity_cube parity_cube.
-  Example index_after_unindex (G : IndexedQuiver) (a b : G) := index_unindex_hom G a b.
-  Example unindex_after_index (D : Quiver) := unindex_index_arrow D.
+  Example index_after_unindex (G : QuiverH) (a b : G) := index_unindex_hom G a b.
+  Example unindex_after_index (D : QuiverM) := unindex_index_arrow D.
   Example pullback_fibre {X Y Z : Type} (f : X → Z) (u : Y → Z) (y : Y) := Pullback.fiber f u y.
-  Example lift_decomposition (A : Type) (G : IndexedQuiver) (F : QuiverMorphism (equality_quiver A) G) (x y : A) :=
+  Example lift_decomposition (A : Type) (G : QuiverH) (F : QuiverMorphism (equality_quiver A) G) (x y : A) :=
     Lift.decomposition F x y.
   Example arbitrary_fibres {E A : Type} (f : E → A) {a b : A} (p : a = b)
     (u : Fiber.Fiber f a) (v : Fiber.Fiber f b) := FiberSquare.over f p u v.
@@ -87,21 +94,21 @@ Module CategoricalExamples.
     flip_square flip_square flip_square (refl z) (refl z).
 
   Example equality_coherence_all_types (A : Type) := equality_coherence A.
-  Example induced_hom {B : Type} (G : IndexedQuiver) (u : B → G) (x y : B) :
-    IndexedQuiver.hom (induce_indexed_quiver G u) x y = IndexedQuiver.hom G (u x) (u y) := refl _.
-  Example induced_object {B : Type} (G : IndexedQuiver) (u : B → G) (x : B) :
+  Example induced_hom {B : Type} (G : QuiverH) (u : B → G) (x y : B) :
+    QuiverH.Hom (induce_indexed_quiver G u) x y = QuiverH.Hom G (u x) (u y) := refl _.
+  Example induced_object {B : Type} (G : QuiverH) (u : B → G) (x : B) :
     QuiverMorphism.map0 (induce_quiver_morphism G u) x = u x := refl _.
-  Example induced_arrow {B : Type} (G : IndexedQuiver) (u : B → G) (x y : B)
-    (f : IndexedQuiver.hom G (u x) (u y)) :
+  Example induced_arrow {B : Type} (G : QuiverH) (u : B → G) (x y : B)
+    (f : QuiverH.Hom G (u x) (u y)) :
     @QuiverMorphism.map1 _ _ (induce_quiver_morphism G u) x y f = f := refl _.
-  Example composite_arrow (E G H : IndexedQuiver) (g : QuiverMorphism G H) (f : QuiverMorphism E G)
-    (x y : E) (k : IndexedQuiver.hom E x y) :
+  Example composite_arrow (E G H : QuiverH) (g : QuiverMorphism G H) (f : QuiverMorphism E G)
+    (x y : E) (k : QuiverH.Hom E x y) :
     QuiverMorphism.map1 (QuiverMorphism.compose g f) k = QuiverMorphism.map1 g (QuiverMorphism.map1 f k) := refl _.
-  Example morphism_completion (G H : IndexedQuiver) (u : G → H) :
+  Example morphism_completion (G H : QuiverH) (u : G → H) :
     QuiverMorphism.map0_pred G H u = QuiverMorphism.pred G H u := refl _.
-  Example morphism_predicate (G H : IndexedQuiver) (u : G → H) :
+  Example morphism_predicate (G H : QuiverH) (u : G → H) :
     QuiverMorphism.pred G H u =
-      (∏ x y : G, IndexedQuiver.hom G x y → IndexedQuiver.hom H (u x) (u y)) := refl _.
+      (∏ x y : G, QuiverH.Hom G x y → QuiverH.Hom H (u x) (u y)) := refl _.
   Example equivalence_of_quiver_presentations := QuiverPresentation.equivalence.
   Example dependent_cube_as_fibre := @DisplayedCell.cube_coordinate.
   Example coherent_iso_comma := @IsoCommaFunctor.universal.
@@ -109,14 +116,14 @@ Module CategoricalExamples.
 
   Section Universes.
     Universes o h i v k. Constraint h <= k. Constraint v <= k.
-    Definition display_levels := @DisplayedComposition@{i v k o h}.
+    Definition display_levels := @DisplayedComposition@{o h i v k}.
   End Universes.
   Section HigherObjects.
     Universes i j. Constraint i < j.
     Example nonset_objects :
-      (∏ (A B : EqGrpd@{j} Type@{i}) (p q : IndexedQuiver.hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{Set} :=
+      (∏ (A B : EqGrpd@{j} Type@{i}) (p q : QuiverH.Hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{Set} :=
       universe_not_set.
-    Example distinct_quiver_levels : IndexedQuiver@{i j} ≃ Quiver@{i j} := QuiverPresentation.equivalence.
+    Example distinct_quiver_levels : QuiverH@{i j} ≃ QuiverM@{i j} := QuiverPresentation.equivalence.
     Example projection_square_hom := @equality_pullback_hom.
   End HigherObjects.
 

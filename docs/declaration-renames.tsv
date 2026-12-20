@@ -549,6 +549,30 @@ HoTTM.Foundation.NaturalNumber.decimalSucc	HoTTM.Foundation.NaturalNumber.decima
 HoTTM.Foundation.NaturalNumber.natLE	HoTTM.Foundation.NaturalNumber.decide_nat_le	rename
 HoTTM.Foundation.NaturalNumber.natLT	HoTTM.Foundation.NaturalNumber.nat_lt_recursive	rename
 HoTTM.Foundation.PropositionalTruncation.PropTrunc_isprop	HoTTM.Foundation.PropositionalTruncation.prop_trunc_is_prop	rename
+HoTTM.Foundation.Quiver.IndexedQuiver.Build_IndexedQuiver	HoTTM.Foundation.Quiver.QuiverH.Build_QuiverH	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver	HoTTM.Foundation.Quiver.QuiverH.QuiverH	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_ind	HoTTM.Foundation.Quiver.QuiverH.QuiverH_ind	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_rec	HoTTM.Foundation.Quiver.QuiverH.QuiverH_rec	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_rect	HoTTM.Foundation.Quiver.QuiverH.QuiverH_rect	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.IndexedQuiver_sind	HoTTM.Foundation.Quiver.QuiverH.QuiverH_sind	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.hom	HoTTM.Foundation.Quiver.QuiverH.Hom	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.obj	HoTTM.Foundation.Quiver.QuiverH.Obj	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.obj_pred	HoTTM.Foundation.Quiver.QuiverH.Obj_pred	quiver presentations
+HoTTM.Foundation.Quiver.IndexedQuiver.pred	HoTTM.Foundation.Quiver.QuiverH.pred	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.Quiver	HoTTM.Foundation.Quiver.QuiverM.QuiverM	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.Quiver_ind	HoTTM.Foundation.Quiver.QuiverM.QuiverM_ind	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.Quiver_rec	HoTTM.Foundation.Quiver.QuiverM.QuiverM_rec	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.Quiver_rect	HoTTM.Foundation.Quiver.QuiverM.QuiverM_rect	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.Quiver_sind	HoTTM.Foundation.Quiver.QuiverM.QuiverM_sind	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.arrow	HoTTM.Foundation.Quiver.QuiverM.Mor	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.arrow_pred	HoTTM.Foundation.Quiver.QuiverM.Mor_pred	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.cod	HoTTM.Foundation.Quiver.QuiverM.cod	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.dom	HoTTM.Foundation.Quiver.QuiverM.dom	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.dom_pred	HoTTM.Foundation.Quiver.QuiverM.dom_pred	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.make	HoTTM.Foundation.Quiver.QuiverM.make	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.obj	HoTTM.Foundation.Quiver.QuiverM.Obj	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.obj_pred	HoTTM.Foundation.Quiver.QuiverM.Obj_pred	quiver presentations
+HoTTM.Foundation.Quiver.Quiver.pred	HoTTM.Foundation.Quiver.QuiverM.pred	quiver presentations
 HoTTM.Foundation.Quiver.QuiverMorphism.hom	HoTTM.Foundation.Quiver.QuiverMorphism.map1	quiver morphism projections
 HoTTM.Foundation.Quiver.QuiverMorphism.obj	HoTTM.Foundation.Quiver.QuiverMorphism.map0	quiver morphism projections
 HoTTM.Foundation.Quiver.QuiverMorphism.obj_pred	HoTTM.Foundation.Quiver.QuiverMorphism.map0_pred	quiver morphism projections

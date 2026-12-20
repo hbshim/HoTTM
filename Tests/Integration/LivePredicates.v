@@ -54,3 +54,17 @@ Module Fresh.
     Example stored_property : PointedRelation.property (PointedRelation.pack A a R h) = h := refl _.
   End Computation.
 End Fresh.
+
+From HoTTM.Infra Require Import TrocqBridge.
+Module CategoryTransfer.
+  Definition category_graph : Param40.Rel Category QuiverH :=
+    Fun.toParam category_is_quiver.
+  Trocq Use category_graph.
+  Trocq Print Translations Category.
+  Example forward (C : Category) :
+    Map4.map _ (Param40.covariant _ _ category_graph) C = Category.quiver C := refl _.
+  Example graph (C : Category) (Q : QuiverH) :
+    category_graph C Q = (category_is_quiver C = Q) := refl _.
+  Example type_unit : 1%type := One.pt.
+  Example natural_unit : 1%nat = 1%nat := refl _.
+End CategoryTransfer.

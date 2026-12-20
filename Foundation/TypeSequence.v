@@ -18,9 +18,9 @@ Section SequentialColimit.
 
   (* The quiver and the realization share the specified colimit level. *)
   Local Notation 𝒳 :=
-    Quiver.literal {| obj   := TotX;
+    QuiverM.literal {| Obj   := TotX;
       (* each x:TotX is considered as a morphism ∈ Hom(x, F(x)) *)
-       arrow := TotX;
+       Mor   := TotX;
        dom   := (id TotX);
        cod   := F |}.
 

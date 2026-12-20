@@ -15,7 +15,7 @@ Section Calculations.
   Context (C : Category) (sets : has_hom_sets C) (r : C) (F : Functor C set_category).
   Example yoneda_evaluates_at_identity (a : NaturalTransformation (covariant_hom C sets r) F) :
     yoneda C sets r F a = NaturalTransformation.component a r (Category.identity C r) := refl _.
-  Example yoneda_inverse_evaluates (u : TruncatedType.carrier (QuiverMorphism.map0 F r)) (x : C) (f : IndexedQuiver.hom C r x) :
+  Example yoneda_inverse_evaluates (u : TruncatedType.carrier (QuiverMorphism.map0 F r)) (x : C) (f : QuiverH.Hom C r x) :
     NaturalTransformation.component (Equiv.inverse (yoneda C sets r F) u) x f = QuiverMorphism.map1 F f u := refl _.
   Example completion_at_object (x : C) :
     (QuiverMorphism.map0 (completion_inclusion C sets) x).1 = QuiverMorphism.map0 (yoneda_embedding C sets) x := refl _.

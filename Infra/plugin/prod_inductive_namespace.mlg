@@ -65,7 +65,12 @@ let declare atts decls =
     let syntax = Vernacstate.Synterp.freeze () in
     fun state ->
       Vernacstate.Synterp.unfreeze syntax;
-      let cmd = Vernacentries.translate_vernac ?loc ~atts:entry.v.attrs entry.v.expr in
+      (* The parent telescope belongs to the interpretation state. *)
+      let expr = match entry.v.expr with
+        | VernacSynPure (VernacInductive (k,ds)) ->
+          VernacSynPure (VernacInductive (k,List.map Structure_inheritance.flatten ds))
+        | other -> other in
+      let cmd = Vernacentries.translate_vernac ?loc ~atts:entry.v.attrs expr in
       let state, () = Vernactypes.run cmd state in
       after ();
       state

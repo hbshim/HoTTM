@@ -51,16 +51,16 @@ Section Construction.
   Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
-  Definition extend {x y : C} (f : IndexedQuiver.hom C x (QuiverMorphism.map0 T y)) :=
+  Definition extend {x y : C} (f : QuiverH.Hom C x (QuiverMorphism.map0 T y)) :=
     mu y ∘ QuiverMorphism.map1 T f.
 
-  Theorem extend_unit {x y : C} (f : IndexedQuiver.hom C x (QuiverMorphism.map0 T y)) : extend f ∘ eta x = f.
+  Theorem extend_unit {x y : C} (f : QuiverH.Hom C x (QuiverMorphism.map0 T y)) : extend f ∘ eta x = f.
   Proof.
     exact (Category.assoc C _ _ _ · ap (Category.compose C (mu y)) (NaturalTransformation.naturality (Monad.unit M) f) ·
       (Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ f) (Monad.left_unit M y) · Category.left_unit C f)%_eq.
   Defined.
 
-  Theorem extend_multiplication {x y : C} (f : IndexedQuiver.hom C x (QuiverMorphism.map0 T y)) :
+  Theorem extend_multiplication {x y : C} (f : QuiverH.Hom C x (QuiverMorphism.map0 T y)) :
     extend f ∘ mu x = mu y ∘ QuiverMorphism.map1 T (extend f).
   Proof.
     exact (Category.assoc C _ _ _ · ap (Category.compose C (mu y)) (NaturalTransformation.naturality (Monad.multiplication M) f) ·
@@ -68,8 +68,8 @@ Section Construction.
       Category.assoc C _ _ _ · ap (Category.compose C (mu y)) (Functor.compose T _ _)⁻¹)%_eq.
   Defined.
 
-  Theorem extend_composite {x y z : C} (g : IndexedQuiver.hom C y (QuiverMorphism.map0 T z))
-    (f : IndexedQuiver.hom C x (QuiverMorphism.map0 T y)) : extend (extend g ∘ f) = extend g ∘ extend f.
+  Theorem extend_composite {x y z : C} (g : QuiverH.Hom C y (QuiverMorphism.map0 T z))
+    (f : QuiverH.Hom C x (QuiverMorphism.map0 T y)) : extend (extend g ∘ f) = extend g ∘ extend f.
   Proof.
     change (mu z ∘ QuiverMorphism.map1 T (extend g ∘ f) = extend g ∘ (mu y ∘ QuiverMorphism.map1 T f)).
     rewrite (Functor.compose T). rewrite <- (Category.assoc C (mu z)).
@@ -87,12 +87,12 @@ Section Construction.
   Defined.
 
   Definition forgetful : Functor category C :=
-    @Functor.Build_Functor category C (@QuiverMorphism.Build_QuiverMorphism category C (QuiverMorphism.map0 T) (λ x y f ↦ extend f))
+    @Functor.Build_Functor category C (QuiverMorphism.map0 T) (λ x y f ↦ extend f)
       (Monad.right_unit M) (λ x y z g f ↦ extend_composite g f).
 
   Definition free : Functor C category.
   Proof.
-    refine '(@Functor.Build_Functor C category (@QuiverMorphism.Build_QuiverMorphism C category (id C) (λ x y f ↦ eta y ∘ f)) _ _).
+    refine '(@Functor.Build_Functor C category (id C) (λ x y f ↦ eta y ∘ f) _ _).
     - intro x. exact (Category.right_unit C (eta x)).
     - intros x y z g f. exact ((Category.assoc C _ _ _)⁻¹ ·
         ap (λ k ↦ k ∘ f) (extend_unit (eta z ∘ g))⁻¹ · Category.assoc C _ _ _)%_eq.
@@ -101,7 +101,7 @@ Section Construction.
   Definition adjunction : Adjunction free forgetful.
   Proof.
     refine '(@Adjunction.Build_Adjunction C category free forgetful
-      (λ x y ↦ id_equiv (IndexedQuiver.hom C x (QuiverMorphism.map0 T y))) _ _).
+      (λ x y ↦ id_equiv (QuiverH.Hom C x (QuiverMorphism.map0 T y))) _ _).
     - intros w x y f g. exact ((Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ f) (extend_unit g))%_eq.
     - intros x y z g h. exact (refl _).
   Defined.
@@ -110,7 +110,7 @@ End Kleisli.
 
 Prod Inductive MonadAlgebra {C : Category} (M : Monad C) := {
   carrier : C;
-  action : IndexedQuiver.hom C (QuiverMorphism.map0 (Monad.functor M) carrier) carrier;
+  action : QuiverH.Hom C (QuiverMorphism.map0 (Monad.functor M) carrier) carrier;
   unit : Category.compose C action (NaturalTransformation.component (Monad.unit M) carrier) = Category.identity C carrier;
   assoc : Category.compose C action (NaturalTransformation.component (Monad.multiplication M) carrier) =
           Category.compose C action (QuiverMorphism.map1 (Monad.functor M) action)
@@ -128,7 +128,7 @@ Section Algebras.
     @MonadAlgebra.Build_MonadAlgebra C M (QuiverMorphism.map0 T x) (mu x) (Monad.left_unit M x) (Monad.assoc M x).
 
   Definition algebra_morphisms (a b : MonadAlgebra M) :=
-    ∑ f : IndexedQuiver.hom C (MonadAlgebra.carrier a) (MonadAlgebra.carrier b),
+    ∑ f : QuiverH.Hom C (MonadAlgebra.carrier a) (MonadAlgebra.carrier b),
       f ∘ MonadAlgebra.action a = MonadAlgebra.action b ∘ QuiverMorphism.map1 T f.
 
   Context (sets : has_hom_sets C).
@@ -150,7 +150,7 @@ Section Algebras.
   Defined.
 
   Theorem free_algebra_universal (x : C) (a : MonadAlgebra M) :
-    algebra_morphisms (free_algebra x) a ≃ IndexedQuiver.hom C x (MonadAlgebra.carrier a).
+    algebra_morphisms (free_algebra x) a ≃ QuiverH.Hom C x (MonadAlgebra.carrier a).
   Proof.
     equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ h : algebra_morphisms (free_algebra x) a ↦ h.1 ∘ eta x;
       inverse := λ f ↦ (MonadAlgebra.action a ∘ QuiverMorphism.map1 T f, _) |}.

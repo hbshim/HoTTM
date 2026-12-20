@@ -3,12 +3,12 @@ From HoTTM.Foundation Require Import FreeEqGrpd.
 Section Incidence.
   Universes o a h m.
   Constraint o <= h, a <= h.
-  Context (D : Quiver@{o a}).
+  Context (D : QuiverM@{o a}).
   Local Notation G := (FreeEqGrpd@{o a h} D).
   Local Notation i := (@FreeEqGrpd.obj@{o a h} D).
   Fail Definition strict_motive (S : G → SProp) := @FreeEqGrpd_rect D S.
   Context (P : G → Type@{m}) (f : ∏ x, P (i x))
-    (d : ∏ a, transport P (FreeEqGrpd.mor a) (f (Quiver.dom a)) = f (Quiver.cod a)).
+    (d : ∏ a, transport P (FreeEqGrpd.mor a) (f (QuiverM.dom a)) = f (QuiverM.cod a)).
 
   Definition quiver_elim (g : G) : P g.
   Proof. elim g. exact f. exact d. Defined.
@@ -21,7 +21,7 @@ Section Incidence.
   Example quiver_path a : apd quiver_elim (FreeEqGrpd.mor a) = d a := FreeEqGrpd_compt1 P f d a.
   Fail Definition quiver_path_by_conversion a : apd quiver_elim (FreeEqGrpd.mor a) = d a := refl _.
 
-  Context (B : Type@{m}) (k : D → B) (w : ∏ a, k (Quiver.dom a) = k (Quiver.cod a)).
+  Context (B : Type@{m}) (k : D → B) (w : ∏ a, k (QuiverM.dom a) = k (QuiverM.cod a)).
   Local Notation extend := (FreeEqGrpd_rec (𝒢:=D) B k w).
   Example quiver_rec_point x : extend (i x) = k x := refl _.
   Example quiver_rec_point_rule x : FreeEqGrpd_comp0 (𝒢:=D) B k w x = refl (k x) := refl _.

@@ -4,18 +4,18 @@
     The hom-set hypothesis below singles out ordinary category theory. *)
 From HoTTM.Foundation Require Export RelationalComposition.
 
-Definition has_hom_sets (C : Category) := ∏ x y : C, is_set (IndexedQuiver.hom C x y).
+Definition has_hom_sets (C : Category) := ∏ x y : C, is_set (QuiverH.Hom C x y).
 
 Prod Inductive Isomorphism (C : Category) (x y : C) := {
-  map : IndexedQuiver.hom C x y;
-  inverse : IndexedQuiver.hom C y x;
+  map : QuiverH.Hom C x y;
+  inverse : QuiverH.Hom C y x;
   left_inverse : Category.compose C inverse map = Category.identity C x;
   right_inverse : Category.compose C map inverse = Category.identity C y
 }.
 
 Section Isomorphisms.
   Context {C : Category}.
-  Local Notation Hom := (IndexedQuiver.hom C).
+  Local Notation Hom := (QuiverH.Hom C).
   Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
@@ -135,7 +135,7 @@ Definition component_isomorphism {C D : Category} {sets : has_hom_sets D} {F G :
     two component inverses. This also constructs the natural inverse. *)
 Definition natural_iso_from_components {C D : Category} (sets : has_hom_sets D) {F G : Functor C D}
   (i : ∏ x : C, Isomorphism D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x))
-  (n : ∏ x y (f : IndexedQuiver.hom C x y),
+  (n : ∏ x y (f : QuiverH.Hom C x y),
     Category.compose D (QuiverMorphism.map1 G f) (Isomorphism.map (i x)) =
     Category.compose D (Isomorphism.map (i y)) (QuiverMorphism.map1 F f)) : NaturalIsomorphism sets F G.
 Proof.
@@ -148,8 +148,8 @@ Proof.
     rewrite (Category.assoc D (Isomorphism.inverse (i y))). rewrite <- (n x y f).
     rewrite (Category.assoc D (QuiverMorphism.map1 G f)). rewrite (Isomorphism.right_inverse (i x)).
     apply (ap (Category.compose D (Isomorphism.inverse (i y)))). apply Category.right_unit.
-  - apply (transformation_ext sets). intro x. exact (Isomorphism.left_inverse (i x)).
-  - apply (transformation_ext sets). intro x. exact (Isomorphism.right_inverse (i x)).
+  - apply (@transformation_ext C D sets F F). intro x. exact (Isomorphism.left_inverse (i x)).
+  - apply (@transformation_ext C D sets G G). intro x. exact (Isomorphism.right_inverse (i x)).
 Defined.
 
 Definition product_category (C D : Category) : Category.
@@ -183,7 +183,7 @@ Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEqui
   essentially_surjective (CategoryEquivalence.functor e) := λ y ↦ ptr (CategoryEquivalence.representative e y).
 
 (** A terminal object represents the constant singleton functor on the opposite category. *)
-Definition is_terminal (C : Category) (t : C) := ∏ x : C, is_contractible (IndexedQuiver.hom C x t).
+Definition is_terminal (C : Category) (t : C) := ∏ x : C, is_contractible (QuiverH.Hom C x t).
 Definition is_initial (C : Category) (i : C) := is_terminal (opposite_category C) i.
 
 Prod Inductive TerminalObject (C : Category) := {

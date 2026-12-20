@@ -33,9 +33,9 @@ Section Registered.
   Example computes (b : B) : moved_back b = back b := refl _.
 End Registered.
 """
-QUIVER = """Definition on_quiver {D : Quiver} (P : FreeEqGrpd D → Type)
+QUIVER = """Definition on_quiver {D : QuiverM} (P : FreeEqGrpd D → Type)
   (s : ∏ x : D, P (FreeEqGrpd.obj x))
-  (t : ∏ a : Quiver.arrow D, Sig.lift P (FreeEqGrpd.mor a) (s (Quiver.dom a)) (s (Quiver.cod a)))
+  (t : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
   (z : FreeEqGrpd D) : P z.
 Proof. elim z. exact s. exact t. Defined.
 """
