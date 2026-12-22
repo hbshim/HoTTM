@@ -57,14 +57,29 @@ End Fresh.
 
 From HoTTM.Infra Require Import TrocqBridge.
 Module CategoryTransfer.
+  (* Field names belong to the child. Its two coercions still recover the
+     original category and quiver used by the transfer graph. *)
+  Prod Inductive Pointed := {
+    category {| Obj; Arrow ::= Hom; id_at := identity; compose;
+                left_unit; right_unit; assoc |} :> Category;
+    point : Obj;
+    loop : Arrow point point;
+    fixed : loop = id_at point
+  }.
+  Example arrows (P : Pointed) : Pointed.Arrow P = QuiverH.Hom P := refl _.
+  Fail Check Pointed.Hom.
+  Fail Check Pointed.id_at.
+
   Definition category_graph : Param40.Rel Category QuiverH :=
-    Fun.toParam category_is_quiver.
+    Fun.toParam Category.quiver.
   Trocq Use category_graph.
   Trocq Print Translations Category.
   Example forward (C : Category) :
     Map4.map _ (Param40.covariant _ _ category_graph) C = Category.quiver C := refl _.
   Example graph (C : Category) (Q : QuiverH) :
-    category_graph C Q = (category_is_quiver C = Q) := refl _.
+    category_graph C Q = ((C : QuiverH) = Q) := refl _.
+  Example inherited (P : Pointed) (Q : QuiverH) :
+    category_graph P Q = ((P : QuiverH) = Q) := refl _.
   Example type_unit : 1%type := One.pt.
   Example natural_unit : 1%nat = 1%nat := refl _.
 End CategoryTransfer.

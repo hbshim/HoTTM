@@ -128,9 +128,10 @@ let declare env sigma ~udecl ~poly ~arguments name body =
   (match arguments with
    | None -> Lib.add_leaf (explicit_arguments gr)
    | Some kinds -> Impargs.set_implicits false gr [kinds]);
-  Declare.definition_message name
+  Declare.definition_message name;
+  c
 
-let derive ?structure mode reference =
+let derive ?structure ?(origins=Id.Map.empty) mode reference =
   let ind = match Nametab.locate reference with
     | GlobRef.IndRef ind -> ind
     | _ | exception Not_found -> error Pp.(str "expected an inductive, got " ++ Libnames.pr_qualid reference ++ str ".")
@@ -171,8 +172,11 @@ let derive ?structure mode reference =
       Id.Set.add name seen, (name, field)
   in
   let _, outputs = List.fold_left_map check_name Id.Set.empty fields in
-  List.iter (fun (name, field) ->
+  let predicates = List.fold_left (fun acc (name, field) ->
     let sigma, retained, body = family env sigma mode params fields field in
     let arguments = Option.map (fun kinds -> List.map (fun p -> List.assoc (id p) kinds) retained) inherited in
-    declare env sigma ~udecl ~poly ~arguments name body) outputs;
-  Option.iter (fun origin -> Structure_literal.register origin ind) structure
+    let c = declare env sigma ~udecl ~poly ~arguments name body in
+    Id.Map.add (Nameops.Name.get_id field.label) c acc) Id.Map.empty outputs in
+  Option.iter (fun origin ->
+    if not (Structure_literal.is_owner ind) then Structure_query.register ind origins predicates;
+    Structure_literal.register origin ind) structure

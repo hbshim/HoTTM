@@ -19,6 +19,8 @@ The structure, predicates, and any module and exports created by the command sha
 
 ## Inheriting a structure
 
+Use [explicit field lists and `Print Structure`](#naming-and-finding-inherited-fields) to inspect and name the operations available in a child.
+
 A field such as `quiver :> Quiver` in [Category](../Foundation/Categories.v) inherits the stored fields of a fully applied registered record. The plugin resolves `Quiver` to `QuiverH` and expands its constructor telescope before checking the remaining fields. The new declaration can use `Obj`, `Hom` and the original name `quiver` immediately.
 
 ```coq
@@ -43,7 +45,7 @@ Rocq reconstructs the parent as a transparent defined projection. A constructor 
 
 Predicates are generated from the complete child telescope. While `QuiverH.pred A` computes to `EndoRelation A`, `Category.Hom_pred A H` packages identity, composition and the witnesses for both unit laws and associativity. The forgotten data remains available through the original coercion.
 
-Use `#[unflatten] category :> Category` when the constructor must take the category as one argument. The attribute belongs on the inheriting field. Duplicate inherited field names are errors. Ordinary `Inductive` declarations and coercions to sorts or functions retain their usual behavior. [Inheritance, nesting and computation tests](../Tests/StructureNamespaces/Inheritance.v)
+Use `#[unflatten] category :> Category` when the constructor must take the category as one argument. The attribute belongs on the inheriting field. Repeated inherited names require [explicit lists on both parents](#sharing-fields-across-parents). Ordinary `Inductive` declarations and coercions to sorts or functions retain their usual behavior. [Inheritance, nesting and computation tests](../Tests/StructureNamespaces/Inheritance.v)
 
 ## Which arguments and data belong to a field
 
@@ -68,6 +70,97 @@ For a [quiver morphism](../Foundation/Quiver.v) `F : QuiverMorphism G H`, `Quive
 The role-specific commands give uniform access to both operations on every field, including a one-field structure. For a `Prod Inductive`, constructors and generated families inherit the binding convention of each retained structure parameter. Parentheses expose an explicit argument, braces insert an implicit argument maximally, and square brackets use ordinary implicit insertion. Field dependencies and completion candidates remain explicit. A completion keeps its candidate argument even when the result is constant in that argument.
 
 On an ordinary inductive, `Derive Structure Predicates` follows the parameter conventions of the inductive for its families and leaves the native projections and constructor alone. The other three standalone derivations make their arguments explicit, including generalized section variables.
+
+### Naming and finding inherited fields
+
+Ask Rocq for the list before extending a structure. The following example uses a public name for the vertices and a local name for the edge family.
+
+```coq
+From HoTTM.Foundation Require Import Categories.
+
+Print Structure QuiverH.
+
+Prod Inductive WithLoop := {
+  quiver {| Vertex ::= Obj; edge := Hom |} :> QuiverH;
+  point : Vertex;
+  loop : edge point point
+}.
+
+Print Structure WithLoop.
+Example underlying (C : WithLoop) : WithLoop.Hom C = QuiverH.Hom C := refl _.
+Example child_condition (A : Type) (H : EndoRelation A) :
+  WithLoop.Hom_pred A H = (∑ x : A, H x x) := refl _.
+Fail Check WithLoop.Obj.
+Fail Check WithLoop.edge.
+```
+
+The new name goes on the left. For a parent field `mul`, the three entries have these effects.
+
+| Entry | Names available in later fields | Child projection and literal label |
+| --- | --- | --- |
+| `mul` | `mul` | `mul` |
+| `add := mul` | `add` and `mul` | `mul` |
+| `add ::= mul` | `add` | `add` |
+
+The plain form `parent :> Parent` still takes all stored fields unchanged. An explicit list must mention each stored field of the immediate parent exactly once, using its current public name. You may give the entries in any order and include a final semicolon. Rocq checks fields in the parent's dependent order. Omitted, unknown and repeated sources are errors. Within one parent each public name must also be unique. Names must stay distinct from local fields, aliases, structure parameters and reconstructed parents. The list requires a fully applied registered structure. Use `#[unflatten]` separately for nested data.
+
+If a new name would hide a free reference in the parent application, qualify that reference. For example, use `Family Constants.Carrier` if the list introduces `Carrier`. This keeps the reconstructed parent at the intended type.
+
+Here the query reports `Fields {| Vertex; Hom; point; loop |}`. These are the labels for both forms of literal and the inventory for the next inheritance step. The separate `Parent quiver` row identifies a transparent projection. Its value is reconstructed from the fields. The child predicate for `Hom` includes the chosen point and loop. A public rename changes the corresponding nonterminal predicate name, and the final predicate is still `pred`.
+
+`Print Structure Groupoid.` follows each field to its origins. For example, `Field Hom from Category.Hom from QuiverH.Hom` records two inheritance steps. Each row gives the projection type, the current argument convention, and its generated predicate when present. Read `{x}` as maximally inserted and `[x]` as implicit when followed by more arguments. Use the exported type name or a qualified type such as `Outer.S.S`. The query needs a registered record with projections. Rebuild older libraries to populate their origin and predicate information.
+
+In a field-level `where` on the parent, use the local spelling for the operation. For example, after `then_compose := compose`, a scoped interpretation can use `(then_compose g f)`. A binder in a law can shadow that alias. A qualified projection such as `Category.compose category` still takes the parent. The alias and the field notation both end with the record.
+
+[Checked monoid, binder and notation examples](../Tests/StructureNamespaces/InheritedFields.v) · [Separate importing client](../Tests/StructureNamespaces/InheritedClient.v) · [Proof General insertion and completion](../Infra/emacs/README.md#inherited-fields)
+
+### Sharing fields across parents
+
+In two explicit lists, use the same **public name** to request one stored field. Its first occurrence fixes its position. Each reconstructed parent uses that same argument. A public rename (`::=`) can create or avoid an overlap. An alias (`:=`) leaves the original public name in force. An alias that would hide another field is an error.
+
+In the [small algebra example](../Tests/StructureNamespaces/InheritedFields.v) the abelian group and the monoid both call their operation `mul`. They share only `Obj`.
+
+```coq
+Prod Inductive RingLike := {
+  additive {| Obj; add ::= mul; zero ::= unit; neg ::= inv; add_assoc ::= assoc;
+              zero_add ::= left_unit; add_zero ::= right_unit;
+              neg_add ::= left_inv; add_neg ::= right_inv; add_comm ::= comm |} :> AbelianGroup;
+  multiplicative {| Obj; mul; unit; assoc; left_unit; right_unit |} :> Monoid;
+  distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z)
+}.
+
+Example one_carrier (R : RingLike) : AbelianGroup.Obj R = Monoid.Obj R := refl _.
+```
+
+Leaving both laws named `assoc` fails. One law is about `add` and the other about `mul`. Rocq checks conversion at each parent constructor argument, with the parameters and preceding fields already supplied. A cumulative inclusion, a coercion or a path between two types cannot stand in for conversion. Implicit argument positions, names and insertion modes must agree. A field inherits a coercion if either parent declares it.
+
+`Print Structure RingLike.` reports `Field Obj from additive (AbelianGroup.Obj) and multiplicative (Monoid.Obj) (coercion)`. A literal supplies `Obj` once. Proof General completes each parent list independently, then offers the common field once when inheriting from the child.
+
+**Sharing a law chooses one witness.** In the [witness test](../Tests/StructureNamespaces/InheritedFields.v), the parents share `base`, `point` and `law : point = point`. Fixing this loop leaves each parent's further witness and the two child laws. The [downstream client](../Tests/StructureNamespaces/InheritedClient.v) renames the loop and retains both origins.
+
+```coq
+Example shared_law (s : Shared) : Left.law s = Right.law s := refl _.
+Example shared_obligations (A : Type) (x : A) (p : x = x) :
+  Shared.law_pred A x p =
+    (∑ (u v : p = p) (_ : u = v), p = p) := refl _.
+```
+
+With `other ::= law` in the second list, `Separate` stores arbitrary loops `p` and `q`. The parent projections compute to `p` and `q` respectively. Neither construction assumes uniqueness of identity proofs.
+
+**The [integer client](../Tests/StructureNamespaces/IntegerSharing.v)** applies the same rule to `carrier` and `carrier_set`. Its additive parent is [`Group`](../FermatLittleTheorem.v). Its multiplicative parent is a local commutative monoid. The adapter `from_ring` uses [`CommutativeRing` and `integer_ring`](../FundamentalTheoremOfArithmetic.v), deriving the two additive left laws from commutativity and the right laws.
+
+```coq
+Example common_witness (R : Ring) :
+  Group.carrier_set R = CommutativeMonoid.carrier_set R := refl _.
+Definition integers := from_ring integer_ring.
+Example addition : Group.multiply integers = integer_add := refl _.
+Example multiplication : CommutativeMonoid.multiply integers = integer_mul := refl _.
+Example distribute (x y z : Integer) :
+  integer_mul x (integer_add y z) = integer_add (integer_mul x y) (integer_mul x z) :=
+  Ring.distrib integers x y z.
+```
+
+Run `make -j8 file HOTTM_FILE=Tests/StructureNamespaces/IntegerSharing.v` in the project development shell to check the full adapter, the two associativity witnesses and distributivity.
 
 ## Examples
 

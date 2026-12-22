@@ -26,7 +26,7 @@ Section InCategory.
     ap (λ m ↦ m ∘ g) t · Category.assoc C k' g' g.
 
   Definition transpose {a b c d : C} {f : Hom a b} {g : Hom a c} {h : Hom b d} {k : Hom c d}
-    (s : square f g h k) : square g f k h := s⁻¹.
+    (s : square f g h k) : square g f k h := (s⁻¹)%eq.
 
   Definition horizontal_id {a b : C} (f : Hom a b) :
     square (Category.identity C a) f f (Category.identity C b) :=

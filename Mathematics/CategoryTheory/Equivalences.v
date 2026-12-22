@@ -16,9 +16,11 @@ Section FullyFaithful.
     refine '(@Isomorphism.Build_Isomorphism C x y
       (Equiv.inverse (hom_equiv x y) (Isomorphism.map i)) (Equiv.inverse (hom_equiv y x) (Isomorphism.inverse i)) _ _).
     - apply (equiv_injective (hom_equiv x x)). refine '((Functor.compose F _ _ · _)%_eq).
+      change (@Functor.map1 C D F) with (@QuiverMorphism.map1 C D F).
       rewrite (hom_inverse_image (Isomorphism.map i)). rewrite (hom_inverse_image (Isomorphism.inverse i)).
       exact (Isomorphism.left_inverse i · (Functor.identity F x)⁻¹)%_eq.
     - apply (equiv_injective (hom_equiv y y)). refine '((Functor.compose F _ _ · _)%_eq).
+      change (@Functor.map1 C D F) with (@QuiverMorphism.map1 C D F).
       rewrite (hom_inverse_image (Isomorphism.map i)). rewrite (hom_inverse_image (Isomorphism.inverse i)).
       exact (Isomorphism.right_inverse i · (Functor.identity F y)⁻¹)%_eq.
   Defined.
@@ -70,11 +72,15 @@ Section QuasiInverseFunctor.
     refine '(@Functor.Build_Functor D C R (λ x y f ↦ inverse_arrow f) _ _).
     - intro y. apply (equiv_injective (E _ _)). apply (cancel_isomorphism_left (i y)).
       refine '((comparison_square (Category.identity D y) · _)%_eq).
+      change (Category.identity D y ∘ Isomorphism.map (i y) =
+        Isomorphism.map (i y) ∘ Functor.map1 F (Category.identity C (R y))).
       rewrite (Functor.identity F). exact (Category.left_unit D _ · (Category.right_unit D _)⁻¹)%_eq.
     - intros x y z g f. apply (equiv_injective (E _ _)). apply (cancel_isomorphism_left (i z)).
       refine '((comparison_square (g ∘ f) · _)%_eq).
-      change ((g ∘ f) ∘ Isomorphism.map (i x) = Isomorphism.map (i z) ∘ QuiverMorphism.map1 F (Category.compose C (inverse_arrow g) (inverse_arrow f))).
+      change ((g ∘ f) ∘ Isomorphism.map (i x) = Isomorphism.map (i z) ∘ Functor.map1 F (Category.compose C (inverse_arrow g) (inverse_arrow f))).
       rewrite (Functor.compose F). rewrite <- (Category.assoc D (Isomorphism.map (i z))).
+      change (@Functor.map1 C D F) with (@QuiverMorphism.map1 C D F).
+      change (@Functor.map0 C D F) with (@QuiverMorphism.map0 C D F).
       rewrite (comparison_square g). rewrite (Category.assoc D g (Isomorphism.map (i y))).
       rewrite (comparison_square f). apply Category.assoc.
   Defined.

@@ -59,25 +59,35 @@ let declare atts decls =
   (* Like Rocq's Load, save the syntax state after each generated command.
      Module opening and closing change the path used to register globals.
      Interpretation must see the corresponding path even during STM replay. *)
-  let stage ?(attrs=[]) ?(after=fun () -> ()) expr =
+  let stage ?(attrs=[]) ?(after=fun _ -> ()) expr =
     let command = CAst.make ?loc { control = []; attrs; expr } in
     let entry = Synterp.synterp_control ~intern:Vernacinterp.fs_intern command in
     let syntax = Vernacstate.Synterp.freeze () in
     fun state ->
       Vernacstate.Synterp.unfreeze syntax;
       (* The parent telescope belongs to the interpretation state. *)
+      let aliases = ref Id.Set.empty and origins = ref Id.Map.empty in
       let expr = match entry.v.expr with
         | VernacSynPure (VernacInductive (k,ds)) ->
-          VernacSynPure (VernacInductive (k,List.map Structure_inheritance.flatten ds))
+          VernacSynPure (VernacInductive (k,List.map (Structure_inheritance.flatten aliases origins) ds))
         | other -> other in
-      let cmd = Vernacentries.translate_vernac ?loc ~atts:entry.v.attrs expr in
-      let state, () = Vernactypes.run cmd state in
-      after ();
+      let atts = entry.v.attrs in
+      let cmd = match expr with
+        | VernacSynPure (VernacInductive (k,ds)) when not (Id.Set.is_empty !aliases) ->
+          Vernactypes.vtnoproof (fun () ->
+            Structure_inheritance.declare_with_aliases ~atts k ds !aliases)
+        | _ -> Vernacentries.translate_vernac ?loc ~atts expr in
+      let state, () =
+        try Vernactypes.run cmd state
+        with Pretype_errors.PretypeError (env,sigma,error) as exn ->
+          let _,info = Exninfo.capture exn in
+          Structure_inheritance.explain_dependencies !origins (env,sigma,error) info in
+      after !origins;
       state
   in
-  let fields () = stage ~attrs:atts (inductive decls) ~after:(fun () ->
+  let fields () = stage ~attrs:atts (inductive decls) ~after:(fun origins ->
     Lib.add_leaf (structure_object (Globnames.destIndRef (Nametab.locate reference)));
-    Derive_inductive_predicates.derive ~structure:Structure_literal.Prod Predicate reference) in
+    Derive_inductive_predicates.derive ~origins ~structure:Structure_literal.Prod Predicate reference) in
   let declare_structure =
     if in_owner then fields ()
     else
@@ -101,7 +111,7 @@ let declare atts decls =
       ignore (declare_structure state));
     no_state)
 
-let inductive_or_record_definition = Pvernac.Vernac_.inductive_or_record_definition
+let inductive_or_record_definition = Inherited_fields.definition
 let print_inductive decls = Ppvernac.pr_vernac_expr (inductive decls)
 }
 

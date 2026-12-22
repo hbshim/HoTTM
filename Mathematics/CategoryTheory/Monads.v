@@ -71,8 +71,10 @@ Section Construction.
   Theorem extend_composite {x y z : C} (g : QuiverH.Hom C y (QuiverMorphism.map0 T z))
     (f : QuiverH.Hom C x (QuiverMorphism.map0 T y)) : extend (extend g ∘ f) = extend g ∘ extend f.
   Proof.
-    change (mu z ∘ QuiverMorphism.map1 T (extend g ∘ f) = extend g ∘ (mu y ∘ QuiverMorphism.map1 T f)).
+    change (mu z ∘ Functor.map1 T (extend g ∘ f) = extend g ∘ (mu y ∘ QuiverMorphism.map1 T f)).
     rewrite (Functor.compose T). rewrite <- (Category.assoc C (mu z)).
+    change (@Functor.map1 C C T) with (@QuiverMorphism.map1 C C T).
+    change (@Functor.map0 C C T) with (@QuiverMorphism.map0 C C T).
     rewrite <- (extend_multiplication g). apply Category.assoc.
   Defined.
 

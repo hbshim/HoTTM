@@ -54,16 +54,171 @@ let projection_id p = match p.proj_name with
   | Name id -> id
   | Anonymous -> CErrors.user_err Pp.(str "Cannot flatten an anonymous parent field.")
 
+(* Detyping a product for display drops a binder name when its body does
+   not depend on it. An implicit name is still part of the calling
+   convention, and Arguments may have changed it. Detype the argument
+   context with those names in place, before substituting parent arguments. *)
+let detype_field env sigma avoid statuses ty =
+  (* Expose just the prefix through the last implicit. A transparent
+     abbreviation or a let can hide products from extern_glob_type. *)
+  let _,rev_prefix = CList.split_when Impargs.is_status_implicit (List.rev statuses) in
+  let args,body = Reductionops.whd_decompose_prod_n env sigma (List.length rev_prefix)
+    (EConstr.of_constr ty) in
+  let bind (avoid,ctx) (na,t) status =
+    let name = match status with
+      | Some { Impargs.impl_pos = (name,_,_); _ } -> name
+      | None -> na.Context.binder_name in
+    let name,avoid = match name with
+      | Anonymous -> Anonymous,avoid
+      | Name id ->
+        let id = Namegen.next_ident_away id avoid in
+        Name id,Id.Set.add id avoid in
+    let decl = Context.Rel.Declaration.LocalAssum (Context.map_annot (fun _ -> name) na,t) in
+    avoid,decl :: ctx in
+  let avoid,ctx = List.fold_left2 bind (avoid,[]) (List.rev args) (List.rev rev_prefix) in
+  let avoid = Namegen.Generator.fresh, Nameops.Fresh.of_set avoid in
+  let binders = Detyping.detype_rel_context Detyping.Later None ~avoid ([],env) sigma ctx in
+  let body = Detyping.detype Detyping.Later ~avoid (EConstr.push_rel_context ctx env)
+    sigma body in
+  List.fold_right (fun (na,r,k,_,t) body ->
+    DAst.make (Glob_term.GProd (na,r,k,t,body))) binders body
+
+(* Infer an alias's type from the field. Repeating the field type would
+   allocate fresh universes. A bare @field would lose implicit arguments.
+   Give Rocq just the binder skeleton through the last implicit. *)
+let alias_type statuses =
+  let _,rev_prefix = CList.split_when Impargs.is_status_implicit (List.rev statuses) in
+  let hole = CAst.make (CHole None) in
+  (* Even an explicit binder must be named so later holes may depend on it. *)
+  let avoid = List.fold_left (fun ids -> function
+    | Some { Impargs.impl_pos = (Name id,_,_); _ } -> Id.Set.add id ids
+    | _ -> ids) Id.Set.empty rev_prefix in
+  let bind (avoid,body) status =
+    let name = match status with
+      | Some { Impargs.impl_pos = (Name id,_,_); _ } -> id
+      | _ -> Namegen.next_ident_away (Id.of_string "arg") avoid in
+    let kind = Default (Impargs.binding_kind_of_status status) in
+    Id.Set.add name avoid,Constrexpr_ops.mkProdC ([CAst.make (Name name)],kind,hole,body) in
+  match rev_prefix with
+  | [] -> None
+  | _ -> Some (snd (List.fold_left bind (avoid,hole) rev_prefix))
+
+(* The parent application is replayed under the new fields. Do not let a
+   rename turn a global argument into a dependency on a preceding field. *)
+let check_capture env sigma names t =
+  (* A notation can bind a name, as in a dependent product. Ask Rocq to
+     resolve its scope only when a candidate collision occurs. *)
+  let free = lazy (
+    let ltacvars = { Constrintern.empty_ltac_sign with ltac_vars=names } in
+    Glob_ops.free_glob_vars
+      (Constrintern.intern_gen Pretyping.IsType env sigma ~strict_check:false ~ltacvars t)) in
+  let rec check bound () c =
+    (match c.CAst.v with
+     | CRef (q,_) | CAppExpl ((q,_),_) when Libnames.qualid_is_ident q ->
+       let id = Libnames.qualid_basename q in
+       if Id.Set.mem id bound && Id.Set.mem id (Lazy.force free) then CErrors.user_err ?loc:q.CAst.loc
+         Pp.(str "Inherited name " ++ Id.print id ++ str " shadows the parent application. " ++
+             str "Qualify the reference or choose a different field name.")
+     | _ -> ());
+    Constrexpr_ops.fold_constr_expr_with_binders Id.Set.remove check bound () c in
+  check names () t
+
+(* A public name can recur only in *different* explicit parent lists.
+   The principal argument and the parent's own parameters do not belong
+   to the calling convention of the inherited operation. *)
+type source = {
+  slot : Name.t;
+  projection : Constant.t;
+  listed : bool;
+  statuses : Impargs.implicit_status list;
+}
+
+let origin s = s.slot,s.projection
+
+let implicits statuses =
+  List.mapi (fun i -> Option.map (fun (s : Impargs.implicit_status_info) ->
+    let name,_,_ = s.impl_pos in i,name,s.impl_max)) statuses
+  |> List.filter_map Fun.id
+
+let print_origin (slot,c) =
+  let avoid = Id.Set.singleton (Label.to_id (Constant.label c)) in
+  Pp.(Name.print slot ++ str " (" ++
+      Libnames.pr_qualid (Nametab.shortest_qualid_of_global avoid (GlobRef.ConstRef c)) ++ str ")")
+
+let conflict ?loc id a b reason =
+  let open Pp in
+  CErrors.user_err ?loc
+    (str "Cannot share " ++ Id.print id ++ str " between " ++ print_origin a ++ str " and " ++
+     print_origin b ++ str ": " ++ reason ++ str ". " ++
+     str "Use different public names with ::= to keep the fields separate.")
+
+(* This private argument exists only during elaboration of a reconstructed
+   parent. At this position Rocq has already substituted its parameters
+   and preceding fields in the constructor domain. Return the very same
+   local variable, checking conversion rather than accepting a coercion or
+   one-way cumulativity. No term syntax or kernel constant is introduced. *)
+type field_origin = Name.t * Constant.t
+let shared_argument : (unit, Id.t * field_origin * field_origin, unit) Genarg.genarg_type = Genarg.create_arg "hottm_shared_field"
+
+let () =
+  let check ?loc ~poly:_ genv sigma expected (id,a,b) =
+    let env = GlobEnv.env genv in
+    let index,_,_ = Termops.lookup_rel_id id (Environ.rel_context env) in
+    let j = Retyping.get_judgment_of env sigma (EConstr.mkRel index) in
+    match expected with
+    | None -> conflict ?loc id a b (Pp.str "missing parent constructor domain")
+    | Some ty ->
+      let sigma =
+        try Evarconv.unify env sigma Conversion.CONV j.uj_type ty
+        with Pretype_errors.PretypeError _ ->
+          let types () =
+            let print = Printer.pr_letype_env env sigma in
+            Pp.(print j.uj_type ++ str " and " ++ print ty) in
+          let types = if EConstr.isSort sigma ty then
+              Flags.with_option Constrextern.print_universes types ()
+            else types () in
+          conflict ?loc id a b Pp.(str "incompatible dependent types " ++ types) in
+      j,sigma in
+  GlobEnv.register_constr_interp0 shared_argument check
+
+(* A later field can depend on a shared operation before Rocq reaches
+   the reconstructed parent. Preserve its own diagnostic and identify the
+   outstanding intersections while that parent's fields are in scope. *)
+let explain_dependencies origins (env,sigma,error) info =
+  let open Pp in
+  let bound = function
+    | Anonymous -> false
+    | Name id ->
+      try ignore (Termops.lookup_rel_id id (Environ.rel_context env)); true
+      with Not_found -> false in
+  let pending (id,paths) = match paths with
+    | (slot,_ as first)::rest when bound slot ->
+      (match List.find_opt (fun (name,_) -> not (bound name)) rest with
+       | None -> None
+       | Some next -> Some (Id.print id ++ str " from " ++ print_origin first ++
+           str " and " ++ print_origin next))
+    | _ -> None in
+  match List.filter_map pending (Id.Map.bindings origins) with
+  | [] -> Exninfo.iraise (Pretype_errors.PretypeError (env,sigma,error),info)
+  | paths ->
+    CErrors.user_err ~info (Himsg.explain_pretype_error env sigma error ++ fnl () ++
+      str "Check dependencies of shared fields: " ++ prlist_with_sep pr_comma Fun.id paths ++
+      str ". Use distinct public names with ::= to separate them.")
+
 (* Detype the checked telescope, not the original notation. Keep parameter
    placeholders distinct from both the receiving context and inner binders. *)
-let expand avoid (r,u,args) name t attr =
+let expand avoid specs aliases sources (r,u,args) name t attr =
   let env = Global.env () in
   let mib,mip = Inductive.lookup_mind_specif env r.name in
   let sigma,instance,_,_ = Derive_inductive_predicates.source_universes env mib.mind_universes in
   let ctx = Vars.subst_instance_context instance (fst mip.mind_nf_lc.(0)) in
   let fields = List.filter (fun p -> p.proj_true) r.projections in
-  let ids = List.map projection_id fields in
-  let avoid = List.fold_right Id.Set.add ids avoid in
+  let names = Inherited_fields.resolve (List.map projection_id fields) specs in
+  let ids = List.map (fun (id,_,_) -> id) names in
+  let introduced = List.fold_left (fun s (id,alias,_) ->
+    Option.fold_left (fun s id -> Id.Set.add id s) (Id.Set.add id s) alias) Id.Set.empty names in
+  if specs <> [] then check_capture env sigma (Id.Set.diff introduced avoid) t;
+  let avoid = Id.Set.union avoid introduced in
   let avoid = List.fold_left (fun acc arg ->
     Id.Set.union acc (Constrexpr_ops.names_of_constr_expr arg)) avoid args in
   let avoid,params = List.fold_left_map (fun avoid arg ->
@@ -78,39 +233,77 @@ let expand avoid (r,u,args) name t attr =
      whose projection installs implicit arguments. *)
   let explicit id = CAst.make (CAppExpl ((Libnames.qualid_of_ident id,None),[])) in
   let subst = List.fold_left (fun m id -> Id.Map.add id (explicit id) m) subst ids in
-  let externalize impargs ty =
-    let fresh = Namegen.Generator.fresh, Nameops.Fresh.of_set avoid in
-    let term = Detyping.detype Detyping.Later ~avoid:fresh env sigma (EConstr.of_constr ty) in
+  let externalize statuses ty =
     let vars,univs = Constrextern.extern_env env sigma in
     let vars = Id.Set.union vars avoid in
+    let term = detype_field env sigma vars statuses ty in
+    let impargs = List.map Impargs.binding_kind_of_status statuses in
     replace subst (Constrextern.extern_glob_type ~impargs (vars,univs) term) in
-  let externalize kinds ty =
+  let externalize statuses ty =
     Flags.without_option Constrextern.print_universes
-      (Flags.with_option Flags.raw_print (externalize kinds)) ty in
-  let rec open_fields subst ps = function
+      (Flags.with_option Flags.raw_print (externalize statuses)) ty in
+  let rec open_fields subst ps names = function
     | [] -> []
     | Context.Rel.Declaration.LocalDef (_,b,_) :: rest ->
-      open_fields (Vars.substl subst b :: subst) ps rest
+      open_fields (Vars.substl subst b :: subst) ps names rest
     | Context.Rel.Declaration.LocalAssum (_,ty) :: rest ->
       let p = List.hd ps in
-      let id = projection_id p in
-      let gr = match p.proj_body with
-        | Some c -> GlobRef.ConstRef c
+      let id,alias,loc = List.hd names in
+      let projection = match p.proj_body with
+        | Some c -> c
         | None -> CErrors.user_err Pp.(str "Missing parent projection " ++ Id.print id ++ str ".") in
-      let kinds = Impargs.select_stronger_impargs (Impargs.implicits_of_global gr)
-        |> CList.skipn_at_best (r.nparams + 1) |> List.map Impargs.binding_kind_of_status in
-      let ty = externalize kinds (Vars.substl subst ty) in
+      let gr = GlobRef.ConstRef projection in
+      let statuses = Impargs.select_stronger_impargs (Impargs.implicits_of_global gr)
+        |> CList.skipn_at_best (r.nparams + 1) in
+      let source = {slot=name.CAst.v; projection; listed=specs <> []; statuses} in
+      let previous = Option.default [] (Id.Map.find_opt id !sources) in
+      let fail other msg = conflict ?loc id (origin other) (origin source) (Pp.str msg) in
+      sources := Id.Map.add id (source :: previous) !sources;
       let flags = { rfu_attrs=[]; rfu_instance=NoInstance; rfu_priority=None; rfu_notation=[];
-        rfu_coercion=(if Coercionops.coercion_exists gr then AddCoercion else NoCoercion) } in
-      (AssumExpr (CAst.make (Name id),[],ty),flags) ::
-        open_fields (Constr.mkVar id :: subst) (List.tl ps) rest in
+        rfu_coercion=NoCoercion } in
+      let stored = match previous with
+        | [] ->
+          let ty = externalize statuses (Vars.substl subst ty) in
+          [AssumExpr (CAst.make ?loc (Name id),[],ty),flags]
+        | other::_ ->
+          if Name.equal other.slot source.slot then
+            fail other "duplicate public name within one parent";
+          if not (source.listed && other.listed) then
+            fail other "sharing requires two explicit field lists";
+          if implicits statuses <> implicits other.statuses then
+            fail other "incompatible implicit argument positions, names or insertion modes";
+          [] in
+      let local = match alias with
+        | None -> []
+        | Some label ->
+          aliases := Id.Set.add label !aliases;
+          [DefExpr (CAst.make (Name label),[],explicit id,alias_type statuses),
+           flags] in
+      stored @ local @ open_fields (Constr.mkVar id :: subst) (List.tl ps) (List.tl names) rest in
   let ctx = CList.skipn r.nparams (List.rev ctx) in
-  let flat = open_fields (List.rev_map (fun (id,_) -> Constr.mkVar id) params) fields ctx in
+  let flat = open_fields (List.rev_map (fun (id,_) -> Constr.mkVar id) params) fields names ctx in
   let ctor = Libnames.qualid_of_path (Nametab.path_of_global (GlobRef.ConstructRef (r.name,1))) in
-  let body = CAst.make (CAppExpl ((ctor,u),args @ List.map explicit ids)) in
-  flat @ [DefExpr (name,[],body,Some t),attr]
+  (* Wait for the entire inventory so even the first parent gets a
+     conversion check, and a coercion requested by either parent survives. *)
+  let finish () =
+    let argument (id,_,loc) =
+      match List.rev (Id.Map.find id !sources) with
+      | a::b::rest ->
+        let other = if Name.equal a.slot name.v then b else
+          List.find (fun s -> Name.equal s.slot name.v) (b::rest) in
+        let arg = Genarg.in_gen (Genarg.glbwit shared_argument) (id,origin a,origin other) in
+        CAst.make ?loc (CGenargGlob arg)
+      | _ -> explicit id in
+    let coercion = function
+      | (AssumExpr ({CAst.v=Name id;_},_,_) as d,a)
+        when List.exists (fun s -> Coercionops.coercion_exists (GlobRef.ConstRef s.projection))
+          (Id.Map.find id !sources) -> d,{a with rfu_coercion=AddCoercion}
+      | field -> field in
+    let body = CAst.make (CAppExpl ((ctor,u),args @ List.map argument names)) in
+    List.map coercion flat @ [DefExpr (name,[],body,Some t),attr] in
+  flat,finish
 
-let flatten (((decl,((bs,more) as params),sort,body),nots) as original) =
+let flatten aliases origins (((decl,((bs,more) as params),sort,body),nots) as original) =
   match body with
   | Constructors _ -> original
   | RecordDecl (ctor,fields,record) ->
@@ -122,21 +315,77 @@ let flatten (((decl,((bs,more) as params),sort,body),nots) as original) =
           Pp.(str "Prod Inductive field collision: " ++ Id.print id ++ str ".");
         Id.Set.add id set in
     let seen = ref (List.fold_left add Id.Set.empty names) in
+    let sources = ref Id.Map.empty in
     let field (d,a) =
       (match d with
        | DefExpr (n,_,_,_) -> CErrors.user_err ?loc:n.loc
            Pp.(str "Prod Inductive expects stored fields, not local definitions.")
        | AssumExpr _ -> ());
       let opts,attrs = List.partition (fun x -> fst x.CAst.v = "unflatten") a.rfu_attrs in
+      let specs,attrs = List.partition (fun x -> fst x.CAst.v = "fields") attrs in
       let a = {a with rfu_attrs=attrs} in
       let found = match d,a.rfu_coercion with
         | AssumExpr (n,[],t),AddCoercion -> Option.map (fun p -> p,n,t) (parent !seen t)
         | _ -> None in
-      let result = match opts,found with
-        | [],Some (p,n,t) -> expand !seen p n t a
-        | [],None | [{CAst.v=(_,Attributes.VernacFlagEmpty);_}],Some _ -> [d,a]
+      let flat,finish = match opts,found with
+        | [],Some (p,n,t) -> expand !seen specs aliases sources p n t a
+        | _ when specs <> [] -> CErrors.user_err ?loc:(field_name d).loc
+           Pp.(str "An inherited field list requires a registered, fully applied structure coercion.")
+        | [],None | [{CAst.v=(_,Attributes.VernacFlagEmpty);_}],Some _ -> [],(fun () -> [d,a])
         | _ -> CErrors.user_err ?loc:(field_name d).loc
            Pp.(str "#[unflatten] requires a registered, fully applied structure coercion.") in
-      List.iter (fun (d,_) -> seen := add !seen (field_name d)) result;
-      result in
-    (decl,params,sort,RecordDecl (ctor,List.concat_map field fields,record)),nots
+      List.iter (fun (d,_) -> seen := add !seen (field_name d)) flat;
+      seen := add !seen (field_name d);
+      finish in
+    let groups = List.map field fields in
+    origins := Id.Map.map (List.rev_map origin) !sources;
+    (decl,params,sort,RecordDecl (ctor,List.concat_map (fun finish -> finish ()) groups,record)),nots
+
+(* Let Rocq bind local aliases as typed definitions. This lets it handle
+   shadowing, @, named arguments and notation in precisely the same context
+   as a hand-written field. Zeta-reduce only these definitions before any
+   kernel declaration, projection, eliminator or predicate is generated. *)
+let declare_with_aliases ~atts kind ds aliases =
+  let open Entries in
+  let open Record in
+  let is_alias = function Name id -> Id.Set.mem id aliases | Anonymous -> false in
+  let rec erase c = match Constr.kind c with
+    | Constr.Prod (n,t,b) -> Constr.mkProd (n,t,erase b)
+    | Constr.LetIn (n,v,t,b) ->
+      if is_alias n.binder_name then erase (Vars.subst1 v b)
+      else Constr.mkLetIn (n,v,t,erase b)
+    | _ -> c in
+  let decl = match Vernacentries.preprocess_inductive_decl ~atts kind ds with
+    | Record {flags; udecl; kind; primitive_proj; records} ->
+      (* This branch bypasses Vernacentries' ordinary .glob reporting. *)
+      if Dumpglob.dump () then List.iter (fun { Ast.name; cfs; _ } ->
+        Dumpglob.dump_definition name false "rec";
+        List.iter (fun (d,_,_) ->
+          let n = field_name d in
+          match n.v with
+          | Name id when not (is_alias n.v) ->
+            Dumpglob.dump_definition (CAst.make ?loc:n.loc id) false "proj"
+          | _ -> ()) cfs) records;
+      Record.interp_structure ~flags udecl kind ~primitive_proj records
+    | _ -> assert false in
+  match decl.entry.mie.mind_entry_inds,decl.entry.ind_infos,decl.records with
+  | [ind],[info],[data] ->
+    let fields,_ = Term.decompose_prod_decls (List.hd ind.mind_entry_lc) in
+    let keep fields xs = List.filter_map (fun (field,x) ->
+      if is_alias (Context.Rel.Declaration.get_name field) then None else Some x)
+      (List.combine fields xs) in
+    let ind = { ind with mind_entry_lc=List.map erase ind.mind_entry_lc } in
+    let mie = { decl.entry.mie with mind_entry_inds=[ind] } in
+    (* Rocq 9.1 exposes the two declaration steps separately in Record.Internal.
+       Projection flags are in source order, locations and implicits in context order. *)
+    Global.push_context_set decl.entry.global_univs;
+    let kn = DeclareInd.declare_mutual_inductive_with_eliminations mie decl.entry.ubinders
+      [decl.entry.param_impls,[]] ~indlocs:decl.indlocs ~default_dep_elim:[info.default_dep_elim] in
+    let ind = kn,0 in
+    let projections = Internal.declare_projections ind ~kind:decl.projections_kind
+      ~inhabitant_id:info.inhabitant_id (keep (List.rev fields) data.proj_flags)
+      ~fieldlocs:(keep fields info.fieldlocs) (keep fields info.implfs) in
+    if data.is_coercion = AddCoercion then
+      ComCoercion.try_add_new_coercion (GlobRef.ConstructRef (ind,1)) ~local:false ~reversible:false;
+    Internal.declare_structure_entry (Structures.Structure.make (Global.env ()) ind projections)
+  | _ -> CErrors.user_err (Pp.str "Prod Inductive does not support mutual structures.")

@@ -16,26 +16,30 @@ Module Inheritance.
   Example nested (C : Category) (x : C) : Nested.category (Nested.Build_Nested C x) = C := refl _.
   Section Variables.
     Context (C : Category) (x y : C) (f : Category.Hom C x y).
-    Example identity : (1 x)%cat = Category.identity C x := refl _.
-    Example left : (1 y ∘ f = f)%cat := Category.left_unit C f.
-    Example right : (f ∘ 1 x = f)%cat := Category.right_unit C f.
+    Example identity : (id x)%cat = Category.identity C x := refl _.
+    Example left : (id y ∘ f = f)%cat := Category.left_unit C f.
+    Example right : (f ∘ id x = f)%cat := Category.right_unit C f.
     Example carrier : QuiverH.Obj C = Category.Obj C := refl _.
     Example arrows : QuiverH.Hom C = Category.Hom C := refl _.
     Example literal : PointedCategory :=
       PointedCategory.literal {| Obj := Category.Obj C; Hom := Category.Hom C;
         identity := Category.identity C; compose := @Category.compose C;
         left_unit := @Category.left_unit C; right_unit := @Category.right_unit C;
-        assoc := @Category.assoc C; point := x; loop := (1 x)%cat |}.
+        assoc := @Category.assoc C; point := x; loop := (id x)%cat |}.
     Example explicit_literal : PointedCategory :=
       @PointedCategory.literal {| Obj := Category.Obj C; Hom := Category.Hom C;
         identity := Category.identity C; compose := @Category.compose C;
         left_unit := @Category.left_unit C; right_unit := @Category.right_unit C;
-        assoc := @Category.assoc C; point := x; loop := (1 x)%cat |}.
+        assoc := @Category.assoc C; point := x; loop := (id x)%cat |}.
     Example pointed : PointedCategory.point literal = x := refl _.
     Context (G : Groupoid) (a b c : G) (g : Groupoid.Hom G b c) (h : Groupoid.Hom G a b).
     Example indirect : QuiverH.Obj (Groupoid.category G) = Groupoid.Obj G := refl _.
     Example inherited : Category.Hom G = Groupoid.Hom G := refl _.
     Example implicit : Groupoid.compose G g h = Category.compose G g h := refl _.
+    Local Open Scope category_scope.
+    Example inverse_arrow : (h⁻¹)%cat = Groupoid.inverse G h := refl _.
+    Example inverse_path (p : a = b) : (p⁻¹)%eq = Eq.inv p := refl _.
+    Example identity_function : (id C)%function x = x := refl _.
     Context (F : Functor C C).
     Example maps : Functor.map1 F f = QuiverMorphism.map1 F f := refl _.
   End Variables.

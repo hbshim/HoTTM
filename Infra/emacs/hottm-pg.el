@@ -1160,51 +1160,134 @@ Use y, n or q for each occurrence.  Save or undo in each visiting buffer."
         (user-error "Rocq did not print all field arguments for %s" choice))
       (nreverse fields))))
 
-(defun hottm-pg-insert-structure ()
+(defun hottm-pg--parent-at-point ()
+  "Read the head of a parent application following point."
+  (save-excursion
+    (forward-comment (point-max))
+    (when (looking-at ":>")
+      (forward-char 2)
+      (forward-comment (point-max))
+      (when (eq (char-after) ?@) (forward-char))
+      (hottm-pg--name-at-point))))
+
+(defun hottm-pg--inheritance-context ()
+  "Return (PARENT BEGIN END) inside a closed field list before :> PARENT."
+  (save-excursion
+    (let ((pos (save-excursion (skip-chars-backward " \t\n\r") (point)))
+          (limit (proof-queue-or-locked-end)))
+      (when (looking-at "{|") (forward-char 2))
+      (when-let* ((open (search-backward "{|" limit t))
+                  ((hottm-pg--code-p open))
+                  (beg (+ open 2))
+                  (close (search-forward "|}" nil t))
+                  ((and (<= pos close) (hottm-pg--code-p (- close 2))))
+                  (owner (hottm-pg--parent-at-point)))
+        (list owner beg (- close 2))))))
+
+(defun hottm-pg--inherited-fields (session owner)
+  "Read the checked inventory and cross-check it against the field rows."
+  (unless (hottm-pg--name-p owner) (user-error "Expected a structure name"))
+  (let* ((case-fold-search nil)
+         (reply (hottm-pg--query session (concat "Print Structure " owner)))
+         (rows (hottm-pg--structure-names reply "^Field \\([^[:space:]]+\\)"))
+         (names (and (string-match "^Fields {| \\([^|]+\\) |}$" reply)
+                     (split-string (match-string 1 reply) "; "))))
+    (unless (and names (equal names rows)
+                 (cl-every (lambda (s) (hottm-pg--name-p s t)) names))
+      (user-error "Incomplete field inventory for %s" owner))
+    names))
+
+(defun hottm-pg--remaining-fields (fields text)
+  "Check inherited names on the right and preserve both kinds of rename."
+  (dolist (item (split-string (string-remove-suffix ";" (string-trim text)) ";" nil))
+    (let* ((parts (split-string (string-trim item) "::?=" nil "[ \t\r\n]+"))
+           (name (car (last parts))))
+      (unless (and (<= 1 (length parts) 2)
+                   (cl-every (lambda (s) (hottm-pg--name-p s t)) parts)
+                   (member name fields))
+        (user-error "Invalid or repeated inherited field %s" item))
+      (setq fields (remove name fields))))
+  fields)
+
+(defun hottm-pg--insert-inheritance (session)
+  "Insert a complete inheritance list, or append missing fields in place."
+  (let* ((pos (point)) (tick (buffer-chars-modified-tick))
+         (context (hottm-pg--inheritance-context))
+         (known (or (car context) (hottm-pg--parent-at-point)))
+         (owner (or known (completing-read "Parent structure: " (hottm-pg--structures session))))
+         (fields (hottm-pg--inherited-fields session owner)))
+    (hottm-pg--check-session session)
+    (unless (and (eq (current-buffer) (nth 2 session)) (= pos (point))
+                 (= tick (buffer-chars-modified-tick)) (>= pos (proof-queue-or-locked-end)))
+      (user-error "Inheritance target changed during discovery"))
+    (atomic-change-group
+      (if context
+          (pcase-let* ((`(,_ ,beg ,end) context)
+                       (text (string-trim (hottm-pg--eldoc-text beg end)))
+                       (missing (if (string-empty-p text) fields
+                                  (hottm-pg--remaining-fields fields text))))
+            (when missing
+              (goto-char end)
+              (skip-chars-backward " \t\n\r" beg)
+              (insert (cond ((string-empty-p text) " ")
+                            ((string-suffix-p ";" text) " ") (t "; "))
+                      (string-join missing "; "))))
+        (when (hottm-pg--id-char-p (char-before)) (insert " "))
+        (insert "{| " (string-join fields "; ") " |}")
+        (cond ((not known) (insert " :> " owner))
+              ((looking-at ":>") (insert " ")))))))
+
+(defun hottm-pg-insert-structure (&optional inherit)
   "Choose a record in the active Rocq script and insert its named fields.
-Each assignable field gets an ordinary Rocq hole."
-  (interactive "*")
+Each assignable field gets an ordinary Rocq hole.  With a prefix argument,
+insert the inherited fields before :> Parent, complete an existing list
+without replacing renames, or choose a parent and insert both parts."
+  (interactive "*P")
   (unless (and (derived-mode-p 'coq-mode)
                (eq (current-buffer) (bound-and-true-p proof-script-buffer)))
     (user-error "Visit the active Proof General Rocq script"))
   (let ((session (hottm-pg--session)))
     (when (< (point) (proof-queue-or-locked-end))
       (user-error "Place point in the unprocessed script"))
-    (let* ((structures (hottm-pg--structures session))
-           ;; A fully qualified name also works when Search Blacklist hides
-           ;; its fields.  Rocq validates either choice before insertion.
-           (owner (completing-read "Structure: " structures))
-           (fields (hottm-pg--structure-fields session owner structures))
-           (first (car fields))
-           (full (if (string-search "." first) first
-                   (hottm-pg--locate-global session first "Constant")))
-           (module (and full (string-search "." full)
-                        (string-join (butlast (split-string full "\\." t)) ".")))
-           (short (mapcar #'hottm-pg--leaf fields))
-           (labels (lambda (xs) (mapcar (lambda (x) (concat x " := _")) xs)))
-           (native (hottm-pg--query session
-                     (format "Check {| %s |}" (string-join (funcall labels fields) "; "))))
-           (marker (and module (concat module ".literal")))
-           (checked (and marker (hottm-pg--query session
-                                  (format "Check %s {| %s |}" marker
-                                          (string-join (funcall labels short) "; ")) t)))
-           ;; A plain record's module may define a function named literal.
-           ;; In that case the checked term must print as the native record.
-           (scoped (and checked (or (not (hottm-pg--locate-global session marker "Constant"))
-                                    (equal checked native))))
-           (assignments (funcall labels (if scoped short fields)))
-           (start (current-column)))
-      (atomic-change-group
-        (when scoped
-          (insert module ".literal\n")
-          (indent-to (+ start 2)))
-        (let ((column (+ (current-column) 3)))
-          (insert "{| " (car assignments))
-          (dolist (assignment (cdr assignments))
-            (insert ";\n")
-            (indent-to column)
-            (insert assignment))
-          (insert " |}"))))))
+    (if inherit (hottm-pg--insert-inheritance session)
+      (hottm-pg--insert-literal session))))
+
+(defun hottm-pg--insert-literal (session)
+  (let* ((structures (hottm-pg--structures session))
+         ;; A fully qualified name also works when Search Blacklist hides
+         ;; its fields.  Rocq validates either choice before insertion.
+         (owner (completing-read "Structure: " structures))
+         (fields (hottm-pg--structure-fields session owner structures))
+         (first (car fields))
+         (full (if (string-search "." first) first
+                 (hottm-pg--locate-global session first "Constant")))
+         (module (and full (string-search "." full)
+                      (string-join (butlast (split-string full "\\." t)) ".")))
+         (short (mapcar #'hottm-pg--leaf fields))
+         (labels (lambda (xs) (mapcar (lambda (x) (concat x " := _")) xs)))
+         (native (hottm-pg--query session
+                   (format "Check {| %s |}" (string-join (funcall labels fields) "; "))))
+         (marker (and module (concat module ".literal")))
+         (checked (and marker (hottm-pg--query session
+                                (format "Check %s {| %s |}" marker
+                                        (string-join (funcall labels short) "; ")) t)))
+         ;; A plain record's module may define a function named literal.
+         ;; In that case the checked term must print as the native record.
+         (scoped (and checked (or (not (hottm-pg--locate-global session marker "Constant"))
+                                  (equal checked native))))
+         (assignments (funcall labels (if scoped short fields)))
+         (start (current-column)))
+    (atomic-change-group
+      (when scoped
+        (insert module ".literal\n")
+        (indent-to (+ start 2)))
+      (let ((column (+ (current-column) 3)))
+        (insert "{| " (car assignments))
+        (dolist (assignment (cdr assignments))
+          (insert ";\n")
+          (indent-to column)
+          (insert assignment))
+        (insert " |}")))))
 
 ;;;; Live Rocq ElDoc
 

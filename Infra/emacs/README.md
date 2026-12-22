@@ -50,6 +50,14 @@ Inspection uses the active Proof General process at its accepted boundary. Answe
 
 The finder recognizes balanced parentheses and the whole argument of a small set of commands, including `Check`, `Compute`, `Eval cbv in`, `exact`, `apply`, `refine` and simple `Definition x := …` bodies. Select an unparenthesized subterm to specify its extent. Comments, strings, tactic quotations and sentence breaks are excluded from query fragments. An extension can add selection-specific keys to `hottm-pg-region-map`. Embark's other targets remain available.
 
+## Inherited fields
+
+Use `C-u M-x hottm-pg-insert-structure` in the unprocessed part of a `Prod Inductive`. After a parent field name such as `quiver`, select a registered record and the command inserts `{| Obj; Hom |} :> QuiverH`. Add any required parameters. If you already have `:> QuiverH`, put point immediately before it to insert just the list. Without a prefix the command still constructs a literal.
+
+Inside `quiver {| Vertex ::= Obj |} :> QuiverH`, the same prefix command appends `Hom`. It keeps existing entries, comments and renames in place. A complete list is left alone. An unknown or repeated source stops insertion. Use a closed list and a named parent already known to the running prover. The editor reads the public labels of the parent and leaves the application and any field-level `where` clause to Rocq.
+
+Inside the list, explicit completion at point or `M-x hottm-pg-insert-name` offers the inherited names still available. For example, after `edge := H` selecting `Hom` leaves `edge := Hom`. The [field naming guide](../../docs/derive-predicates.md#naming-and-finding-inherited-fields) explains local aliases, public renames and the `Print Structure` query.
+
 ## Discovery and insertion
 
 Process an import or another command in the current script and wait for Proof General to finish. Move to the unprocessed part of the script. Invoke a command with `M-x` or bind it in `coq-mode-map`. For example, if `C-c C-a i` is free, the following gives **i**nsert a **n**ame, **t**actic or **c**ommand.

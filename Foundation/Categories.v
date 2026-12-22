@@ -1,7 +1,7 @@
 From HoTTM.Foundation Require Export Quiver.
 Local Open Scope eq_scope.
 
-Local Notation hom := QuiverH.Hom.
+(* Local Notation hom := QuiverH.Hom. *)
 Declare Scope category_scope.
 Delimit Scope category_scope with cat.
 
@@ -9,41 +9,51 @@ Delimit Scope category_scope with cat.
     are specified equalities. Sethood of hom-types and further coherence
     can be required separately when a construction uses them. *)
 Prod Inductive Category := {
-  quiver :> Quiver;
-  identity : ∏ (x:Obj), (Hom x x);
-  compose : ∏ {x y z:Obj}, Hom y z → Hom x y → Hom x z;
-  left_unit : ∏ {x y} (f : Hom x y), compose (identity y) f = f;
-  right_unit : ∏ {x y} (f : Hom x y), compose f (identity x) = f;
-  assoc : ∏ {a b c d} (h : Hom c d) (g : Hom b c)
-            (f : Hom a b), compose (compose h g) f = compose h (compose g f)
+      quiver :> Quiver;
+    identity : ∏ (x:Obj), (Hom x x)
+               where "'id' x" := (identity x): category_scope;
+     compose : ∏ {x y z:Obj},
+                 Hom y z → Hom x y → Hom x z
+               where "g '∘' f" := (compose g f): category_scope;
+   left_unit : ∏ {x y:Obj} (f: Hom x y), ((id y) ∘ f) = f;
+  right_unit : ∏ {x y:Obj} (f: Hom x y), (f ∘ (id x)) = f;
+       assoc : ∏ {x y z w:Obj} (h: Hom z w) (g : Hom y z) (f : Hom x y),
+                    ((h ∘ g) ∘ f) = (h ∘ (g ∘ f))
 }.
 Import Category (Obj, Hom).
-
-Notation "'1'" := (Category.identity _) : category_scope.
-Notation "g ∘ f" := (Category.compose _ g f) : category_scope.
-
-Definition category_is_quiver : Category → QuiverH := Category.quiver.
+Notation "'id' x" := (Category.identity _ x): category_scope.
+Notation "g '∘' f" := (Category.compose _ g f): category_scope.
+Notation "Hom.left_unit" := Category.left_unit.
+Notation "Hom.right_unit" := Category.right_unit.
+Notation "Hom.assoc" := Category.assoc.
 
 Prod Inductive Groupoid := {
-  category:> Category;
-  inverse: ∏ {a b: Obj}, (Hom a b) → (Hom b a);
-  left_inverse: ∏ {a b: Obj} (f: Hom a b),
-    (compose (inverse f) f) = (identity a);
-  right_inverse: ∏ {a b: Obj} (f: Hom a b),
-    (compose f (inverse f)) = (identity b)
-}.
+       category :> Category
+         where "'id' x" := (identity x): category_scope
+           and "g '∘' f" := (compose g f) : category_scope;
+        inverse : ∏ {x y: Obj}, (Hom x y) → (Hom y x)
+                  where "f '⁻¹'" := (inverse f): category_scope;
+   left_inverse : ∏ {x y: Obj} (f: Hom x y), (f⁻¹ ∘ f) = (id x);
+  right_inverse : ∏ {x y: Obj} (f: Hom x y), (f ∘ f⁻¹) = (id y)
+  }.
 
-Prod Inductive Functor (C D : Category) := {
+Notation "f '⁻¹'" := (Groupoid.inverse _ f): category_scope.
+
+Local Notation map0 := QuiverMorphism.map0.
+Local Notation map1 := QuiverMorphism.map1.
+
+Prod Inductive Functor (C D: Category) := {
   quiver_morphism :> QuiverMorphism C D;
-  identity : ∏ x : C, QuiverMorphism.map1 quiver_morphism (Category.identity C x) =
-                         Category.identity D (QuiverMorphism.map0 quiver_morphism x);
-  compose : ∏ {x y z : C} (g : Hom C y z) (f : Hom C x y),
-    QuiverMorphism.map1 quiver_morphism (Category.compose C g f) =
-    Category.compose D (QuiverMorphism.map1 quiver_morphism g) (QuiverMorphism.map1 quiver_morphism f)
+         identity : ∏ (x:C),
+                      (map1 (Category.identity C x))
+                        = (Category.identity D (map0 x));
+          compose : ∏ {x y z:C} (g:Hom C y z) (f:Hom C x y),
+                      (map1 (Category.compose C g f))
+                        = (Category.compose D (map1 g) (map1 f))
 }.
 
 Definition left_inverse_unique (G : Groupoid) {x y : G}
-  (f : Hom G x y) (g : Hom G y x)
+  (f: Hom G x y) (g: Hom G y x)
   (l : Category.compose G g f = Category.identity G x) : g = Groupoid.inverse G f :=
   (Category.right_unit G g)⁻¹ ·
   ap (Category.compose G g) (Groupoid.right_inverse G f)⁻¹ ·
@@ -52,9 +62,9 @@ Definition left_inverse_unique (G : Groupoid) {x y : G}
 
 Definition functor_inverse {E G : Groupoid} (F : Functor E G) {x y : E}
   (f : Hom E x y) :
-  QuiverMorphism.map1 F (Groupoid.inverse E f) = Groupoid.inverse G (QuiverMorphism.map1 F f) :=
+  map1 F (Groupoid.inverse E f) = Groupoid.inverse G (map1 F f) :=
   left_inverse_unique G _ _ ((Functor.compose F (Groupoid.inverse E f) f)⁻¹ ·
-    ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E f) · Functor.identity F x).
+    ap (map1 F) (Groupoid.left_inverse E f) · Functor.identity F x).
 
 Definition cancel_postcompose (G : Groupoid) {x y z : G} (h : Hom G y z)
   {f g : Hom G x y} (p : Category.compose G h f = Category.compose G h g) : f = g.
@@ -83,10 +93,10 @@ Module Functoriality.
     @Functor.Build_Functor C C (id C) (λ _ _ f ↦ f) (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
 
   Definition compose {E G H : Category} (K : Functor G H) (F : Functor E G) : Functor E H :=
-    @Functor.Build_Functor E H (QuiverMorphism.map0 K ∘ QuiverMorphism.map0 F)
-      (λ _ _ f ↦ QuiverMorphism.map1 K (QuiverMorphism.map1 F f))
-      (λ a ↦ ap (QuiverMorphism.map1 K) (Functor.identity F a) · Functor.identity K _)
-      (λ a b c g f ↦ ap (QuiverMorphism.map1 K) (Functor.compose F g f) · Functor.compose K _ _).
+    @Functor.Build_Functor E H (map0 K ∘ map0 F)
+      (λ _ _ f ↦ map1 K (map1 F f))
+      (λ a ↦ ap (map1 K) (Functor.identity F a) · Functor.identity K _)
+      (λ a b c g f ↦ ap (map1 K) (Functor.compose F g f) · Functor.compose K _ _).
 End Functoriality.
 
 Definition opposite_category (C : Category) : Category :=
@@ -107,8 +117,8 @@ Definition opposite_groupoid (G : Groupoid) : Groupoid :=
     (λ _ _ f ↦ Groupoid.right_inverse G f) (λ _ _ f ↦ Groupoid.left_inverse G f).
 
 Definition opposite_functor {C D : Category} (F : Functor C D) : Functor (opposite_category C) (opposite_category D) :=
-  @Functor.Build_Functor (opposite_category C) (opposite_category D) (QuiverMorphism.map0 F)
-    (λ _ _ f ↦ QuiverMorphism.map1 F f)
+  @Functor.Build_Functor (opposite_category C) (opposite_category D) (map0 F)
+    (λ _ _ f ↦ map1 F f)
     (Functor.identity F) (λ _ _ _ g f ↦ Functor.compose F f g).
 
 Definition induce_category {B : Type} (C : Category) (u : B → C) : Category :=
@@ -134,18 +144,18 @@ Definition induce_functor {B : Type} (C : Category) (u : B → C) : Functor (ind
     witnesses of a functor respect the two unitors and the associator. *)
 Prod Inductive FunctorCoherence {C D : Category} (F : Functor C D) := {
   left_unit : ∏ {a b : C} (f : Hom C a b),
-    ap (QuiverMorphism.map1 F) (Category.left_unit C f) =
+    ap (map1 F) (Category.left_unit C f) =
     Functor.compose F (Category.identity C b) f ·
-    ap (λ t ↦ Category.compose D t (QuiverMorphism.map1 F f)) (Functor.identity F b) · Category.left_unit D _;
+    ap (λ t ↦ Category.compose D t (map1 F f)) (Functor.identity F b) · Category.left_unit D _;
   right_unit : ∏ {a b : C} (f : Hom C a b),
-    ap (QuiverMorphism.map1 F) (Category.right_unit C f) =
+    ap (map1 F) (Category.right_unit C f) =
     Functor.compose F f (Category.identity C a) ·
-    ap (Category.compose D (QuiverMorphism.map1 F f)) (Functor.identity F a) · Category.right_unit D _;
+    ap (Category.compose D (map1 F f)) (Functor.identity F a) · Category.right_unit D _;
   assoc : ∏ {a b c d : C} (h : Hom C c d) (g : Hom C b c) (f : Hom C a b),
     Functor.compose F (Category.compose C h g) f ·
-    ap (λ t ↦ Category.compose D t (QuiverMorphism.map1 F f)) (Functor.compose F h g) · Category.assoc D _ _ _
-    = ap (QuiverMorphism.map1 F) (Category.assoc C h g f) · Functor.compose F h (Category.compose C g f) ·
-      ap (Category.compose D (QuiverMorphism.map1 F h)) (Functor.compose F g f)
+    ap (λ t ↦ Category.compose D t (map1 F f)) (Functor.compose F h g) · Category.assoc D _ _ _
+    = ap (map1 F) (Category.assoc C h g f) · Functor.compose F h (Category.compose C g f) ·
+      ap (Category.compose D (map1 F h)) (Functor.compose F g f)
 }.
 
 Definition precomposition (G : Groupoid) {x y z : G} (f : Hom G x y) :

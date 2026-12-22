@@ -6,7 +6,7 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | ---: | --- | --- |
 | 1 | [../Infra/Tactics/All.v](../Infra/Tactics/All.v) | Ltac2 and HoTTM tactics. Mathematical tactics resolve their declarations when invoked. |
 | 2 | [./Notations.v](./Notations.v) | Binders, function notation and mathematical scopes. |
-| 3 | [./BasicTypes.v](./BasicTypes.v) | Dependent sums, coproducts, lists, natural numbers with addition, and finite indices with empty-index elimination. `Prod Inductive` and `Derive` are available here with `Sig` and `One`. |
+| 3 | [./BasicTypes.v](./BasicTypes.v) | Dependent sums, coproducts, lists, natural numbers with addition, and finite indices with empty-index elimination. `Prod Inductive`, `Print Structure` and `Derive` are available here with `Sig` and `One`. |
 | 4 | [../Infra/RocqNumberBridge.v](../Infra/RocqNumberBridge.v) | Decimal and hexadecimal digit folds, unary and binary natural literals, and native `option` for signed readers. |
 | 5 | [./Equality.v](./Equality.v) | Synthetic equality, elimination, composition and transport. The two based eliminators support native `rewrite`. Digit operations are qualified in ordinary mathematics. |
 | 6 | [./Homotopy.v](./Homotopy.v) | Pointwise equality, split maps, inverses and contractibility. |

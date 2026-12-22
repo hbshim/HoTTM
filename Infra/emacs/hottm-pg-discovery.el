@@ -293,6 +293,8 @@ PG itself sets `proof-marker' at point immediately before sending."
   (when (string-match-p "\"Prod\";[ \t\n]+prod_inductive" grammar)
     (remhash "Prod" table)
     (puthash "Prod Inductive" (hottm-pg--item "structure" "name := { fields }") table))
+  (when (string-match-p "\"Print\";[ \t\n]+structure reference" grammar)
+    (puthash "Print Structure" (hottm-pg--item "query" "parent") table))
   (let ((options (or (hottm-pg--inventory-query session "Print Options") "")) (pos 0))
     (while (string-match "^  \\([^:\n]+\\): \\(on\\|off\\)$" options pos)
       (setq pos (match-end 0))
@@ -440,6 +442,10 @@ PG itself sets `proof-marker' at point immediately before sending."
 (declare-function hottm-pg--single-term-p "hottm-pg" (text))
 (declare-function hottm-pg--expanded "hottm-pg" (about))
 (declare-function hottm-pg--leaf "hottm-pg" (name))
+(declare-function hottm-pg--inheritance-context "hottm-pg" ())
+(declare-function hottm-pg--inherited-fields "hottm-pg" (session owner))
+(declare-function hottm-pg--remaining-fields "hottm-pg" (fields text))
+(declare-function hottm-pg--eldoc-text "hottm-pg" (beg end))
 
 (defun hottm-pg--same-field-p (view &optional completed)
   "Check only the buffer and editable field of VIEW.
@@ -464,6 +470,24 @@ With CHECK-SOURCE also check that the completion field is still current."
                  (or (not check-source) (hottm-pg--same-field-p view)))
       (user-error "Source or Rocq state changed, reopen completion"))))
 
+(defun hottm-pg--inherited-choices (bounds)
+  "Complete the source field of the current entry, keeping its left side."
+  (when-let* ((context (hottm-pg--inheritance-context)))
+    (pcase-let ((`(,owner ,beg ,end) context))
+      (when (<= beg (car bounds) (cdr bounds) end)
+        (let* ((before (hottm-pg--eldoc-text beg (car bounds)))
+               (after (hottm-pg--eldoc-text (cdr bounds) end))
+               (others (append (butlast (split-string before ";" nil))
+                               (cdr (split-string after ";" nil))))
+               (items (string-join (remove "" (mapcar #'string-trim others)) "; "))
+               (fields (hottm-pg--inherited-fields (hottm-pg--session) owner))
+               (table (make-hash-table :test #'equal)))
+          (unless (string-empty-p items)
+            (setq fields (hottm-pg--remaining-fields fields items)))
+          (dolist (field fields)
+            (puthash field (hottm-pg--item "field" (concat "from " owner)) table))
+          table)))))
+
 (defun hottm-pg--open-names (bounds &optional expanded)
   "Open one interaction over BOUNDS.  EXPANDED requests full names."
   (let* ((start (car bounds)) (end (cdr bounds))
@@ -471,11 +495,12 @@ With CHECK-SOURCE also check that the completion field is still current."
          (prefix (buffer-substring-no-properties start (point)))
          (view (hottm-pg--view :source (current-buffer) :state (hottm-pg--state)
                                :start start :end (copy-marker end t) :tick tick))
-         (index (hottm-pg--discover 'hottm-pg-name view))
-         (choices (hottm-pg--choices index 'hottm-pg-name prefix expanded)))
+         (inherited (and (not expanded) (hottm-pg--inherited-choices bounds)))
+         (choices (or inherited (hottm-pg--choices (hottm-pg--discover 'hottm-pg-name view)
+                                                   'hottm-pg-name prefix expanded))))
     ;; After Import, stock Search displays short names even inside a module.
     ;; Ask just that module when a user explicitly types its qualification.
-    (when (and (not (hottm-pg--view-native view))
+    (when (and (not inherited) (not (hottm-pg--view-native view))
                (string-match "\\`\\(.+\\)\\.[^.]*\\'" prefix))
       (let ((owner (match-string 1 prefix)))
         (when (hottm-pg--name-p owner)

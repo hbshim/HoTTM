@@ -12,3 +12,25 @@ VERNAC COMMAND EXTEND DerivePredicates CLASSIFIED AS SIDEFF
 | [ "Derive" "Completions" global(s) ] -> { derive Completion s }
 | [ "Derive" "Admissibilities" global(s) ] -> { derive Admissibility s }
 END
+
+{
+(* Structure can itself be a constant or a module in ordinary Print. *)
+let structure_reference =
+  let parser_fun kw tokens =
+    let open Gramlib.LStream in
+    match peek_nth kw 0 tokens with
+    | Tok.IDENT "Structure" ->
+      (match peek_nth kw 1 tokens with
+       | Tok.IDENT _ -> junk kw tokens; Procq.Entry.parse_token_stream Procq.Prim.reference tokens
+       | _ -> raise Gramlib.Stream.Failure)
+    | _ -> raise Gramlib.Stream.Failure in
+  Procq.Entry.of_parser "structure reference" { parser_fun }
+}
+
+VERNAC ARGUMENT EXTEND structure_query PRINTED BY { fun q -> Pp.(str "Structure " ++ Libnames.pr_qualid q) }
+| [ structure_reference(q) ] -> { q }
+END
+
+VERNAC COMMAND EXTEND PrintStructure CLASSIFIED AS QUERY
+| [ "Print" structure_query(s) ] -> { Structure_query.print s }
+END
