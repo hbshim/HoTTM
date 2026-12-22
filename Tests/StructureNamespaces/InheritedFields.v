@@ -324,3 +324,12 @@ Module SharingChecks.
     Actions.apply_at s (T:=A) x = Map.act s x := refl _.
   Example partial (s : Actions) : @Action.apply_at s = @Map.act s := refl _.
 End SharingChecks.
+
+Fail Check RingLikeStructure.
+Fail Check SharedStructure.
+Check AdditiveStructure.comm.
+Check Aliases.LocalNamesStructure.fixes.
+Fail Check Aliases.LocalNamesStructure.plus.
+Check Indices.ChildStructure.explicit.
+Example fixed_comm (M : Monoid) (h : ∏ x y : M, Monoid.mul M x y = Monoid.mul M y x) :
+  AdditiveStructure.comm (@AdditiveStructure.literal M {| comm := h |}) = h := refl _.

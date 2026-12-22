@@ -43,7 +43,7 @@ Prod Inductive EndoRelatedPair
 
 Local Notation "A ≃ B" := (QuasiInvertibleMap A B).
 
-Definition relation_arrows {A : Type} (R : EndoRelation A) :
+Definition endo_related_pair_sigma_equiv {A : Type} (R : EndoRelation A) :
   (EndoRelatedPair R) ≃ (∑ (x:A) (y:A), (EndoRelatedPair.pred R x y)).
 Proof.
   refine
@@ -211,31 +211,31 @@ Definition opposite_quiver_morphism {G H : QuiverH} (f : (G → H)%Quiver):
 
 (** Changing the vertex type along u : B → G gives a quiver on B.
     Its arrows from x to y are the arrows from u x to u y in G. *)
-Definition induce_indexed_quiver {B : Type} (G : QuiverH) (u : B → G) : QuiverH :=
+Definition induce_quiver {B : Type} (G : QuiverH) (u : B → G) : QuiverH :=
   QuiverH.literal
     {| Obj := B;
       Hom := λ x y ↦ QuiverH.Hom G (u x) (u y) |}.
 
 (** The canonical morphism acts by u on vertices and by the identity on arrows. *)
 Definition induce_quiver_morphism {B : Type} (G : QuiverH) (u : B → G) :
-  ((induce_indexed_quiver G u)→ G)%Quiver :=
-  @QuiverMorphism.literal (induce_indexed_quiver G u) G
+  ((induce_quiver G u)→ G)%Quiver :=
+  @QuiverMorphism.literal (induce_quiver G u) G
     {| map0 := u;
        map1 := (λ _ _ f ↦ f); |}.
 
-Definition induce_indexed_quiver_compose {A B : Type} (G : QuiverH)
+Definition induce_quiver_compose {A B : Type} (G : QuiverH)
   (u : B → G) (v : A → B) :
-  induce_indexed_quiver (induce_indexed_quiver G u) v
-  = induce_indexed_quiver G (u ∘ v).
+  induce_quiver (induce_quiver G u) v
+  = induce_quiver G (u ∘ v).
 Proof.
-  unfold induce_indexed_quiver. simpl.
+  unfold induce_quiver. simpl.
   exact (refl {| QuiverH.Obj:=A;
                 QuiverH.Hom :=
                   (λ x y : A ↦ hom G (u (v x)) (u (v y))); |}).
 Defined.
 
-Definition induce_indexed_quiver_identity (G : QuiverH) :
-  (induce_indexed_quiver G (id G)%type) = G :> QuiverH.
+Definition induce_quiver_identity (G : QuiverH) :
+  (induce_quiver G (id G)%type) = G :> QuiverH.
 Proof.
   destruct G as [obj0 hom0]. cbv.
   lhs ({| QuiverH.Obj := obj0; QuiverH.Hom := hom0 |}).
@@ -245,7 +245,7 @@ Defined.
 (** A morphism into the quiver induced along u : B → H amounts to a vertex
     map v : G → B and an arrow assignment over the composite u ∘ v. *)
 Definition morphism_into_induced_quiver {B : Type} (G H : QuiverH) (u : B → H) :
-  (QuiverMorphism G (induce_indexed_quiver H u)) ≃
+  (QuiverMorphism G (induce_quiver H u)) ≃
     (∑ (v: G → B), ∏ (x y:G), (hom G x y) → (hom H (u (v x)) (u (v y)))).
 Proof.
   refine
@@ -253,7 +253,7 @@ Proof.
       {| map := (λ m ↦ ((map0 m), (@QuiverMorphism.map1 _ _ m)));
         inverse :=
           (λ p ↦
-             @QuiverMorphism.literal G (induce_indexed_quiver H u)
+             @QuiverMorphism.literal G (induce_quiver H u)
                    {| map0 := p.1; map1 := p.2 |});
         unit := _;
         counit := _ |}.

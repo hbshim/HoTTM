@@ -2,7 +2,7 @@
 From HoTTM.Mathematics.Topology Require Export Maps Neighborhoods.
 Local Open Scope subset_scope.
 
-Definition closure_image {X Y} {T : Topology X} {S : Topology Y} (I : Interiors T) (K : Interiors S)
+Definition closure_image {X Y} {T : Topology X} {S : Topology Y} (I : InteriorOn T) (K : InteriorOn S)
   {f : X → Y} (c : continuous T S f) (A : Subset X) :
   direct_image f (closure I A) ⊆ closure K (direct_image f A).
 Proof.
@@ -13,7 +13,7 @@ Proof.
 Defined.
 
 Definition continuous_of_closure_image {X Y} {T : Topology X} {S : Topology Y}
-  (I : Interiors T) (K : Interiors S) (f : X → Y)
+  (I : InteriorOn T) (K : InteriorOn S) (f : X → Y)
   (h : ∏ A, direct_image f (closure I A) ⊆ closure K (direct_image f A)) : continuous T S f.
 Proof.
   apply continuous_of_closed_preimages. intros V v. apply ((closure_fixed I _).2).
@@ -24,12 +24,12 @@ Proof.
 Defined.
 
 Definition closure_of_closure_image {X Y} {T : Topology X} {S : Topology Y}
-  (I : Interiors T) (K : Interiors S) {f : X → Y} (c : continuous T S f) (A : Subset X) :
+  (I : InteriorOn T) (K : InteriorOn S) {f : X → Y} (c : continuous T S f) (A : Subset X) :
   closure K (direct_image f (closure I A)) = closure K (direct_image f A) :=
   subset_ext _ _ (λ y w ↦ mem_eq (closure_idempotent K _) y (closure_monotone K (closure_image I K c A) y w))
     (closure_monotone K (image_monotone f (closure_above I A))).
 
-Definition dense_image {X Y} {T : Topology X} {S : Topology Y} (I : Interiors T) (K : Interiors S)
+Definition dense_image {X Y} {T : Topology X} {S : Topology Y} (I : InteriorOn T) (K : InteriorOn S)
   {f : X → Y} (c : continuous T S f) {A B : Subset X} (dense : B ⊆ closure I A) :
   direct_image f B ⊆ closure K (direct_image f A) :=
   λ y w ↦ closure_image I K c A y (image_monotone f dense y w).
@@ -54,7 +54,7 @@ Section Relative.
     - intros [x a] u b. exact (transport (λ w ↦ HProp.carrier (U (x,w))) (HProp.witness (A x) a b) u).
   Defined.
 
-  Definition relative_open_trace (I : Interiors T) (U : Subset Z) :
+  Definition relative_open_trace (I : InteriorOn T) (U : Subset Z) :
     is_open S U ↔ PropTrunc (∑ V : Subset X, is_open T V × (preimage inc V = U)).
   Proof.
     refine '(_, _).
@@ -68,7 +68,7 @@ Section Relative.
       exact (transport (λ W ↦ HProp.carrier (is_open S W)) p (induced_continuous T inc V v)).
   Defined.
 
-  Definition relative_closed_trace (I : Interiors T) (U : Subset Z) :
+  Definition relative_closed_trace (I : InteriorOn T) (U : Subset Z) :
     closed S U ↔ PropTrunc (∑ V : Subset X, closed T V × (preimage inc V = U)).
   Proof.
     refine '(_, _).
@@ -90,7 +90,7 @@ Section Relative.
         ((continuity_at_points S T inc).1 (induced_continuous T inc) z _ n)).
   Defined.
 
-  Definition relative_closure (I : Interiors T) (K : Interiors S) (U : Subset Z) :
+  Definition relative_closure (I : InteriorOn T) (K : InteriorOn S) (U : Subset Z) :
     closure K U = preimage inc (closure I (direct_image inc U)).
   Proof.
     apply subset_ext.
@@ -158,7 +158,7 @@ Definition paste_open {X Y} {T : Topology X} {S : Topology Y} (f : X → Y) {A B
     (open_join T (open_in_open_subspace a (c U o)) (open_in_open_subspace b (k U o))).
 
 
-Definition closed_in_closed_subspace {X} {T : Topology X} (I : Interiors T) {A U : Subset X}
+Definition closed_in_closed_subspace {X} {T : Topology X} (I : InteriorOn T) {A U : Subset X}
   (a : closed T A) (c : closed (subspace T A) (preimage Sig.pr1 U)) : closed T (A ∩ U).
 Proof.
   refine '(PropTrunc_rec (HProp.witness (closed T (A ∩ U))) _ ((relative_closed_trace T A I _).1 c)).
@@ -170,7 +170,7 @@ Proof.
   exact (transport (λ W ↦ HProp.carrier (closed T W)) e (closed_meet T a v)).
 Defined.
 
-Definition paste_closed {X Y} {T : Topology X} (I : Interiors T) {S : Topology Y} (f : X → Y)
+Definition paste_closed {X Y} {T : Topology X} (I : InteriorOn T) {S : Topology Y} (f : X → Y)
   {A B : Subset X} (a : closed T A) (b : closed T B) (cover : ∏ x, (A ∪ B) x)
   (c : continuous (subspace T A) S (λ z ↦ f z.1)) (k : continuous (subspace T B) S (λ z ↦ f z.1)) :
   continuous T S f.

@@ -97,7 +97,7 @@ Arguments int_idem {X} _ _.
 Arguments int_meet {X} _ _ _.
 Arguments int_full {X} _.
 
-Definition topology_interior_operator {X} {T : Topology X} (I : Interiors T) : InteriorOperator X :=
+Definition topology_interior_operator {X} {T : Topology X} (I : InteriorOn T) : InteriorOperator X :=
   InteriorOperator.literal {| int_op := interior I; int_below := interior_below I; int_idem := interior_idempotent I;
      int_meet := interior_meet I; int_full := interior_full I |}.
 
@@ -117,15 +117,15 @@ Proof.
     intros V v b s. exact (int_monotone I s x (v x b)).
 Defined.
 
-Definition interiors_of_operator {X} (I : InteriorOperator X) : Interiors (topology_of_interior I).
+Definition interiors_of_operator {X} (I : InteriorOperator X) : InteriorOn (topology_of_interior I).
 Proof.
-  refine 'Interiors.literal {| interior := int_op I; interior_spec := _ |}. intros A x. refine '(_, _).
+  refine 'InteriorOn.literal {| interior := int_op I; interior_spec := _ |}. intros A x. refine '(_, _).
   - intro a. exact (local_intro (B := is_open (topology_of_interior I))
       (V := int_op I A) (mem_eq (int_idem I A)⁻¹%_eq) a (int_below I A)).
   - intro n. refine '(local_rec (int_op I A x) _ n). intros V v a s. exact (int_monotone I s x (v x a)).
 Defined.
 
-Definition interior_topology_recovered {X} {T : Topology X} (I : Interiors T) (U : Subset X) :
+Definition interior_topology_recovered {X} {T : Topology X} (I : InteriorOn T) (U : Subset X) :
   is_open (topology_of_interior (topology_interior_operator I)) U ↔ is_open T U :=
   (λ h ↦ (interior_fixed I U).2 (subset_ext _ _ (interior_below I U) h),
    λ o ↦ interior_greatest I o (subset_refl U)).
@@ -151,7 +151,7 @@ Arguments cl_idem {X} _ _.
 Arguments cl_join {X} _ _ _.
 Arguments cl_empty {X} _.
 
-Definition topology_closure_operator {X} {T : Topology X} (I : Interiors T) : ClosureOperator X :=
+Definition topology_closure_operator {X} {T : Topology X} (I : InteriorOn T) : ClosureOperator X :=
   ClosureOperator.literal {| cl_op := closure I; cl_above := closure_above I; cl_idem := closure_idempotent I;
      cl_join := closure_join I; cl_empty := closure_empty I |}.
 
@@ -174,7 +174,7 @@ Definition closure_recovered {X} (K : ClosureOperator X) (A : Subset X) :
   closure (interiors_of_operator (dual_interior K)) A = cl_op K A :=
   (complement_involution _ · ap (cl_op K) (complement_involution A))%_eq.
 
-Definition closure_topology_recovered {X} {T : Topology X} (I : Interiors T) (U : Subset X) :
+Definition closure_topology_recovered {X} {T : Topology X} (I : InteriorOn T) (U : Subset X) :
   is_open (topology_of_closure (topology_closure_operator I)) U ↔ is_open T U.
 Proof.
   pose (p := (complement_involution _ · ap (interior I) (complement_involution U))%_eq :
@@ -184,7 +184,7 @@ Proof.
   - intros u x a. exact (mem_eq p⁻¹%_eq x ((interior_topology_recovered I U).2 u x a)).
 Defined.
 
-Definition closure_neighborhood {X} {T : Topology X} (I : Interiors T) (A : Subset X) (x : X) :
+Definition closure_neighborhood {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) (x : X) :
   closure I A x ↔ (∏ N : Subset X, neighborhood T x N → ((N ∩ A) ⊆ empty) → 0).
 Proof.
   refine '(_, _).
@@ -193,18 +193,18 @@ Proof.
   - intros h i. exact (h (complement A) ((interior_spec I _ x).1 i) (λ _ w ↦ w.1 w.2)).
 Defined.
 
-Definition open_meets_closure {X} {T : Topology X} (I : Interiors T) {U A : Subset X} (u : is_open T U) :
+Definition open_meets_closure {X} {T : Topology X} (I : InteriorOn T) {U A : Subset X} (u : is_open T U) :
   (((U ∩ closure I A) ⊆ empty) → 0) → (((U ∩ A) ⊆ empty) → 0) :=
   λ h dis ↦ h (λ x w ↦ (closure_neighborhood I A x).1 w.2 U (open_neighborhood T u w.1) dis).
 
-Definition boundary_closed {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition boundary_closed {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   closed T (boundary I A).
 Proof.
   unfold closed. exact (transport (λ V ↦ HProp.carrier (is_open T V)) (not_meet _ _)⁻¹%_eq
     (open_join T (closure_closed I A) (closure_closed I (complement A)))).
 Defined.
 
-Definition closure_union_boundary {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_union_boundary {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   closure I A = A ∪ boundary I A.
 Proof.
   apply subset_ext.
@@ -215,7 +215,7 @@ Proof.
     intros [a|b]. exact (closure_above I A x a). exact b.1.
 Defined.
 
-Definition interior_diff_boundary {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition interior_diff_boundary {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   interior I A = A ∩ complement (boundary I A).
 Proof.
   apply subset_ext.
@@ -226,7 +226,7 @@ Proof.
     exact (n (interior_monotone I (mem_eq (complement_involution A)) x b)).
 Defined.
 
-Definition boundary_trichotomy {X} {T : Topology X} (I : Interiors T) (A : Subset X) (x : X) :
+Definition boundary_trichotomy {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) (x : X) :
   interior I A x + (boundary I A x + interior I (complement A) x).
 Proof.
   elim (lem (interior I A x)) using Sum.Sum_rect.
@@ -240,7 +240,7 @@ Proof.
       * intro na. exact (initial_to _ (m na)).
 Defined.
 
-Definition boundary_pieces_disjoint {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition boundary_pieces_disjoint {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   ((interior I A ∩ boundary I A) ⊆ empty) ×
   (((interior I A ∩ interior I (complement A)) ⊆ empty) ×
    ((boundary I A ∩ interior I (complement A)) ⊆ empty)).

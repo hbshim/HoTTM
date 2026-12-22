@@ -93,7 +93,7 @@ Proof.
 Defined.
 
 Definition homeomorphism_iff_closure {X Y} {T : Topology X} {S : Topology Y}
-  (I : Interiors T) (K : Interiors S) (e : X ≃ Y) :
+  (I : InteriorOn T) (K : InteriorOn S) (e : X ≃ Y) :
   (continuous T S e × continuous S T (Equiv.inverse e)) ↔
   (∏ A, direct_image e (closure I A) = closure K (direct_image e A)).
 Proof.

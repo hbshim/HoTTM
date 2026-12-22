@@ -55,21 +55,21 @@ let declare atts decls =
   if Lib.sections_are_opened () && not in_owner then
     CErrors.user_err ?loc Pp.(str "Prod Inductive cannot open a module inside a section. Open Module " ++
       Id.print name.v ++ str " before the section, or bind the parameters on the declaration outside it.");
-  let reference = Libnames.qualid_of_ident ?loc name.v in
+  let companion = ref None in
   (* Like Rocq's Load, save the syntax state after each generated command.
      Module opening and closing change the path used to register globals.
      Interpretation must see the corresponding path even during STM replay. *)
-  let stage ?(attrs=[]) ?(after=fun _ -> ()) expr =
+  let stage ?fixed ?(attrs=[]) ?(after=fun _ -> ()) expr =
     let command = CAst.make ?loc { control = []; attrs; expr } in
     let entry = Synterp.synterp_control ~intern:Vernacinterp.fs_intern command in
     let syntax = Vernacstate.Synterp.freeze () in
     fun state ->
       Vernacstate.Synterp.unfreeze syntax;
       (* The parent telescope belongs to the interpretation state. *)
-      let aliases = ref Id.Set.empty and origins = ref Id.Map.empty in
+      let aliases = ref (Option.default Id.Set.empty fixed) and origins = ref Id.Map.empty in
       let expr = match entry.v.expr with
-        | VernacSynPure (VernacInductive (k,ds)) ->
-          VernacSynPure (VernacInductive (k,List.map (Structure_inheritance.flatten aliases origins) ds))
+        | VernacSynPure (VernacInductive (k,ds)) when Option.is_empty fixed ->
+          VernacSynPure (VernacInductive (k,List.map (Structure_inheritance.flatten companion aliases origins) ds))
         | other -> other in
       let atts = entry.v.attrs in
       let cmd = match expr with
@@ -85,10 +85,12 @@ let declare atts decls =
       after !origins;
       state
   in
-  let fields () = stage ~attrs:atts (inductive decls) ~after:(fun origins ->
-    Lib.add_leaf (structure_object (Globnames.destIndRef (Nametab.locate reference)));
-    Derive_inductive_predicates.derive ~origins ~structure:Structure_literal.Prod Predicate reference) in
-  let declare_structure =
+  let prepare ?fixed in_owner decls =
+    let name = name_of_declaration decls in
+    let reference = Libnames.qualid_of_ident name.CAst.v in
+    let fields () = stage ?fixed ~attrs:atts (inductive decls) ~after:(fun origins ->
+      Lib.add_leaf (structure_object (Globnames.destIndRef (Nametab.locate reference)));
+      Derive_inductive_predicates.derive ~origins ~structure:Structure_literal.Prod Predicate reference) in
     if in_owner then fields ()
     else
       let begin_owner = stage (VernacSynterp (VernacDefineModule (None, name, [], Declaremods.Check [], []))) in
@@ -100,6 +102,7 @@ let declare atts decls =
       let coercions = export (Some { negative = false; import_cats = [CAst.make "coercions"] }) ImportAll in
       fun state -> state |> begin_owner |> fields |> end_owner |> short_type |> coercions
   in
+  let declare_structure = prepare in_owner decls in
   let outer = Vernacstate.Synterp.freeze () in
   let open Vernactypes in
   typed_vernac { ignore_state with proof = Proof.Reject; prog = Prog.Read } (fun st ->
@@ -107,8 +110,30 @@ let declare atts decls =
        generated Module/End push and pop their own obligation frame. *)
     Declare.check_exists name.v;
     let state = { prog = NeList.singleton st.prog; proof = None; opaque_access = () } in
-    Fun.protect ~finally:(fun () -> Vernacstate.Synterp.unfreeze outer) (fun () ->
-      ignore (declare_structure state));
+    (* The decision depends on resolved parents. Stage the second owner
+       only after interpretation, retaining its syntax for subsequent
+       Import and Module aliases. Never reuse a decision across replays. *)
+    let final_syntax = ref outer in
+    Fun.protect ~finally:(fun () -> Vernacstate.Synterp.unfreeze !final_syntax) (fun () ->
+      companion := None;
+      let state = declare_structure state in
+      let candidate = !companion in
+      companion := None;
+      match candidate with
+      | Some (id,local_conflict,build) when not (Lib.sections_are_opened ()) ->
+        let q = Libnames.qualid_of_ident id in
+        let present locate = try ignore (locate q); true with Not_found -> false in
+        if local_conflict || present Nametab.locate_extended ||
+           present Nametab.locate_module || present Nametab.locate_modtype then
+          Feedback.msg_warning Pp.(str "Skipping fixed-parent structure " ++ Id.print id ++
+            str " because the name is already in use.")
+        else begin
+          let fixed,d = build () in
+          let declare_fixed = prepare ~fixed false [d] in
+          final_syntax := Vernacstate.Synterp.freeze ();
+          ignore (declare_fixed state)
+        end
+      | _ -> ());
     no_state)
 
 let inductive_or_record_definition = Inherited_fields.definition

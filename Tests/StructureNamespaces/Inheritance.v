@@ -85,3 +85,59 @@ Module Parents.
   Example explicit_pick (A : Type) (B : A → Type) (c : Explicit A B) (i : A) (x : B i) :
     Explicit.pick c x = Family.pick c x := refl _.
 End Parents.
+
+Module FixedParent.
+  Definition fixed (C : Category) : CategoryStructure (Category.quiver C) :=
+    @CategoryStructure.literal (Category.quiver C) {|
+      identity := Category.identity C; compose := @Category.compose C;
+      left_unit := @Category.left_unit C; right_unit := @Category.right_unit C;
+      assoc := @Category.assoc C |}.
+  Definition total (G : QuiverH) (s : CategoryStructure G) : Category :=
+    Category.Build_Category (QuiverH.Obj G) (QuiverH.Hom G)
+      (CategoryStructure.identity s) (@CategoryStructure.compose G s)
+      (@CategoryStructure.left_unit G s) (@CategoryStructure.right_unit G s)
+      (@CategoryStructure.assoc G s).
+  Example law (C : Category) :
+    @Category.assoc (total C (fixed C)) = @Category.assoc C := refl _.
+  Example compose (C : Category) {x y z : C} (g : Category.Hom C y z) (f : Category.Hom C x y) :
+    CategoryStructure.compose (fixed C) g f = Category.compose C g f := refl _.
+  Prod Inductive Marked@{o h +} := pack {
+    graph :> QuiverH@{o h}; point : Obj; arrow : Hom point point
+  }.
+  Section Levels.
+    Universes i j. Constraint i < j.
+    Check (MarkedStructure@{i j} : QuiverH@{i j} → Type@{j}).
+    Check (MarkedStructure@{j i} : QuiverH@{j i} → Type@{j}).
+    Check (fixed : ∏ C : Category@{i j}, CategoryStructure (Category.quiver C)).
+    Check (fixed : ∏ C : Category@{j i}, CategoryStructure (Category.quiver C)).
+  End Levels.
+  Print Assumptions law.
+  Fail Check Inheritance.NestedStructure.
+  Fail Check CategoryStructureStructure.
+  Prod Inductive Extended {A : Type} (B : A → Type) := {
+    tag : A;
+    family :> Parents.Family.Family B;
+    agrees : ∏ x : B tag, Parents.Family.pick family x = pick x
+  }.
+  Example dependent {A : Type} (B : A → Type) (P : Parents.Family.Family B) (a : A) :
+    ExtendedStructure.tag (ExtendedStructure.Build_ExtendedStructure B P a
+      (λ x ↦ refl (Parents.Family.pick P x))) = a := refl _.
+
+  Definition TakenStructure := One.
+  Prod Inductive Taken := { q :> Quiver; point : Obj }.
+  Check Taken.point.
+  Example intact : TakenStructure = One := refl _.
+  Module ReservedStructure. Definition saved := One. End ReservedStructure.
+  Prod Inductive Reserved := { q :> Quiver; point : Obj }.
+  Check Reserved.point.
+  Check ReservedStructure.saved.
+  Prod Inductive Shadow := { q :> Quiver; ShadowStructure : Obj }.
+  Check Shadow.ShadowStructure.
+  Fail Check ShadowStructure.
+  Prod Inductive Wrapper := { q :> Quiver }.
+  Fail Check WrapperStructure.
+  Prod Inductive DependentParent := {
+    A : Type; B : A → Type; family :> Parents.Family.Family B; tag : A
+  }.
+  Fail Check DependentParentStructure.
+End FixedParent.

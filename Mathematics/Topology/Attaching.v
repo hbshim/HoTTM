@@ -96,7 +96,7 @@ Section Attaching.
     exact (transport (λ W ↦ HProp.carrier (is_open H W)) p (closed_A,open_empty S)).
   Defined.
 
-  Definition right_embedding (sy : is_set Y) (I : Interiors T) (c : continuous (subspace T A) S f) :
+  Definition right_embedding (sy : is_set Y) (I : InteriorOn T) (c : continuous (subspace T A) S f) :
     embedding S H inr.
   Proof.
     refine '(right_injective sy, _). refine '(_, _).
@@ -107,7 +107,7 @@ Section Attaching.
     - exact right_continuous.
   Defined.
 
-  Definition outside_embedding (sx : is_set X) (closed_A : closed T A) (I : Interiors T) :
+  Definition outside_embedding (sx : is_set X) (closed_A : closed T A) (I : InteriorOn T) :
     embedding (subspace T (complement A)) H attach_outside.
   Proof.
     refine '(outside_injective sx, _). refine '(_, _).
@@ -123,9 +123,9 @@ Section Attaching.
     - exact (continuous_restriction left_continuous (complement A)).
   Defined.
 
-  Definition right_homeomorphism (sy : is_set Y) (I : Interiors T) (c : continuous (subspace T A) S f) :=
+  Definition right_homeomorphism (sy : is_set Y) (I : InteriorOn T) (c : continuous (subspace T A) S f) :=
     embedding_onto_image (quotient_is_set R) (right_embedding sy I c).
-  Definition outside_homeomorphism (sx : is_set X) (closed_A : closed T A) (I : Interiors T) :=
+  Definition outside_homeomorphism (sx : is_set X) (closed_A : closed T A) (I : InteriorOn T) :=
     embedding_onto_image (quotient_is_set R) (outside_embedding sx closed_A I).
 End Attaching.
 

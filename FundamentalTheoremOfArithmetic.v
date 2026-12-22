@@ -556,7 +556,7 @@ Definition divides_trans (R : CommutativeRing) (a b c : CommutativeRing.carrier 
 Definition one_unit (R : CommutativeRing) : unit R (CommutativeRing.one R) :=
   divides_refl R (CommutativeRing.one R).
 
-Prod Inductive IntegralDomain (R : CommutativeRing) := {
+Prod Inductive IntegralDomainStructure (R : CommutativeRing) := {
   nontrivial : (CommutativeRing.one R = CommutativeRing.zero R) → Zero;
   cancel : ∏ a, ((a = CommutativeRing.zero R) → Zero) →
     ∏ x y, CommutativeRing.mul R a x = CommutativeRing.mul R a y → x=y
@@ -603,8 +603,8 @@ Proof.
   - intro h. exact (initial_to _ (nz h)).
   - exact (difference_zero x y).
 Defined.
-Definition integer_domain : IntegralDomain integer_ring :=
-  IntegralDomain.Build_IntegralDomain integer_ring integer_nontrivial integer_cancel.
+Definition integer_domain : IntegralDomainStructure integer_ring :=
+  IntegralDomainStructure.Build_IntegralDomainStructure integer_ring integer_nontrivial integer_cancel.
 
 Local Definition one_product : ∏ a b : N, a*b=1 → a=1.
 Proof.
@@ -958,8 +958,8 @@ Prod Inductive Factorization (R : CommutativeRing) (x : CommutativeRing.carrier 
   evaluates : x = CommutativeRing.mul R coefficient (product R factors)
 }.
 
-Prod Inductive UniqueFactorizationDomain (R : CommutativeRing) := {
-  domain : IntegralDomain R;
+Prod Inductive UniqueFactorizationDomainStructure (R : CommutativeRing) := {
+  domain : IntegralDomainStructure R;
   existence : ∏ x, ((x=CommutativeRing.zero R) → Zero) → PropTrunc (Factorization R x);
   uniqueness : ∏ x, ((x=CommutativeRing.zero R) → Zero) → ∏ f g : Factorization R x,
     PropTrunc (Matching (associated R) (Factorization.factors f) (Factorization.factors g))
@@ -1168,9 +1168,9 @@ Definition integer_factorization_unique (x : Integer) (f g : Factorization integ
     _ _ (Factorization.invertible f) (Factorization.invertible g)
     ((Factorization.evaluates f)⁻¹ · Factorization.evaluates g)%_eq.
 
-Theorem integers_are_a_unique_factorization_domain : UniqueFactorizationDomain integer_ring.
+Theorem integers_are_a_unique_factorization_domain : UniqueFactorizationDomainStructure integer_ring.
 Proof.
-  exact (UniqueFactorizationDomain.Build_UniqueFactorizationDomain integer_ring integer_domain
+  exact (UniqueFactorizationDomainStructure.Build_UniqueFactorizationDomainStructure integer_ring integer_domain
     (λ x nz ↦ ptr (integer_factorization x nz)) (λ x _ f g ↦ ptr (integer_factorization_unique x f g))).
 Defined.
 
@@ -1364,15 +1364,15 @@ Defined.
 Definition NumericalUniqueness (n : N) := ∏ f g : NumericalFactorization n,
   PropTrunc ((factor_count f.1 = factor_count g.1) × IndexMatching (@eq N) f.1 g.1).
 
-Definition numerical_factorization_from_ufd (U : UniqueFactorizationDomain integer_ring) (n : N)
+Definition numerical_factorization_from_ufd (U : UniqueFactorizationDomainStructure integer_ring) (n : N)
   (gt : nat_lt 1 n) : PropTrunc (NumericalFactorization n) × NumericalUniqueness n.
 Proof.
   pose (nz := λ p ↦ greater_one_nonzero gt (of_nat_injective n 0 p)).
   apply Sig.pair.
   - exact (PropTrunc_rec prop_trunc_is_prop (λ f ↦ ptr (normalize_factorization n f))
-      (UniqueFactorizationDomain.existence U (of_nat n) nz)).
+      (UniqueFactorizationDomainStructure.existence U (of_nat n) nz)).
   - intros f g. refine '(PropTrunc_rec prop_trunc_is_prop _
-      (UniqueFactorizationDomain.uniqueness U (of_nat n) nz (embed_factorization n f) (embed_factorization n g))).
+      (UniqueFactorizationDomainStructure.uniqueness U (of_nat n) nz (embed_factorization n f) (embed_factorization n g))).
     intro m. pose (s := map_matching absolute absolute abs_associated m).
     pose (t := transport (λ xs ↦ Matching (@eq N) xs (map_factors absolute (map_factors of_nat g.1)))
       (abs_of_nat_list f.1) s).

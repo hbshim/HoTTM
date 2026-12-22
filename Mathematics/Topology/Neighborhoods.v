@@ -5,7 +5,7 @@ Local Open Scope subset_scope.
 Definition set_neighborhood {X} (T : Topology X) (A N : Subset X) : HProp :=
   exists_merely (λ U : Subset X ↦ is_open T U × ((A ⊆ U) × (U ⊆ N))).
 
-Definition neighborhood_of_subset {X} {T : Topology X} (I : Interiors T) (A N : Subset X) :
+Definition neighborhood_of_subset {X} {T : Topology X} (I : InteriorOn T) (A N : Subset X) :
   set_neighborhood T A N ↔ (∏ x, A x → neighborhood T x N).
 Proof.
   refine '(_, _).
@@ -57,8 +57,8 @@ Proof.
 Defined.
 
 Definition interiors_from_basis {X J} {T : Topology X} {B : J → Subset X}
-  (base : is_basis T B) : Interiors T :=
-  Interiors.literal {| interior := λ U x ↦ basic_neighborhood B x U;
+  (base : is_basis T B) : InteriorOn T :=
+  InteriorOn.literal {| interior := λ U x ↦ basic_neighborhood B x U;
      interior_spec := λ U x ↦ ((basis_neighborhood base x U).2,(basis_neighborhood base x U).1) |}.
 
 Definition local_base_member {X J} {T : Topology X} {x : X} {B : J → Subset X}
@@ -85,12 +85,12 @@ Proof.
   apply ptr. refine '(@Sig.pair _ _ j _). intros y t. exact (((b y).2 _).1 (h y (s y t))).
 Defined.
 
-Definition interior_local_base {X J} {T : Topology X} (I : Interiors T) {x} {B : J → Subset X}
+Definition interior_local_base {X J} {T : Topology X} (I : InteriorOn T) {x} {B : J → Subset X}
   (base : is_neighborhood_base T x B) (A : Subset X) :
   interior I A x ↔ basic_neighborhood B x A :=
   ((base.2 A).1 ∘ (interior_spec I A x).1,(interior_spec I A x).2 ∘ (base.2 A).2).
 
-Definition closure_local_base {X J} {T : Topology X} (I : Interiors T) {x} {B : J → Subset X}
+Definition closure_local_base {X J} {T : Topology X} (I : InteriorOn T) {x} {B : J → Subset X}
   (base : is_neighborhood_base T x B) (A : Subset X) :
   closure I A x ↔ (∏ i, ((B i ∩ A) ⊆ empty) → 0).
 Proof.
@@ -111,7 +111,7 @@ Definition closed_local_base {X} {T : Topology X} {J : X → Type} {B : ∏ x, J
   closed T V ↔ (∏ x, (V x → 0) → basic_neighborhood (B x) x (complement V)) :=
   open_local_base b (complement V).
 
-Definition boundary_local_base {X J} {T : Topology X} (I : Interiors T) {x} {B : J → Subset X}
+Definition boundary_local_base {X J} {T : Topology X} (I : InteriorOn T) {x} {B : J → Subset X}
   (b : is_neighborhood_base T x B) (A : Subset X) :
   boundary I A x ↔ (∏ i, ((((B i ∩ A) ⊆ empty) → 0) × (((B i ∩ complement A) ⊆ empty) → 0))).
 Proof.
@@ -209,10 +209,10 @@ Proof.
 Defined.
 
 Definition singleton {X} (s : is_set X) (x : X) : Subset X := λ y ↦ HProp.literal {| carrier := y = x; witness := s y x |}.
-Definition derived_set {X} (s : is_set X) {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
+Definition derived_set {X} (s : is_set X) {T : Topology X} (I : InteriorOn T) (A : Subset X) : Subset X :=
   λ x ↦ closure I (A ∩ complement (singleton s x)) x.
 
-Definition closure_derived {X} (s : is_set X) {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_derived {X} (s : is_set X) {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   closure I A = A ∪ derived_set s I A.
 Proof.
   apply subset_ext.

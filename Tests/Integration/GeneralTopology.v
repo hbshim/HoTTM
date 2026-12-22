@@ -26,7 +26,7 @@ Definition raw_neighborhood {X} (T : Topology X) (U : Subset X) := λ x ↦ neig
 Fail Definition raw_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
   (U : Subset@{x p} X) : Subset@{x p} X := λ x ↦ neighborhood T x U.
 Definition given_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
-  (I : Interiors T) (U : Subset@{x p} X) : Subset@{x p} X := interior I U.
+  (I : InteriorOn T) (U : Subset@{x p} X) : Subset@{x p} X := interior I U.
 
 Example discrete_interior_computes {X} (A : Subset X) : interior (discrete_interiors X) A = A := refl _.
 Example discrete_intersection_closure {X} (A : Subset X) (x : X) : in_closure (discrete X) A x ↔ A x :=

@@ -9,18 +9,18 @@ Local Open Scope subset_scope.
 (* The predicates range over a fixed powerset. Inferring cumulative variance
    for this bundle unfolds the truncation construction inside neighborhood. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Interiors {X : Type} (T : Topology X) := {
+Prod Inductive InteriorOn {X : Type} (T : Topology X) := {
   interior : Subset X → Subset X;
   interior_spec : ∏ (A : Subset X) x, interior A x ↔ neighborhood T x A
 }.
 Local Set Polymorphic Inductive Cumulativity.
-Export Interiors (Interiors(..), interior_pred).
-Notation interior := Interiors.interior (only parsing).
-Notation interior_spec := Interiors.interior_spec (only parsing).
+Export InteriorOn (InteriorOn(..), interior_pred).
+Notation interior := InteriorOn.interior (only parsing).
+Notation interior_spec := InteriorOn.interior_spec (only parsing).
 Arguments interior {X T} _ _.
 Arguments interior_spec {X T} _ _ _.
 
-Definition interior_open {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition interior_open {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   is_open T (interior I A).
 Proof.
   apply (open_local T). intros x a.
@@ -28,31 +28,31 @@ Proof.
   exact (local_intro v b (λ y c ↦ (interior_spec I A y).2 (local_intro v c s))).
 Defined.
 
-Definition interior_below {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition interior_below {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   interior I A ⊆ A := λ x a ↦ neighborhood_point ((interior_spec I A x).1 a).
 
-Definition interior_greatest {X} {T : Topology X} (I : Interiors T) {U A : Subset X}
+Definition interior_greatest {X} {T : Topology X} (I : InteriorOn T) {U A : Subset X}
   (o : is_open T U) (s : U ⊆ A) : U ⊆ interior I A :=
   λ x u ↦ (interior_spec I A x).2 (local_intro o u s).
 
-Definition interior_monotone {X} {T : Topology X} (I : Interiors T) {A B : Subset X}
+Definition interior_monotone {X} {T : Topology X} (I : InteriorOn T) {A B : Subset X}
   (s : A ⊆ B) : interior I A ⊆ interior I B :=
   interior_greatest I (interior_open I A) (λ x a ↦ s x (interior_below I A x a)).
 
-Definition interior_fixed {X} {T : Topology X} (I : Interiors T) (U : Subset X) :
+Definition interior_fixed {X} {T : Topology X} (I : InteriorOn T) (U : Subset X) :
   is_open T U ↔ (interior I U = U).
 Proof.
   refine '((λ o ↦ subset_ext _ _ (interior_below I U) (interior_greatest I o (subset_refl U))), _).
   intro p. exact (transport (λ V ↦ HProp.carrier (is_open T V)) p (interior_open I U)).
 Defined.
 
-Definition interior_idempotent {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition interior_idempotent {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   interior I (interior I A) = interior I A := (interior_fixed I _).1 (interior_open I A).
 
-Definition interior_full {X} {T : Topology X} (I : Interiors T) :
+Definition interior_full {X} {T : Topology X} (I : InteriorOn T) :
   interior I full = full := (interior_fixed I _).1 (open_full T).
 
-Definition interior_meet {X} {T : Topology X} (I : Interiors T) (A B : Subset X) :
+Definition interior_meet {X} {T : Topology X} (I : InteriorOn T) (A B : Subset X) :
   interior I (A ∩ B) = interior I A ∩ interior I B.
 Proof.
   apply subset_ext.
@@ -62,24 +62,24 @@ Proof.
     intros x w. exact (interior_below I A x w.1, interior_below I B x w.2).
 Defined.
 
-Definition discrete_interiors (X : Type) : Interiors (discrete X) :=
-  Interiors.literal {| interior := id (Subset X); interior_spec := λ A x ↦
+Definition discrete_interiors (X : Type) : InteriorOn (discrete X) :=
+  InteriorOn.literal {| interior := id (Subset X); interior_spec := λ A x ↦
        (λ a ↦ open_neighborhood (discrete X) (U := A) One.pt a, neighborhood_point) |}.
 
 Definition interiors_from_small_neighborhoods {X : Type} (T : Topology X)
-  (small : ∏ (A : Subset X) x, Small (neighborhood T x A)) : Interiors T.
+  (small : ∏ (A : Subset X) x, Small (neighborhood T x A)) : InteriorOn T.
 Proof.
-  refine 'Interiors.literal {| interior := λ A x ↦ HProp.literal {| carrier := Small.carrier (small A x); witness := _ |}; interior_spec := _ |}.
+  refine 'InteriorOn.literal {| interior := λ A x ↦ HProp.literal {| carrier := Small.carrier (small A x); witness := _ |}; interior_spec := _ |}.
   - intros a b. apply (equiv_injective (Small.equiv (small A x))). apply (HProp.witness (neighborhood T x A)).
   - intros A x. exact (Equiv.map (Small.equiv (small A x)),Equiv.inverse (Small.equiv (small A x))).
 Defined.
 
 Definition interiors_from_decisions {X} (T : Topology X)
-  (dec : ∏ (A : Subset X) x, decidability_prop (neighborhood T x A)) : Interiors T :=
-  Interiors.literal {| interior := λ A x ↦ decided_truth _ (dec A x);
+  (dec : ∏ (A : Subset X) x, decidability_prop (neighborhood T x A)) : InteriorOn T :=
+  InteriorOn.literal {| interior := λ A x ↦ decided_truth _ (dec A x);
      interior_spec := λ A x ↦ decided_truth_spec _ (dec A x) |}.
 
-Definition classical_interiors {X} (T : Topology X) : Interiors T :=
+Definition classical_interiors {X} (T : Topology X) : InteriorOn T :=
   interiors_from_decisions T (λ A x ↦ lem (neighborhood T x A)).
 
 Definition closed_join {X} (T : Topology X) {A B : Subset X}
@@ -98,24 +98,24 @@ Definition in_closure {X} (T : Topology X) (A : Subset X) (x : X) : HProp :=
 
 (** The negative formula gives an endomorphism of the original powerset.
     Its agreement with the intersection definition is proved in closure_as_intersection. *)
-Definition closure {X} {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
+Definition closure {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) : Subset X :=
   complement (interior I (complement A)).
 
-Definition closure_above {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_above {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   A ⊆ closure I A := λ x a n ↦ interior_below I _ x n a.
 
-Definition closure_monotone {X} {T : Topology X} (I : Interiors T) {A B : Subset X}
+Definition closure_monotone {X} {T : Topology X} (I : InteriorOn T) {A B : Subset X}
   (s : A ⊆ B) : closure I A ⊆ closure I B :=
   complement_reverse (interior_monotone I (complement_reverse s)).
 
-Definition closure_closed {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_closed {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   closed T (closure I A) := closed_complement T (interior_open I _).
 
-Definition closure_least {X} {T : Topology X} (I : Interiors T) {A V : Subset X}
+Definition closure_least {X} {T : Topology X} (I : InteriorOn T) {A V : Subset X}
   (v : closed T V) (s : A ⊆ V) : closure I A ⊆ V :=
   λ x c ↦ dne (V x) (λ n ↦ c (interior_greatest I v (complement_reverse s) x n)).
 
-Definition closure_as_intersection {X} {T : Topology X} (I : Interiors T)
+Definition closure_as_intersection {X} {T : Topology X} (I : InteriorOn T)
   (A : Subset X) (x : X) :
   closure I A x ↔ in_closure T A x.
 Proof.
@@ -124,14 +124,14 @@ Proof.
   - intro h. exact (h (closure I A) (closure_closed I A) (closure_above I A)).
 Defined.
 
-Definition closure_fixed {X} {T : Topology X} (I : Interiors T) (V : Subset X) :
+Definition closure_fixed {X} {T : Topology X} (I : InteriorOn T) (V : Subset X) :
   closed T V ↔ (closure I V = V).
 Proof.
   refine '((λ v ↦ subset_ext _ _ (closure_least I v (subset_refl V)) (closure_above I V)), _).
   intro p. exact (transport (λ A ↦ HProp.carrier (closed T A)) p (closure_closed I V)).
 Defined.
 
-Definition closure_idempotent {X} {T : Topology X} (I : Interiors T) (A : Subset X) :
+Definition closure_idempotent {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) :
   closure I (closure I A) = closure I A.
 Proof.
   apply subset_ext.
@@ -140,7 +140,7 @@ Proof.
   - exact (closure_above I (closure I A)).
 Defined.
 
-Definition closure_join {X} {T : Topology X} (I : Interiors T) (A B : Subset X) :
+Definition closure_join {X} {T : Topology X} (I : InteriorOn T) (A B : Subset X) :
   closure I (A ∪ B) = closure I A ∪ closure I B.
 Proof.
   apply subset_ext.
@@ -160,10 +160,10 @@ Definition closed_empty {X} (T : Topology X) : closed T empty :=
 Definition closed_full {X} (T : Topology X) : closed T full :=
   open_local T (complement full) (λ x n ↦ initial_to _ (n One.pt)).
 
-Definition closure_empty {X} {T : Topology X} (I : Interiors T) : closure I empty = empty :=
+Definition closure_empty {X} {T : Topology X} (I : InteriorOn T) : closure I empty = empty :=
   subset_ext (closure I empty) empty (λ x c ↦ c (interior_greatest I (closed_empty T) (subset_refl _) x (id _)))
     (closure_above I empty).
 
-Definition boundary {X} {T : Topology X} (I : Interiors T) (A : Subset X) : Subset X :=
+Definition boundary {X} {T : Topology X} (I : InteriorOn T) (A : Subset X) : Subset X :=
   closure I A ∩ closure I (complement A).
 

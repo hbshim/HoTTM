@@ -155,7 +155,7 @@ Section Evaluation.
       exact (no (ptr (@Sig.pair _ (λ i ↦ (f i x = f i z) → 0) j k))).
   Defined.
 
-  Context (K : ∏ j, Interiors (S j)).
+  Context (K : ∏ j, InteriorOn (S j)).
   Definition separates_closed_sets := ∏ V : Subset X, closed T V → ∏ x, (V x → 0) →
     exists_merely (λ j ↦ closure (K j) (direct_image (f j) V) (f j x) → 0).
 
@@ -197,7 +197,7 @@ Section Evaluation.
 End Evaluation.
 
 Definition separating_evaluation_embedding {X J} {Y : J → Type} (T : Topology X)
-  (S : ∏ j, Topology (Y j)) (f : ∏ j, X → Y j) (K : ∏ j, Interiors (S j))
+  (S : ∏ j, Topology (Y j)) (f : ∏ j, X → Y j) (K : ∏ j, InteriorOn (S j))
   (c : ∏ j, continuous T (S j) (f j)) (sx : is_set X)
   (t1 : ∏ z, closed T (singleton sx z)) (sep : separates_closed_sets T S f K) :
   embedding T (product_topology S) (evaluation f).

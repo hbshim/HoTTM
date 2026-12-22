@@ -118,6 +118,16 @@ HoTTM.Equivalence.univalence_equiv	HoTTM.Foundation.Equivalence.univalence_equiv
 HoTTM.FermatLittleTheorem.Coprime	HoTTM.FermatLittleTheorem.coprime	rename
 HoTTM.FermatLittleTheorem.Decides	HoTTM.FermatLittleTheorem.decidable	rename
 HoTTM.FermatLittleTheorem.DecidesEquality	HoTTM.FermatLittleTheorem.equality_decision	rename
+HoTTM.FermatLittleTheorem.Field.Build_Field	HoTTM.FermatLittleTheorem.FieldStructure.Build_FieldStructure	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.Field	HoTTM.FermatLittleTheorem.FieldStructure.FieldStructure	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.Field_ind	HoTTM.FermatLittleTheorem.FieldStructure.FieldStructure_ind	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.Field_rec	HoTTM.FermatLittleTheorem.FieldStructure.FieldStructure_rec	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.Field_rect	HoTTM.FermatLittleTheorem.FieldStructure.FieldStructure_rect	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.Field_sind	HoTTM.FermatLittleTheorem.FieldStructure.FieldStructure_sind	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.invert_nonzero	HoTTM.FermatLittleTheorem.FieldStructure.invert_nonzero	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.nontrivial	HoTTM.FermatLittleTheorem.FieldStructure.nontrivial	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.nontrivial_pred	HoTTM.FermatLittleTheorem.FieldStructure.nontrivial_pred	structure on fixed data
+HoTTM.FermatLittleTheorem.Field.pred	HoTTM.FermatLittleTheorem.FieldStructure.pred	structure on fixed data
 HoTTM.FermatLittleTheorem.Finite	HoTTM.FermatLittleTheorem.is_finite	rename
 HoTTM.FermatLittleTheorem.FiniteGroup	HoTTM.FermatLittleTheorem.group_is_finite	rename
 HoTTM.FermatLittleTheorem.First	HoTTM.FermatLittleTheorem.first_witness	rename
@@ -362,9 +372,9 @@ HoTTM.Foundation.Graphs.RelationPair.make	HoTTM.Foundation.Quiver.RelatedPair.ma
 HoTTM.Foundation.Graphs.RelationPair.pred	HoTTM.Foundation.Quiver.RelatedPair.pred	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.RelationPair.witness	HoTTM.Foundation.Quiver.RelatedPair.witness	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.function_graph	HoTTM.Foundation.Quiver.function_graph	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.graph_reindex	HoTTM.Foundation.Quiver.induce_indexed_quiver	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.graph_reindex_compose	HoTTM.Foundation.Quiver.induce_indexed_quiver_compose	quiver and related-pair terminology
-HoTTM.Foundation.Graphs.graph_reindex_identity	HoTTM.Foundation.Quiver.induce_indexed_quiver_identity	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.graph_reindex	HoTTM.Foundation.Quiver.induce_quiver	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.graph_reindex_compose	HoTTM.Foundation.Quiver.induce_quiver_compose	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.graph_reindex_identity	HoTTM.Foundation.Quiver.induce_quiver_identity	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.indexed_graph	HoTTM.Foundation.Quiver.index_quiver	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.indexed_roundtrip	HoTTM.Foundation.Quiver.index_unindex_hom	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.map_into_reindex	HoTTM.Foundation.Quiver.morphism_into_induced_quiver	quiver and related-pair terminology
@@ -384,7 +394,7 @@ HoTTM.Foundation.Graphs.rel_pair.rel_pair_rec	HoTTM.Foundation.Graphs.RelationPa
 HoTTM.Foundation.Graphs.rel_pair.rel_pair_rect	HoTTM.Foundation.Graphs.RelationPair.RelationPair_rect	rename
 HoTTM.Foundation.Graphs.rel_pair.rel_pair_sind	HoTTM.Foundation.Graphs.RelationPair.RelationPair_sind	rename
 HoTTM.Foundation.Graphs.rel_pair.witness	HoTTM.Foundation.Graphs.RelationPair.witness	rename
-HoTTM.Foundation.Graphs.relation_arrows	HoTTM.Foundation.Quiver.relation_arrows	quiver and related-pair terminology
+HoTTM.Foundation.Graphs.relation_arrows	HoTTM.Foundation.Quiver.endo_related_pair_sigma_equiv	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.relation_composite	HoTTM.Foundation.Quiver.relation_composite	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.relation_converse	HoTTM.Foundation.Quiver.relation_converse	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.relation_graph	HoTTM.Foundation.Graphs.function_graph	rename
@@ -578,6 +588,10 @@ HoTTM.Foundation.Quiver.QuiverMorphism.obj	HoTTM.Foundation.Quiver.QuiverMorphis
 HoTTM.Foundation.Quiver.QuiverMorphism.obj_pred	HoTTM.Foundation.Quiver.QuiverMorphism.map0_pred	quiver morphism projections
 HoTTM.Foundation.Quiver.function_graph	HoTTM.Foundation.Quiver.function_relation	rename
 HoTTM.Foundation.Quiver.index_total_hom	HoTTM.Foundation.Quiver.index_unindex_hom	quiver indexing and unindexing
+HoTTM.Foundation.Quiver.induce_indexed_quiver	HoTTM.Foundation.Quiver.induce_quiver	quiver comparison and pullback
+HoTTM.Foundation.Quiver.induce_indexed_quiver_compose	HoTTM.Foundation.Quiver.induce_quiver_compose	quiver comparison and pullback
+HoTTM.Foundation.Quiver.induce_indexed_quiver_identity	HoTTM.Foundation.Quiver.induce_quiver_identity	quiver comparison and pullback
+HoTTM.Foundation.Quiver.relation_arrows	HoTTM.Foundation.Quiver.endo_related_pair_sigma_equiv	quiver comparison and pullback
 HoTTM.Foundation.Quiver.total_index_arrow	HoTTM.Foundation.Quiver.unindex_index_arrow	quiver indexing and unindexing
 HoTTM.Foundation.Quiver.total_quiver	HoTTM.Foundation.Quiver.unindex_quiver	quiver indexing and unindexing
 HoTTM.Foundation.Quotient.quotient_isSet	HoTTM.Foundation.Quotient.quotient_is_set	rename
@@ -658,6 +672,28 @@ HoTTM.Foundation.SmallImage.paths_from_point	HoTTM.Foundation.SmallImage.equalit
 HoTTM.Foundation.Truncation.SetTrunc_isSet	HoTTM.Foundation.Truncation.set_trunc_is_set	rename
 HoTTM.Foundation.Truncation.SetTrunc_path	HoTTM.Foundation.Truncation.mere_eq_of_set_trunc_eq	rename
 HoTTM.Foundation.Truncation.paths_contr_of_prop	HoTTM.Foundation.Truncation.equality_is_contractible_of_prop	rename
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.Build_IntegralDomain	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.Build_IntegralDomainStructure	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.IntegralDomain	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.IntegralDomainStructure	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.IntegralDomain_ind	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.IntegralDomainStructure_ind	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.IntegralDomain_rec	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.IntegralDomainStructure_rec	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.IntegralDomain_rect	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.IntegralDomainStructure_rect	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.IntegralDomain_sind	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.IntegralDomainStructure_sind	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.cancel	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.cancel	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.nontrivial	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.nontrivial	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.nontrivial_pred	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.nontrivial_pred	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.IntegralDomain.pred	HoTTM.FundamentalTheoremOfArithmetic.IntegralDomainStructure.pred	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.Build_UniqueFactorizationDomain	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.Build_UniqueFactorizationDomainStructure	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.UniqueFactorizationDomain	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.UniqueFactorizationDomain_ind	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_ind	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.UniqueFactorizationDomain_rec	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_rec	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.UniqueFactorizationDomain_rect	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_rect	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.UniqueFactorizationDomain_sind	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_sind	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.domain	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.domain	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.domain_pred	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.domain_pred	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.existence	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.existence	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.existence_pred	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.existence_pred	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.pred	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.pred	structure on fixed data
+HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomain.uniqueness	HoTTM.FundamentalTheoremOfArithmetic.UniqueFactorizationDomainStructure.uniqueness	structure on fixed data
 HoTTM.HITTests.Elimination.graph_elim	HoTTM.HITTests.Elimination.quiver_elim	quiver and related-pair terminology
 HoTTM.HITTests.Elimination.graph_explicit	HoTTM.HITTests.Elimination.quiver_explicit	quiver and related-pair terminology
 HoTTM.HITTests.Elimination.graph_methods	HoTTM.HITTests.Elimination.quiver_methods	quiver and related-pair terminology
@@ -832,6 +868,16 @@ HoTTM.Mathematics.SmallTypes.Small.small_carrier_pred	HoTTM.Mathematics.SmallTyp
 HoTTM.Mathematics.SmallTypes.Small.small_equiv	HoTTM.Mathematics.SmallTypes.Small.equiv	rename
 HoTTM.Mathematics.SmallTypes.small_carrier	HoTTM.Mathematics.SmallTypes.Small.carrier	retired abbreviation
 HoTTM.Mathematics.SmallTypes.small_equiv	HoTTM.Mathematics.SmallTypes.Small.equiv	retired abbreviation
+HoTTM.Mathematics.Topology.Interior.Interiors.Build_Interiors	HoTTM.Mathematics.Topology.Interior.InteriorOn.Build_InteriorOn	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.Interiors	HoTTM.Mathematics.Topology.Interior.InteriorOn.InteriorOn	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.Interiors_ind	HoTTM.Mathematics.Topology.Interior.InteriorOn.InteriorOn_ind	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.Interiors_rec	HoTTM.Mathematics.Topology.Interior.InteriorOn.InteriorOn_rec	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.Interiors_rect	HoTTM.Mathematics.Topology.Interior.InteriorOn.InteriorOn_rect	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.Interiors_sind	HoTTM.Mathematics.Topology.Interior.InteriorOn.InteriorOn_sind	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.interior	HoTTM.Mathematics.Topology.Interior.InteriorOn.interior	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.interior_pred	HoTTM.Mathematics.Topology.Interior.InteriorOn.interior_pred	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.interior_spec	HoTTM.Mathematics.Topology.Interior.InteriorOn.interior_spec	structure on fixed data
+HoTTM.Mathematics.Topology.Interior.Interiors.pred	HoTTM.Mathematics.Topology.Interior.InteriorOn.pred	structure on fixed data
 HoTTM.Mathematics.Topology.Operators.mem_path	HoTTM.Mathematics.Topology.Operators.mem_eq	rename
 HoTTM.Mathematics.Topology.ProjectionExample.C_closed	HoTTM.Mathematics.Topology.ProjectionExample.projection_example_closed	rename
 HoTTM.Mathematics.Topology.Spaces.TopologicalSpace.points	HoTTM.Mathematics.Topology.Spaces.TopologicalSpace.carrier	rename
@@ -884,6 +930,59 @@ HoTTM.docs.examples.Manual.Presentations.Line_HIT.hit__graph	HoTTM.docs.examples
 HoTTM.docs.examples.Manual.Presentations.Poles_HIT.hit__graph	HoTTM.docs.examples.Manual.Presentations.Poles_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.docs.examples.Manual.Presentations.Ring_HIT.hit__graph	HoTTM.docs.examples.Manual.Presentations.Ring_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.docs.examples.Manual.ProofChoices.pair_path	HoTTM.docs.examples.Manual.ProofChoices.pair_eq	rename
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.BasedLoop	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.QuiverWithLoop	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.BasedLoop_ind	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.QuiverWithLoop_ind	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.BasedLoop_rec	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.QuiverWithLoop_rec	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.BasedLoop_rect	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.QuiverWithLoop_rect	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.BasedLoop_sind	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.QuiverWithLoop_sind	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.Hom	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.Hom	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.Hom_pred	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.Hom_pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.Obj	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.Obj	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.Obj_pred	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.Obj_pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.arrow	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.arrow	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.base	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.base	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.base_pred	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.base_pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.pack	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.pack	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.pred	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BasedLoop.quiver	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoop.quiver	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.Build_BundledPoint	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.Build_PointedQuiverUnflattened	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.BundledPoint	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.PointedQuiverUnflattened	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.BundledPoint_ind	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.PointedQuiverUnflattened_ind	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.BundledPoint_rec	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.PointedQuiverUnflattened_rec	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.BundledPoint_rect	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.PointedQuiverUnflattened_rect	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.BundledPoint_sind	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.PointedQuiverUnflattened_sind	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.graph	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.graph	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.graph_pred	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.graph_pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.point	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.point	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.BundledPoint.pred	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiverUnflattened.pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.Build_FlatPoint	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.Build_PointedQuiver	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.FlatPoint	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.PointedQuiver	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.FlatPoint_ind	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.PointedQuiver_ind	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.FlatPoint_rec	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.PointedQuiver_rec	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.FlatPoint_rect	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.PointedQuiver_rect	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.FlatPoint_sind	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.PointedQuiver_sind	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.Hom	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.Hom	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.Hom_pred	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.Hom_pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.Obj	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.Obj	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.Obj_pred	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.Obj_pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.graph	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.graph	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.point	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.point	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.FlatPoint.pred	HoTTM.docs.examples.ProdInductiveGuide.PointedQuiver.pred	chosen loops and pointed quivers
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.LoopIn	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.QuiverWithLoopStructure	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.LoopIn_ind	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.QuiverWithLoopStructure_ind	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.LoopIn_rec	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.QuiverWithLoopStructure_rec	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.LoopIn_rect	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.QuiverWithLoopStructure_rect	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.LoopIn_sind	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.QuiverWithLoopStructure_sind	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.arrow	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.arrow	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.base	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.base	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.base_pred	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.base_pred	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.pack	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.pack	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.LoopIn.pred	HoTTM.docs.examples.ProdInductiveGuide.QuiverWithLoopStructure.pred	fixed quiver companion
+HoTTM.docs.examples.ProdInductiveGuide.in_quiver	HoTTM.docs.examples.ProdInductiveGuide.underlying_loop	chosen loops
+HoTTM.docs.examples.ProdInductiveGuide.read_unit	HoTTM.docs.examples.ProdInductiveGuide.read_identity_loop	chosen loops
+HoTTM.docs.examples.ProdInductiveGuide.same_unit	HoTTM.docs.examples.ProdInductiveGuide.same_identity_arrow	chosen loops
+HoTTM.docs.examples.ProdInductiveGuide.unit_in	HoTTM.docs.examples.ProdInductiveGuide.identity_loop_in	chosen loops
+HoTTM.docs.examples.ProdInductiveGuide.unit_loop	HoTTM.docs.examples.ProdInductiveGuide.quiver_with_identity_loop	chosen loops
 HoTTMNamespaceTests.Client.ComparePredicates.type_pred	HoTTMNamespaceTests.Client.ComparePredicates.carrier_pred	rename
 HoTTMNamespaceTests.Naming.hProp.hProp	HoTTMNamespaceTests.Naming.HProp.HProp	rename
 HoTTMNamespaceTests.Naming.hProp.hProp_ind	HoTTMNamespaceTests.Naming.HProp.HProp_ind	rename

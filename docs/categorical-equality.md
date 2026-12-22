@@ -19,7 +19,7 @@ In `Category@{o h}` and `Groupoid@{o h}`, objects live in universe $o$ and hom-t
 | --- | --- |
 | `Category`, `Groupoid`, `Functor` | Type-valued homs, composition with specified units and associator, inverses for groupoids, and preservation of composition and identities for functors. |
 | `opposite_category`, `opposite_groupoid`, `opposite_functor` | Reverse arrows and composition together. Precomposition with a groupoid arrow and postcomposition with its opposite have the same inverse construction. |
-| `induce_indexed_quiver`, `induce_category` | Pull the hom-family back along any map of object types. The domain of the map carries no preceding categorical structure. |
+| `induce_quiver`, `induce_category` | Pull the hom-family back along any map of object types. The domain of the map carries no preceding categorical structure. |
 | `Cell.square C f g h k` | A witness $h\circ f=k\circ g$. Whiskering and two pasting operations use associators. Invertible arrows permit reflection and cancellation. |
 | `Cell.cube` | Equality between the routes $123,213,231,321$ and $123,132,312,321$. Each triple is bracketed $h\circ(g\circ f)$. A coherent functor acts on all six faces and their comparison by `CubeImage.map`. |
 | `Pullback.object f u` | A triple $(y,x,p)$ with $p:u(y)=f(x)$. Its mapping property retains the comparison on each point. Its fibre above $y$ is the fibre of $f$ above $u(y)$. |

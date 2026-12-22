@@ -25,7 +25,7 @@ def main() -> int:
     manual, companion = args.manual, args.companion
     text = manual.read_text(encoding="utf-8")
     blocks = re.findall(
-        r"^```rocq\n(.*?)^```$", text, re.MULTILINE | re.DOTALL
+        r"^```(?:rocq|coq)\n(.*?)^```$", text, re.MULTILINE | re.DOTALL
     )
     if not blocks:
         sys.stderr.write(f"No Rocq blocks in {manual}\n")

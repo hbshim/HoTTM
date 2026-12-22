@@ -43,7 +43,7 @@ Rocq reconstructs the parent as a transparent defined projection. A constructor 
 | `Groupoid` | The seven category fields followed by `inverse`, `left_inverse`, `right_inverse` | `Groupoid.category` |
 | `Functor C D` | `map0`, `map1`, `identity`, `compose` | `Functor.quiver_morphism` |
 
-Predicates are generated from the complete child telescope. While `QuiverH.pred A` computes to `EndoRelation A`, `Category.Hom_pred A H` packages identity, composition and the witnesses for both unit laws and associativity. The forgotten data remains available through the original coercion.
+Predicates are generated from the complete child telescope. While `QuiverH.pred A` computes to `EndoRelation A`, `Category.Hom_pred A H` packages identity, composition and the witnesses for both unit laws and associativity. The original coercion reconstructs the quiver. The generated [fixed-parent structure](ProdInductive.md#when-a-fixed-parent-structure-is-generated) `CategoryStructure G` presents the remaining data by named projections and derives its own predicates.
 
 Use `#[unflatten] category :> Category` when the constructor must take the category as one argument. The attribute belongs on the inheriting field. Repeated inherited names require [explicit lists on both parents](#sharing-fields-across-parents). Ordinary `Inductive` declarations and coercions to sorts or functions retain their usual behavior. [Inheritance, nesting and computation tests](../Tests/StructureNamespaces/Inheritance.v)
 
@@ -271,14 +271,14 @@ For the morphism induced by `u : B → G`, the type `B` alone does not identify 
 ```coq
 Definition induce_quiver_morphism {B : Type}
   (G : QuiverH) (u : B → G)
-  : QuiverMorphism (induce_indexed_quiver G u) G :=
-  @QuiverMorphism.literal (induce_indexed_quiver G u) G
+  : QuiverMorphism (induce_quiver G u) G :=
+  @QuiverMorphism.literal (induce_quiver G u) G
     {| map0 := u; map1 := (λ _ _ f ↦ f); |}.
 
 Example induce_quiver_morphism_computes {B : Type} (G : QuiverH) (u : B → G) :
   induce_quiver_morphism G u =
   @QuiverMorphism.Build_QuiverMorphism
-    (induce_indexed_quiver G u) G u (λ _ _ f ↦ f) := refl _.
+    (induce_quiver G u) G u (λ _ _ f ↦ f) := refl _.
 ```
 
 The explicit form expands directly to the constructor application. The [independent conversion check](../Tests/StructureNamespaces/InducedMorphism.v) also verifies that the arrow projection computes with its endpoints implicit.

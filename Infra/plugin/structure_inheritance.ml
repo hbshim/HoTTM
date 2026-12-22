@@ -303,7 +303,37 @@ let expand avoid specs aliases sources (r,u,args) name t attr =
     List.map coercion flat @ [DefExpr (name,[],body,Some t),attr] in
   flat,finish
 
-let flatten aliases origins (((decl,((bs,more) as params),sort,body),nots) as original) =
+(* Bind inherited names to projections while elaborating the remaining
+   fields. These local definitions are erased by declare_with_aliases, so
+   neither the constructor nor the predicates duplicate the parent's data. *)
+let fixed_fields sources n r flat attr =
+  let receiver = match n.CAst.v with Name id -> id | Anonymous -> assert false in
+  let project = function
+    | AssumExpr (({CAst.v=Name id;_} as label),_,_),flags ->
+      let source = List.hd (Id.Map.find id sources) in
+      let path = Nametab.path_of_global (GlobRef.ConstRef source.projection) in
+      let params = List.init r.nparams (fun _ -> CAst.make (CHole None)) in
+      let arg = CAst.make (CRef (Libnames.qualid_of_ident receiver,None)) in
+      let body = CAst.make (CAppExpl ((Libnames.qualid_of_path path,None),params @ [arg])) in
+      DefExpr (label,[],body,alias_type source.statuses),flags
+    | field -> field in
+  (* A parent's where-clauses start after all its names are in scope. *)
+  match List.rev_map project flat with
+  | (d,a)::rest -> List.rev ((d,{a with rfu_notation=attr.rfu_notation})::rest)
+  | [] -> assert false
+
+(* Moving a parent into the parameter telescope must neither drop a
+   dependency on a stored field nor bind a formerly free identifier. *)
+let independent_prefix fields i receiver t =
+  let names = Constrexpr_ops.names_of_constr_expr t in
+  List.for_all (function
+    | AssumExpr ({CAst.v=Name id;_},bs,ty),a ->
+      let ty = if bs = [] then ty else CAst.make (CProdN (bs,ty)) in
+      not (Id.Set.mem id names) && a.rfu_notation = [] &&
+      not (Id.Set.mem receiver (Constrexpr_ops.names_of_constr_expr ty))
+    | _ -> false) (CList.firstn i fields)
+
+let flatten companion aliases origins (((decl,((bs,more) as params),sort,body),nots) as original) =
   match body with
   | Constructors _ -> original
   | RecordDecl (ctor,fields,record) ->
@@ -316,7 +346,8 @@ let flatten aliases origins (((decl,((bs,more) as params),sort,body),nots) as or
         Id.Set.add id set in
     let seen = ref (List.fold_left add Id.Set.empty names) in
     let sources = ref Id.Map.empty in
-    let field (d,a) =
+    let parents = ref [] in
+    let field i (d,a) =
       (match d with
        | DefExpr (n,_,_,_) -> CErrors.user_err ?loc:n.loc
            Pp.(str "Prod Inductive expects stored fields, not local definitions.")
@@ -328,7 +359,10 @@ let flatten aliases origins (((decl,((bs,more) as params),sort,body),nots) as or
         | AssumExpr (n,[],t),AddCoercion -> Option.map (fun p -> p,n,t) (parent !seen t)
         | _ -> None in
       let flat,finish = match opts,found with
-        | [],Some (p,n,t) -> expand !seen specs aliases sources p n t a
+        | [],Some (((r,_,_) as p),n,t) ->
+          let flat,finish = expand !seen specs aliases sources p n t a in
+          parents := (i,n,t,r,flat,a) :: !parents;
+          flat,finish
         | _ when specs <> [] -> CErrors.user_err ?loc:(field_name d).loc
            Pp.(str "An inherited field list requires a registered, fully applied structure coercion.")
         | [],None | [{CAst.v=(_,Attributes.VernacFlagEmpty);_}],Some _ -> [],(fun () -> [d,a])
@@ -337,7 +371,26 @@ let flatten aliases origins (((decl,((bs,more) as params),sort,body),nots) as or
       List.iter (fun (d,_) -> seen := add !seen (field_name d)) flat;
       seen := add !seen (field_name d);
       finish in
-    let groups = List.map field fields in
+    let groups = List.mapi field fields in
+    (match !parents,decl with
+     | [i,({CAst.v=Name receiver;_} as n),t,r,flat,a],(coercion,(name,u))
+       when List.length groups > 1 && independent_prefix fields i receiver t ->
+       let id = Id.of_string (Id.to_string name.CAst.v ^ "Structure") in
+       let local_conflict = Id.Set.mem id !seen ||
+         (match ctor with Some c -> Id.equal c.CAst.v id | None -> false) in
+       let fixed () =
+         let name = CAst.make id in
+         let binder = CLocalAssum ([n],None,Default Glob_term.Explicit,t) in
+         let params = bs @ [binder],more in
+         let fields = List.mapi (fun j finish ->
+           if i = j then fixed_fields !sources n r flat a else finish ()) groups
+           |> List.concat in
+         let aliases = List.fold_left (fun ids (d,_) -> match (field_name d).v with
+           | Name id -> Id.Set.add id ids | Anonymous -> ids) Id.Set.empty flat in
+         aliases,(((coercion,(name,u)),params,sort,RecordDecl (ctor,fields,record)),nots) in
+       companion := Some (id,local_conflict,fixed)
+     | _ -> ());
+
     origins := Id.Map.map (List.rev_map origin) !sources;
     (decl,params,sort,RecordDecl (ctor,List.concat_map (fun finish -> finish ()) groups,record)),nots
 

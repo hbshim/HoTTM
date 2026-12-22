@@ -1247,14 +1247,14 @@ Proof.
       ap (λ z ↦ z ⊗ v) c.2⁻¹%_eq)%_eq.
 Defined.
 
-Prod Inductive Field (R : CommutativeRing) := {
+Prod Inductive FieldStructure (R : CommutativeRing) := {
   nontrivial : unequal (CommutativeRing.one R) (CommutativeRing.zero R);
   invert_nonzero : ∏ x : R, unequal x (CommutativeRing.zero R) → unit R x
 }.
-Definition prime_residue_field (p : ℕ) (pr : natural_prime p) : Field (residue_ring p).
+Definition prime_residue_field (p : ℕ) (pr : natural_prime p) : FieldStructure (residue_ring p).
 Proof.
   pose (nz := FundamentalTheoremOfArithmetic.greater_one_nonzero pr.1).
-  apply Field.Build_Field.
+  apply FieldStructure.Build_FieldStructure.
   - intro h. apply (succ_ne_zero (n:=0)). refine '(bounded_residue_unique p 1 0 pr.1 _ ((residue_effective p nz _ _).1 h)).
     exact (Nat.succ pr.1.1,pr.1.2).
   - refine '(quotient_ind_prop (λ z ↦ HProp.literal {| carrier := unequal z (residue p (of_nat 0)) → unit (residue_ring p) z;
@@ -1296,14 +1296,14 @@ Proof.
 Defined.
 
 Section FiniteFields.
-  Context {R : CommutativeRing} (K : Field R).
+  Context {R : CommutativeRing} (K : FieldStructure R).
   Definition unit_nonzero (x : R) (u : unit R x) : unequal x (CommutativeRing.zero R) :=
-    λ p ↦ Field.nontrivial K (u.2 · ap (λ t ↦ CommutativeRing.mul R t u.1) p ·
+    λ p ↦ FieldStructure.nontrivial K (u.2 · ap (λ t ↦ CommutativeRing.mul R t u.1) p ·
               CommutativeRing.mul_comm R _ _ · times_zero R _)%_eq.
   Definition field_units_nonzero : Units R ≃ punctured (CommutativeRing.zero R).
   Proof.
     refine '(@equivalence_from_inverses (Units R) (punctured (CommutativeRing.zero R))
-      (λ u ↦ (u.1,unit_nonzero u.1 u.2)) (λ v ↦ (v.1,Field.invert_nonzero K v.1 v.2)) _ _).
+      (λ u ↦ (u.1,unit_nonzero u.1 u.2)) (λ v ↦ (v.1,FieldStructure.invert_nonzero K v.1 v.2)) _ _).
     - intro u. apply (subtype_eq (unit_is_prop R)). exact (refl _).
     - intro v. apply (subtype_eq (λ x ↦ HProp.witness (negation_prop (x=CommutativeRing.zero R)))). exact (refl _).
   Defined.
@@ -1319,7 +1319,7 @@ Section FiniteFields.
     elim (finite_decides_equality f x (CommutativeRing.zero R)) using Sum.Sum_rect.
     - intro p. exact (ap (λ t ↦ CommutativeRing.mul R t _) p · CommutativeRing.mul_comm R _ _ ·
         times_zero R _ · p⁻¹)%_eq.
-    - intro h. exact (ap (CommutativeRing.mul R x) (unit_power_cardinal R f x (Field.invert_nonzero K x h)) ·
+    - intro h. exact (ap (CommutativeRing.mul R x) (unit_power_cardinal R f x (FieldStructure.invert_nonzero K x h)) ·
         CommutativeRing.mul_one R x)%_eq.
   Defined.
 End FiniteFields.

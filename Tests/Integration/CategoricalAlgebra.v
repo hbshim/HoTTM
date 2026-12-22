@@ -44,6 +44,13 @@ Module CategoricalExamples.
       s s s s s s z z z z z z z z z z z z z z
       flip_square flip_square (refl z) (refl z) flip_square flip_square (refl z) (refl z)
       flip_square flip_square flip_square (refl _) parity_cube parity_cube.
+  Example pair_to_sigma {A : Type} (R : EndoRelation A) (p : EndoRelatedPair R) :
+    QuasiInvertibleMap.map (endo_related_pair_sigma_equiv R) p =
+      (EndoRelatedPair.dom p, (EndoRelatedPair.cod p, EndoRelatedPair.witness p)) := refl _.
+  Example sigma_to_pair {A : Type} (R : EndoRelation A) (x y : A) (r : R x y) :
+    QuasiInvertibleMap.inverse (endo_related_pair_sigma_equiv R) (x, (y, r)) =
+      @EndoRelatedPair.make A R x y r := refl _.
+
   Example index_after_unindex (G : QuiverH) (a b : G) := index_unindex_hom G a b.
   Example unindex_after_index (D : QuiverM) := unindex_index_arrow D.
   Example pullback_fibre {X Y Z : Type} (f : X → Z) (u : Y → Z) (y : Y) := Pullback.fiber f u y.
@@ -95,7 +102,7 @@ Module CategoricalExamples.
 
   Example equality_coherence_all_types (A : Type) := equality_coherence A.
   Example induced_hom {B : Type} (G : QuiverH) (u : B → G) (x y : B) :
-    QuiverH.Hom (induce_indexed_quiver G u) x y = QuiverH.Hom G (u x) (u y) := refl _.
+    QuiverH.Hom (induce_quiver G u) x y = QuiverH.Hom G (u x) (u y) := refl _.
   Example induced_object {B : Type} (G : QuiverH) (u : B → G) (x : B) :
     QuiverMorphism.map0 (induce_quiver_morphism G u) x = u x := refl _.
   Example induced_arrow {B : Type} (G : QuiverH) (u : B → G) (x y : B)
