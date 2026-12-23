@@ -31,9 +31,9 @@ let register_structure ind =
   | record ->
     let parameters = List.init count (fun _ -> Name.Anonymous, Glob_term.MaxImplicit) in
     let receiver = Name.Anonymous, Glob_term.Explicit in
-    List.iter (fun p -> Option.iter (fun c ->
-      set_prefix (GlobRef.ConstRef c) (parameters @ [receiver])) p.Structures.Structure.proj_body)
-      record.projections
+    let register c = set_prefix (GlobRef.ConstRef c) (parameters @ [receiver]) in
+    List.iter (fun p -> Option.iter register p.Structures.Structure.proj_body) record.projections;
+    List.iter register (Structure_query.parents ind)
 
 (* Section discharge keeps the inductive's identity but can prepend new
    parameters. Recompute argument prefixes on the discharged telescope.
@@ -73,9 +73,9 @@ let declare atts decls =
         | other -> other in
       let atts = entry.v.attrs in
       let cmd = match expr with
-        | VernacSynPure (VernacInductive (k,ds)) when not (Id.Set.is_empty !aliases) ->
+        | VernacSynPure (VernacInductive (k,ds)) when not (Id.Set.is_empty !aliases && Id.Map.is_empty !origins) ->
           Vernactypes.vtnoproof (fun () ->
-            Structure_inheritance.declare_with_aliases ~atts k ds !aliases)
+            Structure_inheritance.declare_flat ~atts k ds !aliases)
         | _ -> Vernacentries.translate_vernac ?loc ~atts expr in
       let state, () =
         try Vernactypes.run cmd state

@@ -30,15 +30,15 @@ Defined.
 
 Definition stable_negation (A : Type) : stable (A → 0) := λ h a ↦ h (λ n ↦ n a).
 
-Definition stable_iff {A B : Type} (p : A ↔ B) (s : stable A) : stable B :=
+Definition stable_under_iff {A B : Type} (p : A ↔ B) (s : stable A) : stable B :=
   λ k ↦ p.1 (s (λ n ↦ k (λ b ↦ n (p.2 b)))).
 
-Definition decidable_iff {A B : Type} (p : A ↔ B) (d : decidable A) : decidable B :=
+Definition decidable_under_iff {A B : Type} (p : A ↔ B) (d : decidable A) : decidable B :=
   match d with Sum.inl a => Sum.inl (p.1 a) | Sum.inr n => Sum.inr (λ b ↦ n (p.2 b)) end.
 
 Definition decidable_eq_under_equiv {A B : Type} (e : A ≃ B)
   (d : ∏ x y : A, decidable (x = y)) (u v : B) : decidable (u = v) :=
-  decidable_iff (iff_equiv (equiv_inverse (equiv_ap_equiv (equiv_inverse e) u v))) (d _ _).
+  decidable_under_iff (iff_equiv (equiv_inverse (equiv_ap_equiv (equiv_inverse e) u v))) (d _ _).
 
 Definition weakly_constant {A B : Type} (f : A → B) := ∏ x y, f x = f y.
 

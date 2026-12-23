@@ -54,7 +54,8 @@ _all:
 	dune build --root .
 
 _integration:
-	dune build --root . @docs/examples/runtest
+	dune build --root . @docs/examples/runtest Tests/StructureNamespaces/FlatParents.vo Tests/StructureNamespaces/Literals.vo
+	python3 Tests/Integration/check-flat-parents.py
 	dune rocq top --root . Tests/Integration/LivePredicates.v -- -batch -l "$(CURDIR)/Tests/Integration/LivePredicates.v"
 	dune build --root . Infra/Tactics/All.vo Infra/TrocqBridge.vo Foundation/Logic.vo Foundation/Relation.vo Foundation.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputQuiver.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \

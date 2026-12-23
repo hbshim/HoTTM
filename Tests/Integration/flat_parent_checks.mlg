@@ -1,0 +1,34 @@
+(* Test-only access to the native record table. Never installed with HoTTM. *)
+DECLARE PLUGIN "hottm-flat-checks.plugin"
+
+{
+open Names
+open Stdarg
+open Structures.Structure
+
+let record q = Structures.Structure.find (Globnames.destIndRef (Nametab.locate q))
+
+let inventory q =
+  let r = record q in
+  let _,packet = Global.lookup_inductive r.name in
+  if packet.mind_consnrealdecls.(0) <> packet.mind_consnrealargs.(0)
+     || List.exists (fun p -> not p.proj_true) r.projections then
+    CErrors.user_err Pp.(str "Unexpected local definition in " ++ Libnames.pr_qualid q);
+  List.map (fun p -> p.proj_name,p.proj_canonical) r.projections
+
+let compare_tables a b =
+  let same (n,c) (m,d) = Name.equal n m && Bool.equal c d in
+  if not (List.equal same (inventory a) (inventory b)) then
+    CErrors.user_err (Pp.str "Generated and control projection tables differ.")
+}
+
+VERNAC COMMAND EXTEND CompareFlatTables CLASSIFIED AS QUERY
+| [ "CompareFlatTables" global(a) global(b) ] -> { compare_tables a b }
+END
+
+(* Reproduce the registration left by an older library without shipping
+   compiled objects or changing which structures Derive accepts. *)
+VERNAC COMMAND EXTEND RegisterLegacyLiteral CLASSIFIED AS SIDEFF
+| [ "RegisterLegacyLiteral" global(q) ] ->
+  { Hottm_predicates.Structure_literal.register Explicit (record q).name }
+END

@@ -1,6 +1,6 @@
-(* Expand only registered, fully applied structure coercions.  Reconstruct
-   the parent as a defined record projection: Rocq puts it in scope for
-   subsequent fields without adding a constructor argument. *)
+(* Expand only registered, fully applied structure coercions. The parent
+   name is in scope during elaboration. Only stored fields reach Rocq's
+   inductive, and an ordinary transparent definition rebuilds the parent. *)
 open Names
 open Constrexpr
 open Vernacexpr
@@ -304,7 +304,7 @@ let expand avoid specs aliases sources (r,u,args) name t attr =
   flat,finish
 
 (* Bind inherited names to projections while elaborating the remaining
-   fields. These local definitions are erased by declare_with_aliases, so
+   fields. These local definitions are erased by declare_flat, so
    neither the constructor nor the predicates duplicate the parent's data. *)
 let fixed_fields sources n r flat attr =
   let receiver = match n.CAst.v with Name id -> id | Anonymous -> assert false in
@@ -394,43 +394,113 @@ let flatten companion aliases origins (((decl,((bs,more) as params),sort,body),n
     origins := Id.Map.map (List.rev_map origin) !sources;
     (decl,params,sort,RecordDecl (ctor,List.concat_map (fun finish -> finish ()) groups,record)),nots
 
-(* Let Rocq bind local aliases as typed definitions. This lets it handle
-   shadowing, @, named arguments and notation in precisely the same context
-   as a hand-written field. Zeta-reduce only these definitions before any
-   kernel declaration, projection, eliminator or predicate is generated. *)
-let declare_with_aliases ~atts kind ds aliases =
+(* The original constructor lives under [self; parameters; fields].
+   Interpret its checked definitions under [parameters; receiver] instead.
+   Each stored field becomes an application of its native projection. A
+   later definition may use earlier parent values as well as local aliases.
+   Keep the very same universe instance used to check the telescope. *)
+let declare_parents ind entry info fields flags projections =
+  let open Record in
+  let open Constr in
+  let _,mip = Global.lookup_inductive ind in
+  let instance,univs = match entry.RecordEntry.ubinders with
+    | UState.Polymorphic_entry ctx,_ as u -> UVars.UContext.instance ctx,u
+    | UState.Monomorphic_entry _,_ ->
+      UVars.Instance.empty,(UState.Monomorphic_entry Univ.ContextSet.empty,UnivNames.empty_binders) in
+  let params = entry.mie.mind_entry_params in
+  let self = mkIndU (ind,instance) in
+  let ty = Term.applist (self,Context.Rel.instance_list mkRel 0 params) in
+  let x = Context.make_annot (Name info.RecordEntry.inhabitant_id)
+    (Inductive.relevance_of_ind_body mip instance) in
+  let args = Context.Rel.instance_list mkRel 1 params @ [mkRel 1] in
+  let subst = List.mapi (fun i _ -> mkRel (i+2)) params @ [self] in
+  let rec walk subst ps parents = function
+    | [] -> List.rev parents
+    | (Context.Rel.Declaration.LocalAssum (n,_),_,_) :: rest ->
+      let projection = match (List.hd ps).proj_body with
+        | Some c -> Term.applist (mkConstU (c,instance),args)
+        | None -> CErrors.user_err Pp.(str "Missing stored projection " ++ Name.print n.binder_name ++ str ".") in
+      walk (projection::subst) (List.tl ps) parents rest
+    | (Context.Rel.Declaration.LocalDef (n,v,t),flags,loc) :: rest ->
+      let value = Vars.substl subst v in
+      let parents = match n.binder_name,flags.Data.pf_coercion with
+        | Anonymous,_ | _,None -> parents (* no public parent name *)
+        | Name name,Some {coe_local=local; coe_reversible=reversible} ->
+          let body = Term.it_mkLambda_or_LetIn (mkLambda (x,ty,value)) params in
+          let types = Term.it_mkProd_or_LetIn (mkProd (x,ty,Vars.substl subst t)) params in
+          let def = Declare.definition_entry ~univs ~types body in
+          let c = Declare.declare_constant ?loc ~name ~kind:Decls.(IsDefinition Definition)
+            (Declare.DefinitionEntry def) in
+          Declare.definition_message name;
+          let source = ComCoercion.class_of_global (GlobRef.IndRef ind) in
+          ComCoercion.try_add_new_coercion_with_source (GlobRef.ConstRef c)
+            ~local ~reversible ~source;
+          c :: parents in
+      walk (value::subst) ps parents rest in
+  let fields = List.map2 (fun (d,loc) f -> d,f,loc)
+    (List.rev (List.combine fields info.fieldlocs)) flags in
+  Structure_query.register_parents ind (walk subst projections [] fields)
+
+(* A section parameter can occur solely in a parent application, e.g.
+   Parent A when none of Parent's stored fields use A. Rocq infers section
+   dependencies from the syntax of the arity and constructor. Keep such
+   parameters in a beta-convertible arity so End still generalizes them,
+   without touching a field type or adding a constructor binder. *)
+let retain_section_parameters params original flat arity =
+  if not (Lib.sections_are_opened ()) then arity else
+  let env = Global.env () in
+  let vars = Environ.global_vars_set env in
+  let retained = Environ.really_needed env (Id.Set.union (vars flat)
+    (vars (Term.it_mkProd_or_LetIn arity params))) in
+  let missing = Id.Set.diff (Environ.really_needed env (vars original)) retained in
+  Id.Set.fold (fun id body ->
+    match Environ.lookup_named id env with
+    | Context.Named.Declaration.LocalDef _ -> body
+    | Context.Named.Declaration.LocalAssum (n,t) ->
+      let binder = Context.map_annot (fun _ -> Anonymous) n in
+      Constr.mkApp (Constr.mkLambda (binder,t,Vars.lift 1 body),[|Constr.mkVar id|]))
+    missing arity
+
+(* Let Rocq check all field dependencies and shared arguments first.
+   Source definitions are rejected by flatten, so every let in this
+   telescope is temporary. Substitute only at the telescope spine. *)
+let declare_flat ~atts kind ds aliases =
   let open Entries in
   let open Record in
-  let is_alias = function Name id -> Id.Set.mem id aliases | Anonymous -> false in
-  let rec erase c = match Constr.kind c with
-    | Constr.Prod (n,t,b) -> Constr.mkProd (n,t,erase b)
-    | Constr.LetIn (n,v,t,b) ->
-      if is_alias n.binder_name then erase (Vars.subst1 v b)
-      else Constr.mkLetIn (n,v,t,erase b)
-    | _ -> c in
   let decl = match Vernacentries.preprocess_inductive_decl ~atts kind ds with
     | Record {flags; udecl; kind; primitive_proj; records} ->
-      (* This branch bypasses Vernacentries' ordinary .glob reporting. *)
       if Dumpglob.dump () then List.iter (fun { Ast.name; cfs; _ } ->
         Dumpglob.dump_definition name false "rec";
         List.iter (fun (d,_,_) ->
           let n = field_name d in
           match n.v with
-          | Name id when not (is_alias n.v) ->
-            Dumpglob.dump_definition (CAst.make ?loc:n.loc id) false "proj"
+          | Name id when not (Id.Set.mem id aliases) ->
+            let kind = match d with DefExpr _ -> "def" | AssumExpr _ -> "proj" in
+            Dumpglob.dump_definition (CAst.make ?loc:n.loc id) false kind
           | _ -> ()) cfs) records;
       Record.interp_structure ~flags udecl kind ~primitive_proj records
     | _ -> assert false in
   match decl.entry.mie.mind_entry_inds,decl.entry.ind_infos,decl.records with
   | [ind],[info],[data] ->
-    let fields,_ = Term.decompose_prod_decls (List.hd ind.mind_entry_lc) in
+    let original = List.hd ind.mind_entry_lc in
+    let fields,_ = Term.decompose_prod_decls original in
     let keep fields xs = List.filter_map (fun (field,x) ->
-      if is_alias (Context.Rel.Declaration.get_name field) then None else Some x)
+      if Context.Rel.Declaration.is_local_def field then None else Some x)
       (List.combine fields xs) in
-    let ind = { ind with mind_entry_lc=List.map erase ind.mind_entry_lc } in
+    let rec erase depth c = match Constr.kind c with
+      | Constr.Prod (n,t,b) -> Constr.mkProd (n,t,erase (depth+1) b)
+      | Constr.LetIn (_,v,t,b) ->
+        (* The predicate guard will no longer see a removed field type. *)
+        if not (Vars.noccurn depth t) then
+          Derive_inductive_predicates.error (Pp.str "recursive constructor fields are unsupported.");
+        erase depth (Vars.subst1 v b)
+      | _ -> c in
+    let params = decl.entry.mie.mind_entry_params in
+    let flat = erase (1 + List.length params) original in
+    let arity = retain_section_parameters params original flat ind.mind_entry_arity in
+    let ind = { ind with mind_entry_lc=[flat]; mind_entry_arity=arity } in
     let mie = { decl.entry.mie with mind_entry_inds=[ind] } in
-    (* Rocq 9.1 exposes the two declaration steps separately in Record.Internal.
-       Projection flags are in source order, locations and implicits in context order. *)
+    (* Projection flags are in source order, locations and implicits in context order. *)
     Global.push_context_set decl.entry.global_univs;
     let kn = DeclareInd.declare_mutual_inductive_with_eliminations mie decl.entry.ubinders
       [decl.entry.param_impls,[]] ~indlocs:decl.indlocs ~default_dep_elim:[info.default_dep_elim] in
@@ -440,5 +510,7 @@ let declare_with_aliases ~atts kind ds aliases =
       ~fieldlocs:(keep fields info.fieldlocs) (keep fields info.implfs) in
     if data.is_coercion = AddCoercion then
       ComCoercion.try_add_new_coercion (GlobRef.ConstructRef (ind,1)) ~local:false ~reversible:false;
-    Internal.declare_structure_entry (Structures.Structure.make (Global.env ()) ind projections)
+    Internal.declare_structure_entry (Structures.Structure.make (Global.env ()) ind projections);
+    if List.exists (fun f -> Option.has_some f.Data.pf_coercion) data.proj_flags then
+      declare_parents ind decl.entry info fields data.proj_flags projections
   | _ -> CErrors.user_err (Pp.str "Prod Inductive does not support mutual structures.")

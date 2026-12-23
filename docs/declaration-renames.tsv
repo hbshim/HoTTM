@@ -136,6 +136,9 @@ HoTTM.FermatLittleTheorem.GroupHom.function_pred	HoTTM.FermatLittleTheorem.Group
 HoTTM.FermatLittleTheorem.Injective	HoTTM.FermatLittleTheorem.injective	rename
 HoTTM.FermatLittleTheorem.RingHom.function	HoTTM.FermatLittleTheorem.RingHom.map	rename
 HoTTM.FermatLittleTheorem.RingHom.function_pred	HoTTM.FermatLittleTheorem.RingHom.map_pred	rename
+HoTTM.FermatLittleTheorem.cardinal_description_prop	HoTTM.FermatLittleTheorem.cardinal_description_is_prop	rename
+HoTTM.FermatLittleTheorem.cardinal_equiv	HoTTM.FermatLittleTheorem.cardinal_eq_of_equiv	rename
+HoTTM.FermatLittleTheorem.finite_equiv	HoTTM.FermatLittleTheorem.finite_under_equiv	rename
 HoTTM.FermatLittleTheorem.map_small_path	HoTTM.FermatLittleTheorem.map_small_eq	rename
 HoTTM.FermatLittleTheorem.residue_index_type	HoTTM.FermatLittleTheorem.residue_eq_fin	rename
 HoTTM.FermatLittleTheorem.residue_indices	HoTTM.FermatLittleTheorem.residue_fin_equiv	rename
@@ -505,6 +508,18 @@ HoTTM.Foundation.Homotopy.rinv	HoTTM.Foundation.Homotopy.RightInverse.inverse	re
 HoTTM.Foundation.Homotopy.rinv_pred	HoTTM.Foundation.Homotopy.RightInverse.inverse_pred	rename
 HoTTM.Foundation.Homotopy.sigma_qinvmap_roundtrip	HoTTM.Foundation.Homotopy.sigma_quasi_invertible_map_roundtrip	rename
 HoTTM.Foundation.Homotopy.sigma_to_qinvmap	HoTTM.Foundation.Homotopy.sigma_to_quasi_invertible_map	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.Build_UnitAssoc	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.Build_UnitAndAssociativityLaws	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_ind	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_ind	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_rec	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rec	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_rect	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rect	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_sind	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_sind	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.assoc	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.assoc	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.left_unit	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.left_unit	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.left_unit_pred	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.left_unit_pred	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.pred	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.pred	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.right_unit	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.right_unit	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.right_unit_pred	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.right_unit_pred	rename
 HoTTM.Foundation.IsoComma.IsoComma.graph	HoTTM.Foundation.IsoComma.IsoComma.quiver	quiver and related-pair terminology
 HoTTM.Foundation.IsoComma.equality_pullback_graph	HoTTM.Foundation.IsoComma.equality_pullback_quiver	quiver and related-pair terminology
 HoTTM.Foundation.Logic.DNeg	HoTTM.Foundation.Logic.double_negation_intro	rename
@@ -771,6 +786,8 @@ HoTTM.HITTests.Universes.graph_large_objects	HoTTM.HITTests.Universes.quiver_lar
 HoTTM.HITTests.Universes.graph_rec_above	HoTTM.HITTests.Universes.quiver_rec_above	quiver and related-pair terminology
 HoTTM.HITTests.Universes.graph_rec_below	HoTTM.HITTests.Universes.quiver_rec_below	quiver and related-pair terminology
 HoTTM.Mathematics.Decidability.based_collapsible_paths	HoTTM.Mathematics.Decidability.based_collapsible_eq	rename
+HoTTM.Mathematics.Decidability.decidable_iff	HoTTM.Mathematics.Decidability.decidable_under_iff	rename
+HoTTM.Mathematics.Decidability.stable_iff	HoTTM.Mathematics.Decidability.stable_under_iff	rename
 HoTTM.Mathematics.DecidablePropositions.DecidableProp.dec_carrier	HoTTM.Mathematics.DecidablePropositions.DecidableProp.carrier	rename
 HoTTM.Mathematics.DecidablePropositions.DecidableProp.dec_carrier_pred	HoTTM.Mathematics.DecidablePropositions.DecidableProp.carrier_pred	rename
 HoTTM.Mathematics.DecidablePropositions.DecidableProp.dec_carrier_prop	HoTTM.Mathematics.DecidablePropositions.DecidableProp.is_prop	rename

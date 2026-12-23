@@ -35,7 +35,7 @@ Example underlying (P : PointedCategory) :
   Category.Obj (PointedCategory.category P) = PointedCategory.Obj P := refl _.
 ```
 
-Rocq reconstructs the parent as a transparent defined projection. A constructor or literal supplies the stored fields only. When destructuring a record, Rocq can also introduce a local definition for the parent. The [functor equality proof](../Mathematics/CategoryTheory/FunctorCategories.v) shows how to substitute that definition.
+The plugin generates a transparent function `PointedCategory.category` and registers it as a reversible coercion. Apply it as `PointedCategory.category P` or let Rocq insert it. Projection syntax is available for stored fields such as `P.(PointedCategory.point)`. Constructors, eliminator branches and literals use only those fields. In the [functor equality proof](../Mathematics/CategoryTheory/FunctorCategories.v), each case now binds just the two maps and the two laws. [Flat output and dependent fields](ProdInductive.md#depending-on-the-reconstructed-parent)
 
 | Structure | Stored fields in constructor order | Reconstructed parent |
 |---|---|---|
@@ -106,7 +106,7 @@ The plain form `parent :> Parent` still takes all stored fields unchanged. An ex
 
 If a new name would hide a free reference in the parent application, qualify that reference. For example, use `Family Constants.Carrier` if the list introduces `Carrier`. This keeps the reconstructed parent at the intended type.
 
-Here the query reports `Fields {| Vertex; Hom; point; loop |}`. These are the labels for both forms of literal and the inventory for the next inheritance step. The separate `Parent quiver` row identifies a transparent projection. Its value is reconstructed from the fields. The child predicate for `Hom` includes the chosen point and loop. A public rename changes the corresponding nonterminal predicate name, and the final predicate is still `pred`.
+Here the query reports `Fields {| Vertex; Hom; point; loop |}`. These are the labels for both forms of literal and the inventory for the next inheritance step. The separate `Parent quiver` row identifies a transparent coercion. Its value is reconstructed from the fields. The child predicate for `Hom` includes the chosen point and loop. A public rename changes the corresponding nonterminal predicate name, and the final predicate is still `pred`.
 
 `Print Structure Groupoid.` follows each field to its origins. For example, `Field Hom from Category.Hom from QuiverH.Hom` records two inheritance steps. Each row gives the projection type, the current argument convention, and its generated predicate when present. Read `{x}` as maximally inserted and `[x]` as implicit when followed by more arguments. Use the exported type name or a qualified type such as `Outer.S.S`. The query needs a registered record with projections. Rebuild older libraries to populate their origin and predicate information.
 
@@ -145,7 +145,7 @@ Example shared_obligations (A : Type) (x : A) (p : x = x) :
     (∑ (u v : p = p) (_ : u = v), p = p) := refl _.
 ```
 
-With `other ::= law` in the second list, `Separate` stores arbitrary loops `p` and `q`. The parent projections compute to `p` and `q` respectively. Neither construction assumes uniqueness of identity proofs.
+With `other ::= law` in the second list, `Separate` stores arbitrary loops `p` and `q`. The laws of the two reconstructed parents compute to `p` and `q` respectively. Neither construction assumes uniqueness of identity proofs.
 
 **The [integer client](../Tests/StructureNamespaces/IntegerSharing.v)** applies the same rule to `carrier` and `carrier_set`. Its additive parent is [`Group`](../FermatLittleTheorem.v). Its multiplicative parent is a local commutative monoid. The adapter `from_ring` uses [`CommutativeRing` and `integer_ring`](../FundamentalTheoremOfArithmetic.v), deriving the two additive left laws from commutativity and the right laws.
 
@@ -233,7 +233,7 @@ Example diagonal_relation_computes (A : Type) (x : A) :
 
 In `S.literal {| … |}`, Rocq infers the structure parameters from the record. In `@S.literal p₁ … pₙ {| … |}`, supply every structure parameter in constructor order, including those declared with braces or brackets. Use `_` for a parameter Rocq can infer. Parenthesize compound arguments as in an ordinary explicit application. The final field block supplies the remaining constructor arguments by name.
 
-Both forms require a nonempty block of unqualified field names. Fields may appear in any order, and the final semicolon is optional. Rocq checks the values in declaration order, including dependent fields, holes and nested literals. Omitted fields must be inferable or supplied during the proof. The marker has no kernel declaration. For an explicit universe instance use the constructor. If a function is also named `S.literal`, write `(S.literal)` or `(@S.literal)` to apply that function to a record.
+Both forms require a nonempty block of unqualified stored field names. Each label is checked before constructing the record. Repeated labels, local aliases, reconstructed parents and other defined projections are rejected. Fields may appear in any order, and the final semicolon is optional. Rocq checks the values in declaration order, including dependent fields, holes and nested literals. Omitted fields must be inferable or supplied during the proof. The marker has no kernel declaration. For an explicit universe instance use the constructor. If a function is also named `S.literal`, write `(S.literal)` or `(@S.literal)` to apply that function to a record.
 
 ### Explicit owner modules
 

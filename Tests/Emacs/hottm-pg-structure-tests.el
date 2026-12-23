@@ -177,7 +177,17 @@
             (let ((query (hottm-pg--query (hottm-pg--session) "Print Structure TestChild")))
               (should (string-search "Field carrier from TestParent.base" query))
               (should (string-search "Predicate TestChild.carrier_pred" query))
-              (should (string-search "Parent parent (coercion)" query)))
+              (should (string-search "Parent parent (coercion)" query))
+              (should (string-search "Fields {| carrier; value; law; fixed |}" query)))
+            (let* ((session (hottm-pg--session))
+                   (about (hottm-pg--query session "About TestChild.parent"))
+                   (printed (hottm-pg--query session "Print TestChild.TestChild")))
+              (should (gethash "TestChild.parent" (hottm-pg--discover 'hottm-pg-name)))
+              (should (string-search "is a reversible coercion" about))
+              (should (string-search "is transparent" about))
+              (should-not (string-search "projection of" about))
+              (should-not (string-search "let parent" printed))
+              (should-not (string-search "Arguments TestChild.parent" printed)))
             ;; Each list consumes its own sources. A public rename can
             ;; join a previous field, and an unchanged law can join too.
             (insert "Prod Inductive TestPeer := { base : Type; item : base;"

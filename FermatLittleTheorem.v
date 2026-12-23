@@ -93,7 +93,7 @@ Proof.
   - intro i. exact (map_small_eq (Equiv.map v) (Equiv.counit e (Equiv.inverse v i)) · map_small_eq (id (Fin n)) (Equiv.counit v i))%_eq.
 Defined.
 
-Definition finite_equiv {A : Type} {B : Type} (e : Equiv A B) :
+Definition finite_under_equiv {A : Type} {B : Type} (e : Equiv A B) :
   is_finite A → is_finite B :=
   PropTrunc_rec prop_trunc_is_prop (λ w ↦ ptr (w.1,reindex_enumeration (equiv_inverse e) w.2)).
 
@@ -239,7 +239,7 @@ Definition fin_cardinality_unique {m n : ℕ} (e : Fin m ≃ Fin n) : m=n :=
 
 Definition cardinal_description@{u |} (A : Type@{u}) : Type@{u} :=
   ∑ n : Nat@{u}, PropTrunc@{_ _ u _ _ u} (Equiv A (Fin@{u} n)).
-Definition cardinal_description_prop (A : Type) : is_prop (cardinal_description A).
+Definition cardinal_description_is_prop (A : Type) : is_prop (cardinal_description A).
 Proof.
   intros u v. apply (subtype_eq (λ _ ↦ prop_trunc_is_prop)).
   refine '(PropTrunc_rec (nat_is_set _ _) _ u.2). intro e.
@@ -247,11 +247,11 @@ Proof.
   exact (fin_cardinality_unique (equiv_compose (equiv_inverse e) f)).
 Defined.
 Definition finite_cardinal_description {A : Type} : is_finite A → cardinal_description A :=
-  PropTrunc_rec (cardinal_description_prop A) (λ w : Enumeration A ↦ (w.1,ptr w.2)).
+  PropTrunc_rec (cardinal_description_is_prop A) (λ w : Enumeration A ↦ (w.1,ptr w.2)).
 Definition cardinal {A : Type} (f : is_finite A) : ℕ := (finite_cardinal_description f).1.
 Definition cardinal_of_enumeration {A : Type} (f : is_finite A) (n : ℕ) (e : A ≃ Fin n) : cardinal f = n :=
-  ap Sig.pr1 (cardinal_description_prop A (finite_cardinal_description f) (n,ptr e)).
-Definition cardinal_equiv {A : Type} {B : Type} (f : is_finite A) (g : is_finite B) (e : A ≃ B) : cardinal f = cardinal g :=
+  ap Sig.pr1 (cardinal_description_is_prop A (finite_cardinal_description f) (n,ptr e)).
+Definition cardinal_eq_of_equiv {A : Type} {B : Type} (f : is_finite A) (g : is_finite B) (e : A ≃ B) : cardinal f = cardinal g :=
   PropTrunc_rec (nat_is_set _ _) (λ k ↦ cardinal_of_enumeration f _ (reindex_enumeration e k))
     (finite_cardinal_description g).2.
 
@@ -476,7 +476,7 @@ Proof.
   pose (s := select_preimage w f surj d).
   pose (P := λ a ↦ HProp.literal {| carrier := (s (f a)).1=a; witness := finite_is_set fa _ _ |}).
   pose (t := finite_subset fa P (λ a ↦ finite_decides_equality fa _ _)).
-  refine '(finite_equiv _ t).
+  refine '(finite_under_equiv _ t).
   apply (equivalence_from_inverses (λ u : ∑ a, P a ↦ f u.1)
     (λ b ↦ ((s b).1,ap (λ y ↦ (s y).1) (s b).2))).
   - intro u. apply (subtype_eq (λ a ↦ HProp.witness (P a))). exact u.2⁻¹%_eq.
@@ -647,7 +647,7 @@ Proof.
   refine '(PropTrunc_rec (nat_is_set _ _) _
     (merely_quotient_representatives _ (coset_laws H) (coset_decision H (subgroup_decidable H g h)) g)).
   intro s. pose (q := finite_cosets H g h).
-  exact (cardinal_equiv g (finite_product q h) (equiv_inverse (coset_decomposition H s)) · cardinal_product q h)%_eq.
+  exact (cardinal_eq_of_equiv g (finite_product q h) (equiv_inverse (coset_decomposition H s)) · cardinal_product q h)%_eq.
 Defined.
 Definition lagrange_divides {G : Group} (H : Subgroup G) (g : group_is_finite G) (h : is_finite (subgroup_carrier H)) :
   natural_divides (cardinal h) (cardinal g) :=
@@ -1310,8 +1310,8 @@ Section FiniteFields.
   Context (f : is_finite (CommutativeRing.carrier R)).
   Definition field_cardinal_units : cardinal f=Nat.succ (cardinal (finite_units R f)).
   Proof.
-    pose (c := finite_equiv field_units_nonzero (finite_units R f)).
-    exact (cardinal_punctured f _ c · ap Nat.succ (cardinal_equiv c _ (equiv_inverse field_units_nonzero)))%_eq.
+    pose (c := finite_under_equiv field_units_nonzero (finite_units R f)).
+    exact (cardinal_punctured f _ c · ap Nat.succ (cardinal_eq_of_equiv c _ (equiv_inverse field_units_nonzero)))%_eq.
   Defined.
   Theorem finite_field_power (x : R) : ring_power R x (cardinal f)=x.
   Proof.

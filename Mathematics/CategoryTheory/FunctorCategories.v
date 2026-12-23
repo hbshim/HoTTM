@@ -42,8 +42,8 @@ Section FunctorUnivalence.
       Category.compose D (Isomorphism.map (eq_to_iso (happly p y))) (QuiverMorphism.map1 F f)) :
     ∑ e : F = G, ap objects e = p.
   Proof.
-    destruct F as [a f m fi fc]. destruct G as [b g n' gi gc].
-    subst m n'. cbn in p. destruct p.
+    destruct F as [a f fi fc]. destruct G as [b g gi gc].
+    cbn in p. destruct p.
     assert (arrows : f = g).
     { apply funext_equiv. intro w. apply funext_equiv. intro v. apply funext_equiv. intro k.
       exact ((Category.left_unit D _)⁻¹ · (n w v k)⁻¹ · Category.right_unit D _)%_eq. }

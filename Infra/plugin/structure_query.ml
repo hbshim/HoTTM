@@ -4,6 +4,22 @@
 open Names
 open Structures.Structure
 
+(* A parent is a constant, outside the record projection table. Track
+   these in declaration order across import, module substitution and End. *)
+let parent_maps = Summary.ref ~name:"hottm-parent-maps" Indmap.empty
+let parent_object = Libobject.(declare_object (superglobal_object
+  "HoTTM parent maps"
+  ~cache:(fun (ind,cs) -> parent_maps := Indmap.add ind cs !parent_maps)
+  ~subst:(Some (fun (s,(ind,cs)) ->
+    Mod_subst.subst_ind s ind,List.map (Mod_subst.subst_constant s) cs))
+  ~discharge:Option.make))
+
+let register_parents ind = function
+  | [] -> ()
+  | cs -> Lib.add_leaf (parent_object (ind,cs))
+
+let parents ind = Option.default [] (Indmap.find_opt ind !parent_maps)
+
 let metadata = Summary.ref ~name:"hottm-field-origins" Cmap.empty
 let field_object = Libobject.(declare_object (superglobal_object
   "HoTTM field origins"
@@ -80,17 +96,20 @@ let print q =
       match Cmap.find_opt c !metadata with
       | Some (Some parent,_) -> str " from " ++ projection parent ++ origins parent
       | _ -> mt () in
-  let field p =
-    let c = match p.proj_body with Some c -> c | None -> error () in
+  let describe stored name c =
     let gr = GlobRef.ConstRef c in
     let predicate = match Cmap.find_opt c !metadata with
       | Some (_,pred) -> fnl () ++ str "  Predicate " ++ projection pred
       | None -> mt () in
-    (if p.proj_true then str "Field " else str "Parent ") ++ Name.print p.proj_name ++ origins c ++
+    (if stored then str "Field " else str "Parent ") ++ Name.print name ++ origins c ++
     (if Coercionops.coercion_exists gr then str " (coercion)" else mt ()) ++ fnl () ++
     str "  " ++ signature gr ++ predicate in
+  let field p = match p.proj_body with
+    | Some c -> describe p.proj_true p.proj_name c
+    | None -> error () in
+  let parent c = describe false (Name (Label.to_id (Constant.label c))) c in
   let stored = List.filter (fun p -> p.proj_true) record.projections in
   Feedback.msg_notice (str "Structure " ++ signature (GlobRef.IndRef record.name) ++ fnl () ++
     str "Fields {| " ++ prlist_with_sep (fun () -> str "; ")
       (fun p -> Name.print p.proj_name) stored ++ str " |}" ++ fnl () ++
-    prlist_with_sep fnl field record.projections)
+    prlist_with_sep fnl Fun.id (List.map field record.projections @ List.map parent (parents record.name)))

@@ -601,7 +601,7 @@ The present command takes a single carrier, externally indexed point data and ge
 
 ### Ordinary and univalent categories
 
-A [structure coercion](derive-predicates.md#inheriting-a-structure) in `Prod Inductive` inherits the parent fields by default. For example, the constructor for a functor takes its object map, arrow map and two preservation laws. The projection `Functor.quiver_morphism` reconstructs the underlying quiver morphism.
+A [structure coercion](derive-predicates.md#inheriting-a-structure) in `Prod Inductive` inherits the parent fields by default. For example, the constructor for a functor takes its object map, arrow map and two preservation laws. The generated transparent coercion `Functor.quiver_morphism` reconstructs the underlying quiver morphism. A case split binds just those four stored fields.
 
 An indexed quiver supplies an object type and a family of morphism types. `Category` adds identities, composition, and their laws. To work with ordinary categories, `has_hom_sets C` expresses that equalities between parallel morphisms are propositions. For objects to be identified by their isomorphisms requires a separate hypothesis, `categorically_univalent C`. Its comparison sends the reflexive equality to the identity isomorphism. In a univalent category with hom-sets each object equality is a set. Automorphisms can still be distinct. [Foundational interface](../Foundation/Category.v) · [Functor categories and sets](../Mathematics/CategoryTheory/FunctorCategories.v)
 

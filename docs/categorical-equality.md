@@ -49,7 +49,7 @@ Three questions remain open in this development.
 | Question | Established result |
 | --- | --- |
 | Can general groupoid subdivision be derived uniformly from the triangle and pentagon? | `CubeBoundary.paste_i`, `paste_j` and `paste_k` take an explicit comparison for the outer frame. Equality groupoids supply it in all three directions. |
-| Which higher coherence suffices to construct the iso-comma groupoid uniformly? | `IsoComma.groupoid_from_cells` takes `UnitAssoc` and `InverseLaws`. Set-valued target homs give one sufficient case. |
+| Which higher coherence suffices to construct the iso-comma groupoid uniformly? | `IsoComma.groupoid_from_cells` takes `UnitAndAssociativityLaws` and `InverseLaws`. Set-valued target homs give one sufficient case. |
 | Does the cone correspondence extend to a bicategorical universal property? | `IsoCommaFunctor.universal` identifies the type of functors into the constructed category with the type of functor cones. A mapping-category equivalence on natural transformations remains to be proved. |
 
 The two-element group under addition modulo two supplies a diagram whose arrows are group elements. The regression constructs a lifted cube over twelve prescribed arrows and six square lifts. In the iso-comma quiver the identity and the flip label unequal objects joined by a morphism. A separate example instantiates the equality groupoid at the universe of types. [Checked examples](../Tests/Integration/CategoricalAlgebra.v)

@@ -8,7 +8,7 @@ Section FiniteUniverses.
     is_finite@{j} (Residue m) := finite_residues m nz.
   Example concrete_ring_above (m : Nat@{i}) : CommutativeRing@{Set} := residue_ring m.
   Example independently_finite (A : Type@{i}) (B : Type@{j}) (e : Equiv@{i j k} A B)
-    (a : is_finite@{i} A) : is_finite@{j} B := finite_equiv e a.
+    (a : is_finite@{i} A) : is_finite@{j} B := finite_under_equiv e a.
 End FiniteUniverses.
 
 (** A split quotient transfers a law about squares in the direction needed

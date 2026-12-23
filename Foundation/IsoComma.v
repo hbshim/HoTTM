@@ -50,7 +50,7 @@ End Diagram.
 
   (** These are precisely the higher comparisons left after the component
       unitors, associators and inverses have been fixed in H and E. *)
-  Prod Inductive UnitAssoc {E H G : Groupoid} (F : Functor E G) (U : Functor H G) := {
+  Prod Inductive UnitAndAssociativityLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) := {
     left_unit : ∏ (x y : object F U) (f : hom F U x y),
       compatible F U (compose F U (identity F U y) f) f (Category.left_unit H _) (Category.left_unit E _);
     right_unit : ∏ (x y : object F U) (f : hom F U x y),
@@ -68,13 +68,13 @@ End Diagram.
 
 Section Laws.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).
-  Definition category_from_cells (laws : UnitAssoc F U) : Category :=
+  Definition category_from_cells (laws : UnitAndAssociativityLaws F U) : Category :=
     @Category.Build_Category (object F U) (hom F U) (identity F U) (@compose E H G F U)
-      (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAssoc.left_unit laws x y f))
-      (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAssoc.right_unit laws x y f))
-      (λ a b c d h g f ↦ hom_eq F U _ _ _ _ (UnitAssoc.assoc laws a b c d h g f)).
+      (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAndAssociativityLaws.left_unit laws x y f))
+      (λ x y f ↦ hom_eq F U _ _ _ _ (UnitAndAssociativityLaws.right_unit laws x y f))
+      (λ a b c d h g f ↦ hom_eq F U _ _ _ _ (UnitAndAssociativityLaws.assoc laws a b c d h g f)).
 
-  Definition groupoid_from_cells (laws : UnitAssoc F U) (inv : InverseLaws F U) : Groupoid :=
+  Definition groupoid_from_cells (laws : UnitAndAssociativityLaws F U) (inv : InverseLaws F U) : Groupoid :=
     @Groupoid.Build_Groupoid
     (Category.Obj (category_from_cells laws))
     (Category.Hom (category_from_cells laws))
@@ -89,8 +89,8 @@ Section Laws.
   (** Set-valued target homs supply every comparison. *)
   Section OrdinaryTarget.
     Context (locally_set : ∏ (a b : G) (f g : QuiverH.Hom G a b) (p q : f = g), p = q).
-    Definition ordinary_cells : UnitAssoc F U :=
-      UnitAssoc.literal {| left_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
+    Definition ordinary_cells : UnitAndAssociativityLaws F U :=
+      UnitAndAssociativityLaws.literal {| left_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
          right_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
          assoc := λ _ _ _ _ _ _ _ ↦ locally_set _ _ _ _ _ _ |}.
     Definition category : Category := category_from_cells ordinary_cells.
@@ -178,7 +178,7 @@ Definition fiber_square_at_reflexivity {E A : Type} (f : E → A) {x y : E} (p :
 
 Module IsoCommaFunctor.
   Section Cones.
-    Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (laws : IsoComma.UnitAssoc.UnitAssoc F U).
+    Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (laws : IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws F U).
     Local Notation L := (@IsoComma.category_from_cells E H G F U laws).
     Definition left : Functor L H :=
       @Functor.Build_Functor L H (QuiverMorphism.map0 (IsoComma.to_left F U))

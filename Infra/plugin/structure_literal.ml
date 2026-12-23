@@ -29,11 +29,28 @@ let projection q =
     Some (c, Structures.Structure.find_from_projection c)
   with Not_found -> None
 
-(* The first projection identifies the structure even through a module alias. *)
+(* Prefer the type owned by the named module. In sections and module
+   aliases the qualifier can differ from the type name. A real projection
+   still identifies the record there. For an unknown first label, look for
+   a unique registered type accessible through that same qualifier. *)
 let find_owner path field =
-  match projection (Libnames.make_qualid path field) with
-  | Some (_, record) when is_owner record.name -> Some record
-  | _ -> None
+  let named id =
+    try match Nametab.locate (Libnames.make_qualid path id) with
+      | GlobRef.IndRef ind when is_owner ind -> Some (Structures.Structure.find ind)
+      | _ -> None
+    with Not_found -> None in
+  match named (List.hd (DirPath.repr path)) with
+  | Some _ as owner -> owner
+  | None ->
+    match projection (Libnames.make_qualid path field) with
+    | Some (_, record) when is_owner record.name -> Some record
+    | _ ->
+      let candidates = Indmap.fold (fun ind _ acc ->
+        let id = Label.to_id (MutInd.label (fst ind)) in
+        match named id with
+        | Some record when Ind.CanOrd.equal record.name ind -> record :: acc
+        | _ -> acc) !owners [] in
+      match candidates with [r] -> Some r | _ -> None
 
 (* Only the inferred form has a field label immediately after the marker.
    For @ applications, inspect the final record after parsing the arguments.
@@ -66,24 +83,47 @@ let qualify marker (name, value) =
   let path = Libnames.qualid_path marker in
   Libnames.make_qualid ?loc:name.CAst.loc path (Libnames.qualid_basename name), value
 
+(* Validate the entire assignment list before either expansion. Defer a
+   diagnostic to elaboration so that Fail and interactive rollback work
+   even for the first label. No supplied term is evaluated on this path. *)
+let invalid_label : (unit, string, unit) Genarg.genarg_type =
+  Genarg.create_arg "hottm_invalid_literal_label"
+
+let () =
+  GlobEnv.register_constr_interp0 invalid_label (fun ?loc ~poly:_ _ _ _ msg ->
+    CErrors.user_err ?loc (Pp.str msg))
+
+let validate marker (record : Structures.Structure.t) fields build =
+  let open Structures.Structure in
+  let stored = List.filter (fun p -> p.proj_true) record.projections in
+  let fields = List.map (qualify marker) fields in
+  let invalid q reason =
+    let msg = Pp.(str reason ++ Libnames.pr_qualid q ++ str ". Stored fields: " ++
+      prlist_with_sep pr_comma (fun p -> Name.print p.proj_name) stored ++ str ".") in
+    let arg = Genarg.in_gen (Genarg.glbwit invalid_label) (Pp.string_of_ppcmds msg) in
+    CAst.make ?loc:q.CAst.loc (CGenargGlob arg) in
+  let env = Global.env () in
+  let rec collect values = function
+    | [] -> build stored fields values
+    | (q,value)::rest ->
+      match projection q with
+      | Some (c,owner) when Environ.QInd.equal env record.name owner.name ->
+        (* Record membership alone also admits defined projections. Match
+           the actual constructor slot, including through a module alias. *)
+        (match List.find_map (fun p -> Option.filter (Environ.QConstant.equal env c) p.proj_body) stored with
+         | None -> invalid q "Unexpected field "
+         | Some key when Cmap.mem key values -> invalid q "Repeated field "
+         | Some key -> collect (Cmap.add key value values) rest)
+      | _ -> invalid q "Unexpected field " in
+  collect Cmap.empty fields
+
 (* Rocq inserts fresh parameter holes for CRecord, even under a type cast.
    Supply the parameters to the actual constructor before it checks dependent
    fields. As for CRecord, omitted fields are record obligations. *)
-let construct loc marker (record : Structures.Structure.t) params fields =
+let construct loc marker (record : Structures.Structure.t) params stored _ values =
   if List.length params <> record.nparams then
     CErrors.user_err ~loc Pp.(Libnames.pr_qualid marker ++ str " expects " ++
       int record.nparams ++ str " structure parameters before the fields.");
-  let add values field =
-    let q, value = qualify marker field in
-    let error msg =
-      CErrors.user_err ?loc:q.CAst.loc Pp.(str msg ++ Libnames.pr_qualid q ++ str ".") in
-    match projection q with
-    | Some (c, owner) when Environ.QInd.equal (Global.env ()) record.name owner.name ->
-      if Cmap.mem c values then error "Repeated field ";
-      Cmap.add c value values
-    | _ -> error "Unexpected field "
-  in
-  let values = List.fold_left add Cmap.empty fields in
   let argument p =
     match p.Structures.Structure.proj_body with
     | None -> CErrors.user_err ~loc (Pp.str "This record contains anonymous fields.")
@@ -99,7 +139,6 @@ let construct loc marker (record : Structures.Structure.t) params fields =
   in
   let path = Nametab.path_of_global (GlobRef.ConstructRef (record.name, 1)) in
   let ctor = Libnames.qualid_of_path ?loc:marker.CAst.loc path in
-  let stored = List.filter (fun p -> p.Structures.Structure.proj_true) record.projections in
   CAst.make ~loc (CAppExpl ((ctor, None), params @ List.map argument stored))
 
 let explicit_application args marker () _ loc =
@@ -108,7 +147,7 @@ let explicit_application args marker () _ loc =
   | { CAst.v = CRecord (((first, _) :: _) as fields) } :: rev_params
     when Libnames.qualid_is_ident first ->
     (match find_owner (Libnames.qualid_path marker) (Libnames.qualid_basename first) with
-     | Some record -> construct loc marker record (List.rev rev_params) fields
+     | Some record -> validate marker record fields (construct loc marker record (List.rev rev_params))
      | None -> ordinary ())
   | _ -> ordinary ()
 
@@ -120,7 +159,9 @@ let () =
     (Symbol.nterm Prim.bar_cbrace)) in
   let action () record _ marker () loc =
     match record.CAst.v with
-    | CRecord fields -> CAst.make ~loc (CRecord (List.map (qualify marker) fields))
+    | CRecord (((first,_)::_) as fields) ->
+      let owner = find_owner (Libnames.qualid_path marker) (Libnames.qualid_basename first) in
+      validate marker (Option.get owner) fields (fun _ fields _ -> CAst.make ~loc (CRecord fields))
     | _ -> assert false
   in
   grammar_extend Constr.term (Reuse (Some "0", [Production.make rule action]));

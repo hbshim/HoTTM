@@ -14,7 +14,7 @@ Definition decidable_quotient_class {A} (R : PropRelation A A) (e : EquivalenceR
   decidable (quotient_class R z b) :=
   quotient_ind_prop (λ t ↦ HProp.literal {| carrier := decidable (quotient_class R t b);
                               witness := decidable_prop_unique (HProp.witness (quotient_class R t b)) |})
-    (λ a ↦ decidable_iff ((quotient_effective R e a b).2,(quotient_effective R e a b).1) (dec a b)) z.
+    (λ a ↦ decidable_under_iff ((quotient_effective R e a b).2,(quotient_effective R e a b).1) (dec a b)) z.
 
 (** ** Surjections *)
 

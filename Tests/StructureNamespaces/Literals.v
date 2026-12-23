@@ -101,3 +101,47 @@ Definition identity (G : Quiver) : QuiverMorphism G G :=
        map1 := λ _ _ f ↦ f |}.
 Example identity_computes (G : QuiverH) :
   identity G = QuiverMorphism.identity G := refl _.
+
+(* Import a genuinely flat record. Even a well-typed parent must fail,
+   regardless of label order, parameter syntax or omitted stored fields. *)
+From HoTTMNamespaceTests Require Import FlatParents.
+Import Generated.
+Module Via := Shape.
+Section FlatLabels.
+  Context (A : Type) (H : EndoRelation A) (x : A) (Q : QuiverH).
+  Example reordered : Shape.literal {| point := x; Hom := H; Obj := A |} =
+    Shape.pack A H x := refl _.
+  Example explicit_reordered : @Via.literal {| Hom := H; Obj := A; point := x |} =
+    Shape.pack A H x := refl _.
+  Example inferred_missing : Via.literal {| Hom := H; point := x |} = Shape.pack A H x := refl _.
+  Example explicit_missing : @Shape.literal {| point := x; Hom := H |} = Shape.pack A H x := refl _.
+  Fail Check Shape.literal {| graph := Q; Obj := A; Hom := H; point := x |}.
+  Fail Check Shape.literal {| Obj := A; graph := Q; Hom := H; point := x |}.
+  Fail Check Shape.literal {| Obj := A; Hom := H; point := x; graph := Q |}.
+  Fail Check Shape.literal {| graph := One.pt; Obj := A; Hom := H; point := x |}.
+  Fail Check Shape.literal {| Obj := A; graph := One.pt; Hom := H; point := x |}.
+  Fail Check Shape.literal {| Obj := A; Hom := H; point := x; graph := One.pt |}.
+  Fail Check @Shape.literal {| graph := Q; Obj := A; Hom := H; point := x |}.
+  Fail Check @Shape.literal {| Obj := A; graph := Q; Hom := H; point := x |}.
+  Fail Check @Shape.literal {| Obj := A; Hom := H; point := x; graph := Q |}.
+  Fail Check @Shape.literal {| graph := One.pt; Obj := A; Hom := H; point := x |}.
+  Fail Check @Shape.literal {| Obj := A; graph := One.pt; Hom := H; point := x |}.
+  Fail Check @Shape.literal {| Obj := A; Hom := H; point := x; graph := One.pt |}.
+  Fail Check Via.literal {| graph := Q; point := x |}.
+  Fail Check @Via.literal {| graph := One.pt; point := x |}.
+  Fail Check Via.literal {| unknown := Q; point := x |}.
+  Fail Check @Via.literal {| point := x; unknown := Q |}.
+  Fail Check Shape.literal {| Obj := A; point := x; point := x; Hom := H |}.
+  Fail Check @Shape.literal {| Obj := A; point := x; point := x; Hom := H |}.
+  Fail Check Tower.literal {| Vertex := A; edge := H |}.
+  Fail Check @Tower.literal {| Obj := A; Hom := H |}.
+  Fail Check @Tower.literal {| Vertex := A; edge := H |}.
+  Fail Check Tower.literal {| Obj := A; Hom := H |}.
+  Example stored (y : Q) : Stored.graph (Stored.literal {| pt := y; graph := Q |}) = Q := refl _.
+  Example explicit_stored (y : Q) : Stored.graph (@Stored.literal {| graph := Q; pt := y |}) = Q := refl _.
+  Example bundled (y : Q) : Bundled.graph (Bundled.literal {| graph := Q; pt := y |}) = Q := refl _.
+  Example explicit_bundled (y : Q) : Bundled.graph (@Bundled.literal {| pt := y; graph := Q |}) = Q := refl _.
+  Example coerced (s : Shape) : (s : QuiverH) = Shape.graph s := refl _.
+  Example discharged_parent (P : QuiverH → Type) (s : Scoped P) : P s := Scoped.extra s.
+  Example alias (s : Shape) : Via.graph s = Shape.graph s := refl _.
+End FlatLabels.

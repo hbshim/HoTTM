@@ -26,6 +26,20 @@ Example manual_client (G : QuiverH) (x : G) (f : QuiverH.Hom G x x) :
 Example inherited_homs (P : PointedQuiver) :
   QuiverH.Hom P = PointedQuiver.Hom P := refl _.
 
+Example imported_parent (p : PointedQuiver) :
+  PointedQuiver.graph p = QuiverH.Build_QuiverH (PointedQuiver.Obj p) (PointedQuiver.Hom p) := refl _.
+Example imported_data (P : QuiverH → Type) (s : WithData P) : P s := WithData.extra s.
+Example imported_literal (A : Type) (H : EndoRelation A) (x : A) :
+  @PointedQuiver.literal {| Hom := H; point := x; Obj := A |} = by_label A H x := refl _.
+Fail Check (λ p : PointedQuiver ↦ p.(PointedQuiver.graph)).
+Fail Check @PointedQuiver.literal {| graph := One.pt |}.
+Fail Check PointedQuiver.literal {| point := One.pt; graph := One.pt |}.
+Example stored_parent (G : QuiverH) (x : G) :
+  PointedQuiverUnflattened.graph
+    (@PointedQuiverUnflattened.literal {| point := x; graph := G |}) = G := refl _.
+Print Assumptions imported_parent.
+Print Assumptions imported_data.
+
 Example exported_coercion (P : ManualPoint) :
   (P : QuiverH) = ManualPoint.graph P := refl _.
 
@@ -40,6 +54,76 @@ End TwoCategories.
 Example in_groupoid (G : Groupoid) {x y z : G}
     (g : Category.Hom G y z) (f : Category.Hom G x y) :
   (g ∘ f)%loop = Groupoid.compose G g f := refl _.
+
+(* Check the imported flat and fixed-parent constructors on the same data. *)
+Example repacked_loop (l : QuiverWithLoop) :
+  with_loop l (underlying_loop l) = l.
+Proof. destruct l. exact (refl _). Defined.
+
+Definition mapped {G H : QuiverH} (m : QuiverMorphism G H)
+    (l : LoopIn G) : LoopIn H :=
+  @LoopIn.literal H
+    {| arrow := QuiverMorphism.map1 m (LoopIn.arrow l);
+       base := QuiverMorphism.map0 m (LoopIn.base l); |}.
+
+Example mapped_id (G : QuiverH) (l : LoopIn G) :
+  LoopIn.arrow (mapped (QuiverMorphism.identity G) l) =
+  LoopIn.arrow l := refl _.
+
+Definition category_on_quiver (C : Category) : CategoryStructure (Category.quiver C) :=
+  @CategoryStructure.literal (Category.quiver C)
+    {| identity := Category.identity C; compose := @Category.compose C;
+       left_unit := @Category.left_unit C; right_unit := @Category.right_unit C;
+       assoc := @Category.assoc C |}.
+Example read_category_identity (C : Category) (x : C) :
+    CategoryStructure.identity (category_on_quiver C) x = Category.identity C x :=
+  refl _.
+
+Section Image.
+  Context (C D : Category) (F : Functor C D) (x : C).
+  Example mapped_base :
+    LoopIn.base (mapped F (identity_loop_in C x)) = Functor.map0 F x := refl _.
+  Example mapped_unit :
+    LoopIn.arrow (mapped F (identity_loop_in C x)) =
+    LoopIn.arrow (identity_loop_in D (Functor.map0 F x)) := Functor.identity F x.
+End Image.
+
+(* Check the full predicate after inheritance and both conversions between
+   the named structure and the data described by its generated predicate. *)
+Example category_data (A : Type) (H : EndoRelation A) :
+  Category.Hom_pred A H =
+    (∑ (i : ∏ x : A, H x x)
+       (m : ∏ x y z : A, H y z → H x y → H x z)
+       (_ : ∏ (x y : A) (f : H x y), m x y y (i y) f = f)
+       (_ : ∏ (x y : A) (f : H x y), m x x y f (i x) = f),
+       ∏ (a b c d : A) (h : H c d) (g : H b c) (f : H a b),
+         m a b d (m b c d h g) f = m a c d h (m a b c g f)) := refl _.
+
+Definition loop_pair (G : QuiverH) (l : LoopIn G) :
+    QuiverWithLoop.Hom_pred (QuiverH.Obj G) (QuiverH.Hom G) :=
+  @Sig.pair G (λ x ↦ QuiverH.Hom G x x) (LoopIn.base l) (LoopIn.arrow l).
+Definition pair_loop (G : QuiverH) (p : ∑ x : G, QuiverH.Hom G x x) : LoopIn G :=
+  LoopIn.pack G p.1 p.2.
+Example recover_loop (G : QuiverH) (l : LoopIn G) :
+    pair_loop G (loop_pair G l) = l.
+Proof. destruct l. exact (refl _). Defined.
+Example recover_pair (G : QuiverH) (p : ∑ x : G, QuiverH.Hom G x x) :
+    loop_pair G (pair_loop G p) = p.
+Proof. destruct p. exact (refl _). Defined.
+
+Definition loop_sigma_equiv (G : QuiverH) :
+    QuasiInvertibleMap (LoopIn G) (∑ x : G, QuiverH.Hom G x x) :=
+  @QuasiInvertibleMap.Build_QuasiInvertibleMap _ _ (loop_pair G) (pair_loop G)
+    (λ l ↦ (recover_loop G l)⁻¹%_eq) (recover_pair G).
+
+Definition quiver_with_loop_equiv :
+    QuasiInvertibleMap QuiverWithLoop (∑ G : QuiverH, LoopIn G).
+Proof.
+  refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
+    (λ l ↦ @Sig.pair QuiverH LoopIn (QuiverWithLoop.quiver l) (underlying_loop l))
+    (λ p ↦ with_loop p.1 p.2) (λ l ↦ (repacked_loop l)⁻¹%_eq) _).
+  intros [G l]. destruct G. destruct l. exact (refl _).
+Defined.
 
 Print Assumptions mapped_unit.
 Print Assumptions category_data.
