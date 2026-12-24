@@ -11,6 +11,22 @@ Fail Check Hom.compose.
 Check QuiverWithLoop.QuiverWithLoop_rect.
 Check Walks.Mark.Mark.
 
+(* A fresh importer sees the recursive declarations, generated families
+   and reconstructed parent with their original computation rules. *)
+Example imported_child :
+  Tree.children (@Tree.literal {| children := λ _ ↦ leaf; A := One |}) One.pt = leaf := refl _.
+Example imported_copy (X : Type) (k : X → Tree) :
+  copy_tree (Tree.node X k) = Tree.node X (λ i ↦ copy_tree (k i)) := refl _.
+Example imported_branch (X : Type) : Tree.pred X = (X → Tree) := refl _.
+Example imported_completion (X : Type) (k : X → Tree) :
+  children_completion X k = One@{Set} := refl _.
+Example imported_list : branches fork = Rose.forest fork := refl _.
+Example imported_slot (s : Wrapped) : Slot.slot s = Wrapped.slot s := refl _.
+Fail Check Wrapped.literal {| slot := None; tag := One.pt; base := Wrapped.base bottom |}.
+Print Assumptions imported_copy.
+Print Assumptions imported_slot.
+Print Assumptions empty_chain.
+
 Example loop_fields (l : QuiverWithLoop) :
   QuiverWithLoop.Hom l = QuiverH.Hom l := refl _.
 Example loop_arrow (l : QuiverWithLoop) :

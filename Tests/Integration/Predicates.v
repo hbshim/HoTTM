@@ -131,6 +131,142 @@ End TwoCarrier.
 Module TwoFields := Fields TwoCarrier.
 Example module_computes (t : TwoCarrier.T) : TwoFields.Pair.pred t = TwoCarrier.T := refl _.
 
+Module RecursiveFields.
+  (* Supplying a tail completes a link. The eliminator proves that no
+     closed tail can be supplied. Named binders still have no projection. *)
+  Prod Inductive Chain := link (tail : Chain).
+  Fail Check Chain.tail.
+  Example required_tail : Chain.pred = Chain := refl _.
+  Definition empty_chain : Chain → Zero :=
+    Chain.Chain_rect (λ _ ↦ Zero) (λ _ ih ↦ ih).
+  Example unroll (x : Chain) : empty_chain (Chain.link x) = empty_chain x := refl _.
+  Fail Fixpoint spin (x : Chain) : Zero := spin x.
+
+  Module Standalone.
+    Inductive Chain := link (tail : Chain).
+    Derive Predicates Chain.
+    Derive Admissibilities Chain.
+    Derive Completions Chain.
+    Derive Structure Predicates Chain.
+    Example terminal : pred = Chain := refl _.
+    Example declared : tail_pred = Chain := refl _.
+    Example admissible : tail_admissible = Chain := refl _.
+    Example complete (x : Chain) : tail_completion x = One@{Set} := refl _.
+
+    Inductive Box (T : Type) := box (inside : T).
+    Inductive Nested := nest (child : Box Nested).
+    Derive Predicates Nested.
+    Example nested_type : child_pred = Box Nested := refl _.
+  End Standalone.
+
+  Prod Inductive Tree := node { A : Type; children : A → Tree }.
+  Derive Admissibilities Tree.
+  Derive Completions Tree.
+  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{Set} := Tree.literal {| children := λ _ ↦ leaf; A := One |}.
+  Example read_child : Tree.children parent One.pt = leaf := refl _.
+  Example read_open (X : Type) (k : X → Tree) : Tree.children (Tree.node X k) = k := refl _.
+  Example after_arity (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
+  Example final (X : Type) : Tree.pred X = (X → Tree) := refl _.
+  Example child_type (X : Type) : children_admissible X = (X → Tree) := refl _.
+  Example done (X : Type) (k : X → Tree) : children_completion X k = One@{Set} := refl _.
+  Fail Definition missing_ih : Tree → Type :=
+    Tree.Tree_rect (λ _ ↦ Type) (λ X k ↦ X).
+  Definition copy := Tree.Tree_rect (λ _ ↦ Tree) (λ X _ ih ↦ Tree.node X ih).
+  Example copy_node (X : Type) (k : X → Tree) :
+    copy (Tree.node X k) = Tree.node X (λ i ↦ copy (k i)) := refl _.
+  Example copy_child : Tree.children (copy parent) One.pt = copy leaf := refl _.
+
+  (* Nested recursion supplies the container alone to the ordinary branch. *)
+  Prod Inductive Rose := rose { forest : List.List Rose }.
+  Definition tip := Rose.rose List.nil.
+  Definition fork := Rose.literal {| forest := List.cons tip List.nil |}.
+  Definition branches := Rose.Rose_rect (λ _ ↦ List.List Rose) (λ xs ↦ xs).
+  Example forest_type : Rose.pred = List.List Rose := refl _.
+  Example read_forest : Rose.forest fork = List.cons tip List.nil := refl _.
+  Example branches_node (xs : List.List Rose) : branches (Rose.rose xs) = xs := refl _.
+
+  Module Optional.
+    Inductive Optional := wrap { child : option Optional }.
+    Derive Structure Predicates Optional.
+    Derive Predicates Optional.
+    Derive Admissibilities Optional.
+    Derive Completions Optional.
+    Example registered : pred = option Optional := refl _.
+    Example ordinary : child_pred = option Optional := refl _.
+    Example allowed : child_admissible = option Optional := refl _.
+    Example finished (x : option Optional) : child_completion x = One@{Set} := refl _.
+  End Optional.
+  Definition stop := Optional.wrap None.
+  Definition more := Optional.literal {| child := Some stop |}.
+  Example read_optional : Optional.child more = Some stop := refl _.
+  Example nested_branch :
+    Optional.Optional_rect (λ _ ↦ option Optional.Optional) (λ x ↦ x) more = Some stop := refl _.
+
+  (* The tag is independent of the recursive field and its later law. *)
+  Prod Inductive Labelled (B : Type) := pack {
+    tag : B;
+    arity : Type;
+    sub : arity → Labelled B;
+    law : ∏ i : arity, sub i = sub i
+  }.
+  Derive Completions Labelled.
+  Derive Admissibilities Labelled.
+  Section LabelledFields.
+    Context (B X : Type) (k : X → Labelled B) (e : ∏ i : X, k i = k i).
+    Example required (b : B) :
+      Labelled.tag_pred B b = (∑ (Y : Type) (h : Y → Labelled B), ∏ i : Y, h i = h i) := refl _.
+    Example remaining : Labelled.sub_pred B X k = (B × (∏ i : X, k i = k i)) := refl _.
+    Example complete_sub : sub_completion B X k = Labelled.sub_pred B X k := refl _.
+    Example law_type : law_admissible B X k = (∏ i : X, k i = k i) := refl _.
+    Example missing_tag : Labelled.pred B X k e = B := refl _.
+    Example read_law (b : B) :
+      Labelled.law (@Labelled.literal B {| arity := X; sub := k; tag := b; law := e |}) = e := refl _.
+  End LabelledFields.
+
+  (* The recursive occurrence can change an implicit parameter. *)
+  Prod Inductive Growing {B : Type} := pack {
+    label : B;
+    next : option (@Growing (option B))
+  }.
+  Definition inner : @Growing (option One) := Growing.pack None None.
+  Definition outer := @Growing.literal One {| label := One.pt; next := Some inner |}.
+  Example next_child : Growing.next outer = Some inner := refl _.
+  Example next_type {B : Type} (b : B) :
+    Growing.label_pred b = option (@Growing (option B)) := refl _.
+  Example next_pred {B : Type} (x : option (@Growing (option B))) :
+    Growing.pred x = B := refl _.
+
+  Module Annotated.
+    Section Parameters.
+      Context (B : Type).
+      Prod Inductive Annotated := pack { mark : B; ar : Type; branch : ar → Annotated }.
+      Example inside (X : Type) (k : X → Annotated) : pred X k = B := refl _.
+    End Parameters.
+    Example discharged (B X : Type) (k : X → Annotated B) : pred B X k = B := refl _.
+  End Annotated.
+
+  Prod Inductive Ranked@{i j | i < j} : Type@{j} := node { D : Type@{i}; down : D → Ranked }.
+  Derive Completions Ranked.
+  Fail Check Ranked.pred@{Set Set}.
+  Fail Check down_completion@{Set Set}.
+  Section Levels.
+    Universes u v. Constraint u < v.
+    Example ranked (X : Type@{u}) : Ranked.pred@{u v} X = (X → Ranked@{u v}) := refl _.
+    Example ranked_done (X : Type@{u}) (k : X → Ranked@{u v}) :
+      down_completion@{u v} X k = One@{Set} := refl _.
+    Universe w. Constraint v < w.
+    Example small_tag (B : Type@{u}) (X : Type@{v}) :
+      sub_admissible@{u v w} B X = (X → Labelled@{u v w} B) := refl _.
+    Example large_tag (B : Type@{v}) (X : Type@{u}) :
+      sub_admissible@{v u v} B X = (X → Labelled@{v u v} B) := refl _.
+  End Levels.
+  Print Assumptions empty_chain.
+  Print Assumptions copy_node.
+  Print Assumptions read_law.
+  Print Assumptions ranked.
+End RecursiveFields.
+
 Module Rejections.
   Definition taken_pred := 1.
   Fail Prod Inductive Clash := make_clash { available : 2; taken : 1; taken_pred : 1 }.
@@ -166,14 +302,12 @@ Module Rejections.
   Fail Prod Inductive Choice := choose_left (l : 1) | choose_right (r : 2).
   Fail Check Choice.
   Fail Check choose_right.
-  Fail Prod Inductive Chain := link (tail : Chain).
-  Fail Check Chain.
-  Fail Check link.
-  Inductive Chain := link (tail : Chain).
-  Fail Derive Predicates Chain.
-  Inductive Box (T : Type) := box (inside : T).
-  Inductive Nested := nest (child : Box Nested).
-  Fail Derive Predicates Nested.
+  Fail Prod Inductive Negative := { test : Negative → One }.
+  Fail Check Negative.test.
+  Fail Prod Inductive TooSmall : Set := node (A : Type) (k : A → TooSmall).
+  Fail Check TooSmall.
+  Inductive Hidden : Prop := hide (T : Type) (tail : Hidden).
+  Fail Derive Predicates Hidden.
   Inductive Indexed : 1 → Type := ix (i : 1) : Indexed i.
   Fail Derive Predicates Indexed.
   CoInductive Stream := next (elem : 2) (rest : Stream).

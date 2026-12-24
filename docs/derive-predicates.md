@@ -35,7 +35,7 @@ Example underlying (P : PointedCategory) :
   Category.Obj (PointedCategory.category P) = PointedCategory.Obj P := refl _.
 ```
 
-The plugin generates a transparent function `PointedCategory.category` and registers it as a reversible coercion. Apply it as `PointedCategory.category P` or let Rocq insert it. Projection syntax is available for stored fields such as `P.(PointedCategory.point)`. Constructors, eliminator branches and literals use only those fields. In the [functor equality proof](../Mathematics/CategoryTheory/FunctorCategories.v), each case now binds just the two maps and the two laws. [Flat output and dependent fields](ProdInductive.md#depending-on-the-reconstructed-parent)
+The plugin generates a transparent function `PointedCategory.category` and registers it as a reversible coercion. Apply it as `PointedCategory.category P` or let Rocq insert it. Projection syntax is available for stored fields such as `P.(PointedCategory.point)`. Constructors and literals take only stored fields after the parameters. A reconstructed parent adds no argument to an eliminator branch. Direct recursion can add [induction hypotheses](#recursive-fields). In the [functor equality proof](../Mathematics/CategoryTheory/FunctorCategories.v), each case now binds just the two maps and the two laws. [Flat output and dependent fields](ProdInductive.md#depending-on-the-reconstructed-parent)
 
 | Structure | Stored fields in constructor order | Reconstructed parent |
 |---|---|---|
@@ -178,9 +178,37 @@ The table uses the short names from standalone derivation in a section. A `Prod 
 
 For a sparse example, take `carrier : Type`, `tag : I`, `family : carrier → Type`, `point : carrier`, and `result : family point`. The last field mentions `family` and `point`. Their types require `carrier`. The field’s declared type is `result_admissible T F x = F x`. Both `S.pred T F x w` and standalone `result_completion T F x w` return the type `I` of the missing tag. The integration suite checks these applications with `refl`, including calls after nested sections close. [Reduction and argument tests](../Tests/Integration/Predicates.v)
 
+### Recursive fields
+
+At a node of a branching tree the first field chooses a type of positions. The second supplies a subtree at each position. On an existing inductive, the four derivations give the following computations.
+
+```coq
+Module Tree.
+  Inductive Tree := node { A : Type; children : A → Tree }.
+  Derive Structure Predicates Tree.
+  Derive Admissibilities Tree.
+  Derive Completions Tree.
+
+  Example after_positions (X : Type) : A_pred X = (X → Tree) := refl _.
+  Example required (X : Type) : pred X = (X → Tree) := refl _.
+  Example allowed (X : Type) : children_admissible X = (X → Tree) := refl _.
+  Example complete (X : Type) (k : X → Tree) :
+    children_completion X k = One@{Set} := refl _.
+
+  Module Ordinary.
+    Derive Predicates Tree.
+    Example last (X : Type) : children_pred X = pred X := refl _.
+  End Ordinary.
+End Tree.
+```
+
+The second module gives the two derivations of `A_pred` separate names. Each family uses only the fields of the current constructor. Supplying `k` supplies every subtree as a value. If a later field requires a law about `k`, that law remains in the completion, together with any independent earlier data.
+
+The [tree example](ProdInductive.md#recursive-fields) builds a leaf and a parent and computes with `Tree.Tree_rect`. Its branch receives an induction hypothesis at each position. Induction hypotheses and reconstructed parents contribute no fields to the dependency calculation. For recursion nested in an option or a list, the ordinary branch receives the container alone. The [inheritance examples](../Tests/StructureNamespaces/FlatParents.v) distinguish a recursive occurrence in a stored field from one that disappears when a parent is expanded.
+
 ## Scope
 
-The input is a single, nonrecursive, unindexed inductive with one constructor, unrestricted elimination, and at least one named field. Both brace syntax and ordinary named constructor binders work. Each field needs a distinct name. Mutual blocks, coinductives, let-bound fields or parameters, and template-polymorphic inductives are rejected. Field types may live in `Prop`, `Set`, or `Type`. A `Prop`-valued result is exposed in `Set` by cumulativity.
+The input is a single unindexed inductive with one constructor, unrestricted elimination, and at least one named field. Both brace syntax and ordinary named constructor binders work. Each field needs a distinct name. Rocq checks strict positivity of recursive occurrences in the resulting constructor and guardedness of recursive definitions. Mutual blocks, coinductives, let-bound fields or parameters, and template-polymorphic inductives are rejected. Field types may live in `Prop`, `Set`, or `Type`. A `Prop`-valued result is exposed in `Set` by cumulativity.
 
 The generator keeps the structure parameters needed by each family. For standalone derivation in a section, Rocq generalizes its section variables normally, and the plugin sets the discharged term arguments to explicit. The source's monomorphic or universe-polymorphic status, ordered universe parameters, and constraints carry over. Building a nested `Sig` can additionally require a universe level bounding a successor or maximum. Rocq infers and minimizes those levels. The generator checks for name collisions within its destination module.
 

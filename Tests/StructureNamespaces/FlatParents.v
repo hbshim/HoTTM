@@ -82,8 +82,60 @@ Module Tagged.
   Example phantom (A : Type) (t : Tagged A) : Phantom A := t.
   Example phantom_parent (A : Type) (t : Tagged A) : parent t = Phantom.Build_Phantom A (value t) := refl _.
 End Tagged.
-Fail Prod Inductive Recursive := { parent :> Phantom Recursive; tag : One }.
-Fail Prod Inductive Recursive := { graph :> QuiverH; next : Recursive }.
+
+(* The self-reference occurs only in the reconstructed parent's type.
+   Neither a parent argument nor an induction hypothesis survives. *)
+Prod Inductive Erased := { parent :> Phantom Erased; tag : One }.
+Definition erased := Erased.literal {| value := One.pt; tag := One.pt |}.
+Example erased_parent (s : Erased) :
+  Erased.parent s = Phantom.Build_Phantom Erased (Erased.value s) := refl _.
+Example erased_case :
+  Erased.Erased_rect (λ _ ↦ One) (λ v _ ↦ v) erased = One.pt := refl _.
+Example erased_pred (v : One) : Erased.value_pred v = One := refl _.
+
+(* Here the parent is independent of the recursion. Only next adds an IH. *)
+Prod Inductive Recursive := { graph :> QuiverH; next : Recursive }.
+Definition no_recursive : Recursive → Zero :=
+  Recursive.Recursive_rect (λ _ ↦ Zero) (λ _ _ _ ih ↦ ih).
+Example recursive_step (G : QuiverH) (s : Recursive) :
+  no_recursive (Recursive.Build_Recursive (QuiverH.Obj G) (QuiverH.Hom G) s) =
+  no_recursive s := refl _.
+Example flat_pred (s : Recursive) : Recursive.pred s = (∑ X : Type, EndoRelation X) := refl _.
+Example fixed_pred : RecursiveStructure.pred = Recursive := refl _.
+
+(* Substituting Wrapped in the parent's stored field leaves real recursion.
+   The option is a field. The rebuilt Slot remains a transparent coercion. *)
+Prod Inductive Slot (X : Type) := { slot : option X }.
+Prod Inductive Wrapped := { base :> Slot Wrapped; tag : One }.
+Derive Admissibilities Wrapped.
+Derive Completions Wrapped.
+Definition tip := Wrapped.literal {| slot := None; tag := One.pt |}.
+Definition stem := @Wrapped.literal {| tag := One.pt; slot := Some tip |}.
+Example read_slot : Wrapped.slot stem = Some tip := refl _.
+Example inherited_slot (s : Wrapped) : Slot.slot s = Wrapped.slot s := refl _.
+Example rebuilt_slot : Wrapped.base stem = Slot.Build_Slot Wrapped (Some tip) := refl _.
+Example slot_predicate (x : option Wrapped) : Wrapped.slot_pred x = One := refl _.
+Example slot_type : slot_admissible = option Wrapped := refl _.
+Example slot_missing (t : One) : Wrapped.pred t = option Wrapped := refl _.
+Example missing_slot_completion (t : One) : tag_completion t = option Wrapped := refl _.
+Example nested_case :
+  Wrapped.Wrapped_rect (λ _ ↦ option Wrapped) (λ x _ ↦ x) stem = Some tip := refl _.
+Definition fixed_tag (s : Wrapped) :=
+  @WrappedStructure.literal (Wrapped.base s) {| tag := Wrapped.tag s |}.
+Example read_tag : WrappedStructure.tag (fixed_tag stem) = One.pt := refl _.
+Fail Check Wrapped.base_pred.
+Fail Check Wrapped.literal {| slot := None; base := Wrapped.base tip; tag := One.pt |}.
+Fail Check @Wrapped.literal {| base := Wrapped.base tip; tag := One.pt |}.
+
+Prod Inductive Contra (X : Type) := { test : X → One }.
+Fail Prod Inductive Negative := { base :> Contra Negative; tag : One }.
+Fail Check Negative.
+Fail Check NegativeStructure.
+Fail Check Negative.base.
+Print Assumptions erased_case.
+Print Assumptions no_recursive.
+Print Assumptions inherited_slot.
+Print Assumptions nested_case.
 
 #[projections(primitive)] Prod Inductive Primitive := { graph :> QuiverH; pt : Obj }.
 Example primitive_open (p : Primitive) : QuiverH.Hom p = Primitive.Hom p := refl _.

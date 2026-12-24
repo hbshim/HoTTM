@@ -149,6 +149,13 @@
           (find-file client)
           (setq-local indent-tabs-mode nil)
           (hottm-pg-structure-test--process)
+          (let ((names (hottm-pg--discover 'hottm-pg-name))
+                (query (hottm-pg--query (hottm-pg--session) "Print Structure Fresh.Wrapped.Wrapped")))
+            (dolist (name '("Fresh.Tree.children" "Fresh.Tree.Tree_rect" "Fresh.Tree.pred"
+                            "Fresh.Wrapped.slot" "Fresh.Wrapped.base" "Fresh.Wrapped.pred"))
+              (should (gethash name names)))
+            (should (string-search "Fields {| slot; tag |}" query))
+            (should (string-search "Parent base (coercion)" query)))
           ;; The completed declaration is sent through the same live process.
           (insert "Prod Inductive TestParent := { base : Type; value : base; law : value = value }.\n")
           (hottm-pg-structure-test--process)

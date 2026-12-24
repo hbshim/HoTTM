@@ -71,6 +71,20 @@ Check fixed_completion.
 Check step_admissible.
 End FixedPoints.
 
+Module Branching.
+  Prod Inductive Tree := node { A : Type; children : A → Tree }.
+  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{Set} :=
+    Tree.literal {| A := One; children := λ _ ↦ leaf |}.
+  Example descend : Tree.children parent One.pt = leaf := refl _.
+  Example branches (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
+
+  Definition copy : Tree → Tree :=
+    Tree.Tree_rect (λ _ ↦ Tree) (λ X _ ih ↦ Tree.node X ih).
+  Example copy_node (X : Type) (k : X → Tree) :
+    copy (Tree.node X k) = Tree.node X (λ i ↦ copy (k i)) := refl _.
+End Branching.
+
 Module QuiverImports.
 Import HoTTM.Foundation.NaturalNumber.
 Section WithNaturalNumberReopened.

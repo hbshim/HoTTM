@@ -487,16 +487,12 @@ let declare_flat ~atts kind ds aliases =
     let keep fields xs = List.filter_map (fun (field,x) ->
       if Context.Rel.Declaration.is_local_def field then None else Some x)
       (List.combine fields xs) in
-    let rec erase depth c = match Constr.kind c with
-      | Constr.Prod (n,t,b) -> Constr.mkProd (n,t,erase (depth+1) b)
-      | Constr.LetIn (_,v,t,b) ->
-        (* The predicate guard will no longer see a removed field type. *)
-        if not (Vars.noccurn depth t) then
-          Derive_inductive_predicates.error (Pp.str "recursive constructor fields are unsupported.");
-        erase depth (Vars.subst1 v b)
+    let rec erase c = match Constr.kind c with
+      | Constr.Prod (n,t,b) -> Constr.mkProd (n,t,erase b)
+      | Constr.LetIn (_,v,_,b) -> erase (Vars.subst1 v b)
       | _ -> c in
     let params = decl.entry.mie.mind_entry_params in
-    let flat = erase (1 + List.length params) original in
+    let flat = erase original in
     let arity = retain_section_parameters params original flat ind.mind_entry_arity in
     let ind = { ind with mind_entry_lc=[flat]; mind_entry_arity=arity } in
     let mie = { decl.entry.mie with mind_entry_inds=[ind] } in

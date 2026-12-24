@@ -6,7 +6,7 @@ An ordinary Rocq record answers the first question with a projection. We can ans
 
 `Prod Inductive` derives both interfaces from one declaration. It also gives the fields a namespace, provides syntax for constructing values by name and lets one declaration include the fields of another. The resulting structure is a Rocq inductive type. Its elimination and computation rules come from Rocq.
 
-The first part develops [declarations](#declaring-a-structure), [literals](#constructors-and-literals) and [projections](#calling-a-projection). The second part uses [inheritance](#inheriting-fields), [field notation](#field-notation) and [predicates](#generated-predicates) to construct larger structures. A [worked example](#a-worked-example-with-operations-and-laws) brings these features together. For lookup, go directly to the [language reference](#language-reference).
+The first part develops [declarations](#declaring-a-structure), [literals](#constructors-and-literals) and [projections](#calling-a-projection). The second part uses [inheritance](#inheriting-fields), [field notation](#field-notation) and [predicates](#generated-predicates) to construct larger structures. We then use [recursive fields](#recursive-fields) to build trees and compute by induction. A [worked example](#a-worked-example-with-operations-and-laws) brings these features together. For lookup, go directly to the [language reference](#language-reference).
 
 ## Declaring a structure
 
@@ -113,7 +113,7 @@ Fail Print Structure Bounds.
 
 Choose the brace form if you need projections, `Print Structure` or named literals. The binder form supplies names for predicate generation without declaring record fields.
 
-In the constructor form, Rocq permits a leading `|` before the constructor and a separate `|` between uniform and nonuniform parameters. The latter distinction matters for recursive declarations in ordinary Rocq. Here both groups contribute parameters to the generated interface. The optional `: Type` specifies the result sort.
+In the constructor form, Rocq permits a leading `|` before the constructor and a separate `|` between uniform and nonuniform parameters. Uniform parameters stay fixed in recursive occurrences. Both groups contribute parameters to the generated interface. The optional `: Type` specifies the result sort.
 
 ```rocq
 Prod Inductive Split (X : Type) | (Y : Type) : Type :=
@@ -965,6 +965,104 @@ End LoopQuestions.
 
 The first three commands generate families only. The families are transparent definitions, so their results can be checked by conversion. For `Prod Inductive` they retain the needed parameter conventions. For an ordinary inductive they make their arguments explicit, including generalized section variables. `Derive Structure Predicates` retains the parameter conventions for its own families. Repeating a derivation in another module leaves the original structure registration in effect.
 
+## Recursive fields
+
+### From leaves to trees
+
+An entry stores a key and a value whose type depends on that key. A tree node has the same pattern. It stores a type `A` of branch positions and a function assigning a subtree to each position. The subtree at each position can have its own branching type.
+
+```rocq
+Prod Inductive Tree := node {
+  A : Type;
+  children : A → Tree
+}.
+
+Definition leaf : Tree@{Set} :=
+  Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+Definition parent : Tree@{Set} :=
+  Tree.literal {| A := One; children := λ _ ↦ leaf |}.
+
+Example only_child : Tree.children parent One.pt = leaf := refl _.
+```
+
+The same constructor builds both trees. At a leaf there are no positions, so empty elimination gives the required function out of `Zero`. At the parent there is one position, and following it leads to the leaf. The instance `Tree@{Set}` allows branching types in `Set`. The tree itself lives one universe higher because a node stores such a type.
+
+What remains to build a node once we choose its branching type? Exactly one function. What type must that function have? The same calculation we used for [entries](#names-and-argument-order) answers both questions.
+
+```rocq
+Derive Admissibilities Tree.
+Derive Completions Tree.
+
+Example after_positions (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
+Example child_family (X : Type) : Tree.pred X = (X → Tree) := refl _.
+Example child_type (X : Type) : children_admissible X = (X → Tree) := refl _.
+Example complete_node (X : Type) (k : X → Tree) :
+  children_completion X k = One@{Set} := refl _.
+```
+
+The generator examines the finite list of fields of the current constructor. The type of `children` mentions the earlier field `A`. Supplying `X` and `k` accounts for both fields. Each `k i` is already a tree, so the calculation ends here. Proving a property of every subtree calls for induction.
+
+### Induction over the children
+
+For a motive `P : Tree → Type`, the branch of `Tree.Tree_rect` receives the stored fields `X` and `k`, followed by an induction hypothesis for each position. Its type is visible in the argument `step` below.
+
+```rocq
+Definition tree_induction (P : Tree → Type)
+    (step : ∏ (X : Type) (k : X → Tree),
+              (∏ i : X, P (k i)) → P (Tree.node X k)) :
+    ∏ t : Tree, P t :=
+  Tree.Tree_rect P step.
+
+Definition copy_tree : Tree → Tree :=
+  Tree.Tree_rect (λ _ ↦ Tree) (λ X _ ih ↦ Tree.node X ih).
+
+Example copy_node (X : Type) (k : X → Tree) :
+  copy_tree (Tree.node X k) = Tree.node X (λ i ↦ copy_tree (k i)) := refl _.
+```
+
+For `copy_tree`, the hypothesis `ih i` is the copy of the child at `i`. At a leaf its domain is empty. At the parent the one recursive call copies the leaf. This extra argument belongs to the induction principle. The constructor and literal still take just the two fields, and `Print Structure Tree.` lists just `A` and `children`.
+
+### Nested children and inherited fields
+
+We can instead store a whole list of children. In this case the recursive occurrence is **nested** under `List.List`.
+
+```rocq
+Prod Inductive Rose := rose { forest : List.List Rose }.
+Definition tip := Rose.rose List.nil.
+Definition fork := Rose.literal {| forest := List.cons tip List.nil |}.
+Definition branches : Rose → List.List Rose :=
+  Rose.Rose_rect (λ _ ↦ List.List Rose) (λ xs ↦ xs).
+Example read_forest : branches fork = List.cons tip List.nil := refl _.
+```
+
+Here the ordinary branch receives the list alone. An induction hypothesis for each element of the list would require a separate induction principle or a guarded recursive proof. The same distinction applies to an optional child, even when we inherit the field.
+
+```rocq
+Prod Inductive Slot (X : Type) := { slot : option X }.
+Prod Inductive Wrapped := { base :> Slot Wrapped; tag : One }.
+Definition bottom := Wrapped.literal {| slot := None; tag := One.pt |}.
+Definition above := Wrapped.literal {| slot := Some bottom; tag := One.pt |}.
+Example inherited_child : Slot.slot above = Some bottom := refl _.
+Example missing_child (t : One) : Wrapped.pred t = option Wrapped := refl _.
+```
+
+Substitution gives `slot : option Wrapped`. The other stored field is `tag`. The transparent coercion `Wrapped.base` reconstructs the parent from the slot. It contributes no binder to the constructor or its induction branch and cannot appear as a literal label. If a parent parameter occurs in none of its stored field types, a reference to the child through that parameter can disappear from the flattened constructor altogether.
+
+### When every node needs a child
+
+What if the constructor requires a child unconditionally? Rocq accepts the following strictly positive declaration. Induction explains why it has no inhabitants.
+
+```rocq
+Prod Inductive Chain := link (tail : Chain).
+Example tail_type : Chain.pred = Chain := refl _.
+Definition empty_chain : Chain → Zero :=
+  Chain.Chain_rect (λ _ ↦ Zero) (λ _ ih ↦ ih).
+Example remove_link (t : Chain) :
+  empty_chain (Chain.link t) = empty_chain t := refl _.
+```
+
+With the constant motive `Zero`, the induction hypothesis for the tail already gives an element of `Zero`. Returning it proves the step. Thus any proposed chain would give an element of the empty type. A tree can terminate by choosing an empty branching type. A link offers no such choice.
+
 <a id="choosing-an-owner"></a>
 
 ## Modules and sections
@@ -1048,7 +1146,7 @@ Example discharged (G : QuiverH) (x : G) (f : QuiverH.Hom G x x) :
 
 Inside `Endpoint` the literal takes just `endo`. Its local qualifier is the section name. After `End Endpoint.`, `@pack` takes `x` and the field. After `End Graph.` the constructor takes `{G} x endo`, the projection takes `{G x} a` and the predicate takes `{G} x`. Rocq drops `unused`. The plugin reapplies the argument conventions after generalization. Native eliminators follow Rocq’s argument conventions.
 
-A section variable can occur only in the type of a reconstructed parent. Suppose `Parent A` stores the same data for every `A`. The child still needs `A` after discharge so that its type determines which parent to return. In this case the printed sort can contain an application such as `(λ _ : Type ↦ Type) A`. It reduces to `Type` and keeps `A` visible to Rocq at `End`. The constructor branch still binds just the stored fields. [Section examples](../Tests/StructureNamespaces/FlatParents.v)
+A section variable can occur only in the type of a reconstructed parent. Suppose `Parent A` stores the same data for every `A`. The child still needs `A` after discharge so that its type determines which parent to return. In this case the printed sort can contain an application such as `(λ _ : Type ↦ Type) A`. It reduces to `Type` and keeps `A` visible to Rocq at `End`. The retained parameter adds no parent binder to the constructor branch. [Section examples](../Tests/StructureNamespaces/FlatParents.v)
 
 ### Registering an existing record
 
@@ -1233,7 +1331,7 @@ For a standalone brace declaration `S`, let `p` stand for the structure paramete
 | `S.parent` | A transparent coercion rebuilding the parent, with maximally implicit parameters and an explicit structure value. |
 | `S.f_pred` and `S.pred` | One transparent family per stored field. The terminal name `pred` replaces the final `f_pred`. |
 | `S.literal` and `@S.literal` | Both forms accept each stored field at most once, in any order. |
-| `S.S_rect` and related eliminators | The constructor branch binds only the stored fields. |
+| `S.S_rect` and related eliminators | The branch binds the stored fields and any [induction hypotheses](#induction-over-the-children) supplied by Rocq. A reconstructed parent adds no binder. |
 | `SStructure` | Generated under the [single-parent conditions](#generation-rules). It has its own constructor, projections, literals and predicates. |
 
 In the constructor-only form the type, constructor, eliminators and generated families are available. The remaining operations require record projections. The standalone form exports the short type and coercions. A matching open module leaves exports to the author.
@@ -1272,11 +1370,11 @@ Example read_cell (A : Type) (a : A) :
 
 ### Declaration limits
 
-Use a single nonrecursive, unindexed inductive with one constructor, at least one distinctly named stored field and unrestricted elimination. Structure parameters may occur in the field types. A field can depend on any number of earlier fields.
+Use a single unindexed inductive with one constructor, at least one distinctly named stored field and unrestricted elimination. Structure parameters may occur in the field types. A field can depend on any number of earlier fields. Recursive occurrences must satisfy Rocq’s strict positivity check, including after parent expansion.
 
 ```rocq
 Fail Prod Inductive Choice := left_case (l : One) | right_case (r : One).
-Fail Prod Inductive Chain := link (tail : Chain).
+Fail Prod Inductive Negative := { test : Negative → One }.
 Fail Prod Inductive Computed := { input : One; copy := input }.
 Fail Prod Inductive Collision := { item : One; item_pred : One }.
 Fail Check Collision.item.
@@ -1284,12 +1382,14 @@ Fail Check Collision.item.
 
 | Restriction | Reason or alternative |
 |---|---|
-| Multiple constructors, recursion, mutual blocks, indices or coinduction | The plugin derives one ordered sequence of fields. Use ordinary Rocq declarations for other shapes. |
+| Multiple constructors, mutual blocks, indices or coinduction | The plugin derives one ordered sequence of fields. Use ordinary Rocq declarations for other shapes. |
 | Empty, anonymous or duplicate fields | Each stored field needs a distinct name for the generated families. |
 | Let-bound parameters or fields defined with `:=` | Put a computed value in a separate definition. The plugin handles its own reconstructed parents and local aliases. |
 | Restricted elimination or template polymorphism | Use a declaration with unrestricted elimination and ordinary universe polymorphism or monomorphism. |
 | Field sorts | The declared field type must have sort `Prop`, `Set` or `Type`. The plugin rejects `SProp` and unresolved sort variables. |
 | Name conflicts | Reserve the constructor, projections, `pred` and all generated `f_pred` names. Parent labels, aliases, parameters and direct fields must also be distinct. |
+
+In `Negative` the new type occurs in the domain of a stored function, so Rocq rejects it. In `Tree` the new type is the codomain. Rocq also checks universe levels and the guardedness of recursive definitions.
 
 In `Collision` the requested projection `item_pred` would have the same name as the predicate for `item`. A failed command rolls back its generated declarations, so you can correct the source and reuse the name.
 
@@ -1355,7 +1455,7 @@ A parsing error can occur before `Fail` takes effect. To investigate a malformed
 
 ### Checking the plugin version
 
-Test a fresh declaration in the Rocq process you are using. The [`Marked` example](#local-aliases-and-public-names) exercises the field-list parser, renaming and `Print Structure`. Check `MarkedStructure` for the two fields `point loop`. The [`Worker` example](#inheriting-argument-names-and-avoiding-capture) tests whether an explicitly renamed implicit argument survives inheritance. For a binder unused in the result type, try this shorter probe.
+Test a fresh declaration in the Rocq process you are using. The [optional child](#nested-children-and-inherited-fields) in `Wrapped` exercises recursive fields through a flattened parent. The [`Marked` example](#local-aliases-and-public-names) exercises the field-list parser, renaming and `Print Structure`. Check `MarkedStructure` for the two fields `point loop`. The [`Worker` example](#inheriting-argument-names-and-avoiding-capture) tests whether an explicitly renamed implicit argument survives inheritance. For a binder unused in the result type, try this shorter probe.
 
 ```rocq
 Prod Inductive IndexedOp := { op {U : Type} (X : Type) : Type }.

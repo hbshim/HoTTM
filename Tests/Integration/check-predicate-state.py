@@ -10,6 +10,16 @@ From HoTTM.Tests.Integration Require Import Predicates.
 Example imported_computes (A : Type) (B : A → Type) (C : ∏ x, B x → Type)
     (x : A) (y : B x) : PredicateTests.b_pred A B C x y = C x y := refl _.
 About PredicateTests.TwoFields.Pair.first.
+Module ImportedTrees.
+  Import PredicateTests.RecursiveFields.
+  Print Structure Tree.
+  Example imported_child :
+    Tree.children (@Tree.literal {| A := One; children := λ _ ↦ leaf |}) One.pt = leaf := refl _.
+  Example imported_copy (X : Type) (k : X → Tree) :
+    copy (Tree.node X k) = Tree.node X (λ i ↦ copy (k i)) := refl _.
+  Example imported_section (B X : Type) (k : X → Annotated.Annotated B) :
+    Annotated.pred B X k = B := refl _.
+End ImportedTrees.
 
 Module Manual.
   Inductive Manual := { item : 1 }.
@@ -79,7 +89,18 @@ Example retry_computes (t : 2) : Retry.early_pred t = reserved_pred := refl _.
 Fail Prod Inductive PredCollision := { pred : 1 }.
 Fail Check PredCollision.pred.
 Fail Prod Inductive Branch := branch_l (l : 1) | branch_r (r : 2).
-Fail Prod Inductive Chain := link (rest : Chain).
+Fail Prod Inductive Chain := link { test : Chain → One }.
+Fail Check Chain.test.
+Prod Inductive Chain := link { rest : option Chain }.
+Back.
+Fail Print Structure Chain.
+Fail Check Chain.literal {| rest := None |}.
+Fail Check Chain.pred.
+Prod Inductive Chain := link (rest : Chain).
+Example recursive_replay : Chain.pred = Chain := refl _.
+Fail Check Chain.rest.
+Fail Fixpoint spin (c : Chain) : Zero := spin c.
+Fail Prod Inductive TooSmall : Set := node (A : Type) (k : A → TooSmall).
 Prod Inductive Modes {A : Type} [B : Type] (R : A → B → Type) :=
   make { first : A; second : B; evidence : R first second }.
 Print Implicit Modes.make.
@@ -105,7 +126,10 @@ def main():
     # The repl continues after the deliberate collision. Every other command,
     # including each Fail check for a withdrawn name, must succeed.
     expected = ("reserved_pred already exists", "expected exactly one constructor",
-                "recursive constructor fields are unsupported", "is a primitive projection",
+                'Non strictly positive occurrence of "Chain"', "is a primitive projection",
+                "Recursive definition of spin is ill-formed", "Universe inconsistency",
+                "Fields {| A; children |}", "imported_child is defined",
+                "imported_copy is defined", "imported_section is defined", "recursive_replay is defined",
                 "imported_computes is defined", "retry_computes is defined",
                 "Prod Inductive cannot open a module inside a section",
                 "explicit_replay is defined", "discharged_parameters is defined",

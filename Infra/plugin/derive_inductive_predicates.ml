@@ -24,11 +24,7 @@ let source_universes env = function
       univdecl_qualities = Array.to_list qs; univdecl_instance = Array.to_list us } in
     sigma, instance, decl, true
 
-let rec mentions_inductive env ind t = match Constr.kind t with
-  | Constr.Ind (other, _) -> Environ.QInd.equal env other ind
-  | _ -> Constr.fold (fun found sub -> found || mentions_inductive env ind sub) false t
-
-let check_shape env ind mib mip =
+let check_shape mib mip =
   if mib.mind_ntypes <> 1 then error (Pp.str "mutual inductives are unsupported.");
   if mib.mind_finite = CoFinite then error (Pp.str "coinductives are unsupported.");
   if Array.length mip.mind_consnames <> 1 then error (Pp.str "expected exactly one constructor.");
@@ -36,10 +32,7 @@ let check_shape env ind mib mip =
   if mip.mind_consnrealdecls.(0) = 0 then error (Pp.str "the constructor has no fields.");
   if Option.has_some mib.mind_template then error (Pp.str "template-polymorphic inductives are unsupported.");
   if Inductive.is_private (mib, mip) || Option.has_some mip.mind_squashed then
-    error (Pp.str "the inductive has restricted elimination.");
-  let telescope, _ = mip.mind_nf_lc.(0) in
-  if List.exists (fun d -> mentions_inductive env ind (Context.Rel.Declaration.get_type d)) telescope
-  then error (Pp.str "recursive constructor fields are unsupported.")
+    error (Pp.str "the inductive has restricted elimination.")
 
 type binder = {
   label : Name.t;
@@ -138,7 +131,7 @@ let derive ?structure ?(origins=Id.Map.empty) mode reference =
   in
   let env = Global.env () in
   let mib, mip = Inductive.lookup_mind_specif env ind in
-  check_shape env ind mib mip;
+  check_shape mib mip;
   let sigma, instance, udecl, poly = source_universes env mib.mind_universes in
   let context = Vars.subst_instance_context instance (fst mip.mind_nf_lc.(0)) in
   if (structure <> Some Structure_literal.Prod && not (Structure_literal.is_prod ind)

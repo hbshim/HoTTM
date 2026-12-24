@@ -53,7 +53,27 @@ Module Fresh.
     Example completion : property_completion A R h = A := refl _.
     Example stored_property : PointedRelation.property (PointedRelation.pack A a R h) = h := refl _.
   End Computation.
+
+  (* Require both recursive declaration paths in the editor's own process. *)
+  Prod Inductive Tree := node { A : Type; children : A → Tree }.
+  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{Set} := Tree.literal {| A := One; children := λ _ ↦ leaf |}.
+  Definition copy := Tree.Tree_rect (λ _ ↦ Tree) (λ X _ ih ↦ Tree.node X ih).
+  Example copied : Tree.children (copy parent) One.pt = copy leaf := refl _.
+  Example branches (X : Type) : Tree.pred X = (X → Tree) := refl _.
+
+  Prod Inductive Slot (X : Type) := { slot : option X }.
+  Prod Inductive Wrapped := { base :> Slot Wrapped; tag : One }.
+  Definition tip := Wrapped.literal {| slot := None; tag := One.pt |}.
+  Example inherited (x : Wrapped) : Slot.slot x = Wrapped.slot x := refl _.
+  Example missing (t : One) : Wrapped.pred t = option Wrapped := refl _.
+  Fail Check Wrapped.literal {| slot := None; tag := One.pt; base := Wrapped.base tip |}.
+  Fail Prod Inductive Negative := { test : Negative → One }.
+  Prod Inductive Contra (X : Type) := { test : X → One }.
+  Fail Prod Inductive Negative := { base :> Contra Negative; tag : One }.
 End Fresh.
+Import (coercions) Fresh.
+Example imported_base : Fresh.Slot.slot Fresh.tip = None := refl _.
 
 From HoTTM.Infra Require Import TrocqBridge.
 Module CategoryTransfer.

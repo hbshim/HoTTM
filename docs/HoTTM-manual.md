@@ -216,6 +216,30 @@ A reflexive relation on `A` bundles an endorelation with a witness on the diagon
 
 `TransitiveIncomparabilityRelation.pred R` expresses transitivity of the incomparability induced by `R`. Together with irreflexivity of `R`, it makes that induced relation an equivalence relation. [Incomparability](mathematical-structures.md#incomparability)
 
+### Recursive structures
+
+A node of a tree can have a different type of branch positions from each of its children. Choose the empty type for a leaf and a singleton for a parent with one child.
+
+```rocq
+Module Branching.
+  Prod Inductive Tree := node { A : Type; children : A → Tree }.
+  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{Set} :=
+    Tree.literal {| A := One; children := λ _ ↦ leaf |}.
+  Example descend : Tree.children parent One.pt = leaf := refl _.
+  Example branches (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
+
+  Definition copy : Tree → Tree :=
+    Tree.Tree_rect (λ _ ↦ Tree) (λ X _ ih ↦ Tree.node X ih).
+  Example copy_node (X : Type) (k : X → Tree) :
+    copy (Tree.node X k) = Tree.node X (λ i ↦ copy (k i)) := refl _.
+End Branching.
+```
+
+After choosing `X`, the only missing field is a function `k : X → Tree`. Both `Tree.A_pred X` and `Tree.pred X` reduce to that type. Each child is already a value. The field calculation stops at this node.
+
+Induction reaches the children. For a motive `P`, the branch receives `X`, `k` and `ih : ∏ i : X, P (k i)`. In `copy`, each `ih i` is the recursively copied subtree. Only `X` and `k` are stored. An inherited parent reconstructed from its fields adds no branch argument. For a list of children, ordinary induction supplies the list alone. The [guide to recursive fields](ProdInductive.md#recursive-fields) also shows why the strictly positive declaration `Prod Inductive Chain := link (tail : Chain).` gives an empty type. Every link requires a tail, so induction gives a map from `Chain` to `Zero`.
+
 ## Quotients
 
 ### Decide what the identifications should mean
@@ -1075,7 +1099,7 @@ The tested mathematical interfaces can be used directly for set quotients, depen
 | Registering the *same* Trocq witness in the labelled and default databases | In `TransferChoices` the second registration attempts to create an existing weakened witness. Use the labelled option directly or give the default witness its own local name as shown. |
 | A warning about the `only` attribute during polymorphic datatype derivation | In this Rocq/Elpi combination, the packet example emits a warning and still generates `Packet_R` and `Packet_rel44`. Check the generated declarations before registering the lifting. |
 | Namespaced structures inside a Rocq `Section` | `Prod Inductive S` can reuse an enclosing `Module S.` opened before the section. Rocq forbids starting a new module there. Otherwise put the parameters on the declaration outside the section or use ordinary `Inductive` and `Derive Predicates`. [Modules and sections](derive-predicates.md#modules-and-sections) |
-| Non-product structures | The generator expects a single nonrecursive, unindexed inductive with one constructor, unrestricted elimination and at least one named field. Mutual blocks, anonymous or let-bound fields, and template-polymorphic inductives are outside this interface. |
+| Structure declarations | The generator accepts [recursive fields](#recursive-structures) subject to Rocq’s strict positivity check. It expects a single unindexed inductive with one constructor, unrestricted elimination and at least one named field. Mutual blocks, anonymous or let-bound fields, and template-polymorphic inductives are outside this interface. |
 | Recursively generated points, faces between generating paths, or an indexed family of new carriers | The HIT command does not implement these signatures. A parameter may itself be a dependent family already in scope. A dependent motive for an existing HIT is also supported. |
 | Coherence for general categories | `Category`, `Groupoid`, functors and natural transformations allow arbitrary hom-types. Cube subdivision and the iso-comma constructions carry their stated coherence hypotheses. [Categorical results and open questions](categorical-equality.md) |
 | A reductive computation rule for every generator or for univalence | Use named edge beta theorems, `ua_counit`, and the supplied equivalences. A symbolic proof of agreement need not reduce to reflexivity. |

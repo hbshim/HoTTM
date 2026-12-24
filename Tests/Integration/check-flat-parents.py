@@ -20,6 +20,21 @@ Print OWNER.Shape.Shape_sind.
 """
 SESSION = """Declare ML Module "hottm-flat-checks.plugin".
 CompareFlatTables Generated.Shape.Shape Control.Shape.Shape.
+Module Reference.
+  Inductive Flat := { slot : option Flat; tag : One }.
+End Reference.
+CompareFlatTables Wrapped.Wrapped Reference.Flat.
+Print Structure Wrapped.
+About Wrapped.base.
+Example imported_slot : Slot.slot stem = Some tip := refl _.
+Fail Check Wrapped.literal {| slot := None; tag := One.pt; base := Wrapped.base tip |}.
+Fail Prod Inductive Negative := { base :> Contra Negative; tag : One }.
+Fail Check NegativeStructure.
+Fail Print Structure Negative.
+Prod Inductive Negative := { base :> Slot Negative; tag : One }.
+Back.
+Fail Check Negative.base.
+Fail Check NegativeStructure.
 Module Legacy.
   Inductive Legacy := pack {
     Obj : Type; Hom : EndoRelation Obj;
@@ -104,6 +119,10 @@ def main():
     expected = ("[Shape.graph] : Shape >-> QuiverH (reversible)",
                 "[Forward.graph] : Forward >-> QuiverH\n",
                 "Shape.graph is transparent", "Shape.Obj is a projection of Shape",
+                "Wrapped.base is transparent", "Field slot from Slot.slot",
+                "Parent base (coercion)", "imported_slot is defined",
+                "Unexpected field Wrapped.base. Stored fields: slot, tag.",
+                'Non strictly positive occurrence of "Negative"',
                 "Unexpected field Via.bogus. Stored fields: Obj, Hom, point.",
                 "Unexpected field Shape.graph. Stored fields: Obj, Hom, point.",
                 "Repeated field Shape.point. Stored fields: Obj, Hom, point.",
