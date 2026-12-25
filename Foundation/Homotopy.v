@@ -70,25 +70,22 @@ End QuasiInverse.
 Export QuasiInverse (QuasiInverse(..), QuasiInverse_rect, QuasiInverse_rec, QuasiInverse_ind, QuasiInverse_sind).
 Export (coercions) QuasiInverse.
 
-Prod Inductive QuasiInvertibleMap (A B : Type) := {
+Prod Inductive QuasiInvertibleMap (A B : Type) :=
   map : A → B;
   inverse : B → A;
   unit : Homotopy.unit map inverse;
-  counit : Homotopy.counit map inverse
-}.
+  counit : Homotopy.counit map inverse.
 
-Prod Inductive SplitMono (A B : Type) := {
+Prod Inductive SplitMono (A B : Type) :=
   map : A → B;
   inverse : B → A;
-  unit : Homotopy.unit map inverse
-}.
+  unit : Homotopy.unit map inverse.
 Export SplitMono (Build_SplitMono, SplitMono_rect, SplitMono_rec, SplitMono_ind, SplitMono_sind).
 
-Prod Inductive SplitEpi (A B : Type) := {
+Prod Inductive SplitEpi (A B : Type) :=
   map : A → B;
   inverse : B → A;
-  counit : Homotopy.counit map inverse
-}.
+  counit : Homotopy.counit map inverse.
 Export SplitEpi (Build_SplitEpi, SplitEpi_rect, SplitEpi_rec, SplitEpi_ind, SplitEpi_sind).
 
 Section InverseBundles.
@@ -380,9 +377,9 @@ Defined.
 (* Axiom funext : ∏ {A : Type} {B : A → Type} {f g : ∏ x : A, B x}, (f ∼ g) → (f = g). *)
 
 Prod Inductive ContractibleType :=
-  { carrier: Type;
-    center: carrier;
-    contraction: ∏ (x : carrier), center = x }.
+  carrier: Type;
+  center: carrier;
+  contraction: ∏ (x : carrier), center = x.
 Export ContractibleType (ContractibleType(..)).
 Notation is_contractible := ContractibleType.carrier_pred.
 (* `ContractibleType.carrier:>Type` does not automatically coerce `ContractibleType >-> Sortclass` *)

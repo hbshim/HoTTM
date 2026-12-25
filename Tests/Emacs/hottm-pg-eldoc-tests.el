@@ -150,8 +150,8 @@
         (progn
           (find-file client)
           (hottm-pg-eldoc-test--process)
-          (insert "\nModule ElDocExample.\nProd Inductive ReflexiveRelation := { type : Type;"
-                  " relation : EndoRelation type; witness : ∏ x:type, relation x x }.\n"
+          (insert "\nModule ElDocExample.\nProd Inductive ReflexiveRelation := type : Type;"
+                  " relation : EndoRelation type; witness : ∏ x:type, relation x x.\n"
                   "Set Printing Universes.\nSet Printing Width 54.\n"
                   "Goal ∏ (A : Type) (R : EndoRelation A), (∏ x : A, R x x) → ReflexiveRelation.\n"
                   "Proof. intros A R h.\n")
@@ -175,8 +175,8 @@
                     " ReflexiveRelation.witness := _ |}).\n  exact h.\nDefined.\n"
                     "Definition change_input {A B C : Type} (e : A ≃ B) (f : A → C) : B → C.\n"
                     "Proof. trocq_path (ua e) using e in f as k. exact k. Defined.\n"
-                    "Higher Inductive Interval := { {| left : Interval | right : Interval }; "
-                    "along : left = right :> Interval; }.\n"
+                    "Higher Inductive Interval := | left : Interval | right : Interval; "
+                    "along : left = right :> Interval.\n"
                     "Check Interval_rect_beta_along.\nEnd ElDocExample.\n")
             (hottm-pg-eldoc-test--process)))
       (hottm-pg-eldoc-test--close client))))

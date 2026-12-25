@@ -34,3 +34,7 @@ END
 VERNAC COMMAND EXTEND PrintStructure CLASSIFIED AS QUERY
 | [ "Print" structure_query(s) ] -> { Structure_query.print s }
 END
+
+VERNAC COMMAND EXTEND ProdConstructors CLASSIFIED AS QUERY
+| [ "Print" "Prod" "Constructors" ] -> { Structure_query.constructors () }
+END

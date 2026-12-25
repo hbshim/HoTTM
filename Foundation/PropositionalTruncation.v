@@ -70,10 +70,9 @@ Definition PropTrunc_rec {A: Type} {B: Type}
   (h: ∏ (x y: B), x = y) (f : A → B): (PropTrunc A → B) :=
     PropTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.
 
-Prod Inductive MerelyDenseRelation {A : Type} := {
+Prod Inductive MerelyDenseRelation {A : Type} :=
   relation : EndoRelation A;
-  witness : density_with_midpoint_operator PropTrunc relation
-}.
+  witness : density_with_midpoint_operator PropTrunc relation.
 
 Lemma mere_density_is_prop {A : Type} (R : EndoRelation A) :
   is_prop (MerelyDenseRelation.pred R).

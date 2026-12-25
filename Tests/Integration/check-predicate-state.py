@@ -36,7 +36,7 @@ End Manual.
 Example manual_replay : Manual.literal {| item := One.pt |} = Manual.inside := refl _.
 Example explicit_replay : @Manual.literal {| item := One.pt; |} = Manual.inside := refl _.
 
-Prod Inductive Replay := replay { item : 1; extra : 2 }.
+Prod Inductive Replay := replay item : 1; extra : 2.
 Back.
 Fail Import Replay.
 Fail Check Replay.
@@ -45,7 +45,7 @@ Fail Check Replay_rect.
 Fail Check Replay.item.
 Fail Check Replay.pred.
 Fail Check Replay.literal {| item := One.pt |}.
-Prod Inductive Replay := replay { item : 2; extra : 1 }.
+Prod Inductive Replay := replay item : 2; extra : 1.
 Example replay_computes (t : 2) : Replay.item_pred t = 1 := refl _.
 Example replay_literal : Replay.item (Replay.literal {| extra := One.pt; item := Two.zero |}) = Two.zero := refl _.
 Example replay_final (u : 1) : Replay.pred u = 2 := refl _.
@@ -58,16 +58,16 @@ Fail Check replay_computes.
 Module Scoped.
 Section Parameters.
 Context (A : Type).
-Fail Prod Inductive Unowned := { item : A }.
-Prod Inductive Scoped := pack { item : A }.
+Fail Prod Inductive Unowned := item : A.
+Prod Inductive Scoped := pack item : A.
 Back.
 Fail Check Scoped.
 Fail Check pack.
 Fail Check item.
 Fail Check pred.
-Fail Prod Inductive Scoped := pack { item : A; pred : A }.
+Fail Prod Inductive Scoped := pack item : A; pred : A.
 Fail Check item_pred.
-Prod Inductive Scoped := pack { item : A; extra : A }.
+Prod Inductive Scoped := pack item : A; extra : A.
 End Parameters.
 Example discharged_literal (A : Type) (x : A) :
   item (Scoped.literal {| item := x; extra := x |}) = x := refl _.
@@ -77,32 +77,43 @@ End Scoped.
 Example scoped_computes (A : Type) (x : A) : Scoped.item (Scoped.pack A x x) = x := refl _.
 
 Definition reserved_pred := 1.
-Prod Inductive Retry := retry { early : 2; reserved : 1; reserved_pred : 1 }.
+Prod Inductive Retry := retry early : 2; reserved : 1; reserved_pred : 1.
 Fail Import Retry.
 Fail Check Retry.
 Fail Check retry.
 Fail Check Retry.early.
 Fail Check Retry.early_pred.
-Prod Inductive Retry := retry { early : 2; reserved : 1 }.
+Prod Inductive Retry := retry early : 2; reserved : 1.
 Example retry_computes (t : 2) : Retry.early_pred t = reserved_pred := refl _.
 
-Fail Prod Inductive PredCollision := { pred : 1 }.
+Fail Prod Inductive PredCollision := pred : 1.
 Fail Check PredCollision.pred.
-Fail Prod Inductive Branch := branch_l (l : 1) | branch_r (r : 2).
-Fail Prod Inductive Chain := link { test : Chain → One }.
+Prod Inductive Branch := | branch_l (l : 1) | branch_r (r : 2).
+Back.
+Fail Check Branch.branch_r.pred.
+Fail Print Structure Branch.branch_l.
+Fail Check Branch.branch_r.literal {| r := Two.one |}.
+Fail Prod Inductive Branch := | branch_l (l : 1) | branch_r (r : 2) (pred : 1).
+Fail Import Branch.
+Prod Inductive Branch := | branch_r (r : 2) | branch_l (l : 1).
+Fail Derive Predicates Branch.
+Example branch_replay : Branch.branch_r.literal {| r := Two.one |} = Branch.branch_r Two.one := refl _.
+Reset Branch.
+Fail Check Branch.branch_l.pred.
+Fail Prod Inductive Chain := link test : Chain → One.
 Fail Check Chain.test.
-Prod Inductive Chain := link { rest : option Chain }.
+Prod Inductive Chain := link rest : option Chain.
 Back.
 Fail Print Structure Chain.
 Fail Check Chain.literal {| rest := None |}.
 Fail Check Chain.pred.
-Prod Inductive Chain := link (rest : Chain).
+Prod Inductive Chain := | link (rest : Chain).
 Example recursive_replay : Chain.pred = Chain := refl _.
 Fail Check Chain.rest.
 Fail Fixpoint spin (c : Chain) : Zero := spin c.
-Fail Prod Inductive TooSmall : Set := node (A : Type) (k : A → TooSmall).
+Fail Prod Inductive TooSmall : Set := | node (A : Type) (k : A → TooSmall).
 Prod Inductive Modes {A : Type} [B : Type] (R : A → B → Type) :=
-  make { first : A; second : B; evidence : R first second }.
+  make first : A; second : B; evidence : R first second.
 Print Implicit Modes.make.
 Print Implicit Modes.first_pred.
 Print Implicit Modes.pred.
@@ -128,8 +139,8 @@ def main():
     expected = ("reserved_pred already exists", "expected exactly one constructor",
                 'Non strictly positive occurrence of "Chain"', "is a primitive projection",
                 "Recursive definition of spin is ill-formed", "Universe inconsistency",
-                "Fields {| A; children |}", "imported_child is defined",
-                "imported_copy is defined", "imported_section is defined", "recursive_replay is defined",
+                "Fields ( A; children )", "imported_child is defined",
+                "imported_copy is defined", "imported_section is defined", "recursive_replay is defined", "branch_replay is defined",
                 "imported_computes is defined", "retry_computes is defined",
                 "Prod Inductive cannot open a module inside a section",
                 "explicit_replay is defined", "discharged_parameters is defined",

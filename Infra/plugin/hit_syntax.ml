@@ -47,9 +47,19 @@ let rec show = function
   | Eq (a,b) -> "(" ^ show a ^ " = " ^ show b ^ ")"
 
 let binding (ns,t) = "(" ^ String.concat " " ns ^ " : " ^ show t ^ ")"
-let component = function
-  | Point (n,t) -> "{ " ^ n ^ " : " ^ show t ^ " }"
-  | Path (n,t,a) -> n ^ " : " ^ show t ^ " :> " ^ show a
+type field = string * expr * expr option
+type presentation = string * (string list * expr) list * expr option * field list list
+
+let group = function
+  | [x] -> x
+  | xs -> "| " ^ String.concat " | " xs
+let present (n,ps,sort,groups) =
+  let annotation tag = function None -> "" | Some t -> tag ^ show t in
+  let field (k,t,a) = k ^ " : " ^ show t ^ annotation " :> " a in
+  String.concat " " (n :: List.map binding ps) ^ annotation " : " sort ^ " :=\n  " ^
+  String.concat ";\n  " (List.map (fun xs -> group (List.map field xs)) groups)
 let describe (n,ps,cs) =
-  String.concat " " (n :: List.map binding ps) ^ " := {\n  " ^
-  String.concat ";\n  " (List.map component cs) ^ ";\n}"
+  let pts,paths=List.partition_map (function
+    | Point (k,t) -> Either.Left (k,t,None)
+    | Path (k,t,a) -> Either.Right [k,t,Some a]) cs in
+  present (n,ps,None,pts::paths)

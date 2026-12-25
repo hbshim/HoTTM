@@ -6,7 +6,7 @@
 (library
  (name hottm_predicates)
  (public_name HoTTM.predicates)
- (modules derive_inductive_predicates structure_literal structure_query inherited_fields structure_inheritance prod_inductive_namespace predicate_command)
+ (modules checked_constructor constructor_branch derive_inductive_predicates structure_literal structure_query inherited_fields structure_inheritance prod_inductive_namespace predicate_command)
  (libraries rocq-runtime.vernac)
  (flags :standard -rectypes))
 
@@ -20,8 +20,8 @@
 (library
  (name hottm_hits)
  (public_name HoTTM.hits)
- (modules hit_syntax hit_declare hit_command)
- (libraries rocq-runtime.vernac rocq-elpi.elpi)
+ (modules hit_checked hit_syntax hit_declare hit_plan hit_indexed hit_globular hit_recursive hit_cells hit_command)
+ (libraries rocq-runtime.vernac rocq-elpi.elpi HoTTM.predicates)
  (flags :standard -rectypes))
 
 (library

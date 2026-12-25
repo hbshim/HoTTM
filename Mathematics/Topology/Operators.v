@@ -78,13 +78,12 @@ Definition closed_family_recovered {X} (C : Subset X → HProp) e unions interse
   (transport (λ W ↦ HProp.carrier (C W)) (complement_involution V),
    transport (λ W ↦ HProp.carrier (C W)) (complement_involution V)⁻¹%_eq).
 
-Prod Inductive InteriorOperator (X : Type) := {
+Prod Inductive InteriorOperator (X : Type) :=
   int_op : Subset X → Subset X;
   int_below : ∏ A, int_op A ⊆ A;
   int_idem : ∏ A, int_op (int_op A) = int_op A;
   int_meet : ∏ A B, int_op (A ∩ B) = int_op A ∩ int_op B;
-  int_full : int_op full = full
-}.
+  int_full : int_op full = full.
 Export InteriorOperator (InteriorOperator(..), int_op_pred, int_below_pred, int_idem_pred, int_meet_pred).
 Notation int_op := InteriorOperator.int_op (only parsing).
 Notation int_below := InteriorOperator.int_below (only parsing).
@@ -131,13 +130,12 @@ Definition interior_topology_recovered {X} {T : Topology X} (I : InteriorOn T) (
    λ o ↦ interior_greatest I o (subset_refl U)).
 
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive ClosureOperator (X : Type) := {
+Prod Inductive ClosureOperator (X : Type) :=
   cl_op : Subset X → Subset X;
   cl_above : ∏ A, A ⊆ cl_op A;
   cl_idem : ∏ A, cl_op (cl_op A) = cl_op A;
   cl_join : ∏ A B, cl_op (A ∪ B) = cl_op A ∪ cl_op B;
-  cl_empty : cl_op empty = empty
-}.
+  cl_empty : cl_op empty = empty.
 Local Set Polymorphic Inductive Cumulativity.
 Export ClosureOperator (ClosureOperator(..), cl_op_pred, cl_above_pred, cl_idem_pred, cl_join_pred).
 Notation cl_op := ClosureOperator.cl_op (only parsing).

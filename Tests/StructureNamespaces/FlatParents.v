@@ -4,7 +4,7 @@ Local Open Scope eq_scope.
 (* The two declarations intentionally share all binder and constructor names.
    The importing regression compares their unreduced declarations. *)
 Module Generated.
-  Prod Inductive Shape := pack { graph :> QuiverH; point : Obj }.
+  Prod Inductive Shape := pack graph :> QuiverH; point : Obj.
 End Generated.
 
 Module Control.
@@ -31,10 +31,9 @@ Check (λ p : Shape ↦ p.(Shape.point)).
 Fail Check Shape.graph_pred.
 Fail Check ShapeStructure.graph.
 
-Prod Inductive WithData (P : QuiverH → Type) := pack {
+Prod Inductive WithData (P : QuiverH → Type) := pack
   graph :> QuiverH;
-  extra : P graph
-}.
+  extra : P graph.
 Derive Admissibilities WithData.
 Derive Completions WithData.
 Section DependentFields.
@@ -51,19 +50,18 @@ Section DependentFields.
 End DependentFields.
 
 (* A later parent can itself take the earlier parent as a parameter. *)
-Prod Inductive Over (G : QuiverH) := { vertex : G }.
-Prod Inductive Tower := {
-  graph {| Vertex ::= Obj; edge := Hom |} :> QuiverH;
+Prod Inductive Over (G : QuiverH) := vertex : G.
+Prod Inductive Tower :=
+  graph ( Vertex ::= Obj; edge := Hom ) :> QuiverH;
   selected :> Over graph;
-  loop : edge (Over.vertex selected) vertex
-}.
+  loop : edge (Over.vertex selected) vertex.
 Example project_twice (t : Tower) : Over.vertex (Tower.selected t) = Tower.vertex t := refl _.
 Example loop_type (t : Tower) : QuiverH.Hom t (Tower.vertex t) (Tower.vertex t) := Tower.loop t.
 
 Module Scoped.
   Section Parameters.
     Context (P : QuiverH → Type).
-    Prod Inductive Scoped := pack { graph :> QuiverH; extra : P graph }.
+    Prod Inductive Scoped := pack graph :> QuiverH; extra : P graph.
     Definition inside (s : Scoped) : P s := extra s.
   End Parameters.
   Definition outside (P : QuiverH → Type) (s : Scoped P) : P s := extra s.
@@ -73,11 +71,11 @@ Export (coercions) Scoped.
 
 (* The parameter occurs only in the removed definition. End must retain
    it so that the receiver determines the parent's argument. *)
-Prod Inductive Phantom (A : Type) := { value : One }.
+Prod Inductive Phantom (A : Type) := value : One.
 Module Tagged.
   Section TagParameter.
     Context (A : Type) (unused : One).
-    Prod Inductive Tagged := { parent :> Phantom A; tag : One }.
+    Prod Inductive Tagged := parent :> Phantom A; tag : One.
   End TagParameter.
   Example phantom (A : Type) (t : Tagged A) : Phantom A := t.
   Example phantom_parent (A : Type) (t : Tagged A) : parent t = Phantom.Build_Phantom A (value t) := refl _.
@@ -85,7 +83,7 @@ End Tagged.
 
 (* The self-reference occurs only in the reconstructed parent's type.
    Neither a parent argument nor an induction hypothesis survives. *)
-Prod Inductive Erased := { parent :> Phantom Erased; tag : One }.
+Prod Inductive Erased := parent :> Phantom Erased; tag : One.
 Definition erased := Erased.literal {| value := One.pt; tag := One.pt |}.
 Example erased_parent (s : Erased) :
   Erased.parent s = Phantom.Build_Phantom Erased (Erased.value s) := refl _.
@@ -94,7 +92,7 @@ Example erased_case :
 Example erased_pred (v : One) : Erased.value_pred v = One := refl _.
 
 (* Here the parent is independent of the recursion. Only next adds an IH. *)
-Prod Inductive Recursive := { graph :> QuiverH; next : Recursive }.
+Prod Inductive Recursive := graph :> QuiverH; next : Recursive.
 Definition no_recursive : Recursive → Zero :=
   Recursive.Recursive_rect (λ _ ↦ Zero) (λ _ _ _ ih ↦ ih).
 Example recursive_step (G : QuiverH) (s : Recursive) :
@@ -105,8 +103,8 @@ Example fixed_pred : RecursiveStructure.pred = Recursive := refl _.
 
 (* Substituting Wrapped in the parent's stored field leaves real recursion.
    The option is a field. The rebuilt Slot remains a transparent coercion. *)
-Prod Inductive Slot (X : Type) := { slot : option X }.
-Prod Inductive Wrapped := { base :> Slot Wrapped; tag : One }.
+Prod Inductive Slot (X : Type) := slot : option X.
+Prod Inductive Wrapped := base :> Slot Wrapped; tag : One.
 Derive Admissibilities Wrapped.
 Derive Completions Wrapped.
 Definition tip := Wrapped.literal {| slot := None; tag := One.pt |}.
@@ -127,8 +125,8 @@ Fail Check Wrapped.base_pred.
 Fail Check Wrapped.literal {| slot := None; base := Wrapped.base tip; tag := One.pt |}.
 Fail Check @Wrapped.literal {| base := Wrapped.base tip; tag := One.pt |}.
 
-Prod Inductive Contra (X : Type) := { test : X → One }.
-Fail Prod Inductive Negative := { base :> Contra Negative; tag : One }.
+Prod Inductive Contra (X : Type) := test : X → One.
+Fail Prod Inductive Negative := base :> Contra Negative; tag : One.
 Fail Check Negative.
 Fail Check NegativeStructure.
 Fail Check Negative.base.
@@ -137,15 +135,15 @@ Print Assumptions no_recursive.
 Print Assumptions inherited_slot.
 Print Assumptions nested_case.
 
-#[projections(primitive)] Prod Inductive Primitive := { graph :> QuiverH; pt : Obj }.
+#[projections(primitive)] Prod Inductive Primitive := graph :> QuiverH; pt : Obj.
 Example primitive_open (p : Primitive) : QuiverH.Hom p = Primitive.Hom p := refl _.
-Monomorphic Prod Inductive Mono := { graph :> QuiverH; pt : Obj }.
+Monomorphic Prod Inductive Mono := graph :> QuiverH; pt : Obj.
 Example mono_open (p : Mono) : Mono.graph p = QuiverH.Build_QuiverH (Mono.Obj p) (Mono.Hom p) := refl _.
-Prod Inductive Forward := { #[reversible=no] graph :> QuiverH; pt : Obj }.
-Prod Inductive Anonymous := { _ :> QuiverH; pt : Obj }.
+Prod Inductive Forward := #[reversible=no] graph :> QuiverH; pt : Obj.
+Prod Inductive Anonymous := _ :> QuiverH; pt : Obj.
 Example unnamed (p : Anonymous) : Anonymous.Obj p := Anonymous.pt p.
-Prod Inductive Bundled := { #[unflatten] graph :> QuiverH; pt : graph }.
-Prod Inductive Stored := { graph : QuiverH; pt : graph }.
+Prod Inductive Bundled := #[unflatten] graph :> QuiverH; pt : graph.
+Prod Inductive Stored := graph : QuiverH; pt : graph.
 
 Section Levels.
   Universes i j. Constraint i < j.

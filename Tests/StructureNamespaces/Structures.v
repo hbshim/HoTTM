@@ -1,25 +1,22 @@
 From HoTTM.Foundation Require Import Equality.
 
-Prod Inductive IdempotentFamily (I : Type) := pack {
+Prod Inductive IdempotentFamily (I : Type) := pack
   type :> Type;
   operation : I → type → type;
-  property : ∏ (i : I) (x : type), operation i (operation i x) = operation i x
-}.
+  property : ∏ (i : I) (x : type), operation i (operation i x) = operation i x.
 
-Prod Inductive PointedRelation (A : Type) := pack {
+Prod Inductive PointedRelation (A : Type) := pack
   point : A;
   operation : A → A → Type;
-  property : ∏ x : A, operation x x
-}.
+  property : ∏ x : A, operation x x.
 
 Module Families.
-  Prod Inductive FibreMap {A : Type} (B : A → Type) := {
-    apply_at {i : A} (x : B i) : B i
-  }.
+  Prod Inductive FibreMap {A : Type} (B : A → Type) :=
+    apply_at {i : A} (x : B i) : B i.
 End Families.
 
 Module Graphs.
-  Prod Inductive Graph := { obj :> Type; hom : obj → obj → Type }.
+  Prod Inductive Graph := obj :> Type; hom : obj → obj → Type.
 
   Module Manual.
     Inductive Manual (G H : Graph) := {
@@ -32,10 +29,9 @@ Module Graphs.
   End Manual.
 
   Module Morphism.
-    Prod Inductive Morphism (G H : Graph) := {
+    Prod Inductive Morphism (G H : Graph) :=
       obj : G → H;
-      hom {x y : G} : Graph.hom G x y → Graph.hom H (obj x) (obj y)
-    }.
+      hom {x y : G} : Graph.hom G x y → Graph.hom H (obj x) (obj y).
     Definition identity (G : Graph) : Morphism G G :=
       Morphism.literal {| obj := λ x ↦ x; hom := λ _ _ e ↦ e |}.
     Example explicit_identity (G : Graph) :
@@ -54,8 +50,8 @@ Module Fibre.
     Context {A : Type@{i}} (B : A → Type@{j}).
     Section Index.
       Context (I : Type@{i}) (unused : A).
-      Fail Prod Inductive Index := { element : A }.
-      Prod Inductive Fibre := pack { base : A; value {k : I} : B base }.
+      Fail Prod Inductive Index := element : A.
+      Prod Inductive Fibre := pack base : A; value {k : I} : B base.
       Example local_value (a : A) (f : I → B a) (k : I) :
         value (Index.literal {| base := a; value := f |}) (k := k) = f k := refl _.
     End Index.
@@ -69,11 +65,10 @@ Module Fibre.
 End Fibre.
 Export Fibre (Fibre).
 
-Prod Inductive MixedFields {A : Type} [B : Type] (R : A → B → Type) := make {
+Prod Inductive MixedFields {A : Type} [B : Type] (R : A → B → Type) := make
   first : A;
   second : B;
-  evidence : R first second
-}.
+  evidence : R first second.
 
 Definition same_file_literal (A : Type) (x : A) : PointedRelation A :=
   PointedRelation.literal {| point := x; operation := λ _ _ ↦ One; property := λ _ ↦ One.pt |}.

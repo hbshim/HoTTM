@@ -166,3 +166,14 @@ Print Assumptions recover_loop.
 Print Assumptions loop_sigma_equiv.
 Print Assumptions quiver_with_loop_equiv.
 Print Assumptions read_category_identity.
+
+Module Steps := WalksByLength.Walk.step.
+Example imported_walk n (w : WalksByLength.Walk.Walk n) :
+  Steps.literal {| prefix := w; length := n |} = Steps.pack (Nat.succ n) (n,(w,refl _)) := refl _.
+Example imported_origin v : WalksByLength.origin _ (WalksByLength.once v) = v := refl _.
+Example imported_ticket : Tickets.Ticket.any.pred Two.one := refl _.
+Import (coercions) Displays.
+Example imported_display (d : Displays.Display.shown.Data) :
+  Displays.Point.value d = Displays.Display.shown.value d := refl _.
+Print Assumptions imported_walk.
+Print Assumptions imported_origin.

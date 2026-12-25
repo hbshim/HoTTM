@@ -4,10 +4,9 @@ From HoTTM.Foundation Require Import Homotopy.
    In particular, the type of u alone cannot determine the source quiver. *)
 Definition EndoRelation (A : Type) := A → A → Type.
 
-Prod Inductive IndexedQuiver := {
+Prod Inductive IndexedQuiver :=
   obj :> Type;
-  hom : EndoRelation obj
-}.
+  hom : EndoRelation obj.
 
 Definition induce_indexed_quiver {B : Type} (G : IndexedQuiver) (u : B → G) : IndexedQuiver :=
   IndexedQuiver.literal

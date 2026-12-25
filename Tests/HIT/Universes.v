@@ -59,17 +59,15 @@ Fail Definition no_arrow_resizing@{h e | h < e} := @FreeEqGrpdRel@{h h e}.
 
 (* The carrier keeps even unused parameters. Only stored fields impose
    size bounds. A type parameter used as data requires its successor. *)
-Higher Inductive Phantom (Unused : Type) := {
-  { ph : Phantom Unused };
-  ph_loop : ph = ph :> Phantom Unused;
-}.
+Higher Inductive Phantom (Unused : Type) :=
+  ph : Phantom Unused;
+  ph_loop : ph = ph :> Phantom Unused.
 Definition phantom_large@{h a | h < a} := @Phantom@{h a}.
 
 Module ExplicitSort.
   Monomorphic Universe ext.
-  Higher Inductive Typed := {
-    { tag : Type@{ext} → Typed };
-    self : forall T : Type@{ext}, tag T = tag T :> Typed;
-  }.
+  Higher Inductive Typed :=
+    tag : Type@{ext} → Typed;
+    self : forall T : Type@{ext}, tag T = tag T :> Typed.
   Fail Definition no_type_resizing := Typed@{ext}.
 End ExplicitSort.

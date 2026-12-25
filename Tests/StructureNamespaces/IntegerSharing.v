@@ -2,26 +2,24 @@
    unchanged, including Group's two-sided identity and inverse laws. *)
 From HoTTM Require Import Foundation FundamentalTheoremOfArithmetic FermatLittleTheorem.
 
-Prod Inductive CommutativeMonoid := {
+Prod Inductive CommutativeMonoid :=
   carrier :> Type;
   carrier_set : is_set carrier;
   identity : carrier;
   multiply : carrier → carrier → carrier;
   associative : ∏ x y z, multiply (multiply x y) z = multiply x (multiply y z);
   identity_right : ∏ x, multiply x identity = x;
-  commutative : ∏ x y, multiply x y = multiply y x
-}.
+  commutative : ∏ x y, multiply x y = multiply y x.
 
-Prod Inductive Ring := {
-  additive {| carrier; carrier_set; zero ::= identity; add ::= multiply; neg ::= inverse;
+Prod Inductive Ring :=
+  additive ( carrier; carrier_set; zero ::= identity; add ::= multiply; neg ::= inverse;
               add_assoc ::= associative; zero_add ::= identity_left; add_zero ::= identity_right;
-              neg_add ::= inverse_left; add_neg ::= inverse_right |} :> Group;
-  multiplicative {| carrier; carrier_set; one ::= identity; mul ::= multiply;
+              neg_add ::= inverse_left; add_neg ::= inverse_right ) :> Group;
+  multiplicative ( carrier; carrier_set; one ::= identity; mul ::= multiply;
                     mul_assoc ::= associative; mul_one ::= identity_right;
-                    mul_comm ::= commutative |} :> CommutativeMonoid;
+                    mul_comm ::= commutative ) :> CommutativeMonoid;
   add_comm : ∏ x y, add x y = add y x;
-  distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z)
-}.
+  distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z).
 
 Definition from_ring (R : CommutativeRing) : Ring := Ring.literal {|
   carrier := CommutativeRing.carrier R;

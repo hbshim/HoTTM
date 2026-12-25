@@ -1,10 +1,9 @@
 From HoTTM.Foundation Require Import Equality.
 From HoTTMNamespaceTests Require Import Public.
 
-Prod Inductive HProp@{u} := pack {
+Prod Inductive HProp@{u} := pack
   carrier :> Type@{u};
-  witness : ∏ (x y : carrier), x = y
-}.
+  witness : ∏ (x y : carrier), x = y.
 Export (coercions) HProp.
 
 Definition stored_witness (P : HProp) : HProp.pred (HProp.carrier P) := HProp.witness P.

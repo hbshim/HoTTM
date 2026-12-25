@@ -399,21 +399,20 @@ let flatten companion aliases origins (((decl,((bs,more) as params),sort,body),n
    Each stored field becomes an application of its native projection. A
    later definition may use earlier parent values as well as local aliases.
    Keep the very same universe instance used to check the telescope. *)
-let declare_parents ind entry info fields flags projections =
+let reconstruct ~owner ind ubinders params inhabitant_id fields flags fieldlocs projections =
   let open Record in
   let open Constr in
   let _,mip = Global.lookup_inductive ind in
-  let instance,univs = match entry.RecordEntry.ubinders with
+  let instance,univs = match ubinders with
     | UState.Polymorphic_entry ctx,_ as u -> UVars.UContext.instance ctx,u
     | UState.Monomorphic_entry _,_ ->
       UVars.Instance.empty,(UState.Monomorphic_entry Univ.ContextSet.empty,UnivNames.empty_binders) in
-  let params = entry.mie.mind_entry_params in
   let self = mkIndU (ind,instance) in
   let ty = Term.applist (self,Context.Rel.instance_list mkRel 0 params) in
-  let x = Context.make_annot (Name info.RecordEntry.inhabitant_id)
+  let x = Context.make_annot (Name inhabitant_id)
     (Inductive.relevance_of_ind_body mip instance) in
   let args = Context.Rel.instance_list mkRel 1 params @ [mkRel 1] in
-  let subst = List.mapi (fun i _ -> mkRel (i+2)) params @ [self] in
+  let subst = List.mapi (fun i _ -> mkRel (i+2)) params @ [mkIndU (owner,instance)] in
   let rec walk subst ps parents = function
     | [] -> List.rev parents
     | (Context.Rel.Declaration.LocalAssum (n,_),_,_) :: rest ->
@@ -438,7 +437,7 @@ let declare_parents ind entry info fields flags projections =
           c :: parents in
       walk (value::subst) ps parents rest in
   let fields = List.map2 (fun (d,loc) f -> d,f,loc)
-    (List.rev (List.combine fields info.fieldlocs)) flags in
+    (List.rev (List.combine fields fieldlocs)) flags in
   Structure_query.register_parents ind (walk subst projections [] fields)
 
 (* A section parameter can occur solely in a parent application, e.g.
@@ -508,5 +507,6 @@ let declare_flat ~atts kind ds aliases =
       ComCoercion.try_add_new_coercion (GlobRef.ConstructRef (ind,1)) ~local:false ~reversible:false;
     Internal.declare_structure_entry (Structures.Structure.make (Global.env ()) ind projections);
     if List.exists (fun f -> Option.has_some f.Data.pf_coercion) data.proj_flags then
-      declare_parents ind decl.entry info fields data.proj_flags projections
+      reconstruct ~owner:ind ind decl.entry.ubinders params info.inhabitant_id
+        fields data.proj_flags info.fieldlocs projections
   | _ -> CErrors.user_err (Pp.str "Prod Inductive does not support mutual structures.")

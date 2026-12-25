@@ -3,19 +3,26 @@
 ```coq
 From HoTTM.Foundation Require Import Equality.
 
-Prod Inductive HProp := {
+Prod Inductive HProp :=
   carrier :> Type;
-  witness : ∏ (x y : carrier), x = y
-}.
+  witness : ∏ (x y : carrier), x = y.
 ```
 
 Here `Prod Inductive` creates the owner module and exports the short type name. For `A : Type`, the generated terminal predicate `HProp.pred A` is written `is_prop A`. It reduces to `∏ (x y : A), x = y`, as does the carrier completion `HProp.carrier_pred A`. Given `P : HProp`, the projection `HProp.witness P` supplies an inhabitant of `is_prop (HProp.carrier P)`. [Foundation declaration](../Foundation/Logic.v)
 
 ## Declaration syntax
 
-From `HoTTM.Foundation.BasicTypes` onward, prefix an `Inductive` declaration with `Prod`. Both brace fields and named constructor binders use Rocq's own grammar. For example, `Prod Inductive Pair (A B : Type) := pair (left : A) (right : B).` generates `Pair.pair`, `Pair.left_pred` and `Pair.pred`. Use brace syntax when the fields should also have projections. Declaration attributes precede `Prod`, as in `Monomorphic Prod Inductive`. Universe binders, constructor names, field attributes, and `:>` occupy their usual positions.
+From `HoTTM.Foundation.BasicTypes` onward, prefix an `Inductive` declaration with `Prod`. Both semicolon-separated fields and named constructor binders use Rocq's own grammar. For example, `Prod Inductive Pair (A B : Type) := | pair (left : A) (right : B).` generates `Pair.pair`, `Pair.left_pred` and `Pair.pred`. Bare fields give projections on the whole structure. Constructor arguments give projections on the corresponding record of arguments, here `Pair.pair.Data`. Declaration attributes precede `Prod`, as in `Monomorphic Prod Inductive`. Universe binders, constructor names, field attributes, and `:>` occupy their usual positions.
 
 The structure, predicates, and any module and exports created by the command share one vernacular transaction. A derivation error releases the new names. Interactive `Back.` undoes the whole command and leaves an enclosing module or section open. For an automatically created owner, `Reset S.` returns to the state before its declaration. Standalone `Derive Predicates S.` accepts an existing eligible inductive and declares its results in the calling module. [Undo and import tests](../Tests/Integration/check-predicate-state.py)
+
+## Choosing the constructor
+
+With several alternatives, each constructor has its own module. For `Prod Inductive Choice := | left (key : Nat) (datum : Fin key) | right (flag : Two).`, the names include `Choice.left.key_pred`, `Choice.left.pred`, `Choice.left.datum_completion` and `Choice.right.flag_admissible`. A literal such as `Choice.right.literal {| flag := Two.one |}` constructs a value of `Choice`. The projection `Choice.right.flag` takes `Choice.right.Data`. Inspect the visible branches with `Print Prod Constructors.` and one inventory with `Print Structure Choice.left.`
+
+For an ordinary inductive, pass the constructor reference to `Derive Predicates`, `Derive Completions` or `Derive Admissibilities`. A type reference is unambiguous when the type has exactly one constructor. Each ordinary derivation writes the full suffix, even for the final field. Use distinct calling modules if two selections would introduce the same names. `Derive Structure Predicates` takes a type reference.
+
+The free calculation uses only field types. For a constructor `c` whose result is `F (r x)`, `F.c.at_index j` retains a final witness `r x = j`. The field-specific `f_completion_at` also retains it. `F.c.pack` transports along that witness. With several dependent indices, the witness compares the index tuples in their iterated dependent sum. [Worked walk example](ProdInductive.md#alternatives-and-indexed-families) · [Examples by feature](examples/README.md#constructor-feature-matrix)
 
 ## Inheriting a structure
 
@@ -26,10 +33,9 @@ A field such as `quiver :> Quiver` in [Category](../Foundation/Categories.v) inh
 ```coq
 From HoTTM.Foundation Require Import Categories.
 
-Prod Inductive PointedCategory := {
+Prod Inductive PointedCategory :=
   category :> Category;
-  point : Obj
-}.
+  point : Obj.
 
 Example underlying (P : PointedCategory) :
   Category.Obj (PointedCategory.category P) = PointedCategory.Obj P := refl _.
@@ -80,11 +86,10 @@ From HoTTM.Foundation Require Import Categories.
 
 Print Structure QuiverH.
 
-Prod Inductive WithLoop := {
-  quiver {| Vertex ::= Obj; edge := Hom |} :> QuiverH;
+Prod Inductive WithLoop :=
+  quiver ( Vertex ::= Obj; edge := Hom ) :> QuiverH;
   point : Vertex;
-  loop : edge point point
-}.
+  loop : edge point point.
 
 Print Structure WithLoop.
 Example underlying (C : WithLoop) : WithLoop.Hom C = QuiverH.Hom C := refl _.
@@ -102,11 +107,11 @@ The new name goes on the left. For a parent field `mul`, the three entries have 
 | `add := mul` | `add` and `mul` | `mul` |
 | `add ::= mul` | `add` | `add` |
 
-The plain form `parent :> Parent` still takes all stored fields unchanged. An explicit list must mention each stored field of the immediate parent exactly once, using its current public name. You may give the entries in any order and include a final semicolon. Rocq checks fields in the parent's dependent order. Omitted, unknown and repeated sources are errors. Within one parent each public name must also be unique. Names must stay distinct from local fields, aliases, structure parameters and reconstructed parents. The list requires a fully applied registered structure. Use `#[unflatten]` separately for nested data.
+The plain form `parent :> Parent` still takes all stored fields unchanged. An explicit list must mention each stored field of the immediate parent exactly once, using its current public name. Separate entries with semicolons in parentheses. Write a final semicolon for a singleton such as `(item;)`. Rocq checks fields in the parent's dependent order. Omitted, unknown and repeated sources are errors. Within one parent each public name must also be unique. Names must stay distinct from local fields, aliases, structure parameters and reconstructed parents. The list requires a fully applied registered structure. Use `#[unflatten]` separately for nested data.
 
 If a new name would hide a free reference in the parent application, qualify that reference. For example, use `Family Constants.Carrier` if the list introduces `Carrier`. This keeps the reconstructed parent at the intended type.
 
-Here the query reports `Fields {| Vertex; Hom; point; loop |}`. These are the labels for both forms of literal and the inventory for the next inheritance step. The separate `Parent quiver` row identifies a transparent coercion. Its value is reconstructed from the fields. The child predicate for `Hom` includes the chosen point and loop. A public rename changes the corresponding nonterminal predicate name, and the final predicate is still `pred`.
+Here the query reports `Fields ( Vertex; Hom; point; loop )`. These are the labels for both forms of literal and the inventory for the next inheritance step. The separate `Parent quiver` row identifies a transparent coercion. Its value is reconstructed from the fields. The child predicate for `Hom` includes the chosen point and loop. A public rename changes the corresponding nonterminal predicate name, and the final predicate is still `pred`.
 
 `Print Structure Groupoid.` follows each field to its origins. For example, `Field Hom from Category.Hom from QuiverH.Hom` records two inheritance steps. Each row gives the projection type, the current argument convention, and its generated predicate when present. Read `{x}` as maximally inserted and `[x]` as implicit when followed by more arguments. Use the exported type name or a qualified type such as `Outer.S.S`. The query needs a registered record with projections. Rebuild older libraries to populate their origin and predicate information.
 
@@ -121,13 +126,12 @@ In two explicit lists, use the same **public name** to request one stored field.
 In the [small algebra example](../Tests/StructureNamespaces/InheritedFields.v) the abelian group and the monoid both call their operation `mul`. They share only `Obj`.
 
 ```coq
-Prod Inductive RingLike := {
-  additive {| Obj; add ::= mul; zero ::= unit; neg ::= inv; add_assoc ::= assoc;
+Prod Inductive RingLike :=
+  additive ( Obj; add ::= mul; zero ::= unit; neg ::= inv; add_assoc ::= assoc;
               zero_add ::= left_unit; add_zero ::= right_unit;
-              neg_add ::= left_inv; add_neg ::= right_inv; add_comm ::= comm |} :> AbelianGroup;
-  multiplicative {| Obj; mul; unit; assoc; left_unit; right_unit |} :> Monoid;
-  distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z)
-}.
+              neg_add ::= left_inv; add_neg ::= right_inv; add_comm ::= comm ) :> AbelianGroup;
+  multiplicative ( Obj; mul; unit; assoc; left_unit; right_unit ) :> Monoid;
+  distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z).
 
 Example one_carrier (R : RingLike) : AbelianGroup.Obj R = Monoid.Obj R := refl _.
 ```
@@ -208,7 +212,7 @@ The [tree example](ProdInductive.md#recursive-fields) builds a leaf and a parent
 
 ## Scope
 
-The input is a single unindexed inductive with one constructor, unrestricted elimination, and at least one named field. Both brace syntax and ordinary named constructor binders work. Each field needs a distinct name. Rocq checks strict positivity of recursive occurrences in the resulting constructor and guardedness of recursive definitions. Mutual blocks, coinductives, let-bound fields or parameters, and template-polymorphic inductives are rejected. Field types may live in `Prop`, `Set`, or `Type`. A `Prop`-valued result is exposed in `Set` by cumulativity.
+The input is a single inductive with unrestricted elimination. Select a constructor with at least one named field for a standalone derivation. Nullary alternatives of `Prod Inductive` have no field families. Indexed completion requires `Equality`. Use bare fields in `Prod Inductive`. Standalone derivation also accepts ordinary Rocq records and named constructor binders. Each field needs a distinct name. Rocq checks strict positivity of recursive occurrences in the resulting constructor and guardedness of recursive definitions. Mutual blocks, coinductives, let-bound fields or parameters, and template-polymorphic inductives are rejected. Field types may live in `Prop`, `Set`, or `Type`. A `Prop`-valued result is exposed in `Set` by cumulativity.
 
 The generator keeps the structure parameters needed by each family. For standalone derivation in a section, Rocq generalizes its section variables normally, and the plugin sets the discharged term arguments to explicit. The source's monomorphic or universe-polymorphic status, ordered universe parameters, and constraints carry over. Building a nested `Sig` can additionally require a universe level bounding a successor or maximum. Rocq infers and minimizes those levels. The generator checks for name collisions within its destination module.
 
@@ -219,11 +223,10 @@ In the three-field `Fresh.Reflexive_Relation` test fixture, the nonterminal fami
 Write the structure name once. The type, fields, and generated families can then appear together in ordinary definitions and theorems.
 
 ```coq
-Prod Inductive PointedRelation (A : Type) := {
+Prod Inductive PointedRelation (A : Type) :=
   point : A;
   operation : A → A → Type;
-  property : ∏ x : A, operation x x
-}.
+  property : ∏ x : A, operation x x.
 
 Theorem diagonal {A} (r : PointedRelation A) (x : A) :
   PointedRelation.operation r x x.
@@ -317,7 +320,7 @@ Explicit derivation leaves the constructor, projections and exports under the au
 
 Use `witness` for a new final field that stores a defining condition. For example, `ReflexiveRelation.pred R` expresses reflexivity and `ReflexiveRelation.witness r x` supplies the diagonal witness. Final position determines the name `pred`. In the total quiver, `QuiverM.dom a` and `QuiverM.cod a` infer the quiver itself from its arrow. These two projections deliberately override the ordinary explicit-receiver convention.
 
-The default constructor here is `PointedRelation.Build_PointedRelation`, and the dependent eliminator is `PointedRelation.PointedRelation_rect`. An explicit `:= pack { … }` names the constructor `PointedRelation.pack`. A client can opt into the short constructor and elimination names with `Import PointedRelation(PointedRelation(..)).` Fields and generated predicates stay qualified under this import.
+The default constructor here is `PointedRelation.Build_PointedRelation`, and the dependent eliminator is `PointedRelation.PointedRelation_rect`. An explicit `:= pack …` names the constructor `PointedRelation.pack`. A client can opt into the short constructor and elimination names with `Import PointedRelation(PointedRelation(..)).` Fields and generated predicates stay qualified under this import.
 
 ## Modules and sections
 
@@ -329,7 +332,7 @@ To put further definitions beside the fields, open `Module S.` yourself. When th
 Module Pointed.
   Section Data.
     Context (A : Type).
-    Prod Inductive Pointed := pack { point : A }.
+    Prod Inductive Pointed := pack point : A.
     Example local_point (x : A) : point (pack x) = x := refl _.
   End Data.
   Definition forget {A} (p : Pointed A) : A := point p.

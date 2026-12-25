@@ -55,7 +55,7 @@ let execute ~loc state source =
   with e when CErrors.noncritical e ->
     CErrors.user_err ~loc Pp.(str source ++ fnl () ++ CErrors.print e)
 
-let run ~preview ~qualified input =
+let run ~preview ~qualified ~after input =
   let ((name,_,_) as signature) = input.CAst.v in
   let open Vernactypes in
   typed_vernac { ignore_state with proof = Proof.Reject; prog = Prog.Read } (fun st ->
@@ -80,8 +80,9 @@ let run ~preview ~qualified input =
         ["End hit__universes"; "End " ^ owner; export] in
       let state = { prog = NeList.singleton st.prog; proof = None; opaque_access = () } in
       let state = List.fold_left (execute ~loc) state commands in
+      after ();
       if preview then begin
-        Feedback.msg_notice (Pp.str ("Normalized signature\n" ^ describe signature ^
+        Feedback.msg_notice (Pp.str ("Normalized signature\n" ^ describe signature ^ "." ^
           "\nRealization: HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd\nNew axioms: none\n" ^
           String.concat ".\n" commands ^ "."));
         let state = execute ~loc state "Set Printing Universes" in

@@ -48,11 +48,10 @@ Definition swap_equiv {A B C} (f : C → A) (g : C → B) : Pushout A B C f g �
   quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := swap f g; inverse := swap g f;
     unit := λ z ↦ (swap_involution f g z)⁻¹%_eq; counit := swap_involution g f |}.
 
-Prod Inductive PushoutDescent {A B C : Type} {f : C → A} {g : C → B} := {
+Prod Inductive PushoutDescent {A B C : Type} {f : C → A} {g : C → B} :=
   left_family : A → Type;
   right_family : B → Type;
-  overlap_equiv : ∏ a : C, left_family (f a) ≃ right_family (g a)
-}.
+  overlap_equiv : ∏ a : C, left_family (f a) ≃ right_family (g a).
 Export PushoutDescent (PushoutDescent(..), left_family_pred, right_family_pred).
 Notation left_family := PushoutDescent.left_family (only parsing).
 Notation right_family := PushoutDescent.right_family (only parsing).
@@ -74,11 +73,10 @@ Definition transport_cocone {A B C : Type} {f : C → A} {g : C → B} (d : @Pus
     (@Pushout.rec_beta_cocone A B C f g Type (left_family d) (right_family d) (λ a ↦ ua (overlap_equiv d a)) a) ·
   UnivalentFamilies.transport_ua (overlap_equiv d a) v)%_eq.
 
-Prod Inductive PushoutDescentSection {A B C : Type} {f : C → A} {g : C → B} (d : @PushoutDescent A B C f g) := {
+Prod Inductive PushoutDescentSection {A B C : Type} {f : C → A} {g : C → B} (d : @PushoutDescent A B C f g) :=
   left_section : ∏ x, left_family d x;
   right_section : ∏ x, right_family d x;
-  section_agreement : ∏ a : C, overlap_equiv d a (left_section (f a)) = right_section (g a)
-}.
+  section_agreement : ∏ a : C, overlap_equiv d a (left_section (f a)) = right_section (g a).
 Export PushoutDescentSection (PushoutDescentSection(..), left_section_pred, right_section_pred).
 Notation left_section := PushoutDescentSection.left_section (only parsing).
 Notation right_section := PushoutDescentSection.right_section (only parsing).

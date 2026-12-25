@@ -56,13 +56,17 @@ let register ind origins predicates =
       | _ -> None in
     Lib.add_leaf (field_object (List.filter_map field record.projections))
 
-let print q =
+let print_record q =
   let open Pp in
   let error () = CErrors.user_err ?loc:q.CAst.loc
     (Libnames.pr_qualid q ++ str " is not a registered structure with projections.") in
   let record =
     try match Smartlocate.global_of_extended_global (Nametab.locate_extended q) with
       | Some (GlobRef.IndRef ind) when Structure_literal.is_owner ind -> Structures.Structure.find ind
+      | Some (GlobRef.ConstructRef ctor) ->
+        (match Structure_literal.domain ctor with
+         | Some data -> Structures.Structure.find data
+         | None -> error ())
       | _ -> error ()
     with Not_found -> error () in
   let env = Global.env () in
@@ -110,6 +114,38 @@ let print q =
   let parent c = describe false (Name (Label.to_id (Constant.label c))) c in
   let stored = List.filter (fun p -> p.proj_true) record.projections in
   Feedback.msg_notice (str "Structure " ++ signature (GlobRef.IndRef record.name) ++ fnl () ++
-    str "Fields {| " ++ prlist_with_sep (fun () -> str "; ")
-      (fun p -> Name.print p.proj_name) stored ++ str " |}" ++ fnl () ++
+    str "Fields ( " ++ prlist_with_sep (fun () -> str "; ")
+      (fun p -> Name.print p.proj_name) stored ++ str " )" ++ fnl () ++
     prlist_with_sep fnl Fun.id (List.map field record.projections @ List.map parent (parents record.name)))
+
+let print q =
+  let open Pp in
+  match Nametab.locate q with
+  | GlobRef.ConstructRef ((ind,j) as ctor) when Option.has_some (Structure_literal.domain ctor) ->
+    let _,mip = Global.lookup_inductive ind in
+    if mip.Declarations.mind_consnrealargs.(j-1) = 0 then
+      Feedback.msg_notice (str "Constructor " ++ Libnames.pr_qualid q ++ fnl () ++ str "Fields (  )")
+    else print_record q
+  | GlobRef.IndRef ind when Structure_literal.is_prod ind &&
+      Array.length (snd (Global.lookup_inductive ind)).Declarations.mind_consnames > 1 ->
+    CErrors.user_err ?loc:q.CAst.loc
+      (str "Select a constructor with Print Structure " ++ Libnames.pr_qualid q ++
+       str ".<constructor>. Use Print Prod Constructors for the available names.")
+  | _ | exception Not_found -> print_record q
+
+(* Keep the constructor and record choices separate in editor clients.
+   Qualifying the constructor even after Import also resolves its module. *)
+let constructors () =
+  let open Pp in
+  let row (data,((ind,j) as ctor)) =
+    let _,mip = Global.lookup_inductive ind in
+    let avoid = Id.Set.singleton mip.Declarations.mind_consnames.(j-1) in
+    let q = Nametab.shortest_qualid_of_global avoid (GlobRef.ConstructRef ctor) in
+    let stored = match Structures.Structure.find data with
+      | exception Not_found -> []
+      | r -> List.filter_map (fun p ->
+          if p.proj_true then Some (Name.print p.proj_name) else None) r.projections in
+    str "Constructor " ++ Libnames.pr_qualid q ++ str " ( " ++
+      prlist_with_sep (fun () -> str "; ") Fun.id stored ++ str " )" in
+  let rows = List.map row (Indmap.bindings !Structure_literal.branch_map) in
+  Feedback.msg_notice (prlist_with_sep fnl Fun.id rows)

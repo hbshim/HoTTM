@@ -16,7 +16,7 @@ let name_of_declaration decls =
    including the difference between braces and brackets. Preserve each
    constructor field's own arguments and the arguments of functional fields. *)
 let register_structure ind =
-  let mib, _ = Inductive.lookup_mind_specif (Global.env ()) ind in
+  let mib, mip = Inductive.lookup_mind_specif (Global.env ()) ind in
   let statuses gr = Impargs.select_stronger_impargs (Impargs.implicits_of_global gr) in
   let binding status = Name.Anonymous, Impargs.binding_kind_of_status status in
   let count = mib.mind_nparams in
@@ -25,7 +25,7 @@ let register_structure ind =
   let set_prefix gr prefix =
     let rest = CList.skipn_at_best (List.length prefix) (statuses gr) in
     Impargs.set_implicits (Lib.sections_are_opened ()) gr [prefix @ List.map binding rest] in
-  set_prefix (GlobRef.ConstructRef (ind, 1)) parameters;
+  Array.iteri (fun k _ -> set_prefix (GlobRef.ConstructRef (ind,k+1)) parameters) mip.Declarations.mind_consnames;
   match Structures.Structure.find ind with
   | exception Not_found -> () (* Named constructor binders have no projections. *)
   | record ->
@@ -44,7 +44,10 @@ let structure_object = Libobject.(declare_object (local_object
 let classify decls =
   Vernacextend.VtSideff ([(name_of_declaration decls).CAst.v], Vernacextend.VtNow)
 
-let declare atts decls =
+let declare atts declarations =
+  let decls,groups = List.split declarations in
+  let groups = List.concat groups in
+  let plans = ref Id.Map.empty and companions = ref Id.Map.empty in
   let name = name_of_declaration decls in
   let loc = name.CAst.loc in
   (* The kernel module path ignores sections. A file of the same name is
@@ -73,36 +76,96 @@ let declare atts decls =
         | other -> other in
       let atts = entry.v.attrs in
       let cmd = match expr with
+        | VernacSynPure (VernacInductive (k,ds)) when groups <> [] && Option.is_empty fixed ->
+          Vernactypes.vtnoproof (fun () ->
+            plans := Constructor_branch.declare_joint ~atts ~companions k ds groups)
         | VernacSynPure (VernacInductive (k,ds)) when not (Id.Set.is_empty !aliases && Id.Map.is_empty !origins) ->
           Vernactypes.vtnoproof (fun () ->
             Structure_inheritance.declare_flat ~atts k ds !aliases)
         | _ -> Vernacentries.translate_vernac ?loc ~atts expr in
       let state, () =
-        try Vernactypes.run cmd state
+        try
+          (match expr with
+           | VernacSynPure (VernacInductive (_,[((_,_,_,Constructors _),_)])) ->
+             CWarnings.with_warn "+ambiguous-paths,+uniform-inheritance" (Vernactypes.run cmd) state
+           | _ -> Vernactypes.run cmd state)
         with Pretype_errors.PretypeError (env,sigma,error) as exn ->
           let _,info = Exninfo.capture exn in
           Structure_inheritance.explain_dependencies !origins (env,sigma,error) info in
       after !origins;
       state
   in
-  let prepare ?fixed in_owner decls =
+  let rec prepare ?fixed in_owner decls =
     let name = name_of_declaration decls in
     let reference = Libnames.qualid_of_ident name.CAst.v in
+    let branches = match decls with
+      | [((_,_,_,Constructors cs),_)] -> List.map snd cs
+      | _ -> [] in
+    let owner = ref None in
     let fields () = stage ?fixed ~attrs:atts (inductive decls) ~after:(fun origins ->
-      Lib.add_leaf (structure_object (Globnames.destIndRef (Nametab.locate reference)));
-      Derive_inductive_predicates.derive ~origins ~structure:Structure_literal.Prod Predicate reference) in
-    if in_owner then fields ()
+      let ind = Globnames.destIndRef (Nametab.locate reference) in
+      owner := Some ind;
+      Lib.add_leaf (structure_object ind);
+      let _,mip = Global.lookup_inductive ind in
+      if branches <> [] then begin
+        if Lib.sections_are_opened () && (mip.Declarations.mind_nrealargs > 0 || groups <> []) then
+          CErrors.user_err ?loc (Pp.str "Declare indexed or joint alternatives outside the section to generate constructor modules.");
+        Structure_literal.register Structure_literal.Prod ind
+      end;
+      (* Only the single constructor has an unambiguous legacy predicate. *)
+      if branches = [] || (match mip.Declarations.mind_consnrealargs with [|n|] -> n>0 | _ -> false) then
+        Derive_inductive_predicates.derive ~origins ~structure:Structure_literal.Prod Predicate reference) in
+    let contents () =
+      let main = fields () in
+      let branch k (c,syntax) state =
+        let after _ =
+          let declare = Constructor_branch.declare_branch ~syntax ?plan:(Id.Map.find_opt c.CAst.v !plans)
+            ~register:(fun data -> Lib.add_leaf (structure_object data)) in
+          CWarnings.with_warn "+ambiguous-paths,+uniform-inheritance" declare (Option.get !owner,k+1) in
+        let enter = stage ~after (VernacSynterp (VernacDefineModule (None,c,[],Declaremods.Check [],[]))) in
+        let state = enter state in
+        let state = match Id.Map.find_opt c.v !companions with
+          | None -> state
+          | Some (id,true,_) ->
+            Feedback.msg_warning Pp.(str "Skipping conflicting fixed-parent structure " ++ Id.print id);
+            state
+          | Some (_,false,build) ->
+            let fixed,d = build () in
+            prepare ~fixed false [d] state in
+        let leave = stage (VernacSynterp (VernacEndSegment c)) in
+        let export = stage (VernacSynterp (VernacImport ((Lib.Export,
+          Some {negative=false; import_cats=[CAst.make "coercions"]}),
+          [Libnames.qualid_of_ident c.CAst.v,ImportAll]))) in
+        state |> leave |> export in
+      let stages = if Lib.sections_are_opened () then begin
+          if List.length branches > 1 then CErrors.user_err ?loc
+            (Pp.str "Constructor namespaces require a module outside the section. Bind the parameters on Prod Inductive.");
+          []
+        end else List.mapi branch branches in
+      fun state -> List.fold_left (fun st run -> run st) (main state) stages in
+    if in_owner then contents ()
     else
       let begin_owner = stage (VernacSynterp (VernacDefineModule (None, name, [], Declaremods.Check [], []))) in
-      let fields = fields () in
-      let end_owner = stage (VernacSynterp (VernacEndSegment name)) in
-      let export cats filter =
-        stage (VernacSynterp (VernacImport ((Lib.Export, cats), [reference, filter]))) in
-      let short_type = export None (ImportNames [reference, false]) in
-      let coercions = export (Some { negative = false; import_cats = [CAst.make "coercions"] }) ImportAll in
-      fun state -> state |> begin_owner |> fields |> end_owner |> short_type |> coercions
+      let fields = contents () in
+      let finish () =
+        let end_owner = stage (VernacSynterp (VernacEndSegment name)) in
+        let export cats filter =
+          stage (VernacSynterp (VernacImport ((Lib.Export, cats), [reference, filter]))) in
+        let short_type = export None (ImportNames [reference, false]) in
+        let coercions = export (Some { negative = false; import_cats = [CAst.make "coercions"] }) ImportAll in
+        fun state -> state |> end_owner |> short_type |> coercions in
+      if branches=[] then
+        let finish = finish () in
+        fun state -> state |> begin_owner |> fields |> finish
+      else fun state ->
+        let state = state |> begin_owner |> fields in
+        finish () state
   in
-  let declare_structure = prepare in_owner decls in
+  (* Branch-local fixed parents depend on the resolved record inventory.
+     Stage their enclosing End commands only once those modules exist. *)
+  let dynamic = match decls with [((_,_,_,Constructors (_::_)),_)] -> true | _ -> false in
+  let declare_structure = if dynamic then (fun state -> prepare in_owner decls state)
+                          else prepare in_owner decls in
   let outer = Vernacstate.Synterp.freeze () in
   let open Vernactypes in
   typed_vernac { ignore_state with proof = Proof.Reject; prog = Prog.Read } (fun st ->
@@ -116,7 +179,9 @@ let declare atts decls =
     let final_syntax = ref outer in
     Fun.protect ~finally:(fun () -> Vernacstate.Synterp.unfreeze !final_syntax) (fun () ->
       companion := None;
+      plans := Id.Map.empty; companions := Id.Map.empty;
       let state = declare_structure state in
+      if dynamic then final_syntax := Vernacstate.Synterp.freeze ();
       let candidate = !companion in
       companion := None;
       match candidate with
@@ -137,7 +202,7 @@ let declare atts decls =
     no_state)
 
 let inductive_or_record_definition = Inherited_fields.definition
-let print_inductive decls = Ppvernac.pr_vernac_expr (inductive decls)
+let print_inductive decls = Pp.str ("Inductive " ^ String.concat " with " (List.map snd decls))
 }
 
 VERNAC ARGUMENT EXTEND prod_inductive PRINTED BY { print_inductive }
@@ -146,5 +211,5 @@ END
 
 VERNAC COMMAND EXTEND ProdInductive STATE CUSTOM
 | #[ atts = Attributes.raw_attributes; ] [ "Prod" prod_inductive(decls) ]
-  => { classify decls } -> { declare atts decls }
+  => { classify (List.map (fun ((d,_),_) -> d) decls) } -> { declare atts (List.map fst decls) }
 END

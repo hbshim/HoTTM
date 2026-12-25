@@ -14,13 +14,12 @@ Definition universal_factorization {C D : Category} (G : Functor D C) {x : C} {r
   is_contractible (∑ f : QuiverH.Hom D r d, Category.compose C (QuiverMorphism.map1 G f) u = v) :=
   contractible_fiber (equiv_sigma_isequiv _ _ (_, h d)) v.
 
-Prod Inductive Adjunction {C D : Category} (F : Functor C D) (G : Functor D C) := {
+Prod Inductive Adjunction {C D : Category} (F : Functor C D) (G : Functor D C) :=
   transpose : ∏ (x : C) (y : D), QuiverH.Hom D (QuiverMorphism.map0 F x) y ≃ QuiverH.Hom C x (QuiverMorphism.map0 G y);
   natural_in_source {w x : C} {y : D} (f : QuiverH.Hom C w x) (g : QuiverH.Hom D (QuiverMorphism.map0 F x) y) :
     transpose w y (Category.compose D g (QuiverMorphism.map1 F f)) = Category.compose C (transpose x y g) f;
   natural_in_target {x : C} {y z : D} (g : QuiverH.Hom D (QuiverMorphism.map0 F x) y) (h : QuiverH.Hom D y z) :
-    transpose x z (Category.compose D h g) = Category.compose C (QuiverMorphism.map1 G h) (transpose x y g)
-}.
+    transpose x z (Category.compose D h g) = Category.compose C (QuiverMorphism.map1 G h) (transpose x y g).
 
 Section UnitAndCounit.
   Context {C D : Category} {F : Functor C D} {G : Functor D C} (a : Adjunction F G).

@@ -9,11 +9,10 @@ Definition is_monomorphism {C : Category} {x y : C} (m : QuiverH.Hom C x y) :=
 Definition is_epimorphism {C : Category} {x y : C} (e : QuiverH.Hom C x y) :=
   @is_monomorphism (opposite_category C) y x e.
 
-Prod Inductive ZeroObject (C : Category) := {
+Prod Inductive ZeroObject (C : Category) :=
   obj : C;
   initial : is_initial C obj;
-  terminal : is_terminal C obj
-}.
+  terminal : is_terminal C obj.
 
 Section ZeroArrows.
   Context {C : Category} (z : ZeroObject C).
@@ -35,13 +34,12 @@ Section ZeroArrows.
   Defined.
 End ZeroArrows.
 
-Prod Inductive Equalizer {C : Category} {x y : C} (f g : QuiverH.Hom C x y) := {
+Prod Inductive Equalizer {C : Category} {x y : C} (f g : QuiverH.Hom C x y) :=
   obj : C;
   arrow : QuiverH.Hom C obj x;
   commutes : Category.compose C f arrow = Category.compose C g arrow;
   universal : ∏ (w : C) (h : QuiverH.Hom C w x), Category.compose C f h = Category.compose C g h →
-    is_contractible (∑ u : QuiverH.Hom C w obj, Category.compose C arrow u = h)
-}.
+    is_contractible (∑ u : QuiverH.Hom C w obj, Category.compose C arrow u = h).
 
 Theorem equalizer_monic {C : Category} {x y : C} {f g : QuiverH.Hom C x y} (e : Equalizer f g) :
   is_monomorphism (Equalizer.arrow e).

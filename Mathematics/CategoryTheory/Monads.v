@@ -4,7 +4,7 @@
 From HoTTM.Mathematics.CategoryTheory Require Export Adjunctions.
 From HoTTM.Mathematics Require Import DependentSums.
 
-Prod Inductive Monad (C : Category) := {
+Prod Inductive Monad (C : Category) :=
   functor : Functor C C;
   unit : NaturalTransformation (Functoriality.identity C) functor;
   multiplication : NaturalTransformation (Functoriality.compose functor functor) functor;
@@ -14,8 +14,7 @@ Prod Inductive Monad (C : Category) := {
     (QuiverMorphism.map1 functor (NaturalTransformation.component unit x)) = Category.identity C (QuiverMorphism.map0 functor x);
   assoc : ∏ x, Category.compose C (NaturalTransformation.component multiplication x)
     (NaturalTransformation.component multiplication (QuiverMorphism.map0 functor x)) =
-    Category.compose C (NaturalTransformation.component multiplication x) (QuiverMorphism.map1 functor (NaturalTransformation.component multiplication x))
-}.
+    Category.compose C (NaturalTransformation.component multiplication x) (QuiverMorphism.map1 functor (NaturalTransformation.component multiplication x)).
 
 Section MonadOfAnAdjunction.
   Context {C D : Category} {F : Functor C D} {G : Functor D C} (a : Adjunction F G).
@@ -110,13 +109,12 @@ Section Construction.
 End Construction.
 End Kleisli.
 
-Prod Inductive MonadAlgebra {C : Category} (M : Monad C) := {
+Prod Inductive MonadAlgebra {C : Category} (M : Monad C) :=
   carrier : C;
   action : QuiverH.Hom C (QuiverMorphism.map0 (Monad.functor M) carrier) carrier;
   unit : Category.compose C action (NaturalTransformation.component (Monad.unit M) carrier) = Category.identity C carrier;
   assoc : Category.compose C action (NaturalTransformation.component (Monad.multiplication M) carrier) =
-          Category.compose C action (QuiverMorphism.map1 (Monad.functor M) action)
-}.
+          Category.compose C action (QuiverMorphism.map1 (Monad.functor M) action).
 
 Section Algebras.
   Context {C : Category} (M : Monad C).

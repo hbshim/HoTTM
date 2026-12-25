@@ -6,12 +6,11 @@ From HoTTM.Foundation Require Export RelationalComposition.
 
 Definition has_hom_sets (C : Category) := ∏ x y : C, is_set (QuiverH.Hom C x y).
 
-Prod Inductive Isomorphism (C : Category) (x y : C) := {
+Prod Inductive Isomorphism (C : Category) (x y : C) :=
   map : QuiverH.Hom C x y;
   inverse : QuiverH.Hom C y x;
   left_inverse : Category.compose C inverse map = Category.identity C x;
-  right_inverse : Category.compose C map inverse = Category.identity C y
-}.
+  right_inverse : Category.compose C map inverse = Category.identity C y.
 
 Section Isomorphisms.
   Context {C : Category}.
@@ -173,11 +172,10 @@ Definition essentially_surjective {C D : Category} (F : Functor C D) :=
 (** A fully faithful functor with specified representatives determines a
     quasi-inverse by conjugating arrows by their comparison isomorphisms.
     The truncated essential-surjectivity statement alone supplies no choices. *)
-Prod Inductive CategoryEquivalence (C D : Category) := {
+Prod Inductive CategoryEquivalence (C D : Category) :=
   functor : Functor C D;
   hom_equivalence : fully_faithful functor;
-  representative : ∏ y : D, ∑ x : C, Isomorphism D (QuiverMorphism.map0 functor x) y
-}.
+  representative : ∏ y : D, ∑ x : C, Isomorphism D (QuiverMorphism.map0 functor x) y.
 
 Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEquivalence C D) :
   essentially_surjective (CategoryEquivalence.functor e) := λ y ↦ ptr (CategoryEquivalence.representative e y).
@@ -186,10 +184,9 @@ Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEqui
 Definition is_terminal (C : Category) (t : C) := ∏ x : C, is_contractible (QuiverH.Hom C x t).
 Definition is_initial (C : Category) (i : C) := is_terminal (opposite_category C) i.
 
-Prod Inductive TerminalObject (C : Category) := {
+Prod Inductive TerminalObject (C : Category) :=
   obj : C;
-  witness : is_terminal C obj
-}.
+  witness : is_terminal C obj.
 
 Definition terminal_isomorphism {C : Category} {s t : C} (hs : is_terminal C s) (ht : is_terminal C t) :
   Isomorphism C s t :=

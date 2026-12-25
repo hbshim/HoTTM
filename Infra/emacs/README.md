@@ -52,9 +52,11 @@ The finder recognizes balanced parentheses and the whole argument of a small set
 
 ## Inherited fields
 
-Use `C-u M-x hottm-pg-insert-structure` in the unprocessed part of a `Prod Inductive`. After a parent field name such as `quiver`, select a registered record and the command inserts `{| Obj; Hom |} :> QuiverH`. Add any required parameters. If you already have `:> QuiverH`, put point immediately before it to insert just the list. Without a prefix the command still constructs a literal.
+For alternatives, `M-x hottm-pg-insert-structure` reads the active prover’s `Print Prod Constructors.` inventory. Choose `Walk.step` to insert the constructor literal, or `Walk.step.Data` to construct its record of arguments with qualified field names. A nullary choice inserts `Ticket.none.literal` without a field block. `Print Structure Walk.step.` describes its stored arguments and reconstructed parents. Name completion exposes the checked projections, predicates, completions, admissibilities and transport functions. [Constructor examples](../../docs/ProdInductive.md#alternatives-and-indexed-families)
 
-Inside `quiver {| Vertex ::= Obj |} :> QuiverH`, the same prefix command appends `Hom`. It keeps existing entries, comments and renames in place. A complete list is left alone. An unknown or repeated source stops insertion. Use a closed list and a named parent already known to the running prover. The editor reads the public labels of the parent and leaves the application and any field-level `where` clause to Rocq.
+Use `C-u M-x hottm-pg-insert-structure` in the unprocessed part of a `Prod Inductive`. After a parent field name such as `quiver`, select a registered record and the command inserts `(Obj; Hom) :> QuiverH`. Add any required parameters. If you already have `:> QuiverH`, put point immediately before it to insert just the list. Without a prefix the command still constructs a literal.
+
+Inside `quiver (Vertex ::= Obj;) :> QuiverH`, the same prefix command appends `Hom`. It keeps existing entries, comments and renames in place. A complete list is left alone. An unknown or repeated source stops insertion. Use a closed list and a named parent already known to the running prover. The editor reads the public labels of the parent and leaves the application and any field-level `where` clause to Rocq.
 
 Inside the list, explicit completion at point or `M-x hottm-pg-insert-name` offers the inherited names still available. For example, after `edge := H` selecting `Hom` leaves `edge := Hom`. The [field naming guide](../../docs/derive-predicates.md#naming-and-finding-inherited-fields) explains local aliases, public renames and the `Print Structure` query.
 

@@ -4,10 +4,9 @@ From HoTTM.Foundation Require Export EqualityCube.
 (* HProp *)
 (*********)
 
-Prod Inductive HProp := {
+Prod Inductive HProp :=
   carrier :> Type;
-  witness : ∏ (x y : carrier), x = y
-}.
+  witness : ∏ (x y : carrier), x = y.
 Notation is_prop := HProp.pred.
 Export HProp (HProp_rect, HProp_rec, HProp_ind, HProp_sind).
 

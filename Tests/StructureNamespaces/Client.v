@@ -172,7 +172,7 @@ End SameLabel.
 
 Section SectionBoundary.
   Context (A : Type).
-  Fail Prod Inductive InsideSection := { field : A }.
+  Fail Prod Inductive InsideSection := field : A.
   Fail Check InsideSection.field.
   Example use_in_section (s : PointedRelation A) : A := PointedRelation.point s.
 End SectionBoundary.

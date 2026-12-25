@@ -92,11 +92,10 @@ Definition closed_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
   ∏ V, closed T V → closed S (direct_image f V).
 
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Homeomorphism {X Y : Type} (T : Topology X) (S : Topology Y) := {
+Prod Inductive Homeomorphism {X Y : Type} (T : Topology X) (S : Topology Y) :=
   homeo_equiv : X ≃ Y;
   homeo_continuous : continuous T S (Equiv.map homeo_equiv);
-  homeo_inverse_continuous : continuous S T (Equiv.inverse homeo_equiv)
-}.
+  homeo_inverse_continuous : continuous S T (Equiv.inverse homeo_equiv).
 Export Homeomorphism (Homeomorphism(..), homeo_equiv_pred, homeo_continuous_pred).
 Notation homeo_equiv := Homeomorphism.homeo_equiv (only parsing).
 Notation homeo_continuous := Homeomorphism.homeo_continuous (only parsing).

@@ -29,10 +29,9 @@ Definition interval_quiver : QuiverM@{Set Set} :=
 Example interval_dom : @QuiverM.dom interval_quiver One.pt = Two.zero := refl _.
 Example interval_cod : @QuiverM.cod interval_quiver One.pt = Two.one := refl _.
 
-Higher Inductive WitnessPaths (A : Type) (R : EndoRelation A) := {
-  { obj : A → WitnessPaths A R };
-  mor : ∀ r : EndoRelatedPair R, obj (EndoRelatedPair.dom r) = obj (EndoRelatedPair.cod r) :> WitnessPaths A R;
-}.
+Higher Inductive WitnessPaths (A : Type) (R : EndoRelation A) :=
+  obj : A → WitnessPaths A R;
+  mor : ∀ r : EndoRelatedPair R, obj (EndoRelatedPair.dom r) = obj (EndoRelatedPair.cod r) :> WitnessPaths A R.
 
 Section CheckGeneratedQuiver.
   Context (A : Type) (R : EndoRelation A) (B : Type) (f : A → B) (d : ∏ r : EndoRelatedPair R, f (EndoRelatedPair.dom r) = f (EndoRelatedPair.cod r)).

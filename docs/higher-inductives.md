@@ -1,12 +1,12 @@
 # Higher inductives, truncations, and quotients
 
-For the command and the mathematical library together, use the following import.
+For the graph command and the foundation, use the following import.
 
 ```coq
 From HoTTM Require Import Foundation.
 ```
 
-The same import supplies quiver elimination, the HIT declaration and preview commands, standard presentations, truncations and quotients. Write `Circle.base` and `Circle.loop` for the circle constructors. [Foundational order](../Foundation/Dependencies.md) · [Worked examples](../Tests/Integration/HigherInductives.v)
+For faces, iterated attachments, recursive loops and indexed transport, use `From HoTTM.Mathematics Require Import HigherCells.` instead. It exports the foundation. The foundation supplies quiver elimination, the HIT declaration and preview commands, standard presentations, truncations and quotients. Write `Circle.base` and `Circle.loop` for the circle constructors. [Foundational order](../Foundation/Dependencies.md) · [Worked examples](../Tests/Integration/HigherInductives.v)
 
 A quiver, its realization and the mapping property of that realization play different mathematical roles. [Mathematical terminology](HoTTM-manual.md#quivers-and-realizations)
 
@@ -61,35 +61,137 @@ The primitive `FreeEqGrpd.mor` realizes an arrow of any quiver. A circle loop is
 With `#[qualified] Higher Inductive`, the carrier names the generated module. The carrier is exported and the constructors and rules are addressed through the module, for example `Coequalizer.incl`, `Coequalizer.cocone` and `Coequalizer.rec_beta_cocone`. The attribute also applies to `Higher Inductive?` previews. [Standard declarations](../Foundation/BasicHigherInductiveTypes.v)
 
 ```coq
-Higher Inductive ParallelArcs (A : Type) := {
-  {| start : ParallelArcs A | finish : ParallelArcs A |};
-  arc : A → start = finish :> ParallelArcs A;
-}.
+Higher Inductive ParallelArcs (A : Type) :=
+  | start : ParallelArcs A
+  | finish : ParallelArcs A;
+  arc : A → start = finish :> ParallelArcs A.
 ```
 
 `Higher Inductive?` accepts the same declaration and prints its normalized signature, quiver realization, constructors, three eliminators, computation rules, and the kernel's universe contexts. It restores the incoming environment. In the `ParallelArcs` example the carrier, constructors and rules are available both unqualified and in `ParallelArcs_HIT`.
 
-The fragment consists of one carrier, a nonempty block of external-argument point constructors and one or more path constructors. Each endpoint is a saturated application of a declared point constructor to external terms. Named parameters and telescope binders may occur in subsequent types and arguments. The parser accepts names, qualified names, universes, named applications, dependent products, arrows, parentheses and native equality. External path expressions admit `p⁻¹%_eq`, `(p⁻¹ · q)%_eq` and `(p · q)⁻¹%_eq`. Scope annotations on these expressions also work in the preview. Declare parameters on the HIT at module or file scope. Use `{ p : H }` or `{| p : H |}` for a singleton. A sum block may begin with `{|` or with a brace and a separate first bar. A trailing bar is optional in either sum form.
+The graph fragment consists of one carrier, a nonempty block of external-argument point constructors and one or more path constructors. Each endpoint is a saturated application of a declared point constructor to external terms. Named parameters and telescope binders may occur in subsequent types and arguments. The parser accepts names, qualified names, universes, named applications, dependent products, arrows, parentheses and native equality. External path expressions admit `p⁻¹%_eq`, `(p⁻¹ · q)%_eq` and `(p · q)⁻¹%_eq`. Scope annotations on these expressions also work in the preview. Declare parameters on the HIT at module or file scope. Write `p : H` or `| p : H` for a singleton. A sum begins with a bar and each alternative has its own bar. A semicolon ends the entire sum. Joint fields are separated by semicolons. The final period closes the declaration. Neither a trailing bar nor a trailing semicolon is allowed. Grouping in products, dependent binders and path expressions belongs to the term grammar.
 
 ```coq
-Higher Inductive? PreviewSusp (A : Type) := {
-    {
-    | pole_n : PreviewSusp A
-    | pole_s : PreviewSusp A
-    };
-    meridian : A → pole_n = pole_s;
-  }.
+Higher Inductive? PreviewSusp (A : Type) :=
+  | pole_n : PreviewSusp A
+  | pole_s : PreviewSusp A;
+  meridian : A → pole_n = pole_s.
 ```
 
-For a higher constructor, the optional `:>` names the carrier explicitly. In this example `meridian : A → pole_n = pole_s :> PreviewSusp A;` gives the same normalized signature. An omitted annotation uses the enclosing carrier applied to its parameters in declaration order. An explicit annotation must match that application. Both commands generate the same rules and universes across the two spellings.
+For a higher constructor, the optional `:>` names the carrier explicitly. In this example `meridian : A → pole_n = pole_s :> PreviewSusp A.` gives the same normalized signature. An omitted annotation uses the enclosing carrier applied to its parameters in declaration order. An explicit annotation must match that application. Both commands generate the same rules and universes across the two spellings.
 
 The OCaml grammar handles this syntax locally and passes a typed signature tree to Elpi. Elpi checks binding, arities and the ambient carrier, generates the abstract algebra for Rocq elaboration, and computes the displayed algebra. For a point with telescope Γ, a method gives an element in the motive over that point for each γ in Γ. For a generating arrow from l to r, the method is a lift over the realized morphism with the chosen point methods as endpoints. Both `H_rect` and `H_ind` use `Sig.lift` for this data. A constant motive yields recursion. Rocq elaborates and checks the entire realizing declaration. The safety of the guarded eliminator is shared by all signatures. The translation follows the algebra, displayed-algebra and section interpretation for the supported fragment. [Kaposi and Kovács](https://arxiv.org/abs/1902.00297) · [Reference implementation](https://github.com/akaposi/hiit-signatures)
 
+## Faces and named methods
+
+Open [Walkthrough.v](../Tests/HIT/Walkthrough.v) in Proof General. Use `C-c C-n` to advance one sentence. The first import supplies the usual foundation and the optional face operations.
+
+```rocq
+From HoTTM.Mathematics Require Import HigherCells.
+
+Higher Inductive Family (A : Type) :=
+  pts : A → Family A;
+  u : ∏ a : A, pts a = pts a;
+  v : ∏ a : A, pts a = pts a;
+  tile : ∏ a : A, u a = v a.
+```
+
+Write points, edges and faces in that order. A constructor can bind a telescope of external data. Give all carrier parameters in a point result. Within an endpoint omit those parameters when applying earlier constructors. An edge joins two points, possibly at different arguments. A face compares parallel words built from earlier edges, reflexivity, inversion and concatenation. The checker substitutes the edge arguments and tests conversion of the arguments of matching point constructors under the local telescope. A path between distinct arguments does not make them convertible. The `Fail` example exhibits reversed endpoints. The following `Detour` compares a composite with a correctly reversed edge.
+
+`Higher Inductive?` checks the declaration, prints the generated commands and rolls back. A graph uses the existing graph translation, including for `#[qualified]` and explicit carrier annotations. A declaration with faces supplies `H_rec` and `H_rect` and their constructor rules. Use a named result family for a dependent definition. For example, in the walkthrough the methods are given in an order different from the constructor order.
+
+```rocq
+Higher Definition section : ∏ z : Family A, P z :=
+  tile => w; v => r; pts => b; u => l.
+```
+
+Here `b a` is a point over `pts A a`. The lifts `l a` and `r a` lie over the two loops. The witness `w a` lies in `cell P (tile A a) (l a) (r a)`. The section computes on a point by reflexivity. Its generated `section_beta_tile a` proves
+
+```rocq
+adjusted section (tile A a) (section_beta_u a) (section_beta_v a) = w a
+```
+
+The two edge laws change the endpoints of the actual dependent action to the specified lifts. For an ordinary map `wind : Family A → Circle`, use `corrected` with the two ordinary edge laws. `wind_image_tile a` names this corrected action. Both forms return the supplied witness, even in a type with distinct higher equalities. Give each method once, as a name or an application in the signature grammar. Bind compound proofs separately. Named clauses require a flat declaration. A constructor inside a functor instance can be addressed through its generated module, for example `Copy.Plate_HIT.mark` in [Cells.v](../Tests/HIT/Cells.v).
+
+The implementation realizes the point and edge graph, then attaches a cone for each labeled face. [Disc](../Mathematics/CellAttachment/Disc.v) proves the filling and reading laws. [Cone](../Mathematics/CellAttachment/Cone.v) converts the seams to triangles. [Boundary](../Mathematics/CellAttachment/Boundary.v) recovers the specified cell, and [Words](../Mathematics/CellAttachment/Words.v) compares composite and inverse actions with the public edge computations. These proofs use the graph principles. No individual example needs a realization.
+
+Use inferred universe instances in ordinary mathematics. The generated section keeps the motive and comparison levels separate. Its seam proof shares the instances of the cone data and the reading rule to avoid expanding large convertible terms. In [CellUniverses.v](../Tests/HIT/CellUniverses.v), a smaller motive works directly for elimination and by cumulativity for the face law. A larger motive works for the dependent face law. The ordinary face law ties the target to the parameter level in this example. This interface provides no resizing.
+
+## Iterated attachments
+
+In [the walkthrough](../Tests/HIT/Walkthrough.v), a loop has two specified self-identifications. A third cell compares those identifications.
+
+```rocq
+Higher Inductive Seal :=
+  mark : Seal;
+  line : mark = mark;
+  | near : line = line | far : line = line;
+  filling : near = far.
+Section SealMaps.
+  Context (Y : Type) (y : Y) (p : y = y) (q r : p = p) (h : q = r).
+  Higher Definition send : Seal → Y :=
+    mark => y; line => p; near => q; far => r; filling => h.
+  Definition recovered : send_image_filling = h := send_beta_filling.
+End SealMaps.
+```
+
+For a dependent section, start with the family `P`. A line from `x` to `y` acts on chosen values `u` and `v` in the family `λ p : x = y ↦ Sig.lift P p u v`. Repeat this construction at the next boundary. For instance, over `a b : p = q` with chosen lifts `l` and `r`, the next family is `λ t : p = q ↦ cell P t l r`. A method on `s : a = b` is a lift in that family between the chosen methods on `a` and `b`. [Globular.v](../Tests/HIT/Globular.v) gives two independent methods on this boundary and a separate parameterized example where a fourth cell compares two third cells.
+
+The computation is propositional above the points. Applying a section to a cell gives endpoints determined by that section. To read the method, first change those endpoints by the **particular** computations at the previous dimension. The generated `send_image_filling` does this before comparison with `h`. Replacing a lower comparison by an arbitrary equality with the same endpoints would change the question.
+
+[Uniform](../Mathematics/CellAttachment/Uniform.v) defines a boundary by recursion on its depth. A pair of points has depth zero. Each further pair is taken in the previous equality type. [UniformAction.beta_cell](../Mathematics/CellAttachment/UniformAction.v) reads the chosen method on the cell attached to a boundary of **any** depth. [Batch.beta_cell](../Mathematics/CellAttachment/Batch.v) does this simultaneously for a family of labels. [Alignment](../Mathematics/CellAttachment/Alignment.v) compares the restriction of the new section with the previous section and transports that comparison to the next boundary. The ordinary rule uses the corresponding comparisons for constant families.
+
+The [generator](../Infra/plugin/hit_globular.ml) takes a narrower input. Write constructors in increasing dimension, use only external constructor arguments and give named, saturated parallel sides at each positive level. In dimensions above two the substituted higher boundaries must agree syntactically. The generator recursively elaborates the lower signature, pulls its methods back along the inclusion and attaches all labels of the current dimension together. It has no dimension switch for particular examples. The checked clients go through dimension four. The two-dimensional word calculation remains available for signatures ending at faces. A third cell over `f : (e · e)%_eq = e` would also need a comparison between the two word evaluations after the next inclusion. This case is rejected.
+
+At each attachment, the carrier and method are placed in a common polymorphic universe and type families use a larger level. This lets Rocq compare occurrences of the same cone without unfolding the entire lower construction. It can restrict elimination for a carrier whose universe has already been fixed. No resizing is used.
+
+## Recursive inputs
+
+A recursive loop can inspect both an input and the section value there.
+
+```rocq
+Higher Inductive Wheel :=
+  centre : Wheel;
+  turn : Wheel → centre = centre.
+Section WheelSections.
+  Context (P : Wheel → Type) (b : P centre)
+    (d : ∏ x, P x → Sig.lift P (turn x) b b).
+  Higher Definition read : ∏ x : Wheel, P x :=
+    centre => b; turn => d.
+  Definition at_input x : apd read (turn x) = d x (read x) := read_beta_turn x.
+End WheelSections.
+```
+
+The fibre can have distinct higher equalities. [Recursive.v](../Tests/HIT/Recursive.v) distinguishes two methods into a product of the two-point type and a universe, using the identity and the swap of the two points. One method switches its answer when its recursive input changes. The same file exercises a whole label type of loops `L → Wheel → centre = centre`. In a family indexed by `i`, the label type may be `L i` and the input lies in the same fibre, as in [Polynomial.v](../Tests/HIT/Polynomial.v).
+
+Each approximation adds a bouquet indexed by the labels and the preceding approximation. [Coordinates](../Mathematics/CellAttachment/Coordinates.v) records a section together with its comparison at the centre and the induced petal comparisons. [Descent](../Mathematics/CellAttachment/Descent.v) constructs compatible sections and their computation proofs along the sequence. Its overlap proof uses the comparison constructed there. It requires neither a comparison with a previously chosen cocone nor any stage data from the caller.
+
+Two further shapes use different mathematical arguments. A nullary point with a unary operation and a seam from each successor to its input admits [contraction](../Mathematics/CellAttachment/Tower.v). The successor computes by the inverse of the given seam method. Its seam computation changes that endpoint explicitly. A labeled point with a path between any two inputs admits [propositional truncation](../Mathematics/CellAttachment/Collapse.v). In this case the supplied path method itself implies propositional fibres. For point-only declarations, Rocq supplies polynomial induction, including branches returning a child at a varying index. A branch receives the child function followed by its pointwise induction hypothesis.
+
+These formation rules do not provide general induction for recursive path signatures. Even a single path from the centre to an arbitrary input has a moving endpoint. The bouquet argument requires two fixed endpoints. Two recursive inputs to one loop would need comparisons coordinated over both inputs.
+
+## Indexed transport and substitution
+
+A result sort `I → Type` introduces one index. Within a constructor write every parameter, then the result index. Inside a boundary apply the point constructor just to its label.
+
+```rocq
+Higher Inductive Corridor (I : Type) (s t : I) (r : s = t) : I → Type :=
+  endpt : ∏ i : I, Corridor I s t r i;
+  lane : ∏ e : One, Nat → transport (Corridor I s t r) r (endpt s) = endpt t;
+  join : ∏ (e : One) (k : Nat), lane e k = lane e (Nat.succ k).
+```
+
+The ordinary result has type `∏ i : I, Corridor I s t r i → Y`. A dependent result has type `∏ (i : I) (x : Corridor I s t r i), P i x`. In [Indexed.v](../Tests/HIT/Indexed.v), the general vertex label is `v : V`, its position is `i v` and an incidence `a : E` specifies two vertices and an index path. The lane and face labels may depend on that incidence. For the declaration `Deck`, the family `Deck_HIT.edge_lift I V E i s t r P b a` first carries the source value over the index path, then asks for a lift over the chosen edge. A face clause gives a lift between the two lane methods in that family. The ordinary and dependent computations return the supplied face. Omit transport only when the endpoints already lie in the same fibre.
+
+The [realization](../Mathematics/CellAttachment/Pane.v) retains a path from each vertex position to the requested index. [Indexed](../Mathematics/CellAttachment/Indexed.v) proves the changes of base and recovers edge and face actions using [Compare](../Mathematics/CellAttachment/Compare.v). In the substitution test, pulling back along `h` uses an explicit `ap h r = t` to compare a new path with the old one. Applying that change of base to a face gives the substituted face. The final example uses univalence to show why distinct transport labels on the same endpoints cannot be silently identified.
+
+The indexed face grammar currently takes one vertex family, one two-argument edge family and one two-argument face family comparing lanes at the same incidence. A face between different incidences would need a base comparison and a reindexed boundary. The command rejects that syntax even when a separate proof of the base comparison is available. The fibrewise recursive loop and the point-only polynomial rules are separate cases. Arbitrary recursion across a change of index remains open.
+
 ## Computation and assumptions
 
-`H_rect` eliminates into a dependent family of types. `H_ind` specializes to a Rocq proposition-valued motive. `H_rec` eliminates into an ordinary constant type with path-valued methods. Each has a theorem named `H_<rule>_beta_<constructor>`. For point constructors the proof is reflexivity. For higher constructors the dependent rule uses propositional computation of the quiver and the constant rule translates it through transport in a constant family. The standard interface includes interval, circle, suspension, relation-indexed quiver realization, homotopy coequalizer, and pushout.
+For a graph, `H_rect` eliminates into a dependent family of types. `H_ind` specializes to a Rocq proposition-valued motive. `H_rec` eliminates into an ordinary constant type with path-valued methods. Each has a theorem named `H_<rule>_beta_<constructor>`. For point constructors the proof is reflexivity. For higher constructors the dependent rule uses propositional computation of the quiver and the constant rule translates it through transport in a constant family. The standard interface includes interval, circle, suspension, relation-indexed quiver realization, homotopy coequalizer, and pushout.
 
-There are two primitive assumptions. `FreeEqGrpd.mor` supplies the paths for the generating arrows. `FreeEqGrpd_rect` computes judgmentally on `obj`. Its single propositional computation rule, `FreeEqGrpd_compt1`, gives the dependent action of `rect` on `mor`. The realized type and its point constructor are a private-matching inductive and an ordinary constructor. The transparent eliminator matches to a function from its entire method for realized morphisms before applying that method outside the match. A neutral scrutinee retains the method. Fresh signatures specialize this primitive and add zero axioms. Tests compare neutral terms with distinct morphism methods, check judgmental point reduction, and exercise the prohibition on raw matching and scheme generation. The regressions and kernel audit support this implementation contract. A semantic consistency proof for Rocq's private-inductive encoding is a separate metatheoretic question. [Coq-HoTT PR 1758](https://github.com/HoTT/Coq-HoTT/pull/1758) · [Upstream regressions](https://github.com/HoTT/Coq-HoTT/blob/master/test/bugs/github1758.v) · [Rocq private matching](https://rocq-prover.org/doc/v9.1/refman/language/core/variants.html#private-matching-inductive-types)
+The graph construction uses two primitive assumptions. `FreeEqGrpd.mor` supplies the paths for the generating arrows. `FreeEqGrpd_rect` computes judgmentally on `obj`. Its single propositional computation rule, `FreeEqGrpd_compt1`, gives the dependent action of `rect` on `mor`. The realized type and its point constructor are a private-matching inductive and an ordinary constructor. The transparent eliminator matches to a function from its entire method for realized morphisms before applying that method outside the match. A neutral scrutinee retains the method. Fresh signatures specialize this primitive and add zero axioms. Tests compare neutral terms with distinct morphism methods, check judgmental point reduction, and exercise the prohibition on raw matching and scheme generation. The regressions and kernel audit support this implementation contract. A semantic consistency proof for Rocq's private-inductive encoding is a separate metatheoretic question. [Coq-HoTT PR 1758](https://github.com/HoTT/Coq-HoTT/pull/1758) · [Upstream regressions](https://github.com/HoTT/Coq-HoTT/blob/master/test/bugs/github1758.v) · [Rocq private matching](https://rocq-prover.org/doc/v9.1/refman/language/core/variants.html#private-matching-inductive-types)
 
 The object and generating-arrow types occupy independent universes bounded by that of the realization. Packaging them in `QuiverM@{o a}` takes universe `max(o+1,a+1)`. `FreeEqGrpd@{o a h}` takes this quiver as a parameter and can live at any `h` bounding `o` and `a`, including their maximum. The motive level `m` is independent of `h`. In `FreeEqGrpd_rect@{o a h m u}`, the morphism method uses `Sig.lift@{u}` with `h ≤ u` and `m ≤ u`. The generated label types live at the chosen carrier level. Mathematical constructions can instantiate the carrier at the actual input universe. For example, both truncations send `Type@{u}` to `Type@{u}`. Set truncation uses the large space of small proposition-valued predicates internally. Its two higher auxiliary levels support classification and univalence. It uses no resizing principle. [Universe regressions](../Tests/HIT/Universes.v)
 
@@ -125,7 +227,7 @@ In `EqualitySquare p p' p0 p1`, the arguments are the top, left, right and botto
 
 Run `make -j8 all integration` and `make -j8 check-isolated` in the Nix development environment. The public client compiles as a separate Dune theory. Open `Tests/Integration/HigherInductives.v` in Proof General or use `dune rocq top Tests/Integration/HigherInductives.v` for its ordinary interactive context. Integration also checks signatures, privacy, computation, universes, exact generated assumptions and preview state. For the full printed terms and the independent kernel trust summary, run `python3 Tests/HIT/audit.py --evidence interfaces.txt --kernel-evidence kernel.txt` in the same built environment. [Audit](../Tests/HIT/audit.py)
 
-**TODO** includes recursive higher constructors, higher-dimensional signature translation, broader surface terms, and a general semantics of supported extensions. The ordinary cubical algebra and the derived set-quotient interface are already available for independent mathematical use.
+**TODO** includes recursive constructors with moving boundaries, mixed words in higher dimensions, reindexed faces across incidences and a general semantics of supported extensions. The ordinary cubical algebra and the derived set-quotient interface are already available for independent mathematical use.
 
 **NOTTODO** covers kernel reduction extensions, computational cubical primitives, computational univalence, upstream typeclasses, a Coq-HoTT compilation dependency, a primitive truncation or sethood axiom, and unrestricted elimination on private carriers. These would change the foundation or duplicate mathematics derived here.
 

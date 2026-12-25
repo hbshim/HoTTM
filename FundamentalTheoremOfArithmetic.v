@@ -366,7 +366,7 @@ Definition of_nat_mul (a b : N) : of_nat (a*b) = of_nat a ⊗ of_nat b :=
   (ap of_nat (add_zero (a*b))⁻¹%_eq ·
    ap (difference (a*b+0)) (add_zero (a*0) · mul_zero a)⁻¹%_eq)%_eq.
 
-Prod Inductive CommutativeRing := {
+Prod Inductive CommutativeRing :=
   carrier :> Type;
   carrier_set : is_set carrier;
   zero : carrier;
@@ -381,8 +381,7 @@ Prod Inductive CommutativeRing := {
   mul_comm : ∏ x y, mul x y = mul y x;
   mul_assoc : ∏ x y z, mul (mul x y) z = mul x (mul y z);
   mul_one : ∏ x, mul x one = x;
-  distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z)
-}.
+  distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z).
 Definition integer_ring : CommutativeRing@{Set} :=
   CommutativeRing.Build_CommutativeRing Integer integer_set (of_nat 0) (of_nat 1) integer_add integer_neg integer_mul
     integer_add_comm integer_add_assoc integer_add_zero integer_add_neg
@@ -556,11 +555,10 @@ Definition divides_trans (R : CommutativeRing) (a b c : CommutativeRing.carrier 
 Definition one_unit (R : CommutativeRing) : unit R (CommutativeRing.one R) :=
   divides_refl R (CommutativeRing.one R).
 
-Prod Inductive IntegralDomainStructure (R : CommutativeRing) := {
+Prod Inductive IntegralDomainStructure (R : CommutativeRing) :=
   nontrivial : (CommutativeRing.one R = CommutativeRing.zero R) → Zero;
   cancel : ∏ a, ((a = CommutativeRing.zero R) → Zero) →
-    ∏ x y, CommutativeRing.mul R a x = CommutativeRing.mul R a y → x=y
-}.
+    ∏ x y, CommutativeRing.mul R a x = CommutativeRing.mul R a y → x=y.
 
 Definition abs_zero : ∏ z, absolute z = 0 → z = (of_nat 0).
 Proof.
@@ -782,15 +780,14 @@ Defined.
 Definition divides_multiple (g x t : Integer) (h : g ∣ x) : g ∣ (x ⊗ t).
 Proof. exists (h.1 ⊗ t). exact (ap (λ z ↦ z ⊗ t) h.2 · integer_mul_assoc g h.1 t)%_eq. Defined.
 
-Prod Inductive BezoutGCD (R : CommutativeRing) (a b : CommutativeRing.carrier R) := {
+Prod Inductive BezoutGCD (R : CommutativeRing) (a b : CommutativeRing.carrier R) :=
   gcd : CommutativeRing.carrier R;
   divides_left : divides R gcd a;
   divides_right : divides R gcd b;
   left_coefficient : CommutativeRing.carrier R;
   right_coefficient : CommutativeRing.carrier R;
   identity : gcd = CommutativeRing.add R (CommutativeRing.mul R a left_coefficient)
-                                         (CommutativeRing.mul R b right_coefficient)
-}.
+                                         (CommutativeRing.mul R b right_coefficient).
 
 Local Opaque integer_add integer_mul integer_neg of_nat absolute.
 
@@ -950,20 +947,18 @@ Proof.
     CommutativeRing.mul_assoc R y x _)%_eq.
 Defined.
 
-Prod Inductive Factorization (R : CommutativeRing) (x : CommutativeRing.carrier R) := {
+Prod Inductive Factorization (R : CommutativeRing) (x : CommutativeRing.carrier R) :=
   coefficient : CommutativeRing.carrier R;
   invertible : unit R coefficient;
   factors : Factors (CommutativeRing.carrier R);
   irreducibles : all_factors (irreducible R) factors;
-  evaluates : x = CommutativeRing.mul R coefficient (product R factors)
-}.
+  evaluates : x = CommutativeRing.mul R coefficient (product R factors).
 
-Prod Inductive UniqueFactorizationDomainStructure (R : CommutativeRing) := {
+Prod Inductive UniqueFactorizationDomainStructure (R : CommutativeRing) :=
   domain : IntegralDomainStructure R;
   existence : ∏ x, ((x=CommutativeRing.zero R) → Zero) → PropTrunc (Factorization R x);
   uniqueness : ∏ x, ((x=CommutativeRing.zero R) → Zero) → ∏ f g : Factorization R x,
-    PropTrunc (Matching (associated R) (Factorization.factors f) (Factorization.factors g))
-}.
+    PropTrunc (Matching (associated R) (Factorization.factors f) (Factorization.factors g)).
 
 (** Existence. Search the finite square of possible proper factors. If it
     is empty, multiplicativity of absolute value rules out every splitting

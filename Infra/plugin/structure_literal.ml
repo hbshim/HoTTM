@@ -23,6 +23,23 @@ let register origin ind =
     let owner = match origin with Prod -> prod_owner | Explicit -> explicit_owner in
     Lib.add_leaf (owner ind)
 
+(* Keep the constructor itself, including its one-based position. A record
+   field identifies the domain of a projection, not the result of a literal. *)
+let branch_map = Summary.ref ~name:"hottm-constructor-data" Indmap.empty
+let branch_object = Libobject.(declare_object (superglobal_object
+  "HoTTM constructor data"
+  ~cache:(fun (data,ctor) -> branch_map := Indmap.add data ctor !branch_map)
+  ~subst:(Some (fun (s,(data,(ind,j))) ->
+    Mod_subst.subst_ind s data,(Mod_subst.subst_ind s ind,j)))
+  ~discharge:Option.make))
+
+let register_branch data ctor = Lib.add_leaf (branch_object (data,ctor))
+let branch data = Indmap.find_opt data !branch_map
+let domain (ind,j) =
+  Indmap.fold (fun data (owner,k) acc ->
+    if j=k && Environ.QInd.equal (Global.env ()) ind owner then Some data else acc)
+    !branch_map None
+
 let projection q =
   try
     let c = Nametab.locate_constant q in
@@ -39,6 +56,15 @@ let find_owner path field =
       | GlobRef.IndRef ind when is_owner ind -> Some (Structures.Structure.find ind)
       | _ -> None
     with Not_found -> None in
+  let selected = try
+    let parts = DirPath.repr path in
+    match Nametab.locate (Libnames.make_qualid (DirPath.make (List.tl parts)) (List.hd parts)) with
+    | GlobRef.ConstructRef ctor -> Option.map Structures.Structure.find (domain ctor)
+    | _ -> None
+    with Not_found -> None in
+  match selected with
+  | Some _ as owner -> owner
+  | None ->
   match named (List.hd (DirPath.repr path)) with
   | Some _ as owner -> owner
   | None ->
@@ -137,7 +163,8 @@ let construct loc marker (record : Structures.Structure.t) params stored _ value
           qm_record_field = Some {fieldname; recordname = record.name} } in
         CAst.make ~loc (CHole (Some (GQuestionMark hole)))
   in
-  let path = Nametab.path_of_global (GlobRef.ConstructRef (record.name, 1)) in
+  let selected = Option.default (record.name,1) (branch record.name) in
+  let path = Nametab.path_of_global (GlobRef.ConstructRef selected) in
   let ctor = Libnames.qualid_of_path ?loc:marker.CAst.loc path in
   CAst.make ~loc (CAppExpl ((ctor, None), params @ List.map argument stored))
 
@@ -161,7 +188,11 @@ let () =
     match record.CAst.v with
     | CRecord (((first,_)::_) as fields) ->
       let owner = find_owner (Libnames.qualid_path marker) (Libnames.qualid_basename first) in
-      validate marker (Option.get owner) fields (fun _ fields _ -> CAst.make ~loc (CRecord fields))
+      let r = Option.get owner in
+      let build = match branch r.name with
+        | None -> (fun _ fields _ -> CAst.make ~loc (CRecord fields))
+        | Some _ -> construct loc marker r (List.init r.nparams (fun _ -> CAst.make ~loc (CHole None))) in
+      validate marker r fields build
     | _ -> assert false
   in
   grammar_extend Constr.term (Reuse (Some "0", [Production.make rule action]));

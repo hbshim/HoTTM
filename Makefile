@@ -54,10 +54,14 @@ _all:
 	dune build --root .
 
 _integration:
-	dune build --root . @docs/examples/runtest Tests/StructureNamespaces/FlatParents.vo Tests/StructureNamespaces/Literals.vo
+	dune build --root . @docs/examples/runtest Tests/StructureNamespaces/FlatParents.vo Tests/StructureNamespaces/Literals.vo \
+		Tests/StructureNamespaces/BranchClient.vo Tests/StructureNamespaces/IndexWitness.vo
 	python3 Tests/Integration/check-flat-parents.py
+	python3 Tests/Integration/check-constructor-branches.py
 	dune rocq top --root . Tests/Integration/LivePredicates.v -- -batch -l "$(CURDIR)/Tests/Integration/LivePredicates.v"
 	dune build --root . Infra/Tactics/All.vo Infra/TrocqBridge.vo Foundation/Logic.vo Foundation/Relation.vo Foundation.vo \
+		Tests/HIT/Walkthrough.vo Tests/HIT/Cells.vo Tests/HIT/CellUniverses.vo \
+		Tests/HIT/Globular.vo Tests/HIT/Recursive.vo Tests/HIT/Indexed.vo Tests/HIT/Polynomial.vo Tests/HIT/Clients.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputQuiver.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
 		Tests/Integration/CategoricalAlgebra.vo Tests/Integration/OrdinaryCategoryTheory.vo Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
 		Tests/Integration/FoundationalReduction.vo Tests/Integration/Concatenation.vo Tests/Integration/IdentityAndTruncation.vo \

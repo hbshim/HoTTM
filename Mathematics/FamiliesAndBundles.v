@@ -4,7 +4,7 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export UnivalentFamilies.
 
-Prod Inductive PointedType := { carrier : Type; point : carrier }.
+Prod Inductive PointedType := carrier : Type; point : carrier.
 Export PointedType (PointedType(..)).
 Notation point := PointedType.point (only parsing).
 
@@ -25,10 +25,9 @@ Proof.
   - intros [P h]. exact (refl _).
 Defined.
 
-Prod Inductive Bundle (B : Type) := {
+Prod Inductive Bundle (B : Type) :=
   total : Type;
-  projection : total → B
-}.
+  projection : total → B.
 Export Bundle (Bundle(..)).
 
 (* The constructor case here allows a motive in the maximum of independent
@@ -42,12 +41,11 @@ Proof.
   exact (ap (Build_Bundle B _ ) q).
 Defined.
 
-Prod Inductive PointedBundle (B : Type) (b : B) := {
+Prod Inductive PointedBundle (B : Type) (b : B) :=
   total : Type;
   projection : total → B;
   point : total;
-  point_over : projection point = b
-}.
+  point_over : projection point = b.
 Export PointedBundle (PointedBundle(..)).
 
 Definition forget_bundle_point {B : Type} {b : B} (r : PointedBundle B b) : Bundle B :=

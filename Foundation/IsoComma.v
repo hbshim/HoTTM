@@ -50,21 +50,19 @@ End Diagram.
 
   (** These are precisely the higher comparisons left after the component
       unitors, associators and inverses have been fixed in H and E. *)
-  Prod Inductive UnitAndAssociativityLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) := {
+  Prod Inductive UnitAndAssociativityLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) :=
     left_unit : ∏ (x y : object F U) (f : hom F U x y),
       compatible F U (compose F U (identity F U y) f) f (Category.left_unit H _) (Category.left_unit E _);
     right_unit : ∏ (x y : object F U) (f : hom F U x y),
       compatible F U (compose F U f (identity F U x)) f (Category.right_unit H _) (Category.right_unit E _);
     assoc : ∏ (a b c d : object F U) (h : hom F U c d) (g : hom F U b c) (f : hom F U a b),
-      compatible F U (compose F U (compose F U h g) f) (compose F U h (compose F U g f)) (Category.assoc H _ _ _) (Category.assoc E _ _ _)
-  }.
+      compatible F U (compose F U (compose F U h g) f) (compose F U h (compose F U g f)) (Category.assoc H _ _ _) (Category.assoc E _ _ _).
 
-  Prod Inductive InverseLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) := {
+  Prod Inductive InverseLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) :=
     left_inverse : ∏ (x y : object F U) (f : hom F U x y),
       compatible F U (compose F U (inverse F U f) f) (identity F U x) (Groupoid.left_inverse H _) (Groupoid.left_inverse E _);
     right_inverse : ∏ (x y : object F U) (f : hom F U x y),
-      compatible F U (compose F U f (inverse F U f)) (identity F U y) (Groupoid.right_inverse H _) (Groupoid.right_inverse E _)
-  }.
+      compatible F U (compose F U f (inverse F U f)) (identity F U y) (Groupoid.right_inverse H _) (Groupoid.right_inverse E _).
 
 Section Laws.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).

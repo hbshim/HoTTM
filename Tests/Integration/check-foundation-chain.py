@@ -6,10 +6,10 @@ import subprocess
 import tempfile
 
 
-PREDICATES = """Prod Inductive Triple (A B C : Type) := { seed : A; tag : B; value : C }.
+PREDICATES = """Prod Inductive Triple (A B C : Type) := seed : A; tag : B; value : C.
 Definition extras (A B C : Type) (x : A) (y : B) (z : C) : Triple.seed_pred A B C x := (y,z).
 Definition earlier_fields (A B C : Type) (x : A) (y : B) (z : C) : Triple.pred A B C z := (x,y).
-Prod Inductive Single (A : Type) := { entry : A }.
+Prod Inductive Single (A : Type) := entry : A.
 Derive Completions Single.
 Definition empty_completion (A : Type) (x : A) : entry_completion A x := One.pt.
 """
@@ -39,10 +39,10 @@ QUIVER = """Definition on_quiver {D : QuiverM} (P : FreeEqGrpd D → Type)
   (z : FreeEqGrpd D) : P z.
 Proof. elim z. exact s. exact t. Defined.
 """
-HIT = """Higher Inductive Segment := {
-  {| left_end : Segment | right_end : Segment };
-  segment_edge : left_end = right_end :> Segment;
-}.
+HIT = """Higher Inductive Segment :=
+  | left_end : Segment
+  | right_end : Segment;
+  segment_edge : left_end = right_end :> Segment.
 Example at_left (A : Type) (a b : A) (p : a = b) : Segment_rec A a b p left_end = a := refl _.
 Example at_edge (A : Type) (a b : A) (p : a = b) : ap (Segment_rec A a b p) segment_edge = p :=
   Segment_rec_beta_segment_edge A a b p.

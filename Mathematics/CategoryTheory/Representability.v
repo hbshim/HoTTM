@@ -102,11 +102,10 @@ Definition yoneda_fully_faithful (C : Category) (sets : has_hom_sets C) : fully_
 
 (** A universal element specifies a representing object and the element
     corresponding to its identity. Its images classify elements at every object. *)
-Prod Inductive UniversalElement {C : Category} (F : Functor C set_category) := {
+Prod Inductive UniversalElement {C : Category} (F : Functor C set_category) :=
   obj : C;
   element : TruncatedType.carrier (QuiverMorphism.map0 F obj);
-  witness : ∏ x : C, is_equiv (λ f : QuiverH.Hom C obj x ↦ QuiverMorphism.map1 F f element)
-}.
+  witness : ∏ x : C, is_equiv (λ f : QuiverH.Hom C obj x ↦ QuiverMorphism.map1 F f element).
 
 Definition representation_of_universal_element {C : Category} (sets : has_hom_sets C)
   (F : Functor C set_category) (u : UniversalElement F) :

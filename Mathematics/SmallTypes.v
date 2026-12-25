@@ -4,10 +4,9 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export UnivalentFamilies.
 
-Prod Inductive Small@{i j h | i <= h, j <= h} (X : Type@{j}) := {
+Prod Inductive Small@{i j h | i <= h, j <= h} (X : Type@{j}) :=
   carrier : Type@{i};
-  equiv : Equiv@{i j h} carrier X
-}.
+  equiv : Equiv@{i j h} carrier X.
 Export Small (Small(..)).
 
 Definition small_witness_unique@{i j h +} {X : Type@{j}} (s t : Small@{i j h} X) : s = t.

@@ -3,9 +3,8 @@ From HoTTM.Foundation Require Export NaturalNumber.
 Import Sig.
 
 Prod Inductive ReflexiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x:A), relation x x);
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x:A), relation x x).
 
 Lemma reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (ReflexiveRelation.pred R).
@@ -14,18 +13,16 @@ Proof.
 Defined.
 
 Prod Inductive IrreflexiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (¬ (∑ (x:A), relation x x));
-  }.
+  relation: EndoRelation A;
+  witness: (¬ (∑ (x:A), relation x x)).
 
 Lemma irreflexivity_is_prop {A:Type} (R: EndoRelation A):
   is_prop (IrreflexiveRelation.pred R).
 Proof. exact (HProp.witness (¬ (∑ x:A, R x x))). Defined.
 
 Prod Inductive LeftQuasiReflexiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x:A), (∑ (y:A), relation x y) → relation x x);
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x:A), (∑ (y:A), relation x y) → relation x x).
 
 Lemma left_quasi_reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (LeftQuasiReflexiveRelation.pred R).
@@ -37,9 +34,8 @@ Proof.
 Defined.
 
 Prod Inductive RightQuasiReflexiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (y:A), (∑ (x:A), relation x y) → relation y y);
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (y:A), (∑ (x:A), relation x y) → relation y y).
 
 Lemma right_quasi_reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (RightQuasiReflexiveRelation.pred R).
@@ -52,9 +48,8 @@ Proof.
 Defined.
 
 Prod Inductive QuasiReflexiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x y:A), (relation x y) → (relation x x) × (relation y y));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x y:A), (relation x y) → (relation x x) × (relation y y)).
 
 Lemma quasi_reflexivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (QuasiReflexiveRelation.pred R).
@@ -69,9 +64,8 @@ Proof.
 Defined.
 
 Prod Inductive CoreflexiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x y:A), (relation x y) → (x = y));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x y:A), (relation x y) → (x = y)).
 
 (* Normalize the coreflexivity witness at x. Equality elimination then
    recovers each equality from x to a related element y. *)
@@ -97,9 +91,8 @@ Proof.
 Defined.
 
 Prod Inductive BireflexiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x y:A), (x = y) ↔ (relation x y));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x y:A), (x = y) ↔ (relation x y)).
 
 Lemma bireflexivity_is_prop
   {A:Type} (R: A → A → HProp):
@@ -119,10 +112,9 @@ Proof.
 Defined.
 
 Prod Inductive SymmetricRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x y:A),
-               (relation x y) → (relation y x));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x y:A),
+             (relation x y) → (relation y x)).
 
 Lemma symmetry_is_prop {A:Type} (R: A → A → HProp):
   is_prop (SymmetricRelation.pred R).
@@ -132,10 +124,9 @@ Proof.
 Defined.
 
 Prod Inductive AsymmetricRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x y:A),
-               (relation x y) → ¬ (relation y x));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x y:A),
+             (relation x y) → ¬ (relation y x)).
 
 Lemma asymmetry_is_prop {A:Type} (R: EndoRelation A):
   is_prop (AsymmetricRelation.pred R).
@@ -148,10 +139,9 @@ Proof.
 Defined.
 
 Prod Inductive AntisymmetricRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x y:A),
-               (relation x y) × (relation y x) → (x = y));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x y:A),
+             (relation x y) × (relation y x) → (x = y)).
 
 Lemma antisymmetry_is_prop {A:Type} (R: A → A → HProp):
   is_prop (AntisymmetricRelation.pred R).
@@ -160,10 +150,9 @@ Proof.
 Defined.
 
 Prod Inductive TransitiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x y z:A),
-               (relation x y) → (relation y z) → (relation x z));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x y z:A),
+             (relation x y) → (relation y z) → (relation x z)).
 
 Lemma transitivity_is_prop {A:Type} (R: A → A → HProp):
   is_prop (TransitiveRelation.pred R).
@@ -174,11 +163,10 @@ Proof.
 Defined.
 
 Prod Inductive AntitransitiveRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: (∏ (x z:A),
-               (∑ (y:A), (relation x y) × (relation y z)) →
-               ¬(relation x z));
-  }.
+  relation: EndoRelation A;
+  witness: (∏ (x z:A),
+             (∑ (y:A), (relation x y) × (relation y z)) →
+             ¬(relation x z)).
 
 Lemma antitransitivity_is_prop {A:Type} (R: EndoRelation A):
   is_prop (AntitransitiveRelation.pred R).
@@ -190,10 +178,9 @@ Proof.
 Defined.
 
 Prod Inductive DenseRelation {A:Type} :=
-  { relation: EndoRelation A;
-    witness: ((∏ (x z:A), (relation x z) →
-                             ∑ (y:A), (relation x y) × (relation y z)));
-  }.
+  relation: EndoRelation A;
+  witness: ((∏ (x z:A), (relation x z) →
+                           ∑ (y:A), (relation x y) × (relation y z))).
 
 (* PropTrunc is built from sequential colimits of free equality groupoids,
    which already use Relation. Here the direct proof needs only that each
@@ -211,11 +198,10 @@ Proof.
 Defined.
 
 Prod Inductive EquivalenceRelation {A:Type} :=
-  { relation: EndoRelation A;
-    reflexivity: (ReflexiveRelation.pred relation);
-    symmetry: (SymmetricRelation.pred relation);
-    transitivity: (TransitiveRelation.pred relation)
-  }.
+  relation: EndoRelation A;
+  reflexivity: (ReflexiveRelation.pred relation);
+  symmetry: (SymmetricRelation.pred relation);
+  transitivity: (TransitiveRelation.pred relation).
 
 Lemma equivalence_relation_laws_are_prop {A:Type} (R: A → A → HProp):
   is_prop (EquivalenceRelation.relation_pred R).
@@ -425,10 +411,9 @@ Section IncomparablePairs.
 End IncomparablePairs.
 
 Prod Inductive TransitiveIncomparabilityRelation
-  {A : Type} := {
+  {A : Type} :=
   relation : EndoRelation A;
-  witness : TransitiveRelation.pred (incomparable relation)
-}.
+  witness : TransitiveRelation.pred (incomparable relation).
 
 Lemma transitive_incomparability_is_prop {A : Type} (R : EndoRelation A) :
   is_prop (TransitiveIncomparabilityRelation.pred R).

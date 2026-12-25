@@ -26,7 +26,9 @@ def loadpath():
 def check_kernel(evidence):
     modules = ["HoTTM.Foundation", "HoTTM.HITTests.InputQuiver",
                "HoTTM.HITTests.Elimination", "HoTTM.HITTests.Protection", "HoTTM.Tests.Integration.HigherInductives",
-               "HoTTM.Tests.Integration.FoundationalInterfaces"]
+               "HoTTM.Tests.Integration.FoundationalInterfaces",
+               "HoTTM.HITTests.Globular", "HoTTM.HITTests.Recursive",
+               "HoTTM.HITTests.Indexed", "HoTTM.HITTests.Polynomial", "HoTTM.HITTests.Walkthrough", "HoTTM.HITTests.Clients"]
     command = ["rocq", "check", "-silent", "-o", *loadpath(), *modules]
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if result.returncode or "CONTEXT SUMMARY" not in result.stdout:
@@ -50,6 +52,101 @@ def check_kernel(evidence):
 def without_locations(output):
     # Alternative layouts change only the line numbers attached to source declarations.
     return re.sub(r"Declared in library [^\n]+(?:\n[^\n]*line [^\n]+)?", "", output)
+
+
+# Explicit public APIs, including those reloaded from a different library.
+PRESENTATIONS = {
+    "Walkthrough": {"Family": "pts u v tile", "Detour": "stop onward back agreement",
+                    "Seal": "mark line near far filling", "Wheel": "centre turn",
+                    "Corridor": "endpt lane join"},
+    "Cells": {"Grouped": "elem strand cycle across", "LoopGraph": "dot turn"},
+    "Globular": {"Chamber": "x y p q a b front rear",
+                 "Galaxy": "site ray side back left right summit"},
+    "Recursive": {"Coil": "hub lap", "Rotor": "center twist", "Stair": "zero rise down",
+                  "Hide": "entry blur"},
+    "Indexed": {"Deck": "pt edge face", "Plain": "origin way step"},
+    "Polynomial": {"Tree": "node", "Chain": "stop add", "Each": "zero spin"},
+    "Clients": {"Independent.Twig": "sprout", "Independent.Spur": "centre clockwise reverse face seal"},
+}
+
+
+def check_presentations(directory):
+    declarations = []
+    script = directory / "Presentations.v"
+    source = ["From HoTTM Require Import Foundation."]
+    for module, examples in PRESENTATIONS.items():
+        library = "HoTTM.HITTests." + module
+        source.append(f"Require {library}.")
+        for carrier, fields in examples.items():
+            owner = f"{library}.{carrier}_HIT."
+            short = carrier.split(".")[-1]
+            constructors = fields.split()
+            names = [short, *constructors]
+            for kind in ("rec", "rect"):
+                rule = f"{short}_{kind}"
+                names.extend([rule, *(f"{rule}_beta_{k}" for k in constructors)])
+            declarations.extend(owner + name for name in names)
+    for n, name in enumerate(declarations):
+        source.extend([f"Check @{name}.", f'Redirect "generated{n}" Print Assumptions {name}.'])
+    script.write_text("\n".join(source) + "\n")
+    subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", "-output-directory", str(directory),
+                    *loadpath(), "-l", script], cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    for n, name in enumerate(declarations):
+        assumptions = (directory / f"generated{n}.out").read_text()
+        observed = set(re.findall(r"^([\w.']+)\s*:", assumptions, re.M)) - {"Axioms"}
+        if (observed - {MOR, BETA, "ua", "ua_counit"} or
+                (not observed and "Closed under the global context" not in assumptions)):
+            raise ValueError(f"{name}: unexpected assumptions {observed}\n{assumptions}")
+    print(f"Checked {len(declarations)} reloaded constructors, schemes and computation laws.")
+
+
+def check_shared_arguments(directory):
+    client = Path(__file__).with_name("CheckedArguments.v").resolve()
+    output = subprocess.check_output(
+        ["rocq", "repl", "-q", "-noinit", "-batch", *loadpath(), "-l", str(client)],
+        cwd=directory, text=True, stderr=subprocess.STDOUT)
+    rows = [line for line in output.splitlines() if line.startswith("Checked point ")]
+    expected = [
+        "Checked point Dispatch.putAt [parameters=2, indices=1]; key; payload depends on key; index depends on key",
+        "Checked point Dispatch.emptyAt [parameters=2, indices=1]; key; index depends on key",
+        "Checked point Bundle.entry [parameters=2, indices=0]; key; value depends on key",
+    ]
+    if rows != expected:
+        raise ValueError(f"Unexpected checked point inventories {rows!r}")
+    print("Checked branch predicates, point dependencies, result indices and descent.")
+
+
+def check_boundaries(directory):
+    # Malformed grammar cannot be enclosed in Rocq's Fail command. Each
+    # obsolete declaration is deliberately isolated in its own process.
+    malformed = [
+        "Prod Inductive Old := { key : Type; value : key }.",
+        "Prod Inductive Old := make { key : Type }.",
+        "Prod Inductive Bad := key : Type;.",
+        "Prod Inductive Bad := a : Type | b : Type.",
+        "Prod Inductive Bad := a : Type;; b : Type.",
+        "Higher Inductive Old := { {| x : Old }; p : x = x; }.",
+        "Higher Inductive Old := {| x : Old | y : Old }; p : x = y.",
+        "Higher Inductive Bad := | a : Bad |; p : a = a.",
+        "Higher Inductive Bad := a : Bad | b : Bad; p : a = b.",
+        "Higher Inductive Bad := a : Bad; p : a = a;.",
+        "Higher Inductive Bad := a : Bad;; p : a = a.",
+        "Higher Inductive Bad := | a : Bad | p : a = a.",
+    ]
+    script = directory / "Boundary.v"
+    command = ["rocq", "repl", "-q", "-noinit", "-batch", *loadpath(), "-l", str(script)]
+    prefix = "From HoTTM.Mathematics Require Import HigherCells.\n"
+    script.write_text(prefix + "Prod Inductive Box := key : Type; value : key.\n"
+                      "Higher Inductive Segment := | x : Segment | y : Segment; p : x = y.\n")
+    subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    for source in malformed:
+        script.write_text(prefix + source + "\n")
+        result = subprocess.run(command, cwd=directory, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT)
+        if (not result.returncode or "Error:" not in result.stdout or "Anomaly" in result.stdout
+                or "line 2," not in result.stdout):
+            raise ValueError(f"Expected a local rejection of {source!r}\n{result.stdout}")
+    print(f"Rejected {len(malformed)} malformed declarations at their source.")
 
 def check_path_printing(directory):
     prefix = '''From HoTTM.Foundation Require Import Equality.
@@ -107,9 +204,9 @@ def compare_spellings(directory):
     queries = [f"{cmd} {n}." for n in names for cmd in ("About", "Print", "Print Assumptions")]
     script = directory / "Spelling.v"
     reference = None
-    for block in (f"{{| {fields} }}", f"{{\n    | {fields}\n    | }}"):
+    for block in (f"| {fields}", "| " + fields.replace("\n    ", " ")):
         for annotation in (" :> " + carrier, ""):
-            signature = f"{name} {parameters} := {{\n    {block};\n    {edge}{annotation};\n}}."
+            signature = f"{name} {parameters} :=\n    {block};\n    {edge}{annotation}."
             script.write_text("\n".join(["From HoTTM Require Import Foundation.",
                 "Set Printing Universes.", "Higher Inductive? " + signature, f"Fail Check {name}.",
                 "Higher Inductive " + signature, *queries]) + "\n")
@@ -189,14 +286,14 @@ def inspect(directory, evidence):
     for name in names:
         for suffix, command in [("about", "About"), ("term", "Print"), ("assumptions", "Print Assumptions")]:
             decls.append(f'Redirect "{name}-{suffix}" {command} {name}.')
-    template = 'PreviewProbe := {{ {block}; line : station = station :> PreviewProbe; }}.'
-    for label, block in [("first", "{ station : PreviewProbe }"), ("second", "{| station : PreviewProbe |}")]:
+    template = 'PreviewProbe := {block}; line : station = station :> PreviewProbe.'
+    for label, block in [("first", "station : PreviewProbe"), ("second", "| station : PreviewProbe")]:
         sig = template.format(block=block)
         decls.extend([f'Redirect "{label}-before" Print Universes.',
                       f'Redirect "{label}-preview" Higher Inductive? {sig}',
                       'Fail Check PreviewProbe.', 'Fail Check PreviewProbe_HIT.hit__Obj.',
                       f'Redirect "{label}-after" Print Universes.'])
-    decls.append("Higher Inductive " + template.format(block="{ station : PreviewProbe }"))
+    decls.append("Higher Inductive " + template.format(block="station : PreviewProbe"))
     decls.append("Check PreviewProbe_rect_beta_line.")
     script = directory / "Audit.v"
     script.write_text("\n".join(decls) + "\n")
@@ -243,4 +340,7 @@ if __name__ == "__main__":
         inspect(Path(tmp), args.evidence)
         compare_spellings(Path(tmp))
         check_path_printing(Path(tmp))
+        check_shared_arguments(Path(tmp))
+        check_boundaries(Path(tmp))
+        check_presentations(Path(tmp))
     check_kernel(args.kernel_evidence)

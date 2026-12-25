@@ -61,10 +61,10 @@ Section QuotientProjection.
   Definition every_class_has_a_representative : surjective (@quot _ same_first) := quotient_surjective _.
 End QuotientProjection.
 
-Higher Inductive ParallelArcs (A : Type) := {
-  {| start : ParallelArcs A | finish : ParallelArcs A |};
-  arc : A → start = finish :> ParallelArcs A;
-}.
+Higher Inductive ParallelArcs (A : Type) :=
+  | start : ParallelArcs A
+  | finish : ParallelArcs A;
+  arc : A → start = finish :> ParallelArcs A.
 Section Curves.
   Context (A B : Type) (b c : B) (d : A → b=c).
   Definition curve : ParallelArcs A → B := ParallelArcs_rec B b c d.

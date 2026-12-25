@@ -23,12 +23,11 @@ Defined.
 (* Membership in this powerset has a fixed truth universe. Rechecking cumulative
    variance through the truncated local-cover field is expensive in rocq check. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Topology (X : Type) := {
+Prod Inductive Topology (X : Type) :=
   is_open : Subset X → HProp;
   open_full : is_open full;
   open_meet : ∏ U V, is_open U → is_open V → is_open (U ∩ V);
-  open_local : ∏ U : Subset X, (∏ x, U x → local_member is_open U x) → is_open U
-}.
+  open_local : ∏ U : Subset X, (∏ x, U x → local_member is_open U x) → is_open U.
 Local Set Polymorphic Inductive Cumulativity.
 Export Topology (Topology(..), is_open_pred, open_full_pred, open_meet_pred).
 Notation is_open := Topology.is_open (only parsing).
@@ -40,11 +39,10 @@ Arguments open_full {X} _.
 Arguments open_meet {X} _ {U V} _ _.
 Arguments open_local {X} _ U _.
 
-Prod Inductive TopologicalSpace := {
+Prod Inductive TopologicalSpace :=
   carrier : Type;
   carrier_set : is_set carrier;
-  topology : Topology carrier
-}.
+  topology : Topology carrier.
 Export TopologicalSpace (TopologicalSpace(..)).
 Notation topology := TopologicalSpace.topology (only parsing).
 

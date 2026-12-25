@@ -110,15 +110,13 @@ End QuotientKernel.
 
 (** Comparability of a binary relation. Each disjunction asserts mere
     existence of an alternative. Semiconnexity also admits equality. *)
-Prod Inductive SemiconnexRelation {A : Type} := {
+Prod Inductive SemiconnexRelation {A : Type} :=
   relation : EndoRelation A;
-  witness : ∏ x y : A, PropTrunc (Sum (Sum (relation x y) (relation y x)) (eq x y))
-}.
+  witness : ∏ x y : A, PropTrunc (Sum (Sum (relation x y) (relation y x)) (eq x y)).
 
-Prod Inductive ConnexRelation {A : Type} := {
+Prod Inductive ConnexRelation {A : Type} :=
   relation : EndoRelation A;
-  witness : ∏ x y : A, PropTrunc (Sum (relation x y) (relation y x))
-}.
+  witness : ∏ x y : A, PropTrunc (Sum (relation x y) (relation y x)).
 
 Lemma semiconnexity_is_prop {A : Type} (R : EndoRelation A) : is_prop (SemiconnexRelation.pred R).
 Proof.
@@ -225,10 +223,9 @@ Defined.
 
 (** Positive cotransitivity tests every intermediate point. Negative
     transitivity is the existing transitivity predicate on the complement. *)
-Prod Inductive CotransitiveRelation {A : Type} := {
+Prod Inductive CotransitiveRelation {A : Type} :=
   relation : EndoRelation A;
-  witness : ∏ x y z : A, relation x z → PropTrunc (Sum (relation x y) (relation y z))
-}.
+  witness : ∏ x y z : A, relation x z → PropTrunc (Sum (relation x y) (relation y z)).
 
 Lemma cotransitivity_is_prop {A : Type} (R : EndoRelation A) : is_prop (CotransitiveRelation.pred R).
 Proof.

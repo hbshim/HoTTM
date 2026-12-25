@@ -2,16 +2,18 @@
 DECLARE PLUGIN "HoTTM.hits"
 {
 open Hit_syntax
+let (wit_hit_definition : Hit_cells.clauses CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_definition"
+let hit_definition = Procq.create_generic_entry2 "hit_definition" (Genarg.rawwit wit_hit_definition)
 let ident = Procq.Constr.ident
 let global = Procq.Constr.global
 let id = Names.Id.to_string
 let qualified_attribute = Attributes.bool_attribute ~name:"qualified"
-let (wit_hit_input : signature CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_input"
+let (wit_hit_input : presentation CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_input"
 let hit_input = Procq.create_generic_entry2 "hit_input" (Genarg.rawwit wit_hit_input)
 }
 
 GRAMMAR EXTEND Gram
-  GLOBAL: hit_input;
+  GLOBAL: hit_input hit_definition;
   hit_atom: [[ "("; t = hit_term; ")" -> { t }
     | "Type"; u = OPT [ "@{"; i = ident; "}" -> { id i } ] ->
       { Ref (match u with None -> "Type" | Some i ->
@@ -39,31 +41,51 @@ GRAMMAR EXTEND Gram
     | hit_all; b = hit_binding; ","; t = hit_term -> { let ns,a = b in Pi (ns,a,t) }
     | a = hit_equality; b = OPT [ hit_arrow; t = hit_term -> { t } ] ->
         { match b with None -> a | Some b -> Pi ([],a,b) } ]];
-  hit_point: [[ n = ident; ":"; t = hit_term -> { Point (id n,t) } ]];
-  hit_tail: [[ "}" -> { [] } | "|"; "}" -> { [] }
-    | "|"; p = hit_point; ps = hit_tail -> { p :: ps } ]];
-  hit_points: [[ p = hit_point; ps = hit_tail -> { p :: ps } ]];
-  hit_block: [[ "{|"; ps = hit_points -> { ps }
-    | "{"; "|"; ps = hit_points -> { ps }
-    | "{"; p = hit_point; "}" -> { [p] } ]];
-  hit_path: [[ n = ident; ":"; t = hit_term; a = OPT [ ":>"; a = hit_term -> { a } ]; ";" ->
-    { id n, t, a } ]];
-  hit_input: [[ n = ident; ps = LIST0 hit_paren; ":="; "{";
-    pts = hit_block; ";"; hs = LIST0 hit_path; "}" -> { CAst.make ~loc (make_signature (id n) ps pts hs) } ]];
+  hit_field: [[ n = ident; ":"; t = hit_term; a = OPT [ ":>"; a = hit_term -> { a } ] ->
+    { id n,t,a }
+    | ";" -> { CErrors.user_err ~loc (Pp.str "Missing constructor before ;.") } ]];
+  hit_group: [[ "|"; xs = LIST1 hit_field SEP "|" -> { xs }
+    | x = hit_field; xs = LIST0 [ "|"; f = hit_field -> { f } ] ->
+      { if xs <> [] then CErrors.user_err ~loc
+          (Pp.str "Start an alternative group with | before the first alternative.");
+        [x] }
+    | "{" -> { CErrors.user_err ~loc
+        (Pp.str "Drop declaration braces. Start alternatives with | and separate fields with ;.") }
+    | "{|" -> { CErrors.user_err ~loc
+        (Pp.str "Start alternatives with | and end the group with ; or the final period.") }
+    ]];
+  hit_clause: [[ n = ident; "=>"; t = hit_term -> { id n,CAst.make ~loc t } ]];
+  hit_definition: [[ n = ident; ":"; t = hit_term; ":="; xs = LIST1 hit_clause SEP ";" ->
+      { CAst.make ~loc (id n,t,xs) } ]];
+  hit_input: [[ n = ident; ps = LIST0 hit_paren; sort = OPT [ ":"; t = hit_term -> { t } ];
+    ":="; groups = LIST1 hit_group SEP ";" ->
+    { CAst.make ~loc (id n,ps,sort,groups) } ]];
 END
 
 {
 let () = Genprint.register_vernac_print0 wit_hit_input
-  (fun s -> Genprint.PrinterBasic (fun _ _ -> Pp.str (describe s.CAst.v)))
+  (fun s -> Genprint.PrinterBasic (fun _ _ -> Pp.str (present s.CAst.v)))
 }
 
 VERNAC COMMAND EXTEND HigherInductive STATE CUSTOM
 | #[ qualified = qualified_attribute; ] [ "Higher" "Inductive" hit_input(s) ]
-  => { let n,_,_ = s.CAst.v in Vernacextend.VtSideff ([Names.Id.of_string n], Vernacextend.VtNow) }
-  -> { Hit_declare.run ~preview:false ~qualified:(Option.default false qualified) s }
+  => { let n,_,_,_ = s.CAst.v in Vernacextend.VtSideff ([Names.Id.of_string n], Vernacextend.VtNow) }
+  -> { Hit_cells.run ~preview:false ~qualified:(Option.default false qualified) s }
 END
 
 VERNAC COMMAND EXTEND HigherInductivePreview CLASSIFIED AS QUERY STATE CUSTOM
 | #[ qualified = qualified_attribute; ] [ "Higher" "Inductive" "?" hit_input(s) ]
-  -> { Hit_declare.run ~preview:true ~qualified:(Option.default false qualified) s }
+  -> { Hit_cells.run ~preview:true ~qualified:(Option.default false qualified) s }
+END
+
+{
+let () = Genprint.register_vernac_print0 wit_hit_definition
+  (fun s -> Genprint.PrinterBasic (fun _ _ ->
+    let n,t,ms=s.CAst.v in Pp.str (n ^ " : " ^ show t ^ " := " ^
+      String.concat "; " (List.map (fun (c,v) -> c ^ " => " ^ show v.CAst.v) ms))))
+}
+VERNAC COMMAND EXTEND HigherDefinition STATE CUSTOM
+| [ "Higher" "Definition" hit_definition(s) ]
+  => { let n,_,_ = s.CAst.v in Vernacextend.VtSideff ([Names.Id.of_string n], Vernacextend.VtNow) }
+  -> { Hit_cells.define s }
 END

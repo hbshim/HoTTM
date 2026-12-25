@@ -499,25 +499,22 @@ Section FiniteQuotient.
 End FiniteQuotient.
 
 (** Groups and their homomorphisms. We use left cosets xH throughout. *)
-Prod Inductive Group := {
+Prod Inductive Group :=
   carrier :> Type; carrier_set : is_set carrier;
   identity : carrier; multiply : carrier → carrier → carrier; inverse : carrier → carrier;
   associative : ∏ x y z, multiply (multiply x y) z = multiply x (multiply y z);
   identity_left : ∏ x, multiply identity x=x;
   identity_right : ∏ x, multiply x identity=x;
   inverse_left : ∏ x, multiply (inverse x) x=identity;
-  inverse_right : ∏ x, multiply x (inverse x)=identity
-}.
-Prod Inductive GroupHom (G K : Group) := {
+  inverse_right : ∏ x, multiply x (inverse x)=identity.
+Prod Inductive GroupHom (G K : Group) :=
   map :> G → K;
   preserves_identity : map (Group.identity G)=Group.identity K;
-  preserves_product : ∏ x y, map (Group.multiply G x y)=Group.multiply K (map x) (map y)
-}.
-Prod Inductive Subgroup (G : Group) := {
+  preserves_product : ∏ x y, map (Group.multiply G x y)=Group.multiply K (map x) (map y).
+Prod Inductive Subgroup (G : Group) :=
   member : G → HProp; contains_identity : member (Group.identity G);
   closed_product : ∏ x y, member x → member y → member (Group.multiply G x y);
-  closed_inverse : ∏ x, member x → member (Group.inverse G x)
-}.
+  closed_inverse : ∏ x, member x → member (Group.inverse G x).
 Definition subgroup_carrier {G} (H : Subgroup G) := ∑ x : G, Subgroup.member H x.
 Definition group_is_finite (G : Group) := is_finite (Group.carrier G).
 
@@ -1092,13 +1089,12 @@ Proof.
     intros s h v. exact (bounded_residue_unique m _ _ (fin_bound i) h ((residue_effective m nz _ _).1 (p · v⁻¹)%_eq)).
 Defined.
 
-Prod Inductive RingHom (R S : CommutativeRing) := {
+Prod Inductive RingHom (R S : CommutativeRing) :=
   map :> R → S; preserves_zero : map (CommutativeRing.zero R)=CommutativeRing.zero S;
   preserves_one : map (CommutativeRing.one R)=CommutativeRing.one S;
   preserves_add : ∏ x y, map (CommutativeRing.add R x y)=CommutativeRing.add S (map x) (map y);
   preserves_neg : ∏ x, map (CommutativeRing.neg R x)=CommutativeRing.neg S (map x);
-  preserves_mul : ∏ x y, map (CommutativeRing.mul R x y)=CommutativeRing.mul S (map x) (map y)
-}.
+  preserves_mul : ∏ x y, map (CommutativeRing.mul R x y)=CommutativeRing.mul S (map x) (map y).
 Definition residue_hom m : RingHom integer_ring (residue_ring m) :=
   RingHom.Build_RingHom integer_ring (residue_ring m) (residue m) (refl _) (refl _) (λ _ _ ↦ refl _) (λ _ ↦ refl _) (λ _ _ ↦ refl _).
 Definition ring_power (R : CommutativeRing) (x : R) : ℕ → R :=
@@ -1247,10 +1243,9 @@ Proof.
       ap (λ z ↦ z ⊗ v) c.2⁻¹%_eq)%_eq.
 Defined.
 
-Prod Inductive FieldStructure (R : CommutativeRing) := {
+Prod Inductive FieldStructure (R : CommutativeRing) :=
   nontrivial : unequal (CommutativeRing.one R) (CommutativeRing.zero R);
-  invert_nonzero : ∏ x : R, unequal x (CommutativeRing.zero R) → unit R x
-}.
+  invert_nonzero : ∏ x : R, unequal x (CommutativeRing.zero R) → unit R x.
 Definition prime_residue_field (p : ℕ) (pr : natural_prime p) : FieldStructure (residue_ring p).
 Proof.
   pose (nz := FundamentalTheoremOfArithmetic.greater_one_nonzero pr.1).

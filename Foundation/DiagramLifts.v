@@ -4,7 +4,7 @@ Local Open Scope eq_scope.
 (** A composition over a category assigns a type above each arrow between the
     chosen vertices. Its associator lies over the specified base associator. *)
 Prod Inductive DisplayedComposition
-  (C : Category) {I : Type} (V : I → C) := {
+  (C : Category) {I : Type} (V : I → C) :=
   hom {a b : I} (f : QuiverH.Hom C (V a) (V b)) : Type;
   compose : ∏ {a b c : I} {g : QuiverH.Hom C (V b) (V c)} {f : QuiverH.Hom C (V a) (V b)},
     @hom b c g → @hom a b f → @hom a c (Category.compose C g f);
@@ -12,8 +12,7 @@ Prod Inductive DisplayedComposition
     {g : QuiverH.Hom C (V b) (V c)} {f : QuiverH.Hom C (V a) (V b)}
     (w : @hom c d h) (v : @hom b c g) (u : @hom a b f),
     ProjectionLift.coordinate_type (@hom a d) (Category.assoc C h g f)
-      (compose (compose w v) u) (compose w (compose v u))
-}.
+      (compose (compose w v) u) (compose w (compose v u)).
 
 Module DisplayedCell.
   Section Cells.
@@ -161,7 +160,7 @@ Definition canonical_lift {E G : QuiverH} (F : QuiverMorphism E G) {a b : E} (q 
   @Lift.arrow E G F a b (QuiverMorphism.map1 F q) :=
   {| Fiber.point := q; Fiber.eq := refl (QuiverMorphism.map1 F q) |}.
 
-Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) := {
+Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) :=
   left : ∏ (a b : E) (q : QuiverH.Hom E a b),
     ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E q) · Functor.identity F a =
     Fiber.eq (Lift.compose F (@Lift.inverse E G F a b _ (canonical_lift F q)) (canonical_lift F q)) ·
@@ -169,8 +168,7 @@ Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) := {
   right : ∏ (a b : E) (q : QuiverH.Hom E a b),
     ap (QuiverMorphism.map1 F) (Groupoid.right_inverse E q) · Functor.identity F b =
     Fiber.eq (Lift.compose F (canonical_lift F q) (@Lift.inverse E G F a b _ (canonical_lift F q))) ·
-      Groupoid.right_inverse G (QuiverMorphism.map1 F q)
-}.
+      Groupoid.right_inverse G (QuiverMorphism.map1 F q).
 
 Definition relative_left_inverse {E G : Groupoid} (F : Functor E G) (coh : InverseCoherence F) {a b : E}
   {p : QuiverH.Hom G (QuiverMorphism.map0 F a) (QuiverMorphism.map0 F b)} (u : @Lift.arrow E G F a b p) :

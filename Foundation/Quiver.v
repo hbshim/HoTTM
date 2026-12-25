@@ -23,9 +23,9 @@ Definition relation_composite
 
 Prod Inductive RelatedPair
   {A B:Type} (R: Relation A B): Type :=
-  make { dom: A;
+  make dom: A;
          cod: B;
-         witness: (R dom cod) }.
+         witness: (R dom cod).
 
 (** (x ↦ (f x)) ↦ (x ↦ y ↦ ((f x) = y)) *)
 Definition function_relation {A B : Type} (f : A → B) :=
@@ -37,9 +37,9 @@ Definition FunctionGraph {A B : Type} (f : A → B) :=
 
 Prod Inductive EndoRelatedPair
   {A:Type} (R: EndoRelation A): Type :=
-  make { dom: A;
+  make dom: A;
          cod: A;
-         witness: (R dom cod) }.
+         witness: (R dom cod).
 
 Local Notation "A ≃ B" := (QuasiInvertibleMap A B).
 
@@ -59,19 +59,18 @@ Defined.
 (** * Quivers *)
 
 Prod Inductive QuiverM :=
-  make { Obj:>Type;
+  make Obj:>Type;
          Mor: Type;
          dom: Mor → Obj;
-         cod: Mor → Obj }.
+         cod: Mor → Obj.
 
 Arguments QuiverM.dom {_} _.
 Arguments QuiverM.cod {_} _.
 
 (** An indexed quiver groups arrows by their two endpoints. *)
-Prod Inductive QuiverH := {
+Prod Inductive QuiverH :=
   Obj :> Type;
-  Hom : EndoRelation Obj
-}.
+  Hom : EndoRelation Obj.
 
 Notation Quiver := QuiverH.
 
@@ -146,9 +145,9 @@ Delimit Scope quiver_scope with Quiver.
 
 Module QuiverMorphism.
   Prod Inductive QuiverMorphism (G H : QuiverH) :=
-    { map0 : G → H;
+    map0 : G → H;
       map1 {x y:G} : (QuiverH.Hom G x y) →
-                       (QuiverH.Hom H (map0 x) (map0 y)) }.
+                       (QuiverH.Hom H (map0 x) (map0 y)).
 
   Notation "G → H" := (QuiverMorphism G H) : quiver_scope.
 

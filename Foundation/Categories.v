@@ -8,7 +8,7 @@ Delimit Scope category_scope with cat.
 (** Objects live in o and hom-types in h. The unit and associativity laws
     are specified equalities. Sethood of hom-types and further coherence
     can be required separately when a construction uses them. *)
-Prod Inductive Category := {
+Prod Inductive Category :=
       quiver :> Quiver;
     identity : ∏ (x:Obj), (Hom x x)
                where "'id' x" := (identity x): category_scope;
@@ -18,8 +18,7 @@ Prod Inductive Category := {
    left_unit : ∏ {x y:Obj} (f: Hom x y), ((id y) ∘ f) = f;
   right_unit : ∏ {x y:Obj} (f: Hom x y), (f ∘ (id x)) = f;
        assoc : ∏ {x y z w:Obj} (h: Hom z w) (g : Hom y z) (f : Hom x y),
-                    ((h ∘ g) ∘ f) = (h ∘ (g ∘ f))
-}.
+                    ((h ∘ g) ∘ f) = (h ∘ (g ∘ f)).
 Import Category (Obj, Hom).
 Notation "'id' x" := (Category.identity _ x): category_scope.
 Notation "g '∘' f" := (Category.compose _ g f): category_scope.
@@ -27,30 +26,28 @@ Notation "Hom.left_unit" := Category.left_unit.
 Notation "Hom.right_unit" := Category.right_unit.
 Notation "Hom.assoc" := Category.assoc.
 
-Prod Inductive Groupoid := {
+Prod Inductive Groupoid :=
        category :> Category
          where "'id' x" := (identity x): category_scope
            and "g '∘' f" := (compose g f) : category_scope;
         inverse : ∏ {x y: Obj}, (Hom x y) → (Hom y x)
                   where "f '⁻¹'" := (inverse f): category_scope;
    left_inverse : ∏ {x y: Obj} (f: Hom x y), (f⁻¹ ∘ f) = (id x);
-  right_inverse : ∏ {x y: Obj} (f: Hom x y), (f ∘ f⁻¹) = (id y)
-  }.
+  right_inverse : ∏ {x y: Obj} (f: Hom x y), (f ∘ f⁻¹) = (id y).
 
 Notation "f '⁻¹'" := (Groupoid.inverse _ f): category_scope.
 
 Local Notation map0 := QuiverMorphism.map0.
 Local Notation map1 := QuiverMorphism.map1.
 
-Prod Inductive Functor (C D: Category) := {
+Prod Inductive Functor (C D: Category) :=
   quiver_morphism :> QuiverMorphism C D;
          identity : ∏ (x:C),
                       (map1 (Category.identity C x))
                         = (Category.identity D (map0 x));
           compose : ∏ {x y z:C} (g:Hom C y z) (f:Hom C x y),
                       (map1 (Category.compose C g f))
-                        = (Category.compose D (map1 g) (map1 f))
-}.
+                        = (Category.compose D (map1 g) (map1 f)).
 
 Definition left_inverse_unique (G : Groupoid) {x y : G}
   (f: Hom G x y) (g: Hom G y x)
@@ -77,7 +74,7 @@ Defined.
 
 (** The triangle and pentagon are additional data. Their targets compare
     equality witnesses, so the ordinary category laws do not provide them. *)
-Prod Inductive CategoryCoherence (C : Category) := {
+Prod Inductive CategoryCoherence (C : Category) :=
   triangle : ∏ {x y z : C} (g : Hom C y z) (f : Hom C x y),
     Category.assoc C g (Category.identity C y) f · ap (Category.compose C g) (Category.left_unit C f)
       = ap (λ k ↦ Category.compose C k f) (Category.right_unit C g);
@@ -85,8 +82,7 @@ Prod Inductive CategoryCoherence (C : Category) := {
     (g : Hom C b c) (f : Hom C a b),
     Category.assoc C (Category.compose C k h) g f · Category.assoc C k h (Category.compose C g f)
       = ap (λ t ↦ Category.compose C t f) (Category.assoc C k h g) ·
-          Category.assoc C k (Category.compose C h g) f · ap (Category.compose C k) (Category.assoc C h g f)
-}.
+          Category.assoc C k (Category.compose C h g) f · ap (Category.compose C k) (Category.assoc C h g f).
 
 Module Functoriality.
   Definition identity (C : Category) : Functor C C :=
@@ -142,7 +138,7 @@ Definition induce_functor {B : Type} (C : Category) (u : B → C) : Functor (ind
 
 (** These three comparisons express how the identity and composition
     witnesses of a functor respect the two unitors and the associator. *)
-Prod Inductive FunctorCoherence {C D : Category} (F : Functor C D) := {
+Prod Inductive FunctorCoherence {C D : Category} (F : Functor C D) :=
   left_unit : ∏ {a b : C} (f : Hom C a b),
     ap (map1 F) (Category.left_unit C f) =
     Functor.compose F (Category.identity C b) f ·
@@ -155,8 +151,7 @@ Prod Inductive FunctorCoherence {C D : Category} (F : Functor C D) := {
     Functor.compose F (Category.compose C h g) f ·
     ap (λ t ↦ Category.compose D t (map1 F f)) (Functor.compose F h g) · Category.assoc D _ _ _
     = ap (map1 F) (Category.assoc C h g f) · Functor.compose F h (Category.compose C g f) ·
-      ap (Category.compose D (map1 F h)) (Functor.compose F g f)
-}.
+      ap (Category.compose D (map1 F h)) (Functor.compose F g f).
 
 Definition precomposition (G : Groupoid) {x y z : G} (f : Hom G x y) :
   QuasiInvertibleMap (Hom G y z) (Hom G x z).

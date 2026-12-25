@@ -27,9 +27,10 @@
 
 (ert-deftest hottm-pg-indent-both-layouts ()
   (dolist (expected
-           '("Higher Inductive Interval := {\n    {| i0 : Interval\n     | i1 : Interval };\n    seg : i0 = i1 :> Interval;\n  }.\n"
-             "Higher Inductive Interval := {\n    {\n    | i0 : Interval\n    | i1 : Interval\n    };\n    seg : i0 = i1 :> Interval;\n  }.\n"
-             "Module M.\n  Higher Inductive? Bouquet := {\n      {| p : Bouquet\n       | q : Bouquet };\n      a : p=q;\n      b : q=p;\n    }.\n  Check p.\nEnd M.\n"))
+           '("Higher Inductive Interval :=\n  | i0 : Interval\n  | i1 : Interval;\n  seg : i0 = i1 :> Interval.\n"
+             "Higher Inductive Circle :=\n  base : Circle;\n  loop : base = base.\n"
+             "Module M.\n  Higher Inductive? Bouquet :=\n    | p : Bouquet\n    | q : Bouquet;\n    a : p=q;\n    b : q=p.\n  Check p.\nEnd M.\n"
+             "Prod Inductive Pair :=\n  base : Type;\n  item : base.\n"))
     (let ((text (replace-regexp-in-string "^ +" "" expected)))
       (dotimes (_ 3)
         (setq text (hottm-pg-syntax-test--indent text))
@@ -49,7 +50,7 @@
              "Module M.\nInductive T : Type\n:= | z : T\n| s : T.\nCheck T.\nEnd M.\n"
              "Definition v := {| field :=\nmatch x with\n| zero => y\n| one => z\nend |}.\n"
              "Definition s := {x : A |\nP x}.\nDefinition k := \"line\n| text\".\n"
-             "(* Higher Inductive X := {\n{| foo\n| bar };\n}. *)\n"
+             "(* Higher Inductive X :=\n| foo\n| bar. *)\n"
              "Goal P.\nProof.\nfirst [ assumption\n| match goal with\n| h : P |- _ => exact h\nend ].\nQed.\n"
              "Inductive T :=\n| mk : match x with\n| true => A\n| false => B\nend → T.\n"))
     (let ((stock (let ((hottm-pg-test-syntax nil))
@@ -58,7 +59,7 @@
 
 (ert-deftest hottm-pg-command-type-and-binder-faces ()
   (hottm-pg-syntax-test--buffer
-      "Higher Inductive Alpha := {{ a : Alpha }; p : a=a;}.\nHigher Inductive? Beta := {{ b : Beta }; q : b=b;}.\nCheck Higher. Check HProp. Check Type. Check hPropSuffix. Check my_hProp.\nProd Inductive Struct := { field : Type }.\nDerive Predicates Struct. Trocq Derive Equiv witness.\nUnivalence Lemma gamma : Type.\nCheck (∏ a, ∑ b, ∀ c, HProp)."
+      "Higher Inductive Alpha := a : Alpha; p : a=a.\nHigher Inductive? Beta := b : Beta; q : b=b.\nCheck Higher. Check HProp. Check Type. Check hPropSuffix. Check my_hProp.\nProd Inductive Struct := field : Type.\nDerive Predicates Struct. Trocq Derive Equiv witness.\nUnivalence Lemma gamma : Type.\nCheck (∏ a, ∑ b, ∀ c, HProp)."
     (font-lock-ensure)
     (dolist (entry '(("Higher" 1) ("Higher" 2) ("Inductive" 1) ("Inductive?" 1)
                      ("?" 1) ("Prod" 1) ("Predicates" 1) ("Trocq" 1) ("Univalence" 1)))
@@ -71,7 +72,7 @@
       (should (eq (hottm-pg-syntax-test--face symbol) (hottm-pg-syntax-test--face "∀"))))))
 
 (ert-deftest hottm-pg-overlays-only-declared-names ()
-  (dolist (command '("Definition" "Inductive" "Higher Inductive" "Higher Inductive?"
+  (dolist (command '("Definition" "Inductive" "Higher Inductive" "Higher Definition" "Higher Inductive?"
                      "Theorem" "Lemma" "Corollary" "Proposition" "Record" "Class"
                      "Fixpoint" "Prod Inductive" "#[local] Polymorphic Definition" "Univalence Lemma"))
     (let* ((s (concat command " Alpha' : Type. Check Alpha'.\n"))
@@ -92,7 +93,7 @@
 
 (ert-deftest hottm-pg-comments-strings-and-tactic-positions ()
   (hottm-pg-syntax-test--buffer
-      "(* outer (* Higher Inductive Hidden *) HProp *)\nDefinition text := \"Definition Inside HProp\".\nHigher (* note *) Inductive Real := {{ a : Real }; loop : a=a;}.\nGoal P.\nProof.\n  eq_elim? witness.\n  pathelim witness.\n  try trocq_path witness.\n  exact ua.\nQed.\nCheck ua. Check pathelim.\n"
+      "(* outer (* Higher Inductive Hidden *) HProp *)\nDefinition text := \"Definition Inside HProp\".\nHigher (* note *) Inductive Real := a : Real; loop : a=a.\nGoal P.\nProof.\n  eq_elim? witness.\n  pathelim witness.\n  try trocq_path witness.\n  exact ua.\nQed.\nCheck ua. Check pathelim.\n"
     (font-lock-ensure)
     (should (eq (hottm-pg-syntax-test--face "Hidden") 'font-lock-comment-face))
     (should (eq (hottm-pg-syntax-test--face "HProp") 'font-lock-comment-face))

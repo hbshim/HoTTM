@@ -5,11 +5,10 @@
 From HoTTM.Mathematics Require Export Decidability Propositions.
 From HoTTM.Mathematics Require Import UnivalentFamilies.
 
-Prod Inductive DecidableProp := {
+Prod Inductive DecidableProp :=
   carrier : Type;
   is_prop : ∏ x y : carrier, x = y;
-  decision : decidable carrier
-}.
+  decision : decidable carrier.
 Export DecidableProp (DecidableProp(..)).
 
 Definition true_prop : DecidableProp :=

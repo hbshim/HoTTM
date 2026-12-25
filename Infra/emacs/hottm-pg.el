@@ -1171,18 +1171,20 @@ Use y, n or q for each occurrence.  Save or undo in each visiting buffer."
       (hottm-pg--name-at-point))))
 
 (defun hottm-pg--inheritance-context ()
-  "Return (PARENT BEGIN END) inside a closed field list before :> PARENT."
+  "Return (PARENT BEGIN END) in a parent inventory, skipping term binders."
   (save-excursion
-    (let ((pos (save-excursion (skip-chars-backward " \t\n\r") (point)))
-          (limit (proof-queue-or-locked-end)))
-      (when (looking-at "{|") (forward-char 2))
-      (when-let* ((open (search-backward "{|" limit t))
-                  ((hottm-pg--code-p open))
-                  (beg (+ open 2))
-                  (close (search-forward "|}" nil t))
-                  ((and (<= pos close) (hottm-pg--code-p (- close 2))))
-                  (owner (hottm-pg--parent-at-point)))
-        (list owner beg (- close 2))))))
+    (let ((pos (point)) (limit (proof-queue-or-locked-end)))
+      (when (eq (char-after) ?\() (forward-char))
+      (when-let* ((open (nth 1 (syntax-ppss)))
+                  ((and (>= open limit) (eq (char-after open) ?\()
+                        (hottm-pg--code-p open)))
+                  (close (ignore-errors (scan-sexps open 1)))
+                  ((<= pos close))
+                  (body (hottm-pg--eldoc-text (1+ open) (1- close)))
+                  ((or (string-search ";" body) (string-match-p "::?=" body)
+                       (string-empty-p (string-trim body))))
+                  (owner (progn (goto-char close) (hottm-pg--parent-at-point))))
+        (list owner (1+ open) (1- close))))))
 
 (defun hottm-pg--inherited-fields (session owner)
   "Read the checked inventory and cross-check it against the field rows."
@@ -1190,7 +1192,7 @@ Use y, n or q for each occurrence.  Save or undo in each visiting buffer."
   (let* ((case-fold-search nil)
          (reply (hottm-pg--query session (concat "Print Structure " owner)))
          (rows (hottm-pg--structure-names reply "^Field \\([^[:space:]]+\\)"))
-         (names (and (string-match "^Fields {| \\([^|]+\\) |}$" reply)
+         (names (and (string-match "^Fields ( \\([^)]+\\) )$" reply)
                      (split-string (match-string 1 reply) "; "))))
     (unless (and names (equal names rows)
                  (cl-every (lambda (s) (hottm-pg--name-p s t)) names))
@@ -1233,7 +1235,7 @@ Use y, n or q for each occurrence.  Save or undo in each visiting buffer."
                             ((string-suffix-p ";" text) " ") (t "; "))
                       (string-join missing "; "))))
         (when (hottm-pg--id-char-p (char-before)) (insert " "))
-        (insert "{| " (string-join fields "; ") " |}")
+        (insert "( " (string-join fields "; ") (if (cdr fields) " )" "; )"))
         (cond ((not known) (insert " :> " owner))
               ((looking-at ":>") (insert " ")))))))
 
@@ -1252,12 +1254,51 @@ without replacing renames, or choose a parent and insert both parts."
     (if inherit (hottm-pg--insert-inheritance session)
       (hottm-pg--insert-literal session))))
 
+(defun hottm-pg--constructor-fields (session)
+  "Read branch literals, including nullary constructors, from Rocq."
+  (let ((reply (or (hottm-pg--query session "Print Prod Constructors" t) ""))
+        rows)
+    (dolist (line (split-string reply "\n" t))
+      (when (string-match "\\`Constructor \\([^ ]+\\) ( \\([^)]*\\) )\\'" line)
+        (let ((owner (match-string 1 line))
+              (names (split-string (match-string 2 line) "; " t)))
+          (when (and (hottm-pg--name-p owner)
+                     (cl-every (lambda (s) (hottm-pg--name-p s t)) names))
+            (push (cons owner names) rows)))))
+    (nreverse rows)))
+
+(defun hottm-pg--insert-branch (session branch)
+  "Validate BRANCH as a constructor literal in the current proof."
+  (let* ((marker (concat (car branch) ".literal"))
+         (fields (mapcar (lambda (name) (concat name " := _")) (cdr branch)))
+         (start (current-column)))
+    (hottm-pg--query session
+                     (concat "Check " marker
+                             (when fields (concat " {| " (string-join fields "; ") " |}"))))
+    (atomic-change-group
+      (insert marker)
+      (when fields
+        (insert "\n")
+        (indent-to (+ start 2))
+        (insert "{| " (car fields))
+        (dolist (field (cdr fields))
+          (insert ";\n")
+          (indent-to (+ start 5))
+          (insert field))
+        (insert " |}")))))
+
 (defun hottm-pg--insert-literal (session)
   (let* ((structures (hottm-pg--structures session))
+         (branches (hottm-pg--constructor-fields session))
          ;; A fully qualified name also works when Search Blacklist hides
          ;; its fields.  Rocq validates either choice before insertion.
-         (owner (completing-read "Structure: " structures))
-         (fields (hottm-pg--structure-fields session owner structures))
+         (owner (completing-read "Structure: " (append branches structures)))
+         (branch (assoc owner branches)))
+    (if branch (hottm-pg--insert-branch session branch)
+      (hottm-pg--insert-record session owner structures branches))))
+
+(defun hottm-pg--insert-record (session owner structures branches)
+  (let* ((fields (hottm-pg--structure-fields session owner structures))
          (first (car fields))
          (full (if (string-search "." first) first
                  (hottm-pg--locate-global session first "Constant")))
@@ -1267,7 +1308,12 @@ without replacing renames, or choose a parent and insert both parts."
          (labels (lambda (xs) (mapcar (lambda (x) (concat x " := _")) xs)))
          (native (hottm-pg--query session
                    (format "Check {| %s |}" (string-join (funcall labels fields) "; "))))
-         (marker (and module (concat module ".literal")))
+         ;; For branch data the marker builds the enclosing inductive.
+         ;; Native qualified record syntax keeps the chosen Data type.
+         (marker (and module (not (assoc module branches))
+                      (not (and (string-suffix-p ".Data" owner)
+                                (assoc (string-remove-suffix ".Data" owner) branches)))
+                      (concat module ".literal")))
          (checked (and marker (hottm-pg--query session
                                 (format "Check %s {| %s |}" marker
                                         (string-join (funcall labels short) "; ")) t)))
@@ -1548,7 +1594,7 @@ Use `projection' when only the general signature can be determined."
 
 ;;;; HoTTM vernacular, binders and constructor indentation
 
-(defcustom hottm-pg-declarations '("Higher Inductive?" "Higher Inductive" "Prod Inductive" "Definition" "Inductive"
+(defcustom hottm-pg-declarations '("Higher Inductive?" "Higher Inductive" "Higher Definition" "Prod Inductive" "Definition" "Inductive"
     "CoInductive" "Variant" "Record" "Structure" "Class" "Theorem" "Lemma" "Corollary"
     "Proposition" "Fact" "Remark" "Example" "Fixpoint" "CoFixpoint" "Let" "Let Fixpoint"
     "Let CoFixpoint" "Instance" "Axiom" "Parameter" "Conjecture" "Module" "Module Type"
@@ -1676,21 +1722,17 @@ Use `projection' when only the general signature can be determined."
           (throw 'found t)))
       nil)))
 
-(defun hottm-pg--syntax-point-bar (open)
-  "Return a bar column only for the first nested block in a HIT signature."
-  (goto-char open)
-  (let ((outer (nth 1 (syntax-ppss))))
-    (when (and (eq (char-after) ?\{) outer
-               (progn (forward-comment (- (point))) (= (point) (1+ outer)))
-               (eq (char-after outer) ?\{)
-               (progn (hottm-pg--syntax-after-prefixes) (looking-at "Higher\\_>"))
-               (progn (goto-char (match-end 0)) (hottm-pg--syntax-consume "Inductive")))
-      (goto-char open)
-      (let ((column (current-column)) (eol (line-end-position)))
-        (forward-char)
-        (forward-comment (point-max))
-        (when (eq (char-after) ?|)
-          (if (<= (point) eol) (current-column) column))))))
+(defun hottm-pg--syntax-field-column ()
+  "Indent top-level fields and alternatives from the declaration heading."
+  (let ((here (point)))
+    (save-excursion
+      (hottm-pg--syntax-after-prefixes)
+      (when (and (< (point) here) (looking-at (rx (or "Higher" "Prod") symbol-end)))
+        (let ((column (current-indentation)))
+          (goto-char (match-end 0))
+          (when (and (hottm-pg--syntax-consume "Inductive")
+                     (re-search-forward ":=" here t))
+            (+ column 2)))))))
 
 (defun hottm-pg--syntax-ordinary-bar ()
   "Align later constructors when the first bar is inline after an inductive :=."
@@ -1708,19 +1750,16 @@ Use `projection' when only the general signature can be determined."
           (current-column))))))
 
 (defun hottm-pg--syntax-indent ()
-  "Supply SMIE with the alignment of a line-leading constructor bar."
+  "Align HoTTM fields and ordinary inline constructor bars."
   (save-excursion
     (save-match-data
-      ;; SMIE also calls this hook at interior tokens for virtual indentation.
-      ;; The relative indentation of the next command depends on those calls.
-      (when (and (eq (char-after) ?|)
-                 (not (memq (char-after (1+ (point))) '(?| ?- ?\])))
-                 (= (point) (save-excursion (back-to-indentation) (point))))
-        (let ((case-fold-search nil) (state (syntax-ppss)))
-          (unless (nth 8 state)
-            (if-let* ((open (nth 1 state)))
-                (hottm-pg--syntax-point-bar open)
-              (hottm-pg--syntax-ordinary-bar))))))))
+      (when (and (= (point) (save-excursion (back-to-indentation) (point)))
+                 (not (nth 8 (syntax-ppss))) (not (nth 1 (syntax-ppss))))
+        (let ((case-fold-search nil))
+          (or (hottm-pg--syntax-field-column)
+              (and (eq (char-after) ?|)
+                   (not (memq (char-after (1+ (point))) '(?| ?- ?\])))
+                   (hottm-pg--syntax-ordinary-bar))))))))
 
 (defun hottm-pg-setup-syntax ()
   "Refresh HoTTM font lock and constructor indentation in this Coq buffer."

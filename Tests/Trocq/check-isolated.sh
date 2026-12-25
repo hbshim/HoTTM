@@ -67,7 +67,7 @@ sed 's/Id.of_string "pred"/Id.of_string "reload_probe"/' "$generator" > "$work/p
 mv "$work/probe.ml.tmp" "$generator"
 cat > "$reports/PluginReload.v" <<'ROCQ'
 From HoTTM.Foundation Require Import BasicTypes.
-Prod Inductive ReloadProbe (A : Type) := make { witness : A }.
+Prod Inductive ReloadProbe (A : Type) := make witness : A.
 Check ReloadProbe.witness.
 Check ReloadProbe.reload_probe.
 Fail Check ReloadProbe.pred.

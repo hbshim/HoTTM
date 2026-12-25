@@ -42,10 +42,9 @@ Definition decidable_eq_under_equiv {A B : Type} (e : A ≃ B)
 
 Definition weakly_constant {A B : Type} (f : A → B) := ∏ x y, f x = f y.
 
-Prod Inductive Collapsible (A : Type) := {
+Prod Inductive Collapsible (A : Type) :=
   collapse : A → A;
-  collapse_constant : weakly_constant collapse
-}.
+  collapse_constant : weakly_constant collapse.
 Export Collapsible (Collapsible(..), collapse_pred).
 Notation collapse := Collapsible.collapse (only parsing).
 Notation collapse_constant := Collapsible.collapse_constant (only parsing).

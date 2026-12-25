@@ -41,11 +41,10 @@ Defined.
 (** The unique block is the center of a contractible type. This permits
     projecting its index without choosing any representative of the block. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Decomposition (X J : Type) := {
+Prod Inductive Decomposition (X J : Type) :=
   block : J → Subset X;
   block_inhabited : ∏ j, exists_merely (λ x ↦ block j x);
-  unique_block : ∏ x, is_contractible (∑ j, block j x)
-}.
+  unique_block : ∏ x, is_contractible (∑ j, block j x).
 Local Set Polymorphic Inductive Cumulativity.
 Export Decomposition (Decomposition(..), block_pred, block_inhabited_pred).
 Notation block := Decomposition.block (only parsing).

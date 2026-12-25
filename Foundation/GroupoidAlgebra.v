@@ -247,11 +247,10 @@ Module CubeImage.
   End Functor.
 End CubeImage.
 
-Prod Inductive NaturalTransformation {C D : Category} (F G : Functor C D) := {
+Prod Inductive NaturalTransformation {C D : Category} (F G : Functor C D) :=
   component : ∏ x : C, QuiverH.Hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x);
   naturality {x y : C} (f : QuiverH.Hom C x y) :
-    Cell.square D (component x) (QuiverMorphism.map1 F f) (QuiverMorphism.map1 G f) (component y)
-}.
+    Cell.square D (component x) (QuiverMorphism.map1 F f) (QuiverMorphism.map1 G f) (component y).
 Module Transformation.
   Definition identity {C D : Category} (F : Functor C D) : NaturalTransformation F F :=
     NaturalTransformation.literal {| component := λ x ↦ Category.identity D (QuiverMorphism.map0 F x);

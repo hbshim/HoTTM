@@ -420,7 +420,7 @@
     (setq buffer-file-name (expand-file-name "Heading.v" temporary-file-directory))
     (coq-mode)
     (dolist (line '("Local Definition α := O." "Example α : nat := O."
-                    "Global Polymorphic Definition α := Type." "Prod Inductive α := { field : Type }."))
+                    "Global Polymorphic Definition α := Type." "Prod Inductive α := field : Type."))
       (erase-buffer) (insert line)
       (let ((decl (hottm-pg--declaration)))
         (should (= (point-min) (car decl)))

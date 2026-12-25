@@ -50,11 +50,10 @@ Module UnitQuiver1758.
   Definition same_on_objects (v : One) : identity_like (i v) = constant_like (i v) := refl _.
 End UnitQuiver1758.
 
-Higher Inductive Bouquet := {
-  { star : Bouquet };
+Higher Inductive Bouquet :=
+  star : Bouquet;
   alpha : star = star :> Bouquet;
-  omega : star = star :> Bouquet;
-}.
+  omega : star = star :> Bouquet.
 Section BothMethods.
   Context (C : Type) (c : C) (a b a' b' : c = c) (x : Bouquet).
   Fail Definition first_erased : Bouquet_rec C c a b x = Bouquet_rec C c a' b x := refl _.
@@ -69,10 +68,9 @@ End BothMethods.
 (* The dependent object labels and reindexed endpoints reproduce the Wtil
    regression from Coq-HoTT test/bugs/github1758.v. *)
 Higher Inductive Wtil (A B : Type) (f g : B → A) (C : A → Type)
-  (D : ∀ b : B, C (f b) → C (g b)) := {
-  { cct : ∀ a : A, C a → Wtil A B f g C D };
-  ppt : ∀ b : B, ∀ y : C (f b), cct (f b) y = cct (g b) (D b y) :> Wtil A B f g C D;
-}.
+  (D : ∀ b : B, C (f b) → C (g b)) :=
+  cct : ∀ a : A, C a → Wtil A B f g C D;
+  ppt : ∀ b : B, ∀ y : C (f b), cct (f b) y = cct (g b) (D b y) :> Wtil A B f g C D.
 Section Wtil1758.
   Context {A B} {f g : B → A} {C : A → Type} {D : ∏ b, C (f b) → C (g b)}
     (Q : Wtil A B f g C D → Type) (c : ∏ a x, Q (cct a x))

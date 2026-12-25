@@ -28,10 +28,10 @@ Print Structure Wrapped.
 About Wrapped.base.
 Example imported_slot : Slot.slot stem = Some tip := refl _.
 Fail Check Wrapped.literal {| slot := None; tag := One.pt; base := Wrapped.base tip |}.
-Fail Prod Inductive Negative := { base :> Contra Negative; tag : One }.
+Fail Prod Inductive Negative := base :> Contra Negative; tag : One.
 Fail Check NegativeStructure.
 Fail Print Structure Negative.
-Prod Inductive Negative := { base :> Slot Negative; tag : One }.
+Prod Inductive Negative := base :> Slot Negative; tag : One.
 Back.
 Fail Check Negative.base.
 Fail Check NegativeStructure.
@@ -65,16 +65,16 @@ Fail Check Via.literal {| bogus := One.pt |}.
 Fail Check @Shape.literal {| point := One.pt; graph := One.pt |}.
 Fail Check @Shape.literal {| point := One.pt; point := One.pt |}.
 
-Prod Inductive Roll := pack { graph :> QuiverH; point : Obj }.
+Prod Inductive Roll := pack graph :> QuiverH; point : Obj.
 Back.
 Fail Check Roll.graph.
 Fail Check RollStructure.point.
 Fail Print Structure Roll.
-Fail Prod Inductive Roll := pack { pred :> QuiverH; point : Obj }.
+Fail Prod Inductive Roll := pack pred :> QuiverH; point : Obj.
 Fail Check Roll.pred.
 Fail Check Roll.point.
 Fail Import Roll.
-Prod Inductive Roll := pack { graph :> QuiverH; point : Obj }.
+Prod Inductive Roll := pack graph :> QuiverH; point : Obj.
 Print Structure Roll.
 Print Coercion Paths Roll QuiverH.
 Reset Roll.

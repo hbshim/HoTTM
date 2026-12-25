@@ -6,9 +6,9 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | ---: | --- | --- |
 | 1 | [../Infra/Tactics/All.v](../Infra/Tactics/All.v) | Ltac2 and HoTTM tactics. Mathematical tactics resolve their declarations when invoked. |
 | 2 | [./Notations.v](./Notations.v) | Binders, function notation and mathematical scopes. |
-| 3 | [./BasicTypes.v](./BasicTypes.v) | Dependent sums, coproducts, lists, natural numbers with addition, and finite indices with empty-index elimination. `Prod Inductive`, `Print Structure` and `Derive` are available here with `Sig` and `One`. |
+| 3 | [./BasicTypes.v](./BasicTypes.v) | Dependent sums, coproducts, lists, natural numbers with addition, and finite indices with empty-index elimination. `Prod Inductive`, `Print Structure`, `Print Prod Constructors` and `Derive` are available here with `Sig` and `One`. |
 | 4 | [../Infra/RocqNumberBridge.v](../Infra/RocqNumberBridge.v) | Decimal and hexadecimal digit folds, unary and binary natural literals, and native `option` for signed readers. |
-| 5 | [./Equality.v](./Equality.v) | Synthetic equality, elimination, composition and transport. The two based eliminators support native `rewrite`. Digit operations are qualified in ordinary mathematics. |
+| 5 | [./Equality.v](./Equality.v) | Synthetic equality, elimination, composition and transport. Indexed constructor completion uses equality and transport from this stage. The two based eliminators support native `rewrite`. Digit operations are qualified in ordinary mathematics. |
 | 6 | [./Homotopy.v](./Homotopy.v) | Pointwise equality, split maps, inverses and contractibility. |
 | 7 | [./Quiver.v](./Quiver.v) | Type-valued relations, witnessed composition and converse, indexed and total quivers, endpoint fibres, quiver morphisms, opposites and induced quivers. |
 | 8 | [./Categories.v](./Categories.v) | Flat inheritance for categories, groupoids and functors, independent object and hom universes, duality, inverse preservation and finite coherence. |
@@ -38,6 +38,8 @@ Start an ordinary development with `From HoTTM Require Import Foundation.` Each 
 | 32 | [./RelationalComposition.v](./RelationalComposition.v) | Relation composition, its idempotence for transitive merely dense relations, images, quotient factorization, and the semiconnex, connex and cotransitive laws. |
 | 33 | [./Category.v](./Category.v) | Isomorphisms, categorical univalence, product and functor categories, natural isomorphisms, specified equivalences and terminal objects. The earlier diagram algebra also applies to higher hom-types. |
 | 34 | [../Foundation.v](../Foundation.v) | The public import for ordinary mathematics, including all preceding facilities. |
+
+The optional [interface for faces, iterated attachments, recursive and indexed declarations](../Mathematics/HigherCells.v) imports the foundation. Its attachment lemmas use the graph constructions at stage 26. The cumulative order is unchanged.
 
 The OCaml plugins and Ltac2 implementation compile independently. Predicate generation needs the dependent pair and unit from `BasicTypes`. Trocq compiles against the prefix through `Equivalence`, then the bridge exports the backend with HoTTM’s equality notation. The higher inductive frontend loads its translator once the quiver eliminators exist. [../Infra/README.md](../Infra/README.md) lists the infrastructure files and their stages.
 

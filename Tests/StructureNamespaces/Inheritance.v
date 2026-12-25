@@ -1,16 +1,14 @@
 From HoTTM.Foundation Require Import Categories.
 Module Inheritance.
-  Prod Inductive PointedCategory := {
+  Prod Inductive PointedCategory :=
     category :> Category;
     point : Obj;
-    loop : Category.Hom category point point
-  }.
-  Prod Inductive Nested := {
+    loop : Category.Hom category point point.
+  Prod Inductive Nested :=
     #[unflatten] category :> Category;
-    point : category
-  }.
-  Fail Prod Inductive Conflict := { q :> Quiver; Hom : Type }.
-  Fail Prod Inductive BadOptOut := { #[unflatten] A :> Type }.
+    point : category.
+  Fail Prod Inductive Conflict := q :> Quiver; Hom : Type.
+  Fail Prod Inductive BadOptOut := #[unflatten] A :> Type.
   Inductive Ordinary := { ordinary_category :> Category; base : ordinary_category }.
   Example ordinary (C : Category) (x : C) : ordinary_category (Build_Ordinary C x) = C := refl _.
   Example nested (C : Category) (x : C) : Nested.category (Nested.Build_Nested C x) = C := refl _.
@@ -62,22 +60,18 @@ End Inheritance.
 (* The argument i must remain free in the presence of the parent's own
    implicit index i. Exercise inferred, named and explicit parameters. *)
 Module Parents.
-  Prod Inductive Family {A : Type} (B : A → Type) := {
+  Prod Inductive Family {A : Type} (B : A → Type) :=
     pick {i : A} (x : B i) : B i;
-    fixes : ∏ (i : A) (x : B i), pick x = x
-  }.
-  Prod Inductive Child (i : Type) (B : i → Type) := {
+    fixes : ∏ (i : A) (x : B i), pick x = x.
+  Prod Inductive Child (i : Type) (B : i → Type) :=
     parent :> Family B;
-    fixed : ∏ (j : i) (x : B j), Family.pick parent x = pick x
-  }.
-  Prod Inductive Named (A : Type) (B : A → Type) := {
+    fixed : ∏ (j : i) (x : B j), Family.pick parent x = pick x.
+  Prod Inductive Named (A : Type) (B : A → Type) :=
     parent :> Family (A:=A) B;
-    extra : A
-  }.
-  Prod Inductive Explicit (A : Type) (B : A → Type) := {
+    extra : A.
+  Prod Inductive Explicit (A : Type) (B : A → Type) :=
     parent :> @Family A B;
-    extra : A
-  }.
+    extra : A.
   Example preserved (A : Type) (B : A → Type) (c : Child A B) (i : A) (x : B i) :
     Child.pick c x = Family.pick c x := refl _.
   Example named_pick (A : Type) (B : A → Type) (c : Named A B) (i : A) (x : B i) :
@@ -101,9 +95,8 @@ Module FixedParent.
     @Category.assoc (total C (fixed C)) = @Category.assoc C := refl _.
   Example compose (C : Category) {x y z : C} (g : Category.Hom C y z) (f : Category.Hom C x y) :
     CategoryStructure.compose (fixed C) g f = Category.compose C g f := refl _.
-  Prod Inductive Marked@{o h +} := pack {
-    graph :> QuiverH@{o h}; point : Obj; arrow : Hom point point
-  }.
+  Prod Inductive Marked@{o h +} := pack
+    graph :> QuiverH@{o h}; point : Obj; arrow : Hom point point.
   Section Levels.
     Universes i j. Constraint i < j.
     Check (MarkedStructure@{i j} : QuiverH@{i j} → Type@{j}).
@@ -114,30 +107,28 @@ Module FixedParent.
   Print Assumptions law.
   Fail Check Inheritance.NestedStructure.
   Fail Check CategoryStructureStructure.
-  Prod Inductive Extended {A : Type} (B : A → Type) := {
+  Prod Inductive Extended {A : Type} (B : A → Type) :=
     tag : A;
     family :> Parents.Family.Family B;
-    agrees : ∏ x : B tag, Parents.Family.pick family x = pick x
-  }.
+    agrees : ∏ x : B tag, Parents.Family.pick family x = pick x.
   Example dependent {A : Type} (B : A → Type) (P : Parents.Family.Family B) (a : A) :
     ExtendedStructure.tag (ExtendedStructure.Build_ExtendedStructure B P a
       (λ x ↦ refl (Parents.Family.pick P x))) = a := refl _.
 
   Definition TakenStructure := One.
-  Prod Inductive Taken := { q :> Quiver; point : Obj }.
+  Prod Inductive Taken := q :> Quiver; point : Obj.
   Check Taken.point.
   Example intact : TakenStructure = One := refl _.
   Module ReservedStructure. Definition saved := One. End ReservedStructure.
-  Prod Inductive Reserved := { q :> Quiver; point : Obj }.
+  Prod Inductive Reserved := q :> Quiver; point : Obj.
   Check Reserved.point.
   Check ReservedStructure.saved.
-  Prod Inductive Shadow := { q :> Quiver; ShadowStructure : Obj }.
+  Prod Inductive Shadow := q :> Quiver; ShadowStructure : Obj.
   Check Shadow.ShadowStructure.
   Fail Check ShadowStructure.
-  Prod Inductive Wrapper := { q :> Quiver }.
+  Prod Inductive Wrapper := q :> Quiver.
   Fail Check WrapperStructure.
-  Prod Inductive DependentParent := {
-    A : Type; B : A → Type; family :> Parents.Family.Family B; tag : A
-  }.
+  Prod Inductive DependentParent :=
+    A : Type; B : A → Type; family :> Parents.Family.Family B; tag : A.
   Fail Check DependentParentStructure.
 End FixedParent.
