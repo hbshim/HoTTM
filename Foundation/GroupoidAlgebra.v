@@ -64,11 +64,13 @@ Section InCategory.
   End Cube.
 End InCategory.
 
+Local Notation map1 := QuiverMorphism.map1.
+
 Definition map {C D : Category} (F : Functor C D) {a b c d : C}
   {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c}
   {h : QuiverH.Hom C b d} {k : QuiverH.Hom C c d} (s : square C f g h k) :
-  square D (QuiverMorphism.map1 F f) (QuiverMorphism.map1 F g) (QuiverMorphism.map1 F h) (QuiverMorphism.map1 F k) :=
-  (Functor.compose F h f)⁻¹ · ap (QuiverMorphism.map1 F) s · Functor.compose F k g.
+  square D (map1 F f) (map1 F g) (map1 F h) (map1 F k) :=
+  (Functor.preserves_composition F h f)⁻¹ · ap (map1 F) s · Functor.preserves_composition F k g.
 (** Changing four boundary edges acts on the commutativity witness by
     substitution. This operation applies at any dimension of the hom-types. *)
 Definition reedge {C : Category} {a b c d : C}
@@ -82,7 +84,7 @@ Definition reflect_vertical {C : Groupoid} {a b c d : C}
   {h : QuiverH.Hom C b d} {k : QuiverH.Hom C c d} (s : square C f g h k) :
   square C k (Groupoid.inverse C g) (Groupoid.inverse C h) f.
 Proof.
-  apply (cancel_precompose C g).
+  apply (groupoid_morphism_is_epic C g).
   pose (left := Category.assoc C (Groupoid.inverse C h) k g ·
     ap (Category.compose C (Groupoid.inverse C h)) s⁻¹ ·
     (Category.assoc C (Groupoid.inverse C h) h f)⁻¹ ·
@@ -136,8 +138,9 @@ Definition reflect_horizontal {C : Groupoid} {a b c d : C}
     {f : QuiverH.Hom C a b} {g : QuiverH.Hom C a c} {h : QuiverH.Hom C b d}
     {k : QuiverH.Hom C c d} (s : square C f g h k) :
     map (Functoriality.compose K F) s = map K (map F s) :=
-    map_between_composites (QuiverMorphism.map1 F) (QuiverMorphism.map1 K) s (Functor.compose F h f)
-      (Functor.compose F k g) (Functor.compose K _ _) (Functor.compose K _ _).
+    map_between_composites (map1 F) (map1 K) s
+      (Functor.preserves_composition F h f) (Functor.preserves_composition F k g)
+      (Functor.preserves_composition K _ _) (Functor.preserves_composition K _ _).
 
 End Cell.
 
@@ -195,17 +198,18 @@ Module CubeImage.
     Local Notation dst := (Category.compose D).
     Definition triple {a b c d : C} (h : H c d) (g : H b c) (f : H a b) :
       M (src h (src g f)) = dst (M h) (dst (M g) (M f)) :=
-      Functor.compose F h (src g f) · ap (dst (M h)) (Functor.compose F g f).
+      Functor.preserves_composition F h (src g f) · ap (dst (M h)) (Functor.preserves_composition F g f).
 
     Definition whisker_after {a b c d e : C} (v : H d e) {f : H a b} {g : H a c}
       {h : H b d} {k : H c d} (s : Cell.square C f g h k) :
       image M (triple v h f) (triple v k g) (Cell.whisker_after C v s)
         = Cell.whisker_after D (M v) (Cell.map F s) :=
-      translate M M (src v) (dst (M v)) (Functor.compose F v) s (Functor.compose F h f) (Functor.compose F k g).
+      translate M M (src v) (dst (M v)) (Functor.preserves_composition F v) s
+        (Functor.preserves_composition F h f) (Functor.preserves_composition F k g).
 
     Context (coh : FunctorCoherence F).
     Local Definition triple_assoc {a b c d : C} (h : H c d) (g : H b c) (f : H a b) :
-      (Functor.compose F (src h g) f · ap (λ m ↦ dst m (M f)) (Functor.compose F h g))
+      (Functor.preserves_composition F (src h g) f · ap (λ m ↦ dst m (M f)) (Functor.preserves_composition F h g))
         · Category.assoc D (M h) (M g) (M f) =
       ap M (Category.assoc C h g f) · triple h g f :=
       @FunctorCoherence.assoc C D F coh a b c d h g f · (Eq.assoc _ _ _)⁻¹.
@@ -219,8 +223,8 @@ Module CubeImage.
         (ap (λ t ↦ src t u) s) (Category.assoc D _ _ _) (Category.assoc D _ _ _)
         _ _ _ _ (triple_assoc h f u) (triple_assoc k g u) · _).
       exact (ap (λ t ↦ (Category.assoc D (M h) (M f) (M u))⁻¹ · t · Category.assoc D (M k) (M g) (M u))
-        (translate M M (λ t ↦ src t u) (λ t ↦ dst t (M u)) (λ t ↦ Functor.compose F t u)
-          s (Functor.compose F h f) (Functor.compose F k g))).
+        (translate M M (λ t ↦ src t u) (λ t ↦ dst t (M u)) (λ t ↦ Functor.preserves_composition F t u)
+          s (Functor.preserves_composition F h f) (Functor.preserves_composition F k g))).
     Defined.
     Section Cube.
       Context {a b c d e f g h : C}

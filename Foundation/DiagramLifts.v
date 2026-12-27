@@ -126,7 +126,7 @@ Section Functor.
     cbn [Fiber.eq Fiber.point Lift.identity Lift.compose].
     exact ((Eq.counit _)⁻¹ · @FunctorCoherence.right_unit C D F coh a b q ·
       ap (λ t ↦ t · Category.right_unit D (M q))
-        (ap (λ t ↦ t · ap (Category.compose D (M q)) (Functor.identity F a)) (Eq.counit _))).
+        (ap (λ t ↦ t · ap (Category.compose D (M q)) (Functor.preserves_identity F a)) (Eq.counit _))).
   Defined.
   Local Definition units {T : Type} {x y : T} (p : x = y) :
     p · refl y · refl y = p := (Eq.counit _)⁻¹ · (Eq.counit p)⁻¹.
@@ -141,17 +141,17 @@ Section Functor.
     apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 C D F a d) _ _ _)).
     refine '(Sig.pair (Category.assoc C h' g' f') _).
     cbn [Fiber.eq Fiber.point Lift.compose].
-    pose (rcomp := Functor.compose F h' (Category.compose C g' f')).
-    pose (l := Functor.compose F (Category.compose C h' g') f').
+    pose (rcomp := Functor.preserves_composition F h' (Category.compose C g' f')).
+    pose (l := Functor.preserves_composition F (Category.compose C h' g') f').
     pose (pre := λ m : K (V b) (V d) ↦ Category.compose D m (M f')).
     pose (post := Category.compose D (M h') (x:=V a)).
     pose (α := ap (@QuiverMorphism.map1 C D F a d) (Category.assoc C h' g' f')).
     pose (β := Category.assoc D (M h') (M g') (M f')).
     refine '(ap (Eq.concat α) (horizontal_eq_composition (Eq.counit rcomp)⁻¹
-      (ap (ap post) (units (Functor.compose F g' f')))) · Eq.assoc α rcomp _ ·
+      (ap (ap post) (units (Functor.preserves_composition F g' f')))) · Eq.assoc α rcomp _ ·
       (@FunctorCoherence.assoc C D F coh a b c d h' g' f')⁻¹ · _).
     exact (ap (λ t ↦ t · β)
-      (ap (Eq.concat l) (ap (ap pre) (units (Functor.compose F h' g'))⁻¹) · Eq.counit _)).
+      (ap (Eq.concat l) (ap (ap pre) (units (Functor.preserves_composition F h' g'))⁻¹) · Eq.counit _)).
   Defined.
 End Functor.
 End LiftLaw.
@@ -162,11 +162,11 @@ Definition canonical_lift {E G : QuiverH} (F : QuiverMorphism E G) {a b : E} (q 
 
 Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) :=
   left : ∏ (a b : E) (q : QuiverH.Hom E a b),
-    ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E q) · Functor.identity F a =
+    ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E q) · Functor.preserves_identity F a =
     Fiber.eq (Lift.compose F (@Lift.inverse E G F a b _ (canonical_lift F q)) (canonical_lift F q)) ·
       Groupoid.left_inverse G (QuiverMorphism.map1 F q);
   right : ∏ (a b : E) (q : QuiverH.Hom E a b),
-    ap (QuiverMorphism.map1 F) (Groupoid.right_inverse E q) · Functor.identity F b =
+    ap (QuiverMorphism.map1 F) (Groupoid.right_inverse E q) · Functor.preserves_identity F b =
     Fiber.eq (Lift.compose F (canonical_lift F q) (@Lift.inverse E G F a b _ (canonical_lift F q))) ·
       Groupoid.right_inverse G (QuiverMorphism.map1 F q).
 

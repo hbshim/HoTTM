@@ -16,17 +16,17 @@ Section Diagram.
 
   Definition identity (x : object) : hom x x :=
     (Category.identity H x.1,(Category.identity E x.2.1,
-       Cell.reedge (refl _) (Functor.identity U _)⁻¹ (Functor.identity F _)⁻¹ (refl _)
+       Cell.reedge (refl _) (Functor.preserves_identity U _)⁻¹ (Functor.preserves_identity F _)⁻¹ (refl _)
          (Cell.vertical_id G x.2.2))).
 
   Definition compose {x y z : object} (b : hom y z) (a : hom x y) : hom x z :=
     (Category.compose H b.1 a.1,(Category.compose E b.2.1 a.2.1,
-       Cell.reedge (refl _) (Functor.compose U b.1 a.1)⁻¹ (Functor.compose F b.2.1 a.2.1)⁻¹
-         (refl _) (Cell.vertical G a.2.2 b.2.2))).
+       Cell.reedge (refl _) (Functor.preserves_composition U b.1 a.1)⁻¹
+         (Functor.preserves_composition F b.2.1 a.2.1)⁻¹ (refl _) (Cell.vertical G a.2.2 b.2.2))).
 
   Definition inverse {x y : object} (a : hom x y) : hom y x :=
     (Groupoid.inverse H a.1,(Groupoid.inverse E a.2.1,
-       Cell.reedge (refl _) (functor_inverse U _)⁻¹ (functor_inverse F _)⁻¹ (refl _)
+       Cell.reedge (refl _) (functor_preserves_inverses U _)⁻¹ (functor_preserves_inverses F _)⁻¹ (refl _)
          (Cell.reflect_vertical a.2.2))).
 
   Definition to_left : QuiverMorphism quiver H :=

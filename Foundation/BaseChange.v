@@ -118,19 +118,19 @@ Module Lift.
 
   Definition identity {E G : Category} (F : Functor E G) (x : E) :
     @arrow E G F x x (Category.identity G (QuiverMorphism.map0 F x)) :=
-    {| Fiber.point := Category.identity E x; Fiber.eq := Functor.identity F x |}.
+    {| Fiber.point := Category.identity E x; Fiber.eq := Functor.preserves_identity F x |}.
 
   Definition compose {E G : Category} (F : Functor E G) {x y z : E}
     {p : QuiverH.Hom G (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)}
     {r : QuiverH.Hom G (QuiverMorphism.map0 F y) (QuiverMorphism.map0 F z)}
     (b : @arrow E G F y z r) (a : @arrow E G F x y p) : @arrow E G F x z (Category.compose G r p) :=
     {| Fiber.point := Category.compose E (Fiber.point b) (Fiber.point a);
-       Fiber.eq := Functor.compose F _ _ · ap (λ t ↦ Category.compose G t _) (Fiber.eq b) ·
+       Fiber.eq := Functor.preserves_composition F _ _ · ap (λ t ↦ Category.compose G t _) (Fiber.eq b) ·
                       ap (Category.compose G r) (Fiber.eq a) |}.
 
   Definition inverse {E G : Groupoid} (F : Functor E G) {x y : E}
     {p : QuiverH.Hom G (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)}
     (a : @arrow E G F x y p) : @arrow E G F y x (Groupoid.inverse G p) :=
     {| Fiber.point := Groupoid.inverse E (Fiber.point a);
-       Fiber.eq := functor_inverse F _ · ap (Groupoid.inverse G) (Fiber.eq a) |}.
+       Fiber.eq := functor_preserves_inverses F _ · ap (Groupoid.inverse G) (Fiber.eq a) |}.
 End Lift.

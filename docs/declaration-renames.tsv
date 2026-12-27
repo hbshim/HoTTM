@@ -155,8 +155,18 @@ HoTTM.Foundation.BasicHigherInductiveTypes.Pushout.hit__graph	HoTTM.Foundation.B
 HoTTM.Foundation.BasicHigherInductiveTypes.Suspension_HIT.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Suspension_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.Foundation.Categories.Category.graph	HoTTM.Foundation.Categories.Category.quiver	quiver and related-pair terminology
 HoTTM.Foundation.Categories.Category.graph_pred	HoTTM.Foundation.Categories.Category.quiver_pred	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Functor.compose	HoTTM.Foundation.Categories.Functor.preserves_composition	rename
 HoTTM.Foundation.Categories.Functor.graph_map	HoTTM.Foundation.Categories.Functor.quiver_morphism	quiver and related-pair terminology
 HoTTM.Foundation.Categories.Functor.graph_map_pred	HoTTM.Foundation.Categories.Functor.quiver_morphism_pred	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Functor.identity	HoTTM.Foundation.Categories.Functor.preserves_identity	rename
+HoTTM.Foundation.Categories.Functor.identity_pred	HoTTM.Foundation.Categories.Functor.preserves_identity_pred	rename
+HoTTM.Foundation.Categories.FunctorStructure.compose	HoTTM.Foundation.Categories.FunctorStructure.preserves_composition	rename
+HoTTM.Foundation.Categories.FunctorStructure.identity	HoTTM.Foundation.Categories.FunctorStructure.preserves_identity	rename
+HoTTM.Foundation.Categories.FunctorStructure.identity_pred	HoTTM.Foundation.Categories.FunctorStructure.preserves_identity_pred	rename
+HoTTM.Foundation.Categories.cancel_postcompose	HoTTM.Foundation.Categories.groupoid_morphism_is_monic	rename
+HoTTM.Foundation.Categories.cancel_precompose	HoTTM.Foundation.Categories.groupoid_morphism_is_epic	rename
+HoTTM.Foundation.Categories.functor_inverse	HoTTM.Foundation.Categories.functor_preserves_inverses	rename
+HoTTM.Foundation.Categories.left_inverse_unique	HoTTM.Foundation.Categories.left_inverse_eq_inverse	rename
 HoTTM.Foundation.Categories.reindex_category	HoTTM.Foundation.Categories.induce_category	quiver and related-pair terminology
 HoTTM.Foundation.Categories.reindex_coherence	HoTTM.Foundation.Categories.induce_category_coherence	quiver and related-pair terminology
 HoTTM.Foundation.Categories.reindex_functor	HoTTM.Foundation.Categories.induce_functor	quiver and related-pair terminology
@@ -1001,6 +1011,10 @@ HoTTM.docs.examples.ProdInductiveGuide.same_unit	HoTTM.docs.examples.ProdInducti
 HoTTM.docs.examples.ProdInductiveGuide.unit_in	HoTTM.docs.examples.ProdInductiveGuide.identity_loop_in	chosen loops
 HoTTM.docs.examples.ProdInductiveGuide.unit_loop	HoTTM.docs.examples.ProdInductiveGuide.quiver_with_identity_loop	chosen loops
 HoTTMNamespaceTests.Client.ComparePredicates.type_pred	HoTTMNamespaceTests.Client.ComparePredicates.carrier_pred	rename
+HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.compose	HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.preserves_composition	rename
+HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.compose_pred	HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.preserves_composition_pred	rename
+HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.identity	HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.preserves_identity	rename
+HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.identity_pred	HoTTMNamespaceTests.InheritedClient.Maps.Endofunctor.preserves_identity_pred	rename
 HoTTMNamespaceTests.Naming.hProp.hProp	HoTTMNamespaceTests.Naming.HProp.HProp	rename
 HoTTMNamespaceTests.Naming.hProp.hProp_ind	HoTTMNamespaceTests.Naming.HProp.HProp_ind	rename
 HoTTMNamespaceTests.Naming.hProp.hProp_rec	HoTTMNamespaceTests.Naming.HProp.HProp_rec	rename

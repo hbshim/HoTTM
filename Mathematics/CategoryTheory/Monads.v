@@ -20,24 +20,28 @@ Section MonadOfAnAdjunction.
   Context {C D : Category} {F : Functor C D} {G : Functor D C} (a : Adjunction F G).
   Local Notation T := (Functoriality.compose G F).
   Local Notation eps := (adjunction_counit_component a).
+  Local Notation map0 := QuiverMorphism.map0.
+  Local Notation map1 := QuiverMorphism.map1.
 
   Definition adjunction_multiplication : NaturalTransformation (Functoriality.compose T T) T.
   Proof.
-    refine '(@NaturalTransformation.Build_NaturalTransformation C C (Functoriality.compose T T) T
-      (λ x ↦ QuiverMorphism.map1 G (eps (QuiverMorphism.map0 F x))) _).
-    intros x y f. exact ((Functor.compose G _ _)⁻¹ ·
-      ap (QuiverMorphism.map1 G) (NaturalTransformation.naturality (adjunction_counit a) (QuiverMorphism.map1 F f)) ·
-      Functor.compose G _ _)%_eq.
+    refine '(@NaturalTransformation.literal C C (Functoriality.compose T T) T
+      {| component := λ x ↦ map1 G (eps (map0 F x)) |}).
+    intros x y f. exact ((Functor.preserves_composition G _ _)⁻¹ ·
+      ap (map1 G) (NaturalTransformation.naturality (adjunction_counit a) (map1 F f)) ·
+      Functor.preserves_composition G _ _)%_eq.
   Defined.
 
   Definition monad_of_adjunction : Monad C.
   Proof.
-    refine '(@Monad.Build_Monad C T (adjunction_unit a) adjunction_multiplication _ _ _).
-    - intro x. exact (right_triangle a (QuiverMorphism.map0 F x)).
-    - intro x. exact ((Functor.compose G _ _)⁻¹ · ap (QuiverMorphism.map1 G) (left_triangle a x) · Functor.identity G _)%_eq.
-    - intro x. exact ((Functor.compose G _ _)⁻¹ ·
-        ap (QuiverMorphism.map1 G) (NaturalTransformation.naturality (adjunction_counit a) (eps (QuiverMorphism.map0 F x))) ·
-        Functor.compose G _ _)%_eq.
+    refine 'Monad.literal
+      {| functor := T; unit := adjunction_unit a; multiplication := adjunction_multiplication |}.
+    - intro x. exact (right_triangle a (map0 F x)).
+    - intro x. exact ((Functor.preserves_composition G _ _)⁻¹ ·
+        ap (map1 G) (left_triangle a x) · Functor.preserves_identity G _)%_eq.
+    - intro x. exact ((Functor.preserves_composition G _ _)⁻¹ ·
+        ap (map1 G) (NaturalTransformation.naturality (adjunction_counit a) (eps (map0 F x))) ·
+        Functor.preserves_composition G _ _)%_eq.
   Defined.
 End MonadOfAnAdjunction.
 
@@ -64,14 +68,14 @@ Section Construction.
   Proof.
     exact (Category.assoc C _ _ _ · ap (Category.compose C (mu y)) (NaturalTransformation.naturality (Monad.multiplication M) f) ·
       (Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ QuiverMorphism.map1 T (QuiverMorphism.map1 T f)) (Monad.assoc M y) ·
-      Category.assoc C _ _ _ · ap (Category.compose C (mu y)) (Functor.compose T _ _)⁻¹)%_eq.
+      Category.assoc C _ _ _ · ap (Category.compose C (mu y)) (Functor.preserves_composition T _ _)⁻¹)%_eq.
   Defined.
 
   Theorem extend_composite {x y z : C} (g : QuiverH.Hom C y (QuiverMorphism.map0 T z))
     (f : QuiverH.Hom C x (QuiverMorphism.map0 T y)) : extend (extend g ∘ f) = extend g ∘ extend f.
   Proof.
     change (mu z ∘ Functor.map1 T (extend g ∘ f) = extend g ∘ (mu y ∘ QuiverMorphism.map1 T f)).
-    rewrite (Functor.compose T). rewrite <- (Category.assoc C (mu z)).
+    rewrite (Functor.preserves_composition T). rewrite <- (Category.assoc C (mu z)).
     change (@Functor.map1 C C T) with (@QuiverMorphism.map1 C C T).
     change (@Functor.map0 C C T) with (@QuiverMorphism.map0 C C T).
     rewrite <- (extend_multiplication g). apply Category.assoc.
@@ -137,13 +141,16 @@ Section Algebras.
 
   Definition algebra_category : Category.
   Proof.
-    refine '(@Category.Build_Category (MonadAlgebra M) algebra_morphisms
-      (λ a ↦ (Category.identity C (MonadAlgebra.carrier a), _)) (λ a b c g f ↦ (g.1 ∘ f.1, _)) _ _ _).
+    refine 'Category.literal
+      {| Obj := MonadAlgebra M;
+         Hom := algebra_morphisms;
+         identity := λ a ↦ (Category.identity C (MonadAlgebra.carrier a), _);
+         compose := λ a b c g f ↦ (g.1 ∘ f.1, _) |}.
     - exact (Category.left_unit C _ · (Category.right_unit C _)⁻¹ ·
-        ap (Category.compose C (MonadAlgebra.action a)) (Functor.identity T _)⁻¹)%_eq.
+        ap (Category.compose C (MonadAlgebra.action a)) (Functor.preserves_identity T _)⁻¹)%_eq.
     - exact (Category.assoc C _ _ _ · ap (Category.compose C g.1) f.2 · (Category.assoc C _ _ _)⁻¹ ·
         ap (λ k ↦ k ∘ QuiverMorphism.map1 T f.1) g.2 · Category.assoc C _ _ _ ·
-        ap (Category.compose C (MonadAlgebra.action c)) (Functor.compose T g.1 f.1)⁻¹)%_eq.
+        ap (Category.compose C (MonadAlgebra.action c)) (Functor.preserves_composition T g.1 f.1)⁻¹)%_eq.
     - intros a b f. apply algebra_morphism_eq. exact (Category.left_unit C f.1).
     - intros a b f. apply algebra_morphism_eq. exact (Category.right_unit C f.1).
     - intros a b c d h g f. apply algebra_morphism_eq. exact (Category.assoc C h.1 g.1 f.1).
@@ -156,11 +163,11 @@ Section Algebras.
       inverse := λ f ↦ (MonadAlgebra.action a ∘ QuiverMorphism.map1 T f, _) |}.
     - exact (Category.assoc C _ _ _ · ap (Category.compose C _) (NaturalTransformation.naturality (Monad.multiplication M) f) ·
         (Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ QuiverMorphism.map1 T (QuiverMorphism.map1 T f)) (MonadAlgebra.assoc a) ·
-        Category.assoc C _ _ _ · ap (Category.compose C _) (Functor.compose T _ _)⁻¹)%_eq.
+        Category.assoc C _ _ _ · ap (Category.compose C _) (Functor.preserves_composition T _ _)⁻¹)%_eq.
     - intro h. apply algebra_morphism_eq.
       exact ((Category.right_unit C h.1)⁻¹ · ap (Category.compose C h.1) (Monad.right_unit M x)⁻¹ ·
         (Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ QuiverMorphism.map1 T (eta x)) h.2 · Category.assoc C _ _ _ ·
-        ap (Category.compose C _) (Functor.compose T _ _)⁻¹)%_eq.
+        ap (Category.compose C _) (Functor.preserves_composition T _ _)⁻¹)%_eq.
     - intro f. exact (Category.assoc C _ _ _ · ap (Category.compose C _) (NaturalTransformation.naturality (Monad.unit M) f) ·
         (Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ f) (MonadAlgebra.unit a) · Category.left_unit C f)%_eq.
   Defined.

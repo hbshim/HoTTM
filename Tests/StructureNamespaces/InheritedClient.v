@@ -34,7 +34,8 @@ Example inherited_law (P : NamedAgain) : NamedAgain.comm P = Additive.comm P := 
 Module Maps.
   Local Notation map1 := QuiverMorphism.map1.
   Prod Inductive Endofunctor (C : Category) :=
-    functor ( on_objects ::= map0; on_arrows := map1; identity; compose ) :> Functor C C;
+    functor ( on_objects ::= map0; on_arrows := map1;
+              preserves_identity; preserves_composition ) :> Functor C C;
     agrees : ∏ {x y : C} (f : Category.Hom C x y),
       on_arrows f = QuiverMorphism.map1 functor f.
   Example objects (C : Category) (F : Endofunctor C) :

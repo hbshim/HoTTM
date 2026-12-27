@@ -13,16 +13,17 @@ Section FullyFaithful.
   Definition lift_isomorphism {x y : C} (i : Isomorphism D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) :
     Isomorphism C x y.
   Proof.
-    refine '(@Isomorphism.Build_Isomorphism C x y
-      (Equiv.inverse (hom_equiv x y) (Isomorphism.map i)) (Equiv.inverse (hom_equiv y x) (Isomorphism.inverse i)) _ _).
-    - apply (equiv_injective (hom_equiv x x)). refine '((Functor.compose F _ _ · _)%_eq).
+    refine 'Isomorphism.literal
+      {| map := Equiv.inverse (hom_equiv x y) (Isomorphism.map i);
+         inverse := Equiv.inverse (hom_equiv y x) (Isomorphism.inverse i) |}.
+    - apply (equiv_injective (hom_equiv x x)). refine '((Functor.preserves_composition F _ _ · _)%_eq).
       change (@Functor.map1 C D F) with (@QuiverMorphism.map1 C D F).
       rewrite (hom_inverse_image (Isomorphism.map i)). rewrite (hom_inverse_image (Isomorphism.inverse i)).
-      exact (Isomorphism.left_inverse i · (Functor.identity F x)⁻¹)%_eq.
-    - apply (equiv_injective (hom_equiv y y)). refine '((Functor.compose F _ _ · _)%_eq).
+      exact (Isomorphism.left_inverse i · (Functor.preserves_identity F x)⁻¹)%_eq.
+    - apply (equiv_injective (hom_equiv y y)). refine '((Functor.preserves_composition F _ _ · _)%_eq).
       change (@Functor.map1 C D F) with (@QuiverMorphism.map1 C D F).
       rewrite (hom_inverse_image (Isomorphism.map i)). rewrite (hom_inverse_image (Isomorphism.inverse i)).
-      exact (Isomorphism.right_inverse i · (Functor.identity F y)⁻¹)%_eq.
+      exact (Isomorphism.right_inverse i · (Functor.preserves_identity F y)⁻¹)%_eq.
   Defined.
   (** Two comparisons to y determine an isomorphism between their sources.
       Lift it through F and use source univalence to identify the objects.
@@ -38,7 +39,7 @@ Section FullyFaithful.
       exact (Equiv.inverse e k, (ap (λ t ↦ QuiverMorphism.map1 F (Isomorphism.map t)) (Equiv.counit e k) · hom_inverse_image _)%_eq). }
     destruct comparison as [p h]. destruct p. apply (ap (Sig.pair _)). apply (isomorphism_ext sets).
     exact ((Category.left_unit D _)⁻¹ · ap (λ k ↦ Category.compose D k (Isomorphism.map i)) (Isomorphism.right_inverse j)⁻¹ ·
-      Category.assoc D _ _ _ · ap (Category.compose D (Isomorphism.map j)) (h⁻¹ · Functor.identity F _) ·
+      Category.assoc D _ _ _ · ap (Category.compose D (Isomorphism.map j)) (h⁻¹ · Functor.preserves_identity F _) ·
       Category.right_unit D _)%_eq.
   Defined.
 
@@ -69,16 +70,16 @@ Section QuasiInverseFunctor.
 
   Definition quasi_inverse_functor : Functor D C.
   Proof.
-    refine '(@Functor.Build_Functor D C R (λ x y f ↦ inverse_arrow f) _ _).
+    refine '(@Functor.literal D C {| map0 := R; map1 := λ x y f ↦ inverse_arrow f |}).
     - intro y. apply (equiv_injective (E _ _)). apply (cancel_isomorphism_left (i y)).
       refine '((comparison_square (Category.identity D y) · _)%_eq).
       change (Category.identity D y ∘ Isomorphism.map (i y) =
         Isomorphism.map (i y) ∘ Functor.map1 F (Category.identity C (R y))).
-      rewrite (Functor.identity F). exact (Category.left_unit D _ · (Category.right_unit D _)⁻¹)%_eq.
+      rewrite (Functor.preserves_identity F). exact (Category.left_unit D _ · (Category.right_unit D _)⁻¹)%_eq.
     - intros x y z g f. apply (equiv_injective (E _ _)). apply (cancel_isomorphism_left (i z)).
       refine '((comparison_square (g ∘ f) · _)%_eq).
       change ((g ∘ f) ∘ Isomorphism.map (i x) = Isomorphism.map (i z) ∘ Functor.map1 F (Category.compose C (inverse_arrow g) (inverse_arrow f))).
-      rewrite (Functor.compose F). rewrite <- (Category.assoc D (Isomorphism.map (i z))).
+      rewrite (Functor.preserves_composition F). rewrite <- (Category.assoc D (Isomorphism.map (i z))).
       change (@Functor.map1 C D F) with (@QuiverMorphism.map1 C D F).
       change (@Functor.map0 C D F) with (@QuiverMorphism.map0 C D F).
       rewrite (comparison_square g). rewrite (Category.assoc D g (Isomorphism.map (i y))).
@@ -98,7 +99,7 @@ Section QuasiInverseFunctor.
     refine '(@natural_iso_from_components C C sets (Functoriality.compose quasi_inverse_functor F) (Functoriality.identity C)
       (λ x ↦ lift_isomorphism F (CategoryEquivalence.hom_equivalence e) (i (QuiverMorphism.map0 F x))) _).
     intros x y f. apply (equiv_injective (E _ _)).
-    refine '((Functor.compose F _ _ · _ · (Functor.compose F _ _)⁻¹)%_eq).
+    refine '((Functor.preserves_composition F _ _ · _ · (Functor.preserves_composition F _ _)⁻¹)%_eq).
     refine '((ap (Category.compose D (QuiverMorphism.map1 F f)) (Equiv.counit (E _ _) _) · _)%_eq).
     exact ((comparison_square (QuiverMorphism.map1 F f))⁻¹ ·
       ap (λ k ↦ k ∘ QuiverMorphism.map1 F (inverse_arrow (QuiverMorphism.map1 F f))) (Equiv.counit (E _ _) _)⁻¹)%_eq.

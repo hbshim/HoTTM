@@ -14,32 +14,39 @@ Module Inheritance.
   Example nested (C : Category) (x : C) : Nested.category (Nested.Build_Nested C x) = C := refl _.
   Section Variables.
     Context (C : Category) (x y : C) (f : Category.Hom C x y).
-    Example identity : (id x)%cat = Category.identity C x := refl _.
-    Example left : (id y ∘ f = f)%cat := Category.left_unit C f.
-    Example right : (f ∘ id x = f)%cat := Category.right_unit C f.
+    Local Notation "'id' C" := (Category.identity C) : category_scope.
+    Example identity : (id C x)%cat = Category.identity C x := refl _.
+    Example identity_objects : Functor.map0 (Functoriality.identity C) = id C := refl _.
+    Example left : (id C y ∘ f = f)%cat := Category.left_unit C f.
+    Example right : (f ∘ id C x = f)%cat := Category.right_unit C f.
     Example carrier : QuiverH.Obj C = Category.Obj C := refl _.
     Example arrows : QuiverH.Hom C = Category.Hom C := refl _.
     Example literal : PointedCategory :=
       PointedCategory.literal {| Obj := Category.Obj C; Hom := Category.Hom C;
         identity := Category.identity C; compose := @Category.compose C;
         left_unit := @Category.left_unit C; right_unit := @Category.right_unit C;
-        assoc := @Category.assoc C; point := x; loop := (id x)%cat |}.
+        assoc := @Category.assoc C; point := x; loop := (id C x)%cat |}.
     Example explicit_literal : PointedCategory :=
       @PointedCategory.literal {| Obj := Category.Obj C; Hom := Category.Hom C;
         identity := Category.identity C; compose := @Category.compose C;
         left_unit := @Category.left_unit C; right_unit := @Category.right_unit C;
-        assoc := @Category.assoc C; point := x; loop := (id x)%cat |}.
+        assoc := @Category.assoc C; point := x; loop := (id C x)%cat |}.
     Example pointed : PointedCategory.point literal = x := refl _.
     Context (G : Groupoid) (a b c : G) (g : Groupoid.Hom G b c) (h : Groupoid.Hom G a b).
     Example indirect : QuiverH.Obj (Groupoid.category G) = Groupoid.Obj G := refl _.
     Example inherited : Category.Hom G = Groupoid.Hom G := refl _.
     Example implicit : Groupoid.compose G g h = Category.compose G g h := refl _.
     Local Open Scope category_scope.
-    Example inverse_arrow : (h⁻¹)%cat = Groupoid.inverse G h := refl _.
+    Example inverse_arrow : (h⁻¹)%grpd = Groupoid.inverse G h := refl _.
     Example inverse_path (p : a = b) : (p⁻¹)%eq = Eq.inv p := refl _.
     Example identity_function : (id C)%function x = x := refl _.
     Context (F : Functor C C).
     Example maps : Functor.map1 F f = QuiverMorphism.map1 F f := refl _.
+    Example maps_identity : Functor.map1 F (id C x) = id C (Functor.map0 F x) :=
+      Functor.preserves_identity F x.
+    Example maps_composition (z : C) (k : Category.Hom C y z) :
+      Functor.map1 F (k ∘ f) = Functor.map1 F k ∘ Functor.map1 F f :=
+      Functor.preserves_composition F k f.
   End Variables.
   Example quiver_pred (A : Type) : QuiverH.pred A = EndoRelation A := refl _.
   Example category_pred (A : Type) (H : EndoRelation A) :

@@ -67,12 +67,20 @@ Section Isomorphisms.
     eq_dom_rect x (λ y _ ↦ Isomorphism C x y) (identity_isomorphism x) y p.
 End Isomorphisms.
 
+Local Notation map0 := QuiverMorphism.map0.
+Local Notation map1 := QuiverMorphism.map1.
+
 Definition functor_isomorphism {C D : Category} (F : Functor C D) {x y} (i : Isomorphism C x y) :
-  Isomorphism D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y) :=
-  Isomorphism.literal {| map := QuiverMorphism.map1 F (Isomorphism.map i);
-     inverse := QuiverMorphism.map1 F (Isomorphism.inverse i);
-     left_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.map1 F) (Isomorphism.left_inverse i) · Functor.identity F x)%_eq;
-     right_inverse := ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.map1 F) (Isomorphism.right_inverse i) · Functor.identity F y)%_eq |}.
+  Isomorphism D (map0 F x) (map0 F y) :=
+  Isomorphism.literal
+    {| map := map1 F (Isomorphism.map i);
+       inverse := map1 F (Isomorphism.inverse i);
+       left_inverse :=
+         ((Functor.preserves_composition F (Isomorphism.inverse i) (Isomorphism.map i))⁻¹
+          · ap (map1 F) (Isomorphism.left_inverse i) · Functor.preserves_identity F x)%_eq;
+       right_inverse :=
+         ((Functor.preserves_composition F (Isomorphism.map i) (Isomorphism.inverse i))⁻¹
+          · ap (map1 F) (Isomorphism.right_inverse i) · Functor.preserves_identity F y)%_eq |}.
 
 (** The comparison must be the canonical one. Object sethood is a separate condition. *)
 Definition categorically_univalent (C : Category) := ∏ x y : C, is_equiv (@eq_to_iso C x y).

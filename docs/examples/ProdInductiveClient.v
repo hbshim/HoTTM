@@ -101,7 +101,7 @@ Section Image.
     LoopIn.base (mapped F (identity_loop_in C x)) = Functor.map0 F x := refl _.
   Example mapped_unit :
     LoopIn.arrow (mapped F (identity_loop_in C x)) =
-    LoopIn.arrow (identity_loop_in D (Functor.map0 F x)) := Functor.identity F x.
+    LoopIn.arrow (identity_loop_in D (Functor.map0 F x)) := Functor.preserves_identity F x.
 End Image.
 
 (* Check the full predicate after inheritance and both conversions between

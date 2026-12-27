@@ -16,27 +16,32 @@ Section AlongALeftAdjoint.
   Local Notation eta := (adjunction_unit_component a).
   Local Notation eps := (adjunction_counit_component a).
   Local Notation L := (Functoriality.compose F R).
+  Local Notation map0 := QuiverMorphism.map0.
+  Local Notation map1 := QuiverMorphism.map1.
   Local Infix "∘" := (Category.compose D) : category_scope.
   Local Open Scope category_scope.
 
   Definition kan_unit_of_adjunction : NaturalTransformation F (Functoriality.compose L K).
   Proof.
-    refine '(@NaturalTransformation.Build_NaturalTransformation A D F (Functoriality.compose L K)
-      (λ x ↦ QuiverMorphism.map1 F (eta x)) _).
-    intros x y f. exact ((Functor.compose F _ _)⁻¹ ·
-      ap (QuiverMorphism.map1 F) (NaturalTransformation.naturality (adjunction_unit a) f) · Functor.compose F _ _)%_eq.
+    refine '(@NaturalTransformation.literal A D F (Functoriality.compose L K)
+      {| component := λ x ↦ map1 F (eta x) |}).
+    intros x y f. exact ((Functor.preserves_composition F _ _)⁻¹ ·
+      ap (map1 F) (NaturalTransformation.naturality (adjunction_unit a) f) ·
+      Functor.preserves_composition F _ _)%_eq.
   Defined.
 
   Context (H : Functor B D).
   Local Definition extend_transformation (b : NaturalTransformation F (Functoriality.compose H K)) :
     NaturalTransformation L H.
   Proof.
-    refine '(@NaturalTransformation.Build_NaturalTransformation B D L H
-      (λ y ↦ QuiverMorphism.map1 H (eps y) ∘ NaturalTransformation.component b (QuiverMorphism.map0 R y)) _).
-    intros x y f. pose (c := NaturalTransformation.component b (QuiverMorphism.map0 R x)).
+    refine '(@NaturalTransformation.literal B D L H
+      {| component := λ y ↦ map1 H (eps y) ∘ NaturalTransformation.component b (map0 R y) |}).
+    intros x y f. pose (c := NaturalTransformation.component b (map0 R x)).
     exact ((Category.assoc D _ _ _)⁻¹ ·
-      ap (λ k ↦ k ∘ c) ((Functor.compose H _ _)⁻¹ · ap (QuiverMorphism.map1 H) (NaturalTransformation.naturality (adjunction_counit a) f) · Functor.compose H _ _) ·
-      Category.assoc D _ _ _ · ap (Category.compose D _) (NaturalTransformation.naturality b (QuiverMorphism.map1 R f)) ·
+      ap (λ k ↦ k ∘ c) ((Functor.preserves_composition H _ _)⁻¹ ·
+        ap (map1 H) (NaturalTransformation.naturality (adjunction_counit a) f) ·
+        Functor.preserves_composition H _ _) ·
+      Category.assoc D _ _ _ · ap (Category.compose D _) (NaturalTransformation.naturality b (map1 R f)) ·
       (Category.assoc D _ _ _)⁻¹)%_eq.
   Defined.
 
@@ -48,15 +53,17 @@ Section AlongALeftAdjoint.
     - intro b. apply (transformation_ext sets). intro y. apply Eq.inv.
       pose (c := NaturalTransformation.component b y).
       exact ((Category.assoc D _ _ _)⁻¹ ·
-        ap (λ k ↦ k ∘ QuiverMorphism.map1 F (eta (QuiverMorphism.map0 R y))) (NaturalTransformation.naturality b (eps y)) ·
+        ap (λ k ↦ k ∘ map1 F (eta (map0 R y))) (NaturalTransformation.naturality b (eps y)) ·
         Category.assoc D _ _ _ · ap (Category.compose D c)
-          ((Functor.compose F _ _)⁻¹ · ap (QuiverMorphism.map1 F) (right_triangle a y) · Functor.identity F _) ·
+          ((Functor.preserves_composition F _ _)⁻¹ · ap (map1 F) (right_triangle a y) ·
+           Functor.preserves_identity F _) ·
         Category.right_unit D c)%_eq.
     - intro b. apply (transformation_ext sets). intro x.
       pose (c := NaturalTransformation.component b x).
       exact (Category.assoc D _ _ _ · ap (Category.compose D _) (NaturalTransformation.naturality b (eta x))⁻¹ ·
         (Category.assoc D _ _ _)⁻¹ · ap (λ k ↦ k ∘ c)
-          ((Functor.compose H _ _)⁻¹ · ap (QuiverMorphism.map1 H) (left_triangle a x) · Functor.identity H _) ·
+          ((Functor.preserves_composition H _ _)⁻¹ · ap (map1 H) (left_triangle a x) ·
+           Functor.preserves_identity H _) ·
         Category.left_unit D c)%_eq.
   Defined.
 End AlongALeftAdjoint.

@@ -717,15 +717,19 @@ Proof.
 Defined.
 
 Definition functor_laws {C D : Category} (m : QuiverMorphism C D) :=
-  (∏ x : C, QuiverMorphism.map1 m (Category.identity C x) = Category.identity D (QuiverMorphism.map0 m x)) ×
-  (∏ (x y z : C) (g : QuiverH.Hom C y z) (f : QuiverH.Hom C x y),
-    QuiverMorphism.map1 m (Category.compose C g f) = Category.compose D (QuiverMorphism.map1 m g) (QuiverMorphism.map1 m f)).
+  Functor.map1_pred C D (QuiverMorphism.map0 m) (@QuiverMorphism.map1 C D m).
+
 Definition functor_data (C D : Category) : Functor C D ≃ (∑ m : QuiverMorphism C D, functor_laws m).
 Proof.
-  equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-    (λ f : Functor C D ↦ (Functor.quiver_morphism f,(Functor.identity f,@Functor.compose C D f)))
-    (λ q : ∑ m : QuiverMorphism C D, functor_laws m ↦
-       @Functor.Build_Functor C D (QuiverMorphism.map0 q.1) (@QuiverMorphism.map1 C D q.1) q.2.1 q.2.2) _ _).
+  equiv_from_qinv. refine 'QuasiInvertibleMap.literal
+    {| map := λ f : Functor C D ↦
+         (Functor.quiver_morphism f, (Functor.preserves_identity f, @Functor.preserves_composition C D f));
+       inverse := λ q : ∑ m : QuiverMorphism C D, functor_laws m ↦
+         @Functor.literal C D
+           {| map0 := QuiverMorphism.map0 q.1;
+              map1 := @QuiverMorphism.map1 C D q.1;
+              preserves_identity := q.2.1;
+              preserves_composition := q.2.2 |} |}.
   - intros [m0 m1 i c]. exact (refl _).
   - intros [[m0 m1] [i c]]. exact (refl _).
 Defined.

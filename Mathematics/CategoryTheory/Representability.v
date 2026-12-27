@@ -23,9 +23,10 @@ Section Yoneda.
 
   Definition yoneda_extension (a : Fr) : NaturalTransformation (covariant_hom r) F.
   Proof.
-    refine '(@NaturalTransformation.Build_NaturalTransformation _ _ (covariant_hom r) F
-      (λ x (k : Hom r x) ↦ QuiverMorphism.map1 F k a) _).
-    intros x y f. refine '(funext_equiv _ _ _). intro k. exact (happly (Functor.compose F f k) a)⁻¹%_eq.
+    refine '(@NaturalTransformation.literal C set_category (covariant_hom r) F
+      {| component := λ x (k : Hom r x) ↦ QuiverMorphism.map1 F k a |}).
+    intros x y f. refine '(funext_equiv _ _ _). intro k.
+    exact (happly (Functor.preserves_composition F f k) a)⁻¹%_eq.
   Defined.
 
   (** Naturality at k : r → x recovers the value on k from the value on 1_r. *)
@@ -37,7 +38,7 @@ Section Yoneda.
     - intro a. apply (transformation_ext set_category_has_hom_sets). intro x. refine '(funext_equiv _ _ _). intro k.
       exact ((ap (NaturalTransformation.component a x) (Category.right_unit C k))⁻¹ ·
              (happly (NaturalTransformation.naturality a k) (Category.identity C r))⁻¹)%_eq.
-    - intro a. exact (happly (Functor.identity F r) a).
+    - intro a. exact (happly (Functor.preserves_identity F r) a).
   Defined.
 End Yoneda.
 
@@ -92,9 +93,11 @@ Definition presheaf_category (C : Category) :=
 Definition yoneda_embedding (C : Category) (sets : has_hom_sets C) : Functor C (presheaf_category C).
 Proof.
   pose (Y := covariant_yoneda_embedding (opposite_category C) (λ x y ↦ sets y x)).
-  exact (@Functor.Build_Functor C (presheaf_category C)
-    (QuiverMorphism.map0 Y) (λ x y f ↦ QuiverMorphism.map1 Y f)
-    (Functor.identity Y) (λ a b c g f ↦ Functor.compose Y g f)).
+  exact (@Functor.literal C (presheaf_category C)
+    {| map0 := QuiverMorphism.map0 Y;
+       map1 := λ x y f ↦ QuiverMorphism.map1 Y f;
+       preserves_identity := Functor.preserves_identity Y;
+       preserves_composition := λ a b c g f ↦ Functor.preserves_composition Y g f |}).
 Defined.
 
 Definition yoneda_fully_faithful (C : Category) (sets : has_hom_sets C) : fully_faithful (yoneda_embedding C sets) :=

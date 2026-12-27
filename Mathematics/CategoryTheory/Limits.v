@@ -83,9 +83,10 @@ Definition map_cone {J C D : Category} (G : Functor C D) {F : Functor J C} (a : 
   cones (Functoriality.compose G F).
 Proof.
   refine '(@Sig.pair _ _ (QuiverMorphism.map0 G a.1)
-    (@NaturalTransformation.Build_NaturalTransformation _ _ (constant_functor J D (QuiverMorphism.map0 G a.1))
-      (Functoriality.compose G F) (λ j ↦ QuiverMorphism.map1 G (NaturalTransformation.component a.2 j)) _)).
-  intros j k h. exact ((Functor.compose G _ _)⁻¹ · ap (QuiverMorphism.map1 G) (cone_commutes a h) · (Category.right_unit D _)⁻¹)%_eq.
+    (@NaturalTransformation.literal J D (constant_functor J D (QuiverMorphism.map0 G a.1))
+      (Functoriality.compose G F) {| component := λ j ↦ QuiverMorphism.map1 G (NaturalTransformation.component a.2 j) |})).
+  intros j k h. exact ((Functor.preserves_composition G _ _)⁻¹ ·
+    ap (QuiverMorphism.map1 G) (cone_commutes a h) · (Category.right_unit D _)⁻¹)%_eq.
 Defined.
 
 (** Mac Lane V.5. A cone at x over GF transposes to a cone at Lx over F.

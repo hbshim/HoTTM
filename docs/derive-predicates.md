@@ -47,7 +47,7 @@ The plugin generates a transparent function `PointedCategory.category` and regis
 |---|---|---|
 | `Category` | `Obj`, `Hom`, `identity`, `compose`, `left_unit`, `right_unit`, `assoc` | `Category.quiver` |
 | `Groupoid` | The seven category fields followed by `inverse`, `left_inverse`, `right_inverse` | `Groupoid.category` |
-| `Functor C D` | `map0`, `map1`, `identity`, `compose` | `Functor.quiver_morphism` |
+| `Functor C D` | `map0`, `map1`, `preserves_identity`, `preserves_composition` | `Functor.quiver_morphism` |
 
 Predicates are generated from the complete child telescope. While `QuiverH.pred A` computes to `EndoRelation A`, `Category.Hom_pred A H` packages identity, composition and the witnesses for both unit laws and associativity. The original coercion reconstructs the quiver. The generated [fixed-parent structure](ProdInductive.md#when-a-fixed-parent-structure-is-generated) `CategoryStructure G` presents the remaining data by named projections and derives its own predicates.
 
