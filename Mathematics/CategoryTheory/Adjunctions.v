@@ -45,7 +45,9 @@ Section UnitAndCounit.
 
   Definition adjunction_unit : NaturalTransformation (Functoriality.identity C) (Functoriality.compose G F).
   Proof.
-    refine '(@NaturalTransformation.Build_NaturalTransformation C C (Functoriality.identity C) (Functoriality.compose G F) adjunction_unit_component _).
+    refine '(@NaturalTransformation.literal C C (Functoriality.identity C) (Functoriality.compose G F)
+      {| component := adjunction_unit_component;
+         naturality := _ |}).
     intros x y f. exact ((transpose_by_unit (QuiverMorphism.map1 F f))⁻¹ ·
       (ap (T x _) (Category.left_unit D (QuiverMorphism.map1 F f)))⁻¹ ·
       Adjunction.natural_in_source a f (Category.identity D _))%_eq.
@@ -53,7 +55,9 @@ Section UnitAndCounit.
 
   Definition adjunction_counit : NaturalTransformation (Functoriality.compose F G) (Functoriality.identity D).
   Proof.
-    refine '(@NaturalTransformation.Build_NaturalTransformation D D (Functoriality.compose F G) (Functoriality.identity D) adjunction_counit_component _).
+    refine '(@NaturalTransformation.literal D D (Functoriality.compose F G) (Functoriality.identity D)
+      {| component := adjunction_counit_component;
+         naturality := _ |}).
     intros y z h. apply (equiv_injective (T (QuiverMorphism.map0 G y) z)).
     exact (Adjunction.natural_in_target a (adjunction_counit_component y) h ·
       ap (Category.compose C (QuiverMorphism.map1 G h)) (Equiv.counit (T _ y) _) · Category.right_unit C _ ·

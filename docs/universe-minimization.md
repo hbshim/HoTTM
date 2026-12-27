@@ -7,8 +7,8 @@ The cumulative foundation through `Foundation/Equality.v` has a reviewed univers
 | Boundary | Reason |
 | --- | --- |
 | Sort-polymorphic elimination | The square and cube eliminators distinguish `Type`, `Prop`, `SProp` and the small recursor. An ordinary `Type` binder cannot express this choice. The motive may live strictly above or below the carrier. [Squares](../Foundation/EqualitySquare.v) · [Cubes](../Foundation/EqualityCube.v) |
-| Displayed paths and higher cells | The universe containing the transport need only bound the base and fiber. The action on the base path must compute at the base instance for the open whiskering comparison. The dependent square and cube have independently sized bases and fibers. [Projection lifts](../Foundation/EqualityAlgebra.v) · [Displayed composition](../Foundation/DiagramLifts.v) · [Strictly ordered clients](../Tests/Integration/PrimitiveElimination.v) |
-| Quivers and their realizations | The equivalence between indexed and total quiver presentations uses the same chosen object and arrow levels on both sides. A primitive realization has to contain its generating arrows, even though its point constructor stores only vertices. Its dependent path computation must also accommodate the motive. Quiver descent distinguishes the vertex family from the universe of the realization. [Presentations](../Foundation/Equivalence.v) · [Primitive realization](../Foundation/FreeEqGrpd.v) · [Descent](../Mathematics/QuiverRealizations.v) |
+| Displayed paths and higher cells | The universe containing the transport need only bound the base and fiber. The action on the base path must compute at the base instance for the open whiskering comparison. The dependent square and cube have independently sized bases and fibers. [Projection lifts](../Foundation/EqualityAlgebra.v) · [Displayed composition](../Foundation/EqualityAlgebra.v) · [Strictly ordered clients](../Tests/Integration/PrimitiveElimination.v) |
+| Quivers and their realizations | The equivalence between indexed and total quiver presentations uses the same chosen object and arrow levels on both sides. A primitive realization has to contain its generating arrows, even though its point constructor stores only vertices. Its dependent path computation must also accommodate the motive. Quiver descent distinguishes the vertex family from the universe of the realization. [Presentations](../Foundation/Equivalence.v) · [Primitive realization](../Foundation/FreeEqualityGroupoid.v) · [Descent](../Mathematics/QuiverRealizations.v) |
 | Small representatives and univalence | `Small X` asks for a representative in a specified universe. Local smallness iterates that condition independently of the universe of its depth. Transporting a family indexed by a universe of types requires a common universe for its indices. [Small types](../Mathematics/SmallTypes.v) · [Univalent families](../Mathematics/UnivalentFamilies.v) |
 | Classical principles | The excluded-middle axiom quantifies over every instance of its specification, including independently sized negations. Inferring the axiom from an unconstrained use of `LEM` can identify these levels. [Logic](../Foundation/Logic.v) · [Closed clients](../Tests/Integration/MathematicalStructures.v) |
 | Generated and external interfaces | The HIT generator chooses the level that contains the stored label telescopes. Predicate and Trocq companion generation read the source declaration's discharged context. The vendored relational backend also specifies bounds for independent data and witnesses, including transfer into smaller targets. [HIT generator](../Infra/TrocqHITTranslation.v) · [Predicate generation](../Infra/plugin/derive_inductive_predicates.ml) · [Trocq clients](../Tests/Trocq) |
@@ -53,8 +53,9 @@ Ltac2 Notation "pattern_source" p(constr) :=
 Section MixedLevels.
   Universes i j t. Constraint Set < i, i < j, j < t.
   Context (a b c : Nat@{t}).
-  Local Infix "⊕" := (Nat.add@{t t}) (at level 50, left associativity).
-  Local Infix "⊞" := (Nat.add@{i j}) (at level 50, left associativity).
+  Local Open Scope nat_scope.
+  Local Infix "⊕" := (Nat.add@{t t}) (at level 50, left associativity) : nat_scope.
+  Local Infix "⊞" := (Nat.add@{i j}) (at level 50, left associativity) : nat_scope.
 
   Goal (a ⊕ b) ⊞ c = a ⊞ (b ⊕ c).
     Fail pattern_source (add_assoc a b c).

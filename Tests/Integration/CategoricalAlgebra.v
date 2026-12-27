@@ -11,22 +11,31 @@ Module CategoricalExamples.
     QuiverH.literal {| Obj := One; Hom := λ _ _ ↦ Two |}.
   Definition category : Category.
   Proof.
-    refine '(@Category.Build_Category (QuiverH.Obj arrows) (QuiverH.Hom arrows)
-      (λ _ ↦ Two.zero) (λ _ _ _ ↦ add) _ _ _).
+    refine '(Category.literal
+      {| Obj := (QuiverH.Obj arrows);
+         Hom := (QuiverH.Hom arrows);
+         identity := (λ _ ↦ Two.zero);
+         compose := (λ _ _ _ ↦ add);
+         left_unit := _;
+         right_unit := _;
+         assoc := _ |}).
     - intros x y f. exact (refl f).
     - intros x y f. destruct f; exact (refl _).
     - intros a b c d h g f. destruct h; destruct g; destruct f; exact (refl _).
   Defined.
   Definition groupoid : Groupoid.
   Proof.
-    refine '(@Groupoid.Build_Groupoid
-    (Category.Obj category)
-    (Category.Hom category)
-    (Category.identity category)
-    (@Category.compose category)
-    (@Category.left_unit category)
-    (@Category.right_unit category)
-    (@Category.assoc category) (λ _ _ f ↦ f) _ _).
+    refine '(Groupoid.literal
+      {| Obj := (Category.Obj category);
+         Hom := (Category.Hom category);
+         identity := (Category.identity category);
+         compose := (@Category.compose category);
+         left_unit := (@Category.left_unit category);
+         right_unit := (@Category.right_unit category);
+         assoc := (@Category.assoc category);
+         inverse := (λ _ _ f ↦ f);
+         left_inverse := _;
+         right_inverse := _ |}).
     - intros x y f. destruct f; exact (refl _).
     - intros x y f. destruct f; exact (refl _).
   Defined.
@@ -54,7 +63,7 @@ Module CategoricalExamples.
   Example index_after_unindex (G : QuiverH) (a b : G) := index_unindex_hom G a b.
   Example unindex_after_index (D : QuiverM) := unindex_index_arrow D.
   Example pullback_fibre {X Y Z : Type} (f : X → Z) (u : Y → Z) (y : Y) := Pullback.fiber f u y.
-  Example lift_decomposition (A : Type) (G : QuiverH) (F : QuiverMorphism (equality_quiver A) G) (x y : A) :=
+  Example lift_decomposition (A : Type) (G : QuiverH) (F : QuiverMorphism (EqualityQuiver A) G) (x y : A) :=
     Lift.decomposition F x y.
   Example arbitrary_fibres {E A : Type} (f : E → A) {a b : A} (p : a = b)
     (u : Fiber.Fiber f a) (v : Fiber.Fiber f b) := FiberSquare.over f p u v.
@@ -128,11 +137,29 @@ Module CategoricalExamples.
   Section HigherObjects.
     Universes i j. Constraint i < j.
     Example nonset_objects :
-      (∏ (A B : EqGrpd@{j} Type@{i}) (p q : QuiverH.Hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{Set} :=
+      (∏ (A B : EqualityGroupoid@{j} Type@{i}) (p q : QuiverH.Hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{Set} :=
       universe_not_set.
     Example distinct_quiver_levels : QuiverH@{i j} ≃ QuiverM@{i j} := QuiverPresentation.equivalence.
     Example projection_square_hom := @equality_pullback_hom.
   End HigherObjects.
+
+  Section EqualityViews.
+    Universes i j. Constraint i <= j.
+    Context (A : Type@{i}) (B : Type@{j}) (f : A → B) (x y : A) (p : x = y).
+
+    Example underlying_category :
+      Groupoid.category (EqualityGroupoid@{i} A) = EqualityCategory@{i} A := refl _.
+    Example underlying_quiver :
+      Category.quiver (EqualityGroupoid@{i} A) = EqualityQuiver@{i} A := refl _.
+    Example equality_hom :
+      QuiverH.Hom (EqualityGroupoid@{i} A) x y = (x = y) := refl _.
+    Example functor_on_objects :
+      @Functor.map0 (EqGrpd@{i} A) (EqGrpd@{j} B) (equality_functor@{i j} f) x = f x := refl _.
+    Example functor_on_arrows :
+      @Functor.map1 (EqCat@{i} A) (EqCat@{j} B) (equality_functor@{i j} f) x y p = ap f p := refl _.
+    Example morphism_on_arrows :
+      @QuiverMorphism.map1 (EqQvr@{i} A) (EqQvr@{j} B) (equality_functor@{i j} f) x y p = ap f p := refl _.
+  End EqualityViews.
 
   Definition square_into_strict_propositions@{i |} := @EqualitySquare_sind@{i}.
   Definition cube_into_strict_propositions@{i |} := @EqualityCube_sind@{i}.

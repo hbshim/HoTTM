@@ -4,15 +4,21 @@ Local Open Scope eq_scope.
 Definition change_ends {T : Type} {a b c d : T} (l : a = b) (r : c = d) :
   (b = c) ≃ (a = d).
 Proof.
-  refine '(quasi_invertible_map_to_equiv (@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-    (λ p ↦ l · p · r) (λ t ↦ l⁻¹ · t · r⁻¹) _ _)).
+  refine '(quasi_invertible_map_to_equiv (@QuasiInvertibleMap.literal _ _
+    {| map := (λ p ↦ l · p · r);
+       inverse := (λ t ↦ l⁻¹ · t · r⁻¹);
+       unit := _;
+       counit := _ |})).
   - intro p. revert a d l r. destruct p as [b]. intros a d l r. destruct l. destruct r. exact (refl _).
   - intro t. revert b c l r. destruct t as [a]. intros b c l r. destruct l. destruct r. exact (refl _).
 Defined.
 Definition prefix {T : Type} {a b c : T} (l : a=b) : (b=c) ≃ (a=c).
 Proof.
-  refine '(quasi_invertible_map_to_equiv (@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-    (Eq.concat l) (Eq.concat l⁻¹) _ _)).
+  refine '(quasi_invertible_map_to_equiv (@QuasiInvertibleMap.literal _ _
+    {| map := (Eq.concat l);
+       inverse := (Eq.concat l⁻¹);
+       unit := _;
+       counit := _ |})).
   - intro q. revert a l. destruct q. intros a l. destruct l. exact (refl _).
   - intro q. revert b l. destruct q. intros b l. destruct l. exact (refl _).
 Defined.
@@ -98,8 +104,11 @@ Module CubeBoundary.
 
     Definition suffix {T : Type} {x y z : T} (r : y=z) : (x=y) ≃ (x=z).
     Proof.
-      equiv_from_qinv. refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-        (λ p ↦ p · r) (λ q ↦ q · r⁻¹) _ _).
+      equiv_from_qinv. refine '(@QuasiInvertibleMap.literal _ _
+        {| map := (λ p ↦ p · r);
+           inverse := (λ q ↦ q · r⁻¹);
+           unit := _;
+           counit := _ |}).
       - intro p. revert z r. destruct p. intros z r. destruct r. exact (refl _).
       - intro p. revert y r. destruct p. intros y r. destruct r. exact (refl _).
     Defined.

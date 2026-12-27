@@ -83,10 +83,14 @@ End FunctorUnivalence.
 (** The existing universe of 0-truncated types supplies the objects of Set. *)
 Local Notation zero_level := (trunc_index_S (trunc_index_S minus_two)).
 Definition set_category : Category :=
-  @Category.Build_Category (TruncatedType zero_level)
-    (λ A B ↦ TruncatedType.carrier A → TruncatedType.carrier B)
-    (λ A ↦ id (TruncatedType.carrier A)) (λ A B C g f ↦ g ∘ f)
-    (λ A B f ↦ refl f) (λ A B f ↦ refl f) (λ A B C D h g f ↦ refl _).
+  Category.literal
+    {| Obj := (TruncatedType zero_level);
+       Hom := (λ A B ↦ TruncatedType.carrier A → TruncatedType.carrier B);
+       identity := (λ A ↦ id (TruncatedType.carrier A));
+       compose := (λ A B C g f ↦ g ∘ f);
+       left_unit := (λ A B f ↦ refl f);
+       right_unit := (λ A B f ↦ refl f);
+       assoc := (λ A B C D h g f ↦ refl _) |}.
 
 Theorem set_category_has_hom_sets : has_hom_sets set_category.
 Proof.
@@ -98,8 +102,11 @@ Definition set_equiv_isomorphism (A B : set_category) :
   (TruncatedType.carrier A ≃ TruncatedType.carrier B) ≃ Isomorphism set_category A B.
 Proof.
   equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ e ↦
-    @Isomorphism.Build_Isomorphism set_category A B (Equiv.map e) (Equiv.inverse e)
-      (funext_equiv _ _ (λ x ↦ (Equiv.unit e x)⁻¹%_eq)) (funext_equiv _ _ (Equiv.counit e));
+    @Isomorphism.literal set_category A B
+      {| map := (Equiv.map e);
+         inverse := (Equiv.inverse e);
+         left_inverse := (funext_equiv _ _ (λ x ↦ (Equiv.unit e x)⁻¹%_eq));
+         right_inverse := (funext_equiv _ _ (Equiv.counit e)) |};
     inverse := λ i ↦ quasi_invertible_map_to_equiv
       QuasiInvertibleMap.literal {| map := Isomorphism.map i; inverse := Isomorphism.inverse i;
          unit := λ x ↦ (happly (Isomorphism.left_inverse i) x)⁻¹%_eq;
@@ -120,5 +127,5 @@ Proof.
     exact (ap Equiv.map at_identity). }
   apply (quasi_inverse_to_half_adjoint _).
   exact (quasi_invertible_map_quasi_inverse (equiv_to_quasi_invertible_map
-    (equiv_of_homotopy (equiv_compose (trunc_type_univalence A B) (set_equiv_isomorphism A B)) _ canonical))).
+    (equiv_of_pt_eq (equiv_compose (trunc_type_univalence A B) (set_equiv_isomorphism A B)) _ canonical))).
 Defined.

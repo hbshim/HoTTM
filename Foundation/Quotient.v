@@ -2,13 +2,13 @@ From HoTTM.Foundation Require Export Truncation.
 
 Section Quotient.
   Context {A : Type} (R : EndoRelation A).
-  Local Notation G := (FreeEqGrpdRel A R).
+  Local Notation G := (FreeEqualityGroupoidRel A R).
   Definition SetQuotient : Type := SetTrunc G.
-  Definition quot (a : A) : SetQuotient := str (@FreeEqGrpdRel.obj A R a).
+  Definition quot (a : A) : SetQuotient := str (@FreeEqualityGroupoidRel.obj A R a).
   (* The leg quot and its compatibility on each relation witness form
      the canonical cocone for maps into sets. *)
   Definition cocone {a b : A} (r : EndoRelatedPair.pred R a b) : quot a = quot b :=
-    ap (@str G) (FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)).
+    ap (@str G) (FreeEqualityGroupoidRel.mor (@EndoRelatedPair.literal _ R {| dom := a; cod := b; witness := r |})).
   Definition quotient_is_set : is_set SetQuotient := set_trunc_is_set.
 
   Section Elimination.
@@ -17,9 +17,9 @@ Section Quotient.
       (respect : ∏ a b (r : R a b), Sig.lift P (cocone r) (f a) (f b)).
     Definition rect : ∏ z, P z.
     Proof.
-      refine '(SetTrunc_rect P hP (@FreeEqGrpdRel_rect A R (λ x ↦ P (str x)) f _)).
+      refine '(SetTrunc_rect P hP (@FreeEqualityGroupoidRel_rect A R (λ x ↦ P (str x)) f _)).
       intro edge. elim edge. intros a b r.
-      pose (p := FreeEqGrpdRel.mor (EndoRelatedPair.make R a b r)).
+      pose (p := FreeEqualityGroupoidRel.mor (@EndoRelatedPair.literal _ R {| dom := a; cod := b; witness := r |})).
       exact (Equiv.inverse (lift_reindex_equiv (@str G) P p) (respect a b r)).
     Defined.
     Definition rect_beta_quot a : rect (quot a) = f a := refl _.
@@ -38,7 +38,7 @@ Arguments quot {A R} a.
 Arguments cocone {A R a b} r.
 
 Definition prop_is_set {A : Type} (h : is_prop A) : is_set A :=
-  λ x y ↦ HProp.witness (contractible_type_prop (@equality_in_contractible_type (Build_ContractibleType A x (h x)) x y)).
+  λ x y ↦ HProp.witness (contractible_type_prop (@equality_in_contractible_type (ContractibleType.literal {| carrier := A; center := x; contraction := (h x) |}) x y)).
 
 Definition forall_is_set {A : Type} {B : A → Type}
   (h : ∏ x, is_set (B x)) : is_set (∏ x, B x).

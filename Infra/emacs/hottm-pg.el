@@ -1610,7 +1610,9 @@ Use `projection' when only the general signature can be determined."
   "HoTTM vernacular prefixes, such as Univalence."
   :type '(repeat string))
 
-(defcustom hottm-pg-types '("HProp" "PropTrunc" "SetTrunc" "SetQuotient" "FreeEqGrpd")
+(defcustom hottm-pg-types '("HProp" "PropTrunc" "SetTrunc" "SetQuotient"
+                            "FreeEqualityGroupoid" "FrEqGrpd"
+                            "FreeEqualityGroupoidRel" "FrEqGrpdRel")
   "Type-like identifiers to display like Type."
   :type '(repeat string))
 

@@ -1,7 +1,7 @@
 From HoTTM.Mathematics.CellAttachment Require Export Approx.
 From HoTTM.Foundation Require Export TypeSequence.
 
-Definition homotopy_to {A B : Type} (g : A → B)
+Definition pt_eq_to {A B : Type} (g : A → B)
   (R : ∏ f : A → B, (f ∼ g) → Type) (r : R g (λ _ ↦ refl _))
   (f : A → B) (h : f ∼ g) : R f h.
 Proof.

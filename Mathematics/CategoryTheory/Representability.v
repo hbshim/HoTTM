@@ -10,10 +10,13 @@ Section Yoneda.
 
   Definition covariant_hom (r : C) : Functor C set_category.
   Proof.
-    refine '(@Functor.Build_Functor C set_category
-      (λ x ↦ TruncatedType.Build_TruncatedType (trunc_index_S (trunc_index_S minus_two)) (Hom r x)
-          (λ f g ↦ equality_is_contractible_of_prop (sets r x f g)))
-        (λ x y f ↦ Category.compose C f) _ _).
+    refine '(@Functor.literal C set_category
+      {| map0 := (λ x ↦ @TruncatedType.literal (trunc_index_S (trunc_index_S minus_two))
+        {| carrier := (Hom r x);
+           witness := (λ f g ↦ equality_is_contractible_of_prop (sets r x f g)) |});
+         map1 := (λ x y f ↦ Category.compose C f);
+         preserves_identity := _;
+         preserves_composition := _ |}).
     - intro x. exact (funext_equiv _ _ (Category.left_unit C)).
     - intros x y z g f. exact (funext_equiv _ _ (Category.assoc C g f)).
   Defined.
@@ -68,8 +71,11 @@ Defined.
 Definition covariant_yoneda_embedding (C : Category) (sets : has_hom_sets C) :
   Functor (opposite_category C) (functor_category C set_category set_category_has_hom_sets).
 Proof.
-  refine '(@Functor.Build_Functor (opposite_category C) (functor_category C set_category set_category_has_hom_sets)
-    (covariant_hom C sets) (λ r s f ↦ hom_precompose sets f) _ _).
+  refine '(@Functor.literal (opposite_category C) (functor_category C set_category set_category_has_hom_sets)
+    {| map0 := (covariant_hom C sets);
+       map1 := (λ r s f ↦ hom_precompose sets f);
+       preserves_identity := _;
+       preserves_composition := _ |}).
   - intro r. refine '(transformation_ext set_category_has_hom_sets _ _ _). intro x. refine '(funext_equiv _ _ _).
     intro k. exact (Category.right_unit C k).
   - intros r s t g f. refine '(transformation_ext set_category_has_hom_sets _ _ _). intro x. refine '(funext_equiv _ _ _).

@@ -256,7 +256,7 @@ Use `About S.f.` to see the current argument names, especially after an `Argumen
 A parameter can itself be a structure. This is particularly useful for maps. Both the domain and the codomain belong in the type of a map, while its actions on the underlying data belong in its fields.
 
 ```rocq
-From HoTTM.Foundation Require Import Categories.
+From HoTTM.Foundation Require Import Category.
 ```
 
 For this example we need just two [declarations from the library](../Foundation/Quiver.v). A quiver consists of a type of vertices `Obj` and a type of arrows `Hom x y` for each ordered pair of vertices. The abbreviation `EndoRelation A` means `A → A → Type`. A map of quivers sends vertices to vertices and each arrow to an arrow between their images.
@@ -831,8 +831,8 @@ Use `and` to attach several interpretations to one field. Each notation needs an
 
 ```rocq
 Module FieldLaws.
-  Local Notation "Hom.compose" := Category.compose.
-  Local Notation "Hom.identity" := Category.identity.
+  Local Notation "Hom.compose" := Category.compose : category_scope.
+  Local Notation "Hom.identity" := Category.identity : category_scope.
   Local Open Scope loop_scope.
 
   Prod Inductive Dotted :=

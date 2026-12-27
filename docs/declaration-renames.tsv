@@ -32,7 +32,7 @@ HoTTM.Equivalence.contractible_equiv_fiber	HoTTM.Foundation.Equivalence.contract
 HoTTM.Equivalence.contractible_fiber	HoTTM.Foundation.Equivalence.contractible_fiber	retired module alias
 HoTTM.Equivalence.eq_inversion	HoTTM.Foundation.Equivalence.eq_inversion	retired module alias
 HoTTM.Equivalence.eq_inversion_equiv	HoTTM.Foundation.Equivalence.eq_inversion_equiv	retired module alias
-HoTTM.Equivalence.eq_of_homotopy	HoTTM.Foundation.Equivalence.eq_of_homotopy	retired module alias
+HoTTM.Equivalence.eq_of_homotopy	HoTTM.Foundation.Equivalence.eq_of_pt_eq	retired module alias
 HoTTM.Equivalence.eq_translation	HoTTM.Foundation.Equivalence.eq_translation	retired module alias
 HoTTM.Equivalence.eq_translation_equiv	HoTTM.Foundation.Equivalence.eq_translation_equiv	retired module alias
 HoTTM.Equivalence.equiv_ap	HoTTM.Foundation.Equivalence.equiv_ap	retired module alias
@@ -68,7 +68,7 @@ HoTTM.Equivalence.funext_weak	HoTTM.Foundation.Equivalence.funext_weak	retired m
 HoTTM.Equivalence.funext_weak_subproof	HoTTM.Foundation.Equivalence.funext_weak_subproof	retired module alias
 HoTTM.Equivalence.happly_equivalence	HoTTM.Foundation.Equivalence.happly_equivalence	retired module alias
 HoTTM.Equivalence.happly_funext	HoTTM.Foundation.Equivalence.happly_funext	retired module alias
-HoTTM.Equivalence.happly_path_from_homotopy	HoTTM.Foundation.Equivalence.happly_path_from_homotopy	retired module alias
+HoTTM.Equivalence.happly_path_from_homotopy	HoTTM.Foundation.Equivalence.happly_eq_of_pt_eq	retired module alias
 HoTTM.Equivalence.happly_project_section	HoTTM.Foundation.Equivalence.happly_project_section	retired module alias
 HoTTM.Equivalence.id_equiv	HoTTM.Foundation.Equivalence.id_equiv	retired module alias
 HoTTM.Equivalence.idtoequiv	HoTTM.Foundation.Equivalence.idtoequiv	retired module alias
@@ -90,7 +90,7 @@ HoTTM.Equivalence.lift_reindex_eq_equiv	HoTTM.Foundation.Equivalence.lift_reinde
 HoTTM.Equivalence.lift_reindex_equiv	HoTTM.Foundation.Equivalence.lift_reindex_equiv	retired module alias
 HoTTM.Equivalence.lift_sigma_equiv	HoTTM.Foundation.Equivalence.lift_sigma_equiv	retired module alias
 HoTTM.Equivalence.path_from_happly	HoTTM.Foundation.Equivalence.path_from_happly	retired module alias
-HoTTM.Equivalence.path_from_homotopy	HoTTM.Foundation.Equivalence.eq_of_homotopy	retired module alias
+HoTTM.Equivalence.path_from_homotopy	HoTTM.Foundation.Equivalence.eq_of_pt_eq	retired module alias
 HoTTM.Equivalence.prod_eq	HoTTM.Foundation.Equivalence.prod_eq	retired module alias
 HoTTM.Equivalence.project_section	HoTTM.Foundation.Equivalence.project_section	retired module alias
 HoTTM.Equivalence.qinvmap_to_equiv	HoTTM.Foundation.Equivalence.quasi_invertible_map_to_equiv	retired module alias
@@ -146,34 +146,262 @@ HoTTM.FermatLittleTheorem.selected_path	HoTTM.FermatLittleTheorem.selected_eq	re
 HoTTM.FermatLittleTheorem.selected_path_constant	HoTTM.FermatLittleTheorem.selected_eq_constant	rename
 HoTTM.FermatLittleTheorem.selected_path_normalizes	HoTTM.FermatLittleTheorem.selected_eq_normalizes	rename
 HoTTM.FermatLittleTheorem.subtype_path	HoTTM.FermatLittleTheorem.subtype_eq	rename
-HoTTM.Foundation.BaseChange.Fiber.pt	HoTTM.Foundation.BaseChange.Fiber.point	rename
+HoTTM.Foundation.BaseChange.Fiber.Build_Fiber	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.Build_Fiber	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.Fiber	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.Fiber	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.Fiber_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.Fiber_ind	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.Fiber_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.Fiber_rec	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.Fiber_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.Fiber_rect	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.Fiber_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.Fiber_sind	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.composite	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.composite	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.decomposition	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.decomposition	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.eq	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.eq	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.point	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.point	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.projection	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.projection	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Fiber.pt	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Fiber.point	rename
+HoTTM.Foundation.BaseChange.Lift.arrow	HoTTM.Foundation.Quiver.Lift.arrow	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Lift.compose	HoTTM.Foundation.Category.Lift.compose	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Lift.composite	HoTTM.Foundation.Quiver.Lift.composite	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Lift.decomposition	HoTTM.Foundation.Quiver.Lift.decomposition	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Lift.family	HoTTM.Foundation.Quiver.Lift.family	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Lift.family_fiber	HoTTM.Foundation.Quiver.Lift.family_fiber	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Lift.identity	HoTTM.Foundation.Category.Lift.identity	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Lift.inverse	HoTTM.Foundation.Groupoid.Lift.inverse	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.assemble	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.assemble	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.cone	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.cone	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.evaluate	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.evaluate	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.fiber	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.fiber	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.object	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.object	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.paste	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.paste	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.point	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.point	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.reindex	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.reindex	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.reindex_compose	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.reindex_compose	category and groupoid foundations
+HoTTM.Foundation.BaseChange.Pullback.reindex_identity	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.Pullback.reindex_identity	category and groupoid foundations
 HoTTM.Foundation.BasicHigherInductiveTypes.Circle.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Circle.hit__quiver	quiver and related-pair terminology
 HoTTM.Foundation.BasicHigherInductiveTypes.CirclePresentation.Circle_HIT.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.CirclePresentation.Circle_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.Foundation.BasicHigherInductiveTypes.Coequalizer.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Coequalizer.hit__quiver	quiver and related-pair terminology
 HoTTM.Foundation.BasicHigherInductiveTypes.Interval_HIT.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Interval_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.Foundation.BasicHigherInductiveTypes.Pushout.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Pushout.hit__quiver	quiver and related-pair terminology
 HoTTM.Foundation.BasicHigherInductiveTypes.Suspension_HIT.hit__graph	HoTTM.Foundation.BasicHigherInductiveTypes.Suspension_HIT.hit__quiver	quiver and related-pair terminology
-HoTTM.Foundation.Categories.Category.graph	HoTTM.Foundation.Categories.Category.quiver	quiver and related-pair terminology
-HoTTM.Foundation.Categories.Category.graph_pred	HoTTM.Foundation.Categories.Category.quiver_pred	quiver and related-pair terminology
-HoTTM.Foundation.Categories.Functor.compose	HoTTM.Foundation.Categories.Functor.preserves_composition	rename
-HoTTM.Foundation.Categories.Functor.graph_map	HoTTM.Foundation.Categories.Functor.quiver_morphism	quiver and related-pair terminology
-HoTTM.Foundation.Categories.Functor.graph_map_pred	HoTTM.Foundation.Categories.Functor.quiver_morphism_pred	quiver and related-pair terminology
-HoTTM.Foundation.Categories.Functor.identity	HoTTM.Foundation.Categories.Functor.preserves_identity	rename
-HoTTM.Foundation.Categories.Functor.identity_pred	HoTTM.Foundation.Categories.Functor.preserves_identity_pred	rename
-HoTTM.Foundation.Categories.FunctorStructure.compose	HoTTM.Foundation.Categories.FunctorStructure.preserves_composition	rename
-HoTTM.Foundation.Categories.FunctorStructure.identity	HoTTM.Foundation.Categories.FunctorStructure.preserves_identity	rename
-HoTTM.Foundation.Categories.FunctorStructure.identity_pred	HoTTM.Foundation.Categories.FunctorStructure.preserves_identity_pred	rename
-HoTTM.Foundation.Categories.cancel_postcompose	HoTTM.Foundation.Categories.groupoid_morphism_is_monic	rename
-HoTTM.Foundation.Categories.cancel_precompose	HoTTM.Foundation.Categories.groupoid_morphism_is_epic	rename
-HoTTM.Foundation.Categories.functor_inverse	HoTTM.Foundation.Categories.functor_preserves_inverses	rename
-HoTTM.Foundation.Categories.left_inverse_unique	HoTTM.Foundation.Categories.left_inverse_eq_inverse	rename
-HoTTM.Foundation.Categories.reindex_category	HoTTM.Foundation.Categories.induce_category	quiver and related-pair terminology
-HoTTM.Foundation.Categories.reindex_coherence	HoTTM.Foundation.Categories.induce_category_coherence	quiver and related-pair terminology
-HoTTM.Foundation.Categories.reindex_functor	HoTTM.Foundation.Categories.induce_functor	quiver and related-pair terminology
-HoTTM.Foundation.Categories.reindex_groupoid	HoTTM.Foundation.Categories.induce_groupoid	quiver and related-pair terminology
-HoTTM.Foundation.Categories.reindex_opposite	HoTTM.Foundation.Categories.induce_opposite_category	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Category.Build_Category	HoTTM.Foundation.Category.Category.Build_Category	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Category	HoTTM.Foundation.Category.Category.Category	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Category_ind	HoTTM.Foundation.Category.Category.Category_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Category_rec	HoTTM.Foundation.Category.Category.Category_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Category_rect	HoTTM.Foundation.Category.Category.Category_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Category_sind	HoTTM.Foundation.Category.Category.Category_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Hom	HoTTM.Foundation.Category.Category.Hom	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Hom_pred	HoTTM.Foundation.Category.Category.Hom_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Obj	HoTTM.Foundation.Category.Category.Obj	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.Obj_pred	HoTTM.Foundation.Category.Category.Obj_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.assoc	HoTTM.Foundation.Category.Category.assoc	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.compose	HoTTM.Foundation.Category.Category.compose	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.compose_pred	HoTTM.Foundation.Category.Category.compose_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.graph	HoTTM.Foundation.Category.Category.quiver	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Category.graph_pred	HoTTM.Foundation.Category.Category.Hom_pred	former quiver_pred on a parent, now supply its Obj and Hom
+HoTTM.Foundation.Categories.Category.identity	HoTTM.Foundation.Category.Category.identity	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.identity_pred	HoTTM.Foundation.Category.Category.identity_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.left_unit	HoTTM.Foundation.Category.Category.left_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.left_unit_pred	HoTTM.Foundation.Category.Category.left_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.pred	HoTTM.Foundation.Category.Category.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.quiver	HoTTM.Foundation.Category.Category.quiver	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.right_unit	HoTTM.Foundation.Category.Category.right_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.Category.right_unit_pred	HoTTM.Foundation.Category.Category.right_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.Build_CategoryCoherence	HoTTM.Foundation.Category.CategoryCoherence.Build_CategoryCoherence	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.CategoryCoherence	HoTTM.Foundation.Category.CategoryCoherence.CategoryCoherence	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.CategoryCoherence_ind	HoTTM.Foundation.Category.CategoryCoherence.CategoryCoherence_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.CategoryCoherence_rec	HoTTM.Foundation.Category.CategoryCoherence.CategoryCoherence_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.CategoryCoherence_rect	HoTTM.Foundation.Category.CategoryCoherence.CategoryCoherence_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.CategoryCoherence_sind	HoTTM.Foundation.Category.CategoryCoherence.CategoryCoherence_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.pentagon	HoTTM.Foundation.Category.CategoryCoherence.pentagon	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.pred	HoTTM.Foundation.Category.CategoryCoherence.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.triangle	HoTTM.Foundation.Category.CategoryCoherence.triangle	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryCoherence.triangle_pred	HoTTM.Foundation.Category.CategoryCoherence.triangle_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.Build_CategoryStructure	HoTTM.Foundation.Category.CategoryStructure.Build_CategoryStructure	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.CategoryStructure	HoTTM.Foundation.Category.CategoryStructure.CategoryStructure	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.CategoryStructure_ind	HoTTM.Foundation.Category.CategoryStructure.CategoryStructure_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.CategoryStructure_rec	HoTTM.Foundation.Category.CategoryStructure.CategoryStructure_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.CategoryStructure_rect	HoTTM.Foundation.Category.CategoryStructure.CategoryStructure_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.CategoryStructure_sind	HoTTM.Foundation.Category.CategoryStructure.CategoryStructure_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.assoc	HoTTM.Foundation.Category.CategoryStructure.assoc	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.compose	HoTTM.Foundation.Category.CategoryStructure.compose	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.compose_pred	HoTTM.Foundation.Category.CategoryStructure.compose_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.identity	HoTTM.Foundation.Category.CategoryStructure.identity	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.identity_pred	HoTTM.Foundation.Category.CategoryStructure.identity_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.left_unit	HoTTM.Foundation.Category.CategoryStructure.left_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.left_unit_pred	HoTTM.Foundation.Category.CategoryStructure.left_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.pred	HoTTM.Foundation.Category.CategoryStructure.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.right_unit	HoTTM.Foundation.Category.CategoryStructure.right_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.CategoryStructure.right_unit_pred	HoTTM.Foundation.Category.CategoryStructure.right_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.Build_Functor	HoTTM.Foundation.Category.Functor.Build_Functor	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.Functor	HoTTM.Foundation.Category.Functor.Functor	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.Functor_ind	HoTTM.Foundation.Category.Functor.Functor_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.Functor_rec	HoTTM.Foundation.Category.Functor.Functor_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.Functor_rect	HoTTM.Foundation.Category.Functor.Functor_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.Functor_sind	HoTTM.Foundation.Category.Functor.Functor_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.compose	HoTTM.Foundation.Category.Functor.preserves_composition	rename
+HoTTM.Foundation.Categories.Functor.graph_map	HoTTM.Foundation.Category.Functor.quiver_morphism	quiver and related-pair terminology
+HoTTM.Foundation.Categories.Functor.graph_map_pred	HoTTM.Foundation.Category.Functor.map1_pred	former quiver_morphism_pred on a parent, now supply its map0 and map1
+HoTTM.Foundation.Categories.Functor.identity	HoTTM.Foundation.Category.Functor.preserves_identity	rename
+HoTTM.Foundation.Categories.Functor.identity_pred	HoTTM.Foundation.Category.Functor.preserves_identity_pred	rename
+HoTTM.Foundation.Categories.Functor.map0	HoTTM.Foundation.Category.Functor.map0	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.map0_pred	HoTTM.Foundation.Category.Functor.map0_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.map1	HoTTM.Foundation.Category.Functor.map1	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.map1_pred	HoTTM.Foundation.Category.Functor.map1_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.pred	HoTTM.Foundation.Category.Functor.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.preserves_composition	HoTTM.Foundation.Category.Functor.preserves_composition	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.preserves_identity	HoTTM.Foundation.Category.Functor.preserves_identity	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.preserves_identity_pred	HoTTM.Foundation.Category.Functor.preserves_identity_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Functor.quiver_morphism	HoTTM.Foundation.Category.Functor.quiver_morphism	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.Build_FunctorCoherence	HoTTM.Foundation.Category.FunctorCoherence.Build_FunctorCoherence	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.FunctorCoherence	HoTTM.Foundation.Category.FunctorCoherence.FunctorCoherence	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.FunctorCoherence_ind	HoTTM.Foundation.Category.FunctorCoherence.FunctorCoherence_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.FunctorCoherence_rec	HoTTM.Foundation.Category.FunctorCoherence.FunctorCoherence_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.FunctorCoherence_rect	HoTTM.Foundation.Category.FunctorCoherence.FunctorCoherence_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.FunctorCoherence_sind	HoTTM.Foundation.Category.FunctorCoherence.FunctorCoherence_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.assoc	HoTTM.Foundation.Category.FunctorCoherence.assoc	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.left_unit	HoTTM.Foundation.Category.FunctorCoherence.left_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.left_unit_pred	HoTTM.Foundation.Category.FunctorCoherence.left_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.pred	HoTTM.Foundation.Category.FunctorCoherence.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.right_unit	HoTTM.Foundation.Category.FunctorCoherence.right_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorCoherence.right_unit_pred	HoTTM.Foundation.Category.FunctorCoherence.right_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.Build_FunctorStructure	HoTTM.Foundation.Category.FunctorStructure.Build_FunctorStructure	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.FunctorStructure	HoTTM.Foundation.Category.FunctorStructure.FunctorStructure	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.FunctorStructure_ind	HoTTM.Foundation.Category.FunctorStructure.FunctorStructure_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.FunctorStructure_rec	HoTTM.Foundation.Category.FunctorStructure.FunctorStructure_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.FunctorStructure_rect	HoTTM.Foundation.Category.FunctorStructure.FunctorStructure_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.FunctorStructure_sind	HoTTM.Foundation.Category.FunctorStructure.FunctorStructure_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.compose	HoTTM.Foundation.Category.FunctorStructure.preserves_composition	rename
+HoTTM.Foundation.Categories.FunctorStructure.identity	HoTTM.Foundation.Category.FunctorStructure.preserves_identity	rename
+HoTTM.Foundation.Categories.FunctorStructure.identity_pred	HoTTM.Foundation.Category.FunctorStructure.preserves_identity_pred	rename
+HoTTM.Foundation.Categories.FunctorStructure.pred	HoTTM.Foundation.Category.FunctorStructure.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.preserves_composition	HoTTM.Foundation.Category.FunctorStructure.preserves_composition	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.preserves_identity	HoTTM.Foundation.Category.FunctorStructure.preserves_identity	category and groupoid foundations
+HoTTM.Foundation.Categories.FunctorStructure.preserves_identity_pred	HoTTM.Foundation.Category.FunctorStructure.preserves_identity_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Functoriality.compose	HoTTM.Foundation.Category.Functoriality.compose	category and groupoid foundations
+HoTTM.Foundation.Categories.Functoriality.identity	HoTTM.Foundation.Category.Functoriality.identity	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Build_Groupoid	HoTTM.Foundation.Groupoid.Groupoid.Build_Groupoid	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Groupoid	HoTTM.Foundation.Groupoid.Groupoid.Groupoid	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Groupoid_ind	HoTTM.Foundation.Groupoid.Groupoid.Groupoid_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Groupoid_rec	HoTTM.Foundation.Groupoid.Groupoid.Groupoid_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Groupoid_rect	HoTTM.Foundation.Groupoid.Groupoid.Groupoid_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Groupoid_sind	HoTTM.Foundation.Groupoid.Groupoid.Groupoid_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Hom	HoTTM.Foundation.Groupoid.Groupoid.Hom	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Hom_pred	HoTTM.Foundation.Groupoid.Groupoid.Hom_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Obj	HoTTM.Foundation.Groupoid.Groupoid.Obj	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.Obj_pred	HoTTM.Foundation.Groupoid.Groupoid.Obj_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.assoc	HoTTM.Foundation.Groupoid.Groupoid.assoc	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.assoc_pred	HoTTM.Foundation.Groupoid.Groupoid.assoc_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.category	HoTTM.Foundation.Groupoid.Groupoid.category	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.compose	HoTTM.Foundation.Groupoid.Groupoid.compose	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.compose_pred	HoTTM.Foundation.Groupoid.Groupoid.compose_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.identity	HoTTM.Foundation.Groupoid.Groupoid.identity	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.identity_pred	HoTTM.Foundation.Groupoid.Groupoid.identity_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.inverse	HoTTM.Foundation.Groupoid.Groupoid.inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.inverse_pred	HoTTM.Foundation.Groupoid.Groupoid.inverse_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.left_inverse	HoTTM.Foundation.Groupoid.Groupoid.left_inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.left_inverse_pred	HoTTM.Foundation.Groupoid.Groupoid.left_inverse_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.left_unit	HoTTM.Foundation.Groupoid.Groupoid.left_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.left_unit_pred	HoTTM.Foundation.Groupoid.Groupoid.left_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.pred	HoTTM.Foundation.Groupoid.Groupoid.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.right_inverse	HoTTM.Foundation.Groupoid.Groupoid.right_inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.right_unit	HoTTM.Foundation.Groupoid.Groupoid.right_unit	category and groupoid foundations
+HoTTM.Foundation.Categories.Groupoid.right_unit_pred	HoTTM.Foundation.Groupoid.Groupoid.right_unit_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.Build_GroupoidStructure	HoTTM.Foundation.Groupoid.GroupoidStructure.Build_GroupoidStructure	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.GroupoidStructure	HoTTM.Foundation.Groupoid.GroupoidStructure.GroupoidStructure	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.GroupoidStructure_ind	HoTTM.Foundation.Groupoid.GroupoidStructure.GroupoidStructure_ind	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.GroupoidStructure_rec	HoTTM.Foundation.Groupoid.GroupoidStructure.GroupoidStructure_rec	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.GroupoidStructure_rect	HoTTM.Foundation.Groupoid.GroupoidStructure.GroupoidStructure_rect	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.GroupoidStructure_sind	HoTTM.Foundation.Groupoid.GroupoidStructure.GroupoidStructure_sind	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.inverse	HoTTM.Foundation.Groupoid.GroupoidStructure.inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.inverse_pred	HoTTM.Foundation.Groupoid.GroupoidStructure.inverse_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.left_inverse	HoTTM.Foundation.Groupoid.GroupoidStructure.left_inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.left_inverse_pred	HoTTM.Foundation.Groupoid.GroupoidStructure.left_inverse_pred	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.pred	HoTTM.Foundation.Groupoid.GroupoidStructure.pred	category and groupoid foundations
+HoTTM.Foundation.Categories.GroupoidStructure.right_inverse	HoTTM.Foundation.Groupoid.GroupoidStructure.right_inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.cancel_postcompose	HoTTM.Foundation.Groupoid.groupoid_morphism_is_monic	rename
+HoTTM.Foundation.Categories.cancel_precompose	HoTTM.Foundation.Groupoid.groupoid_morphism_is_epic	rename
+HoTTM.Foundation.Categories.double_inverse	HoTTM.Foundation.Groupoid.double_inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.functor_inverse	HoTTM.Foundation.Groupoid.functor_preserves_inverses	rename
+HoTTM.Foundation.Categories.functor_preserves_inverses	HoTTM.Foundation.Groupoid.functor_preserves_inverses	category and groupoid foundations
+HoTTM.Foundation.Categories.groupoid_morphism_is_epic	HoTTM.Foundation.Groupoid.groupoid_morphism_is_epic	category and groupoid foundations
+HoTTM.Foundation.Categories.groupoid_morphism_is_monic	HoTTM.Foundation.Groupoid.groupoid_morphism_is_monic	category and groupoid foundations
+HoTTM.Foundation.Categories.identity_functor_coherence	HoTTM.Foundation.Category.identity_functor_coherence	category and groupoid foundations
+HoTTM.Foundation.Categories.induce_category	HoTTM.Foundation.Category.induce_category	category and groupoid foundations
+HoTTM.Foundation.Categories.induce_category_coherence	HoTTM.Foundation.Category.induce_category_coherence	category and groupoid foundations
+HoTTM.Foundation.Categories.induce_functor	HoTTM.Foundation.Category.induce_functor	category and groupoid foundations
+HoTTM.Foundation.Categories.induce_groupoid	HoTTM.Foundation.Groupoid.induce_groupoid	category and groupoid foundations
+HoTTM.Foundation.Categories.induce_opposite_category	HoTTM.Foundation.Category.induce_opposite_category	category and groupoid foundations
+HoTTM.Foundation.Categories.left_inverse_eq_inverse	HoTTM.Foundation.Groupoid.left_inverse_eq_inverse	category and groupoid foundations
+HoTTM.Foundation.Categories.left_inverse_unique	HoTTM.Foundation.Groupoid.left_inverse_eq_inverse	rename
+HoTTM.Foundation.Categories.opposite_category	HoTTM.Foundation.Category.opposite_category	category and groupoid foundations
+HoTTM.Foundation.Categories.opposite_functor	HoTTM.Foundation.Category.opposite_functor	category and groupoid foundations
+HoTTM.Foundation.Categories.opposite_groupoid	HoTTM.Foundation.Groupoid.opposite_groupoid	category and groupoid foundations
+HoTTM.Foundation.Categories.postcomposition	HoTTM.Foundation.Groupoid.postcomposition	category and groupoid foundations
+HoTTM.Foundation.Categories.precomposition	HoTTM.Foundation.Groupoid.precomposition	category and groupoid foundations
+HoTTM.Foundation.Categories.reindex_category	HoTTM.Foundation.Category.induce_category	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_coherence	HoTTM.Foundation.Category.induce_category_coherence	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_functor	HoTTM.Foundation.Category.induce_functor	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_groupoid	HoTTM.Foundation.Groupoid.induce_groupoid	quiver and related-pair terminology
+HoTTM.Foundation.Categories.reindex_opposite	HoTTM.Foundation.Category.induce_opposite_category	quiver and related-pair terminology
+HoTTM.Foundation.Category.NaturalIsomorphism	HoTTM.Foundation.Set.NaturalIsomorphism	category and groupoid foundations
+HoTTM.Foundation.Category.component_isomorphism	HoTTM.Foundation.Set.component_isomorphism	category and groupoid foundations
+HoTTM.Foundation.Category.equivalence_essentially_surjective	HoTTM.Foundation.PropositionalTruncation.equivalence_essentially_surjective	category and groupoid foundations
+HoTTM.Foundation.Category.essentially_surjective	HoTTM.Foundation.PropositionalTruncation.essentially_surjective	category and groupoid foundations
+HoTTM.Foundation.Category.functor_category	HoTTM.Foundation.Set.functor_category	category and groupoid foundations
+HoTTM.Foundation.Category.has_hom_sets	HoTTM.Foundation.Set.has_hom_sets	category and groupoid foundations
+HoTTM.Foundation.Category.isomorphism_ext	HoTTM.Foundation.Set.isomorphism_ext	category and groupoid foundations
+HoTTM.Foundation.Category.natural_iso_from_components	HoTTM.Foundation.Set.natural_iso_from_components	category and groupoid foundations
+HoTTM.Foundation.Category.object_eq_equiv_iso	HoTTM.Foundation.Equivalence.object_eq_equiv_iso	category and groupoid foundations
+HoTTM.Foundation.Category.terminal_objects_form_prop	HoTTM.Foundation.Logic.terminal_objects_form_prop	category and groupoid foundations
+HoTTM.Foundation.Category.transformation_ext	HoTTM.Foundation.Set.transformation_ext	category and groupoid foundations
 HoTTM.Foundation.DependentEquality.Sig.ap_pr1_path	HoTTM.Foundation.DependentEquality.Sig.ap_pr1_eq_of_lift	rename
 HoTTM.Foundation.DependentEquality.Sig.path	HoTTM.Foundation.DependentEquality.Sig.eq_of_lift	rename
+HoTTM.Foundation.DiagramLifts.DiagramLift.action_fiber	HoTTM.Foundation.Equivalence.DiagramLift.action_fiber	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DiagramLift.boundary	HoTTM.Foundation.Equivalence.DiagramLift.boundary	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DiagramLift.cube	HoTTM.Foundation.Equivalence.DiagramLift.cube	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DiagramLift.square	HoTTM.Foundation.Equivalence.DiagramLift.square	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DiagramLift.square_coordinate	HoTTM.Foundation.Equivalence.DiagramLift.square_coordinate	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.after	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.after	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.before	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.before	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.comparison	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.comparison	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.cube	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.cube	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.cube_coordinate	HoTTM.Foundation.Equivalence.DisplayedCell.cube_coordinate	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.cube_fiber	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.cube_fiber	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.square	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.square	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.via_132	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.via_132	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedCell.via_213	HoTTM.Foundation.EqualityAlgebra.DisplayedCell.via_213	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.Build_DisplayedComposition	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.Build_DisplayedComposition	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.DisplayedComposition	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.DisplayedComposition	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.DisplayedComposition_ind	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.DisplayedComposition_ind	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.DisplayedComposition_rec	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.DisplayedComposition_rec	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.DisplayedComposition_rect	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.DisplayedComposition_rect	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.DisplayedComposition_sind	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.DisplayedComposition_sind	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.assoc	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.assoc	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.compose	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.compose	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.compose_pred	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.compose_pred	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.hom	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.hom	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.hom_pred	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.hom_pred	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.DisplayedComposition.pred	HoTTM.Foundation.EqualityAlgebra.DisplayedComposition.pred	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.Build_InverseCoherence	HoTTM.Foundation.Groupoid.InverseCoherence.Build_InverseCoherence	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.InverseCoherence	HoTTM.Foundation.Groupoid.InverseCoherence.InverseCoherence	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.InverseCoherence_ind	HoTTM.Foundation.Groupoid.InverseCoherence.InverseCoherence_ind	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.InverseCoherence_rec	HoTTM.Foundation.Groupoid.InverseCoherence.InverseCoherence_rec	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.InverseCoherence_rect	HoTTM.Foundation.Groupoid.InverseCoherence.InverseCoherence_rect	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.InverseCoherence_sind	HoTTM.Foundation.Groupoid.InverseCoherence.InverseCoherence_sind	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.left	HoTTM.Foundation.Groupoid.InverseCoherence.left	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.left_pred	HoTTM.Foundation.Groupoid.InverseCoherence.left_pred	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.pred	HoTTM.Foundation.Groupoid.InverseCoherence.pred	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.InverseCoherence.right	HoTTM.Foundation.Groupoid.InverseCoherence.right	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.LiftLaw.assoc	HoTTM.Foundation.DependentEquality.LiftLaw.assoc	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.LiftLaw.left_unit	HoTTM.Foundation.DependentEquality.LiftLaw.left_unit	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.LiftLaw.right_unit	HoTTM.Foundation.DependentEquality.LiftLaw.right_unit	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.LiftLaw.units	HoTTM.Foundation.DependentEquality.LiftLaw.units	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.canonical_lift	HoTTM.Foundation.Quiver.canonical_lift	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.coordinate_equiv	HoTTM.Foundation.Equivalence.coordinate_equiv	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.equality_inverse_coherence	HoTTM.Foundation.EqualityAlgebra.equality_inverse_coherence	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.lift_composition	HoTTM.Foundation.DependentEquality.lift_composition	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.projection_composition	HoTTM.Foundation.DependentEquality.projection_composition	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.relative_left_inverse	HoTTM.Foundation.EqualityAlgebra.relative_left_inverse	category and groupoid foundations
+HoTTM.Foundation.DiagramLifts.relative_right_inverse	HoTTM.Foundation.EqualityAlgebra.relative_right_inverse	category and groupoid foundations
 HoTTM.Foundation.EqCube.DepEqCube	HoTTM.Foundation.EqualityCube.DependentEqualityCube	rename
 HoTTM.Foundation.EqCube.DepEqCube.constant	HoTTM.Foundation.EqualityCube.DependentEqualityCube.constant	rename
 HoTTM.Foundation.EqCube.DepEqCube.constant_lifts	HoTTM.Foundation.EqualityCube.DependentEqualityCube.constant_lifts	rename
@@ -304,7 +532,10 @@ HoTTM.Foundation.EqSquare.EqSq_rect	HoTTM.Foundation.EqualitySquare.EqualitySqua
 HoTTM.Foundation.EqSquare.EqSq_sind	HoTTM.Foundation.EqualitySquare.EqualitySquare_sind	rename
 HoTTM.Foundation.EqSquare.eliminate_square	HoTTM.Foundation.EqualitySquare.eliminate_square	rename
 HoTTM.Foundation.EqSquare.refl_sq	HoTTM.Foundation.EqualitySquare.refl_sq	rename
-HoTTM.Foundation.EqualityAlgebra.equality_graph	HoTTM.Foundation.EqualityAlgebra.equality_quiver	quiver and related-pair terminology
+HoTTM.Foundation.EqualityAlgebra.EqGrpd	HoTTM.Foundation.EqualityAlgebra.EqualityGroupoid	rename
+HoTTM.Foundation.EqualityAlgebra.equality_category	HoTTM.Foundation.EqualityAlgebra.EqualityCategory	rename
+HoTTM.Foundation.EqualityAlgebra.equality_graph	HoTTM.Foundation.EqualityAlgebra.EqualityQuiver	quiver and related-pair terminology
+HoTTM.Foundation.EqualityAlgebra.equality_quiver	HoTTM.Foundation.EqualityAlgebra.EqualityQuiver	rename
 HoTTM.Foundation.Equivalence.Build_Equiv	HoTTM.Foundation.Equivalence.Equiv.Build_Equiv	rename
 HoTTM.Foundation.Equivalence.Equiv	HoTTM.Foundation.Equivalence.Equiv.Equiv	rename
 HoTTM.Foundation.Equivalence.Equiv_ind	HoTTM.Foundation.Equivalence.Equiv.Equiv_ind	rename
@@ -315,6 +546,7 @@ HoTTM.Foundation.Equivalence.Fiber.equiv_path	HoTTM.Foundation.Equivalence.Fiber
 HoTTM.Foundation.Equivalence.GraphPresentation.equivalence	HoTTM.Foundation.Equivalence.QuiverPresentation.equivalence	quiver and related-pair terminology
 HoTTM.Foundation.Equivalence.GraphPresentation.same_endpoints	HoTTM.Foundation.Equivalence.QuiverPresentation.same_endpoints	quiver and related-pair terminology
 HoTTM.Foundation.Equivalence.based_path_contr	HoTTM.Foundation.Equivalence.based_equalities_are_contractible	rename
+HoTTM.Foundation.Equivalence.eq_of_homotopy	HoTTM.Foundation.Equivalence.eq_of_pt_eq	rename
 HoTTM.Foundation.Equivalence.equiv_path_ind	HoTTM.Foundation.Equivalence.equiv_induction_by_eq	rename
 HoTTM.Foundation.Equivalence.equiv_sig_eq	HoTTM.Foundation.Equivalence.sigma_eq_equiv	rename
 HoTTM.Foundation.Equivalence.equiv_to_qinvmap	HoTTM.Foundation.Equivalence.equiv_to_quasi_invertible_map	rename
@@ -323,11 +555,30 @@ HoTTM.Foundation.Equivalence.eqvCounit	HoTTM.Foundation.Equivalence.Equiv.counit
 HoTTM.Foundation.Equivalence.eqvInv	HoTTM.Foundation.Equivalence.Equiv.inverse	rename
 HoTTM.Foundation.Equivalence.eqvRCoh	HoTTM.Foundation.Equivalence.Equiv.right_coherence	rename
 HoTTM.Foundation.Equivalence.eqvUnit	HoTTM.Foundation.Equivalence.Equiv.unit	rename
+HoTTM.Foundation.Equivalence.happly_path_from_homotopy	HoTTM.Foundation.Equivalence.happly_eq_of_pt_eq	rename
 HoTTM.Foundation.Equivalence.iff_sigma_qinv_equiv	HoTTM.Foundation.Equivalence.sigma_quasi_inverse_iff_equiv	rename
 HoTTM.Foundation.Equivalence.isequiv	HoTTM.Foundation.Equivalence.is_equiv	rename
-HoTTM.Foundation.Equivalence.path_from_homotopy	HoTTM.Foundation.Equivalence.eq_of_homotopy	rename
+HoTTM.Foundation.Equivalence.path_from_homotopy	HoTTM.Foundation.Equivalence.eq_of_pt_eq	rename
 HoTTM.Foundation.Equivalence.qinvmap_to_equiv	HoTTM.Foundation.Equivalence.quasi_invertible_map_to_equiv	rename
 HoTTM.Foundation.Equivalence.sig_eq	HoTTM.Foundation.Equivalence.sigma_eq_type	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_comp0	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_comp0	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_comp1	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_comp1	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_compt0	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_compt0	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_compt1	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_compt1	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_rec	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_rec	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_rect	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_rect	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.mor	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.mor	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.obj	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.obj	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.FreeEqGrpdRel	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.FreeEqGrpdRel_comp0	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_comp0	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.FreeEqGrpdRel_comp1	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_comp1	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.FreeEqGrpdRel_compt0	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_compt0	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.FreeEqGrpdRel_compt1	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_compt1	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.FreeEqGrpdRel_rec	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_rec	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.FreeEqGrpdRel_rect	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_rect	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.mor	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.mor	rename
+HoTTM.Foundation.FreeEqGrpd.FreeEqGrpdRel.obj	HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.obj	rename
 HoTTM.Foundation.Graphs.Graph.Arrow	HoTTM.Foundation.Graphs.Graph.arrow	rename
 HoTTM.Foundation.Graphs.Graph.Arrow_pred	HoTTM.Foundation.Graphs.Graph.arrow_pred	rename
 HoTTM.Foundation.Graphs.Graph.Graph	HoTTM.Foundation.Quiver.Quiver.Quiver	quiver and related-pair terminology
@@ -413,125 +664,383 @@ HoTTM.Foundation.Graphs.relation_converse	HoTTM.Foundation.Quiver.relation_conve
 HoTTM.Foundation.Graphs.relation_graph	HoTTM.Foundation.Graphs.function_graph	rename
 HoTTM.Foundation.Graphs.total_graph	HoTTM.Foundation.Quiver.unindex_quiver	quiver and related-pair terminology
 HoTTM.Foundation.Graphs.total_roundtrip	HoTTM.Foundation.Quiver.unindex_index_arrow	quiver and related-pair terminology
-HoTTM.Foundation.Homotopy.BiInverse	HoTTM.Foundation.Homotopy.BiInverse.BiInverse	rename
-HoTTM.Foundation.Homotopy.BiInverse_ind	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_ind	rename
-HoTTM.Foundation.Homotopy.BiInverse_rec	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_rec	rename
-HoTTM.Foundation.Homotopy.BiInverse_rect	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_rect	rename
-HoTTM.Foundation.Homotopy.BiInverse_sind	HoTTM.Foundation.Homotopy.BiInverse.BiInverse_sind	rename
-HoTTM.Foundation.Homotopy.Build_BiInverse	HoTTM.Foundation.Homotopy.BiInverse.Build_BiInverse	rename
-HoTTM.Foundation.Homotopy.Build_HalfAdjointEquivalence	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.Build_HalfAdjointEquivalence	rename
-HoTTM.Foundation.Homotopy.Build_LeftCoherence	HoTTM.Foundation.Homotopy.LeftCoherence.Build_LeftCoherence	rename
-HoTTM.Foundation.Homotopy.Build_LeftInverse	HoTTM.Foundation.Homotopy.LeftInverse.Build_LeftInverse	rename
-HoTTM.Foundation.Homotopy.Build_QuasiInverse	HoTTM.Foundation.Homotopy.QuasiInverse.Build_QuasiInverse	rename
-HoTTM.Foundation.Homotopy.Build_RightCoherence	HoTTM.Foundation.Homotopy.RightCoherence.Build_RightCoherence	rename
-HoTTM.Foundation.Homotopy.Build_RightInverse	HoTTM.Foundation.Homotopy.RightInverse.Build_RightInverse	rename
-HoTTM.Foundation.Homotopy.Contr.Build_Contr	HoTTM.Foundation.Homotopy.ContractibleType.Build_ContractibleType	rename
-HoTTM.Foundation.Homotopy.Contr.Contr	HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType	rename
-HoTTM.Foundation.Homotopy.Contr.Contr_ind	HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_ind	rename
-HoTTM.Foundation.Homotopy.Contr.Contr_rec	HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_rec	rename
-HoTTM.Foundation.Homotopy.Contr.Contr_rect	HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_rect	rename
-HoTTM.Foundation.Homotopy.Contr.Contr_sind	HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_sind	rename
-HoTTM.Foundation.Homotopy.Contr.contr	HoTTM.Foundation.Homotopy.ContractibleType.carrier	rename
-HoTTM.Foundation.Homotopy.Contr.contr_base	HoTTM.Foundation.Homotopy.ContractibleType.center	rename
-HoTTM.Foundation.Homotopy.Contr.contr_base_pred	HoTTM.Foundation.Homotopy.ContractibleType.center_pred	rename
-HoTTM.Foundation.Homotopy.Contr.contr_pred	HoTTM.Foundation.Homotopy.ContractibleType.carrier_pred	rename
-HoTTM.Foundation.Homotopy.Contr.iscontr	HoTTM.Foundation.Homotopy.ContractibleType.contraction	rename
-HoTTM.Foundation.Homotopy.Contr.pred	HoTTM.Foundation.Homotopy.ContractibleType.pred	rename
-HoTTM.Foundation.Homotopy.HalfAdjointEquivalence	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence	rename
-HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_ind	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_ind	rename
-HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_rec	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_rec	rename
-HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_rect	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_rect	rename
-HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_sind	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_sind	rename
-HoTTM.Foundation.Homotopy.LeftCoherence	HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence	rename
-HoTTM.Foundation.Homotopy.LeftCoherence_ind	HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_ind	rename
-HoTTM.Foundation.Homotopy.LeftCoherence_rec	HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_rec	rename
-HoTTM.Foundation.Homotopy.LeftCoherence_rect	HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_rect	rename
-HoTTM.Foundation.Homotopy.LeftCoherence_sind	HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_sind	rename
-HoTTM.Foundation.Homotopy.LeftInverse	HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse	rename
-HoTTM.Foundation.Homotopy.LeftInverse_ind	HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_ind	rename
-HoTTM.Foundation.Homotopy.LeftInverse_rec	HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_rec	rename
-HoTTM.Foundation.Homotopy.LeftInverse_rect	HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_rect	rename
-HoTTM.Foundation.Homotopy.LeftInverse_sind	HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_sind	rename
-HoTTM.Foundation.Homotopy.QuasiInverse	HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse	rename
-HoTTM.Foundation.Homotopy.QuasiInverse_ind	HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_ind	rename
-HoTTM.Foundation.Homotopy.QuasiInverse_rec	HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_rec	rename
-HoTTM.Foundation.Homotopy.QuasiInverse_rect	HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_rect	rename
-HoTTM.Foundation.Homotopy.QuasiInverse_sind	HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_sind	rename
-HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inv	HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inverse	rename
-HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inv_pred	HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inverse_pred	rename
-HoTTM.Foundation.Homotopy.RightCoherence	HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence	rename
-HoTTM.Foundation.Homotopy.RightCoherence_ind	HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_ind	rename
-HoTTM.Foundation.Homotopy.RightCoherence_rec	HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_rec	rename
-HoTTM.Foundation.Homotopy.RightCoherence_rect	HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_rect	rename
-HoTTM.Foundation.Homotopy.RightCoherence_sind	HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_sind	rename
-HoTTM.Foundation.Homotopy.RightInverse	HoTTM.Foundation.Homotopy.RightInverse.RightInverse	rename
-HoTTM.Foundation.Homotopy.RightInverse_ind	HoTTM.Foundation.Homotopy.RightInverse.RightInverse_ind	rename
-HoTTM.Foundation.Homotopy.RightInverse_rec	HoTTM.Foundation.Homotopy.RightInverse.RightInverse_rec	rename
-HoTTM.Foundation.Homotopy.RightInverse_rect	HoTTM.Foundation.Homotopy.RightInverse.RightInverse_rect	rename
-HoTTM.Foundation.Homotopy.RightInverse_sind	HoTTM.Foundation.Homotopy.RightInverse.RightInverse_sind	rename
-HoTTM.Foundation.Homotopy.SplitEpi.inv	HoTTM.Foundation.Homotopy.SplitEpi.inverse	rename
-HoTTM.Foundation.Homotopy.SplitEpi.inv_pred	HoTTM.Foundation.Homotopy.SplitEpi.inverse_pred	rename
-HoTTM.Foundation.Homotopy.SplitMono.inv	HoTTM.Foundation.Homotopy.SplitMono.inverse	rename
-HoTTM.Foundation.Homotopy.SplitMono.inv_pred	HoTTM.Foundation.Homotopy.SplitMono.inverse_pred	rename
-HoTTM.Foundation.Homotopy.apHmtp	HoTTM.Foundation.Homotopy.homotopy_naturality_at_identity	rename
-HoTTM.Foundation.Homotopy.cohRecpr	HoTTM.Foundation.Homotopy.coherence_reciprocity	rename
-HoTTM.Foundation.Homotopy.contr	HoTTM.Foundation.Homotopy.ContractibleType.carrier	retired abbreviation
-HoTTM.Foundation.Homotopy.contr_base	HoTTM.Foundation.Homotopy.ContractibleType.center	retired abbreviation
-HoTTM.Foundation.Homotopy.contr_pred	HoTTM.Foundation.Homotopy.is_contractible	rename
-HoTTM.Foundation.Homotopy.eq_in_contr	HoTTM.Foundation.Homotopy.equality_in_contractible_type	rename
-HoTTM.Foundation.Homotopy.haeinv	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.inverse	rename
-HoTTM.Foundation.Homotopy.hz2concat	HoTTM.Foundation.Homotopy.horizontal_eq_composition	rename
-HoTTM.Foundation.Homotopy.hz2concatByWhiskering	HoTTM.Foundation.Homotopy.horizontal_composition_by_whiskering	rename
-HoTTM.Foundation.Homotopy.iff_qinv_biinv	HoTTM.Foundation.Homotopy.quasi_inverse_iff_bi_inverse	rename
-HoTTM.Foundation.Homotopy.iscontr	HoTTM.Foundation.Homotopy.ContractibleType.contraction	retired abbreviation
-HoTTM.Foundation.Homotopy.ishae_rcoh	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.right_coherence	rename
-HoTTM.Foundation.Homotopy.ishae_rinv	HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.counit	rename
-HoTTM.Foundation.Homotopy.islcoh	HoTTM.Foundation.Homotopy.LeftCoherence.witness	rename
-HoTTM.Foundation.Homotopy.islinv	HoTTM.Foundation.Homotopy.LeftInverse.unit	rename
-HoTTM.Foundation.Homotopy.islinv_pred	HoTTM.Foundation.Homotopy.LeftInverse.unit_pred	rename
-HoTTM.Foundation.Homotopy.islqinv	HoTTM.Foundation.Homotopy.QuasiInverse.unit	rename
-HoTTM.Foundation.Homotopy.islqinv_pred	HoTTM.Foundation.Homotopy.QuasiInverse.unit_pred	rename
-HoTTM.Foundation.Homotopy.isrcoh	HoTTM.Foundation.Homotopy.RightCoherence.witness	rename
-HoTTM.Foundation.Homotopy.isrinv	HoTTM.Foundation.Homotopy.RightInverse.counit	rename
-HoTTM.Foundation.Homotopy.isrinv_pred	HoTTM.Foundation.Homotopy.RightInverse.counit_pred	rename
-HoTTM.Foundation.Homotopy.isrqinv	HoTTM.Foundation.Homotopy.QuasiInverse.counit	rename
-HoTTM.Foundation.Homotopy.isrqinv_pred	HoTTM.Foundation.Homotopy.QuasiInverse.counit_pred	rename
-HoTTM.Foundation.Homotopy.lbiinv	HoTTM.Foundation.Homotopy.BiInverse.left	rename
-HoTTM.Foundation.Homotopy.lcoh	HoTTM.Foundation.Homotopy.LeftCoherence.counit	rename
-HoTTM.Foundation.Homotopy.lcoh_to_rcoh	HoTTM.Foundation.Homotopy.left_coherence_implies_right_coherence	rename
-HoTTM.Foundation.Homotopy.leftToRightCoherence	HoTTM.Foundation.Homotopy.left_to_right_coherence	rename
-HoTTM.Foundation.Homotopy.linv	HoTTM.Foundation.Homotopy.LeftInverse.inverse	rename
-HoTTM.Foundation.Homotopy.linv_pred	HoTTM.Foundation.Homotopy.LeftInverse.inverse_pred	rename
-HoTTM.Foundation.Homotopy.qinv	HoTTM.Foundation.Homotopy.QuasiInverse.inverse	rename
-HoTTM.Foundation.Homotopy.qinv_pred	HoTTM.Foundation.Homotopy.QuasiInverse.inverse_pred	rename
-HoTTM.Foundation.Homotopy.qinv_to_hae	HoTTM.Foundation.Homotopy.quasi_inverse_to_half_adjoint	rename
-HoTTM.Foundation.Homotopy.qinv_to_linv	HoTTM.Foundation.Homotopy.quasi_inverse_to_left_inverse	rename
-HoTTM.Foundation.Homotopy.qinv_to_rinv	HoTTM.Foundation.Homotopy.quasi_inverse_to_right_inverse	rename
-HoTTM.Foundation.Homotopy.qinvmap_of_quasi_inverse	HoTTM.Foundation.Homotopy.quasi_invertible_map_of_quasi_inverse	rename
-HoTTM.Foundation.Homotopy.qinvmap_quasi_inverse	HoTTM.Foundation.Homotopy.quasi_invertible_map_quasi_inverse	rename
-HoTTM.Foundation.Homotopy.qinvmap_sigma_roundtrip	HoTTM.Foundation.Homotopy.quasi_invertible_map_sigma_roundtrip	rename
-HoTTM.Foundation.Homotopy.qinvmap_to_sigma	HoTTM.Foundation.Homotopy.quasi_invertible_map_to_sigma	rename
-HoTTM.Foundation.Homotopy.rbiinv	HoTTM.Foundation.Homotopy.BiInverse.right	rename
-HoTTM.Foundation.Homotopy.rcoh	HoTTM.Foundation.Homotopy.RightCoherence.unit	rename
-HoTTM.Foundation.Homotopy.rightToLeftCoherence	HoTTM.Foundation.Homotopy.right_to_left_coherence	rename
-HoTTM.Foundation.Homotopy.rinv	HoTTM.Foundation.Homotopy.RightInverse.inverse	rename
-HoTTM.Foundation.Homotopy.rinv_pred	HoTTM.Foundation.Homotopy.RightInverse.inverse_pred	rename
-HoTTM.Foundation.Homotopy.sigma_qinvmap_roundtrip	HoTTM.Foundation.Homotopy.sigma_quasi_invertible_map_roundtrip	rename
-HoTTM.Foundation.Homotopy.sigma_to_qinvmap	HoTTM.Foundation.Homotopy.sigma_to_quasi_invertible_map	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.Build_UnitAssoc	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.Build_UnitAndAssociativityLaws	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_ind	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_ind	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_rec	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rec	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_rect	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rect	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_sind	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_sind	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.assoc	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.assoc	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.left_unit	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.left_unit	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.left_unit_pred	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.left_unit_pred	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.pred	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.pred	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.right_unit	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.right_unit	rename
-HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.right_unit_pred	HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.right_unit_pred	rename
-HoTTM.Foundation.IsoComma.IsoComma.graph	HoTTM.Foundation.IsoComma.IsoComma.quiver	quiver and related-pair terminology
-HoTTM.Foundation.IsoComma.equality_pullback_graph	HoTTM.Foundation.IsoComma.equality_pullback_quiver	quiver and related-pair terminology
+HoTTM.Foundation.GroupoidAlgebra.Cell.cube	HoTTM.Foundation.Category.Cell.cube	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.horizontal	HoTTM.Foundation.Category.Cell.horizontal	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.horizontal_id	HoTTM.Foundation.Category.Cell.horizontal_id	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.map	HoTTM.Foundation.Category.Cell.map	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.map_between_composites	HoTTM.Foundation.Category.Cell.map_between_composites	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.map_compose	HoTTM.Foundation.Category.Cell.map_compose	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.map_identity	HoTTM.Foundation.Category.Cell.map_identity	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.reedge	HoTTM.Foundation.Category.Cell.reedge	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.reflect_horizontal	HoTTM.Foundation.Groupoid.Cell.reflect_horizontal	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.reflect_vertical	HoTTM.Foundation.Groupoid.Cell.reflect_vertical	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.reverse_five	HoTTM.Foundation.Category.Cell.reverse_five	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.square	HoTTM.Foundation.Category.Cell.square	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.transpose	HoTTM.Foundation.Category.Cell.transpose	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.transpose_pasting	HoTTM.Foundation.Category.Cell.transpose_pasting	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.vertical	HoTTM.Foundation.Category.Cell.vertical	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.vertical_id	HoTTM.Foundation.Category.Cell.vertical_id	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.via_132	HoTTM.Foundation.Category.Cell.via_132	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.via_213	HoTTM.Foundation.Category.Cell.via_213	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.whisker_after	HoTTM.Foundation.Category.Cell.whisker_after	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Cell.whisker_before	HoTTM.Foundation.Category.Cell.whisker_before	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.image	HoTTM.Foundation.Category.CubeImage.image	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.join	HoTTM.Foundation.Category.CubeImage.join	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.join_three	HoTTM.Foundation.Category.CubeImage.join_three	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.map	HoTTM.Foundation.Category.CubeImage.map	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.reassociate	HoTTM.Foundation.Category.CubeImage.reassociate	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.translate	HoTTM.Foundation.Category.CubeImage.translate	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.triple	HoTTM.Foundation.Category.CubeImage.triple	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.triple_assoc	HoTTM.Foundation.Category.CubeImage.triple_assoc	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.via_132	HoTTM.Foundation.Category.CubeImage.via_132	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.via_213	HoTTM.Foundation.Category.CubeImage.via_213	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.whisker_after	HoTTM.Foundation.Category.CubeImage.whisker_after	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.CubeImage.whisker_before	HoTTM.Foundation.Category.CubeImage.whisker_before	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.Build_NaturalTransformation	HoTTM.Foundation.Category.NaturalTransformation.Build_NaturalTransformation	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.NaturalTransformation	HoTTM.Foundation.Category.NaturalTransformation.NaturalTransformation	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.NaturalTransformation_ind	HoTTM.Foundation.Category.NaturalTransformation.NaturalTransformation_ind	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.NaturalTransformation_rec	HoTTM.Foundation.Category.NaturalTransformation.NaturalTransformation_rec	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.NaturalTransformation_rect	HoTTM.Foundation.Category.NaturalTransformation.NaturalTransformation_rect	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.NaturalTransformation_sind	HoTTM.Foundation.Category.NaturalTransformation.NaturalTransformation_sind	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.component	HoTTM.Foundation.Category.NaturalTransformation.component	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.component_pred	HoTTM.Foundation.Category.NaturalTransformation.component_pred	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.naturality	HoTTM.Foundation.Category.NaturalTransformation.naturality	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.NaturalTransformation.pred	HoTTM.Foundation.Category.NaturalTransformation.pred	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Transformation.compose	HoTTM.Foundation.Category.Transformation.compose	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Transformation.identity	HoTTM.Foundation.Category.Transformation.identity	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Transformation.opposite	HoTTM.Foundation.Category.Transformation.opposite	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Transformation.postcompose	HoTTM.Foundation.Category.Transformation.postcompose	category and groupoid foundations
+HoTTM.Foundation.GroupoidAlgebra.Transformation.precompose	HoTTM.Foundation.Category.Transformation.precompose	category and groupoid foundations
+HoTTM.Foundation.Homotopy.BiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse	rename
+HoTTM.Foundation.Homotopy.BiInverse.BiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse	rename
+HoTTM.Foundation.Homotopy.BiInverse.BiInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_ind	rename
+HoTTM.Foundation.Homotopy.BiInverse.BiInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_rec	rename
+HoTTM.Foundation.Homotopy.BiInverse.BiInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_rect	rename
+HoTTM.Foundation.Homotopy.BiInverse.BiInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_sind	rename
+HoTTM.Foundation.Homotopy.BiInverse.Build_BiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.Build_BiInverse	rename
+HoTTM.Foundation.Homotopy.BiInverse.left	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.left	rename
+HoTTM.Foundation.Homotopy.BiInverse.right	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.right	rename
+HoTTM.Foundation.Homotopy.BiInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_ind	rename
+HoTTM.Foundation.Homotopy.BiInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_rec	rename
+HoTTM.Foundation.Homotopy.BiInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_rect	rename
+HoTTM.Foundation.Homotopy.BiInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.BiInverse_sind	rename
+HoTTM.Foundation.Homotopy.Build_BiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.Build_BiInverse	rename
+HoTTM.Foundation.Homotopy.Build_HalfAdjointEquivalence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.Build_HalfAdjointEquivalence	rename
+HoTTM.Foundation.Homotopy.Build_LeftCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.Build_LeftCoherence	rename
+HoTTM.Foundation.Homotopy.Build_LeftInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.Build_LeftInverse	rename
+HoTTM.Foundation.Homotopy.Build_QuasiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.Build_QuasiInverse	rename
+HoTTM.Foundation.Homotopy.Build_RightCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.Build_RightCoherence	rename
+HoTTM.Foundation.Homotopy.Build_RightInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.Build_RightInverse	rename
+HoTTM.Foundation.Homotopy.Contr.Build_Contr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.Build_ContractibleType	rename
+HoTTM.Foundation.Homotopy.Contr.Contr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType	rename
+HoTTM.Foundation.Homotopy.Contr.Contr_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_ind	rename
+HoTTM.Foundation.Homotopy.Contr.Contr_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_rec	rename
+HoTTM.Foundation.Homotopy.Contr.Contr_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_rect	rename
+HoTTM.Foundation.Homotopy.Contr.Contr_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_sind	rename
+HoTTM.Foundation.Homotopy.Contr.contr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.carrier	rename
+HoTTM.Foundation.Homotopy.Contr.contr_base	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.center	rename
+HoTTM.Foundation.Homotopy.Contr.contr_base_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.center_pred	rename
+HoTTM.Foundation.Homotopy.Contr.contr_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.carrier_pred	rename
+HoTTM.Foundation.Homotopy.Contr.iscontr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.contraction	rename
+HoTTM.Foundation.Homotopy.Contr.pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.pred	rename
+HoTTM.Foundation.Homotopy.ContractibleType.Build_ContractibleType	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.Build_ContractibleType	rename
+HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType	rename
+HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_ind	rename
+HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_rec	rename
+HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_rect	rename
+HoTTM.Foundation.Homotopy.ContractibleType.ContractibleType_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.ContractibleType_sind	rename
+HoTTM.Foundation.Homotopy.ContractibleType.carrier	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.carrier	rename
+HoTTM.Foundation.Homotopy.ContractibleType.carrier_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.carrier_pred	rename
+HoTTM.Foundation.Homotopy.ContractibleType.center	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.center	rename
+HoTTM.Foundation.Homotopy.ContractibleType.center_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.center_pred	rename
+HoTTM.Foundation.Homotopy.ContractibleType.contraction	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.contraction	rename
+HoTTM.Foundation.Homotopy.ContractibleType.pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.pred	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.Build_HalfAdjointEquivalence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.Build_HalfAdjointEquivalence	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_ind	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_rec	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_rect	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.HalfAdjointEquivalence_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_sind	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.counit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.counit	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.inverse	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence.right_coherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.right_coherence	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_ind	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_rec	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_rect	rename
+HoTTM.Foundation.Homotopy.HalfAdjointEquivalence_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.HalfAdjointEquivalence_sind	rename
+HoTTM.Foundation.Homotopy.LeftCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.Build_LeftCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.Build_LeftCoherence	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_ind	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_rec	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_rect	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.LeftCoherence_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_sind	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.counit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.counit	rename
+HoTTM.Foundation.Homotopy.LeftCoherence.witness	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.witness	rename
+HoTTM.Foundation.Homotopy.LeftCoherence_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_ind	rename
+HoTTM.Foundation.Homotopy.LeftCoherence_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_rec	rename
+HoTTM.Foundation.Homotopy.LeftCoherence_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_rect	rename
+HoTTM.Foundation.Homotopy.LeftCoherence_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.LeftCoherence_sind	rename
+HoTTM.Foundation.Homotopy.LeftInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse	rename
+HoTTM.Foundation.Homotopy.LeftInverse.Build_LeftInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.Build_LeftInverse	rename
+HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse	rename
+HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_ind	rename
+HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_rec	rename
+HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_rect	rename
+HoTTM.Foundation.Homotopy.LeftInverse.LeftInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_sind	rename
+HoTTM.Foundation.Homotopy.LeftInverse.inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.inverse	rename
+HoTTM.Foundation.Homotopy.LeftInverse.inverse_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.inverse_pred	rename
+HoTTM.Foundation.Homotopy.LeftInverse.unit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.unit	rename
+HoTTM.Foundation.Homotopy.LeftInverse.unit_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.unit_pred	rename
+HoTTM.Foundation.Homotopy.LeftInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_ind	rename
+HoTTM.Foundation.Homotopy.LeftInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_rec	rename
+HoTTM.Foundation.Homotopy.LeftInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_rect	rename
+HoTTM.Foundation.Homotopy.LeftInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.LeftInverse_sind	rename
+HoTTM.Foundation.Homotopy.QuasiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.Build_QuasiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.Build_QuasiInverse	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_ind	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_rec	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_rect	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.QuasiInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_sind	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.counit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.counit	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.counit_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.counit_pred	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.inverse	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.inverse_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.inverse_pred	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.unit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.unit	rename
+HoTTM.Foundation.Homotopy.QuasiInverse.unit_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.unit_pred	rename
+HoTTM.Foundation.Homotopy.QuasiInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_ind	rename
+HoTTM.Foundation.Homotopy.QuasiInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_rec	rename
+HoTTM.Foundation.Homotopy.QuasiInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_rect	rename
+HoTTM.Foundation.Homotopy.QuasiInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.QuasiInverse_sind	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.Build_QuasiInvertibleMap	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.Build_QuasiInvertibleMap	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.QuasiInvertibleMap	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.QuasiInvertibleMap	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.QuasiInvertibleMap_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.QuasiInvertibleMap_ind	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.QuasiInvertibleMap_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.QuasiInvertibleMap_rec	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.QuasiInvertibleMap_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.QuasiInvertibleMap_rect	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.QuasiInvertibleMap_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.QuasiInvertibleMap_sind	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.counit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.counit	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.inverse	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.inverse_pred	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.inverse	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.inverse_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.inverse_pred	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.map	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.map	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.map_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.map_pred	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.pred	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.unit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.unit	rename
+HoTTM.Foundation.Homotopy.QuasiInvertibleMap.unit_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInvertibleMap.unit_pred	rename
+HoTTM.Foundation.Homotopy.RightCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence	rename
+HoTTM.Foundation.Homotopy.RightCoherence.Build_RightCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.Build_RightCoherence	rename
+HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence	rename
+HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_ind	rename
+HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_rec	rename
+HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_rect	rename
+HoTTM.Foundation.Homotopy.RightCoherence.RightCoherence_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_sind	rename
+HoTTM.Foundation.Homotopy.RightCoherence.unit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.unit	rename
+HoTTM.Foundation.Homotopy.RightCoherence.witness	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.witness	rename
+HoTTM.Foundation.Homotopy.RightCoherence_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_ind	rename
+HoTTM.Foundation.Homotopy.RightCoherence_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_rec	rename
+HoTTM.Foundation.Homotopy.RightCoherence_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_rect	rename
+HoTTM.Foundation.Homotopy.RightCoherence_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.RightCoherence_sind	rename
+HoTTM.Foundation.Homotopy.RightInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse	rename
+HoTTM.Foundation.Homotopy.RightInverse.Build_RightInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.Build_RightInverse	rename
+HoTTM.Foundation.Homotopy.RightInverse.RightInverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse	rename
+HoTTM.Foundation.Homotopy.RightInverse.RightInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_ind	rename
+HoTTM.Foundation.Homotopy.RightInverse.RightInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_rec	rename
+HoTTM.Foundation.Homotopy.RightInverse.RightInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_rect	rename
+HoTTM.Foundation.Homotopy.RightInverse.RightInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_sind	rename
+HoTTM.Foundation.Homotopy.RightInverse.counit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.counit	rename
+HoTTM.Foundation.Homotopy.RightInverse.counit_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.counit_pred	rename
+HoTTM.Foundation.Homotopy.RightInverse.inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.inverse	rename
+HoTTM.Foundation.Homotopy.RightInverse.inverse_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.inverse_pred	rename
+HoTTM.Foundation.Homotopy.RightInverse_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_ind	rename
+HoTTM.Foundation.Homotopy.RightInverse_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_rec	rename
+HoTTM.Foundation.Homotopy.RightInverse_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_rect	rename
+HoTTM.Foundation.Homotopy.RightInverse_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.RightInverse_sind	rename
+HoTTM.Foundation.Homotopy.SplitEpi.Build_SplitEpi	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.Build_SplitEpi	rename
+HoTTM.Foundation.Homotopy.SplitEpi.SplitEpi	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.SplitEpi	rename
+HoTTM.Foundation.Homotopy.SplitEpi.SplitEpi_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.SplitEpi_ind	rename
+HoTTM.Foundation.Homotopy.SplitEpi.SplitEpi_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.SplitEpi_rec	rename
+HoTTM.Foundation.Homotopy.SplitEpi.SplitEpi_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.SplitEpi_rect	rename
+HoTTM.Foundation.Homotopy.SplitEpi.SplitEpi_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.SplitEpi_sind	rename
+HoTTM.Foundation.Homotopy.SplitEpi.counit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.counit	rename
+HoTTM.Foundation.Homotopy.SplitEpi.inv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.inverse	rename
+HoTTM.Foundation.Homotopy.SplitEpi.inv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.inverse_pred	rename
+HoTTM.Foundation.Homotopy.SplitEpi.inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.inverse	rename
+HoTTM.Foundation.Homotopy.SplitEpi.inverse_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.inverse_pred	rename
+HoTTM.Foundation.Homotopy.SplitEpi.map	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.map	rename
+HoTTM.Foundation.Homotopy.SplitEpi.map_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.map_pred	rename
+HoTTM.Foundation.Homotopy.SplitEpi.pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitEpi.pred	rename
+HoTTM.Foundation.Homotopy.SplitMono.Build_SplitMono	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.Build_SplitMono	rename
+HoTTM.Foundation.Homotopy.SplitMono.SplitMono	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.SplitMono	rename
+HoTTM.Foundation.Homotopy.SplitMono.SplitMono_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.SplitMono_ind	rename
+HoTTM.Foundation.Homotopy.SplitMono.SplitMono_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.SplitMono_rec	rename
+HoTTM.Foundation.Homotopy.SplitMono.SplitMono_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.SplitMono_rect	rename
+HoTTM.Foundation.Homotopy.SplitMono.SplitMono_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.SplitMono_sind	rename
+HoTTM.Foundation.Homotopy.SplitMono.inv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.inverse	rename
+HoTTM.Foundation.Homotopy.SplitMono.inv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.inverse_pred	rename
+HoTTM.Foundation.Homotopy.SplitMono.inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.inverse	rename
+HoTTM.Foundation.Homotopy.SplitMono.inverse_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.inverse_pred	rename
+HoTTM.Foundation.Homotopy.SplitMono.map	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.map	rename
+HoTTM.Foundation.Homotopy.SplitMono.map_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.map_pred	rename
+HoTTM.Foundation.Homotopy.SplitMono.pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.pred	rename
+HoTTM.Foundation.Homotopy.SplitMono.unit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.SplitMono.unit	rename
+HoTTM.Foundation.Homotopy.apHmtp	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.pt_eq_naturality_at_identity	rename
+HoTTM.Foundation.Homotopy.cohRecpr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.coherence_reciprocity	rename
+HoTTM.Foundation.Homotopy.coherence_reciprocity	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.coherence_reciprocity	rename
+HoTTM.Foundation.Homotopy.contr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.carrier	retired abbreviation
+HoTTM.Foundation.Homotopy.contr_base	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.center	retired abbreviation
+HoTTM.Foundation.Homotopy.contr_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.is_contractible	rename
+HoTTM.Foundation.Homotopy.counit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.counit	rename
+HoTTM.Foundation.Homotopy.eq_in_contr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.equality_in_contractible_type	rename
+HoTTM.Foundation.Homotopy.equality_in_contractible_type	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.equality_in_contractible_type	rename
+HoTTM.Foundation.Homotopy.haeinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.inverse	rename
+HoTTM.Foundation.Homotopy.happly	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.happly	rename
+HoTTM.Foundation.Homotopy.homotopy	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.pointwise_equality	rename
+HoTTM.Foundation.Homotopy.homotopy_naturality_at_identity	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.pt_eq_naturality_at_identity	rename
+HoTTM.Foundation.Homotopy.horizontal_composition_by_whiskering	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.horizontal_composition_by_whiskering	rename
+HoTTM.Foundation.Homotopy.horizontal_eq_composition	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.horizontal_eq_composition	rename
+HoTTM.Foundation.Homotopy.hz2concat	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.horizontal_eq_composition	rename
+HoTTM.Foundation.Homotopy.hz2concatByWhiskering	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.horizontal_composition_by_whiskering	rename
+HoTTM.Foundation.Homotopy.iff_qinv_biinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_iff_bi_inverse	rename
+HoTTM.Foundation.Homotopy.inv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.inv	rename
+HoTTM.Foundation.Homotopy.is_contractible	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.is_contractible	rename
+HoTTM.Foundation.Homotopy.iscontr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.contraction	retired abbreviation
+HoTTM.Foundation.Homotopy.ishae_rcoh	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.right_coherence	rename
+HoTTM.Foundation.Homotopy.ishae_rinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.HalfAdjointEquivalence.counit	rename
+HoTTM.Foundation.Homotopy.islcoh	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.witness	rename
+HoTTM.Foundation.Homotopy.islinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.unit	rename
+HoTTM.Foundation.Homotopy.islinv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.unit_pred	rename
+HoTTM.Foundation.Homotopy.islqinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.unit	rename
+HoTTM.Foundation.Homotopy.islqinv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.unit_pred	rename
+HoTTM.Foundation.Homotopy.isrcoh	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.witness	rename
+HoTTM.Foundation.Homotopy.isrinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.counit	rename
+HoTTM.Foundation.Homotopy.isrinv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.counit_pred	rename
+HoTTM.Foundation.Homotopy.isrqinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.counit	rename
+HoTTM.Foundation.Homotopy.isrqinv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.counit_pred	rename
+HoTTM.Foundation.Homotopy.lbiinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.left	rename
+HoTTM.Foundation.Homotopy.lcoh	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftCoherence.counit	rename
+HoTTM.Foundation.Homotopy.lcoh_to_rcoh	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.left_coherence_implies_right_coherence	rename
+HoTTM.Foundation.Homotopy.leftToRightCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.left_to_right_coherence	rename
+HoTTM.Foundation.Homotopy.left_coherence_implies_right_coherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.left_coherence_implies_right_coherence	rename
+HoTTM.Foundation.Homotopy.left_to_right_coherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.left_to_right_coherence	rename
+HoTTM.Foundation.Homotopy.linv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.inverse	rename
+HoTTM.Foundation.Homotopy.linv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.LeftInverse.inverse_pred	rename
+HoTTM.Foundation.Homotopy.lwhisker	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.lwhisker	rename
+HoTTM.Foundation.Homotopy.lwhisker_to_concat	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.lwhisker_to_concat	rename
+HoTTM.Foundation.Homotopy.minus_two	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.minus_two	rename
+HoTTM.Foundation.Homotopy.naturality	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.naturality	rename
+HoTTM.Foundation.Homotopy.qinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.inverse	rename
+HoTTM.Foundation.Homotopy.qinv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.QuasiInverse.inverse_pred	rename
+HoTTM.Foundation.Homotopy.qinv_to_hae	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_to_half_adjoint	rename
+HoTTM.Foundation.Homotopy.qinv_to_linv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_to_left_inverse	rename
+HoTTM.Foundation.Homotopy.qinv_to_rinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_to_right_inverse	rename
+HoTTM.Foundation.Homotopy.qinvmap_of_quasi_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_of_quasi_inverse	rename
+HoTTM.Foundation.Homotopy.qinvmap_quasi_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_quasi_inverse	rename
+HoTTM.Foundation.Homotopy.qinvmap_sigma_roundtrip	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_sigma_roundtrip	rename
+HoTTM.Foundation.Homotopy.qinvmap_to_sigma	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_to_sigma	rename
+HoTTM.Foundation.Homotopy.quasi_inverse_iff_bi_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_iff_bi_inverse	rename
+HoTTM.Foundation.Homotopy.quasi_inverse_to_half_adjoint	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_to_half_adjoint	rename
+HoTTM.Foundation.Homotopy.quasi_inverse_to_left_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_to_left_inverse	rename
+HoTTM.Foundation.Homotopy.quasi_inverse_to_right_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_inverse_to_right_inverse	rename
+HoTTM.Foundation.Homotopy.quasi_invertible_map_of_quasi_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_of_quasi_inverse	rename
+HoTTM.Foundation.Homotopy.quasi_invertible_map_quasi_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_quasi_inverse	rename
+HoTTM.Foundation.Homotopy.quasi_invertible_map_sigma_roundtrip	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_sigma_roundtrip	rename
+HoTTM.Foundation.Homotopy.quasi_invertible_map_to_sigma	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.quasi_invertible_map_to_sigma	rename
+HoTTM.Foundation.Homotopy.rbiinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.BiInverse.right	rename
+HoTTM.Foundation.Homotopy.rcoh	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightCoherence.unit	rename
+HoTTM.Foundation.Homotopy.retract_contr	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.retract_contr	rename
+HoTTM.Foundation.Homotopy.rightToLeftCoherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.right_to_left_coherence	rename
+HoTTM.Foundation.Homotopy.right_to_left_coherence	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.right_to_left_coherence	rename
+HoTTM.Foundation.Homotopy.rinv	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.inverse	rename
+HoTTM.Foundation.Homotopy.rinv_pred	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.RightInverse.inverse_pred	rename
+HoTTM.Foundation.Homotopy.rwhisker	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.rwhisker	rename
+HoTTM.Foundation.Homotopy.sigma_qinvmap_roundtrip	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.sigma_quasi_invertible_map_roundtrip	rename
+HoTTM.Foundation.Homotopy.sigma_quasi_invertible_map_roundtrip	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.sigma_quasi_invertible_map_roundtrip	rename
+HoTTM.Foundation.Homotopy.sigma_to_qinvmap	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.sigma_to_quasi_invertible_map	rename
+HoTTM.Foundation.Homotopy.sigma_to_quasi_invertible_map	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.sigma_to_quasi_invertible_map	rename
+HoTTM.Foundation.Homotopy.split_epi_of_right_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.split_epi_of_right_inverse	rename
+HoTTM.Foundation.Homotopy.split_epi_right_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.split_epi_right_inverse	rename
+HoTTM.Foundation.Homotopy.split_epi_to_mono	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.split_epi_to_mono	rename
+HoTTM.Foundation.Homotopy.split_mono_left_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.split_mono_left_inverse	rename
+HoTTM.Foundation.Homotopy.split_mono_of_left_inverse	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.split_mono_of_left_inverse	rename
+HoTTM.Foundation.Homotopy.split_mono_to_epi	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.split_mono_to_epi	rename
+HoTTM.Foundation.Homotopy.trunc_index	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.trunc_index	rename
+HoTTM.Foundation.Homotopy.trunc_index_S	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.trunc_index_S	rename
+HoTTM.Foundation.Homotopy.trunc_index_ind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.trunc_index_ind	rename
+HoTTM.Foundation.Homotopy.trunc_index_rec	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.trunc_index_rec	rename
+HoTTM.Foundation.Homotopy.trunc_index_rect	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.trunc_index_rect	rename
+HoTTM.Foundation.Homotopy.trunc_index_sind	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.trunc_index_sind	rename
+HoTTM.Foundation.Homotopy.unit	HoTTM.Foundation.PointwiseEquality.PointwiseEquality.unit	rename
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.Build_InverseLaws	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.Build_InverseLaws	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.InverseLaws	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.InverseLaws	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.InverseLaws_ind	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.InverseLaws_ind	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.InverseLaws_rec	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.InverseLaws_rec	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.InverseLaws_rect	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.InverseLaws_rect	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.InverseLaws_sind	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.InverseLaws_sind	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.left_inverse	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.left_inverse	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.left_inverse_pred	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.left_inverse_pred	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.pred	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.pred	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.InverseLaws.right_inverse	HoTTM.Foundation.Groupoid.IsoComma.InverseLaws.right_inverse	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.Build_UnitAndAssociativityLaws	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.Build_UnitAndAssociativityLaws	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_ind	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_ind	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rec	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rec	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rect	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rect	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_sind	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_sind	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.assoc	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.assoc	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.left_unit	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.left_unit	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.left_unit_pred	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.left_unit_pred	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.pred	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.pred	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.right_unit	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.right_unit	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAndAssociativityLaws.right_unit_pred	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.right_unit_pred	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.Build_UnitAssoc	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.Build_UnitAndAssociativityLaws	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_ind	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_ind	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_rec	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rec	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_rect	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_rect	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.UnitAssoc_sind	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.UnitAndAssociativityLaws_sind	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.assoc	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.assoc	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.left_unit	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.left_unit	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.left_unit_pred	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.left_unit_pred	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.pred	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.pred	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.right_unit	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.right_unit	rename
+HoTTM.Foundation.IsoComma.IsoComma.UnitAssoc.right_unit_pred	HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.right_unit_pred	rename
+HoTTM.Foundation.IsoComma.IsoComma.category	HoTTM.Foundation.Groupoid.IsoComma.category	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.category_from_cells	HoTTM.Foundation.Groupoid.IsoComma.category_from_cells	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.compatible	HoTTM.Foundation.Groupoid.IsoComma.compatible	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.compose	HoTTM.Foundation.Groupoid.IsoComma.compose	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.graph	HoTTM.Foundation.Groupoid.IsoComma.quiver	quiver and related-pair terminology
+HoTTM.Foundation.IsoComma.IsoComma.groupoid	HoTTM.Foundation.Groupoid.IsoComma.groupoid	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.groupoid_from_cells	HoTTM.Foundation.Groupoid.IsoComma.groupoid_from_cells	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.hom	HoTTM.Foundation.Groupoid.IsoComma.hom	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.hom_eq	HoTTM.Foundation.Groupoid.IsoComma.hom_eq	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.identity	HoTTM.Foundation.Groupoid.IsoComma.identity	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.inverse	HoTTM.Foundation.Groupoid.IsoComma.inverse	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.object	HoTTM.Foundation.Groupoid.IsoComma.object	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.ordinary_cells	HoTTM.Foundation.Groupoid.IsoComma.ordinary_cells	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.quiver	HoTTM.Foundation.Groupoid.IsoComma.quiver	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.to_left	HoTTM.Foundation.Groupoid.IsoComma.to_left	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoComma.to_right	HoTTM.Foundation.Groupoid.IsoComma.to_right	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaCone.assemble	HoTTM.Foundation.Groupoid.IsoCommaCone.assemble	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaCone.cone	HoTTM.Foundation.Groupoid.IsoCommaCone.cone	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaCone.evaluate	HoTTM.Foundation.Groupoid.IsoCommaCone.evaluate	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaCone.universal	HoTTM.Foundation.Equivalence.IsoCommaCone.universal	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaFunctor.comparison	HoTTM.Foundation.Groupoid.IsoCommaFunctor.comparison	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaFunctor.cone	HoTTM.Foundation.Equivalence.IsoCommaFunctor.cone	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaFunctor.left	HoTTM.Foundation.Groupoid.IsoCommaFunctor.left	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaFunctor.right	HoTTM.Foundation.Groupoid.IsoCommaFunctor.right	category and groupoid foundations
+HoTTM.Foundation.IsoComma.IsoCommaFunctor.universal	HoTTM.Foundation.Equivalence.IsoCommaFunctor.universal	category and groupoid foundations
+HoTTM.Foundation.IsoComma.equality_pullback_graph	HoTTM.Foundation.Equivalence.equality_pullback_quiver	quiver and related-pair terminology
+HoTTM.Foundation.IsoComma.equality_pullback_hom	HoTTM.Foundation.Equivalence.equality_pullback_hom	category and groupoid foundations
+HoTTM.Foundation.IsoComma.equality_pullback_quiver	HoTTM.Foundation.Equivalence.equality_pullback_quiver	category and groupoid foundations
+HoTTM.Foundation.IsoComma.fiber_as_sum	HoTTM.Foundation.Equivalence.fiber_as_sum	category and groupoid foundations
+HoTTM.Foundation.IsoComma.fiber_square_at_reflexivity	HoTTM.Foundation.Equivalence.fiber_square_at_reflexivity	category and groupoid foundations
+HoTTM.Foundation.IsoComma.maps_to_total_relation	HoTTM.Foundation.Equivalence.maps_to_total_relation	category and groupoid foundations
+HoTTM.Foundation.IsoComma.pullback_cones	HoTTM.Infra.TrocqBridge.pullback_cones	category and groupoid foundations
+HoTTM.Foundation.IsoComma.pullback_cones_equiv	HoTTM.Infra.TrocqBridge.pullback_cones_equiv	category and groupoid foundations
+HoTTM.Foundation.IsoComma.pullback_universal	HoTTM.Foundation.Equivalence.pullback_universal	category and groupoid foundations
 HoTTM.Foundation.Logic.DNeg	HoTTM.Foundation.Logic.double_negation_intro	rename
 HoTTM.Foundation.Logic.InitialMap	HoTTM.Foundation.Logic.maps_from_empty_contractible	rename
 HoTTM.Foundation.Logic.NegProd_Fun	HoTTM.Foundation.Logic.negated_product_to_negation_map	rename
@@ -791,10 +1300,13 @@ HoTTM.HITTests.Syntax.Retry_HIT.hit__graph	HoTTM.HITTests.Syntax.Retry_HIT.hit__
 HoTTM.HITTests.Syntax.SpacedBar.Singleton_HIT.hit__graph	HoTTM.HITTests.Syntax.SpacedBar.Singleton_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.HITTests.Universes.ExplicitSort.Typed_HIT.hit__graph	HoTTM.HITTests.Universes.ExplicitSort.Typed_HIT.hit__quiver	quiver and related-pair terminology
 HoTTM.HITTests.Universes.Phantom_HIT.hit__graph	HoTTM.HITTests.Universes.Phantom_HIT.hit__quiver	quiver and related-pair terminology
+HoTTM.HITTests.Universes.free_eq_grpd_levels	HoTTM.HITTests.Universes.free_equality_groupoid_levels	rename
 HoTTM.HITTests.Universes.graph_large_arrows	HoTTM.HITTests.Universes.quiver_large_arrows	quiver and related-pair terminology
 HoTTM.HITTests.Universes.graph_large_objects	HoTTM.HITTests.Universes.quiver_large_objects	quiver and related-pair terminology
 HoTTM.HITTests.Universes.graph_rec_above	HoTTM.HITTests.Universes.quiver_rec_above	quiver and related-pair terminology
 HoTTM.HITTests.Universes.graph_rec_below	HoTTM.HITTests.Universes.quiver_rec_below	quiver and related-pair terminology
+HoTTM.Mathematics.CellAttachment.Loop.homotopy_to	HoTTM.Mathematics.CellAttachment.Loop.pt_eq_to	rename
+HoTTM.Mathematics.Coequalizers.rec_eta_homotopy	HoTTM.Mathematics.Coequalizers.rec_eta_pt_eq	rename
 HoTTM.Mathematics.Decidability.based_collapsible_paths	HoTTM.Mathematics.Decidability.based_collapsible_eq	rename
 HoTTM.Mathematics.Decidability.decidable_iff	HoTTM.Mathematics.Decidability.decidable_under_iff	rename
 HoTTM.Mathematics.Decidability.stable_iff	HoTTM.Mathematics.Decidability.stable_under_iff	rename
@@ -820,8 +1332,11 @@ HoTTM.Mathematics.DependentSums.subtype_path_refl	HoTTM.Mathematics.DependentSum
 HoTTM.Mathematics.DependentSums.transport_along_sigma_path	HoTTM.Mathematics.DependentSums.transport_along_sigma_eq	rename
 HoTTM.Mathematics.DependentSums.transport_sigma_path_base	HoTTM.Mathematics.DependentSums.transport_sigma_eq_base	rename
 HoTTM.Mathematics.EquivalenceAlgebra.ending_paths_contr	HoTTM.Mathematics.EquivalenceAlgebra.equalities_to_point_are_contractible	rename
+HoTTM.Mathematics.EquivalenceAlgebra.equiv_of_homotopy	HoTTM.Mathematics.EquivalenceAlgebra.equiv_of_pt_eq	rename
+HoTTM.Mathematics.EquivalenceAlgebra.inverse_homotopy	HoTTM.Mathematics.EquivalenceAlgebra.inverse_pt_eq	rename
 HoTTM.Mathematics.EquivalenceAlgebra.paths_contr	HoTTM.Mathematics.EquivalenceAlgebra.equality_is_contractible	rename
 HoTTM.Mathematics.EquivalenceIdentity.equiv_map_paths	HoTTM.Mathematics.EquivalenceIdentity.equiv_eq_equiv_map_eq	rename
+HoTTM.Mathematics.EquivalenceIdentity.homotopy_induction	HoTTM.Mathematics.EquivalenceIdentity.pt_eq_induction	rename
 HoTTM.Mathematics.FamiliesAndBundles.Bundle.bundle_map	HoTTM.Mathematics.FamiliesAndBundles.Bundle.projection	rename
 HoTTM.Mathematics.FamiliesAndBundles.Bundle.bundle_total	HoTTM.Mathematics.FamiliesAndBundles.Bundle.total	rename
 HoTTM.Mathematics.FamiliesAndBundles.Bundle.bundle_total_pred	HoTTM.Mathematics.FamiliesAndBundles.Bundle.total_pred	rename
@@ -876,6 +1391,10 @@ HoTTM.Mathematics.GraphRealizations.total_vertex	HoTTM.Mathematics.QuiverRealiza
 HoTTM.Mathematics.GraphRealizations.transport_edge	HoTTM.Mathematics.QuiverRealizations.transport_edge	quiver and related-pair terminology
 HoTTM.Mathematics.GraphRealizations.vertex_family	HoTTM.Mathematics.QuiverRealizations.vertex_family	quiver and related-pair terminology
 HoTTM.Mathematics.GraphRealizations.vertex_section	HoTTM.Mathematics.QuiverRealizations.vertex_section	quiver and related-pair terminology
+HoTTM.Mathematics.MapRelations.homotopy_concat	HoTTM.Mathematics.MapRelations.pt_eq_concat	rename
+HoTTM.Mathematics.PathAlgebra.ap_homotopic	HoTTM.Mathematics.PathAlgebra.ap_pt_eq	rename
+HoTTM.Mathematics.PathAlgebra.ap_homotopic_to_identity	HoTTM.Mathematics.PathAlgebra.ap_pt_eq_to_identity	rename
+HoTTM.Mathematics.PathAlgebra.apd_homotopic	HoTTM.Mathematics.PathAlgebra.apd_pt_eq	rename
 HoTTM.Mathematics.Products.ap_pair_path	HoTTM.Mathematics.Products.ap_pair_eq	rename
 HoTTM.Mathematics.Products.ap_pr1_pair_path	HoTTM.Mathematics.Products.ap_pr1_pair_eq	rename
 HoTTM.Mathematics.Products.ap_pr2_pair_path	HoTTM.Mathematics.Products.ap_pr2_pair_eq	rename
@@ -895,6 +1414,10 @@ HoTTM.Mathematics.SmallTypes.Small.small_carrier_pred	HoTTM.Mathematics.SmallTyp
 HoTTM.Mathematics.SmallTypes.Small.small_equiv	HoTTM.Mathematics.SmallTypes.Small.equiv	rename
 HoTTM.Mathematics.SmallTypes.small_carrier	HoTTM.Mathematics.SmallTypes.Small.carrier	retired abbreviation
 HoTTM.Mathematics.SmallTypes.small_equiv	HoTTM.Mathematics.SmallTypes.Small.equiv	retired abbreviation
+HoTTM.Mathematics.Spheres.suspension_homotopy_rect	HoTTM.Mathematics.Spheres.suspension_pt_eq_rect	rename
+HoTTM.Mathematics.Spheres.suspension_map_homotopy	HoTTM.Mathematics.Spheres.suspension_map_pt_eq	rename
+HoTTM.Mathematics.Spheres.suspension_rec_eta_homotopy	HoTTM.Mathematics.Spheres.suspension_rec_eta_pt_eq	rename
+HoTTM.Mathematics.Spheres.suspension_rec_homotopy	HoTTM.Mathematics.Spheres.suspension_rec_pt_eq	rename
 HoTTM.Mathematics.Topology.Interior.Interiors.Build_Interiors	HoTTM.Mathematics.Topology.Interior.InteriorOn.Build_InteriorOn	structure on fixed data
 HoTTM.Mathematics.Topology.Interior.Interiors.Interiors	HoTTM.Mathematics.Topology.Interior.InteriorOn.InteriorOn	structure on fixed data
 HoTTM.Mathematics.Topology.Interior.Interiors.Interiors_ind	HoTTM.Mathematics.Topology.Interior.InteriorOn.InteriorOn_ind	structure on fixed data
@@ -905,6 +1428,7 @@ HoTTM.Mathematics.Topology.Interior.Interiors.interior	HoTTM.Mathematics.Topolog
 HoTTM.Mathematics.Topology.Interior.Interiors.interior_pred	HoTTM.Mathematics.Topology.Interior.InteriorOn.interior_pred	structure on fixed data
 HoTTM.Mathematics.Topology.Interior.Interiors.interior_spec	HoTTM.Mathematics.Topology.Interior.InteriorOn.interior_spec	structure on fixed data
 HoTTM.Mathematics.Topology.Interior.Interiors.pred	HoTTM.Mathematics.Topology.Interior.InteriorOn.pred	structure on fixed data
+HoTTM.Mathematics.Topology.Maps.continuous_homotopy	HoTTM.Mathematics.Topology.Maps.continuous_of_pt_eq	rename
 HoTTM.Mathematics.Topology.Operators.mem_path	HoTTM.Mathematics.Topology.Operators.mem_eq	rename
 HoTTM.Mathematics.Topology.ProjectionExample.C_closed	HoTTM.Mathematics.Topology.ProjectionExample.projection_example_closed	rename
 HoTTM.Mathematics.Topology.Spaces.TopologicalSpace.points	HoTTM.Mathematics.Topology.Spaces.TopologicalSpace.carrier	rename
@@ -926,7 +1450,9 @@ HoTTM.Mathematics.TruncatedTypes.trunc_path_projection	HoTTM.Mathematics.Truncat
 HoTTM.Mathematics.TruncatedTypes.trunc_type_paths	HoTTM.Mathematics.TruncatedTypes.truncated_type_eq_equiv	rename
 HoTTM.Mathematics.TruncatedTypes.trunc_type_sigma	HoTTM.Mathematics.TruncatedTypes.truncated_type_sigma_equiv	rename
 HoTTM.Mathematics.TruncationLevels.prop_of_paths_contr	HoTTM.Mathematics.TruncationLevels.prop_of_eq_contr	rename
+HoTTM.Mathematics.UnivalentFamilies.equiv_homotopy_ua	HoTTM.Mathematics.UnivalentFamilies.equiv_pt_eq_ua	rename
 HoTTM.Mathematics.UnivalentFamilies.equiv_three_path	HoTTM.Mathematics.UnivalentFamilies.equiv_three_eq	rename
+HoTTM.Mathematics.UnivalentFamilies.homotopy_ua_refl	HoTTM.Mathematics.UnivalentFamilies.pt_eq_ua_refl	rename
 HoTTM.Mathematics.UnivalentFamilies.transport_by_inverse_path	HoTTM.Mathematics.UnivalentFamilies.transport_by_inverse_eq	rename
 HoTTM.Mathematics.UnivalentFamilies.truncated_universe_paths	HoTTM.Mathematics.UnivalentFamilies.universe_eq_is_truncated	rename
 HoTTM.Mathematics.UnivalentFamilies.universe_two_path	HoTTM.Mathematics.UnivalentFamilies.universe_two_eq	rename

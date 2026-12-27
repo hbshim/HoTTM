@@ -132,7 +132,7 @@ Proof.
   - pose (R := subspace S (image_pred f)).
     assert (c : continuous R (induced_topology S f) (inverse sy f b.1)).
     { apply ((induced_universal R S f _).2).
-      exact (continuous_homotopy (λ w ↦ (Fiber.eq (fiber_point sy f b.1 w))⁻¹%_eq)
+      exact (continuous_of_pt_eq (λ w ↦ (Fiber.eq (fiber_point sy f b.1 w))⁻¹%_eq)
         (induced_continuous S Sig.pr1)). }
     exact (continuous_compose c b.2.1).
 Defined.
@@ -148,8 +148,8 @@ Proof.
   - refine '(_, _).
     + pose (c := (induced_universal (induced_topology S f) S Sig.pr1 (corestrict_image f)).2
         (induced_continuous S f)).
-      exact (continuous_homotopy (λ x ↦ ((Equiv.unit e x) · ap (Equiv.inverse e) (h x))⁻¹%_eq)
+      exact (continuous_of_pt_eq (λ x ↦ ((Equiv.unit e x) · ap (Equiv.inverse e) (h x))⁻¹%_eq)
         (continuous_compose c (homeo_inverse_continuous H))).
-    + exact (continuous_compose (continuous_homotopy h (homeo_continuous H)) (induced_continuous S Sig.pr1)).
+    + exact (continuous_compose (continuous_of_pt_eq h (homeo_continuous H)) (induced_continuous S Sig.pr1)).
 Defined.
 

@@ -26,22 +26,22 @@ Defined.
 
 (** ** Suspensions *)
 
-Definition suspension_homotopy_rect {A B} (f g : Suspension A → B) (n : f north=g north) (s : f south=g south)
+Definition suspension_pt_eq_rect {A B} (f g : Suspension A → B) (n : f north=g north) (s : f south=g south)
   (h : ∏ a, (ap f (merid a) · s)%_eq = (n · ap g (merid a))%_eq) : f ∼ g :=
   Suspension_rect (λ z ↦ f z=g z) n s (λ a ↦ Equiv.map (lift_eq_between_maps_boundary (merid a) n s) (h a)⁻¹%_eq).
 
-Definition suspension_rec_homotopy {A B} {n s n' s' : B} (d : A → n=s) (k : A → n'=s')
+Definition suspension_rec_pt_eq {A B} {n s n' s' : B} (d : A → n=s) (k : A → n'=s')
   (p : n=n') (q : s=s') (h : ∏ a, (d a · q)%_eq = (p · k a)%_eq) :
   Suspension_rec B n s d ∼ Suspension_rec B n' s' k :=
-  suspension_homotopy_rect (Suspension_rec B n s d) (Suspension_rec B n' s' k) p q (λ a ↦ (rwhisker (Suspension_rec_beta_merid B n s d a) q ·
+  suspension_pt_eq_rect (Suspension_rec B n s d) (Suspension_rec B n' s' k) p q (λ a ↦ (rwhisker (Suspension_rec_beta_merid B n s d a) q ·
     h a · lwhisker p (Suspension_rec_beta_merid B n' s' k a)⁻¹%_eq)%_eq).
 
-Definition suspension_rec_eta_homotopy {A B} (f : Suspension A → B) :
+Definition suspension_rec_eta_pt_eq {A B} (f : Suspension A → B) :
   f ∼ Suspension_rec B (f north) (f south) (λ a ↦ ap f (merid a)) :=
-  suspension_homotopy_rect f (Suspension_rec B (f north) (f south) (λ a ↦ ap f (merid a))) (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ ·
+  suspension_pt_eq_rect f (Suspension_rec B (f north) (f south) (λ a ↦ ap f (merid a))) (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ ·
     (Suspension_rec_beta_merid B _ _ _ a)⁻¹ · (Eq.unit _)⁻¹)%_eq).
 
-Definition suspension_rec_eta {A B} (f : Suspension A → B) := funext_equiv _ _ (suspension_rec_eta_homotopy f).
+Definition suspension_rec_eta {A B} (f : Suspension A → B) := funext_equiv _ _ (suspension_rec_eta_pt_eq f).
 
 Definition suspension_map {A B} (f : A → B) : Suspension A → Suspension B :=
   Suspension_rec _ north south (λ a ↦ merid (f a)).
@@ -51,15 +51,15 @@ Definition suspension_map_merid {A B} (f : A → B) (a : A) :
 
 Definition suspension_map_compose {A B C} (f : A → B) (g : B → C) :
   suspension_map (g ∘ f) ∼ suspension_map g ∘ suspension_map f :=
-  suspension_homotopy_rect (suspension_map (g ∘ f)) (suspension_map g ∘ suspension_map f) (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ · suspension_map_merid _ a ·
+  suspension_pt_eq_rect (suspension_map (g ∘ f)) (suspension_map g ∘ suspension_map f) (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ · suspension_map_merid _ a ·
     (suspension_map_merid g (f a))⁻¹ · ap (ap (suspension_map g)) (suspension_map_merid f a)⁻¹%_eq ·
     (ap_compose (suspension_map f) (suspension_map g) (@merid A a))⁻¹ · (Eq.unit _)⁻¹)%_eq).
 
 Definition suspension_map_id {A} : suspension_map (id A) ∼ id (Suspension A) :=
-  suspension_homotopy_rect (suspension_map (id A)) (id (Suspension A)) (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ · suspension_map_merid _ a · (ap_id _)⁻¹ · (Eq.unit _)⁻¹)%_eq).
+  suspension_pt_eq_rect (suspension_map (id A)) (id (Suspension A)) (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ · suspension_map_merid _ a · (ap_id _)⁻¹ · (Eq.unit _)⁻¹)%_eq).
 
-Definition suspension_map_homotopy {A B} {f g : A → B} (h : f ∼ g) : suspension_map f ∼ suspension_map g :=
-  suspension_rec_homotopy _ _ (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ · ap (@merid B) (h a) · (Eq.unit _)⁻¹)%_eq).
+Definition suspension_map_pt_eq {A B} {f g : A → B} (h : f ∼ g) : suspension_map f ∼ suspension_map g :=
+  suspension_rec_pt_eq _ _ (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ · ap (@merid B) (h a) · (Eq.unit _)⁻¹)%_eq).
 
 Definition suspension_maps_equiv (A B : Type) : (Suspension A → B) ≃ (∑ s : B × B, A → s.1=s.2).
 Proof.
@@ -75,7 +75,7 @@ Definition suspension_reflect (A : Type) : Suspension A → Suspension A := Susp
 
 Definition suspension_reflect_involution (A : Type) : suspension_reflect A ∘ suspension_reflect A ∼ id _.
 Proof.
-  refine '(suspension_homotopy_rect (suspension_reflect A ∘ suspension_reflect A) (id (Suspension A)) (refl _) (refl _) _). intro a.
+  refine '(suspension_pt_eq_rect (suspension_reflect A ∘ suspension_reflect A) (id (Suspension A)) (refl _) (refl _) _). intro a.
   exact ((Eq.counit _)⁻¹ · ap_compose (suspension_reflect A) (suspension_reflect A) (@merid A a) ·
     ap (ap (suspension_reflect A)) (Suspension_rec_beta_merid _ _ _ _ a) · ap_inv (suspension_reflect A) (@merid A a) ·
     ap Eq.inv (Suspension_rec_beta_merid _ _ _ _ a) · Eq.invol _ · (ap_id _)⁻¹ · (Eq.unit _)⁻¹)%_eq.

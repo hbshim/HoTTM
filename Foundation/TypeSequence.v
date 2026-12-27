@@ -25,15 +25,15 @@ Section SequentialColimit.
        cod   := F |}.
 
   Definition colimit :=
-    FreeEqGrpd 𝒳.
+    FreeEqualityGroupoid 𝒳.
 
   (* The legs of the canonical cocone. *)
   Definition incl (n: Nat) (x: X n): colimit :=
-    @FreeEqGrpd.obj 𝒳 (pair n x).
+    @FreeEqualityGroupoid.obj 𝒳 (pair n x).
 
   (* Compatibility of the legs with a transition, evaluated at x. *)
   Definition cocone (n: Nat) (x: X n) :=
-    @FreeEqGrpd.mor 𝒳 (pair n x)
+    @FreeEqualityGroupoid.mor 𝒳 (pair n x)
       : (eq (incl n x) (incl (Nat.succ n) (f n x))).
 
   Section Elimination.
@@ -48,14 +48,14 @@ Section SequentialColimit.
                   (φ (succ n) (f n x))).
 
     Local Definition obj_method (v: TotX):
-      P (@FreeEqGrpd.obj 𝒳 v).
+      P (@FreeEqualityGroupoid.obj 𝒳 v).
     Proof.
       elim v using Sig.Sig_rect.
       intros n x. exact (φ n x).
     Defined.
 
     Local Definition mor_method (v: TotX):
-      Sig.lift P (@FreeEqGrpd.mor 𝒳 v)
+      Sig.lift P (@FreeEqualityGroupoid.mor 𝒳 v)
         (obj_method v) (obj_method (F v)).
     Proof.
       elim v using Sig.Sig_rect.
@@ -63,13 +63,13 @@ Section SequentialColimit.
     Defined.
 
     Definition rect: ∏ z, P z :=
-      FreeEqGrpd_rect P obj_method mor_method.
+      FreeEqualityGroupoid_rect P obj_method mor_method.
 
     Definition rect_beta_incl n x: rect (incl n x) = φ n x := refl _.
 
     Definition rect_beta_cocone n x:
       apd rect (cocone n x) = coherence n x :=
-      FreeEqGrpd_compt1 P obj_method mor_method (pair n x).
+      FreeEqualityGroupoid_compt1 P obj_method mor_method (pair n x).
   End Elimination.
 
   Section Recursion.

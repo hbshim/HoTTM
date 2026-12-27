@@ -34,11 +34,11 @@ Export Bundle (Bundle(..)).
    universes. Giving that maximum a fresh name in eq_rect changes the exported context. *)
 Definition bundle_eq {B : Type} {X Y : Type} (f : X → B) (g : Y → B) (p : X = Y)
   (q : transport (λ T : Type ↦ T → B) p f = g) :
-  Build_Bundle B X f = Build_Bundle B Y g.
+  @Bundle.literal B {| total := X; projection := f |} = @Bundle.literal B {| total := Y; projection := g |}.
 Proof.
   revert X Y p f g q. intros lhs rhs [x]. clear lhs rhs.
   intros f g q.
-  exact (ap (Build_Bundle B _ ) q).
+  exact (ap (λ p ↦ @Bundle.literal B {| total := _; projection := p |}) q).
 Defined.
 
 Prod Inductive PointedBundle (B : Type) (b : B) :=
@@ -49,7 +49,9 @@ Prod Inductive PointedBundle (B : Type) (b : B) :=
 Export PointedBundle (PointedBundle(..)).
 
 Definition forget_bundle_point {B : Type} {b : B} (r : PointedBundle B b) : Bundle B :=
-  Build_Bundle B (PointedBundle.total r) (PointedBundle.projection r).
+  @Bundle.literal B
+    {| total := (PointedBundle.total r);
+       projection := (PointedBundle.projection r) |}.
 
 Definition family_bundle {B : Type} (P : B → Type) : Bundle B :=
   Bundle.literal {| total := ∑ b : B, P b; projection := @Sig.pr1 B P |}.
@@ -79,7 +81,7 @@ Proof.
   refine 'QuasiInvertibleMap.literal {| map := λ z : ∑ a : A, P a ↦
     @Sig.pair A (λ a ↦ ∑ T : PointedType, P a = PointedType.carrier T) z.1
       (@Sig.pair PointedType (λ T ↦ P z.1 = PointedType.carrier T)
-        (Build_PointedType (P z.1) z.2) (refl _));
+        (PointedType.literal {| carrier := (P z.1); point := z.2 |}) (refl _));
     inverse := λ w : ∑ a : A, ∑ T : PointedType, P a = PointedType.carrier T ↦
       @Sig.pair A P w.1 (transport (λ T : Type ↦ T) w.2.2⁻¹%_eq (point w.2.1));
     unit := _; counit := _ |}.
@@ -114,8 +116,8 @@ Proof.
   equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := _; inverse := _; unit := _; counit := _ |}.
   - intros [[[X f] e] [[x p] h]].
     exact (@Sig.pair _ (λ t : PointedBundle B b ↦ ∑ d : bundle_family (forget_bundle_point t) b ≃ F,
-      z = d (bundle_fiber_point t)) (Build_PointedBundle B b X f x p) (e, h)).
-  - intros [[X f x p] [e h]]. exact (((Build_Bundle B X f, e) : S), (@Fiber.Build_Fiber X B f b x p, h)).
+      z = d (bundle_fiber_point t)) (@PointedBundle.literal B b {| total := X; projection := f; point := x; point_over := p |}) (e, h)).
+  - intros [[X f x p] [e h]]. exact (((@Bundle.literal B {| total := X; projection := f |}, e) : S), (@Fiber.Build_Fiber X B f b x p, h)).
   - intros [[[X f] e] [[x p] h]]. exact (refl _).
   - intros [[X f x p] [e h]]. exact (refl _).
 Defined.
@@ -161,8 +163,8 @@ Proof.
     + intros [[s q] d]. exact (refl _).
     + intros [[s d] q]. exact (refl _).
   - equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := _; inverse := _; unit := _; counit := _ |}.
-    + intros [[[X f x p] [d h]] q]. exact ((Build_PointedBundle B b X f x p,q), (d,h)).
-    + intros [[[X f x p] q] [d h]]. exact (((Build_PointedBundle B b X f x p, (d,h)) : T), q).
+    + intros [[[X f x p] [d h]] q]. exact ((@PointedBundle.literal B b {| total := X; projection := f; point := x; point_over := p |},q), (d,h)).
+    + intros [[[X f x p] q] [d h]]. exact (((@PointedBundle.literal B b {| total := X; projection := f; point := x; point_over := p |}, (d,h)) : T), q).
     + intros [[[X f x p] [d h]] q]. exact (refl _).
     + intros [[[X f x p] q] [d h]]. exact (refl _).
 Defined.

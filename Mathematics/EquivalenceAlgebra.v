@@ -13,7 +13,7 @@ Proof.
 Defined.
 
 Definition equality_is_contractible {A : Type} (c : is_contractible A) (x y : A) : is_contractible (x = y) :=
-  let d := @equality_in_contractible_type (Build_ContractibleType A c.1 c.2) x y in (ContractibleType.center d, ContractibleType.contraction d).
+  let d := @equality_in_contractible_type (ContractibleType.literal {| carrier := A; center := c.1; contraction := c.2 |}) x y in (ContractibleType.center d, ContractibleType.contraction d).
 
 Definition equalities_to_point_are_contractible {A : Type} (x : A) : is_contractible (∑ y : A, y = x).
 Proof.
@@ -80,7 +80,7 @@ Definition transport_over_lift_equiv {A : Type} (B : A → Type) (C : ∏ x, B x
   {x y : A} (p : x = y) {b : B x} {c : B y} (q : transport B p b = c) : C x b ≃ C y c :=
   equiv_compose (transport_section_equiv B C p b) (transport_equiv (C y) q).
 
-Definition equiv_of_homotopy {A B : Type} (e : A ≃ B) (g : A → B) (h : e ∼ g) : A ≃ B :=
+Definition equiv_of_pt_eq {A B : Type} (e : A ≃ B) (g : A → B) (h : e ∼ g) : A ≃ B :=
   quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := g; inverse := Equiv.inverse e;
     unit := λ x ↦ (Equiv.unit e x · ap (Equiv.inverse e) (h x))%_eq;
     counit := λ y ↦ ((h (Equiv.inverse e y))⁻¹ · Equiv.counit e y)%_eq |}.
@@ -140,16 +140,16 @@ Proof.
   exact (ap (λ v : B → B ↦ v ∘ f) p).
 Defined.
 
-Definition inverse_homotopy {A B : Type} (e d : A ≃ B) (h : Equiv.map e ∼ Equiv.map d) :
+Definition inverse_pt_eq {A B : Type} (e d : A ≃ B) (h : Equiv.map e ∼ Equiv.map d) :
   Equiv.inverse d ∼ Equiv.inverse e :=
   λ b ↦ (Equiv.unit e (Equiv.inverse d b) · ap (Equiv.inverse e) (h (Equiv.inverse d b) · Equiv.counit d b)%_eq)%_eq.
 
 Definition equiv_cancel_right {A B C : Type} (e : A ≃ B) (g : B → C)
   (h : is_equiv (g ∘ Equiv.map e)) : B ≃ C :=
-  equiv_of_homotopy (equiv_compose (equiv_inverse e)
+  equiv_of_pt_eq (equiv_compose (equiv_inverse e)
     (equiv_sigma_isequiv A C (g ∘ Equiv.map e, h))) g (λ b ↦ ap g (Equiv.counit e b)).
 
 Definition equiv_cancel_left {A B C : Type} (f : A → B) (e : B ≃ C)
   (h : is_equiv (Equiv.map e ∘ f)) : A ≃ B :=
-  equiv_of_homotopy (equiv_compose (equiv_sigma_isequiv A C (Equiv.map e ∘ f, h))
+  equiv_of_pt_eq (equiv_compose (equiv_sigma_isequiv A C (Equiv.map e ∘ f, h))
     (equiv_inverse e)) f (λ a ↦ (Equiv.unit e (f a))⁻¹%_eq).

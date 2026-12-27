@@ -28,7 +28,7 @@ The objective is neither automated formalization nor the delegation of mathemati
 
 ## Development status
 
-HoTTM is a research project under continuous development, including its Foundation. Public commits are snapshots for mathematical review. The two arithmetic developments and general topology are experimental. When citing a definition or relying on its interface, identify the commit. Notation, statements and proofs can change.
+HoTTM is a research project under continuous development, including its Foundation. Public commits are snapshots for mathematical review. The arithmetic developments and general topology are experimental. When citing a definition or relying on its interface, identify the commit. Notation, statements and proofs can change.
 
 ## Foundational commitments in practice
 
@@ -74,7 +74,9 @@ Tracking hypotheses explicitly is valuable when the strength of a theorem is the
 
 ### Arithmetic
 
-The two arithmetic files test how well HoTTM’s foundations support sustained mathematical arguments, from constructing integers to computing with residue classes.
+Use `From HoTTM.Mathematics.Arithmetic Require Import Polynomials.` and `Local Open Scope polynomial_scope.` to compute in ℤ[X]. The product `(X + 2) * (X - 3)` reduces to `⟦-6; -1; 1⟧`. The coefficients start at degree zero. [Signed integers and polynomials](docs/arithmetic.md)
+
+The [arithmetic modules](Mathematics/Arithmetic.v) also supply Euclidean division and Bézout witnesses. Signed arithmetic and division compute directly. An equivalence with formal differences lets Trocq transfer ring laws to signed integers and certified division back to formal differences. The two earlier developments use the formal differences throughout.
 
 - **The fundamental theorem of arithmetic.** The development constructs the integers from formal differences of natural numbers. It studies what it takes to express unique factorization in the integer ring and recover uniqueness of prime factors for a natural number up to reordering. [FundamentalTheoremOfArithmetic.v](FundamentalTheoremOfArithmetic.v)
 - **Fermat’s little theorem.** This file builds on the first. It explores how to count a finite type given the mere existence of an enumeration, relate the orders of a finite group and a subgroup using cosets, and prove congruences in residue rings. The equivalence with finite indices supplies the computational maps for rewriting modular operations. The worked examples classify squares and cubes modulo seven and give the obstruction to three nonzero cubes modulo nine. [FermatLittleTheorem.v](FermatLittleTheorem.v)
@@ -94,7 +96,7 @@ Example discrete_interior_example {X : Type} (A : Subset X) :
 
 ## Category theory
 
-The foundation exports categories and functors, isomorphisms, categorical univalence, functor categories and terminal objects. Specify `has_hom_sets C` for ordinary hom-sets. Neither the object type nor its equality types are assumed discrete. The further development includes both forms of Yoneda, an enlarged-universe Rezk completion, limits, adjunctions, monads and Kan extension along a left adjoint. The category of topological spaces uses the project's existing topologies and continuous maps. [Foundation interface](Foundation/Category.v) · [Category theory](Mathematics/CategoryTheory.v) · [Mathematical guide](docs/HoTTM-manual.md#ordinary-and-univalent-categories)
+The foundation exports categories and functors, isomorphisms, categorical univalence, functor categories and terminal objects. Specify `has_hom_sets C` for ordinary hom-sets. Neither the object type nor its equality types are assumed discrete. The further development includes both forms of Yoneda, an enlarged-universe Rezk completion, limits, adjunctions, monads and Kan extension along a left adjoint. The category of topological spaces uses the project's existing topologies and continuous maps. [Categories](Foundation/Category.v) · [Groupoids](Foundation/Groupoid.v) · [Hom-sets and functor categories](Foundation/Set.v) · [Category theory](Mathematics/CategoryTheory.v) · [Mathematical guide](docs/HoTTM-manual.md#ordinary-and-univalent-categories)
 
 ## Foundations and proof tools
 

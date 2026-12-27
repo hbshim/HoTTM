@@ -43,10 +43,10 @@ BOOTSTRAP_SOURCES = (
         "simplify_concat", "eq_elim", "rewrite", "All",
     )),
     "Foundation/Notations.v", "Foundation/BasicTypes.v",
-    "Infra/RocqNumberBridge.v", "Foundation/Equality.v", "Foundation/Homotopy.v",
-    "Foundation/Quiver.v", "Foundation/Categories.v", "Foundation/GroupoidAlgebra.v",
-    "Foundation/BaseChange.v", "Foundation/EqualityAlgebra.v", "Foundation/DependentEquality.v",
-    "Foundation/Equivalence.v",
+    "Infra/RocqNumberBridge.v", "Foundation/Equality.v", "Foundation/PointwiseEquality.v",
+    "Foundation/Quiver.v", "Foundation/Category.v", "Foundation/Groupoid.v",
+    "Foundation/EqualityAlgebra.v", "Foundation/DependentEquality.v",
+    "Foundation/Equivalence.v", "Infra/TrocqPointwise.v",
 )
 
 
@@ -183,8 +183,12 @@ def backend(command, identity):
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dst, follow_symlinks=False)
             new = stage / "install"
-            # The vendor installs from its std/ subdirectory.
-            make(command, "install-std", "COQLIBINSTALL=../install", cwd=stage)
+            # Only these two vendor files import HoTTM's native notation.
+            # The other files use the Rocq prelude and Trocq's own grammar.
+            make(command, "install-std", "COQLIBINSTALL=../install",
+                 "COQEXTRAFLAGS=-require-import HoTTM.Infra.TrocqPointwise",
+                 "--eval=TypeWitness.vo RelPaths.vo: private COQFLAGS += -noinit",
+                 cwd=stage)
             installed = installed_files(new)
             if "Trocq/generic/Trocq.vo" not in installed:
                 raise RuntimeError("The vendor install did not produce Trocq/generic/Trocq.vo")

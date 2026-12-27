@@ -2,8 +2,21 @@
 From HoTTM Require Import Foundation.
 Fail Require HoTTM.Equivalence.
 Fail Require HoTTM.Logic.
+(* The short names belong to the current libraries. The former file paths stay retired. *)
+Fail Locate Library HoTTM.Foundation.EqSquare.
+Fail Locate Library HoTTM.Foundation.EqCube.
 Check HoTTM.Foundation.Logic.is_prop.
-Fail Check HoTTM.Foundation.Homotopy.contraction.
+Fail Import Homotopy.
+Fail Check Homotopy.happly.
+Fail Check homotopy.
+Fail Check HoTTM.Foundation.PointwiseEquality.PointwiseEquality.contraction.
+Check HoTTM.Foundation.PointwiseEquality.PointwiseEquality.ContractibleType.pred.
+Check @PointwiseEquality.unit.
+Check @PtEq.unit.
+Check @PtEq.counit.
+Check @PtEq.inv.
+Check @pt_eq.
+Check @pointwise_equality.
 Check (Logic.maps_from_empty_contractible : forall A : Type, ContractibleType).
 Check (Logic.maps_to_unit_contractible : forall A : Type, ContractibleType).
 Check (fun (A B : Type) (e : A ≃ B) =>
@@ -15,7 +28,7 @@ Module ExistingProducts.
   Import HoTTM.Foundation.Logic.
   Definition bundled_map {A B} (s : QuasiInvertibleMap A B) : A → B := QuasiInvertibleMap.map s.
   Example existing_inverse {A B} (f : A → B) (g : B → A) (h : unit f g) :
-    Homotopy.LeftInverse.unit f {| Homotopy.LeftInverse.inverse := g; Homotopy.LeftInverse.unit := h |} = h := refl _.
+    PointwiseEquality.LeftInverse.unit f {| PointwiseEquality.LeftInverse.inverse := g; PointwiseEquality.LeftInverse.unit := h |} = h := refl _.
   Example proposition_witness (P : HProp) : is_prop (HProp.carrier P) := HProp.witness P.
   Example proposition_predicate (A : Type) : HProp.carrier_pred A = is_prop A := refl _.
   Example equality_of_sections {X : Type} {P : X → Type} (h : ∏ x, is_prop (P x)) (f g : ∏ x, P x) :
@@ -31,7 +44,7 @@ Module TacticExports.
   Ltac2 Check Equality.EqNotations.inverse0.
   Ltac2 Check Equality.cancel_concat0.
   Ltac2 Check Equality.simplify_concat0.
-  Ltac2 Check Homotopy.construct0.
+  Ltac2 Check PointwiseEquality.construct0.
   Ltac2 Check Equivalence.pathelim0.
   Ltac2 Check Logic.contradiction0.
 

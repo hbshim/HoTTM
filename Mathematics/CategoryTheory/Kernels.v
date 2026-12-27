@@ -16,10 +16,10 @@ Prod Inductive ZeroObject (C : Category) :=
 
 Section ZeroArrows.
   Context {C : Category} (z : ZeroObject C).
-  Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
-  Definition zero_morphism (x y : C) := (ZeroObject.initial z y).1 ∘ (ZeroObject.terminal z x).1.
+  Definition zero_morphism (x y : C) :=
+    Category.compose C (ZeroObject.initial z y).1 (ZeroObject.terminal z x).1.
 
   Theorem postcompose_zero {x y w : C} (f : QuiverH.Hom C y w) :
     f ∘ zero_morphism x y = zero_morphism x w.
@@ -61,7 +61,11 @@ Definition cokernel_epic {C : Category} {z : ZeroObject C} {x y : C} {f : Quiver
 Theorem kernel_of_monomorphism {C : Category} (sets : has_hom_sets C) (z : ZeroObject C)
   {x y : C} (f : QuiverH.Hom C x y) (mono : is_monomorphism f) : Kernel z f.
 Proof.
-  refine '(@Equalizer.Build_Equalizer C x y f (zero_morphism z x y) (ZeroObject.obj z) (ZeroObject.initial z x).1 _ _).
+  refine '(@Equalizer.literal C x y f (zero_morphism z x y)
+    {| obj := (ZeroObject.obj z);
+       arrow := (ZeroObject.initial z x).1;
+       commutes := _;
+       universal := _ |}).
   - exact (((ZeroObject.initial z y).2 _)⁻¹ · (ZeroObject.initial z y).2 _)%_eq.
   - intros w h commutes.
     pose (zero := mono w h (zero_morphism z w x) (commutes · precompose_zero z h · (postcompose_zero z f)⁻¹)%_eq).

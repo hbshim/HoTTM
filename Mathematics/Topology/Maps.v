@@ -66,7 +66,7 @@ Definition continuous_compose {X Y Z} {T : Topology X} {S : Topology Y} {R : Top
   {f : X → Y} {g : Y → Z} (c : continuous T S f) (k : continuous S R g) :
   continuous T R (g ∘ f) := λ V v ↦ c (preimage g V) (k V v).
 
-Definition continuous_homotopy {X Y} {T : Topology X} {S : Topology Y} {f g : X → Y}
+Definition continuous_of_pt_eq {X Y} {T : Topology X} {S : Topology Y} {f g : X → Y}
   (h : f ∼ g) (c : continuous T S f) : continuous T S g :=
   transport (continuous T S) (funext_equiv _ _ h) c.
 

@@ -11,7 +11,7 @@ FILES = [
     "FundamentalTheoremOfArithmetic.v", "Tests/Integration/CategoricalAlgebra.v",
     "Tests/Integration/HigherInductives.v", "Tests/Integration/SyntheticRewrite.v",
     "Foundation/EqualityAlgebra.v", "Foundation/PropositionalTruncation.v", "Infra/TrocqBridge.v",
-    "Foundation/IsoComma.v", "Tests/Integration/Predicates.v", "Tests/Integration/TacticAvailability.v",
+    "Foundation/Equivalence.v", "Tests/Integration/Predicates.v", "Tests/Integration/TacticAvailability.v",
 ]
 
 
@@ -33,7 +33,9 @@ def main():
     assert len([r for r in ref.rules[nat + "Fin_rect"] if not r.law]) == 2
     assert nat + "fin_empty" not in ref.rules  # No constructor of Fin zero.
     # Its universal equivalence is a constructed record with large proof fields.
-    assert all(r.law for r in ref.rules.get(foundation + "IsoComma.IsoCommaCone.universal", ()))
+    cone = foundation + "Equivalence.IsoCommaCone.universal"
+    assert cone in ref.decls
+    assert all(r.law for r in ref.rules.get(cone, ()))
     namespace = "HoTTM.Tests.Integration."
     assert any(not r.law for r in ref.rules[namespace + "TacticAvailability.mark_rect"])
     assert any(r.law.endswith(".sort_field_computes") and r.kind == "judgmental"

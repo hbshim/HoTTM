@@ -2,7 +2,7 @@
 From Ltac2 Require Import Ltac2.
 From HoTTM.Infra.Tactics Require TacticEnv.
 
-Local Ltac2 path owner name := [@HoTTM; @Foundation; @FreeEqGrpd; owner; name].
+Local Ltac2 path owner name := [@HoTTM; @Foundation; @FreeEqualityGroupoid; owner; name].
 
 Local Ltac2 belongs t owner name :=
   match Env.get (path owner name) with
@@ -11,10 +11,10 @@ Local Ltac2 belongs t owner name :=
   end.
 
 Local Ltac2 rec default_rule ty :=
-  if belongs ty @FreeEqGrpdRel @FreeEqGrpdRel then
-    Some (path @FreeEqGrpdRel @FreeEqGrpdRel_rect)
-  else if belongs ty @FreeEqGrpd @FreeEqGrpd then
-    Some (path @FreeEqGrpd @FreeEqGrpd_rect)
+  if belongs ty @FreeEqualityGroupoidRel @FreeEqualityGroupoidRel then
+    Some (path @FreeEqualityGroupoidRel @FreeEqualityGroupoidRel_rect)
+  else if belongs ty @FreeEqualityGroupoid @FreeEqualityGroupoid then
+    Some (path @FreeEqualityGroupoid @FreeEqualityGroupoid_rect)
   else
     (* A local abbreviation can hide the presentation selected by the user. *)
     let (head, _) := Constr.decompose_app_list ty in
@@ -49,8 +49,8 @@ Local Ltac2 dispatch subject use :=
         let e := Control.plus
           (fun () => Constr.Pretype.pretype flags Constr.Pretype.expected_without_type_constraint p)
           (fun _ => Control.zero original) in
-        if Bool.or (belongs e @FreeEqGrpd @FreeEqGrpd_rect)
-                   (belongs e @FreeEqGrpdRel @FreeEqGrpdRel_rect)
+        if Bool.or (belongs e @FreeEqualityGroupoid @FreeEqualityGroupoid_rect)
+                   (belongs e @FreeEqualityGroupoidRel @FreeEqualityGroupoidRel_rect)
         then with_methods subject (e, bindings)
         else Control.zero original))
   end.

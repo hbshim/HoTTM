@@ -22,12 +22,20 @@ Definition contractible_type_prop (A : ContractibleType) : HProp :=
 Definition contractibility_prop (A : Type) : HProp :=
   HProp.literal {| carrier := is_contractible A; witness := λ c ↦ ContractibleType.contraction (contractible_contractions c) |}.
 
+Theorem terminal_objects_form_prop {C : Category} (u : categorically_univalent C) : is_prop (TerminalObject C).
+Proof.
+  intros [s hs] [t ht].
+  pose (p := Equiv.inverse (object_eq_equiv_iso u s t) (terminal_isomorphism hs ht)).
+  destruct p. apply (ap (λ h ↦ @TerminalObject.literal C {| obj := _; witness := h |})).
+  exact (prop_valued_pi_is_prop (λ x ↦ HProp.witness (contractibility_prop _)) hs ht).
+Defined.
+
 Definition propositionality_prop (A : Type) : HProp.
 Proof.
   refine 'HProp.literal {| carrier := ∏ x y : A, x = y; witness := _ |}.
   intros h k. rewrite <- (funext h k). intro x.
   rewrite <- (funext (h x) (k x)). intro y.
-  exact (HProp.witness (contractible_type_prop (@equality_in_contractible_type (Build_ContractibleType A x (h x)) x y)) _ _).
+  exact (HProp.witness (contractible_type_prop (@equality_in_contractible_type (ContractibleType.literal {| carrier := A; center := x; contraction := (h x) |}) x y)) _ _).
 Defined.
 
 Univalence Definition iff_hprop_eq
@@ -119,7 +127,7 @@ Defined.
 
 
 (****************************)
-(* Temp: move to Homotopy.v *)
+(* Temp: move to PointwiseEquality.v *)
 (****************************)
 
 Definition split_mono_to_qinvmap {A:Type} {B:HProp} (m:SplitMono A B):QuasiInvertibleMap A B :=

@@ -520,10 +520,17 @@ Definition group_is_finite (G : Group) := is_finite (Group.carrier G).
 
 Definition subgroup_group {G : Group} (H : Subgroup G) : Group.
 Proof.
-  refine '(Group.Build_Group (subgroup_carrier H) (subtype_is_set (Group.carrier_set G) (Subgroup.member H))
-    (Group.identity G,Subgroup.contains_identity H)
-    (λ u v ↦ (Group.multiply G u.1 v.1,Subgroup.closed_product H _ _ u.2 v.2))
-    (λ u ↦ (Group.inverse G u.1,Subgroup.closed_inverse H _ u.2)) _ _ _ _ _).
+  refine '(Group.literal
+    {| carrier := (subgroup_carrier H);
+       carrier_set := (subtype_is_set (Group.carrier_set G) (Subgroup.member H));
+       identity := (Group.identity G,Subgroup.contains_identity H);
+       multiply := (λ u v ↦ (Group.multiply G u.1 v.1,Subgroup.closed_product H _ _ u.2 v.2));
+       inverse := (λ u ↦ (Group.inverse G u.1,Subgroup.closed_inverse H _ u.2));
+       associative := _;
+       identity_left := _;
+       identity_right := _;
+       inverse_left := _;
+       inverse_right := _ |}).
   - intros u v w. apply (subtype_eq (λ x ↦ HProp.witness (Subgroup.member H x))). apply (Group.associative G).
   - intro u. apply (subtype_eq (λ x ↦ HProp.witness (Subgroup.member H x))). apply (Group.identity_left G).
   - intro u. apply (subtype_eq (λ x ↦ HProp.witness (Subgroup.member H x))). apply (Group.identity_right G).
@@ -531,11 +538,18 @@ Proof.
   - intro u. apply (subtype_eq (λ x ↦ HProp.witness (Subgroup.member H x))). apply (Group.inverse_right G).
 Defined.
 Definition subgroup_inclusion {G : Group} (H : Subgroup G) : GroupHom (subgroup_group H) G :=
-  GroupHom.Build_GroupHom (subgroup_group H) G Sig.pr1 (refl _) (λ _ _ ↦ refl _).
+  @GroupHom.literal (subgroup_group H) G
+    {| map := Sig.pr1;
+       preserves_identity := (refl _);
+       preserves_product := (λ _ _ ↦ refl _) |}.
+
+Declare Scope fermat_group_scope.
+Delimit Scope fermat_group_scope with fermat_group.
 
 Section GroupLaws.
   Context (G : Group).
-  Local Infix "⋆" := (Group.multiply G) (at level 50, left associativity).
+  Local Infix "⋆" := (Group.multiply G) : fermat_group_scope.
+  Local Open Scope fermat_group_scope.
   Local Notation e := (Group.identity G).
   Definition undo_left x y : Group.inverse G x ⋆ (x ⋆ y)=y :=
     ((Group.associative G _ _ _)⁻¹ · ap (λ t ↦ t ⋆ y) (Group.inverse_left G x) · Group.identity_left G y)%_eq.
@@ -567,7 +581,8 @@ Proof. elim n using Nat.Nat_rect. exact (GroupHom.preserves_identity f).
 Section LeftCosets.
   Context {G : Group} (H : Subgroup G).
   Local Notation Hs := (subgroup_carrier H).
-  Local Infix "⋆" := (Group.multiply G) (at level 50, left associativity).
+  Local Infix "⋆" := (Group.multiply G) : fermat_group_scope.
+  Local Open Scope fermat_group_scope.
   Definition coset_relation (x y : G) : HProp.
   Proof. refine 'HProp.literal {| carrier := ∑ h : Hs, x ⋆ h.1=y; witness := _ |}.
     intros u v. apply (subtype_eq (λ _ ↦ Group.carrier_set G _ _)).
@@ -838,7 +853,11 @@ Arguments product_word {G x a b} _ _.
 Arguments inverse_word {G x a} _.
 Definition cyclic_subgroup {G : Group} (x : G) : Subgroup G.
 Proof.
-  refine '(Subgroup.Build_Subgroup G (λ a ↦ merely (GeneratedBy x a)) (ptr identity_word) _ _).
+  refine '(@Subgroup.literal G
+    {| member := (λ a ↦ merely (GeneratedBy x a));
+       contains_identity := (ptr identity_word);
+       closed_product := _;
+       closed_inverse := _ |}).
   - intros a b u v. refine '(PropTrunc_rec prop_trunc_is_prop _ u). intro p.
     exact (PropTrunc_rec prop_trunc_is_prop (λ q ↦ ptr (product_word p q)) v).
   - intros a h. exact (PropTrunc_rec prop_trunc_is_prop (λ p ↦ ptr (inverse_word p)) h).
@@ -903,8 +922,7 @@ End CyclicOrder.
 
 (** Congruence is the original witness-bearing divisibility of a difference.
     A nonzero modulus makes the cofactor unique by integer cancellation. *)
-Local Infix "⊕" := integer_add (at level 50, left associativity).
-Local Infix "⊗" := integer_mul (at level 40, left associativity).
+Local Open Scope formal_difference_scope.
 (* Use the proved integer ring laws in symbolic calculations. *)
 Local Opaque integer_add integer_neg integer_mul absolute.
 Definition integer_subtract (a b : Integer) := a ⊕ integer_neg b.
@@ -999,8 +1017,22 @@ End QuotientRing.
    so that comparing two units does not expand independently instantiated laws. *)
 Monomorphic Definition residue_ring (m : ℕ) : CommutativeRing@{Set}.
 Proof.
-  refine '(CommutativeRing.Build_CommutativeRing (Residue m) (quotient_is_set _) (residue m (of_nat 0)) (residue m (of_nat 1))
-    (residue_add m) (residue_neg m) (residue_mul m) _ _ _ _ _ _ _ _).
+  refine '(CommutativeRing.literal
+    {| carrier := (Residue m);
+       carrier_set := (quotient_is_set _);
+       zero := (residue m (of_nat 0));
+       one := (residue m (of_nat 1));
+       add := (residue_add m);
+       neg := (residue_neg m);
+       mul := (residue_mul m);
+       add_comm := _;
+       add_assoc := _;
+       add_zero := _;
+       add_neg := _;
+       mul_comm := _;
+       mul_assoc := _;
+       mul_one := _;
+       distrib := _ |}).
   - apply (law2 m). exact (λ a b ↦ ap (residue m) (integer_add_comm a b)).
   - apply (law3 m). exact (λ a b c ↦ ap (residue m) (integer_add_assoc a b c)).
   - apply (law1 m). exact (λ a ↦ ap (residue m) (integer_add_zero a)).
@@ -1096,7 +1128,13 @@ Prod Inductive RingHom (R S : CommutativeRing) :=
   preserves_neg : ∏ x, map (CommutativeRing.neg R x)=CommutativeRing.neg S (map x);
   preserves_mul : ∏ x y, map (CommutativeRing.mul R x y)=CommutativeRing.mul S (map x) (map y).
 Definition residue_hom m : RingHom integer_ring (residue_ring m) :=
-  RingHom.Build_RingHom integer_ring (residue_ring m) (residue m) (refl _) (refl _) (λ _ _ ↦ refl _) (λ _ ↦ refl _) (λ _ _ ↦ refl _).
+  @RingHom.literal integer_ring (residue_ring m)
+    {| map := (residue m);
+       preserves_zero := (refl _);
+       preserves_one := (refl _);
+       preserves_add := (λ _ _ ↦ refl _);
+       preserves_neg := (λ _ ↦ refl _);
+       preserves_mul := (λ _ _ ↦ refl _) |}.
 Definition ring_power (R : CommutativeRing) (x : R) : ℕ → R :=
   Nat.Nat_rect (λ _ ↦ CommutativeRing.carrier R) (CommutativeRing.one R) (λ _ y ↦ CommutativeRing.mul R x y).
 Definition hom_ring_power {R S} (f : RingHom R S) (x : R) (n : ℕ) :
@@ -1113,14 +1151,22 @@ Section RingLaws.
   Local Notation "1" := (CommutativeRing.one R) : fermat_ring_scope.
   Local Notation "0" := (CommutativeRing.zero R) : fermat_ring_scope.
   Local Open Scope fermat_ring_scope.
-  Local Infix "⊞" := (CommutativeRing.add R) (at level 50, left associativity).
-  Local Infix "⊠" := (CommutativeRing.mul R) (at level 40, left associativity).
+  Local Infix "⊞" := (CommutativeRing.add R) (at level 50, left associativity) : fermat_ring_scope.
+  Local Infix "⊠" := (CommutativeRing.mul R) (at level 40, left associativity) : fermat_ring_scope.
   Definition left_one (x : R) : 1 ⊠ x=x := (CommutativeRing.mul_comm R _ _ · CommutativeRing.mul_one R x)%_eq.
   Definition left_zero (x : R) : 0 ⊞ x=x := (CommutativeRing.add_comm R _ _ · CommutativeRing.add_zero R x)%_eq.
   Definition additive_group : Group :=
-    Group.Build_Group R (CommutativeRing.carrier_set R) 0 (CommutativeRing.add R) (CommutativeRing.neg R)
-      (CommutativeRing.add_assoc R) left_zero (CommutativeRing.add_zero R)
-      (λ x ↦ (CommutativeRing.add_comm R _ _ · CommutativeRing.add_neg R x)%_eq) (CommutativeRing.add_neg R).
+    Group.literal
+      {| carrier := R;
+         carrier_set := (CommutativeRing.carrier_set R);
+         identity := 0;
+         multiply := (CommutativeRing.add R);
+         inverse := (CommutativeRing.neg R);
+         associative := (CommutativeRing.add_assoc R);
+         identity_left := left_zero;
+         identity_right := (CommutativeRing.add_zero R);
+         inverse_left := (λ x ↦ (CommutativeRing.add_comm R _ _ · CommutativeRing.add_neg R x)%_eq);
+         inverse_right := (CommutativeRing.add_neg R) |}.
   Definition times_zero (x : R) : x ⊠ 0=0.
   Proof. apply (group_cancel_left additive_group (x ⊠ 0)).
     exact ((CommutativeRing.distrib R x 0 0)⁻¹ · ap (CommutativeRing.mul R x) (left_zero 0) ·
@@ -1145,9 +1191,17 @@ Section RingLaws.
   Definition unit_value (u : Units) : R := u.1.
   Definition units_group : Group.
   Proof.
-    refine '(Group.Build_Group Units (subtype_is_set (CommutativeRing.carrier_set R) (λ x ↦ HProp.literal {| carrier := _; witness := unit_is_prop x |}))
-      (1,one_unit R) (λ u v ↦ (u.1 ⊠ v.1,ring_unit_product u.2 v.2))
-      (λ u ↦ (u.2.1,(u.1,(u.2.2 · CommutativeRing.mul_comm R _ _)%_eq))) _ _ _ _ _).
+    refine '(Group.literal
+      {| carrier := Units;
+         carrier_set := (subtype_is_set (CommutativeRing.carrier_set R) (λ x ↦ HProp.literal {| carrier := _; witness := unit_is_prop x |}));
+         identity := (1,one_unit R);
+         multiply := (λ u v ↦ (u.1 ⊠ v.1,ring_unit_product u.2 v.2));
+         inverse := (λ u ↦ (u.2.1,(u.1,(u.2.2 · CommutativeRing.mul_comm R _ _)%_eq)));
+         associative := _;
+         identity_left := _;
+         identity_right := _;
+         inverse_left := _;
+         inverse_right := _ |}).
     - intros u v w. apply (subtype_eq unit_is_prop). apply (CommutativeRing.mul_assoc R).
     - intro u. apply (subtype_eq unit_is_prop). apply left_one.
     - intro u. apply (subtype_eq unit_is_prop). apply (CommutativeRing.mul_one R).
@@ -1249,7 +1303,7 @@ Prod Inductive FieldStructure (R : CommutativeRing) :=
 Definition prime_residue_field (p : ℕ) (pr : natural_prime p) : FieldStructure (residue_ring p).
 Proof.
   pose (nz := FundamentalTheoremOfArithmetic.greater_one_nonzero pr.1).
-  apply FieldStructure.Build_FieldStructure.
+  refine 'FieldStructure.literal {| nontrivial := _; invert_nonzero := _ |}.
   - intro h. apply (succ_ne_zero (n:=0)). refine '(bounded_residue_unique p 1 0 pr.1 _ ((residue_effective p nz _ _).1 h)).
     exact (Nat.succ pr.1.1,pr.1.2).
   - refine '(quotient_ind_prop (λ z ↦ HProp.literal {| carrier := unequal z (residue p (of_nat 0)) → unit (residue_ring p) z;
@@ -1377,7 +1431,13 @@ Definition residue_reduction_hom {m n} (d : natural_divides m n) :
   RingHom (residue_ring n) (residue_ring m).
 Proof.
   pose (f := residue_reduction d).
-  refine '(@RingHom.Build_RingHom (residue_ring n) (residue_ring m) f (refl _) (refl _) _ _ _).
+  refine '(@RingHom.literal (residue_ring n) (residue_ring m)
+    {| map := f;
+       preserves_zero := (refl _);
+       preserves_one := (refl _);
+       preserves_add := _;
+       preserves_neg := _;
+       preserves_mul := _ |}).
   - exact (quotient_ind_prop2 (λ x y ↦ HProp.literal {| carrier := f (residue_add n x y) = residue_add m (f x) (f y);
       witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
   - exact (quotient_ind_prop (λ x ↦ HProp.literal {| carrier := f (residue_neg n x) = residue_neg m (f x);

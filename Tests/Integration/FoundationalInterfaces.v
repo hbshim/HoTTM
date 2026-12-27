@@ -16,6 +16,17 @@ Section BasicInterfaces.
     eq_cod_based_rect x R d x (refl x) = d := refl d.
 End BasicInterfaces.
 
+Module PatternConditionals.
+  Import IfNotations.
+  Section Core.
+    Context (A : Type) (x y : A) (i : Two).
+    Example if_zero : (if Two.zero is Two.zero then x else y) = x := refl _.
+    Local Close Scope core_scope.
+    Fail Check (if i is Two.zero then x else y).
+    Check (if i is Two.zero then x else y)%_core.
+  End Core.
+End PatternConditionals.
+
 Section AbstractEliminator.
   Universes i m.
   Context (J : ∏ (A : Type@{i}) (P : ∏ x y : A, x = y → Type@{m}),
@@ -167,12 +178,32 @@ Module PathSyntax.
   End CompetingOperations.
 End PathSyntax.
 
-From HoTTM.Foundation Require Import Homotopy.
-Section HomotopyScope.
+From HoTTM.Foundation Require Import PointwiseEquality.
+Section PointwiseEqualityScope.
   Context {A B : Type} (f g : A → B) (H : f ∼ g) (a : A).
-  Example inverse_pointwise : H⁻¹%_hmtp a = (H a)⁻¹%_eq := refl _.
-  Example both_scopes : (H a · H⁻¹%_hmtp a)%_eq = Eq.concat (H a) (Homotopy.inv H a) := refl _.
-End HomotopyScope.
+  Fail Check H⁻¹.
+  Example long_name : pointwise_equality f g = (f ∼ g) := refl _.
+  Example short_name : pt_eq f g = (f ∼ g) := refl _.
+  Example pointwise_unit (k : B → A) : PtEq.unit f k = (id A ∼ k ∘ f) := refl _.
+  Example pointwise_counit (k : B → A) : PtEq.counit f k = (f ∘ k ∼ id B) := refl _.
+  Example inverse_pointwise : H⁻¹%_pteq a = (H a)⁻¹%_eq := refl _.
+  Example both_scopes : (H a · H⁻¹%_pteq a)%_eq = Eq.concat (H a) (PointwiseEquality.inv H a) := refl _.
+  Local Close Scope type_scope.
+  Fail Check (f = g).
+  Fail Check (f = g :> (A → B)).
+  Check (f = g)%_type.
+  Check (f = g :> (A → B))%_type.
+  Local Close Scope function_scope.
+  Fail Check (f ∼ g).
+  Check (f ∼ g)%_function.
+End PointwiseEqualityScope.
+
+Section DependentFunctions.
+  Context {A : Type} {B : A → Type} (f g : ∏ x, B x) (H : pt_eq f g).
+  Example component (x : A) : H⁻¹%_pteq x = Eq.inv (H x) := refl _.
+  Example alias : PtEq.inv H = PointwiseEquality.inv H := refl _.
+  Example pointwise_beta : @happly A B f f (refl f) = (λ x ↦ refl (f x)) := refl _.
+End DependentFunctions.
 
 From HoTTM.Foundation Require Import Equivalence.
 

@@ -45,8 +45,10 @@ Section FullyFaithful.
 
   Definition equivalence_of_essential_surjectivity (sets : has_hom_sets D) (u : categorically_univalent C)
     (onto : essentially_surjective F) : CategoryEquivalence C D :=
-    @CategoryEquivalence.Build_CategoryEquivalence C D F full
-      (λ y ↦ PropTrunc_rec (representatives_form_prop sets u y) (id _) (onto y)).
+    @CategoryEquivalence.literal C D
+      {| functor := F;
+         hom_equivalence := full;
+         representative := (λ y ↦ PropTrunc_rec (representatives_form_prop sets u y) (id _) (onto y)) |}.
 End FullyFaithful.
 
 Section QuasiInverseFunctor.
@@ -55,7 +57,6 @@ Section QuasiInverseFunctor.
   Local Notation E := (hom_equiv F (CategoryEquivalence.hom_equivalence e)).
   Local Notation R := (λ y ↦ (CategoryEquivalence.representative e y).1).
   Local Notation i := (λ y ↦ (CategoryEquivalence.representative e y).2).
-  Local Infix "∘" := (Category.compose D) : category_scope.
   Local Open Scope category_scope.
 
   Local Definition inverse_arrow {x y : D} (f : QuiverH.Hom D x y) :=

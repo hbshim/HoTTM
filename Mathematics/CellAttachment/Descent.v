@@ -41,7 +41,7 @@ Section Connect.
     ∑ e : Link f j i h b0 a, ∏ P, ∑ k : Crossing f j i h b0 a e P, Agreement f j i h b0 a e P k.
   Definition connect : ∏ i h, frame_data i h.
   Proof.
-    apply (homotopy_to (j ∘ send f) frame_data).
+    apply (pt_eq_to (j ∘ send f) frame_data).
     intros b0 a. elim a using eq_cod_rect.
     refine '(Sig.pair (link f j) _). intro P.
     pose (i := j ∘ send f).

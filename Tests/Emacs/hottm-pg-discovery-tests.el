@@ -302,6 +302,18 @@
        (dolist (word '("FreshBlocked" "twin" "ATest.twin" "BTest.twin" "σ" "h" "RelatedPair.pred"
                        "RelatedPair.witness" "ReflexiveRelation.witness" "Zero_rect" "refl" "ua"))
          (should (gethash word names)))
+       (let ((relation (gethash "pointwise_equality" names)))
+         (should (equal (hottm-pg--item-full relation)
+                        "HoTTM.Foundation.PointwiseEquality.PointwiseEquality.pointwise_equality"))
+         (should (gethash "PtEq.unit" names))
+         (should-not (gethash "Homotopy.unit" names))
+         (should (gethash "PointwiseEquality.unit"
+                          (hottm-pg--choices names 'hottm-pg-name "PointwiseEquality.un" nil))))
+       (dolist (pair '(("EqQvr" . "EqualityQuiver") ("EqCat" . "EqualityCategory")
+                       ("EqGrpd" . "EqualityGroupoid")))
+         (let ((full (concat "HoTTM.Foundation.EqualityAlgebra." (cdr pair))))
+           (dolist (word (list (car pair) (cdr pair)))
+             (should (equal (hottm-pg--item-full (gethash word names)) full)))))
        (let* ((item (gethash "ReflexiveRelation.witness" names))
               (full (hottm-pg--item-full item)))
          (should (string-prefix-p "HoTTM.Foundation." full))
@@ -323,6 +335,22 @@
                                         "HoTTM." "HoTTM.Foundation.Relation.ReflexiveRelation.witness"
                                         "HoTTM.Foundation.Relation.ReflexiveRelation.witness")
        (should (equal state (hottm-pg-discovery-test--snapshot)))))
+   'foundation))
+
+(ert-deftest hottm-pg-discovery-equality-alias-scope ()
+  (hottm-pg-test--script
+   "From HoTTM.Foundation Require Import EqualityAlgebra (EqualityQuiver)."
+   (lambda ()
+     (let ((names (hottm-pg--discover 'hottm-pg-name)))
+       (should (gethash "EqualityQuiver" names))
+       (dolist (word '("EqQvr" "EqCat" "EqGrpd")) (should-not (gethash word names))))
+     (insert "\nImport EqualityAlgebra.\nLocal Notation EqCat := EqualityQuiver (only parsing).\n"
+             "Goal ∏ EqQvr : Type, EqQvr → EqQvr. Proof. intros EqQvr t.\n")
+     (hottm-pg-discovery-test--process)
+     (let ((names (hottm-pg--discover 'hottm-pg-name)))
+       (should (equal (hottm-pg--item-kind (gethash "EqQvr" names)) "variable"))
+       (should-not (gethash "EqCat" names))
+       (should (gethash "EqGrpd" names))))
    'foundation))
 
 (ert-deftest hottm-pg-discovery-readable-types ()

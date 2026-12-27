@@ -77,7 +77,10 @@ directions of dispatch and all 36 classes on each of the two option types.
 
 Rocq’s numeral plugin reads decimal and hexadecimal strings through HoTTM’s
 registered digit constructors. Both unary and binary natural syntax use total
-unsigned readers. The separately callable signed readers return HoTTM’s `option`.
+unsigned readers. The bridge’s partial readers of signed inputs into naturals return HoTTM’s `option`.
+The [signed integers](../Mathematics/Arithmetic/Integers.v) use the unsigned folds
+for both signs. The [polynomial printer](../Mathematics/Arithmetic/Polynomials.v)
+uses the bridge’s `option` to decline a numeral for a nonconstant polynomial.
 The parsing protocol requires no mathematical import. The four original Mathematical
 Components examples are retained outside the ordinary build and pinned development
 shell. [Numeral declarations](../Infra/RocqNumberBridge.v) ·

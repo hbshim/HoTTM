@@ -1,5 +1,5 @@
 (** Examples for docs/primitive-elimination.md. *)
-From HoTTM.Foundation Require Import FreeEqGrpd.
+From HoTTM.Foundation Require Import FreeEqualityGroupoid.
 
 Module PrimitiveElimination.
 
@@ -61,7 +61,7 @@ Proof.
   - intros k ih. exact (ap Nat.succ ih).
 Defined.
 
-Goal ∏ (D : QuiverM) (x : FreeEqGrpd D), QuiverM.Obj D.
+Goal ∏ (D : QuiverM) (x : FreeEqualityGroupoid D), QuiverM.Obj D.
   intros D x. Fail destruct x.
 Abort.
 

@@ -23,6 +23,10 @@ def main():
     required = {"HoTTM.Foundation", "HoTTM.FundamentalTheoremOfArithmetic",
                 "HoTTM.FermatLittleTheorem", "HoTTM.Tests.Integration.CategoricalAlgebra",
                 "HoTTM.Tests.Integration.SyntheticRewrite", "HoTTM.Tests.Integration.ModularTransfer",
+                "HoTTM.Mathematics.Arithmetic", "HoTTM.docs.examples.ArithmeticGuide",
+                "HoTTM.Tests.Integration.IntegerPolynomials", "HoTTM.Tests.Integration.SignedDivision",
+                "HoTTM.Tests.Integration.ArithmeticClient", "HoTTM.Tests.Integration.ArithmeticCases",
+                "HoTTM.Tests.Integration.ArithmeticTransfer",
                 "HoTTM.Tests.TrocqTest"}
     missing = required.difference(libraries)
     if missing:
@@ -46,7 +50,8 @@ def main():
         for src in examples:
             local = output / src.name
             local.write_bytes(src.read_bytes())
-            subprocess.run(["rocq", "compile", "-q", "-noinit", *example_paths, local], check=True)
+            subprocess.run(["rocq", "compile", "-q", "-noinit", *example_paths,
+                            "-require-import", "HoTTM.Infra.TrocqPointwise", local], check=True)
         checked = [*libraries, "Trocq.Param_Prop", *["Trocq_examples." + p.stem for p in examples]]
         subprocess.run(["rocq", "check", "-silent", *example_paths,
                         *["Trocq_examples." + p.stem for p in examples]], check=True)

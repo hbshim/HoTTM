@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Import Categories.
+From HoTTM.Foundation Require Import Groupoid.
 Module Inheritance.
   Prod Inductive PointedCategory :=
     category :> Category;
@@ -14,7 +14,6 @@ Module Inheritance.
   Example nested (C : Category) (x : C) : Nested.category (Nested.Build_Nested C x) = C := refl _.
   Section Variables.
     Context (C : Category) (x y : C) (f : Category.Hom C x y).
-    Local Notation "'id' C" := (Category.identity C) : category_scope.
     Example identity : (id C x)%cat = Category.identity C x := refl _.
     Example identity_objects : Functor.map0 (Functoriality.identity C) = id C := refl _.
     Example left : (id C y ∘ f = f)%cat := Category.left_unit C f.

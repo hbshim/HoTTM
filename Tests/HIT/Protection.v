@@ -1,25 +1,29 @@
 From HoTTM.Foundation Require Import BasicHigherInductiveTypes.
 
-Fail Print Module HoTTM.Foundation.FreeEqGrpd.ConstantFamily.
-Fail Check FreeEqGrpd.FreeEqGrpd_ind.
-Fail Check FreeEqGrpdRel.FreeEqGrpdRel_ind.
+Fail Print Module HoTTM.Foundation.FreeEqualityGroupoid.ConstantFamily.
+Fail Check FreeEqualityGroupoid.FreeEqualityGroupoid_ind.
+Fail Check FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_ind.
 
 (* Both the primitive and its transparent derived carriers deny direct
    matching. The proposed branches have valid types inside the owner. *)
-Fail Definition raw {D : QuiverM} (x : FreeEqGrpd D) : QuiverM.Obj D :=
-  match x with FreeEqGrpd.obj v => v end.
+Fail Definition raw {D : QuiverM} (x : FreeEqualityGroupoid D) : QuiverM.Obj D :=
+  match x with FreeEqualityGroupoid.obj v => v end.
+Fail Definition raw_short {D : QuiverM} (x : FrEqGrpd D) : QuiverM.Obj D :=
+  match x with FrEqGrpd.obj v => v end.
+Fail Definition raw_relation {A : Type} (R : EndoRelation A) (x : FrEqGrpdRel A R) : A :=
+  match x with FrEqGrpd.obj v => v end.
 Fail Definition discriminate_interval (x : Interval) : Two :=
-  match x with FreeEqGrpd.obj v =>
+  match x with FreeEqualityGroupoid.obj v =>
     match v with
     | Interval_HIT.hit__obj_i0 => Two.zero
     | Interval_HIT.hit__obj_i1 => Two.one
     end
   end.
-Fail Scheme unguarded := Induction for FreeEqGrpd Sort Type.
-Fail Check FreeEqGrpd.FreeEqGrpd_case.
-Fail Check FreeEqGrpd.FreeEqGrpd_sind.
-Fail Definition point_only {D : QuiverM} (g : FreeEqGrpd D) : QuiverM.Obj D :=
-  @FreeEqGrpd_rect D (λ _ ↦ QuiverM.Obj D) (λ x ↦ x) g.
+Fail Scheme unguarded := Induction for FreeEqualityGroupoid Sort Type.
+Fail Check FreeEqualityGroupoid.FreeEqualityGroupoid_case.
+Fail Check FreeEqualityGroupoid.FreeEqualityGroupoid_sind.
+Fail Definition point_only {D : QuiverM} (g : FreeEqualityGroupoid D) : QuiverM.Obj D :=
+  @FreeEqualityGroupoid_rect D (λ _ ↦ QuiverM.Obj D) (λ x ↦ x) g.
 
 Section Interval1758.
   Context (P : Interval → Type) (a : P i0) (b : P i1)
@@ -34,10 +38,10 @@ End Interval1758.
    have exactly the same data at every object. *)
 Module UnitQuiver1758.
   Definition R (_ _ : One) := One.
-  Local Notation Q := (FreeEqGrpdRel One R).
-  Local Notation i := (@FreeEqGrpdRel.obj One R).
+  Local Notation Q := (FreeEqualityGroupoidRel One R).
+  Local Notation i := (@FreeEqualityGroupoidRel.obj One R).
   Definition identity_like : Q → Q :=
-    FreeEqGrpdRel_rec Q i (@FreeEqGrpdRel.mor One R).
+    FreeEqualityGroupoidRel_rec Q i (@FreeEqualityGroupoidRel.mor One R).
   Definition constant_mor (r : EndoRelatedPair R) : i (EndoRelatedPair.dom r) = i (EndoRelatedPair.cod r).
   Proof.
     elim r using EndoRelatedPair.EndoRelatedPair_rect. intros x y w.
@@ -45,7 +49,7 @@ Module UnitQuiver1758.
     destruct x. destruct y. exact (refl _).
   Defined.
   Definition constant_like : Q → Q :=
-    FreeEqGrpdRel_rec Q i constant_mor.
+    FreeEqualityGroupoidRel_rec Q i constant_mor.
   Fail Definition collapsed : identity_like = constant_like := refl _.
   Definition same_on_objects (v : One) : identity_like (i v) = constant_like (i v) := refl _.
 End UnitQuiver1758.

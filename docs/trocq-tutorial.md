@@ -104,6 +104,8 @@ Section Operations.
 End Operations.
 ```
 
+The [integer arithmetic examples](arithmetic.md#transferring-arithmetic-in-both-directions) use one equivalence in both directions. Ring laws pass from formal differences to signed integers. For division the quotient goes back to formal differences, while the natural remainder stays fixed.
+
 For two dependent families, the additional datum is a map on fibers over related indices. Register that map once. The relation on indices supplies the remaining data for transferring a section. [Dependent transfer](../Tests/Trocq/ComputationalTransfer.v)
 
 ```rocq

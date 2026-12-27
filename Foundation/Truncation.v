@@ -27,7 +27,7 @@ Fixpoint truncated_equiv (n : trunc_index) :
 
 Definition equality_is_contractible_of_prop {A : Type} (h : ∏ x y : A, x = y) :
   truncated (trunc_index_S minus_two) A := λ x y ↦
-  let c := @equality_in_contractible_type (Build_ContractibleType A x (h x)) x y in (ContractibleType.center c, ContractibleType.contraction c).
+  let c := @equality_in_contractible_type (ContractibleType.literal {| carrier := A; center := x; contraction := (h x) |}) x y in (ContractibleType.center c, ContractibleType.contraction c).
 
 Definition truncated_forall (n : trunc_index) {A : Type} {B : A → Type} :
   (∏ x, truncated n (B x)) → truncated n (∏ x, B x).

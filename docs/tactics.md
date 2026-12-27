@@ -78,7 +78,7 @@ The implementation reads the ordered factors of both concatenation trees. It com
 
 ## Elimination for quiver realizations
 
-Importing `HoTTM.Foundation.FreeEqGrpd` makes `elim g.` and `elim g using FreeEqGrpdRel_rect.` available for quiver realizations in Ltac2. Both forms expose the object method and its dependent morphism obligation. Ordinary subjects keep Rocq’s standard elimination. [Mathematical interface](higher-inductives.md#quivers-and-their-realizations) · [Executable examples](../Tests/HIT/Elimination.v)
+Importing `HoTTM.Foundation.FreeEqualityGroupoid` makes `elim g.` and `elim g using FreeEqualityGroupoidRel_rect.` available for quiver realizations in Ltac2. Both forms expose the object method and its dependent morphism obligation. Ordinary subjects keep Rocq’s standard elimination. [Mathematical interface](higher-inductives.md#quivers-and-their-realizations) · [Executable examples](../Tests/HIT/Elimination.v)
 
 ## Writing a tactic with a later dependency
 
@@ -124,7 +124,7 @@ The independent [tactic theory](../Infra/Tactics/dune) builds against Ltac2. Eac
 | Equivalence induction, equality of dependent pairs, univalence | [pathelim](../Infra/Tactics/pathelim.v), [sig_eq_elim](../Infra/Tactics/sig_eq_elim.v), [ua](../Infra/Tactics/ua.v) |
 | Substitution along synthetic equality | [rewrite](../Infra/Tactics/rewrite.v) |
 | Equality elimination and its preview | [eq_elim](../Infra/Tactics/eq_elim.v) |
-| Free equality groupoid elimination, available from `FreeEqGrpd.v` | [elim](../Infra/Tactics/elim.v) |
+| Free equality groupoid elimination, available from `FreeEqualityGroupoid.v` | [elim](../Infra/Tactics/elim.v) |
 
 [TacticEnv.v](../Infra/Tactics/TacticEnv.v) resolves the declarations in the current proof. [Concat.v](../Infra/Tactics/Concat.v) supplies the two word tactics with their common operations on composites.
 

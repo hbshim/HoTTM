@@ -14,7 +14,11 @@ Section Coordinates.
   Definition coordinates : (∏ z, B z) ≃ (∑ v, petals v).
   Proof.
     equiv_from_qinv.
-    refine '(QuasiInvertibleMap.Build_QuasiInvertibleMap _ _ unpack pack _ _).
+    refine '(@QuasiInvertibleMap.literal _ _
+      {| map := unpack;
+         inverse := pack;
+         unit := _;
+         counit := _ |}).
     - intro F. apply (funext_equiv F (pack (unpack F))).
       refine '(@Bouquet.rect A (λ z ↦ F z = pack (unpack F) z) (refl _) _).
       intro x. apply (pointwise F (pack (unpack F)) (Bouquet.petal x) (refl _) (refl _)).

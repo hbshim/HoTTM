@@ -5,14 +5,16 @@ From HoTTM.Mathematics.CategoryTheory Require Export FunctorCategories Adjunctio
 From HoTTM.Mathematics Require Import DependentSums SetsAndEmbeddings TruncatedTypes.
 
 Definition constant_functor (J C : Category) (x : C) : Functor J C :=
-  @Functor.Build_Functor J C (λ _ ↦ x) (λ _ _ _ ↦ Category.identity C x)
-    (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ (Category.left_unit C _)⁻¹%_eq).
+  @Functor.literal J C
+    {| map0 := (λ _ ↦ x);
+       map1 := (λ _ _ _ ↦ Category.identity C x);
+       preserves_identity := (λ _ ↦ refl _);
+       preserves_composition := (λ _ _ _ _ _ ↦ (Category.left_unit C _)⁻¹%_eq) |}.
 
 Section Cones.
   Context {J C : Category} (F : Functor J C).
   Definition cones := ∑ x : C, NaturalTransformation (constant_functor J C x) F.
   Local Notation leg c j := (NaturalTransformation.component (Sig.pr2 (c : cones)) j) (only parsing).
-  Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
   Definition cone_morphisms (a b : cones) :=
@@ -26,10 +28,15 @@ Section Cones.
 
   Definition cone_category : Category.
   Proof.
-    refine '(@Category.Build_Category cones cone_morphisms
-      (λ a ↦ (Category.identity C a.1, λ j ↦ Category.right_unit C (leg a j)))
-      (λ a b c g f ↦ (g.1 ∘ f.1, λ j ↦ ((Category.assoc C (leg c j) g.1 f.1)⁻¹ ·
-        ap (λ k ↦ k ∘ f.1) (g.2 j) · f.2 j)%_eq)) _ _ _).
+    refine '(Category.literal
+      {| Obj := cones;
+         Hom := cone_morphisms;
+         identity := (λ a ↦ (Category.identity C a.1, λ j ↦ Category.right_unit C (leg a j)));
+         compose := (λ a b c g f ↦ (g.1 ∘ f.1, λ j ↦ ((Category.assoc C (leg c j) g.1 f.1)⁻¹ ·
+        ap (λ k ↦ k ∘ f.1) (g.2 j) · f.2 j)%_eq));
+         left_unit := _;
+         right_unit := _;
+         assoc := _ |}).
     - intros a b f. apply cone_morphism_eq. exact (Category.left_unit C f.1).
     - intros a b f. apply cone_morphism_eq. exact (Category.right_unit C f.1).
     - intros a b c d h g f. apply cone_morphism_eq. exact (Category.assoc C h.1 g.1 f.1).
@@ -56,8 +63,11 @@ Section Cones.
   Theorem cone_category_univalent (u : categorically_univalent C) : categorically_univalent cone_category.
   Proof.
     apply univalence_from_iso_lifts. intros a b i.
-    pose (v := @Isomorphism.Build_Isomorphism C a.1 b.1 (Isomorphism.map i).1 (Isomorphism.inverse i).1
-      (ap Sig.pr1 (Isomorphism.left_inverse i)) (ap Sig.pr1 (Isomorphism.right_inverse i))).
+    pose (v := @Isomorphism.literal C a.1 b.1
+      {| map := (Isomorphism.map i).1;
+         inverse := (Isomorphism.inverse i).1;
+         left_inverse := (ap Sig.pr1 (Isomorphism.left_inverse i));
+         right_inverse := (ap Sig.pr1 (Isomorphism.right_inverse i)) |}).
     pose (e := object_eq_equiv_iso u a.1 b.1).
     assert (lift : ∑ p : a.1 = b.1, Isomorphism.map (@eq_to_iso C _ _ p) = (Isomorphism.map i).1).
     { exact (Equiv.inverse e v, ap Isomorphism.map (Equiv.counit e v)). }
@@ -99,8 +109,9 @@ Section Preservation.
 
   Local Definition transpose_cone (a : cones (Functoriality.compose G F)) : cones F.
   Proof.
-    refine '(@Sig.pair _ _ (QuiverMorphism.map0 L a.1) (@NaturalTransformation.Build_NaturalTransformation _ _
-      (constant_functor J D (QuiverMorphism.map0 L a.1)) F (λ j ↦ Equiv.inverse (T a.1 _) (leg a j)) _)).
+    refine '(@Sig.pair _ _ (QuiverMorphism.map0 L a.1) (@NaturalTransformation.literal _ _ (constant_functor J D (QuiverMorphism.map0 L a.1)) F
+      {| component := (λ j ↦ Equiv.inverse (T a.1 _) (leg a j));
+         naturality := _ |})).
     intros j k h. apply (equiv_injective (T a.1 _)).
     exact (Adjunction.natural_in_target adj _ (QuiverMorphism.map1 F h) ·
       ap (Category.compose C _) (Equiv.counit (T a.1 _) (leg a j)) · cone_commutes a h ·
@@ -143,8 +154,9 @@ Section LimitsOfSets.
 
   Definition compatible_tuples : set_category.
   Proof.
-    refine '(TruncatedType.Build_TruncatedType (trunc_index_S (trunc_index_S minus_two))
-      (∑ s : ∏ j, values j, compatible s) _).
+    refine '(@TruncatedType.literal (trunc_index_S (trunc_index_S minus_two))
+      {| carrier := (∑ s : ∏ j, values j, compatible s);
+         witness := _ |}).
     intros s t. apply equality_is_contractible_of_prop. refine '(sigma_is_set _ _ s t).
     - exact (forall_is_set (λ j x y ↦ prop_of_eq_contr (TruncatedType.witness (QuiverMorphism.map0 F j) x y))).
     - intro f. exact (prop_is_set (compatible_is_prop f)).
@@ -153,8 +165,9 @@ Section LimitsOfSets.
   Definition projection_cone : cones F.
   Proof.
     refine '(@Sig.pair _ _ compatible_tuples
-      (@NaturalTransformation.Build_NaturalTransformation J set_category (constant_functor J set_category compatible_tuples) F
-        (λ j (s : TruncatedType.carrier compatible_tuples) ↦ s.1 j) _)).
+      (@NaturalTransformation.literal J set_category (constant_functor J set_category compatible_tuples) F
+        {| component := (λ j (s : TruncatedType.carrier compatible_tuples) ↦ s.1 j);
+           naturality := _ |})).
     intros j k f. exact (funext_equiv _ _ (λ s : TruncatedType.carrier compatible_tuples ↦ s.2 j k f)).
   Defined.
 

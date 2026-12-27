@@ -2,7 +2,7 @@
     for [Higher Inductive] and [Higher Inductive?]. Rocq-Elpi generates
     the declarations and their computation rules. Trocq transfer registrations
     enter the foundation earlier, in [TrocqBridge]. *)
-From HoTTM.Foundation Require Export FreeEqGrpd.
+From HoTTM.Foundation Require Export FreeEqualityGroupoid.
 
 Elpi Command hottm.hit.
 Elpi Accumulate lp:{{
@@ -204,8 +204,8 @@ def N Bs Ty Body S :- parameters Ps,
 func realization string, list string -> string.
 realization F As S :-
   % The carrier selects the realization level. Terms at that carrier infer it.
-  if (F = "FreeEqGrpd") (U = "@{hit__h hit__h hit__h}") (U = ""),
-  cat ["@HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.",F,U] Head,
+  if (F = "FreeEqualityGroupoid") (U = "@{hit__h hit__h hit__h}") (U = ""),
+  cat ["@HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.",F,U] Head,
   call Head [{applied "hit__quiver" []}|As] S.
 func label-map string, bool, list h-rule -> string.
 label-map N Left Paths S :- V = {applied "hit__Obj" []}, E = {applied "hit__Arrow" []},
@@ -216,7 +216,7 @@ quiver-decl S :- def "hit__quiver" "" "HoTTM.Foundation.Quiver.QuiverM.QuiverM@{
      [{applied "hit__Obj" []},{applied "hit__Arrow" []},{applied "hit__dom" []},{applied "hit__cod" []}]} S.
 func carrier-decl -> string.
 carrier-decl S :- carrier-name H, parameters Ps,
-  words ["Definition",H,{binders Ps},":=",{realization "FreeEqGrpd" []}] S.
+  words ["Definition",H,{binders Ps},":=",{realization "FreeEqualityGroupoid" []}] S.
 func introduction h-rule -> string.
 introduction Op S :- Op = h-op N Bs R, Lab = {applied {icon Op} {args Bs} },
   if (R = h-carrier) (Ty = {carrier}, Body = {realization "obj" [Lab]})
@@ -260,7 +260,7 @@ quiver-methods Ps Es ["hit__P",V,E] :-
   E = {applied "hit__mor_method" {rect-args dep Ps Es} }.
 func elimination h-mode, list h-rule, list h-rule -> string.
 elimination M Ps Es S :-
-  if (M = dep) (Body = {realization "FreeEqGrpd_rect" {quiver-methods Ps Es} })
+  if (M = dep) (Body = {realization "FreeEqualityGroupoid_rect" {quiver-methods Ps Es} })
                (Body = {applied {elim-name dep} {rect-args M Ps Es} }),
   if (M = constant) (Ty = {cat [{carrier}," -> hit__P"]})
                (Ty = {cat ["forall hit__x : ",{carrier},", hit__P hit__x"]}),
@@ -282,7 +282,7 @@ computation M Ps Es Op S :- Op = h-op _ Bs R, Ops = {std.append Ps Es},
                        (A = "HoTTM.Foundation.DependentEquality.apd"),
          L = {call A [Self,At]},
          if (M = dep)
-           (Body = {realization "FreeEqGrpd_compt1" {std.append {quiver-methods Ps Es} [{applied {icon Op} {args Bs} }]} })
+           (Body = {realization "FreeEqualityGroupoid_compt1" {std.append {quiver-methods Ps Es} [{applied {icon Op} {args Bs} }]} })
            (Body = {applied {beta-name dep Op} {std.append {rect-args M Ps Es} {args Bs} } }))),
   Name = {beta-name M Op},
   if (M = dep, R = h-line _ _) (Decl = {cat [Name,"@{hit__k +}"]}) (Decl = Name),

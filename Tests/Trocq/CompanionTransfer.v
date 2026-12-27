@@ -225,10 +225,10 @@ Elpi audit_paths "equiv_to_param_inverse_graph" "path_relation_inverse" "equiv_t
 Section FunctionExtensionality.
   Context {A : Type} {B : A → Type} (f g : ∏ x, B x).
 
-  Definition extend_homotopy (h : f ∼ g) : f = g.
+  Definition extend_pt_eq (h : f ∼ g) : f = g.
   Proof. trocq_path (funext f g) in h as p. exact p. Defined.
-  Example extend_homotopy_computes (h : f ∼ g) :
-    extend_homotopy h = funext_equiv f g h := refl _.
+  Example extend_pt_eq_computes (h : f ∼ g) :
+    extend_pt_eq h = funext_equiv f g h := refl _.
 
   Definition equal_sections (h : f ∼ g) : f = g.
   Proof. trocq_path (funext _ _). exact h. Defined.
@@ -249,5 +249,5 @@ Section FunctionExtensionality.
     evaluate_path p = happly p := refl _.
 End FunctionExtensionality.
 
-Elpi audit_paths "extend_homotopy" "HoTTM.Foundation.Equivalence.funext_equiv" "equiv_to_param".
+Elpi audit_paths "extend_pt_eq" "HoTTM.Foundation.Equivalence.funext_equiv" "equiv_to_param".
 Elpi audit_paths "evaluate_path" "HoTTM.Foundation.Equivalence.funext_equiv" "Param44_sym".

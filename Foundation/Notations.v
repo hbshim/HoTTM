@@ -37,7 +37,7 @@ Reserved Notation "x = y = z" (at level 70, no associativity, y at next level).
 Reserved Notation "x ≠ y  :>  z" (at level 70, y at next level, no associativity).
 Reserved Notation "x ≠ y" (at level 70, no associativity).
 
-(** Notations for homotopy *)
+(** Notations for pointwise equality and equivalence *)
 
 Reserved Notation "x ∼ y" (at level 70, no associativity).
 Reserved Notation "x ≃ y" (at level 70, no associativity).
@@ -140,11 +140,14 @@ Reserved Notation "{ ' pat : A & P & Q }"
 
 (** Support for Gonthier-Ssreflect's "if c is pat then u else v" *)
 
+Declare Scope core_scope.
+Delimit Scope core_scope with core.
+
 Module IfNotations.
 
 Notation "'if' c 'is' p 'then' u 'else' v" :=
   (match c with p => u | _ => v end)
-  (at level 200, p pattern at level 100).
+  (at level 200, p pattern at level 100) : core_scope.
 
 End IfNotations.
 
@@ -154,9 +157,6 @@ Reserved Notation "p .1" (at level 1, left associativity, format "p .1").
 Reserved Notation "p .2" (at level 1, left associativity, format "p .2").
 
 (** Scopes *)
-
-Declare Scope core_scope.
-Delimit Scope core_scope with core.
 
 Declare Scope function_scope.
 Delimit Scope function_scope with function.

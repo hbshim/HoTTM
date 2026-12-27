@@ -11,14 +11,14 @@ Section SmallImage.
     (code : Y → Y → Type) (realize : ∏ x y, code x y → x = y).
   Local Definition diagram_next (d : ∑ X : Type, X → Y) : ∑ X : Type, X → Y :=
     @Sig.pair _ (λ X : Type ↦ X → Y)
-      (FreeEqGrpdRel _ (λ x y : d.1 ↦ code (d.2 x) (d.2 y)))
-      (FreeEqGrpdRel_rec Y d.2 (λ r ↦ realize (d.2 (EndoRelatedPair.dom r)) (d.2 (EndoRelatedPair.cod r)) (EndoRelatedPair.witness r))).
+      (FreeEqualityGroupoidRel _ (λ x y : d.1 ↦ code (d.2 x) (d.2 y)))
+      (FreeEqualityGroupoidRel_rec Y d.2 (λ r ↦ realize (d.2 (EndoRelatedPair.dom r)) (d.2 (EndoRelatedPair.cod r)) (EndoRelatedPair.witness r))).
   Local Fixpoint diagram (n : N) : ∑ X : Type, X → Y :=
     match n with Nat.zero => (A,f) | Nat.succ k => diagram_next (diagram k) end.
   Local Notation X := (λ n ↦ (diagram n).1).
   Local Notation F := (λ n ↦ (diagram n).2).
   Local Definition step n : X n → X (S n) :=
-    @FreeEqGrpdRel.obj _ (λ x y : X n ↦ code (F n x) (F n y)).
+    @FreeEqualityGroupoidRel.obj _ (λ x y : X n ↦ code (F n x) (F n y)).
   Definition small_image : Type := TypeSequence.colimit X step.
   Definition image_point (a : A) : small_image := TypeSequence.incl O a.
   Definition classify : small_image → Y :=
@@ -26,7 +26,10 @@ Section SmallImage.
   (* Realize a code between two representatives at the next stage, then
      use the cocone equalities to return to their original images. *)
   Definition image_eq_of_code {a b : A} (r : code (f a) (f b)) : image_point a = image_point b :=
-    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqGrpdRel.mor (EndoRelatedPair.make (λ x y ↦ code (f x) (f y)) a b r)) · (TypeSequence.cocone O b)⁻¹)%_eq.
+    (TypeSequence.cocone O a · ap (@TypeSequence.incl X step (S O)) (FreeEqualityGroupoidRel.mor (@EndoRelatedPair.literal _ (λ x y ↦ code (f x) (f y))
+      {| dom := a;
+         cod := b;
+         witness := r |})) · (TypeSequence.cocone O b)⁻¹)%_eq.
 
   Section PropElimination.
     Context (P : small_image → Type) (h : ∏ z (x y : P z), x = y)
@@ -34,7 +37,7 @@ Section SmallImage.
     Local Fixpoint extend n : ∏ x : X n, P (TypeSequence.incl n x) :=
       match n return ∏ x : X n, P (TypeSequence.incl n x) with
       | Nat.zero => k
-      | Nat.succ m => FreeEqGrpdRel_rect (λ z ↦ P (TypeSequence.incl (S m) z))
+      | Nat.succ m => FreeEqualityGroupoidRel_rect (λ z ↦ P (TypeSequence.incl (S m) z))
         (λ x ↦ transport P (TypeSequence.cocone m x) (extend m x)) (λ _ ↦ h _ _ _)
       end.
     Definition image_rect_prop : ∏ z, P z := TypeSequence.rect P extend (λ _ _ ↦ h _ _ _).
@@ -58,9 +61,11 @@ Section SmallImage.
     Proof.
       apply (Equiv.inverse (sigma_eq_equiv _ _)).
       pose (to_center := ctrans _ _ _ (csym _ _ v.2) (center n).2).
-      pose (edge := EndoRelatedPair.make (λ x y ↦ code (F n x) (F n y))
-                       v.1 (center n).1 to_center).
-      refine '(@Sig.pair _ _ (FreeEqGrpdRel.mor edge) _).
+      pose (edge := @EndoRelatedPair.literal _ (λ x y ↦ code (F n x) (F n y))
+        {| dom := v.1;
+           cod := (center n).1;
+           witness := to_center |}).
+      refine '(@Sig.pair _ _ (FreeEqualityGroupoidRel.mor edge) _).
       apply cprop.
     Defined.
     Definition code_total_contr : is_contractible T.
@@ -89,7 +94,7 @@ Section SmallImage.
       refine '(funext_equiv _ _ _). intro y.
       refine '(funext_equiv _ _ _). intro p.
       refine '(funext_equiv _ _ _). intro q.
-      pose (d := @equality_in_contractible_type (Build_ContractibleType _ p (h y p)) p q).
+      pose (d := @equality_in_contractible_type (ContractibleType.literal {| carrier := _; center := p; contraction := (h y p) |}) p q).
       exact ((ContractibleType.contraction d (h y p q))⁻¹ · ContractibleType.contraction d (k y p q))%_eq.
     - exact equality_from_point_is_prop.
   Defined.

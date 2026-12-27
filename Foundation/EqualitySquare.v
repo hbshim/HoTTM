@@ -1,6 +1,6 @@
 (** * Ordinary equality squares *)
 (* Adapted from Coq-HoTT, theories/Cubical/PathSquare.v (Copyright (c) 2012, the HoTT development team, BSD-2-Clause). *)
-From HoTTM.Foundation Require Export DiagramLifts.
+From HoTTM.Foundation Require Export CubePasting.
 Local Open Scope equiv_scope.
 Local Open Scope eq_scope.
 Declare Scope square_scope.
@@ -8,7 +8,7 @@ Delimit Scope square_scope with square.
 
 Definition EqualitySquare {A : Type} {a b c d : A}
   (f : a = b) (g : a = c) (h : b = d) (k : c = d) : Type :=
-  Cell.square (equality_category A) f g h k.
+  Cell.square (EqualityCategory A) f g h k.
 
 Definition refl_sq {A : Type} {x : A} :
   EqualitySquare (refl x) (refl x) (refl x) (refl x) := refl (refl x).
@@ -120,7 +120,7 @@ Module EqualitySquare.
      pasting, including when all edges and face witnesses are variables. *)
   Local Definition horizontal_unit {A} {a a0 a1 a2 : A}
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} (s : EqualitySquare p p' p0 p1) :
-    Cell.horizontal (equality_category A) s (horizontal_id p0) =
+    Cell.horizontal (EqualityCategory A) s (horizontal_id p0) =
       change_edges (Eq.counit p) (refl p') (refl p0) (Eq.counit p1) s.
   Proof. elim s using (@EqualitySquare_rect A). intro x. exact (refl _). Defined.
 
@@ -128,7 +128,7 @@ Module EqualitySquare.
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
     {p0' : a0 = a3} {p2 : a2 = a4} {p3 : a3 = a4}
     (s : EqualitySquare p p' p0 p1) (t : EqualitySquare p0' p0 p3 p2) :
-    paste_horizontal s t = Cell.horizontal (equality_category A) s t.
+    paste_horizontal s t = Cell.horizontal (EqualityCategory A) s t.
   Proof.
     revert p p1 s. elim t using (@EqualitySquare_rect A). intros x p p1 s.
     exact (horizontal_unit s)⁻¹%_eq.
@@ -136,7 +136,7 @@ Module EqualitySquare.
 
   Local Definition vertical_unit {A} {a a0 a1 a2 : A}
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} (s : EqualitySquare p p' p0 p1) :
-    Cell.vertical (equality_category A) s (vertical_id p1) =
+    Cell.vertical (EqualityCategory A) s (vertical_id p1) =
       change_edges (refl p) (Eq.counit p') (Eq.counit p0) (refl p1) s.
   Proof. elim s using (@EqualitySquare_rect A). intro x. exact (refl _). Defined.
 
@@ -144,7 +144,7 @@ Module EqualitySquare.
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
     {p1' : a1 = a3} {p2 : a2 = a4} {p3 : a3 = a4}
     (s : EqualitySquare p p' p0 p1) (t : EqualitySquare p1 p1' p2 p3) :
-    paste_vertical s t = Cell.vertical (equality_category A) s t.
+    paste_vertical s t = Cell.vertical (EqualityCategory A) s t.
   Proof.
     revert p' p0 s. elim t using (@EqualitySquare_rect A). intros x p' p0 s.
     exact (vertical_unit s)⁻¹%_eq.
@@ -191,22 +191,22 @@ Module EqualitySquare.
   Definition fill_left {A} {a a0 a1 a2 : A}
     (p : a = a0) (p0 : a0 = a2) (p1 : a1 = a2) :
     is_contractible (∑ p' : a = a1, EqualitySquare p p' p0 p1).
-  Proof. exact (SquareFiller.left (EqGrpd A) p p0 p1). Defined.
+  Proof. exact (SquareFiller.left (EqualityGroupoid A) p p0 p1). Defined.
 
   Definition fill_right {A} {a a0 a1 a2 : A}
     (p : a = a0) (p' : a = a1) (p1 : a1 = a2) :
     is_contractible (∑ p0 : a0 = a2, EqualitySquare p p' p0 p1).
-  Proof. exact (SquareFiller.right (EqGrpd A) p p' p1). Defined.
+  Proof. exact (SquareFiller.right (EqualityGroupoid A) p p' p1). Defined.
 
   Definition fill_top {A} {a a0 a1 a2 : A}
     (p' : a = a1) (p0 : a0 = a2) (p1 : a1 = a2) :
     is_contractible (∑ p : a = a0, EqualitySquare p p' p0 p1).
-  Proof. exact (SquareFiller.top (EqGrpd A) p' p0 p1). Defined.
+  Proof. exact (SquareFiller.top (EqualityGroupoid A) p' p0 p1). Defined.
 
   Definition fill_bottom {A} {a a0 a1 a2 : A}
     (p : a = a0) (p' : a = a1) (p0 : a0 = a2) :
     is_contractible (∑ p1 : a1 = a2, EqualitySquare p p' p0 p1).
-  Proof. exact (SquareFiller.bottom (EqGrpd A) p p' p0). Defined.
+  Proof. exact (SquareFiller.bottom (EqualityGroupoid A) p p' p0). Defined.
 
   Definition map {A : Type} {B : Type} (f : A → B)
     {a a0 a1 a2 : A} {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}
@@ -312,7 +312,7 @@ Module DependentEqualitySquare.
     {x : B a} {y : B b} {z : B c} {w : B d}
     (P : Sig.lift B p x y) (R : Sig.lift B r x z) (S : Sig.lift B s y w) (T : Sig.lift B t z w) :
     DependentEqualitySquare B base P R S T ≃
-    @DiagramLift.square (equality_category (Sig A B)) (equality_category A)
+    @DiagramLift.square (EqualityCategory (Sig A B)) (EqualityCategory A)
       (equality_functor (@Sig.pr1 A B)) (a,x) (b,y) (c,z) (d,w) p r s t base
       (@ProjectionLift.realize A B (a,x) (b,y) p P) (@ProjectionLift.realize A B (a,x) (c,z) r R)
       (@ProjectionLift.realize A B (b,y) (d,w) s S) (@ProjectionLift.realize A B (c,z) (d,w) t T).
@@ -322,7 +322,7 @@ Module DependentEqualitySquare.
     refine '(equiv_compose (coordinate_equiv e base (Sig.lift_concat P S) (Sig.lift_concat R T)) _).
     refine '(equiv_compose (eq_translation_equiv (ap (transport (@Lift.arrow _ _ F (a,x) (d,w)) base)
       (Sig.realize_concat B P S)) (Sig.realize_concat B R T)) _).
-    exact (@DiagramLift.square_coordinate (equality_category (Sig A B)) (equality_category A)
+    exact (@DiagramLift.square_coordinate (EqualityCategory (Sig A B)) (EqualityCategory A)
       F (a,x) (b,y) (c,z) (d,w) p r s t base _ _ _ _).
   Defined.
 
@@ -454,3 +454,13 @@ Module DependentEqualitySquare.
   End Fillers.
 
 End DependentEqualitySquare.
+
+(** Short names for the namespaces, types and ordinary elimination rules. *)
+Module EqSq := EqualitySquare.
+Module EqSqD := DependentEqualitySquare.
+Notation EqSq := EqualitySquare (only parsing).
+Notation EqSqD := DependentEqualitySquare (only parsing).
+Notation EqSq_rect := EqualitySquare_rect (only parsing).
+Notation EqSq_rec := EqualitySquare_rec (only parsing).
+Notation EqSq_ind := EqualitySquare_ind (only parsing).
+Notation EqSq_sind := EqualitySquare_sind (only parsing).

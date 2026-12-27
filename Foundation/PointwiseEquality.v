@@ -1,21 +1,28 @@
 From HoTTM.Foundation Require Export Equality.
 
-Declare Scope homotopy_scope.
-Delimit Scope homotopy_scope with hmtp.
+(** * Pointwise equality
+
+    A homotopy in the HoTT sense between dependent functions [f] and [g]
+    gives an equality [f x = g x] at each argument [x]. Evaluation [happly]
+    takes a function equality to such a family. Function extensionality in
+    [Equivalence] later proves that this map is an equivalence. *)
+
+Module Export PointwiseEquality.
+
+Declare Scope pointwise_equality_scope.
+Delimit Scope pointwise_equality_scope with pteq.
 
 Include HoTTM.Infra.Tactics.construct.
 
-Definition homotopy {A: Type} {B: A → Type} (f g : (∏ (x:A), B x))
+Definition pointwise_equality {A: Type} {B: A → Type} (f g : (∏ (x:A), B x))
   := ∏ (x:A), ((f x) = (g x) :> (B x)).
 
-Bind Scope homotopy_scope with homotopy.
+Bind Scope pointwise_equality_scope with pointwise_equality.
 
-Arguments homotopy {_ _} f g.
+Arguments pointwise_equality {_ _} f g.
 
-Notation "f '∼' g" := (homotopy f g) : function_scope.
-(* Notation "f '∼' g : A '→' B" := (@homotopy A (λ (_:A) ↦ B) f g) : function_scope. *)
+Notation "f '∼' g" := (pointwise_equality f g) : function_scope.
 
-(* naturality_of_homotopy *)
 Theorem naturality  {A B:Type} {f g:A→B} (H:f∼g) {x y:A} (p:x=y)
   : ((ap f p) · (H y))%_eq = ((H x) · (ap g p))%_eq.
 Proof.
@@ -29,7 +36,7 @@ Defined.
 Definition inv {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} :=
   (λ H x ↦ (H x)⁻¹%_eq) : (f∼g) → (g∼f).
 
-Local Notation "H '⁻¹'" := (inv H%_hmtp) : homotopy_scope.
+Notation "H '⁻¹'" := (inv H%_pteq) : pointwise_equality_scope.
 
 Definition unit {A B: Type} (f: A → B) (g: B → A) := ((id A) ∼ (g∘f)).
 Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
@@ -39,7 +46,7 @@ Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
 Module LeftInverse.
 Inductive LeftInverse {A B: Type} (f: A → B) := {
     inverse :> B → A;
-    unit : @Homotopy.unit A B f inverse
+    unit : @PointwiseEquality.unit A B f inverse
   }.
 Derive Predicates LeftInverse.
 Arguments inverse {A B} f {_}.
@@ -50,7 +57,7 @@ Export (coercions) LeftInverse.
 Module RightInverse.
 Inductive RightInverse {A B: Type} (f: A → B) := {
     inverse :> B → A;
-    counit : @Homotopy.counit A B f inverse
+    counit : @PointwiseEquality.counit A B f inverse
   }.
 Derive Predicates RightInverse.
 Arguments inverse {A B} f {_}.
@@ -61,8 +68,8 @@ Export (coercions) RightInverse.
 Module QuasiInverse.
 Inductive QuasiInverse {A B: Type} (f: A → B) := {
     inverse :> B → A;
-    unit : @Homotopy.unit A B f inverse;
-    counit : @Homotopy.counit A B f inverse;
+    unit : @PointwiseEquality.unit A B f inverse;
+    counit : @PointwiseEquality.counit A B f inverse;
   }.
 Derive Predicates QuasiInverse.
 Arguments inverse {A B} f {_}.
@@ -73,19 +80,19 @@ Export (coercions) QuasiInverse.
 Prod Inductive QuasiInvertibleMap (A B : Type) :=
   map : A → B;
   inverse : B → A;
-  unit : Homotopy.unit map inverse;
-  counit : Homotopy.counit map inverse.
+  unit : PointwiseEquality.unit map inverse;
+  counit : PointwiseEquality.counit map inverse.
 
 Prod Inductive SplitMono (A B : Type) :=
   map : A → B;
   inverse : B → A;
-  unit : Homotopy.unit map inverse.
+  unit : PointwiseEquality.unit map inverse.
 Export SplitMono (Build_SplitMono, SplitMono_rect, SplitMono_rec, SplitMono_ind, SplitMono_sind).
 
 Prod Inductive SplitEpi (A B : Type) :=
   map : A → B;
   inverse : B → A;
-  counit : Homotopy.counit map inverse.
+  counit : PointwiseEquality.counit map inverse.
 Export SplitEpi (Build_SplitEpi, SplitEpi_rect, SplitEpi_rec, SplitEpi_ind, SplitEpi_sind).
 
 Section InverseBundles.
@@ -136,6 +143,116 @@ Section InverseBundles.
        unit := λ a ↦ (SplitEpi.counit e a)⁻¹%_eq |}.
 End InverseBundles.
 
+(** Fibres and pullbacks of maps.
+
+    These comparisons give both maps and inverse laws before the bundled
+    equivalence type is introduced. *)
+
+Module Fiber.
+  Local Open Scope eq_scope.
+
+  Inductive Fiber {A B:Type} (f:A→B) (y:B) :=
+    { point: A;
+      eq: (f point) = y
+    }.
+  Arguments point {A B f y} _.
+  Arguments eq {A B f y} _.
+
+  Definition decomposition {X Y : Type} (f : X → Y) : QuasiInvertibleMap X (∑ y, Fiber f y).
+  Proof.
+    refine 'QuasiInvertibleMap.literal {| map := λ x ↦ (f x,{| point := x; eq := refl (f x) |});
+               inverse := λ s ↦ point s.2;
+               unit := λ x ↦ refl x; counit := _ |}.
+    intros [y [x e]]. elim e using eq_dom_rect. exact (refl _).
+  Defined.
+
+  Definition projection {A : Type} (P : A → Type) (a : A) :
+    QuasiInvertibleMap (P a) (Fiber (@Sig.pr1 A P) a).
+  Proof.
+    refine 'QuasiInvertibleMap.literal {| map := λ s ↦ @Build_Fiber _ _ (@Sig.pr1 A P) a (a,s) (refl a);
+               inverse := λ v ↦ transport P (eq v) (point v).2;
+               unit := λ s ↦ refl s; counit := _ |}.
+    intros [[b s] e]. cbn in e. elim e using eq_dom_rect. exact (refl _).
+  Defined.
+  (** A lift through g ∘ f is a lift through g together with a lift
+      through f to its chosen point. No existence condition is needed. *)
+  Definition composite {X Y Z : Type} (f : X → Y) (g : Y → Z) (z : Z) :
+    QuasiInvertibleMap (Fiber (g ∘ f)%_function z) (∑ t : Fiber g z, Fiber f (point t)).
+  Proof.
+    refine '(@QuasiInvertibleMap.literal _ _
+      {| map := (λ s ↦ (@Build_Fiber _ _ g z (f (point s)) (eq s),
+               @Build_Fiber _ _ f _ (point s) (refl _)));
+         inverse := _;
+         unit := _;
+         counit := _ |}).
+    - intros [[y β] [x α]]. exact (@Build_Fiber _ _ (g ∘ f)%_function z x
+        (transport (λ t ↦ g t = z) α⁻¹ β)).
+    - intros [x p]. exact (refl _).
+    - intros [[y β] [x α]]. cbn in α. revert β. elim α using eq_dom_rect. intro β. exact (refl _).
+  Defined.
+End Fiber.
+
+Module Pullback.
+  Local Open Scope eq_scope.
+
+  Definition object {X Y Z : Type} (f : X → Z) (u : Y → Z) := ∑ y : Y, ∑ x : X, u y = f x.
+  Definition cone {T X Y Z : Type} (f : X → Z) (u : Y → Z) :=
+    ∑ g : T → Y, ∑ h : T → X, ∏ t, u (g t) = f (h t).
+
+  Definition evaluate {T X Y Z : Type} {f : X → Z} {u : Y → Z} (m : T → object f u) : @cone T X Y Z f u :=
+    (λ t ↦ (m t).1,(λ t ↦ (m t).2.1, λ t ↦ (m t).2.2)).
+  Definition assemble {T X Y Z : Type} {f : X → Z} {u : Y → Z} (c : @cone T X Y Z f u) : T → object f u :=
+    λ t ↦ (c.1 t,(c.2.1 t,c.2.2 t)).
+
+  Definition reindex {T X Y Z : Type} (f : X → Z) (u : Y → Z) (v : T → Y) :
+    object f (u ∘ v)%_function → object f u := λ s ↦ (v s.1,s.2).
+
+  Definition reindex_identity {X Y Z : Type} (f : X → Z) (u : Y → Z) (s : object f u) :
+    reindex f u (id Y) s = s.
+  Proof. destruct s. exact (refl _). Defined.
+
+  Definition reindex_compose {S T X Y Z : Type} (f : X → Z) (u : Y → Z) (v : T → Y) (w : S → T)
+    (s : object f (u ∘ (v ∘ w))%_function) :
+    reindex f u v (reindex f (u ∘ v)%_function w s) = reindex f u (v ∘ w)%_function s := refl _.
+
+  Definition fiber {X Y Z : Type} (f : X → Z) (u : Y → Z) (y : Y) :
+    QuasiInvertibleMap (Fiber.Fiber (@Sig.pr1 Y (λ b ↦ ∑ x, u b = f x)) y) (Fiber.Fiber f (u y)).
+  Proof.
+    pose (P := λ b : Y ↦ ∑ x : X, u b = f x).
+    refine 'QuasiInvertibleMap.literal {| map := λ v ↦ let z := QuasiInvertibleMap.inverse (Fiber.projection P y) v in
+                {| Fiber.point := z.1; Fiber.eq := (z.2)⁻¹ |};
+               inverse := λ v ↦ QuasiInvertibleMap.map (Fiber.projection P y) (Fiber.point v,(Fiber.eq v)⁻¹);
+               unit := _; counit := _ |}.
+    - intros [[b [x p]] q]. cbn in q. elim q using eq_dom_rect.
+      exact (ap (λ t ↦ QuasiInvertibleMap.map (Fiber.projection P b) (x,t)) (Eq.invol p)⁻¹).
+    - intros [x p]. exact (ap (λ t ↦ {| Fiber.point := x; Fiber.eq := t |}) (Eq.invol p)).
+  Defined.
+
+  Definition paste {T X Y Z : Type} (f : X → Z) (u : Y → Z) (v : T → Y) :
+    QuasiInvertibleMap (object (@Sig.pr1 Y (λ y ↦ ∑ x, u y = f x)) v) (object f (u ∘ v)%_function).
+  Proof.
+    refine 'QuasiInvertibleMap.literal {| map := λ s : object (@Sig.pr1 Y (λ y ↦ ∑ x, u y = f x)) v ↦
+      (s.1,(s.2.1.2.1, transport (λ y ↦ u y = f s.2.1.2.1) (s.2.2)⁻¹ s.2.1.2.2));
+      inverse := λ s : object f (u ∘ v)%_function ↦
+        ((s.1,((v s.1,s.2),refl (v s.1))) : object (@Sig.pr1 Y (λ y ↦ ∑ x, u y = f x)) v);
+      unit := _; counit := _ |}.
+    - intros [t [[y [x p]] q]]. cbn in q. revert p. elim q using eq_dom_rect. intro p. exact (refl _).
+    - intros [t [x p]]. exact (refl _).
+  Defined.
+
+  Definition point {X Y : Type} (f : X → Y) (a : Y) :
+    QuasiInvertibleMap (Fiber.Fiber f a) (Pullback.object f (λ _ : One ↦ a)).
+  Proof.
+    refine '(@QuasiInvertibleMap.literal _ _
+      {| map := (λ v : Fiber.Fiber f a ↦ (One.pt,(Fiber.point v,(Fiber.eq v)⁻¹)));
+         inverse := (λ t : Pullback.object f (λ _ : One ↦ a) ↦ @Fiber.Build_Fiber _ _ f a t.2.1 (t.2.2)⁻¹);
+         unit := _;
+         counit := _ |}).
+    - intros [x e]. exact (ap (λ r ↦ @Fiber.Build_Fiber _ _ f a x r) (Eq.invol e)⁻¹).
+    - intros [[] [x e]]. exact (ap (λ r ↦ (One.pt,(x,r))) (Eq.invol e)).
+  Defined.
+End Pullback.
+
 Definition quasi_inverse_to_left_inverse {A B: Type} (f: A → B) (g: QuasiInverse f):=
   {| LeftInverse.inverse := g; LeftInverse.unit := QuasiInverse.unit f g |} : (LeftInverse f).
 
@@ -170,9 +287,9 @@ Proof.
             QuasiInverse.counit := (λ y ↦ ((ap f (γ y)) · (ϵ y))%_eq) |}.
 Defined.
 
-Theorem homotopy_naturality_at_identity {A:Type} (f: A → A) (H: f ∼ (id A)) (x: A):
+Theorem pt_eq_naturality_at_identity {A:Type} (f: A → A) (H: f ∼ (id A)) (x: A):
   (ap f (H x)) =(H (f x)).
-(* HoTTBook 2.4.4 *)  (* ap_homotopy *)
+(* HoTTBook 2.4.4 *)
 Proof.
   apply (Eq.rcancel (H x)).
   rhs (H (f x)·ap (id A) (H x))%_eq. cancel_concat. exact (ap_id (H x)).
@@ -203,7 +320,7 @@ End Law.
 End LeftCoherence.
 Export LeftCoherence (LeftCoherence(..), LeftCoherence_rect, LeftCoherence_rec, LeftCoherence_ind, LeftCoherence_sind).
 
-Section HomotopyCoherence.
+Section PointwiseEqualityCoherence.
   Context {A B: Type} {f:A→B} {g:B→A}.
 
   Theorem left_coherence_implies_right_coherence (η: (id A)∼(g∘f)) (ϵ: (f∘g)∼(id B)):
@@ -242,7 +359,7 @@ Section HomotopyCoherence.
             · ap (ap f) ηcoh
             · ap_inv f (ap g (ϵ (f x)))
             · ap (λ q ↦ Eq.inv q) ((ap_compose g f (ϵ (f x)))⁻¹%_eq)
-            · ap (λ q ↦ Eq.inv q) (homotopy_naturality_at_identity (f∘g) ϵ (f x)))%_eq.
+            · ap (λ q ↦ Eq.inv q) (pt_eq_naturality_at_identity (f∘g) ϵ (f x)))%_eq.
     }
 
     (* Naturality of ϵ turns this into an inverse equation. *)
@@ -257,7 +374,7 @@ Section HomotopyCoherence.
 
     exact (Eq.lcancel (ϵ (f x)) (invEq·(Eq.rinv (ϵ (f x)))⁻¹)%_eq).
   Defined.
-End HomotopyCoherence.
+End PointwiseEqualityCoherence.
 
 Theorem coherence_reciprocity {A B: Type} {f:A→B} {g:B→A}
   (η : (id A) ∼ (g∘f)) (ϵ : (f∘g) ∼ (id B)):
@@ -330,14 +447,14 @@ Proof.
   pose (c := ϵ ((f∘g) (f x))).
   pose (d := ap f ((η ((g∘f) x))⁻¹%_eq)).
 
-  (* Self-naturality of the inverse homotopy of η. *)
+  (* Self-naturality of the pointwise inverse of η. *)
   assert (Hself : ap (f∘g) a = d).
   {
     exact (
       (ap_compose f (f∘g) ((η x)⁻¹%_eq))⁻¹
       · ap_compose (g∘f) f ((η x)⁻¹%_eq)
       · ap (ap f)
-          (homotopy_naturality_at_identity (g∘f) (λ z ↦ (η z)⁻¹%_eq) x))%_eq.
+          (pt_eq_naturality_at_identity (g∘f) (λ z ↦ (η z)⁻¹%_eq) x))%_eq.
   }
 
   (* Naturality of ϵ along the inverse unit. *)
@@ -364,10 +481,6 @@ Proof.
   apply inveq_to_eqinv.
   exact ((ap_inv f (η x))⁻¹ · Hcorrected⁻¹)%_eq.
 Defined.
-
-  (* Export (coercions) Homotopy. *)
-
-Notation "H '⁻¹'" := (inv H%_hmtp) : homotopy_scope.
 
 Definition happly {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} : (f=g) → (f∼g).
   intro p; elim p. intro section.
@@ -509,3 +622,7 @@ Inductive trunc_index : Type :=
 (* | base_trunc : (isContr A) → (isTrunc A minus_two) *)
 (* | trunc_S : ∏ (n: trunc_index), (∏ (x y:A), isTrunc (x = y) n) *)
 (*                                  → isTrunc A (trunc_index_S n). *)
+
+End PointwiseEquality.
+Module PtEq := PointwiseEquality.
+Notation pt_eq := pointwise_equality (only parsing).

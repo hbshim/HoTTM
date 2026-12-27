@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Export Homotopy.
+From HoTTM.Foundation Require Export PointwiseEquality.
 
 (** * Relations *)
 
@@ -41,17 +41,19 @@ Prod Inductive EndoRelatedPair
          cod: A;
          witness: (R dom cod).
 
-Local Notation "A ≃ B" := (QuasiInvertibleMap A B).
+Local Notation "A ≃ B" := (QuasiInvertibleMap A B) : type_scope.
 
 Definition endo_related_pair_sigma_equiv {A : Type} (R : EndoRelation A) :
   (EndoRelatedPair R) ≃ (∑ (x:A) (y:A), (EndoRelatedPair.pred R x y)).
 Proof.
   refine
-    '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-        (λ f ↦
+    '(@QuasiInvertibleMap.literal _ _
+      {| map := (λ f ↦
            (EndoRelatedPair.dom f,
-             (EndoRelatedPair.cod f, EndoRelatedPair.witness f)))
-        (λ s ↦ @EndoRelatedPair.make _ R s.1 s.2.1 s.2.2) _ _).
+             (EndoRelatedPair.cod f, EndoRelatedPair.witness f)));
+         inverse := (λ s ↦ @EndoRelatedPair.literal _ R {| dom := s.1; cod := s.2.1; witness := s.2.2 |});
+         unit := _;
+         counit := _ |}).
   - intros [a b r]. exact (refl _).
   - intros [a [b r]]. exact (refl _).
 Defined.
@@ -164,8 +166,10 @@ Module QuiverMorphism.
 
   Notation "g ∘ f" := (QuiverMorphism.compose g f) : quiver_scope.
 
+  Local Open Scope quiver_scope.
+
   Definition left_unit {G H : QuiverH}
-    (f : (G → H)%Quiver): ((id H) ∘ f = f)%Quiver.
+    (f : G → H) : id H ∘ f = f.
   Proof.
     destruct f as [obj0 hom0].
     unfold compose. simpl.
@@ -173,21 +177,18 @@ Module QuiverMorphism.
     exact (refl _).
   Defined.
 
-  Definition right_unit {G H : QuiverH} (f : (G→H)%Quiver):
-    (f ∘ (id G) = f)%Quiver.
+  Definition right_unit {G H : QuiverH} (f : G → H) :
+    f ∘ id G = f.
   Proof. destruct f. exact (refl _). Defined.
 
   Definition assoc {A B C D : QuiverH}
-    (h : (C→D)%Quiver) (g : (B→C)%Quiver) (f : (A→B)%Quiver) :
-    ((h ∘ g) ∘ f = h ∘ (g ∘ f))%Quiver :=
+    (h : C → D) (g : B → C) (f : A → B) :
+    (h ∘ g) ∘ f = h ∘ (g ∘ f) :=
     refl _.
 
 End QuiverMorphism.
 Export QuiverMorphism (QuiverMorphism).
-
-Notation "G → H" := (QuiverMorphism G H) : quiver_scope.
-Notation "'id' G" := (QuiverMorphism.identity G) : quiver_scope.
-Notation "g ∘ f" := (QuiverMorphism.compose g f) : quiver_scope.
+Export (notations) QuiverMorphism.
 
 (** * Opposite quivers *)
 
@@ -261,3 +262,28 @@ Proof.
   - intros [v m]. simpl.
     exact (refl (v, m)).
 Defined.
+
+(** * Lifts of arrows with fixed endpoints *)
+
+Module Lift.
+  Definition arrow {E G : QuiverH} (F : QuiverMorphism E G) {x y : E}
+    (p : QuiverH.Hom G (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) :=
+    Fiber.Fiber (@QuiverMorphism.map1 E G F x y) p.
+
+  Definition family {E G : QuiverH} (F : QuiverMorphism E G) (x y : E) {T : Type}
+    (u : T → QuiverH.Hom G (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) :=
+    ∑ t : T, arrow F (u t).
+  Definition family_fiber {E G : QuiverH} (F : QuiverMorphism E G) (x y : E) {T : Type}
+    (u : T → QuiverH.Hom G (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) (t : T) :=
+    Fiber.projection (λ s ↦ @arrow E G F x y (u s)) t.
+  Definition decomposition {E G : QuiverH} (F : QuiverMorphism E G) (x y : E) :=
+    Fiber.decomposition (@QuiverMorphism.map1 E G F x y).
+
+  Definition composite {E G H : QuiverH} (V : QuiverMorphism G H) (F : QuiverMorphism E G) (x y : E)
+    (p : QuiverH.Hom H (QuiverMorphism.map0 V (QuiverMorphism.map0 F x)) (QuiverMorphism.map0 V (QuiverMorphism.map0 F y))) :=
+    Fiber.composite (@QuiverMorphism.map1 E G F x y) (@QuiverMorphism.map1 G H V (QuiverMorphism.map0 F x) (QuiverMorphism.map0 F y)) p.
+End Lift.
+
+Definition canonical_lift {E G : QuiverH} (F : QuiverMorphism E G) {a b : E} (q : QuiverH.Hom E a b) :
+  @Lift.arrow E G F a b (QuiverMorphism.map1 F q) :=
+  {| Fiber.point := q; Fiber.eq := refl (QuiverMorphism.map1 F q) |}.

@@ -75,7 +75,7 @@ Definition sigma_fiber_eq@{a p q t s h | a <= t, p <= t, q <= t, t < s, s < h}
 Definition forall_is_set {A : Type} {B : A → Type} (h : ∏ x, is_set (B x)) : is_set (∏ x, B x).
 Proof.
   intros f g p q. apply (equiv_injective (Equivalence.happly_equivalence f g)).
-  apply Equivalence.eq_of_homotopy. intro x. apply h.
+  apply Equivalence.eq_of_pt_eq. intro x. apply h.
 Defined.
 
 End Previous.

@@ -66,7 +66,7 @@ Proof.
   pose (r := e.1).
   pose (s := e.2.1).
   pose (t := e.2.2).
-  pose (lift := @FreeEqGrpdRel_rec A (λ x y ↦ HProp.carrier (R x y)) HProp (R a)
+  pose (lift := @FreeEqualityGroupoidRel_rec A (λ x y ↦ HProp.carrier (R x y)) HProp (R a)
     (λ w ↦ let x := EndoRelatedPair.dom w in let y := EndoRelatedPair.cod w in let l := EndoRelatedPair.witness w in
       hprop_ext (R a x) (R a y) (λ m ↦ t a x y m l, λ m ↦ t a y x m (s x y l)))).
   refine '(_, λ l ↦ Quotient.cocone l).

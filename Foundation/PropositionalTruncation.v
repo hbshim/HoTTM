@@ -12,11 +12,11 @@ Section Construction.
     match n with
     | Nat.zero => A
     | Nat.succ k =>
-        FreeEqGrpdRel (approximation k) (λ _ _ ↦ One)
+        FreeEqualityGroupoidRel (approximation k) (λ _ _ ↦ One)
     end.
 
   Local Definition step n : approximation n → approximation (S n) :=
-    @FreeEqGrpdRel.obj _ _.
+    @FreeEqualityGroupoidRel.obj _ _.
 
   Definition PropTrunc : Type :=
     TypeSequence.colimit approximation step.
@@ -34,7 +34,7 @@ Section Construction.
       match n return (∏ (x:approximation n), P (TypeSequence.incl n x)) with
       | Nat.zero => f
       | Nat.succ k =>
-          FreeEqGrpdRel_rect (λ y ↦ P (TypeSequence.incl (S k) y))
+          FreeEqualityGroupoidRel_rect (λ y ↦ P (TypeSequence.incl (S k) y))
             (λ x ↦ transport P (TypeSequence.cocone k x) (extend k x))
             (λ _ ↦ h _ _ _)
       end.
@@ -51,7 +51,7 @@ Section Construction.
 
   Local Definition from_witness (a:A) : (is_contractible PropTrunc) :=
     TypeSequence.contract_null_sequence step (lift_point a)
-      (λ n x ↦ FreeEqGrpdRel.mor (EndoRelatedPair.make _ x (lift_point a n) One.pt)).
+      (λ n x ↦ FreeEqualityGroupoidRel.mor (@EndoRelatedPair.literal _ _ {| dom := x; cod := (lift_point a n); witness := One.pt |})).
 
   Definition prop_trunc_is_prop (x y: PropTrunc): (x = y) :=
     let d := PropTrunc_rect (λ _ ↦ is_contractible PropTrunc)
@@ -69,6 +69,14 @@ Arguments prop_trunc_is_prop {A} x y.
 Definition PropTrunc_rec {A: Type} {B: Type}
   (h: ∏ (x y: B), x = y) (f : A → B): (PropTrunc A → B) :=
     PropTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.
+
+(** Specified representatives give mere essential surjectivity. *)
+
+Definition essentially_surjective {C D : Category} (F : Functor C D) :=
+  ∏ y : D, PropTrunc (∑ x : C, Isomorphism D (QuiverMorphism.map0 F x) y).
+
+Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEquivalence C D) :
+  essentially_surjective (CategoryEquivalence.functor e) := λ y ↦ ptr (CategoryEquivalence.representative e y).
 
 Prod Inductive MerelyDenseRelation {A : Type} :=
   relation : EndoRelation A;

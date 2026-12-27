@@ -15,7 +15,10 @@ Section Methods.
     is_prop (Sig.lift P (squash x y) u v) :=
     HProp.witness (contractible_type_prop
       (@equality_in_contractible_type
-        (Build_ContractibleType (P y) v (fibers d y v)) (transport P (squash x y) u) v)).
+        (ContractibleType.literal
+          {| carrier := (P y);
+             center := v;
+             contraction := (fibers d y v) |}) (transport P (squash x y) u) v)).
   Context (f : ∏ a, P (ptr a)) (d : method).
   Definition induction : ∏ x, P x := PropTrunc_rect P (fibers d) f.
   Definition beta_ptr a : induction (ptr a) = f a := refl _.

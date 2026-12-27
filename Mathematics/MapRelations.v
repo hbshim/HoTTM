@@ -4,12 +4,12 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM Require Export Foundation.
 
-(** ** Maps and homotopies *)
+(** ** Maps and pointwise equalities *)
 
 Definition flip {A B : Type} {C : A → B → Type} (f : ∏ x y, C x y) :=
   λ (y : B) (x : A) ↦ f x y.
 
-Definition homotopy_concat {A : Type} {P : A → Type} {f g h : ∏ x, P x}
+Definition pt_eq_concat {A : Type} {P : A → Type} {f g h : ∏ x, P x}
   (r : f ∼ g) (s : g ∼ h) : f ∼ h := λ x ↦ (r x · s x)%_eq.
 
 Definition ap_both {A B : Type} {f g : A → B} (h : f = g)

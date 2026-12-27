@@ -453,5 +453,72 @@
       (puthash "M.x" chosen names)
       (should (eq chosen (gethash "M.x" (hottm-pg--choices names 'hottm-pg-name "M." nil)))))))
 
+(defun hottm-pg-test--diagram-completion (prefix &rest aliases)
+  "Complete PREFIX against (SPELLING DECLARATION) pairs and insert the first."
+  (hottm-pg-test--input (concat "Check " prefix ".") prefix)
+  (let* ((capf (hottm-pg-test--capf))
+         (view (plist-get (nthcdr 3 capf) :hottm-pg-view))
+         (matches (all-completions prefix (nth 2 capf)))
+         (session (hottm-pg--session))
+         (selected (caar aliases)))
+    (should (hottm-pg--view-native view))
+    (dolist (pair aliases)
+      (pcase-let ((`(,name ,declaration) pair))
+        (ert-info ((format "Completing %s to %s" prefix name))
+          (should (member name matches))
+          ;; Locate reports a notation or a module member for the spelling.
+          ;; Ask for the original constant separately to check the inventory.
+          (should (hottm-pg--locate-global session name
+                                           (if (string-search "." name) "Constant" "Notation")))
+          (let ((full (hottm-pg--locate-global session declaration "Constant"))
+                (item (gethash name (hottm-pg--view-choices view))))
+            (should full)
+            (should (equal full (hottm-pg--item-full item))))
+          (should (equal name (hottm-pg--verified view name))))))
+    (hottm-pg-test--accept capf selected)
+    (should (string-suffix-p (concat "Check " selected ".") (buffer-string)))
+    ;; Also select the dependent type from the ordinary prefix in the minibuffer.
+    (unless (string-search "." prefix)
+      (hottm-pg-test--input "Check ." "Check ")
+      (hottm-pg-discovery-test--choose #'hottm-pg-insert-name 'hottm-pg-name
+                                       prefix selected selected))))
+
+(ert-deftest hottm-pg-capf-equality-diagrams ()
+  (dolist (source '("From HoTTM.Foundation Require Import EqualitySquare."
+                    "From HoTTM.Foundation Require Import EqualityCube."
+                    "From HoTTM Require Import Foundation."))
+    (ert-info (source)
+      (hottm-pg-test--script
+       source
+       (lambda ()
+         (let ((state (hottm-pg-discovery-test--snapshot))
+               (names (hottm-pg--discover 'hottm-pg-name)))
+           (dolist (old '("DepEqSq" "DepEqCube"))
+             (should-not (gethash old names))
+             (should-not (all-completions (concat old ".") names))
+             (dolist (kind '("Notation" "Module"))
+               (should-not (hottm-pg--locate-global (hottm-pg--session) old kind))))
+           (hottm-pg-test--diagram-completion
+            "EqSq" '("EqSqD" "DependentEqualitySquare") '("EqSq" "EqualitySquare")
+            '("EqSq_rect" "EqualitySquare_rect") '("EqSq_rec" "EqualitySquare_rec")
+            '("EqSq_ind" "EqualitySquare_ind") '("EqSq_sind" "EqualitySquare_sind"))
+           (hottm-pg-test--diagram-completion
+            "EqSq.tr" '("EqSq.transpose" "EqualitySquare.transpose"))
+           (hottm-pg-test--diagram-completion
+            "EqSqD.co" '("EqSqD.constant" "DependentEqualitySquare.constant"))
+           (unless (string-suffix-p "EqualitySquare." source)
+             (hottm-pg-test--diagram-completion
+              "EqCube" '("EqCubeD" "DependentEqualityCube") '("EqCube" "EqualityCube")
+              '("EqCube_rect" "EqualityCube_rect") '("EqCube_rec" "EqualityCube_rec")
+              '("EqCube_ind" "EqualityCube_ind") '("EqCube_sind" "EqualityCube_sind"))
+             (hottm-pg-test--diagram-completion
+              "EqCube.fi" '("EqCube.fill_left" "EqualityCube.fill_left"))
+             (hottm-pg-test--diagram-completion
+              "EqCubeD.co" '("EqCubeD.constant" "DependentEqualityCube.constant"))
+             (hottm-pg-test--diagram-completion
+              "EqCubeD.fi" '("EqCubeD.fill_left" "DependentEqualityCube.fill_left")))
+           (should (equal state (hottm-pg-discovery-test--snapshot)))))
+       'foundation))))
+
 (provide 'hottm-pg-completion-tests)
 ;;; hottm-pg-completion-tests.el ends here

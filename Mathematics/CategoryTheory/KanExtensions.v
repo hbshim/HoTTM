@@ -18,7 +18,6 @@ Section AlongALeftAdjoint.
   Local Notation L := (Functoriality.compose F R).
   Local Notation map0 := QuiverMorphism.map0.
   Local Notation map1 := QuiverMorphism.map1.
-  Local Infix "∘" := (Category.compose D) : category_scope.
   Local Open Scope category_scope.
 
   Definition kan_unit_of_adjunction : NaturalTransformation F (Functoriality.compose L K).

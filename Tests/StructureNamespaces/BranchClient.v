@@ -163,7 +163,7 @@ Module Additional.
   Module General.
     Reserved Notation "'family_of' x" (at level 10).
     Prod Inductive Family (X : Type) := | choose (x : Two) | none
-      where "'family_of' x" := (Family x).
+      where "'family_of' x" := (Family x) : type_scope.
     Import Family.
     Example chosen (X : Type) : family_of X = Family X := refl _.
   End General.

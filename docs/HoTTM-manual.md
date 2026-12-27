@@ -1,6 +1,6 @@
 # Doing mathematics in HoTTM
 
-This manual accompanies a working revision of HoTTM. The foundation, proof tools and downstream mathematics continue to evolve. The two arithmetic developments and general topology are experimental.
+This manual accompanies a working revision of HoTTM. The foundation, proof tools and downstream mathematics continue to evolve. The arithmetic developments and general topology are experimental.
 
 Start with the object you want to construct and the type of observation you want to make of it. To compute a function on residue classes, specify it on numbers and prove that it respects the relation. To compute a function on a pushout, specify it on both summands **and** give the equality between their values at each point of the overlap. These two constructions both identify points. Their elimination principles give different answers to the question “what data define a map out?”
 
@@ -152,7 +152,7 @@ Definition pull_property {A B : Type} (e : A ≃ B) (P : Type → Type) : P A �
 
 In `carry`, rewriting the hypothesis gives an element of the new fibre by based equality elimination. In `carry_back`, `u` lives in the fiber over the source of `p`. Moving it into the goal lets `eq_rect` vary that source and bring the corresponding element along. The base case asks for $t=t$ in the fiber over an arbitrary `a`. With a fixed source `x` and motive `P : ∏ y, x = y → Type`, use `eq_dom_rect x P d y p`. With fixed target `x` and motive `P : ∏ y, y = x → Type`, use `eq_cod_based_rect x P d y p`. `eq_unbased_rect` is a parsing alias for `eq_rect`. [Equality principles](../Foundation/Equality.v)
 
-For functions, a homotopy `h : f ∼ g` supplies one path per argument. `funext_equiv f g` is an equivalence whose forward map sends `h` to a path between functions. `happly` evaluates a path between functions pointwise. `happly_funext f h` and `funext_happly f p` give the two round trips. Use `funext f g` when the *types of evidence themselves* need to be identified. The `same_function` and `change_goal_type` declarations show the difference in their results. [Function extensionality](../Foundation/Equivalence.v)
+For dependent functions `f g : ∏ x : A, B x`, a homotopy in the HoTT sense supplies an equality `h x : f x = g x` at each argument. Write `h : f ∼ g`. Both `pointwise_equality f g` and the input abbreviation `pt_eq f g` print as `f ∼ g`. The namespace [PointwiseEquality](../Foundation/PointwiseEquality.v) has the alias `PtEq`. For example, `PtEq.inv h` reverses the component equalities. Function equality enters later. `funext_equiv f g` is an equivalence whose forward map sends `h` to a path between functions. `happly` evaluates a path between functions pointwise. `happly_funext f h` and `funext_happly f p` give the two round trips. Use `funext f g` when the *types of evidence themselves* need to be identified. The `same_function` and `change_goal_type` declarations show the difference in their results. [Function extensionality](../Foundation/Equivalence.v)
 
 For a specific `e : A ≃ B`, use `e a` to move a value forward and `Equiv.inverse e b` to move it back. Their laws have directions `Equiv.unit e a : a = Equiv.inverse e (e a)` and `Equiv.counit e b : e (Equiv.inverse e b) = b`. Compose $A\xrightarrow{e}B\xrightarrow{d}C$ as `(d ∘ e)%_equiv`. To construct an equivalence from two functions and two inverse homotopies, use the tactic `equiv_from_qinv` as in [Structures](#structures). It supplies the additional coherence field of the library equivalence.
 
@@ -247,14 +247,16 @@ A directed edge can become a path in a space, a proof that two classes in a set 
 
 | Desired object | Input | What it takes to map out |
 | --- | --- | --- |
-| `FreeEqGrpd D` | Object and arrow types with domain and codomain | Images of vertices and a path for each arrow. The target may have higher paths. |
+| `FreeEqualityGroupoid D` | Object and arrow types with domain and codomain | Images of vertices and a path for each arrow. The target may have higher paths. |
 | A `Higher Inductive` presentation | Named point constructors and generating paths | Methods for the points and images of the named paths. The command gives these methods constructor-specific names. |
 | `PropTrunc A`, written mathematically $\lVert A\rVert_{-1}$ | An arbitrary type | A function from `A` into a proposition. Every two inhabitants of the truncation are equal. |
 | `SetTrunc A`, written $\lVert A\rVert_0$ | An arbitrary type | A function from `A` into a set. Points can stay distinct. Parallel paths become equal. |
 | `SetQuotient R` | A type `A` and `R : A → A → Type` | A representative map into a set plus equality of outputs for each generator. |
 | Effective quotient of `R` | In addition, `R : PropRelation A A` and an equivalence-relation witness | The same quotient together with a way to decode a path of classes back into `R a b`. |
 
-In the quiver construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. For a map `f`, the type `FunctionGraph f := RelatedPair (function_relation f)` bundles an argument, a value and the equality between its image and that value. The expression `RelatedPair.literal {| dom := x; cod := f x; witness := refl (f x) |}` supplies a point of this graph. A relation `R` has a quiver with vertices `A` and arrows `EndoRelatedPair.make R a b r : EndoRelatedPair R`. The resulting `FreeEqGrpdRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the quiver realization. In the set quotient, two paths between the same classes are themselves equal. [Quiver realization](../Foundation/FreeEqGrpd.v) · [Set quotient](../Foundation/Quotient.v)
+In the quiver construction, `D` itself carries incidence data. Its realization carries the freely generated equality paths, including inverses and composites. Equivalently, this describes the homotopy coequalizer of its domain and codomain maps from arrows to vertices. Paths already present in its vertex and arrow types also act. For a map `f`, the type `FunctionGraph f := RelatedPair (function_relation f)` bundles an argument, a value and the equality between its image and that value. The expression `RelatedPair.literal {| dom := x; cod := f x; witness := refl (f x) |}` supplies a point of this graph. A relation `R` has a quiver with vertices `A` and arrows `@EndoRelatedPair.literal _ R {| dom := a; cod := b; witness := r |} : EndoRelatedPair R`. The resulting `FreeEqualityGroupoidRel A R` retains the generating paths as paths in a type. Passing to its set truncation gives `SetQuotient R`. Two parallel relation witnesses can matter to a map out of the quiver realization. In the set quotient, two paths between the same classes are themselves equal. [Quiver realization](../Foundation/FreeEqualityGroupoid.v) · [Set quotient](../Foundation/Quotient.v)
+
+The short names `FrEqGrpd` and `FrEqGrpdRel` also qualify point and path operations. Both stems take the same six [rule suffixes](naming.md) as the long names. For example, `FrEqGrpd_rect` denotes `FreeEqualityGroupoid_rect`.
 
 Importing `Foundation` makes the quiver-aware `elim` available. Reopening `NaturalNumber` later selects its ordinary elimination notation. The first example deliberately reopens it inside a module and uses the named quiver eliminator. After the module closes, the second example uses `elim` to obtain the vertex and edge methods. [Limits](#limits)
 
@@ -262,11 +264,11 @@ Importing `Foundation` makes the quiver-aware `elim` available. Reopening `Natur
 Module QuiverImports.
 Import HoTTM.Foundation.NaturalNumber.
 Section WithNaturalNumberReopened.
-  Context (D : QuiverM) (P : FreeEqGrpd D → Type)
-          (v : ∏ x : D, P (FreeEqGrpd.obj x))
-          (e : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (v (QuiverM.dom a)) (v (QuiverM.cod a))).
-  Definition interpret (z : FreeEqGrpd D) : P z.
-  Proof. Fail elim z. exact (FreeEqGrpd_rect P v e z). Defined.
+  Context (D : QuiverM) (P : FreeEqualityGroupoid D → Type)
+          (v : ∏ x : D, P (FreeEqualityGroupoid.obj x))
+          (e : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqualityGroupoid.mor a) (v (QuiverM.dom a)) (v (QuiverM.cod a))).
+  Definition interpret (z : FreeEqualityGroupoid D) : P z.
+  Proof. Fail elim z. exact (FreeEqualityGroupoid_rect P v e z). Defined.
 End WithNaturalNumberReopened.
 End QuiverImports.
 ```
@@ -274,27 +276,31 @@ End QuiverImports.
 ```rocq
 Module QuiverExamples.
 Definition edge_quiver : QuiverM :=
-  QuiverM.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
-Definition endpoint (b : Two) : FreeEqGrpd edge_quiver := @FreeEqGrpd.obj edge_quiver b.
+  QuiverM.literal
+    {| Obj := Two;
+       Mor := One;
+       dom := (λ _ ↦ Two.zero);
+       cod := (λ _ ↦ Two.one) |}.
+Definition endpoint (b : Two) : FrEqGrpd edge_quiver := @FrEqGrpd.obj edge_quiver b.
 Definition crossing : endpoint Two.zero = endpoint Two.one :=
-  @FreeEqGrpd.mor edge_quiver One.pt.
+  @FrEqGrpd.mor edge_quiver One.pt.
 
 Section Interpret.
   Context (D : QuiverM) (Y : Type) (k : D → Y)
           (w : ∏ a, k (QuiverM.dom a) = k (QuiverM.cod a)).
-  Definition realize := FreeEqGrpd_rec (𝒢 := D) Y k w.
-  Example on_vertices (x : D) : realize (FreeEqGrpd.obj x) = k x := refl _.
-  Example on_edges (a : QuiverM.Mor D) : ap realize (FreeEqGrpd.mor a) = w a :=
-    FreeEqGrpd_comp1 (𝒢 := D) Y k w a.
-  Definition realize_family (P : FreeEqGrpd D → Type) (s : ∏ x : D, P (FreeEqGrpd.obj x))
-    (t : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
-    (z : FreeEqGrpd D) : P z.
+  Definition realize := FreeEqualityGroupoid_rec (𝒢 := D) Y k w.
+  Example on_vertices (x : D) : realize (FreeEqualityGroupoid.obj x) = k x := refl _.
+  Example on_edges (a : QuiverM.Mor D) : ap realize (FreeEqualityGroupoid.mor a) = w a :=
+    FreeEqualityGroupoid_comp1 (𝒢 := D) Y k w a.
+  Definition realize_family (P : FreeEqualityGroupoid D → Type) (s : ∏ x : D, P (FreeEqualityGroupoid.obj x))
+    (t : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqualityGroupoid.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
+    (z : FreeEqualityGroupoid D) : P z.
   Proof. elim z. exact s. exact t. Defined.
 End Interpret.
 End QuiverExamples.
 ```
 
-In `edge_quiver` there is a generating arrow from zero to one. `crossing` equates their *images* in the realization. Giving it the type `Two.zero = Two.one` would erase the distinction between a vertex and its image. `realize_family` shows what replaces the arrow equality for a varying target. The two chosen values must agree after transport along the generating edge. Use `FreeEqGrpd_compt1` for the dependent edge equation and `FreeEqGrpd_comp1` for the ordinary one. The relation-indexed versions have the prefix `FreeEqGrpdRel_`.
+In `edge_quiver` there is a generating arrow from zero to one. `crossing` equates their *images* in the realization. Giving it the type `Two.zero = Two.one` would erase the distinction between a vertex and its image. `realize_family` shows what replaces the arrow equality for a varying target. The two chosen values must agree after transport along the generating edge. Use `FreeEqualityGroupoid_compt1` for the dependent edge equation and `FreeEqualityGroupoid_comp1` for the ordinary one. The relation-indexed versions have the prefix `FreeEqualityGroupoidRel_`.
 
 ### Retain or hide a witness
 
@@ -624,7 +630,7 @@ The graph cases above have one carrier, external point data and generating **one
 
 A [structure coercion](derive-predicates.md#inheriting-a-structure) in `Prod Inductive` inherits the parent fields by default. For example, the constructor for a functor takes its object map, arrow map and two preservation laws. The generated transparent coercion `Functor.quiver_morphism` reconstructs the underlying quiver morphism. A case split binds just those four stored fields.
 
-An indexed quiver supplies an object type and a family of morphism types. `Category` adds identities, composition, and their laws. To work with ordinary categories, `has_hom_sets C` expresses that equalities between parallel morphisms are propositions. For objects to be identified by their isomorphisms requires a separate hypothesis, `categorically_univalent C`. Its comparison sends the reflexive equality to the identity isomorphism. In a univalent category with hom-sets each object equality is a set. Automorphisms can still be distinct. [Foundational interface](../Foundation/Category.v) · [Functor categories and sets](../Mathematics/CategoryTheory/FunctorCategories.v)
+An indexed quiver supplies an object type and a family of morphism types. `Category` adds identities, composition, and their laws. To work with ordinary categories, `has_hom_sets C` expresses that equalities between parallel morphisms are propositions. For objects to be identified by their isomorphisms requires a separate hypothesis, `categorically_univalent C`. Its comparison sends the reflexive equality to the identity isomorphism. In a univalent category with hom-sets each object equality is a set. Automorphisms can still be distinct. [Categories](../Foundation/Category.v) · [Hom-sets](../Foundation/Set.v) · [Functor categories and sets](../Mathematics/CategoryTheory/FunctorCategories.v)
 
 The Yoneda equivalence evaluates a transformation at an identity. Its inverse sends an element to all its functorial images. Applied in the opposite category this gives the fully faithful embedding into presheaves. Taking the image on objects constructs a univalent category with a fully faithful, essentially surjective inclusion of the original category. Its object universe can grow. [Representability](../Mathematics/CategoryTheory/Representability.v) · [Univalent completion](../Mathematics/CategoryTheory/UnivalentCompletion.v)
 
@@ -645,13 +651,15 @@ ap f p                ap g p
  f y ───── h y ─────▶ g y
 ```
 
-`EqualitySquare (h x) (ap f p) (ap g p) (h y)` has edges in **top, left, right, bottom** order. `EqualitySquare.naturality h p` fills it. For a square `s : EqualitySquare t l r b`, `EqualitySquare.boundary s` reads $t\cdot r=l\cdot b$. Thus the displayed naturality boundary goes from `h x · ap g p` to `ap f p · h y`. `Homotopy.naturality h p` gives the reverse direction. `EqualitySquare.of_boundary` is an equivalence from that boundary equality to the type of fillings. It can be applied to construct a square. `EqualitySquare.transpose` exchanges the axes and `EqualitySquare.boundary_transpose` computes the resulting inverse boundary. [Path algebra](../Foundation/Equality.v) · [Homotopies](../Foundation/Homotopy.v) · [Squares](../Foundation/EqualitySquare.v)
+`EqualitySquare (h x) (ap f p) (ap g p) (h y)` has edges in **top, left, right, bottom** order. `EqualitySquare.naturality h p` fills it. For a square `s : EqualitySquare t l r b`, `EqualitySquare.boundary s` reads $t\cdot r=l\cdot b$. Thus the displayed naturality boundary goes from `h x · ap g p` to `ap f p · h y`. `PointwiseEquality.naturality h p` gives the reverse direction. `EqualitySquare.of_boundary` is an equivalence from that boundary equality to the type of fillings. It can be applied to construct a square. `EqualitySquare.transpose` exchanges the axes and `EqualitySquare.boundary_transpose` computes the resulting inverse boundary. [Path algebra](../Foundation/Equality.v) · [Pointwise equality](../Foundation/PointwiseEquality.v) · [Squares](../Foundation/EqualitySquare.v)
 
 To paste side by side, the first right edge must match the second left edge. `EqualitySquare.paste_horizontal` concatenates the top and bottom edges. `EqualitySquare.paste_vertical` similarly requires matching bottom and top. If two edge expressions agree by a proved law, use `EqualitySquare.change_edges α β γ δ` with an equality from each old edge to its replacement, then apply the resulting equivalence to the square. For horizontal parallel paths use `EqualitySquare.horizontal_eq` and for vertical parallel paths use `EqualitySquare.vertical_eq`. `EqualitySquare.horizontal_id p` has `p` on both vertical sides. `EqualitySquare.vertical_id p` has `p` on both horizontal sides. The [pasted naturality proof](#naturality) exercises these orientations.
 
+The [short spellings](naming.md) work in types and qualified operations. For example, if `s : EqSq t l r b`, then `EqSq.transpose s : EqSq l t b r`. Use the full names when looking up the declarations. Rocq prints the full type and elimination rule names even when you write `EqSq` or `EqSq_rect`.
+
 ### Pullbacks and dependent sides
 
-For maps $f:A\to C$ and $g:B\to C$, an element of `Pullback.object g f` consists of a pair $(a,b)$ and an equality $f(a)=g(b)$. The universal equivalence `pullback_universal` takes a map into the pullback to its two legs and their pointwise comparison. Its inverse assembles these three data. Pulling back again is governed by `Pullback.paste`. [Base change](../Foundation/BaseChange.v)
+For maps $f:A\to C$ and $g:B\to C$, an element of `Pullback.object g f` consists of a pair $(a,b)$ and an equality $f(a)=g(b)$. The universal equivalence `pullback_universal` takes a map into the pullback to its two legs and their pointwise comparison. Its inverse assembles these three data. Pulling back again is governed by `Pullback.paste`. [Base change](../Foundation/PointwiseEquality.v) · [Mapping property](../Foundation/Equivalence.v)
 
 For a varying fiber $B(a)$, a section $s$ sends a base path $p$ to `apd s p`. A homotopy of sections therefore has a **dependent square** over the base square. The second example states its full type. The four fiber edges sit over the four base edges in the same order.
 
@@ -679,7 +687,19 @@ End ADependentSquare.
 
 ### Ordinary maps and natural transformations
 
-The bundled `Category` takes an indexed hom-family with identities, composition, two units and associativity. The object and hom universes are independent. For a chosen universe $U$, local smallness concerns the size of the hom-types, and smallness of the presentation also concerns its object type. Requiring each hom-type to be a set gives the ordinary hom-set condition. For an arbitrary type $A$, `EqGrpd A` uses its equality types as homs. For the category of sets below, the morphisms are functions and the homs are sets by function extensionality.
+The bundled `Category` takes an indexed hom-family with identities, composition, two units and associativity. The object and hom universes are independent. For a chosen universe $U$, local smallness concerns the size of the hom-types, and smallness of the presentation also concerns its object type. Requiring each hom-type to be a set gives the ordinary hom-set condition. For the category of sets below, the morphisms are functions and the homs are sets by function extensionality.
+
+For any type $A$, `EqualityQuiver A` has homs $x=y$. Concatenation gives composition in `EqualityCategory A`, and inversion gives `EqualityGroupoid A`. Rocq accepts `EqQvr`, `EqCat` and `EqGrpd` as input and prints the full names. The underlying structures agree by computation, and a function acts on equalities by `ap`.
+
+```rocq
+Section EqualityStructures.
+  Context (A B : Type) (f : A → B) (x y : A) (p : x = y).
+  Example forget_inverses : Groupoid.category (EqGrpd A) = EqCat A := refl _.
+  Example forget_composition : Category.quiver (EqCat A) = EqQvr A := refl _.
+  Example equality_action :
+    @QuiverMorphism.map1 (EqQvr A) (EqQvr B) (equality_functor f) x y p = ap f p := refl _.
+End EqualityStructures.
+```
 
 For fixed $T$, postcomposition defines the endofunctor $X\mapsto (T\to X)$. Evaluation at $t:T$ is a natural transformation to the identity.
 
@@ -688,26 +708,35 @@ Module OrdinaryMaps.
 Prod Inductive SetObject := pack carrier :> Type; sethood : is_set carrier.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
-  @Category.Build_Category SetObject arrow
-    (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
-    (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
+  Category.literal
+    {| Obj := SetObject;
+       Hom := arrow;
+       identity := (λ X ↦ id X);
+       compose := (λ X Y Z g f ↦ (g ∘ f)%_function);
+       left_unit := (λ _ _ f ↦ refl f);
+       right_unit := (λ _ _ f ↦ refl f);
+       assoc := (λ _ _ _ _ h g f ↦ refl _) |}.
 Section Evaluate.
   Context (T : Type) (t : T).
   Definition power (X : SetObject) : SetObject :=
-    SetObject.pack (T → X) (forall_is_set (λ _ ↦ SetObject.sethood X)).
+    SetObject.literal {| carrier := T → X; sethood := forall_is_set (λ _ ↦ SetObject.sethood X) |}.
   Definition post {X Y : SetObject} (f : arrow X Y) : arrow (power X) (power Y) :=
     λ u ↦ (f ∘ u)%_function.
   Definition powers : Functor sets sets :=
-    @Functor.Build_Functor sets sets power (@post)
-      (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+    @Functor.literal sets sets
+      {| map0 := power;
+         map1 := (@post);
+         preserves_identity := (λ _ ↦ refl _);
+         preserves_composition := (λ _ _ _ _ _ ↦ refl _) |}.
   Definition evaluation : NaturalTransformation powers (Functoriality.identity sets) :=
-    @NaturalTransformation.Build_NaturalTransformation sets sets powers (Functoriality.identity sets)
-      (λ X u ↦ u t) (λ _ _ _ ↦ refl _).
+    @NaturalTransformation.literal sets sets powers (Functoriality.identity sets)
+      {| component := (λ X u ↦ u t);
+         naturality := (λ _ _ _ ↦ refl _) |}.
 End Evaluate.
 End OrdinaryMaps.
 ```
 
-The naturality witness for evaluation is equality of maps between sets. Specializing the same square construction to `EqGrpd A` gives `EqualitySquare`. [Categorical cells and natural transformations](../Foundation/GroupoidAlgebra.v) · [Equality, diagrams and lifts](categorical-equality.md)
+The naturality witness for evaluation is equality of maps between sets. Specializing the same square construction to `EqGrpd A` gives `EqualitySquare`. [Categorical cells and natural transformations](../Foundation/Category.v) · [Equality, diagrams and lifts](categorical-equality.md)
 
 ## Proofs
 
@@ -773,7 +802,7 @@ End ProofChoices.
 | Construct an equality of dependent pairs | `sig_eq_elim.` | Supply the pair consisting of a first-component path and the second-component lift over it. For a direct computing constructor use `Sig.eq_of_lift`. |
 | Induct on a supplied equivalence | `pathelim e.` | Prove the motive at `idtoequiv p` for each type path `p`. Continue with path induction if needed. To move one element, `e x` is simpler. |
 | Use an impossible case | `contradiction.` or `contradiction z.` | The first asks for `Zero`. The second supplies `z : Zero` to empty elimination. |
-| Eliminate an element of a quiver realization | `elim z.` or `elim z using FreeEqGrpd_rect.` | With the quiver tactic imported, give the point method, then the compatible dependent edge method. For relation presentations use `FreeEqGrpdRel_rect`. |
+| Eliminate an element of a quiver realization | `elim z.` or `elim z using FreeEqualityGroupoid_rect.` | With the quiver tactic imported, give the point method, then the compatible dependent edge method. For relation presentations use `FreeEqualityGroupoidRel_rect`. |
 | Prove equality of types from an equivalence | `ua.` | The goal becomes an equivalence. The opt-in transfer commands are exercised in [Transfer](#transfer). |
 
 `simpl` and `cbn` compute ordinary constructor cases, including `ap f (refl x)` and `transport B (refl x) u`. Concatenating two reflexivities computes. With a symbolic `p`, use `Eq.unit p : (refl x · p)%_eq = p` and `Eq.counit p : p = (p · refl y)%_eq` in their actual directions. A check by `refl` at constructors and a check on an open term answer different questions. For example, `answer_point` holds for variable representatives, whereas `winding_by_conversion` fails even for the named generating loop. [Tactic behavior](tactics.md) · [Reduction checks](../Tests/Integration/FoundationalReduction.v)
@@ -804,7 +833,7 @@ Definition extensionality_levels@{i j k h | i <= k, j <= k, k < h} :=
   @funext_equiv@{i j k h}.
 Definition large_target@{h m | h < m} := @Interval_rec@{h m m}.
 Definition small_target@{h m | m < h} := @Interval_rec@{h m h}.
-Fail Definition oversized_edge@{v e | v < e} := @FreeEqGrpd@{v e v}.
+Fail Definition oversized_edge@{v e | v < e} := @FreeEqualityGroupoid@{v e v}.
 Prod Inductive Marked@{u |} (A : Type@{u}) := at_point : A.
 Definition marked_level@{u |} (A : Type@{u}) : Type@{u} := Marked@{u} A.
 
@@ -827,9 +856,9 @@ End Levels.
 | `quotient_levels` | Representatives live at `u`, witnesses at `v`, and the quotient fits in `h`. The open universe context lets Rocq supply the auxiliary levels used to construct the quotient. |
 | `funext_equiv@{i j k h}` | The domain and fibers fit in a common function-space level `k`, with $i,j\le k<h$. Typing `h` strictly above `k` matters in a pinned small client. |
 | `Suspension_rect@{h a m k}` | A parameter whose elements are stored on edges fits below the carrier ($a\le h$). The motive `m` can lie above or below `h`. The common level `k` bounds both. |
-| `FreeEqGrpd@{v e h}` | Vertices and generating arrows both fit below the realization. `oversized_edge` tries to realize larger arrows in the smaller vertex universe. |
+| `FreeEqualityGroupoid@{v e h}` | Vertices and generating arrows both fit below the realization. `oversized_edge` tries to realize larger arrows in the smaller vertex universe. |
 
-When Rocq says two universe levels are inconsistent, inspect the *carrier, stored data and elimination target* separately. An instance on a quiver uses a different ordering from an instance on `FreeEqGrpdRel`. Print the declaration you called. If the error occurs at a rule application, inspect the rule as well as the carrier. Try the call with inferred universes, then pin one closed client expressing the bound that your mathematics actually requires. `TypeLabels.Tagged` shows the distinction between storing `x : A` and storing `A : Type@{label_level}` as an input. The latter stores elements of the universe itself and forces the carrier above `label_level`. Its annotation is on the input sort. A generated carrier exposes its inferred levels to clients. [Universe and computation clients](../Tests/HIT/Universes.v) · [Quotient declaration](../Foundation/Quotient.v) · [Square declaration](../Foundation/EqualitySquare.v)
+When Rocq says two universe levels are inconsistent, inspect the *carrier, stored data and elimination target* separately. An instance on a quiver uses a different ordering from an instance on `FreeEqualityGroupoidRel`. Print the declaration you called. If the error occurs at a rule application, inspect the rule as well as the carrier. Try the call with inferred universes, then pin one closed client expressing the bound that your mathematics actually requires. `TypeLabels.Tagged` shows the distinction between storing `x : A` and storing `A : Type@{label_level}` as an input. The latter stores elements of the universe itself and forces the carrier above `label_level`. Its annotation is on the input sort. A generated carrier exposes its inferred levels to clients. [Universe and computation clients](../Tests/HIT/Universes.v) · [Quotient declaration](../Foundation/Quotient.v) · [Square declaration](../Foundation/EqualitySquare.v)
 
 ## Developments
 
@@ -864,12 +893,18 @@ Defined.
 Definition equal_classes (x y : Q) : HProp := HProp.literal {| carrier := x = y; witness := quotient_is_set same x y |}.
 Definition zero_class := class_of Nat.zero.
 Definition residues : Monoid Q :=
-  Monoid.make Q (quotient_is_set same) zero_class plus
-    (quotient_ind_prop (λ x ↦ equal_classes (plus zero_class x) x) (λ n ↦ refl (class_of n)))
-    (quotient_ind_prop (λ x ↦ equal_classes (plus x zero_class) x)
-      (λ n ↦ ap class_of (add_zero n)))
-    (quotient_ind_prop3 (λ x y z ↦ equal_classes (plus (plus x y) z) (plus x (plus y z)))
-      (λ n m k ↦ ap class_of (add_assoc n m k))).
+  @Monoid.literal Q
+    {| carrier_set := quotient_is_set same;
+       zero := zero_class;
+       op := plus;
+       left_unit :=
+         quotient_ind_prop (λ x ↦ equal_classes (plus zero_class x) x) (λ n ↦ refl (class_of n));
+       right_unit :=
+         quotient_ind_prop (λ x ↦ equal_classes (plus x zero_class) x)
+           (λ n ↦ ap class_of (add_zero n));
+       assoc :=
+         quotient_ind_prop3 (λ x y z ↦ equal_classes (plus (plus x y) z) (plus x (plus y z)))
+           (λ n m k ↦ ap class_of (add_assoc n m k)) |}.
 
 Example adding_odd_twice : Monoid.op residues (class_of one) (class_of three) = zero_class :=
   @Quotient.cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
@@ -1088,7 +1123,7 @@ The tested mathematical interfaces can be used directly for set quotients, depen
 
 | Situation | Current behavior and practical consequence |
 | --- | --- |
-| `elim z.` on a quiver after reopening `NaturalNumber` | Reopening this earlier stage selects ordinary elimination. Use the named `FreeEqGrpd_rect`, or reopen `HoTTM.Foundation.FreeEqGrpd` for quiver-aware `elim`. The public `Foundation` import selects quiver elimination. |
+| `elim z.` on a quiver after reopening `NaturalNumber` | Reopening this earlier stage selects ordinary elimination. Use the named `FreeEqualityGroupoid_rect`, or reopen `HoTTM.Foundation.FreeEqualityGroupoid` for quiver-aware `elim`. The public `Foundation` import selects quiver elimination. |
 | Selecting part of a dependent expression | The selected occurrences must abstract to a well-typed motive. Rewriting a hypothesis reindexes the later data that depend on it. |
 | Substitution at an opaque type identification | Ordinary transport is available. For computation use a comparison with the univalent image of a chosen equivalence, as in `TransferChoices.certified`. |
 | Registering the *same* Trocq witness in the labelled and default databases | In `TransferChoices` the second registration attempts to create an existing weakened witness. Use the labelled option directly or give the default witness its own local name as shown. |
@@ -1135,11 +1170,17 @@ Each foundational file exports its predecessor. The ordered table lists the math
 
 Use `From HoTTM Require Import Foundation.` for ordinary mathematics. The [foundational dependency table](../Foundation/Dependencies.md) identifies where a construction or tactic first appears. Further imports can name individual mathematical subjects, including the experimental `HoTTM.Mathematics.GeneralTopology`. The experiments in integer factorization and in finite groups and residue rings live in `FundamentalTheoremOfArithmetic.v` and `FermatLittleTheorem.v`.
 
+Use `From HoTTM.Mathematics.Arithmetic Require Import Polynomials.` for signed integers and integer polynomials, or replace `Polynomials` with `Division` for executable division. The combined import `From HoTTM.Mathematics Require Import Arithmetic.` also supplies the equivalence with formal differences, the Euclidean domain and Bézout witnesses. [Arithmetic guide and checked examples](arithmetic.md)
+
 Binary and unary natural literals share the registered unsigned digit representations. The binary reader accumulates decimal or hexadecimal digits directly in binary. Its printer recovers decimal digits by doubling and adding the next bit. These computation rules are available after `BasicTypes`, before equality or univalence. The arithmetic experiment later identifies an eight-bit word with an element of `Fin 256` by univalence. [Dependency inventory](external-dependencies.md) · [Word enumerations](native-mathematics.md)
 
 The two digit modules in `RocqNumberBridge` share names such as `digit_count`. Use `RocqNumberBridge.DecimalDigits.digit_count` and `RocqNumberBridge.HexadecimalDigits.digit_count` to distinguish them. The circle’s point and loop are `Circle.base` and `Circle.loop`. [Numeral syntax](../Infra/RocqNumberBridge.v) · [Standard higher inductive interface](../Foundation/BasicHigherInductiveTypes.v)
 
 ### Notation at the desk
+
+The [notation stage](../Foundation/Notations.v) opens three scopes for ordinary mathematics. The core scope provides projections, the function scope provides binders and maps, and the type scope provides type expressions including both forms of synthetic equality. Each later stage adds its own interpretations. Keep other openings local. For example, in a calculation with equivalences, `Local Open Scope equiv_scope.` makes `d ∘ e` their composite. Write `(g ∘ f)%_function` for a function composite in that calculation.
+
+A delimiter with an underscore selects the head operation. The operation's argument scopes decide how to read its operands. Thus `(p⁻¹ · q)%_eq` selects equality concatenation and supplies equality scope to both path operands. A delimiter without an underscore extends through the expression. For instance, `(v ∘ id Q)%Quiver` selects both quiver operations. Use `Locate "∘".` to inspect the active interpretations and `About Eq.concat.` to inspect the argument scopes.
 
 | Read or write | Meaning or scope |
 | --- | --- |
@@ -1147,11 +1188,21 @@ The two digit modules in `RocqNumberBridge` share names such as `digit_count`. U
 | `∑ x : A, B x`, `∃ x, B x`, `A × B`, `(a,b)`, `s.1`, `s.2` | HoTTM dependent sum, witness-carrying existential, product, pairing and projections. The constructors and type expressions use `type_scope`, projections use `core_scope`. |
 | `A + B`, `Sum.inl a`, `Sum.inr b`, `A ↔ B` | Sum and its alternatives. `↔` is a pair of implications. `A ≃ B` includes inverse laws and coherence. |
 | `0%type`, `1%type`, `2%type`, `ℕ` | Empty type, unit type, two-element type and unary naturals. `Two.zero` and `Two.one` are inhabitants. `3%nat` uses unary numeral syntax, `10%binNat` the binary datatype. Use `(n + m)%nat` or `nat_add n m` for unary addition. |
+| `ℤ`, `(-3)%Z`, `ℤ[X]`, `⟦-6; -1; 1⟧%poly` | After importing `Polynomials`, use `integer_scope` and `polynomial_scope`. Coefficients start at degree zero. Exponents and indices are natural numbers. |
 | `¬ A`, `(n ≤ m)%nat`, `(n ≤ m)%nat_compare`, `0xA%hexnat` | Negation maps into the empty type. The natural-number scopes give different comparisons. The first ≤ is a witness of an additive difference and the second is a strict comparison or equality. The hexadecimal scope reads unary naturals with the numeral import. |
-| `x = y :> A`, `refl x`, `(p · q)%_eq`, `p⁻¹%_eq` | HoTTM equality with an explicit carrier, reflexivity, path composition and inverse. `eq_scope` also contains whiskering `·ₗ`, `·ᵣ` and horizontal composition `·₂` of 2-paths. |
-| `(d ∘ e)%_equiv`, `e⁻¹%_equiv`, `h⁻¹%_hmtp` | Equivalence composition and inverse, and pointwise inverse of a homotopy. The operation selected by notation depends on the scope. |
+| `x = y`, `x = y :> A`, `refl x`, `(p · q)%_eq`, `p⁻¹%_eq` | Both equalities belong to `type_scope`. The second supplies the carrier. The remaining operations are reflexivity, path composition and inverse. `eq_scope` also contains whiskering `·ₗ`, `·ᵣ` and horizontal composition `·₂` of 2-paths. |
+| `(d ∘ e)%_equiv`, `e⁻¹%_equiv`, `h⁻¹%_pteq` | `equiv_scope` selects equivalence composition and inversion. In `pointwise_equality_scope`, the inverse computes at `x` to `(h x)⁻¹%_eq`. |
+| `(G → H)%Quiver`, `(id G)%Quiver`, `(v ∘ u)%Quiver` | Morphism, identity and composition in `quiver_scope`. The preliminary `≃` in the quiver chapter is local to that file and denotes quasi-invertible maps. |
+| `(g ∘ f)%cat`, `Category.identity C x`, `s⁻¹%grpd` | `category_scope` selects `Category.compose`. The identity projection names the category. `groupoid_scope` selects `Groupoid.inverse`. A field’s `where` interpretation lasts only for the declaration. |
+| `(a ⊕ b ⊗ c)%diff`, `(U ∩ V)%subset` | Formal differences use `formal_difference_scope`. Inclusion, intersection and union use `subset_scope`. |
 | `EqualitySquare t l r b`, `DependentEqualitySquare B s`, `EqualityCube l r t b f k` | Explicit square and cube interfaces. `square_scope` is bound to `EqualitySquare`. Use named operations for pasting and boundary changes. |
 | `merely A`, `exists_merely P`, `rel_comp R S` | A bundled mere proposition, hidden existential witness, and relational composition using a hidden intermediate object. |
+
+For `s : Groupoid.Hom G z z`, write `Groupoid.compose G (s⁻¹%_grpd) s`. The explicit groupoid supplies the structure that Rocq cannot infer from a flat hom projection alone.
+
+A `Reserved Notation` fixes grammar alone. A quoted `Notation`, an `Infix`, a numeral rule and each [field interpretation](ProdInductive.md#giving-a-field-a-notation-with-where) have an explicit scope, including parsing-only and printing-only rules. An identifier abbreviation such as `Notation pt_eq := pointwise_equality (only parsing).` has no scope slot in Rocq. It follows ordinary module visibility, as do module aliases. Keep proof-specific abbreviations local. Ltac2 productions, structure literals and the grammar of higher inductive signatures have their own parsers. In signatures the [path parser](../Infra/plugin/hit_syntax.ml) resolves explicitly delimited operations to `Eq.inv` and `Eq.concat`.
+
+The [scope audit](../Tests/Integration/check-notation-scopes.py) scans Rocq sources, literal test fixtures and executable documentation for missing scopes and unintended openings. It also checks notation records in the available compiler output. The [printing test](../Tests/Integration/check-notation-printing.py) reads the printed terms in fresh processes and compares them with named operations by reflexivity.
 
 ### Commands and eliminators
 
@@ -1162,7 +1213,7 @@ The two digit modules in `RocqNumberBridge` share names such as `digit_count`. U
 | A construction over an equivalent carrier | `rewrite (ua e) in H.`, `e a`, `Equiv.inverse e b`, `equiv_rect e P d`, `transport P (ua e)` |
 | A parameterized structure and its fields | `Prod Inductive`, `S.literal {| f := _ |}`, `@S.literal A {| f := _ |}`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
 | A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` for a section, or `H_ind` for a graph with a `Prop` motive. Use `Higher Definition` for named methods. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
-| A map out of a quiver or sequential colimit | `FreeEqGrpd_rec`, `FreeEqGrpd_rect`, `FreeEqGrpdRel_rect`. For a sequence use `TypeSequence.incl`, `TypeSequence.cocone`, `TypeSequence.rect` and `TypeSequence.rect_beta_cocone`. [Sequential colimits](../Foundation/TypeSequence.v) |
+| A map out of a quiver or sequential colimit | `FreeEqualityGroupoid_rec`, `FreeEqualityGroupoid_rect`, `FreeEqualityGroupoidRel_rect`. For a sequence use `TypeSequence.incl`, `TypeSequence.cocone`, `TypeSequence.rect` and `TypeSequence.rect_beta_cocone`. [Sequential colimits](../Foundation/TypeSequence.v) |
 | A map from classes to a set | `SetQuotient R`, `quot a`, `Quotient.cocone r`, `Quotient.rec R B hB f respect`, `Quotient.maps_equiv` |
 | A section or a proof on classes | `Quotient.rect` for a family of sets. `quotient_ind_prop`, `quotient_ind_prop2`, `quotient_ind_prop3` for families of propositions |
 | A binary map from classes | `quotient_descend2` for a fixed target set. `quotient_binary_operation` for an internal operation. `Quotient.rect2` for a family of sets |
@@ -1171,7 +1222,7 @@ The two digit modules in `RocqNumberBridge` share names such as `digit_count`. U
 | A shorter tactic proof | [Proofs](#proofs) gives the syntax, proof-state changes and examples of `refl`, `lhs`, `rhs`, `inverse`, `construct`, `pathelim`, `sig_eq_elim`, `contradiction`, `cancel_concat` and `simplify_concat`. |
 | A transfer under binders or through an operation | [Transfer](#transfer) gives `Univalence Definition`, `Trocq Derive Equiv`, `trocq_path`, `trocq_relation`, `Trocq Use`, `Trocq RelatedWith`, `Trocq Print Translations` and `trocq to` with a label. `Trocq Usage.` prints the backend command forms. |
 
-A useful final check after developing new mathematics is to inspect both its public type and its assumptions. For this companion, Rocq reports that `ModTwo.bit_set` and `Naturality.commutes` are closed under the global context. `ResidueAlgebra.classification` uses `ua`, `ua_counit` and the primitive quiver path `FreeEqGrpd.mor`. `PushoutMaps.mapping_out` also uses the quiver's dependent edge computation rule `FreeEqGrpd_compt1`. These checks explain which foundational results the examples actually use. [Executable companion](examples/Manual.v)
+A useful final check after developing new mathematics is to inspect both its public type and its assumptions. For this companion, Rocq reports that `ModTwo.bit_set` and `Naturality.commutes` are closed under the global context. `ResidueAlgebra.classification` uses `ua`, `ua_counit` and the primitive quiver path `FreeEqualityGroupoid.mor`. `PushoutMaps.mapping_out` also uses the quiver's dependent edge computation rule `FreeEqualityGroupoid_compt1`. These checks explain which foundational results the examples actually use. [Executable companion](examples/Manual.v)
 
 ```rocq
 Module DeskChecks.
@@ -1190,6 +1241,10 @@ Check @quotient_map_compose.
 Check @EqualitySquare.boundary_transpose.
 Check @EqualityCube.fill_front.
 Check @DependentEqualityCube.
+Check @EqSq.transpose.
+Check @EqSqD.constant.
+Check @EqCube.fill_left.
+Check @EqCubeD.constant.
 Print Assumptions ModTwo.bit_set.
 Print Assumptions ResidueAlgebra.classification.
 Print Assumptions PushoutMaps.mapping_out.
@@ -1261,7 +1316,7 @@ A square with four specified equality edges has a type of fillers. Taking its bo
 
 ### Quivers and realizations
 
-A quiver supplies objects, arrows, a domain and a codomain. To map its realization into $B$, give an image of each object and an equality from the image of each arrow's domain to the image of its codomain. This mapping property describes the homotopy coequalizer of the domain and codomain maps. The quiver can also be presented by a family of arrow witnesses indexed by pairs of objects. Realizing with a relation as input is the interface `FreeEqGrpdRel`. The terms *graph quotient* and *typal quotient* occur for this unrestricted construction. Each realized arrow has an inverse as an equality, and the realization retains higher equality information. An ordinary free groupoid has sets of arrows between its objects. [Indexed and total quivers](../Foundation/Quiver.v) · [Quiver realization](../Foundation/FreeEqGrpd.v) · [Quiver presentations](higher-inductives.md#quivers-and-their-realizations) · [Kraus and von Raumer, §1.2](https://arxiv.org/abs/1901.06022)
+A quiver supplies objects, arrows, a domain and a codomain. To map its realization into $B$, give an image of each object and an equality from the image of each arrow's domain to the image of its codomain. This mapping property describes the homotopy coequalizer of the domain and codomain maps. The quiver can also be presented by a family of arrow witnesses indexed by pairs of objects. Realizing with a relation as input is the interface `FreeEqualityGroupoidRel`. The terms *graph quotient* and *typal quotient* occur for this unrestricted construction. Each realized arrow has an inverse as an equality, and the realization retains higher equality information. An ordinary free groupoid has sets of arrows between its objects. [Indexed and total quivers](../Foundation/Quiver.v) · [Quiver realization](../Foundation/FreeEqualityGroupoid.v) · [Quiver presentations](higher-inductives.md#quivers-and-their-realizations) · [Kraus and von Raumer, §1.2](https://arxiv.org/abs/1901.06022)
 
 An existing category already specifies identities and composites. Its groupoid completion inverts all arrows while respecting those laws. More generally, a localization has a mapping property for functors that invert specified arrows. Realizing just the underlying quiver supplies no generating relations for an existing composition law. A *nerve* records composable strings with face and degeneracy maps. In a simplicial triangle the 1-skeleton contains all three edges. The spine consists of the two consecutive edges and their vertices and degeneracies. A *skeleton of a category* instead chooses a representative of each isomorphism class and the full subcategory on those representatives. Each of these constructions uses different data. [Lurie, *Higher Topos Theory*, §§1.1.2, 1.2.5 and 2.1.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf)
 
@@ -1286,7 +1341,7 @@ A reflection has a specified class of targets. Precomposition with $A\to\lVert A
 
 ### Equality, equivalence and transfer
 
-A homotopy gives an equality at each argument. Function extensionality makes pointwise equality and equality of functions equivalent, and univalence identifies those two witness types. Likewise, for types $A,B$ in a common universe, univalence says that reading an equality as an equivalence gives an equivalence $(A=B)\simeq(A\simeq B)$. Applying its inverse to a particular equivalence $e$ gives an equality $A=B$. This permits substitution of one type for the other in any dependent statement. Transport along this equality agrees propositionally with the forward map of $e$. Where a theorem describes a correspondence, as in mapping out of a colimit, its forward and inverse maps are themselves part of the result. [Homotopies](../Foundation/Homotopy.v) · [Function extensionality and univalence](../Foundation/Equivalence.v) · [Transport along univalence](../Mathematics/UnivalentFamilies.v)
+A homotopy gives an equality at each argument. Function extensionality makes pointwise equality and equality of functions equivalent, and univalence identifies those two witness types. Likewise, for types $A,B$ in a common universe, univalence says that reading an equality as an equivalence gives an equivalence $(A=B)\simeq(A\simeq B)$. Applying its inverse to a particular equivalence $e$ gives an equality $A=B$. This permits substitution of one type for the other in any dependent statement. Transport along this equality agrees propositionally with the forward map of $e$. Where a theorem describes a correspondence, as in mapping out of a colimit, its forward and inverse maps are themselves part of the result. [Pointwise equality](../Foundation/PointwiseEquality.v) · [Function extensionality and univalence](../Foundation/Equivalence.v) · [Transport along univalence](../Mathematics/UnivalentFamilies.v)
 
 Identifying structured objects also requires identifying the structure after transport. For types equipped with the same truncation bound, the witness of truncatedness is a proposition. HoTTM proves that equality of the bundled objects is equivalent to equivalence of their carriers. The carrier equality recovered from that identification is the univalent image of the supplied equivalence. [Identity of truncated types](../Mathematics/TruncatedTypes.v)
 
@@ -1300,12 +1355,12 @@ This supplementary index locates the mathematical discussion from a name in sour
 | --- | --- |
 | `ap`, `apd`, `transport` | [Action on paths, dependent action, substitution](#elementary-equality) |
 | `Coequalizer.incl`, `Coequalizer.cocone`, `Pushout.cocone` | [Coequalizer and homotopy pushout constructors](#colimits-limits-and-quotients) |
-| `DependentEqualitySquare`, `DependentEqualityCube` | [Dependent path square and cube](#dependent-and-higher-equalities) |
+| `DependentEqualitySquare` (`EqSqD`), `DependentEqualityCube` (`EqCubeD`) | [Dependent path square and cube](#dependent-and-higher-equalities) |
 | `eq`, `refl`, `Eq.concat`, `Eq.inv` | [Identity type, constant path, concatenation and reversal](#elementary-equality) |
 | `eq_rect`, `eq_dom_rect`, `eq_cod_rect` | [Path induction and the two based forms](#elementary-equality) |
-| `EqualitySquare`, `EqualityCube` | [Path square, cube and boundary](#dependent-and-higher-equalities) |
+| `EqualitySquare` (`EqSq`), `EqualityCube` (`EqCube`) | [Path square, cube and boundary](#dependent-and-higher-equalities) |
 | `Equiv`, `idtoequiv`, `ua` | [Equivalence and univalence](#equality-equivalence-and-transfer) |
-| `FreeEqGrpd`, `FreeEqGrpd.obj`, `FreeEqGrpd.mor`, `FreeEqGrpdRel` | [Quiver realization, point and path constructors](#quivers-and-realizations) |
+| `FreeEqualityGroupoid` (`FrEqGrpd`), `FreeEqualityGroupoid.obj`, `FreeEqualityGroupoid.mor`, `FreeEqualityGroupoidRel` | [Quiver realization, point and path constructors](#quivers-and-realizations) |
 | `funext`, `funext_equiv`, `happly` | [Function extensionality and homotopy](#equality-equivalence-and-transfer) |
 | `PropTrunc`, `SetTrunc`, `SetQuotient`, `Quotient.cocone` | [Truncation and set quotient](#colimits-limits-and-quotients) |
 | `TypeSequence.colimit`, `TypeSequence.incl`, `TypeSequence.cocone`, `SequentialColimits.maps_equiv` | [Sequential colimit, point constructor and glue](#colimits-limits-and-quotients) |

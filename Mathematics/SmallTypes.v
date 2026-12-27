@@ -15,9 +15,12 @@ Proof.
   elim t using Small.Small_rect. intros T v.
   pose (C := ending_equiv_contr S).
   pose (E := sigma_fiber_equiv (λ Z : Type@{i} ↦ equiv_postcompose_equiv u Z)).
-  pose (C' := @retract_contr (Build_ContractibleType _ C.1 C.2)
-    (_, Build_SplitEpi _ _ (Equiv.map E) (Equiv.inverse E) (Equiv.counit E))).
-  exact (ap (λ w : ∑ Z : Type@{i}, Equiv@{i j h} Z X ↦ Build_Small X w.1 w.2)
+  pose (C' := @retract_contr (ContractibleType.literal {| carrier := _; center := C.1; contraction := C.2 |})
+    (_, @SplitEpi.literal _ _
+      {| map := (Equiv.map E);
+         inverse := (Equiv.inverse E);
+         counit := (Equiv.counit E) |})).
+  exact (ap (λ w : ∑ Z : Type@{i}, Equiv@{i j h} Z X ↦ @Small.literal X {| carrier := w.1; equiv := w.2 |})
     ((ContractibleType.contraction C' (S, u))⁻¹ · ContractibleType.contraction C' (T, v))%_eq).
 Defined.
 
@@ -51,10 +54,10 @@ Proof.
   pose (w := resize (Small@{i j k} X) small_witness_unique).
   pose (f := λ t : Small@{i j k} X ↦ small_under_equiv (fiber_sigma s t)
     (small_sigma (λ x : X ↦ s x = t)
-      (Build_Small X (Small.carrier t) (Small.equiv t))
+      (@Small.literal X {| carrier := (Small.carrier t); equiv := (Small.equiv t) |})
       (λ x ↦ small_contr (equality_is_contractible (s x, small_witness_unique (s x)) (s x) t)))).
   pose (z := small_codomain_fibers s w f).
-  exact (Build_Small X (Small.carrier z) (Small.equiv z)).
+  exact (@Small.literal X {| carrier := (Small.carrier z); equiv := (Small.equiv z) |}).
 Defined.
 
 Definition truncated_small_carrier@{i j k +} {X : Type@{j}}

@@ -15,7 +15,7 @@ Definition restrict_map {A B C P} {f : C → A} {g : C → B} (h : Pushout A B C
 Definition rec_eta {A B C P} {f : C → A} {g : C → B} (h : Pushout A B C f g → P) :
   Pushout.rec P (λ a ↦ h (Pushout.inl a)) (λ b ↦ h (Pushout.inr b)) (λ c ↦ ap h (Pushout.cocone c)) ∼ h.
 Proof.
-  unfold homotopy. refine '(Pushout.rect (λ z ↦ _=_) (λ _ ↦ refl _) (λ _ ↦ refl _) _).
+  unfold pointwise_equality. refine '(Pushout.rect (λ z ↦ _=_) (λ _ ↦ refl _) (λ _ ↦ refl _) _).
   intro c. apply (Equiv.map (lift_eq_between_maps_boundary _ _ _)).
   exact (Eq.unit _ · (Pushout.rec_beta_cocone P _ _ _ c)⁻¹ · Eq.counit _)%_eq.
 Defined.
@@ -36,7 +36,7 @@ Definition swap {A B C} (f : C → A) (g : C → B) : Pushout A B C f g → Push
 Definition swap_involution {A B C} (f : C → A) (g : C → B) :
   swap g f ∘ swap f g ∼ id _.
 Proof.
-  unfold homotopy. refine '(Pushout.rect (λ z ↦ _=_) (λ _ ↦ refl _) (λ _ ↦ refl _) _).
+  unfold pointwise_equality. refine '(Pushout.rect (λ z ↦ _=_) (λ _ ↦ refl _) (λ _ ↦ refl _) _).
   intro c. apply (Equiv.map (lift_eq_between_maps_boundary (f:=swap g f ∘ swap f g)
     (g:=id (Pushout A B C f g)) _ _ _)). apply Eq.inv.
   exact ((Eq.counit _)⁻¹ · ap_compose (swap f g) (swap g f) _ ·

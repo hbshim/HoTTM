@@ -2,7 +2,7 @@
 
 The examples target Rocq 9.1.1 with `-noinit`. The [extractor](check_examples.py) reads plain `rocq` and `coq` blocks in order. The `rocq excerpt` block shows library declarations already provided by the import. The [importing file](ProdInductiveClient.v) checks visibility, coercions, literals, computations and assumptions in a separate process.
 
-With the project libraries built through `Foundation/Categories.v`, run these commands from the repository root inside `nix develop`.
+With the project libraries built through `Foundation/Groupoid.v`, run these commands from the repository root inside `nix develop`.
 
 ```sh
 work=$(mktemp -d)

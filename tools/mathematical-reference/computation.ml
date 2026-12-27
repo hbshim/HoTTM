@@ -222,10 +222,10 @@ let law_row ~emit ~printer env sigma name binders t =
     let prefix = try String.sub short 0 (Str.search_forward (Str.regexp "_beta") short 0)
       with Not_found -> "" in
     let wanted = match short with
-      | "FreeEqGrpd_compt0" | "FreeEqGrpd_compt1" -> "FreeEqGrpd_rect"
-      | "FreeEqGrpd_comp0" | "FreeEqGrpd_comp1" -> "FreeEqGrpd_rec"
-      | "FreeEqGrpdRel_compt0" | "FreeEqGrpdRel_compt1" -> "FreeEqGrpdRel_rect"
-      | "FreeEqGrpdRel_comp0" | "FreeEqGrpdRel_comp1" -> "FreeEqGrpdRel_rec"
+      | "FreeEqualityGroupoid_compt0" | "FreeEqualityGroupoid_compt1" -> "FreeEqualityGroupoid_rect"
+      | "FreeEqualityGroupoid_comp0" | "FreeEqualityGroupoid_comp1" -> "FreeEqualityGroupoid_rec"
+      | "FreeEqualityGroupoidRel_compt0" | "FreeEqualityGroupoidRel_compt1" -> "FreeEqualityGroupoidRel_rect"
+      | "FreeEqualityGroupoidRel_comp0" | "FreeEqualityGroupoidRel_comp1" -> "FreeEqualityGroupoidRel_rec"
       | "ua_counit" -> "ua"
       | "projection_refl" -> "realize"
       | "substitution_realization" -> "eq_dom_rect"

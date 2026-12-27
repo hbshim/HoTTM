@@ -309,7 +309,10 @@ Proof.
   intros u v. apply (Equiv.inverse (Fiber.eq_equiv u v)).
   refine '(@Sig.pair _ _ (asymmetry_is_prop R (Fiber.point u) (Fiber.point v)) _).
   exact (HProp.witness (contractible_type_prop (@equality_in_contractible_type
-    (Build_ContractibleType (IrreflexiveRelation.pred R) i (irreflexivity_is_prop R i)) _ _)) _ _).
+    (ContractibleType.literal
+      {| carrier := (IrreflexiveRelation.pred R);
+         center := i;
+         contraction := (irreflexivity_is_prop R i) |}) _ _)) _ _).
 Defined.
 
 (* Distinct points can be related in both directions without a loop.

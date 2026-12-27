@@ -9,15 +9,15 @@ Definition rect_prop {A B} {f g : A → B} (P : Coequalizer A B f g → Type)
   (h : ∏ z, ∏ x y : P z, x=y) (d : ∏ b, P (Coequalizer.incl b)) : ∏ z, P z :=
   Coequalizer.rect P d (λ a ↦ h _ _ _).
 
-Definition rec_eta_homotopy {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
+Definition rec_eta_pt_eq {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
   h ∼ Coequalizer.rec P (λ b ↦ h (Coequalizer.incl b)) (λ a ↦ ap h (Coequalizer.cocone a)).
 Proof.
-  unfold homotopy. refine '(Coequalizer.rect (λ z ↦ _ = _) (λ _ ↦ refl _) _). intro a. apply (Equiv.map (lift_eq_between_maps_boundary _ _ _)).
+  unfold pointwise_equality. refine '(Coequalizer.rect (λ z ↦ _ = _) (λ _ ↦ refl _) _). intro a. apply (Equiv.map (lift_eq_between_maps_boundary _ _ _)).
   exact (Eq.unit _ · Coequalizer.rec_beta_cocone P _ _ a · Eq.counit _)%_eq.
 Defined.
 
 Definition rec_eta {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :=
-  funext_equiv _ _ (rec_eta_homotopy h).
+  funext_equiv _ _ (rec_eta_pt_eq h).
 
 Definition restrict_map {A B} {f g : A → B} {P} (h : Coequalizer A B f g → P) :
   ∑ k : B → P, ∏ a, k (f a) = k (g a) := (λ b ↦ h (Coequalizer.incl b), λ a ↦ ap h (Coequalizer.cocone a)).

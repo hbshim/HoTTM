@@ -33,10 +33,21 @@ Section Registered.
   Example computes (b : B) : moved_back b = back b := refl _.
 End Registered.
 """
-QUIVER = """Definition on_quiver {D : QuiverM} (P : FreeEqGrpd D → Type)
-  (s : ∏ x : D, P (FreeEqGrpd.obj x))
-  (t : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
-  (z : FreeEqGrpd D) : P z.
+SQUARE = """Check @DependentEqualitySquare.
+Check @EqSq. Check @EqSqD. Check @EqSq.transpose. Check @EqSqD.constant. Fail Check @DepEqSq. Fail Check @DepEqSq.constant.
+Check @EqSq_rect. Check @EqSq_rec. Check @EqSq_ind. Check @EqSq_sind.
+Goal forall (A : Type) (x00 : A), x00 = x00.
+  intros A x00. exact (refl x00).
+Qed.
+"""
+CUBE = """Check @DependentEqualityCube. Check @EqualityCube.fill_left.
+Check @EqCube. Check @EqCubeD. Check @EqCube.fill_left. Check @EqCubeD.constant. Check @EqCubeD.fill_left. Fail Check @DepEqCube. Fail Check @DepEqCube.constant.
+Check @EqCube_rect. Check @EqCube_rec. Check @EqCube_ind. Check @EqCube_sind.
+"""
+QUIVER = """Definition on_quiver {D : QuiverM} (P : FreeEqualityGroupoid D → Type)
+  (s : ∏ x : D, P (FrEqGrpd.obj x))
+  (t : ∏ a : QuiverM.Mor D, Sig.lift P (FrEqGrpd.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
+  (z : FrEqGrpd D) : P z.
 Proof. elim z. exact s. exact t. Defined.
 """
 HIT = """Higher Inductive Segment :=
@@ -46,6 +57,50 @@ HIT = """Higher Inductive Segment :=
 Example at_left (A : Type) (a b : A) (p : a = b) : Segment_rec A a b p left_end = a := refl _.
 Example at_edge (A : Type) (a b : A) (p : a = b) : ap (Segment_rec A a b p) segment_edge = p :=
   Segment_rec_beta_segment_edge A a b p.
+"""
+
+QUIVER_MAPS = """Check @unindex_quiver. Check @index_unindex_hom. Check @unindex_index_arrow.
+Check @induce_quiver_compose. Check @Lift.decomposition. Check @canonical_lift.
+Section QuiverScope.
+  Local Open Scope quiver_scope.
+  Context (X Y Z : QuiverH) (f : X → Y) (g : Y → Z).
+  Example quiver_composite : g ∘ f = QuiverMorphism.compose g f := refl _.
+  Example quiver_identity : id X = QuiverMorphism.identity X := refl _.
+End QuiverScope.
+"""
+CATEGORY = """Check CategoryCoherence. Check @Functor.preserves_identity. Check @Functor.preserves_composition.
+Check @Cell.horizontal. Check @Cell.cube. Check @CubeImage.map. Check @Transformation.opposite.
+Check @Lift.identity. Check @Lift.compose. Check @inverses_agree. Check @eq_to_iso.
+Check @product_category. Check @terminal_isomorphism. Check @univalence_from_iso_lifts.
+Check @CategoryEquivalence.representative. Check CategoryStructure.pred.
+Check @HoTTM.Foundation.Category.Category.compose.
+Check @HoTTM.Foundation.Category.Functor.map1_pred.
+Section CategoryScope.
+  Local Open Scope category_scope.
+  Context (C : Category) (x y z : C) (g : Category.Hom C y z) (f : Category.Hom C x y).
+  Example category_quiver : QuiverH := C.
+  Example category_composite : g ∘ f = Category.compose C g f := refl _.
+  Example category_identity : id C x = Category.identity C x := refl _.
+  Example functor_on_objects : Functor.map0 (Functoriality.identity C) x = x := refl _.
+  Example iso_refl : Isomorphism.map (eq_to_iso (refl x)) = id C x := refl _.
+End CategoryScope.
+"""
+GROUPOID = """Check @opposite_groupoid. Check @functor_preserves_inverses. Check @left_inverse_eq_inverse.
+Check @groupoid_morphism_is_monic. Check @groupoid_morphism_is_epic. Check @Cell.reflect_vertical.
+Check @Lift.inverse. Check @InverseCoherence.left. Check @IsoComma.compose. Check @IsoCommaFunctor.comparison.
+Check @IsoCommaCone.assemble. Check @IsoComma.groupoid_from_cells. Check GroupoidStructure.pred.
+Check @HoTTM.Foundation.Groupoid.Groupoid.inverse.
+Check @HoTTM.Foundation.Groupoid.IsoComma.UnitAndAssociativityLaws.pred.
+Section GroupoidScope.
+  Local Open Scope groupoid_scope.
+  Context (G : Groupoid) (x y : G) (f : Groupoid.Hom G x y).
+  Example groupoid_category : Category := G.
+  Example groupoid_quiver : QuiverH := G.
+  Example groupoid_composite : f⁻¹ ∘ f = Category.compose G (Groupoid.inverse G f) f := refl _.
+  Example groupoid_identity : id G x = Category.identity G x := refl _.
+  Example arrow_inverse : (f⁻¹)%grpd = Groupoid.inverse G f := refl _.
+  Example equality_inverse (p : x = y) : (p⁻¹)%eq = Eq.inv p := refl _.
+End GroupoidScope.
 """
 
 # Each entry extends the client of its predecessor.
@@ -60,40 +115,46 @@ STAGES = [
                               "Check RocqNumberBridge.DecimalDigits.digit_count. "
                               "Check RocqNumberBridge.HexadecimalDigits.digit_count."),
     ("Foundation/Equality", EQUALITY),
-    ("Foundation/Homotopy", "Check @homotopy."),
-    ("Foundation/Quiver", "Check @unindex_quiver. Check @index_unindex_hom. Check @unindex_index_arrow. Check @induce_quiver_compose."),
-    ("Foundation/Categories", "Check @opposite_groupoid. Check @functor_preserves_inverses. Check CategoryCoherence. "
-                              "Check @left_inverse_eq_inverse. Check @groupoid_morphism_is_monic. Check @groupoid_morphism_is_epic. "
-                              "Check @Functor.preserves_identity. Check @Functor.preserves_composition."),
-    ("Foundation/GroupoidAlgebra", "Check @Cell.horizontal. Check @Cell.cube. Check @Transformation.opposite."),
-    ("Foundation/BaseChange", "Check @Pullback.fiber. Check @Lift.decomposition."),
-    ("Foundation/EqualityAlgebra", "Check EqGrpd. Check @FiberSquare.over. Check @ProjectionLift.compare."),
-    ("Foundation/DependentEquality", "Check @Sig.lift. Check @Sig.eq_of_lift. Check @apd."),
-    ("Foundation/Equivalence", "Check @funext_equiv. Check QuiverPresentation.equivalence."),
-    ("Infra/TrocqBridge", TRANSFER),
+    ("Foundation/PointwiseEquality", "Check @pointwise_equality. Check @pt_eq. Check @PtEq.unit. Check @PointwiseEquality.unit. Check @Pullback.fiber. Check @Fiber.projection."),
+    ("Foundation/Quiver", QUIVER_MAPS),
+    ("Foundation/Category", CATEGORY),
+    ("Foundation/Groupoid", GROUPOID),
+    ("Foundation/EqualityAlgebra", "Check EqualityQuiver. Check EqualityCategory. Check EqualityGroupoid. "
+                                   "Check EqQvr. Check EqCat. Check EqGrpd. Check @equality_functor. "
+                                   "Check @FiberSquare.over. Check @ProjectionLift.compare. "
+                                   "Check @equality_inverse_coherence. Check @relative_left_inverse. Check @DisplayedCell.cube_fiber."),
+    ("Foundation/DependentEquality", "Check @Sig.lift. Check @Sig.eq_of_lift. Check @apd. "
+                                     "Check @projection_composition. Check @LiftLaw.assoc. Check @lift_composition."),
+    ("Foundation/Equivalence", "Check @funext_equiv. Check QuiverPresentation.equivalence. Check @object_eq_equiv_iso. "
+                               "Check @IsoCommaFunctor.universal. Check @IsoCommaCone.universal. Check @pullback_universal. "
+                               "Check @equality_pullback_quiver. Check @DiagramLift.square. Check @DiagramLift.cube. "
+                               "Check @DisplayedCell.cube_coordinate. Check @coordinate_equiv."),
+    ("Infra/TrocqBridge", TRANSFER + """
+Example cone_companion (T X Y Z : Type) (f : X → Z) (u : Y → Z) :
+  @pullback_cones T X Y Z f u = ua (@pullback_cones_equiv T X Y Z f u) := refl _.
+"""),
     ("Foundation/CubePasting", "Check @CubeBoundary.paste_i. Check @GroupoidHorn.fill."),
-    ("Foundation/IsoComma", "Check @IsoComma.compose. Check @IsoCommaFunctor.universal. Check @pullback_universal."),
-    ("Foundation/DiagramLifts", "Check @DiagramLift.square. Check @DiagramLift.cube. Check @DisplayedCell.cube_coordinate."),
-    ("Foundation/EqualitySquare", "Check @DependentEqualitySquare. Goal forall (A : Type) (x00 : A), x00 = x00.\n"
-                            "  intros A x00. exact (refl x00). Qed."),
-    ("Foundation/EqualityCube", "Check @DependentEqualityCube. Check @EqualityCube.fill_left."),
-    ("Foundation/Logic", "Check HProp.carrier. Check HProp.witness. Check is_prop. Check @prop_valued_pi_is_prop."),
-    ("Foundation/Set", "Check @is_set."),
+    ("Foundation/EqualitySquare", SQUARE),
+    ("Foundation/EqualityCube", CUBE),
+    ("Foundation/Logic", "Check HProp.carrier. Check HProp.witness. Check is_prop. "
+                         "Check @prop_valued_pi_is_prop. Check @terminal_objects_form_prop."),
+    ("Foundation/Set", "Check @is_set. Check @has_hom_sets. Check @isomorphism_ext. "
+                       "Check @functor_category. Check @natural_iso_from_components."),
     ("Foundation/NaturalNumber", "Check @nat_add. Check (10%binNat : BinNat)."),
     ("Foundation/Relation", "Check @Relation."),
-    ("Foundation/FreeEqGrpd", QUIVER),
+    ("Foundation/FreeEqualityGroupoid", QUIVER),
     ("Infra/TrocqHITTranslation", HIT),
     ("Foundation/BasicHigherInductiveTypes", """Check Circle.base. Check Circle.loop. Check @Circle_rec_beta_loop. Check @Pushout.cocone.
 Goal forall (A : Type) (base loop : A), A × A.
   intros A base loop. exact (base,loop).
 Qed."""),
     ("Foundation/TypeSequence", "Check @TypeSequence.colimit."),
-    ("Foundation/PropositionalTruncation", "Check @ptr."),
+    ("Foundation/PropositionalTruncation", "Check @ptr. Check @essentially_surjective. "
+                                            "Check @equivalence_essentially_surjective."),
     ("Foundation/SmallImage", "Check @small_image."),
     ("Foundation/Truncation", "Check @SetTrunc_rect."),
     ("Foundation/Quotient", "Check @Quotient.rect."),
     ("Foundation/RelationalComposition", "Check @rel_comp."),
-    ("Foundation/Category", "Check @isomorphism_ext. Check @functor_category. Check @terminal_objects_form_prop."),
     ("Foundation", ""),
 ]
 
@@ -101,7 +162,24 @@ Qed."""),
 EARLY_TACTICS = ("refl lhs rhs inverse construct pathelim sig_eq_elim contradiction ua "
                 "cancel_concat simplify_concat eq_elim rewrite").split()
 SUPPORT = {"Infra/Tactics/All": ["HoTTM.Infra.Tactics." + name for name in EARLY_TACTICS],
-           "Foundation/FreeEqGrpd": ["HoTTM.Infra.Tactics.elim"]}
+           "Foundation/FreeEqualityGroupoid": ["HoTTM.Infra.Tactics.elim"]}
+
+
+def check_equality_names(client, flags):
+    # Conversion alone would also accept a transparent wrapper or a printing notation.
+    names = {"EqQvr": "EqualityQuiver", "EqCat": "EqualityCategory", "EqGrpd": "EqualityGroupoid"}
+    client.write_text("From HoTTM Require Import Foundation.\n" +
+                      "".join(f"About {short}. Check {short}.\n" for short in names))
+    output = subprocess.run(["rocq", "repl", "-batch", *flags, "-l", client],
+                            check=True, text=True, stdout=subprocess.PIPE).stdout
+    lines = output.splitlines()
+    for short, full in names.items():
+        if (f"Notation {short} := {full}" not in lines or
+                f"Expands to: Constant HoTTM.Foundation.EqualityAlgebra.{full}" not in lines):
+            raise ValueError(f"Unexpected resolution for {short}:\n{output}")
+    printed = re.findall(r"^(\w+)\s+:", output, re.M)
+    if printed != list(names.values()):
+        raise ValueError(f"Expected canonical equality names, got {printed}")
 
 
 def main():
@@ -116,6 +194,7 @@ def main():
     files = {f.relative_to(source).with_suffix("").as_posix() for folder in ("Foundation", "Infra")
              for f in (source / folder).rglob("*.v") if not f.is_symlink() and not f.name.startswith(".#")}
     implementations = {"Infra/Tactics/" + name for name in [*EARLY_TACTICS, "TacticEnv", "Concat", "elim"]}
+    implementations.add("Infra/TrocqPointwise")
     if files | {"Foundation"} != set(stages) | implementations:
         raise ValueError("The documented stages and their supporting files must cover the source tree")
 
@@ -143,21 +222,32 @@ def main():
             module = "HoTTM." + path.replace("/", ".")
             use = "From HoTTM Require Import Foundation." if path == "Foundation" else f"Require Import {module}."
             examples.append(example)
-            boundary = ""
+            boundary = {
+                "Foundation/Quiver": "Fail Check Category.",
+                "Foundation/Category": "Fail Check Groupoid. Fail Check Lift.inverse. Fail Check Cell.reflect_vertical.",
+                "Foundation/Groupoid": "Fail Check EqualityGroupoid. Fail Check EqGrpd. Fail Check has_hom_sets.",
+                "Foundation/EqualityAlgebra": "Fail Check DisplayedCell.cube_coordinate.",
+                "Foundation/Equivalence": "Fail Check pullback_cones.",
+                "Foundation/Logic": "Fail Check has_hom_sets.",
+                "Foundation/TypeSequence": "Fail Check essentially_surjective.",
+            }.get(path, "")
             if path == "Infra/RocqNumberBridge":
                 boundary = """Fail Check Equality.eq.
 Fail Check Equivalence.ua.
 Check (fun P : BinNat -> Type => fun h : P 0xFFFFFFFFFFFFFFFF%binNat =>
   (h : P (BinaryDigits.read (BinaryDigits.write 18446744073709551615%binNat)))).
 """
-            client.write_text(use + "\n" + boundary + "\n".join(examples))
+            elif path == "Foundation/EqualitySquare":
+                boundary = "Fail Check @EqCube. Fail Check @EqCubeD.\n"
+            client.write_text("\n".join([use, boundary, *examples]))
             subprocess.run(["rocq", "repl", "-batch", *flags, "-l", client], check=True, stdout=subprocess.DEVNULL)
             previous = [module]
         subprocess.run(["rocq", "c", *flags, client], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
         references = client.with_suffix(".glob").read_text()
-        if ("HoTTM.Foundation.Equality <> :::x_'='_x not" not in references or
+        if ("HoTTM.Foundation.Equality <> ::type_scope:x_'='_x not" not in references or
                 re.search(r"^R\d+:\d+ Trocq\.HoTTNotations \S+ .* not$", references, re.M)):
             raise ValueError("The public client's equality must resolve to HoTTM.Foundation.Equality")
+        check_equality_names(client, flags)
     print(f"Verified the direct imports and cumulative interfaces of all {len(STAGES)} stages.")
 
 

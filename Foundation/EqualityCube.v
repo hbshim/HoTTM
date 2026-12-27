@@ -11,7 +11,7 @@ Definition EqualityCube {A : Type} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_left : EqualitySquare p p' p0' p1) (s_right : EqualitySquare p3 p3' p4' p5)
   (s_top : EqualitySquare p'' p' p3' p1'') (s_bottom : EqualitySquare p0'' p0' p4' p2'')
   (s_front : EqualitySquare p'' p p3 p0'') (s_back : EqualitySquare p1'' p1 p5 p2'') : Type :=
-  Cell.cube (equality_category A) s_front s_back s_top s_bottom s_left s_right.
+  Cell.cube (EqualityCategory A) s_front s_back s_top s_bottom s_left s_right.
 
 Definition refl_cube {A : Type} (x : A) :
   @EqualityCube A x x x x x x x x (refl x) (refl x) (refl x) (refl x)
@@ -40,7 +40,7 @@ Local Definition vary_bottom {A} {x y : A} (p : x=y)
    face by an identity, with explicit unitors. Its normalization is pointed. *)
 Local Definition last_face {A : Type} (x : A)
   (s : EqualitySquare (refl x) (refl x) (refl x) (refl x)) :
-  Cell.via_132 (equality_category A) s (refl_sq (x:=x)) (refl_sq (x:=x)) = s.
+  Cell.via_132 (EqualityCategory A) s (refl_sq (x:=x)) (refl_sq (x:=x)) = s.
 Proof.
   pose (k := ap (λ p : x=x ↦ refl x · p) s).
   refine '(Eq.unit _ · (Eq.counit _)⁻¹ · Eq.unit k · _).
@@ -149,7 +149,7 @@ Definition equality_subdivision_k {A : Type} {a b c d : A}
     {w x y z : A} (l0 : e=w) (l1 : f=x) (l2 : g=y) (l3 : h=z)
     {i4 : w=x} (p' : EqualitySquare i2 l0 l1 i4) {i5 : y=z} (q' : EqualitySquare i3 l2 l3 i5)
     {j4 : w=y} (r' : EqualitySquare j2 l0 l2 j4) {j5 : x=z} (s' : EqualitySquare j3 l1 l3 j5),
-    CubeBoundary.subdivision_k (EqGrpd A) p q r s p' q' r' s' bottom.
+    CubeBoundary.subdivision_k (EqualityGroupoid A) p q r s p' q' r' s' bottom.
 Proof.
   elim bottom using (@EqualitySquare_rect A). intro o.
   intros e f g h k0 k1 k2 k3. elim k0 using eq_dom_rect. elim k1 using eq_dom_rect.
@@ -175,7 +175,7 @@ Definition equality_subdivision_i {A : Type} {a b c d : A}
     {u5 : y=z} (q' : EqualitySquare n2 u3 u5 n3)
     {v4 : w=y} (r' : EqualitySquare n0 v2 v4 n2)
     {v5 : x=z} (s' : EqualitySquare n1 v3 v5 n3),
-    CubeBoundary.subdivision_i (EqGrpd A) p q r s p' q' r' s' bottom.
+    CubeBoundary.subdivision_i (EqualityGroupoid A) p q r s p' q' r' s' bottom.
 Proof.
   elim bottom using (@EqualitySquare_rect A). intro o.
   intros e f g h m0 m1 m2 m3. elim m0 using eq_dom_rect. elim m1 using eq_dom_rect.
@@ -201,7 +201,7 @@ Definition equality_subdivision_j {A : Type} {a b c d : A}
     {u5 : y=z} (q' : EqualitySquare u3 n2 n3 u5)
     {v4 : w=y} (r' : EqualitySquare n0 v2 v4 n2)
     {v5 : x=z} (s' : EqualitySquare n1 v3 v5 n3),
-    CubeBoundary.subdivision_j (EqGrpd A) p q r s p' q' r' s' bottom.
+    CubeBoundary.subdivision_j (EqualityGroupoid A) p q r s p' q' r' s' bottom.
 Proof.
   elim bottom using (@EqualitySquare_rect A). intro o.
   intros e f g h m0 m1 m2 m3. elim m0 using eq_dom_rect. elim m1 using eq_dom_rect.
@@ -233,7 +233,7 @@ Definition fill_left {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqualitySquare p'' p p3 p0'')
   (s_back : EqualitySquare p1'' p1 p5 p2'')
   : ∑ s_left : EqualitySquare p p' p0' p1, EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_i (EqGrpd A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_right). Defined.
+Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_i (EqualityGroupoid A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqualityGroupoid A) s_front s_back s_top s_bottom) s_right). Defined.
 
 Definition left_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -243,7 +243,7 @@ Definition left_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqualitySquare p'' p' p3' p1''} {s_bottom : EqualitySquare p0'' p0' p4' p2''}
   {s_front : EqualitySquare p'' p p3 p0''} {s_back : EqualitySquare p1'' p1 p5 p2''} :
   ((fill_left s_right s_top s_bottom s_front s_back).1 = s_left) ≃ EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_i (EqGrpd A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_left s_right). Defined.
+Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_i (EqualityGroupoid A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqualityGroupoid A) s_front s_back s_top s_bottom) s_left s_right). Defined.
 
 Definition fill_right {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -256,7 +256,7 @@ Definition fill_right {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqualitySquare p'' p p3 p0'')
   (s_back : EqualitySquare p1'' p1 p5 p2'')
   : ∑ s_right : EqualitySquare p3 p3' p4' p5, EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_i (EqGrpd A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_left). Defined.
+Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_i (EqualityGroupoid A) s_front s_back s_top s_bottom) (CubeBoundary.cube_i (EqualityGroupoid A) s_front s_back s_top s_bottom) s_left). Defined.
 
 Definition right_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -266,7 +266,7 @@ Definition right_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqualitySquare p'' p' p3' p1''} {s_bottom : EqualitySquare p0'' p0' p4' p2''}
   {s_front : EqualitySquare p'' p p3 p0''} {s_back : EqualitySquare p1'' p1 p5 p2''} :
   ((fill_right s_left s_top s_bottom s_front s_back).1 = s_right) ≃ EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact ((CubeBoundary.cube_i (EqGrpd A) s_front s_back s_top s_bottom) s_left s_right). Defined.
+Proof. exact ((CubeBoundary.cube_i (EqualityGroupoid A) s_front s_back s_top s_bottom) s_left s_right). Defined.
 
 Definition fill_top {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -279,7 +279,7 @@ Definition fill_top {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqualitySquare p'' p p3 p0'')
   (s_back : EqualitySquare p1'' p1 p5 p2'')
   : ∑ s_top : EqualitySquare p'' p' p3' p1'', EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_j (EqGrpd A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_bottom). Defined.
+Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_j (EqualityGroupoid A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqualityGroupoid A) s_front s_back s_left s_right) s_bottom). Defined.
 
 Definition top_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -289,7 +289,7 @@ Definition top_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqualitySquare p'' p' p3' p1''} {s_bottom : EqualitySquare p0'' p0' p4' p2''}
   {s_front : EqualitySquare p'' p p3 p0''} {s_back : EqualitySquare p1'' p1 p5 p2''} :
   ((fill_top s_left s_right s_bottom s_front s_back).1 = s_top) ≃ EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_j (EqGrpd A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_top s_bottom). Defined.
+Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_j (EqualityGroupoid A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqualityGroupoid A) s_front s_back s_left s_right) s_top s_bottom). Defined.
 
 Definition fill_bottom {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -302,7 +302,7 @@ Definition fill_bottom {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_front : EqualitySquare p'' p p3 p0'')
   (s_back : EqualitySquare p1'' p1 p5 p2'')
   : ∑ s_bottom : EqualitySquare p0'' p0' p4' p2'', EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_j (EqGrpd A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_top). Defined.
+Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_j (EqualityGroupoid A) s_front s_back s_left s_right) (CubeBoundary.cube_j (EqualityGroupoid A) s_front s_back s_left s_right) s_top). Defined.
 
 Definition bottom_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -312,7 +312,7 @@ Definition bottom_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqualitySquare p'' p' p3' p1''} {s_bottom : EqualitySquare p0'' p0' p4' p2''}
   {s_front : EqualitySquare p'' p p3 p0''} {s_back : EqualitySquare p1'' p1 p5 p2''} :
   ((fill_bottom s_left s_right s_top s_front s_back).1 = s_bottom) ≃ EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact ((CubeBoundary.cube_j (EqGrpd A) s_front s_back s_left s_right) s_top s_bottom). Defined.
+Proof. exact ((CubeBoundary.cube_j (EqualityGroupoid A) s_front s_back s_left s_right) s_top s_bottom). Defined.
 
 Definition fill_front {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -325,7 +325,7 @@ Definition fill_front {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_bottom : EqualitySquare p0'' p0' p4' p2'')
   (s_back : EqualitySquare p1'' p1 p5 p2'')
   : ∑ s_front : EqualitySquare p'' p p3 p0'', EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_k (EqGrpd A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_back). Defined.
+Proof. exact (CubeBoundary.fill_near (CubeBoundary.along_k (EqualityGroupoid A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqualityGroupoid A) s_top s_bottom s_left s_right) s_back). Defined.
 
 Definition front_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -335,7 +335,7 @@ Definition front_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqualitySquare p'' p' p3' p1''} {s_bottom : EqualitySquare p0'' p0' p4' p2''}
   {s_front : EqualitySquare p'' p p3 p0''} {s_back : EqualitySquare p1'' p1 p5 p2''} :
   ((fill_front s_left s_right s_top s_bottom s_back).1 = s_front) ≃ EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_k (EqGrpd A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_front s_back). Defined.
+Proof. exact (CubeBoundary.near_coordinate (CubeBoundary.along_k (EqualityGroupoid A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqualityGroupoid A) s_top s_bottom s_left s_right) s_front s_back). Defined.
 
 Definition fill_back {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -348,7 +348,7 @@ Definition fill_back {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   (s_bottom : EqualitySquare p0'' p0' p4' p2'')
   (s_front : EqualitySquare p'' p p3 p0'')
   : ∑ s_back : EqualitySquare p1'' p1 p5 p2'', EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_k (EqGrpd A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_front). Defined.
+Proof. exact (CubeBoundary.fill_far (CubeBoundary.along_k (EqualityGroupoid A) s_top s_bottom s_left s_right) (CubeBoundary.cube_k (EqualityGroupoid A) s_top s_bottom s_left s_right) s_front). Defined.
 
 Definition back_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {p : a = a0} {p' : a = a1} {p0' : a0 = a2} {p1 : a1 = a2}
@@ -358,7 +358,7 @@ Definition back_coordinate {A} {a a0 a1 a2 a3 a4 a5 a6 : A}
   {s_top : EqualitySquare p'' p' p3' p1''} {s_bottom : EqualitySquare p0'' p0' p4' p2''}
   {s_front : EqualitySquare p'' p p3 p0''} {s_back : EqualitySquare p1'' p1 p5 p2''} :
   ((fill_back s_left s_right s_top s_bottom s_front).1 = s_back) ≃ EqualityCube s_left s_right s_top s_bottom s_front s_back.
-Proof. exact ((CubeBoundary.cube_k (EqGrpd A) s_top s_bottom s_left s_right) s_front s_back). Defined.
+Proof. exact ((CubeBoundary.cube_k (EqualityGroupoid A) s_top s_bottom s_left s_right) s_front s_back). Defined.
 Local Definition central_left {A} {x : A} (s : EqualitySquare (refl x) (refl x) (refl x) (refl x)) :
   (refl_sq=s) ≃ EqualityCube s refl_sq refl_sq refl_sq refl_sq refl_sq :=
   left_coordinate (s_left:=s) (s_right:=refl_sq) (s_top:=refl_sq) (s_bottom:=refl_sq) (s_front:=refl_sq) (s_back:=refl_sq).
@@ -620,7 +620,7 @@ Section Concat.
     exact (change_faces (refl s_left) (refl s_far_right)
       (EqualitySquare.horizontal_comparison s_top s_top_right)⁻¹ (EqualitySquare.horizontal_comparison s_bottom s_bottom_right)⁻¹
       (EqualitySquare.horizontal_comparison s_front s_front_right)⁻¹ (EqualitySquare.horizontal_comparison s_back s_back_right)⁻¹
-      (CubeBoundary.paste_i (EqGrpd A) _ _ _ _ _ _ _ _ coherence cube right_cube)).
+      (CubeBoundary.paste_i (EqualityGroupoid A) _ _ _ _ _ _ _ _ coherence cube right_cube)).
   Defined.
 
   Definition paste_front_back
@@ -641,7 +641,7 @@ Section Concat.
       (EqualitySquare.vertical_comparison s_right s_back_right)⁻¹
       (EqualitySquare.vertical_comparison s_top s_back_top)⁻¹
       (EqualitySquare.vertical_comparison s_bottom s_back_bottom)⁻¹ (refl s_front) (refl s_far_back)
-      (CubeBoundary.paste_k (EqGrpd A) _ _ _ _ _ _ _ _ coherence cube back_cube)).
+      (CubeBoundary.paste_k (EqualityGroupoid A) _ _ _ _ _ _ _ _ coherence cube back_cube)).
   Defined.
 
   Definition paste_top_bottom
@@ -662,7 +662,7 @@ Section Concat.
       (EqualitySquare.horizontal_comparison s_left s_bottom_left)⁻¹ (EqualitySquare.horizontal_comparison s_right s_bottom_right)⁻¹
       (refl s_top) (refl s_far_bottom) (EqualitySquare.vertical_comparison s_front s_bottom_front)⁻¹
       (EqualitySquare.vertical_comparison s_back s_bottom_back)⁻¹
-      (CubeBoundary.paste_j (EqGrpd A) _ _ _ _ _ _ _ _ coherence cube bottom_cube)).
+      (CubeBoundary.paste_j (EqualityGroupoid A) _ _ _ _ _ _ _ _ coherence cube bottom_cube)).
   Defined.
 
 End Concat.
@@ -773,7 +773,7 @@ Definition DependentEqualityCube@{i j k | i <= k, j <= k}
   (t_front : DependentEqualitySquare@{i j k} B s_front q'' q q3 q0'')
   (t_back : DependentEqualitySquare@{i j k} B s_back q1'' q1 q5 q2'') : Type@{j}.
 Proof.
-  exact (@DisplayedCell.cube (equality_category A) (Sig@{k} A B) (@Sig.pr1 A B) (projection_composition@{i j k} B)
+  exact (@DisplayedCell.cube (EqualityCategory A) (Sig@{k} A B) (@Sig.pr1 A B) (projection_composition@{i j k} B)
     (a,b) (a3,b3) (a0,b0) (a4,b4) (a1,b1) (a5,b5) (a2,b2) (a6,b6)
     p'' p0'' p1'' p2'' p p3 p1 p5 p' p3' p0' p4'
     s_front s_back s_top s_bottom s_left s_right
@@ -946,3 +946,13 @@ Section Kan.
 End Kan.
 
 End DependentEqualityCube.
+
+(** Short names for the namespaces, types and ordinary elimination rules. *)
+Module EqCube := EqualityCube.
+Module EqCubeD := DependentEqualityCube.
+Notation EqCube := EqualityCube (only parsing).
+Notation EqCubeD := DependentEqualityCube (only parsing).
+Notation EqCube_rect := EqualityCube_rect (only parsing).
+Notation EqCube_rec := EqualityCube_rec (only parsing).
+Notation EqCube_ind := EqualityCube_ind (only parsing).
+Notation EqCube_sind := EqualityCube_sind (only parsing).

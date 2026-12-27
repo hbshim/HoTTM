@@ -87,31 +87,35 @@ End Branching.
 Module QuiverImports.
 Import HoTTM.Foundation.NaturalNumber.
 Section WithNaturalNumberReopened.
-  Context (D : QuiverM) (P : FreeEqGrpd D → Type)
-          (v : ∏ x : D, P (FreeEqGrpd.obj x))
-          (e : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (v (QuiverM.dom a)) (v (QuiverM.cod a))).
-  Definition interpret (z : FreeEqGrpd D) : P z.
-  Proof. Fail elim z. exact (FreeEqGrpd_rect P v e z). Defined.
+  Context (D : QuiverM) (P : FreeEqualityGroupoid D → Type)
+          (v : ∏ x : D, P (FreeEqualityGroupoid.obj x))
+          (e : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqualityGroupoid.mor a) (v (QuiverM.dom a)) (v (QuiverM.cod a))).
+  Definition interpret (z : FreeEqualityGroupoid D) : P z.
+  Proof. Fail elim z. exact (FreeEqualityGroupoid_rect P v e z). Defined.
 End WithNaturalNumberReopened.
 End QuiverImports.
 
 Module QuiverExamples.
 Definition edge_quiver : QuiverM :=
-  QuiverM.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
-Definition endpoint (b : Two) : FreeEqGrpd edge_quiver := @FreeEqGrpd.obj edge_quiver b.
+  QuiverM.literal
+    {| Obj := Two;
+       Mor := One;
+       dom := (λ _ ↦ Two.zero);
+       cod := (λ _ ↦ Two.one) |}.
+Definition endpoint (b : Two) : FrEqGrpd edge_quiver := @FrEqGrpd.obj edge_quiver b.
 Definition crossing : endpoint Two.zero = endpoint Two.one :=
-  @FreeEqGrpd.mor edge_quiver One.pt.
+  @FrEqGrpd.mor edge_quiver One.pt.
 
 Section Interpret.
   Context (D : QuiverM) (Y : Type) (k : D → Y)
           (w : ∏ a, k (QuiverM.dom a) = k (QuiverM.cod a)).
-  Definition realize := FreeEqGrpd_rec (𝒢 := D) Y k w.
-  Example on_vertices (x : D) : realize (FreeEqGrpd.obj x) = k x := refl _.
-  Example on_edges (a : QuiverM.Mor D) : ap realize (FreeEqGrpd.mor a) = w a :=
-    FreeEqGrpd_comp1 (𝒢 := D) Y k w a.
-  Definition realize_family (P : FreeEqGrpd D → Type) (s : ∏ x : D, P (FreeEqGrpd.obj x))
-    (t : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqGrpd.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
-    (z : FreeEqGrpd D) : P z.
+  Definition realize := FreeEqualityGroupoid_rec (𝒢 := D) Y k w.
+  Example on_vertices (x : D) : realize (FreeEqualityGroupoid.obj x) = k x := refl _.
+  Example on_edges (a : QuiverM.Mor D) : ap realize (FreeEqualityGroupoid.mor a) = w a :=
+    FreeEqualityGroupoid_comp1 (𝒢 := D) Y k w a.
+  Definition realize_family (P : FreeEqualityGroupoid D → Type) (s : ∏ x : D, P (FreeEqualityGroupoid.obj x))
+    (t : ∏ a : QuiverM.Mor D, Sig.lift P (FreeEqualityGroupoid.mor a) (s (QuiverM.dom a)) (s (QuiverM.cod a)))
+    (z : FreeEqualityGroupoid D) : P z.
   Proof. elim z. exact s. exact t. Defined.
 End Interpret.
 End QuiverExamples.
@@ -339,25 +343,42 @@ Section ADependentSquare.
     DependentEqualitySquare.naturality h p.
 End ADependentSquare.
 
+Section EqualityStructures.
+  Context (A B : Type) (f : A → B) (x y : A) (p : x = y).
+  Example forget_inverses : Groupoid.category (EqGrpd A) = EqCat A := refl _.
+  Example forget_composition : Category.quiver (EqCat A) = EqQvr A := refl _.
+  Example equality_action :
+    @QuiverMorphism.map1 (EqQvr A) (EqQvr B) (equality_functor f) x y p = ap f p := refl _.
+End EqualityStructures.
+
 Module OrdinaryMaps.
 Prod Inductive SetObject := pack carrier :> Type; sethood : is_set carrier.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
-  @Category.Build_Category SetObject arrow
-    (λ X ↦ id X) (λ X Y Z g f ↦ (g ∘ f)%_function)
-    (λ _ _ f ↦ refl f) (λ _ _ f ↦ refl f) (λ _ _ _ _ h g f ↦ refl _).
+  Category.literal
+    {| Obj := SetObject;
+       Hom := arrow;
+       identity := (λ X ↦ id X);
+       compose := (λ X Y Z g f ↦ (g ∘ f)%_function);
+       left_unit := (λ _ _ f ↦ refl f);
+       right_unit := (λ _ _ f ↦ refl f);
+       assoc := (λ _ _ _ _ h g f ↦ refl _) |}.
 Section Evaluate.
   Context (T : Type) (t : T).
   Definition power (X : SetObject) : SetObject :=
-    SetObject.pack (T → X) (forall_is_set (λ _ ↦ SetObject.sethood X)).
+    SetObject.literal {| carrier := T → X; sethood := forall_is_set (λ _ ↦ SetObject.sethood X) |}.
   Definition post {X Y : SetObject} (f : arrow X Y) : arrow (power X) (power Y) :=
     λ u ↦ (f ∘ u)%_function.
   Definition powers : Functor sets sets :=
-    @Functor.Build_Functor sets sets power (@post)
-      (λ _ ↦ refl _) (λ _ _ _ _ _ ↦ refl _).
+    @Functor.literal sets sets
+      {| map0 := power;
+         map1 := (@post);
+         preserves_identity := (λ _ ↦ refl _);
+         preserves_composition := (λ _ _ _ _ _ ↦ refl _) |}.
   Definition evaluation : NaturalTransformation powers (Functoriality.identity sets) :=
-    @NaturalTransformation.Build_NaturalTransformation sets sets powers (Functoriality.identity sets)
-      (λ X u ↦ u t) (λ _ _ _ ↦ refl _).
+    @NaturalTransformation.literal sets sets powers (Functoriality.identity sets)
+      {| component := (λ X u ↦ u t);
+         naturality := (λ _ _ _ ↦ refl _) |}.
 End Evaluate.
 End OrdinaryMaps.
 
@@ -419,7 +440,7 @@ Definition extensionality_levels@{i j k h | i <= k, j <= k, k < h} :=
   @funext_equiv@{i j k h}.
 Definition large_target@{h m | h < m} := @Interval_rec@{h m m}.
 Definition small_target@{h m | m < h} := @Interval_rec@{h m h}.
-Fail Definition oversized_edge@{v e | v < e} := @FreeEqGrpd@{v e v}.
+Fail Definition oversized_edge@{v e | v < e} := @FreeEqualityGroupoid@{v e v}.
 Prod Inductive Marked@{u |} (A : Type@{u}) := at_point : A.
 Definition marked_level@{u |} (A : Type@{u}) : Type@{u} := Marked@{u} A.
 
@@ -458,12 +479,18 @@ Defined.
 Definition equal_classes (x y : Q) : HProp := HProp.literal {| carrier := x = y; witness := quotient_is_set same x y |}.
 Definition zero_class := class_of Nat.zero.
 Definition residues : Monoid Q :=
-  Monoid.make Q (quotient_is_set same) zero_class plus
-    (quotient_ind_prop (λ x ↦ equal_classes (plus zero_class x) x) (λ n ↦ refl (class_of n)))
-    (quotient_ind_prop (λ x ↦ equal_classes (plus x zero_class) x)
-      (λ n ↦ ap class_of (add_zero n)))
-    (quotient_ind_prop3 (λ x y z ↦ equal_classes (plus (plus x y) z) (plus x (plus y z)))
-      (λ n m k ↦ ap class_of (add_assoc n m k))).
+  @Monoid.literal Q
+    {| carrier_set := quotient_is_set same;
+       zero := zero_class;
+       op := plus;
+       left_unit :=
+         quotient_ind_prop (λ x ↦ equal_classes (plus zero_class x) x) (λ n ↦ refl (class_of n));
+       right_unit :=
+         quotient_ind_prop (λ x ↦ equal_classes (plus x zero_class) x)
+           (λ n ↦ ap class_of (add_zero n));
+       assoc :=
+         quotient_ind_prop3 (λ x y z ↦ equal_classes (plus (plus x y) z) (plus x (plus y z)))
+           (λ n m k ↦ ap class_of (add_assoc n m k)) |}.
 
 Example adding_odd_twice : Monoid.op residues (class_of one) (class_of three) = zero_class :=
   @Quotient.cocone ℕ same (nat_add one three) Nat.zero (refl Two.zero).
@@ -661,6 +688,10 @@ Check @quotient_map_compose.
 Check @EqualitySquare.boundary_transpose.
 Check @EqualityCube.fill_front.
 Check @DependentEqualityCube.
+Check @EqSq.transpose.
+Check @EqSqD.constant.
+Check @EqCube.fill_left.
+Check @EqCubeD.constant.
 Print Assumptions ModTwo.bit_set.
 Print Assumptions ResidueAlgebra.classification.
 Print Assumptions PushoutMaps.mapping_out.

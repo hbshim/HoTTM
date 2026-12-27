@@ -93,7 +93,7 @@ Module Sig.
     Definition realize_inv {A : Type} (B : A → Type) {a b : A}
       {p : a = b} {x : B a} {y : B b} (d : lift B p x y) :
       @ProjectionLift.realize A B (b,y) (a,x) p⁻¹ (lift_inv d) =
-      @Lift.inverse (EqGrpd (Sig A B)) (EqGrpd A) (equality_functor (@pr1 A B))
+      @Lift.inverse (EqualityGroupoid (Sig A B)) (EqualityGroupoid A) (equality_functor (@pr1 A B))
         (a,x) (b,y) p (@ProjectionLift.realize A B (a,x) (b,y) p d).
     Proof.
       revert x y d. destruct p as [a]. intros x y d. change (x = y) in d.
@@ -280,3 +280,82 @@ Proof. elim p using eq_rect. intro x. simpl. refl (refl (f x)). Defined.
 Definition apd_const_inv {A B: Type} {f: A → B} {a b: A} {p: a = b} :
   Sig.lift_const_inv (apd f p) = ap f p.
 Proof. elim p using eq_rect. intro x. simpl. refl (refl (f x)). Defined.
+
+(** * Composition over equality and over a coherent functor *)
+
+Definition projection_composition@{i j k | i <= k, j <= k} {A : Type@{i}} (B : A → Type@{j}) :
+  @DisplayedComposition@{k k k j k} (EqualityCategory A) (Sig@{k} A B) (@Sig.pr1 A B).
+Proof.
+  refine '(@DisplayedComposition.Build_DisplayedComposition@{k k k j k} (EqualityCategory A) (Sig@{k} A B) (@Sig.pr1 A B)
+    (λ a b p ↦ ProjectionLift.coordinate_type@{i j k j} B p a.2 b.2)
+    (λ a b c g f v u ↦ Sig.lift_concat@{k k} u v) _).
+  intros [a x] [b y] [c z] [d t] h g f. cbn in f,g,h.
+  revert x y z t g h. destruct f as [a]. intros x y z t g. revert x y z t.
+  destruct g as [a]. intros x y z t h. revert x y z t. destruct h as [a].
+  intros x y z t w v u. exact (Eq.assoc u v w).
+Defined.
+
+Module LiftLaw.
+Section Functor.
+  Context {C D : Category} (F : Functor C D) (coh : FunctorCoherence F).
+  Local Notation M := (QuiverMorphism.map1 F).
+  Local Notation V := (QuiverMorphism.map0 F).
+  Local Notation K := (QuiverH.Hom D).
+  Definition left_unit {a b : C} {f : K (V a) (V b)} (u : @Lift.arrow C D F a b f) :
+    Sig.lift (@Lift.arrow C D F a b) (Category.left_unit D f) (Lift.compose F (Lift.identity F b) u) u.
+  Proof.
+    destruct u as [q p]. elim p using eq_dom_rect.
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 C D F a b) _ _ _)).
+    refine '(Sig.pair (Category.left_unit C q) _).
+    cbn [Fiber.eq Fiber.point Lift.identity Lift.compose].
+    exact ((Eq.counit _)⁻¹ · @FunctorCoherence.left_unit C D F coh a b q ·
+      ap (λ t ↦ t · Category.left_unit D (M q)) (Eq.counit _)).
+  Defined.
+  Definition right_unit {a b : C} {f : K (V a) (V b)} (u : @Lift.arrow C D F a b f) :
+    Sig.lift (@Lift.arrow C D F a b) (Category.right_unit D f) (Lift.compose F u (Lift.identity F a)) u.
+  Proof.
+    destruct u as [q p]. elim p using eq_dom_rect.
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 C D F a b) _ _ _)).
+    refine '(Sig.pair (Category.right_unit C q) _).
+    cbn [Fiber.eq Fiber.point Lift.identity Lift.compose].
+    exact ((Eq.counit _)⁻¹ · @FunctorCoherence.right_unit C D F coh a b q ·
+      ap (λ t ↦ t · Category.right_unit D (M q))
+        (ap (λ t ↦ t · ap (Category.compose D (M q)) (Functor.preserves_identity F a)) (Eq.counit _))).
+  Defined.
+  Local Definition units {T : Type} {x y : T} (p : x = y) :
+    p · refl y · refl y = p := (Eq.counit _)⁻¹ · (Eq.counit p)⁻¹.
+
+  Definition assoc {a b c d : C} {f : K (V a) (V b)} {g : K (V b) (V c)} {h : K (V c) (V d)}
+    (w : @Lift.arrow C D F c d h) (v : @Lift.arrow C D F b c g) (u : @Lift.arrow C D F a b f) :
+    Sig.lift (@Lift.arrow C D F a d) (Category.assoc D h g f)
+      (Lift.compose F (Lift.compose F w v) u) (Lift.compose F w (Lift.compose F v u)).
+  Proof.
+    destruct u as [f' p]. destruct v as [g' q]. destruct w as [h' r].
+    elim p using eq_dom_rect. elim q using eq_dom_rect. elim r using eq_dom_rect.
+    apply (QuasiInvertibleMap.inverse (FiberSquare.over (@QuiverMorphism.map1 C D F a d) _ _ _)).
+    refine '(Sig.pair (Category.assoc C h' g' f') _).
+    cbn [Fiber.eq Fiber.point Lift.compose].
+    pose (rcomp := Functor.preserves_composition F h' (Category.compose C g' f')).
+    pose (l := Functor.preserves_composition F (Category.compose C h' g') f').
+    pose (pre := λ m : K (V b) (V d) ↦ Category.compose D m (M f')).
+    pose (post := Category.compose D (M h') (x:=V a)).
+    pose (α := ap (@QuiverMorphism.map1 C D F a d) (Category.assoc C h' g' f')).
+    pose (β := Category.assoc D (M h') (M g') (M f')).
+    refine '(ap (Eq.concat α) (horizontal_eq_composition (Eq.counit rcomp)⁻¹
+      (ap (ap post) (units (Functor.preserves_composition F g' f')))) · Eq.assoc α rcomp _ ·
+      (@FunctorCoherence.assoc C D F coh a b c d h' g' f')⁻¹ · _).
+    exact (ap (λ t ↦ t · β)
+      (ap (Eq.concat l) (ap (ap pre) (units (Functor.preserves_composition F h' g'))⁻¹) · Eq.counit _)).
+  Defined.
+End Functor.
+End LiftLaw.
+
+Definition lift_composition {E G : Category} (F : Functor E G) (coh : FunctorCoherence F) :
+  @DisplayedComposition G E (QuiverMorphism.map0 F).
+Proof.
+  refine '(@DisplayedComposition.literal G E (QuiverMorphism.map0 F)
+    {| hom := (λ a b p ↦ @Lift.arrow E G F a b p);
+       compose := (λ a b c g f v u ↦ Lift.compose F v u);
+       assoc := _ |}).
+  intros a b c d h g f w v u. exact (LiftLaw.assoc F coh w v u).
+Defined.

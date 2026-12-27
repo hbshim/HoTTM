@@ -14,8 +14,9 @@ SHAPES = {
     "Coequalizer": (["incl"], ["cocone"]),
     "Pushout": (["inl", "inr"], ["cocone"]),
 }
-MOR = "FreeEqGrpd.mor"
-BETA = "FreeEqGrpd_compt1"
+PRIMITIVE = "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid."
+MOR = "FreeEqualityGroupoid.mor"
+BETA = "FreeEqualityGroupoid_compt1"
 UNIVALENCE = {"ua", "ua_unit", "ua_counit", "ua_right_coherence"}
 
 def loadpath():
@@ -38,7 +39,7 @@ def check_kernel(evidence):
     axioms = {line.strip() for line in axiom_lines if line.strip()}
     expected = {"HoTTM.Foundation.Equivalence." + name for name in UNIVALENCE}
     expected.add("HoTTM.Foundation.Logic.lem")
-    expected.update("HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd." + name for name in ("mor", BETA))
+    expected.update(PRIMITIVE + name for name in ("mor", BETA))
     trust = ("Set is predicative", "Rewrite rules are not allowed",
              "Constants/Inductives relying on type-in-type: <none>",
              "Constants/Inductives relying on unsafe (co)fixpoints: <none>",
@@ -247,7 +248,7 @@ def inspect(directory, evidence):
                  "Quotient.rect2", "quotient_factor_embedding", "quotient_map_compose", "quotient_eq_equiv",
                  "rel_comp", "corestrict_surjective", "quotient_surjective"]
     math = dict.fromkeys(closed, frozenset())
-    for carrier in ("FreeEqGrpd", "FreeEqGrpdRel"):
+    for carrier in ("FreeEqualityGroupoid", "FreeEqualityGroupoidRel"):
         math[carrier] = set()
         math[carrier + ".obj"] = set()
         math[carrier + ".mor"] = {MOR}
@@ -257,6 +258,8 @@ def inspect(directory, evidence):
         for suffix in ("_compt1", "_comp1"):
             math[carrier + suffix] = {MOR, BETA}
     math[BETA] = {BETA}
+    math["FrEqGrpd.obj"] = set()
+    math["FrEqGrpd.mor"] = {MOR}
     math["PropTrunc_rect"] = {MOR}
     math.update(dict.fromkeys(reflected, frozenset({"ua", "ua_counit", MOR})))
     # Importing classical logic leaves the constructive direction and the
@@ -276,9 +279,9 @@ def inspect(directory, evidence):
     # The two eliminators agree by conversion on a relation carrier. Inspect
     # the constants in the completed proofs to verify presentation selection.
     tactic_rules = {
-        "FreeEqGrpd_rect": ("quiver_elim", "quiver_using"),
-        "FreeEqGrpdRel_rect": ("relation_elim", "relation_using", "relation_local",
-                               "relation_abbreviation", "set_motive", "prop_motive"),
+        "FreeEqualityGroupoid_rect": ("quiver_elim", "quiver_using"),
+        "FreeEqualityGroupoidRel_rect": ("relation_elim", "relation_using", "relation_local",
+                                         "relation_abbreviation", "set_motive", "prop_motive"),
     }
     for proofs in tactic_rules.values():
         for proof in proofs:
@@ -311,8 +314,9 @@ def inspect(directory, evidence):
         return without_locations(read(label + "-preview"))
     if public_preview("first") != public_preview("second"):
         raise ValueError("Singleton signature previews differ")
-    for reference in ("hit__quiver", "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd",
-                      "HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd_compt1",
+    carrier = PRIMITIVE + "FreeEqualityGroupoid"
+    for reference in ("Realization: " + carrier + "\n", "@" + carrier + "@{hit__h hit__h hit__h} hit__quiver",
+                      PRIMITIVE + "obj", PRIMITIVE + "mor", carrier + "_rect", PRIMITIVE + BETA,
                       "HoTTM.Foundation.DependentEquality.Sig.lift",
                       "HoTTM.Foundation.Equality.transportconst", "HoTTM.Foundation.DependentEquality.lower_beta"):
         if reference not in public_preview("first"):

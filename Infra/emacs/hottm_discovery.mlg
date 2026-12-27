@@ -45,6 +45,63 @@ let focused = function
   | Some p -> Declare.Proof.get_current_context p
   | None -> let env = Global.env () in Evd.from_env env, env
 
+(* Search visits the definitions but omits their parsing-only spellings.
+   Honor restricted imports, local notations and proof variables. *)
+let equality_alias env avoid r full =
+  let spelling = match full with
+    | "HoTTM.Foundation.EqualityAlgebra.EqualityQuiver" -> Some "EqQvr"
+    | "HoTTM.Foundation.EqualityAlgebra.EqualityCategory" -> Some "EqCat"
+    | "HoTTM.Foundation.EqualityAlgebra.EqualityGroupoid" -> Some "EqGrpd"
+    | "HoTTM.Foundation.EqualitySquare.EqualitySquare" -> Some "EqSq"
+    | "HoTTM.Foundation.EqualitySquare.DependentEqualitySquare" -> Some "EqSqD"
+    | "HoTTM.Foundation.EqualitySquare.EqualitySquare_rect" -> Some "EqSq_rect"
+    | "HoTTM.Foundation.EqualitySquare.EqualitySquare_rec" -> Some "EqSq_rec"
+    | "HoTTM.Foundation.EqualitySquare.EqualitySquare_ind" -> Some "EqSq_ind"
+    | "HoTTM.Foundation.EqualitySquare.EqualitySquare_sind" -> Some "EqSq_sind"
+    | "HoTTM.Foundation.EqualityCube.EqualityCube" -> Some "EqCube"
+    | "HoTTM.Foundation.EqualityCube.DependentEqualityCube" -> Some "EqCubeD"
+    | "HoTTM.Foundation.EqualityCube.EqualityCube_rect" -> Some "EqCube_rect"
+    | "HoTTM.Foundation.EqualityCube.EqualityCube_rec" -> Some "EqCube_rec"
+    | "HoTTM.Foundation.EqualityCube.EqualityCube_ind" -> Some "EqCube_ind"
+    | "HoTTM.Foundation.EqualityCube.EqualityCube_sind" -> Some "EqCube_sind"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid" -> Some "FrEqGrpd"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_rect" -> Some "FrEqGrpd_rect"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_compt0" -> Some "FrEqGrpd_compt0"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_compt1" -> Some "FrEqGrpd_compt1"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_rec" -> Some "FrEqGrpd_rec"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_comp0" -> Some "FrEqGrpd_comp0"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid_comp1" -> Some "FrEqGrpd_comp1"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel" -> Some "FrEqGrpdRel"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_rect" -> Some "FrEqGrpdRel_rect"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_compt0" -> Some "FrEqGrpdRel_compt0"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_compt1" -> Some "FrEqGrpdRel_compt1"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_rec" -> Some "FrEqGrpdRel_rec"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_comp0" -> Some "FrEqGrpdRel_comp0"
+    | "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoidRel.FreeEqualityGroupoidRel_comp1" -> Some "FrEqGrpdRel_comp1"
+    | "HoTTM.Foundation.PointwiseEquality.PointwiseEquality.pointwise_equality" -> Some "pt_eq"
+    | _ -> None in
+  Option.bind spelling (fun word ->
+    let id = Id.of_string word in
+    if Id.Set.mem id avoid then None else
+    try
+      let binding = Nametab.locate_extended (Libnames.qualid_of_ident id) in
+      match Smartlocate.global_of_extended_global binding with
+      | Some target when Environ.QGlobRef.equal env r target -> Some word
+      | _ -> None
+    with Not_found -> None)
+
+(* Keep the spelling offered by a module alias, but use the defining
+   declaration for signatures, source navigation and verification. *)
+let source_path env r full =
+  if not (List.exists (fun prefix -> String.starts_with ~prefix full)
+      ["HoTTM.Foundation.EqualitySquare."; "HoTTM.Foundation.EqualityCube."])
+  then full else
+  try
+    let path = Nametab.path_of_global (GlobRef.canonize r) in
+    let target = Nametab.locate (Libnames.qualid_of_path path) in
+    if Environ.QGlobRef.equal env r target then Libnames.string_of_path path else full
+  with Not_found -> full
+
 let inventory ~types env sigma =
   let avoid = Environ.ids_of_named_context_val (Environ.named_context_val env) in
   let rows = ref [] in
@@ -54,12 +111,16 @@ let inventory ~types env sigma =
         | GlobRef.VarRef id -> Id.to_string id, ""
         | _ -> Libnames.string_of_qualid (Nametab.shortest_qualid_of_global avoid r),
                Libnames.string_of_path (Nametab.path_of_global r) in
-      let row = [short; full; category e r k] in
-      let row = if not types then row else
+      let full = source_path env r full in
+      let details = [full; category e r k] in
+      let details = if not types then details else
         let text = try plain (Printer.pr_ltype_env e ev typ)
           with e when CErrors.noncritical e -> "" in
-        row @ [text] in
-      rows := row :: !rows
+        details @ [text] in
+      let add word = rows := (word :: details) :: !rows in
+      add short;
+      if full <> "" && full = Libnames.string_of_path (Nametab.path_of_global r) then
+        Option.iter add (equality_alias env avoid r full)
     with Not_found -> ());
   List.rev !rows
 

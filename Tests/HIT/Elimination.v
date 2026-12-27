@@ -1,38 +1,42 @@
-From HoTTM.Foundation Require Import FreeEqGrpd.
+From HoTTM.Foundation Require Import FreeEqualityGroupoid.
+
+(* Both module names keep the constructors qualified. *)
+Fail Check obj.
+Fail Check mor.
 
 Section Incidence.
   Universes o a h m.
   Constraint o <= h, a <= h.
   Context (D : QuiverM@{o a}).
-  Local Notation G := (FreeEqGrpd@{o a h} D).
-  Local Notation i := (@FreeEqGrpd.obj@{o a h} D).
-  Fail Definition strict_motive (S : G → SProp) := @FreeEqGrpd_rect D S.
+  Local Notation G := (FreeEqualityGroupoid@{o a h} D).
+  Local Notation i := (@FreeEqualityGroupoid.obj@{o a h} D).
+  Fail Definition strict_motive (S : G → SProp) := @FreeEqualityGroupoid_rect D S.
   Context (P : G → Type@{m}) (f : ∏ x, P (i x))
-    (d : ∏ a, transport P (FreeEqGrpd.mor a) (f (QuiverM.dom a)) = f (QuiverM.cod a)).
+    (d : ∏ a, transport P (FreeEqualityGroupoid.mor a) (f (QuiverM.dom a)) = f (QuiverM.cod a)).
 
-  Definition quiver_elim (g : G) : P g.
+  Definition quiver_elim (g : FrEqGrpd@{o a h} D) : P g.
   Proof. elim g. exact f. exact d. Defined.
   Definition quiver_using (g : G) : P g.
-  Proof. elim g using FreeEqGrpd_rect. exact f. exact d. Defined.
-  Example quiver_methods : quiver_elim = FreeEqGrpd_rect P f d := refl _.
+  Proof. elim g using FreeEqualityGroupoid_rect. exact f. exact d. Defined.
+  Example quiver_methods : quiver_elim = FreeEqualityGroupoid_rect P f d := refl _.
   Example quiver_explicit : quiver_using = quiver_elim := refl _.
   Example quiver_point x : quiver_elim (i x) = f x := refl _.
-  Example quiver_point_rule x : FreeEqGrpd_compt0 P f d x = refl (f x) := refl _.
-  Example quiver_path a : apd quiver_elim (FreeEqGrpd.mor a) = d a := FreeEqGrpd_compt1 P f d a.
-  Fail Definition quiver_path_by_conversion a : apd quiver_elim (FreeEqGrpd.mor a) = d a := refl _.
+  Example quiver_point_rule x : FreeEqualityGroupoid_compt0 P f d x = refl (f x) := refl _.
+  Example quiver_path a : apd quiver_elim (FreeEqualityGroupoid.mor a) = d a := FreeEqualityGroupoid_compt1 P f d a.
+  Fail Definition quiver_path_by_conversion a : apd quiver_elim (FreeEqualityGroupoid.mor a) = d a := refl _.
 
   Context (B : Type@{m}) (k : D → B) (w : ∏ a, k (QuiverM.dom a) = k (QuiverM.cod a)).
-  Local Notation extend := (FreeEqGrpd_rec (𝒢:=D) B k w).
+  Local Notation extend := (FreeEqualityGroupoid_rec (𝒢:=D) B k w).
   Example quiver_rec_point x : extend (i x) = k x := refl _.
-  Example quiver_rec_point_rule x : FreeEqGrpd_comp0 (𝒢:=D) B k w x = refl (k x) := refl _.
-  Example quiver_rec_path a : ap extend (FreeEqGrpd.mor a) = w a := FreeEqGrpd_comp1 (𝒢:=D) B k w a.
-  Fail Definition quiver_rec_path_by_conversion a : ap extend (FreeEqGrpd.mor a) = w a := refl _.
+  Example quiver_rec_point_rule x : FreeEqualityGroupoid_comp0 (𝒢:=D) B k w x = refl (k x) := refl _.
+  Example quiver_rec_path a : ap extend (FreeEqualityGroupoid.mor a) = w a := FreeEqualityGroupoid_comp1 (𝒢:=D) B k w a.
+  Fail Definition quiver_rec_path_by_conversion a : ap extend (FreeEqualityGroupoid.mor a) = w a := refl _.
 
   Goal ∏ g : G, P g.
   Proof.
     intro g. Fail destruct g.
     Fail Std.elim false (constr:(g), Std.NoBindings) None.
-    elim g using (FreeEqGrpd_rect P f). exact d.
+    elim g using (FreeEqualityGroupoid_rect P f). exact d.
   Defined.
 End Incidence.
 
@@ -41,39 +45,39 @@ Section Witnesses.
   Constraint o <= h, a <= h.
   Context (A : Type@{o}) (R : EndoRelation@{o a} A).
   Local Notation W := (EndoRelatedPair@{h h} R).
-  Local Notation G := (FreeEqGrpdRel@{h o a} A R).
-  Local Notation i := (@FreeEqGrpdRel.obj@{h o a} A R).
-  Local Notation line := (@FreeEqGrpdRel.mor@{h o a} A R).
+  Local Notation G := (FreeEqualityGroupoidRel@{h o a} A R).
+  Local Notation i := (@FreeEqualityGroupoidRel.obj@{h o a} A R).
+  Local Notation line := (@FreeEqualityGroupoidRel.mor@{h o a} A R).
   (* The object coercion over the variable A is local to its defining section. *)
   Fail Definition coerce_arbitrary (x : A) : G := x.
-  Definition inferred (w : W) : i (EndoRelatedPair.dom w) = i (EndoRelatedPair.cod w) :> G := FreeEqGrpdRel.mor w.
+  Definition inferred (w : W) : i (EndoRelatedPair.dom w) = i (EndoRelatedPair.cod w) :> G := FreeEqualityGroupoidRel.mor w.
   Context (P : G → Type@{m}) (f : ∏ x, P (i x))
     (d : ∏ w : W, transport P (line w) (f (EndoRelatedPair.dom w)) = f (EndoRelatedPair.cod w)).
 
   Definition relation_elim (g : G) : P g.
   Proof. elim g. exact f. exact d. Defined.
   Definition relation_using (g : G) : P g.
-  Proof. elim g using FreeEqGrpdRel_rect. exact f. exact d. Defined.
+  Proof. elim g using FreeEqualityGroupoidRel_rect. exact f. exact d. Defined.
   Let LocalCarrier := G.
   Definition relation_local (g : LocalCarrier) : P g.
   Proof. elim g. exact f. exact d. Defined.
   Definition TransparentCarrier := G.
   Definition relation_abbreviation (g : TransparentCarrier) : P g.
-  Proof. elim g using FreeEqGrpdRel_rect. exact f. exact d. Defined.
-  Example relation_methods : relation_elim = FreeEqGrpdRel_rect P f d := refl _.
+  Proof. elim g using FreeEqualityGroupoidRel_rect. exact f. exact d. Defined.
+  Example relation_methods : relation_elim = FreeEqualityGroupoidRel_rect P f d := refl _.
   Example relation_explicit : relation_using = relation_elim := refl _.
   Example relation_point x : relation_elim (i x) = f x := refl _.
-  Example relation_point_rule x : FreeEqGrpdRel_compt0 P f d x = refl (f x) := refl _.
-  Example relation_path w : apd relation_elim (line w) = d w := FreeEqGrpdRel_compt1 P f d w.
+  Example relation_point_rule x : FreeEqualityGroupoidRel_compt0 P f d x = refl (f x) := refl _.
+  Example relation_path w : apd relation_elim (line w) = d w := FreeEqualityGroupoidRel_compt1 P f d w.
   Fail Definition relation_path_by_conversion w : apd relation_elim (line w) = d w := refl _.
 
   Context (B : Type@{m}) (k : A → B) (c : ∏ w : W, k (EndoRelatedPair.dom w) = k (EndoRelatedPair.cod w)).
-  Local Notation extend := (@FreeEqGrpdRel_rec A R B k c).
+  Local Notation extend := (@FreeEqualityGroupoidRel_rec A R B k c).
   Example relation_rec_point x : extend (i x) = k x := refl _.
-  Example relation_rec_point_rule x : @FreeEqGrpdRel_comp0 A R B k c x = refl (k x) := refl _.
-  Example relation_rec_path w : ap extend (line w) = c w := FreeEqGrpdRel_comp1 B k c w.
+  Example relation_rec_point_rule x : @FreeEqualityGroupoidRel_comp0 A R B k c x = refl (k x) := refl _.
+  Example relation_rec_path w : ap extend (line w) = c w := FreeEqualityGroupoidRel_comp1 B k c w.
   Fail Definition relation_rec_path_by_conversion w : ap extend (line w) = c w := refl _.
-  Fail Definition match_on_relation (g : G) : A := match g with FreeEqGrpd.obj x => x end.
+  Fail Definition match_on_relation (g : G) : A := match g with FreeEqualityGroupoid.obj x => x end.
 
   Context (Q : G → Set) (q : ∏ x, Q (i x))
     (u : ∏ w : W, transport Q (line w) (q (EndoRelatedPair.dom w)) = q (EndoRelatedPair.cod w)).

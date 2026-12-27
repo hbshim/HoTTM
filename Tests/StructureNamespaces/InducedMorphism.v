@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Import Homotopy.
+From HoTTM.Foundation Require Import PointwiseEquality.
 
 (* Keep this conversion check independent of the ongoing quiver development.
    In particular, the type of u alone cannot determine the source quiver. *)

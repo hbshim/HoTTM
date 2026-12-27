@@ -19,7 +19,7 @@ Section MathematicalNames.
 End MathematicalNames.
 Fail Check Equivalence.eqvInv.
 Fail Check Logic.hProp.type.
-Fail Check Homotopy.islinv.
+Fail Check PointwiseEquality.islinv.
 
 Module Fresh.
   Prod Inductive Reflexive_Relation := make

@@ -59,10 +59,10 @@ End SuspensionRules.
 Section GraphRules.
   Context (A : Type) (R : A → A → Type) (C : Type) (c : A → C)
     (h : ∏ r : EndoRelatedPair R, c (EndoRelatedPair.dom r) = c (EndoRelatedPair.cod r)).
-  Definition obj_computes (a : A) : @FreeEqGrpdRel_rec A R C c h (FreeEqGrpdRel.obj a) = c a := refl (c a).
+  Definition obj_computes (a : A) : @FreeEqualityGroupoidRel_rec A R C c h (FreeEqualityGroupoidRel.obj a) = c a := refl (c a).
   Definition mor_computes (r : EndoRelatedPair R) :
-    ap (@FreeEqGrpdRel_rec A R C c h) (FreeEqGrpdRel.mor r) = h r :=
-    FreeEqGrpdRel_comp1 C c h r.
+    ap (@FreeEqualityGroupoidRel_rec A R C c h) (FreeEqualityGroupoidRel.mor r) = h r :=
+    FreeEqualityGroupoidRel_comp1 C c h r.
 End GraphRules.
 
 Section CoequalizerRules.

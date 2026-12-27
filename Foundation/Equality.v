@@ -9,7 +9,7 @@ Export HoTTM.Infra.Tactics.eq_elim.EqualityElimination.
 
 Declare Scope eq_scope.
 Delimit Scope eq_scope with eq.
-Open Scope eq_scope.
+Local Open Scope eq_scope.
 
 Section Identity.
   (* Let the generated Set eliminator specialize eq_rect at Set. *)
@@ -23,8 +23,8 @@ Register eq   as trocq.paths.
 Register refl as trocq.idpath.
 Bind Scope eq_scope with eq.
 
-Notation "a '=' b :> A" := (@eq A a b).
-Notation "a '=' b" := (eq a b).
+Notation "a '=' b :> A" := (@eq A a b) : type_scope.
+Notation "a '=' b" := (eq a b) : type_scope.
 
 Notation eq_unbased_rect := eq_rect (only parsing).
 
@@ -350,4 +350,4 @@ Proof. revert C. destruct p. exact (λ C h ↦ h). Defined.
 
 (* End EqIndEquiv. *)
 
-Close Scope eq_scope.
+Local Close Scope eq_scope.

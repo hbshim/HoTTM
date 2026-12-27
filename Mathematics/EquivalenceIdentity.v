@@ -4,7 +4,7 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export DependentSums.
 
-Definition homotopy_induction {A : Type} {B : A → Type} (f : ∏ x, B x)
+Definition pt_eq_induction {A : Type} {B : A → Type} (f : ∏ x, B x)
   (P : ∏ g : ∏ x, B x, (f ∼ g) → Type) (d : P f (λ x ↦ refl (f x)))
   (g : ∏ x, B x) (h : f ∼ g) : P g h :=
   transport (P g) (happly_funext f h)
@@ -18,7 +18,7 @@ Proof.
       : is_equiv (id A)).
   refine '(base, _).
   intros [g eps [eta coh]]. revert eps coh. revert g eta.
-  refine '(homotopy_induction (id A) (λ g eta ↦ ∏ (eps : g ∼ id A)
+  refine '(pt_eq_induction (id A) (λ g eta ↦ ∏ (eps : g ∼ id A)
     (coh : ∏ x, ap (id A) (eta x) = (eps x)⁻¹%_eq),
     base = @Build_HalfAdjointEquivalence A A (id A) g eps
       (@Build_RightCoherence A A (id A) g eps eta coh)) _).

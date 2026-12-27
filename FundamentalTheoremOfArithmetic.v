@@ -3,7 +3,6 @@ From HoTTM Require Import Foundation.
 
 Local Notation N := Nat.
 Local Open Scope nat_scope.
-Local Infix "+" := nat_add.
 
 
 (** Arithmetic of the natural numbers *)
@@ -77,7 +76,7 @@ Fixpoint nat_mul (a b: N): N :=
   | Nat.zero => 0
   | Nat.succ a0 => (b + (nat_mul a0 b))
   end.
-Local Infix "*" := nat_mul.
+Local Infix "*" := nat_mul : nat_scope.
 
 Definition mul_zero (a : N): a * 0 = 0.
 Proof.
@@ -320,8 +319,12 @@ Definition integer_neg : Integer → Integer :=
   quotient_map balanced balanced neg_pair
     (λ a b p ↦ (add_comm a.2 b.1 · p⁻¹ · add_comm a.1 b.2)%_eq).
 
-Local Infix "⊕" := integer_add (at level 50, left associativity).
-Local Infix "⊗" := integer_mul (at level 40, left associativity).
+Declare Scope formal_difference_scope.
+Delimit Scope formal_difference_scope with diff.
+Bind Scope formal_difference_scope with Integer.
+Infix "⊕" := integer_add (at level 50, left associativity) : formal_difference_scope.
+Infix "⊗" := integer_mul (at level 40, left associativity) : formal_difference_scope.
+Local Open Scope formal_difference_scope.
 
 Local Definition integer_law1 (f g : Integer → Integer)
   (d : ∏ a, f (quot a) = g (quot a)) : ∏ x, f x = g x :=
@@ -383,9 +386,22 @@ Prod Inductive CommutativeRing :=
   mul_one : ∏ x, mul x one = x;
   distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z).
 Definition integer_ring : CommutativeRing@{Set} :=
-  CommutativeRing.Build_CommutativeRing Integer integer_set (of_nat 0) (of_nat 1) integer_add integer_neg integer_mul
-    integer_add_comm integer_add_assoc integer_add_zero integer_add_neg
-    integer_mul_comm integer_mul_assoc integer_mul_one integer_distrib.
+  CommutativeRing.literal
+    {| carrier := Integer;
+       carrier_set := integer_set;
+       zero := (of_nat 0);
+       one := (of_nat 1);
+       add := integer_add;
+       neg := integer_neg;
+       mul := integer_mul;
+       add_comm := integer_add_comm;
+       add_assoc := integer_add_assoc;
+       add_zero := integer_add_zero;
+       add_neg := integer_add_neg;
+       mul_comm := integer_mul_comm;
+       mul_assoc := integer_mul_assoc;
+       mul_one := integer_mul_one;
+       distrib := integer_distrib |}.
 
 (** Order, descent and division on natural numbers *)
 
@@ -602,7 +618,9 @@ Proof.
   - exact (difference_zero x y).
 Defined.
 Definition integer_domain : IntegralDomainStructure integer_ring :=
-  IntegralDomainStructure.Build_IntegralDomainStructure integer_ring integer_nontrivial integer_cancel.
+  @IntegralDomainStructure.literal integer_ring
+    {| nontrivial := integer_nontrivial;
+       cancel := integer_cancel |}.
 
 Local Definition one_product : ∏ a b : N, a*b=1 → a=1.
 Proof.
@@ -771,7 +789,7 @@ Local Ltac2 Notation "ring_identity" :=
       constr:(integer_add_swap) monomial x y in exact $path
   end.
 
-Local Notation "a ∣ b" := (divides integer_ring a b) (at level 70).
+Local Notation "a ∣ b" := (divides integer_ring a b) (at level 70) : formal_difference_scope.
 Definition divides_sum (g x y : Integer) (h : g ∣ x) (k : g ∣ y) : g ∣ (x ⊕ y).
 Proof.
   exists (h.1 ⊕ k.1). exact (ap (λ z ↦ z ⊕ y) h.2 ·
@@ -798,7 +816,13 @@ Proof.
   pose (s := BezoutGCD.left_coefficient d).
   pose (t := BezoutGCD.right_coefficient d).
   pose (h := BezoutGCD.divides_left d). pose (k := BezoutGCD.divides_right d).
-  refine '(BezoutGCD.Build_BezoutGCD _ _ _ g _ h t (s ⊕ integer_neg (q ⊗ t)) _).
+  refine '(@BezoutGCD.literal _ _ _
+    {| gcd := g;
+       divides_left := _;
+       divides_right := h;
+       left_coefficient := t;
+       right_coefficient := (s ⊕ integer_neg (q ⊗ t));
+       identity := _ |}).
   - exact (transport (divides integer_ring g) p⁻¹%_eq (divides_sum g _ r (divides_multiple g b q h) k)).
   - refine '(BezoutGCD.identity d · _)%_eq.
     change (b ⊗ s ⊕ r ⊗ t = a ⊗ t ⊕ b ⊗ (s ⊕ integer_neg (q ⊗ t))).
@@ -813,8 +837,13 @@ Proof.
   refine '(nat_strong_induction (λ n ↦ ∏ x y, absolute y=n → BezoutGCD integer_ring x y)
     _ (absolute b) a b (refl _)).
   intros [|n] smaller x y measure.
-  - rewrite (abs_zero y measure). refine '(BezoutGCD.Build_BezoutGCD _ _ _ x
-      (divides_refl _ x) _ (of_nat 1) (of_nat 0) _).
+  - rewrite (abs_zero y measure). refine '(@BezoutGCD.literal _ _ _
+    {| gcd := x;
+       divides_left := (divides_refl _ x);
+       divides_right := _;
+       left_coefficient := (of_nat 1);
+       right_coefficient := (of_nat 0);
+       identity := _ |}).
     + exists (of_nat 0). exact (integer_mul_zero x)⁻¹%_eq.
     + change (x = x ⊗ of_nat 1 ⊕ of_nat 0 ⊗ (of_nat 0)). ring_identity.
   - assert (nz : (y=of_nat 0) → Zero).
@@ -974,20 +1003,32 @@ Proof.
 Defined.
 
 Definition factorization_unit (x : Integer) (u : unit integer_ring x) : Factorization integer_ring x :=
-  Factorization.Build_Factorization integer_ring x x u empty One.pt (integer_mul_one x)⁻¹%_eq.
+  @Factorization.literal integer_ring x
+    {| coefficient := x;
+       invertible := u;
+       factors := empty;
+       irreducibles := One.pt;
+       evaluates := (integer_mul_one x)⁻¹%_eq |}.
 
 Definition factorization_single (p : Integer) (h : irreducible integer_ring p) : Factorization integer_ring p :=
-  Factorization.Build_Factorization integer_ring p (of_nat 1) (one_unit _) (cons p empty) (h,One.pt)
-    (one_mul _ · integer_mul_one p)⁻¹%_eq.
+  @Factorization.literal integer_ring p
+    {| coefficient := (of_nat 1);
+       invertible := (one_unit _);
+       factors := (cons p empty);
+       irreducibles := (h,One.pt);
+       evaluates := (one_mul _ · integer_mul_one p)⁻¹%_eq |}.
 
 Definition factorization_product (x y : Integer)
   (f : Factorization integer_ring x) (g : Factorization integer_ring y) : Factorization integer_ring (x ⊗ y).
 Proof.
   pose (u := Factorization.coefficient f). pose (v := Factorization.coefficient g).
   pose (xs := Factorization.factors f). pose (ys := Factorization.factors g).
-  refine '(Factorization.Build_Factorization integer_ring (x ⊗ y) (u ⊗ v)
-    (unit_product u v (Factorization.invertible f) (Factorization.invertible g))
-    (append_factors xs ys) (all_append _ xs ys (Factorization.irreducibles f) (Factorization.irreducibles g)) _).
+  refine '(@Factorization.literal integer_ring (x ⊗ y)
+    {| coefficient := (u ⊗ v);
+       invertible := (unit_product u v (Factorization.invertible f) (Factorization.invertible g));
+       factors := (append_factors xs ys);
+       irreducibles := (all_append _ xs ys (Factorization.irreducibles f) (Factorization.irreducibles g));
+       evaluates := _ |}).
   refine '(ap (λ z ↦ z ⊗ y) (Factorization.evaluates f) ·
     ap (integer_mul (u ⊗ product integer_ring xs)) (Factorization.evaluates g) · _)%_eq.
   change ((u ⊗ product integer_ring xs) ⊗ (v ⊗ product integer_ring ys) =
@@ -1076,9 +1117,12 @@ Local Definition negate_factorization (x : Integer) (f : Factorization integer_r
   Factorization integer_ring (integer_neg x).
 Proof.
   pose (u := Factorization.coefficient f). pose (h := Factorization.invertible f).
-  refine '(Factorization.Build_Factorization integer_ring (integer_neg x) (integer_neg u) _
-    (Factorization.factors f) (Factorization.irreducibles f)
-    (ap integer_neg (Factorization.evaluates f) · (neg_mul _ _)⁻¹)%_eq).
+  refine '(@Factorization.literal integer_ring (integer_neg x)
+    {| coefficient := (integer_neg u);
+       invertible := _;
+       factors := (Factorization.factors f);
+       irreducibles := (Factorization.irreducibles f);
+       evaluates := (ap integer_neg (Factorization.evaluates f) · (neg_mul _ _)⁻¹)%_eq |}).
   exists (integer_neg h.1). change (of_nat 1=integer_neg u ⊗ integer_neg h.1).
   rewrite (neg_mul u (integer_neg h.1)). rewrite (mul_neg u h.1). rewrite (neg_neg (u ⊗ h.1)).
   exact h.2.
@@ -1165,8 +1209,10 @@ Definition integer_factorization_unique (x : Integer) (f g : Factorization integ
 
 Theorem integers_are_a_unique_factorization_domain : UniqueFactorizationDomainStructure integer_ring.
 Proof.
-  exact (UniqueFactorizationDomainStructure.Build_UniqueFactorizationDomainStructure integer_ring integer_domain
-    (λ x nz ↦ ptr (integer_factorization x nz)) (λ x _ f g ↦ ptr (integer_factorization_unique x f g))).
+  exact (@UniqueFactorizationDomainStructure.literal integer_ring
+    {| domain := integer_domain;
+       existence := (λ x nz ↦ ptr (integer_factorization x nz));
+       uniqueness := (λ x _ f g ↦ ptr (integer_factorization_unique x f g)) |}).
 Defined.
 
 (** Reading a matching as a bijection of the existing finite index types. *)
@@ -1333,9 +1379,12 @@ Proof.
       add_zero _ · abs_product xs)%_eq.
 Defined.
 Definition embed_factorization (n : N) (f : NumericalFactorization n) : Factorization integer_ring (of_nat n) :=
-  Factorization.Build_Factorization integer_ring (of_nat n) (of_nat 1) (one_unit _)
-    (map_factors of_nat f.1) (all_map of_nat _ _ natural_prime_irreducible f.1 f.2.1)
-    (ap of_nat f.2.2 · of_nat_product f.1 · (one_mul _)⁻¹)%_eq.
+  @Factorization.literal integer_ring (of_nat n)
+    {| coefficient := (of_nat 1);
+       invertible := (one_unit _);
+       factors := (map_factors of_nat f.1);
+       irreducibles := (all_map of_nat _ _ natural_prime_irreducible f.1 f.2.1);
+       evaluates := (ap of_nat f.2.2 · of_nat_product f.1 · (one_mul _)⁻¹)%_eq |}.
 
 Local Definition map_removal {A B} (f : A → B) {y ys zs} (d : Removal y ys zs) :
   Removal (f y) (map_factors f ys) (map_factors f zs).

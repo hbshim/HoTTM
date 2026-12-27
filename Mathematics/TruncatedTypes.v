@@ -15,7 +15,7 @@ Definition truncated_type_sigma_equiv (n : trunc_index) :
 Proof.
   equiv_from_qinv.
   refine 'QuasiInvertibleMap.literal {| map := λ s ↦ (TruncatedType.carrier s, TruncatedType.witness s);
-    inverse := λ p ↦ Build_TruncatedType n p.1 p.2; unit := _; counit := _ |}.
+    inverse := λ p ↦ @TruncatedType.literal n {| carrier := p.1; witness := p.2 |}; unit := _; counit := _ |}.
   - intros [A h]. exact (refl _).
   - intros [A h]. exact (refl _).
 Defined.

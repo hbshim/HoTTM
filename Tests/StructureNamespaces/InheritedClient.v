@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Import Categories.
+From HoTTM.Foundation Require Import Groupoid.
 From HoTTMNamespaceTests Require Import InheritedFields.
 
 (* A fresh importing process sees only the effective public inventory. *)

@@ -1,6 +1,6 @@
 (* Import the extracted guide in a fresh process. Nothing here depends on
    the local abbreviations or open scopes inside its modules. *)
-From HoTTM.Foundation Require Import Categories.
+From HoTTM.Foundation Require Import Groupoid.
 From HoTTM.docs.examples Require Import ProdInductiveGuide.
 Local Open Scope eq_scope.
 
@@ -43,7 +43,7 @@ Example inherited_homs (P : PointedQuiver) :
   QuiverH.Hom P = PointedQuiver.Hom P := refl _.
 
 Example imported_parent (p : PointedQuiver) :
-  PointedQuiver.graph p = QuiverH.Build_QuiverH (PointedQuiver.Obj p) (PointedQuiver.Hom p) := refl _.
+  PointedQuiver.graph p = QuiverH.literal {| Obj := (PointedQuiver.Obj p); Hom := (PointedQuiver.Hom p) |} := refl _.
 Example imported_data (P : QuiverH → Type) (s : WithData P) : P s := WithData.extra s.
 Example imported_literal (A : Type) (H : EndoRelation A) (x : A) :
   @PointedQuiver.literal {| Hom := H; point := x; Obj := A |} = by_label A H x := refl _.
@@ -129,15 +129,20 @@ Proof. destruct p. exact (refl _). Defined.
 
 Definition loop_sigma_equiv (G : QuiverH) :
     QuasiInvertibleMap (LoopIn G) (∑ x : G, QuiverH.Hom G x x) :=
-  @QuasiInvertibleMap.Build_QuasiInvertibleMap _ _ (loop_pair G) (pair_loop G)
-    (λ l ↦ (recover_loop G l)⁻¹%_eq) (recover_pair G).
+  @QuasiInvertibleMap.literal _ _
+    {| map := (loop_pair G);
+       inverse := (pair_loop G);
+       unit := (λ l ↦ (recover_loop G l)⁻¹%_eq);
+       counit := (recover_pair G) |}.
 
 Definition quiver_with_loop_equiv :
     QuasiInvertibleMap QuiverWithLoop (∑ G : QuiverH, LoopIn G).
 Proof.
-  refine '(@QuasiInvertibleMap.Build_QuasiInvertibleMap _ _
-    (λ l ↦ @Sig.pair QuiverH LoopIn (QuiverWithLoop.quiver l) (underlying_loop l))
-    (λ p ↦ with_loop p.1 p.2) (λ l ↦ (repacked_loop l)⁻¹%_eq) _).
+  refine '(@QuasiInvertibleMap.literal _ _
+    {| map := (λ l ↦ @Sig.pair QuiverH LoopIn (QuiverWithLoop.quiver l) (underlying_loop l));
+       inverse := (λ p ↦ with_loop p.1 p.2);
+       unit := (λ l ↦ (repacked_loop l)⁻¹%_eq);
+       counit := _ |}).
   intros [G l]. destruct G. destruct l. exact (refl _).
 Defined.
 

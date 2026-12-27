@@ -37,9 +37,17 @@ export OCAMLPATH="$work/_build-local/install/default/lib${TROCQ_BUILD_OCAMLPATH:
 export TROCQ_REPORT_DIR="$reports"
 unset COQPATH
 # This source-only workspace already has a private prefix and Dune directory.
+# Dune resolves the Trocq theory before building the bootstrap subset.
+mkdir -p "$TROCQ_PREFIX/Trocq"
 "$make_command" _bootstrap
-"$make_command" -C vendor/trocq install-std COQLIBINSTALL=../../../.trocq-dev
-"$make_command" -C vendor/trocq test-std
+# Match the vendor-only vocabulary and native imports in tools/live-build.py.
+make_vendor() {
+  "$make_command" -C vendor/trocq "$@" \
+    'COQEXTRAFLAGS=-require-import HoTTM.Infra.TrocqPointwise' \
+    '--eval=TypeWitness.vo RelPaths.vo: private COQFLAGS += -noinit'
+}
+make_vendor install-std COQLIBINSTALL=../../../.trocq-dev
+make_vendor test-std
 dune build --root . --build-dir _build-local @Tests/Trocq/default \
   Tests/Integration/Predicates.vo Tests/Integration/InverseStructures.vo
 rocq check -silent -Q _build-local/default/Foundation HoTTM.Foundation \

@@ -6,13 +6,18 @@ From Trocq Require Export Common TypeWitness RelPaths Relnm TrocqLtac2.
 From HoTTM.Foundation Require Export Equivalence.
 Declare ML Module "HoTTM.ua".
 
-Trocq Register Funext Equivalence.eq_of_homotopy happly_funext.
+Trocq Register Funext Equivalence.eq_of_pt_eq happly_funext.
 Trocq Register RelationPaths relation_path path_relation_section.
 
 Definition id_to_param {A B : Type} (p : A = B) : Param44.Rel A B :=
   eq_relation p.
 
 Export HoTTM.Infra.Tactics.ua.
+
+(** The univalence command registers the computational map on cones. *)
+Univalence Definition pullback_cones {T X Y Z : Type} (f : X → Z) (u : Y → Z) :
+  (T → Pullback.object f u) = @Pullback.cone T X Y Z f u.
+Proof. ua. exact (pullback_universal f u). Defined.
 
 (** A structural action of equivalences computes substitution along univalence
     if it computes the identity action. Both directions include the specified

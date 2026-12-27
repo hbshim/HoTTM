@@ -1,4 +1,4 @@
-From HoTTM.Foundation Require Import Categories.
+From HoTTM.Foundation Require Import Category.
 
 (* The law depends on both operations. Its proof remains a stored field. *)
 Prod Inductive Monoid :=
@@ -147,7 +147,7 @@ End BinderScope.
 Module OrdinarySyntax.
   Definition Structure := Type.
   Print Structure.
-  Local Notation "x '::=' y" := (x = y) (at level 80).
+  Local Notation "x '::=' y" := (x = y) (at level 80) : type_scope.
   Prod Inductive LocalOp :=
     q ( T ::= Obj; edges ::= Hom ) :> Quiver;
     f : T → T;

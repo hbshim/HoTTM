@@ -39,7 +39,7 @@ live:
 
 # An external Dune build tree needs the plugin installation before Rocq loads it.
 _bootstrap: _plugins
-	dune build --root . Foundation/Equivalence.vo
+	dune build --root . Foundation/Equivalence.vo Infra/TrocqPointwise.vo
 
 _foundations:
 	dune build --root . Foundation.vo
@@ -63,10 +63,16 @@ _integration:
 		Tests/HIT/Walkthrough.vo Tests/HIT/Cells.vo Tests/HIT/CellUniverses.vo \
 		Tests/HIT/Globular.vo Tests/HIT/Recursive.vo Tests/HIT/Indexed.vo Tests/HIT/Polynomial.vo Tests/HIT/Clients.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputQuiver.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
-		Tests/Integration/CategoricalAlgebra.vo Tests/Integration/OrdinaryCategoryTheory.vo Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
+		Tests/Integration/CategoricalAlgebra.vo Tests/Integration/EqualityNames.vo Tests/Integration/OrdinaryCategoryTheory.vo \
+		Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
 		Tests/Integration/FoundationalReduction.vo Tests/Integration/Concatenation.vo Tests/Integration/IdentityAndTruncation.vo \
 		Tests/Integration/FunctionExtensionality.vo Tests/Integration/NativeMathematics.vo Tests/Integration/NativeReplacements.vo \
-		Tests/Integration/GeneralTopology.vo Tests/Integration/ModularTransfer.vo Tests/Integration/SyntheticRewrite.vo Tests/TrocqTest.vo
+		Tests/Integration/GeneralTopology.vo Tests/Integration/ModularTransfer.vo Tests/Integration/SyntheticRewrite.vo Tests/TrocqTest.vo \
+		Tests/Integration/IntegerPolynomials.vo Tests/Integration/SignedDivision.vo \
+		Tests/Integration/ArithmeticClient.vo Tests/Integration/ArithmeticCases.vo Tests/Integration/ArithmeticTransfer.vo
+	python3 Tests/Integration/check-notation-scopes.py
+	python3 Tests/Integration/check-notation-printing.py
+	python3 Tests/Integration/check-arithmetic.py
 	rocq repl -q -noinit -batch -R "$(DUNE_BUILD_DIR)/default" HoTTM \
 		-l Tests/Integration/Exports.v -l Tests/Integration/MathematicalStructures.v \
 		-l Tests/Integration/Predicates.v -l Tests/Integration/InverseStructures.v \

@@ -60,8 +60,12 @@ Proof.
   assert (el : l = k).
   { exact (HProp.witness (forall_hprop (λ U : Subset X ↦ forall_hprop
       (λ _ : ∏ x, U x → local_member O U x ↦ O U))) l k). }
-  exact (ap (λ t ↦ Build_Topology X O t m l) (HProp.witness (O full) a b) ·
-         ap (λ t ↦ Build_Topology X O b t l) em · ap (Build_Topology X O b n) el)%_eq.
+  exact (ap (λ t ↦ @Topology.literal X {| is_open := O; open_full := t; open_meet := m; open_local := l |}) (HProp.witness (O full) a b) ·
+         ap (λ t ↦ @Topology.literal X {| is_open := O; open_full := b; open_meet := t; open_local := l |}) em · ap (λ new_open_local ↦ @Topology.literal X
+           {| is_open := O;
+              open_full := b;
+              open_meet := n;
+              open_local := new_open_local |}) el)%_eq.
 Defined.
 
 (** Arbitrary unions may have a large indexing type. A given small subset

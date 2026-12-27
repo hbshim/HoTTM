@@ -1,4 +1,4 @@
-(** * Congruence, homotopies and cancellation *)
+(** * Congruence, pointwise equalities and cancellation *)
 (* Mathematical references and adapted proofs: Coq-HoTT, theories/Basics/PathGroupoids.v.
     Copyright (c) 2012, the HoTT development team. BSD-2-Clause.
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
@@ -96,7 +96,7 @@ Proof.
   elim p using eq_rect. clear x y p. intros x. exact (refl _).
 Defined.
 
-Definition ap_homotopic {A B : Type} {f g : A → B} (p : ∏ x, f x = g x) {x y : A} (q : x = y)
+Definition ap_pt_eq {A B : Type} {f g : A → B} (p : ∏ x, f x = g x) {x y : A} (q : x = y)
   : (ap f q) = ((p x) · (ap g q) · (p y)⁻¹)%_eq.
 Proof.
   exact ((Eq.codiv (naturality p q)⁻¹%_eq)⁻¹%_eq).
@@ -108,7 +108,7 @@ Proof.
   exact (naturality p q · lwhisker _ (ap_id q))%_eq.
 Defined.
 
-Definition ap_homotopic_to_identity {A : Type} {f : A → A} (p : ∏ x, f x = x) {x y : A} (q : x = y)
+Definition ap_pt_eq_to_identity {A : Type} {f : A → A} (p : ∏ x, f x = x) {x y : A} (q : x = y)
   : (ap f q) = ((p x) · q · (p y)⁻¹)%_eq.
 Proof.
   exact ((Eq.codiv (naturality p q · lwhisker _ (ap_id q))⁻¹%_eq)⁻¹%_eq).
@@ -130,7 +130,7 @@ Proof.
   exact (Eq.unit _ · (ap_id _)⁻¹ · Eq.counit _)%_eq.
 Defined.
 
-Definition apd_homotopic {A : Type} {B : A → Type} {f g : ∏ x, B x}
+Definition apd_pt_eq {A : Type} {B : A → Type} {f g : ∏ x, B x}
   (p : ∏ x, f x = g x) {x y : A} (q : x = y)
   : apd f q = (ap (transport B q) (p x) · apd g q · (p y)⁻¹)%_eq.
 Proof.

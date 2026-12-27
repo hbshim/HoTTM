@@ -24,6 +24,51 @@ Definition dependent_cube_levels@{i j k | i <= k, j <= k} := @DependentEqualityC
 Definition cube_boundary_levels@{i |} := @EqualityCube.of_boundary@{i}.
 Definition square_truncation_level@{u |} := @truncated_square@{Set u}.
 
+Section DiagramAbbreviations.
+  Universes i j k. Constraint i <= k. Constraint j <= k.
+
+  (* Check the actual reference and universe instance before any reduction.
+     The recursors retain both parameters even though their motive is small. *)
+  Local Ltac2 check_spelling short full printed :=
+    Control.assert_true (Constr.equal short full);
+    Control.assert_true (String.equal (Message.to_string (Message.of_constr short)) printed).
+
+  Ltac2 Eval
+    check_spelling '(@EqSq@{i k}) '(@EqualitySquare@{i k}) "@EqualitySquare";
+    check_spelling '(@EqSqD@{i j k}) '(@DependentEqualitySquare@{i j k}) "@DependentEqualitySquare";
+    check_spelling '(@EqSq_rect@{i j}) '(@EqualitySquare_rect@{i j}) "EqualitySquare_rect";
+    check_spelling '(@EqSq_rec@{i j}) '(@EqualitySquare_rec@{i j}) "EqualitySquare_rec";
+    check_spelling '(@EqSq_ind@{i}) '(@EqualitySquare_ind@{i}) "EqualitySquare_ind";
+    check_spelling '(@EqSq_sind@{i}) '(@EqualitySquare_sind@{i}) "EqualitySquare_sind".
+  Ltac2 Eval
+    check_spelling '(@EqCube@{i k}) '(@EqualityCube@{i k}) "@EqualityCube";
+    check_spelling '(@EqCubeD@{i j k}) '(@DependentEqualityCube@{i j k}) "@DependentEqualityCube";
+    check_spelling '(@EqCube_rect@{i j}) '(@EqualityCube_rect@{i j}) "EqualityCube_rect";
+    check_spelling '(@EqCube_rec@{i j}) '(@EqualityCube_rec@{i j}) "EqualityCube_rec";
+    check_spelling '(@EqCube_ind@{i}) '(@EqualityCube_ind@{i}) "EqualityCube_ind";
+    check_spelling '(@EqCube_sind@{i}) '(@EqualityCube_sind@{i}) "EqualityCube_sind".
+
+  (* Module aliases may print their own qualifier. Compare canonical heads. *)
+  Local Ltac2 check_operation short full :=
+    Control.assert_true (Option.is_some (TacticEnv.application full short)).
+  Ltac2 Eval
+    check_operation '(@EqSq.transpose) reference:(EqualitySquare.transpose);
+    check_operation '(@EqSqD.constant) reference:(DependentEqualitySquare.constant);
+    check_operation '(@EqCube.fill_left) reference:(EqualityCube.fill_left);
+    check_operation '(@EqCubeD.constant) reference:(DependentEqualityCube.constant).
+
+  Context {A : Type@{i}} (a : A).
+  Local Notation e := (refl a).
+  Local Notation s := (@refl_sq A a).
+  Example transpose_refl : EqSq.transpose s = s := refl _.
+  Example left_face_refl : (EqCube.fill_left s s s s s).1 = s := refl _.
+  Example constant_square (u : EqSq e e e e) :
+    (EqSqD.constant (s:=s) u : EqSqD (λ _ : A ↦ A) s e e e e) = u := refl _.
+  Example constant_cube (u : EqCube s s s s s s) :
+    (EqCubeD.constant (cube:=refl_cube a) u :
+      EqCubeD (λ _ : A ↦ A) (refl_cube a) s s s s s s) = u := refl _.
+End DiagramAbbreviations.
+
 Section SquareBoundary.
   Context {A : Type} {a a0 a1 a2 : A}
     {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2}.

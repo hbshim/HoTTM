@@ -83,7 +83,7 @@ let run ~preview ~qualified ~after input =
       after ();
       if preview then begin
         Feedback.msg_notice (Pp.str ("Normalized signature\n" ^ describe signature ^ "." ^
-          "\nRealization: HoTTM.Foundation.FreeEqGrpd.FreeEqGrpd.FreeEqGrpd\nNew axioms: none\n" ^
+          "\nRealization: HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid\nNew axioms: none\n" ^
           String.concat ".\n" commands ^ "."));
         let state = execute ~loc state "Set Printing Universes" in
         ignore (List.fold_left (fun state n ->

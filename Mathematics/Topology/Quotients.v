@@ -113,9 +113,9 @@ Definition final_homeomorphism {X Y Z} (T : Topology X) (p : X → Y) (q : X →
 Proof.
   refine 'Homeomorphism.literal {| homeo_equiv := e; homeo_continuous := _; homeo_inverse_continuous := _ |}.
   - apply ((final_universal T _ p (Equiv.map e)).2).
-    exact (continuous_homotopy (λ x ↦ (h x)⁻¹%_eq) (final_continuous T q)).
+    exact (continuous_of_pt_eq (λ x ↦ (h x)⁻¹%_eq) (final_continuous T q)).
   - apply ((final_universal T _ q (Equiv.inverse e)).2).
-    exact (continuous_homotopy (λ x ↦ (Equiv.unit e (p x) · ap (Equiv.inverse e) (h x))%_eq)
+    exact (continuous_of_pt_eq (λ x ↦ (Equiv.unit e (p x) · ap (Equiv.inverse e) (h x))%_eq)
       (final_continuous T p)).
 Defined.
 

@@ -30,7 +30,7 @@ Proof.
   equiv_from_qinv.
   refine 'QuasiInvertibleMap.literal {| map := λ s : DecidableProp ↦ (DecidableProp.carrier s, (DecidableProp.is_prop s, DecidableProp.decision s));
     inverse := λ w : ∑ A : Type, ∑ h : (∏ x y : A, x = y), decidable A ↦
-      Build_DecidableProp w.1 w.2.1 w.2.2; unit := _; counit := _ |}.
+      DecidableProp.literal {| carrier := w.1; is_prop := w.2.1; decision := w.2.2 |}; unit := _; counit := _ |}.
   - intros [A h d]. exact (refl _).
   - intros [A [h d]]. exact (refl _).
 Defined.
@@ -50,8 +50,11 @@ Proof.
   clear A B p.
   intros x.
   intros h d k e.
-  exact (ap (λ r ↦ Build_DecidableProp _ r d) ((Logic.HProp.witness (Logic.propositionality_prop _)) h k) ·
-         ap (Build_DecidableProp _ k) (decidable_prop_unique k d e))%_eq.
+  exact (ap (λ r ↦ DecidableProp.literal {| carrier := _; is_prop := r; decision := d |}) ((Logic.HProp.witness (Logic.propositionality_prop _)) h k) ·
+         ap (λ new_decision ↦ DecidableProp.literal
+           {| carrier := _;
+              is_prop := k;
+              decision := new_decision |}) (decidable_prop_unique k d e))%_eq.
 Defined.
 
 Definition dec_prop_set : truncated (trunc_index_S (trunc_index_S minus_two)) DecidableProp.

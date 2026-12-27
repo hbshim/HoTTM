@@ -160,13 +160,13 @@ Definition univalent_transport_id (P : Type → Type) (A : Type) (a : P A) :
   univalent_transport P (id_equiv A) a = a :=
   ap (λ p : A = A ↦ transport P p a) (ua_id_equiv A).
 
-Definition equiv_homotopy_ua {A B : Type} (e d : A ≃ B) : (Equiv.map e ∼ Equiv.map d) ≃ (ua e = ua d) :=
+Definition equiv_pt_eq_ua {A B : Type} (e d : A ≃ B) : (Equiv.map e ∼ Equiv.map d) ≃ (ua e = ua d) :=
   equiv_compose (funext_equiv _ _)
     (equiv_compose (equiv_inverse (equiv_eq_equiv_map_eq e d))
       (equiv_ap_equiv (equiv_inverse (univalence_equiv A B)) e d)).
 
-Definition homotopy_ua_refl {A B : Type} (e : A ≃ B) :
-  equiv_homotopy_ua e e (λ x ↦ refl (e x)) = refl (ua e).
+Definition pt_eq_ua_refl {A B : Type} (e : A ≃ B) :
+  equiv_pt_eq_ua e e (λ x ↦ refl (e x)) = refl (ua e).
 Proof.
   revert e. intros [f g t c a].
   pose (e := {| Equiv.map := f; Equiv.inverse := g; Equiv.unit := t; Equiv.counit := c; Equiv.right_coherence := a |}).
@@ -178,8 +178,8 @@ Proof.
 Defined.
 
 Definition equiv_three_eq {A B : Type} (e d : A ≃ B) (p q : Equiv.map e ∼ Equiv.map d) :
-  (p ∼ q) ≃ (equiv_homotopy_ua e d p = equiv_homotopy_ua e d q) :=
-  equiv_compose (funext_equiv p q) (equiv_ap_equiv (equiv_homotopy_ua e d) p q).
+  (p ∼ q) ≃ (equiv_pt_eq_ua e d p = equiv_pt_eq_ua e d q) :=
+  equiv_compose (funext_equiv p q) (equiv_ap_equiv (equiv_pt_eq_ua e d) p q).
 
 Definition transport_ua_retraction {A B : Type} (e : A ≃ B) (z : B) :
   (ap (transport (λ T : Type ↦ T) (ua e)) (transport_ua_inverse e z) · transport_ua e (Equiv.inverse e z) ·
@@ -233,15 +233,15 @@ Proof.
 Defined.
 
 Definition ua_loop_postcompose {A C : Type} (p : ∏ a : A, a = a) (g : Equiv A C) :
-  equiv_homotopy_ua g g (λ a ↦ ap (Equiv.map g) (p a)) =
+  equiv_pt_eq_ua g g (λ a ↦ ap (Equiv.map g) (p a)) =
   ((Eq.unit (ua g))⁻¹ · rwhisker (ua_id_equiv A)⁻¹%_eq (ua g) ·
-    rwhisker (equiv_homotopy_ua (id_equiv A) (id_equiv A) p) (ua g) ·
+    rwhisker (equiv_pt_eq_ua (id_equiv A) (id_equiv A) p) (ua g) ·
     rwhisker (ua_id_equiv A) (ua g) · Eq.unit (ua g))%_eq.
 Proof.
   revert C g. apply equiv_induction.
-  exact (ap (Equiv.map (equiv_homotopy_ua (id_equiv A) (id_equiv A))) (funext_equiv _ _ (λ a ↦ ap_id (p a))) ·
+  exact (ap (Equiv.map (equiv_pt_eq_ua (id_equiv A) (id_equiv A))) (funext_equiv _ _ (λ a ↦ ap_id (p a))) ·
     right_whisker_based_loop A (ua (id_equiv A)) (ua_id_equiv A)
-      (equiv_homotopy_ua (id_equiv A) (id_equiv A) p))%_eq.
+      (equiv_pt_eq_ua (id_equiv A) (id_equiv A) p))%_eq.
 Defined.
 
 Definition equiv_induction_beta {A : Type} (P : ∏ B : Type, (A ≃ B) → Type)
@@ -259,14 +259,14 @@ Proof.
 Defined.
 
 Definition ua_loop_precompose {A B : Type} (p : ∏ b : B, b = b) (g : Equiv A B) :
-  equiv_homotopy_ua g g (λ a ↦ p (g a)) =
+  equiv_pt_eq_ua g g (λ a ↦ p (g a)) =
   (Eq.counit (ua g) · lwhisker (ua g) (ua_id_equiv B)⁻¹%_eq ·
-    lwhisker (ua g) (equiv_homotopy_ua (id_equiv B) (id_equiv B) p) ·
+    lwhisker (ua g) (equiv_pt_eq_ua (id_equiv B) (id_equiv B) p) ·
     lwhisker (ua g) (ua_id_equiv B) · (Eq.counit (ua g))⁻¹)%_eq.
 Proof.
   revert A g. apply equiv_induction_inv.
   exact (left_whisker_based_loop B (ua (id_equiv B)) (ua_id_equiv B)
-    (equiv_homotopy_ua (id_equiv B) (id_equiv B) p)).
+    (equiv_pt_eq_ua (id_equiv B) (id_equiv B) p)).
 Defined.
 
 Definition inverse_equiv_induction_beta {A : Type} (P : ∏ B : Type, B ≃ A → Type) (d : P A (id_equiv A)) :

@@ -28,10 +28,10 @@ The free calculation uses only field types. For a constructor `c` whose result i
 
 Use [explicit field lists and `Print Structure`](#naming-and-finding-inherited-fields) to inspect and name the operations available in a child.
 
-A field such as `quiver :> Quiver` in [Category](../Foundation/Categories.v) inherits the stored fields of a fully applied registered record. The plugin resolves `Quiver` to `QuiverH` and expands its constructor telescope before checking the remaining fields. The new declaration can use `Obj`, `Hom` and the original name `quiver` immediately.
+A field such as `quiver :> Quiver` in [Category](../Foundation/Category.v) inherits the stored fields of a fully applied registered record. The plugin resolves `Quiver` to `QuiverH` and expands its constructor telescope before checking the remaining fields. The new declaration can use `Obj`, `Hom` and the original name `quiver` immediately.
 
 ```coq
-From HoTTM.Foundation Require Import Categories.
+From HoTTM.Foundation Require Import Category.
 
 Prod Inductive PointedCategory :=
   category :> Category;
@@ -82,7 +82,7 @@ On an ordinary inductive, `Derive Structure Predicates` follows the parameter co
 Ask Rocq for the list before extending a structure. The following example uses a public name for the vertices and a local name for the edge family.
 
 ```coq
-From HoTTM.Foundation Require Import Categories.
+From HoTTM.Foundation Require Import Category.
 
 Print Structure QuiverH.
 

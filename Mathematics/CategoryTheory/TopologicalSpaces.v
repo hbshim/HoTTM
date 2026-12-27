@@ -15,8 +15,14 @@ Local Definition continuous_map_eq {X Y : TopologicalSpace} (f g : continuous_ma
 
 Definition topological_spaces : Category.
 Proof.
-  refine '(@Category.Build_Category TopologicalSpace continuous_maps
-    (λ X ↦ (id _, continuous_id (topology X))) (λ X Y Z g f ↦ (g.1 ∘ f.1, continuous_compose f.2 g.2)) _ _ _).
+  refine '(Category.literal
+    {| Obj := TopologicalSpace;
+       Hom := continuous_maps;
+       identity := (λ X ↦ (id _, continuous_id (topology X)));
+       compose := (λ X Y Z g f ↦ (g.1 ∘ f.1, continuous_compose f.2 g.2));
+       left_unit := _;
+       right_unit := _;
+       assoc := _ |}).
   - intros X Y f. apply continuous_map_eq. exact (refl _).
   - intros X Y f. apply continuous_map_eq. exact (refl _).
   - intros W X Y Z h g f. apply continuous_map_eq. exact (refl _).
@@ -27,25 +33,34 @@ Definition topological_spaces_have_hom_sets : has_hom_sets topological_spaces :=
     (λ f ↦ prop_is_set (@continuity_is_prop X Y f)).
 
 Definition underlying_set_functor : Functor topological_spaces set_category :=
-  @Functor.Build_Functor topological_spaces set_category
-    (λ X ↦ TruncatedType.Build_TruncatedType (trunc_index_S (trunc_index_S minus_two)) (TopologicalSpace.carrier X)
-      (λ x y ↦ equality_is_contractible_of_prop (TopologicalSpace.carrier_set X x y)))
-    (λ X Y f ↦ f.1) (λ X ↦ refl _) (λ X Y Z g f ↦ refl _).
+  @Functor.literal topological_spaces set_category
+    {| map0 := (λ X ↦ @TruncatedType.literal (trunc_index_S (trunc_index_S minus_two))
+      {| carrier := (TopologicalSpace.carrier X);
+         witness := (λ x y ↦ equality_is_contractible_of_prop (TopologicalSpace.carrier_set X x y)) |});
+       map1 := (λ X Y f ↦ f.1);
+       preserves_identity := (λ X ↦ refl _);
+       preserves_composition := (λ X Y Z g f ↦ refl _) |}.
 
 Local Definition carrier_is_set (X : set_category) : is_set (TruncatedType.carrier X) :=
   λ x y ↦ prop_of_eq_contr (TruncatedType.witness X x y).
 
 Definition discrete_space_functor : Functor set_category topological_spaces.
 Proof.
-  refine '(@Functor.Build_Functor set_category topological_spaces
-    (λ X ↦ discrete_space _ (carrier_is_set X)) (λ X Y f ↦ (f, λ V v ↦ One.pt)) _ _).
+  refine '(@Functor.literal set_category topological_spaces
+    {| map0 := (λ X ↦ discrete_space _ (carrier_is_set X));
+       map1 := (λ X Y f ↦ (f, λ V v ↦ One.pt));
+       preserves_identity := _;
+       preserves_composition := _ |}).
   - intro X. apply continuous_map_eq. exact (refl _).
   - intros X Y Z g f. apply continuous_map_eq. exact (refl _).
 Defined.
 
 Definition discrete_space_adjunction : Adjunction discrete_space_functor underlying_set_functor.
 Proof.
-  refine '(@Adjunction.Build_Adjunction _ _ discrete_space_functor underlying_set_functor _ _ _).
+  refine '(@Adjunction.literal _ _ discrete_space_functor underlying_set_functor
+    {| transpose := _;
+       natural_in_source := _;
+       natural_in_target := _ |}).
   - intros X Y. equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := Sig.pr1;
       inverse := λ f ↦ (f, λ V v ↦ One.pt) |}.
     + intro f. apply (@continuous_map_eq (QuiverMorphism.map0 discrete_space_functor X) Y). exact (refl _).
@@ -60,16 +75,21 @@ Local Definition continuous_into_indiscrete (X : TopologicalSpace) {Y : set_cate
 
 Definition indiscrete_space_functor : Functor set_category topological_spaces.
 Proof.
-  refine '(@Functor.Build_Functor set_category topological_spaces
-    (λ X ↦ indiscrete_space _ (carrier_is_set X))
-    (λ X Y f ↦ (f, @continuous_into_indiscrete (indiscrete_space _ (carrier_is_set X)) Y f)) _ _).
+  refine '(@Functor.literal set_category topological_spaces
+    {| map0 := (λ X ↦ indiscrete_space _ (carrier_is_set X));
+       map1 := (λ X Y f ↦ (f, @continuous_into_indiscrete (indiscrete_space _ (carrier_is_set X)) Y f));
+       preserves_identity := _;
+       preserves_composition := _ |}).
   - intro X. apply continuous_map_eq. exact (refl _).
   - intros X Y Z g f. apply continuous_map_eq. exact (refl _).
 Defined.
 
 Definition indiscrete_space_adjunction : Adjunction underlying_set_functor indiscrete_space_functor.
 Proof.
-  refine '(@Adjunction.Build_Adjunction _ _ underlying_set_functor indiscrete_space_functor _ _ _).
+  refine '(@Adjunction.literal _ _ underlying_set_functor indiscrete_space_functor
+    {| transpose := _;
+       natural_in_source := _;
+       natural_in_target := _ |}).
   - intros X Y. equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ f ↦ (f, @continuous_into_indiscrete X Y f);
       inverse := Sig.pr1 |}.
     + intro f. exact (refl _).

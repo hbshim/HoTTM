@@ -51,7 +51,6 @@ Section Construction.
   Local Notation T := (Monad.functor M).
   Local Notation eta := (NaturalTransformation.component (Monad.unit M)).
   Local Notation mu := (NaturalTransformation.component (Monad.multiplication M)).
-  Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
   Definition extend {x y : C} (f : QuiverH.Hom C x (QuiverMorphism.map0 T y)) :=
@@ -83,21 +82,33 @@ Section Construction.
 
   Definition category : Category.
   Proof.
-    refine '(@Category.Build_Category (Category.Obj C)
-      (λ x y : C ↦ Category.Hom C x (QuiverMorphism.map0 T y))
-      eta (λ x y z g f ↦ extend g ∘ f) _ _ _).
+    refine '(Category.literal
+      {| Obj := (Category.Obj C);
+         Hom := (λ x y : C ↦ Category.Hom C x (QuiverMorphism.map0 T y));
+         identity := eta;
+         compose := (λ x y z g f ↦ extend g ∘ f);
+         left_unit := _;
+         right_unit := _;
+         assoc := _ |}).
     - intros x y f. exact (ap (λ k ↦ k ∘ f) (Monad.right_unit M y) · Category.left_unit C f)%_eq.
     - intros x y f. exact (extend_unit f).
     - intros a b c d h g f. exact (ap (λ k ↦ k ∘ f) (extend_composite h g) · Category.assoc C _ _ _)%_eq.
   Defined.
 
   Definition forgetful : Functor category C :=
-    @Functor.Build_Functor category C (QuiverMorphism.map0 T) (λ x y f ↦ extend f)
-      (Monad.right_unit M) (λ x y z g f ↦ extend_composite g f).
+    @Functor.literal category C
+      {| map0 := (QuiverMorphism.map0 T);
+         map1 := (λ x y f ↦ extend f);
+         preserves_identity := (Monad.right_unit M);
+         preserves_composition := (λ x y z g f ↦ extend_composite g f) |}.
 
   Definition free : Functor C category.
   Proof.
-    refine '(@Functor.Build_Functor C category (id C) (λ x y f ↦ eta y ∘ f) _ _).
+    refine '(@Functor.literal C category
+      {| map0 := (id C)%function;
+         map1 := (λ x y f ↦ eta y ∘ f);
+         preserves_identity := _;
+         preserves_composition := _ |}).
     - intro x. exact (Category.right_unit C (eta x)).
     - intros x y z g f. exact ((Category.assoc C _ _ _)⁻¹ ·
         ap (λ k ↦ k ∘ f) (extend_unit (eta z ∘ g))⁻¹ · Category.assoc C _ _ _)%_eq.
@@ -105,8 +116,10 @@ Section Construction.
 
   Definition adjunction : Adjunction free forgetful.
   Proof.
-    refine '(@Adjunction.Build_Adjunction C category free forgetful
-      (λ x y ↦ id_equiv (QuiverH.Hom C x (QuiverMorphism.map0 T y))) _ _).
+    refine '(@Adjunction.literal C category free forgetful
+      {| transpose := (λ x y ↦ id_equiv (QuiverH.Hom C x (QuiverMorphism.map0 T y)));
+         natural_in_source := _;
+         natural_in_target := _ |}).
     - intros w x y f g. exact ((Category.assoc C _ _ _)⁻¹ · ap (λ k ↦ k ∘ f) (extend_unit g))%_eq.
     - intros x y z g h. exact (refl _).
   Defined.
@@ -125,11 +138,14 @@ Section Algebras.
   Local Notation T := (Monad.functor M).
   Local Notation eta := (NaturalTransformation.component (Monad.unit M)).
   Local Notation mu := (NaturalTransformation.component (Monad.multiplication M)).
-  Local Infix "∘" := (Category.compose C) : category_scope.
   Local Open Scope category_scope.
 
   Definition free_algebra (x : C) : MonadAlgebra M :=
-    @MonadAlgebra.Build_MonadAlgebra C M (QuiverMorphism.map0 T x) (mu x) (Monad.left_unit M x) (Monad.assoc M x).
+    @MonadAlgebra.literal C M
+      {| carrier := (QuiverMorphism.map0 T x);
+         action := (mu x);
+         unit := (Monad.left_unit M x);
+         assoc := (Monad.assoc M x) |}.
 
   Definition algebra_morphisms (a b : MonadAlgebra M) :=
     ∑ f : QuiverH.Hom C (MonadAlgebra.carrier a) (MonadAlgebra.carrier b),
