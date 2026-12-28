@@ -26,13 +26,13 @@ Definition raw_neighborhood {X} (T : Topology X) (U : Subset X) := λ x ↦ neig
 Fail Definition raw_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
   (U : Subset@{x p} X) : Subset@{x p} X := λ x ↦ neighborhood T x U.
 Definition given_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
-  (I : InteriorOn T) (U : Subset@{x p} X) : Subset@{x p} X := interior I U.
+  (I : InteriorOn T) (U : Subset@{x p} X) : Subset@{x p} X := small_interior I U.
 
-Example discrete_interior_computes {X} (A : Subset X) : interior (discrete_interiors X) A = A := refl _.
+Example discrete_interior_computes {X} (A : Subset X) : small_interior (discrete_interiors X) A = A := refl _.
 Example discrete_intersection_closure {X} (A : Subset X) (x : X) : in_closure (discrete X) A x ↔ A x :=
   (λ h ↦ h A One.pt (subset_refl A), λ a V _ s ↦ s x a).
 Example discrete_negative_closure {X} (A : Subset X) (x : X) :
-  closure (discrete_interiors X) A x ↔ (¬ ¬ A x) := (id _,id _).
+  negative_closure (discrete_interiors X) A x ↔ (¬ ¬ A x) := (id _,id _).
 
 Section Final.
   Context {X Y Z : Type} (T : Topology X) (S : Topology Z) (f : X → Y) (g : Y → Z).
@@ -99,3 +99,88 @@ Section Attaching.
   Example attached_right_computes (y : Y) : attached_subset A f U V h (Attaching.inr A f y) = V y := refl _.
 End Attaching.
 
+
+Section PredicateComputation.
+  Context {X : Type} (T : Topology X) (A : Subset X) (x : X).
+
+  Example interior_computes : interior T A x = neighborhood T x A := refl _.
+  Example closure_computes : closure T A x = in_closure T A x := refl _.
+  Example interior_twice : interior T (interior T A) = interior T A := interior_idempotent T A.
+  Example closure_twice : closure T (closure T A) = closure T A := closure_idempotent T A.
+  Example neighborhood_computes : belongs (neighborhood_filter T x) A = neighborhood T x A := refl _.
+  Example identity_computes : homeo_equiv (homeomorphism_id T) x = x := refl _.
+End PredicateComputation.
+
+Section NamedMaps.
+  Context {X Y Z : TopologicalSpace}
+    (f : continuous_maps X Y) (g : continuous_maps Y Z) (x : TopologicalSpace.carrier X).
+  Example composition_on_points :
+    ContinuousMap.map (Category.compose topological_spaces g f) x = g (f x) := refl _.
+  Example underlying_named_map :
+    QuiverMorphism.map1 underlying_set_functor f x = f x := refl _.
+  Example identity_of_spaces (h : Homeomorphism (topology X) (topology Y)) :
+    X = Y := homeomorphism_space_eq h.
+  Example iso_forward (h : Homeomorphism (topology X) (topology Y)) :
+    ContinuousMap.map (Isomorphism.map (homeomorphism_isomorphism h)) x = homeo_equiv h x :=
+    refl _.
+  Example iso_round_trip (h : Homeomorphism (topology X) (topology Y)) :
+    homeo_equiv (isomorphism_homeomorphism (homeomorphism_isomorphism h)) x = homeo_equiv h x :=
+    refl _.
+End NamedMaps.
+
+Example parent_carrier (K : CompactHausdorffSpace) :
+  TopologicalSpace.carrier (forget_compact K) = CompactHausdorffSpace.carrier K := refl _.
+
+Section ConvergenceComputation.
+  Context {X J : Type} (p : J → X) (A : Subset X) (D : Direction J).
+  Example tail_computes : belongs (tail_filter D p) A = eventually D p A := refl _.
+  Example filter_image_computes (F : Filter J) :
+    belongs (map_filter p F) A = belongs F (preimage p A) := refl _.
+  Example ball_computes (E : Subset (X × X)) (x y : X) : ball E x y = E (x,y) := refl _.
+End ConvergenceComputation.
+
+Section CompactClients.
+  Context {X : Type} {T : Topology X}.
+  Example clopen_basis (k : compact_space T) (h : hausdorff T)
+    (t : totally_disconnected T) : zero_dimensional T :=
+    compact_zero_dimensional k h t.
+  Example finite_components (s : is_set X) (k : compact_space T) (l : locally_connected T) :
+    finite_subcover full (component_set T full) :=
+    finitely_many_components s k l.
+  Example second_category_test (h : second_category T)
+    (F : ℕ → Subset X) (o : ∏ n, is_open T (F n)) (d : ∏ n, dense T (F n)) :
+    inhabited (indexed_intersection F) := (second_category_iff T).1 h F o d.
+End CompactClients.
+
+Section MetricClients.
+  Universes u v. Constraint Set < u. Constraint u < v.
+  Context {X : Type@{u}} {Y : Type@{v}} (d : Metric X) (e : Pseudometric Y)
+    (f : X → Y) (x y : X) (r : Radius).
+
+  Example metric_parent : distance d x y = Metric.distance d x y := refl _.
+  Example metric_ball_test : metric_ball d x r y = (distance d x y < r.1)%metric := refl _.
+  Example metric_uniform_test : metric_topology d = uniform_topology (metric_uniformity d) :=
+    metric_uniform_topology d.
+  Example metric_set : is_set X := metric_carrier_set d.
+  Example metric_basis : first_countable (metric_topology d) := metric_first_countable d.
+
+  Example metric_modulus_test (m : uniform_modulus d e f) :
+    (compose_moduli (identity_modulus d) m).1 r = m.1 r := refl _.
+  Example metric_rate_test (p : ℕ → X) (a : metric_rate d p x) :
+    sequence_limit (metric_topology d) p x := sequence_limit_with_rate a.
+  Example metric_threshold (p : ℕ → X) (a : metric_rate d p x) (m : modulus_at d e f x) :
+    (map_metric_rate m a).1 r = a.1 (m.1 r) := refl _.
+  Example metric_map (c : ∏ z, metric_continuous_at d e f z) :
+    continuous (metric_topology d) (metric_topology e) f := (metric_continuity d e f).2 c.
+  Example metric_subtype (A : Subset X) (z w : ∑ a, A a) :
+    distance (subspace_metric d A) z w = distance d z.1 w.1 := refl _.
+End MetricClients.
+
+Example ordinary_real_distance (x y : Dedekind.Real.Real) :
+  distance real_metric x y = real_distance x y := refl _.
+Example complete_real_line : metric_complete real_metric := real_metric_complete.
+From HoTTM.Mathematics.Analysis Require Import Completeness.
+Example unchanged_threshold (p : ℕ → Dedekind.Real.Real) (c : RealLimits.cauchy p)
+  (e : RationalScale.E) (n i : ℕ) (t : RealLimits.tail p e n) (h : nat_le n i) :
+  (real_distance (p i) (RealLimits.limit p c) ≤ (error_radius e).1)%metric :=
+  real_metric_error p c t i h.

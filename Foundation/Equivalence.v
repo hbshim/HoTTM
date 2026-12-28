@@ -4,19 +4,12 @@ Notation is_equiv := HalfAdjointEquivalence.
 (* Notation "f ':' A '≃' B" := (@is_equiv A B f) (at level 70, no associativity). *)
 
 Module Equiv.
-Inductive Equiv (A B:Type) := {
-  map :> A → B;
-  inverse : B → A;
-  unit : (id A) ∼ (inverse ∘ map);
-  counit : (map ∘ inverse) ∼ (id B);
-  right_coherence : ∏ (x:A), ap map (unit x) = (counit (map x))⁻¹%_eq
-}.
-
-Arguments map {A B} _.
-Arguments inverse {A B} _.
-Arguments unit {A B} _.
-Arguments counit {A B} _.
-Arguments right_coherence {A B} _.
+  Prod Inductive Equiv (A B : Type) :=
+    map :> A → B;
+    inverse : B → A;
+    unit : (id A) ∼ (inverse ∘ map);
+    counit : (map ∘ inverse) ∼ (id B);
+    right_coherence : ∏ (x:A), ap map (unit x) = (counit (map x))⁻¹%_eq.
 End Equiv.
 Export Equiv (Equiv(..), Equiv_rect, Equiv_rec, Equiv_ind, Equiv_sind).
 Export (coercions) Equiv.
@@ -444,7 +437,7 @@ Definition fiber_as_sum {X Y : Type} (f : X → Y) (a : Y) :
 Proof.
   equiv_from_qinv. refine '(@QuasiInvertibleMap.literal _ _
     {| map := (λ v ↦ (Fiber.point v,Fiber.eq v));
-       inverse := (λ s ↦ @Fiber.Build_Fiber _ _ f a s.1 s.2);
+       inverse := (λ s ↦ @Fiber.literal _ _ f a {| point := s.1; eq := s.2 |});
        unit := _;
        counit := _ |}).
   - intros [x p]. exact (refl _).
@@ -452,7 +445,9 @@ Proof.
 Defined.
 
 Definition fiber_square_at_reflexivity {E A : Type} (f : E → A) {x y : E} (p : f x = f y) :
-  FiberSquare.condition f p (@Fiber.Build_Fiber E A f _ x (refl _)) (@Fiber.Build_Fiber E A f _ y (refl _))
+  FiberSquare.condition f p
+    (@Fiber.literal E A f _ {| point := x; eq := refl _ |})
+    (@Fiber.literal E A f _ {| point := y; eq := refl _ |})
   ≃ @lifted_equality E A f x y p :=
   equiv_compose (sigma_fiber_equiv (λ q ↦ eq_translation_equiv (Eq.counit (ap f q))⁻¹%_eq (Eq.unit p)))
     (equiv_inverse (fiber_as_sum (ap f) p)).
@@ -499,7 +494,9 @@ Module DiagramLift.
 
   Definition action_fiber {X Y : Type} (f : X → Y) {x y : X} {a b : Y}
     (u : f x = a) (v : f y = b) (p : a = b) :
-    Sig.lift (Fiber.Fiber f) p (@Fiber.Build_Fiber _ _ f a x u) (@Fiber.Build_Fiber _ _ f b y v)
+    Sig.lift (Fiber.Fiber f) p
+      (@Fiber.literal _ _ f a {| point := x; eq := u |})
+      (@Fiber.literal _ _ f b {| point := y; eq := v |})
     ≃ Fiber.Fiber (boundary f u v) p.
   Proof.
     revert b v p. elim u using eq_dom_rect. intros b v. elim v using eq_dom_rect. intro p.
@@ -507,7 +504,8 @@ Module DiagramLift.
     refine '(equiv_compose (sigma_fiber_equiv (λ q : x=y ↦ eq_translation_equiv
       (Eq.counit (ap f q))⁻¹ (Eq.unit p))) _).
     equiv_from_qinv. refine '(@QuasiInvertibleMap.literal _ _
-      {| map := (λ s ↦ @Fiber.Build_Fiber _ _ (boundary f (refl _) (refl _)) p s.1 s.2);
+      {| map := (λ s ↦ @Fiber.literal _ _ (boundary f (refl _) (refl _)) p
+                   {| point := s.1; eq := s.2 |});
          inverse := (λ s ↦ (Fiber.point s,Fiber.eq s));
          unit := _;
          counit := _ |}).

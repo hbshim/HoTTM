@@ -41,38 +41,47 @@ Notation "H '⁻¹'" := (inv H%_pteq) : pointwise_equality_scope.
 Definition unit {A B: Type} (f: A → B) (g: B → A) := ((id A) ∼ (g∘f)).
 Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
 
-(* For inverse data on a fixed map the map argument remains explicit.
-   The projection of the inverse function takes the structure implicitly. *)
+(* On a fixed map, keep f explicit and the inverse receiver implicit.
+   The three original predicate APIs take A and B explicitly. Their
+   final field names remain transparent aliases of the generated pred. *)
 Module LeftInverse.
-Inductive LeftInverse {A B: Type} (f: A → B) := {
+  Prod Inductive LeftInverse {A B : Type} (f : A → B) :=
     inverse :> B → A;
-    unit : @PointwiseEquality.unit A B f inverse
-  }.
-Derive Predicates LeftInverse.
-Arguments inverse {A B} f {_}.
+    unit : @PointwiseEquality.unit A B f inverse.
+  Arguments Build_LeftInverse : clear implicits.
+  Arguments inverse {A B} f {_}.
+  Arguments unit {A B} f _.
+  Arguments inverse_pred : clear implicits.
+  Definition unit_pred := @pred.
 End LeftInverse.
 Export LeftInverse (LeftInverse(..), LeftInverse_rect, LeftInverse_rec, LeftInverse_ind, LeftInverse_sind).
 Export (coercions) LeftInverse.
 
 Module RightInverse.
-Inductive RightInverse {A B: Type} (f: A → B) := {
+  Prod Inductive RightInverse {A B : Type} (f : A → B) :=
     inverse :> B → A;
-    counit : @PointwiseEquality.counit A B f inverse
-  }.
-Derive Predicates RightInverse.
-Arguments inverse {A B} f {_}.
+    counit : @PointwiseEquality.counit A B f inverse.
+  Arguments Build_RightInverse : clear implicits.
+  Arguments inverse {A B} f {_}.
+  Arguments counit {A B} f _.
+  Arguments inverse_pred : clear implicits.
+  Definition counit_pred := @pred.
 End RightInverse.
 Export RightInverse (RightInverse(..), RightInverse_rect, RightInverse_rec, RightInverse_ind, RightInverse_sind).
 Export (coercions) RightInverse.
 
 Module QuasiInverse.
-Inductive QuasiInverse {A B: Type} (f: A → B) := {
+  Prod Inductive QuasiInverse {A B : Type} (f : A → B) :=
     inverse :> B → A;
     unit : @PointwiseEquality.unit A B f inverse;
-    counit : @PointwiseEquality.counit A B f inverse;
-  }.
-Derive Predicates QuasiInverse.
-Arguments inverse {A B} f {_}.
+    counit : @PointwiseEquality.counit A B f inverse.
+  Arguments Build_QuasiInverse : clear implicits.
+  Arguments inverse {A B} f {_}.
+  Arguments unit {A B} f _.
+  Arguments counit {A B} f _.
+  Arguments inverse_pred : clear implicits.
+  Arguments unit_pred : clear implicits.
+  Definition counit_pred := @pred.
 End QuasiInverse.
 Export QuasiInverse (QuasiInverse(..), QuasiInverse_rect, QuasiInverse_rec, QuasiInverse_ind, QuasiInverse_sind).
 Export (coercions) QuasiInverse.
@@ -151,12 +160,10 @@ End InverseBundles.
 Module Fiber.
   Local Open Scope eq_scope.
 
-  Inductive Fiber {A B:Type} (f:A→B) (y:B) :=
-    { point: A;
-      eq: (f point) = y
-    }.
-  Arguments point {A B f y} _.
-  Arguments eq {A B f y} _.
+  Prod Inductive Fiber {A B : Type} (f : A → B) (y : B) :=
+    point : A;
+    eq : f point = y.
+  Arguments Build_Fiber : clear implicits.
 
   Definition decomposition {X Y : Type} (f : X → Y) : QuasiInvertibleMap X (∑ y, Fiber f y).
   Proof.
@@ -169,7 +176,8 @@ Module Fiber.
   Definition projection {A : Type} (P : A → Type) (a : A) :
     QuasiInvertibleMap (P a) (Fiber (@Sig.pr1 A P) a).
   Proof.
-    refine 'QuasiInvertibleMap.literal {| map := λ s ↦ @Build_Fiber _ _ (@Sig.pr1 A P) a (a,s) (refl a);
+    refine 'QuasiInvertibleMap.literal {| map := λ s ↦
+                 @Fiber.literal _ _ (@Sig.pr1 A P) a {| point := (a,s); eq := refl a |};
                inverse := λ v ↦ transport P (eq v) (point v).2;
                unit := λ s ↦ refl s; counit := _ |}.
     intros [[b s] e]. cbn in e. elim e using eq_dom_rect. exact (refl _).
@@ -180,13 +188,13 @@ Module Fiber.
     QuasiInvertibleMap (Fiber (g ∘ f)%_function z) (∑ t : Fiber g z, Fiber f (point t)).
   Proof.
     refine '(@QuasiInvertibleMap.literal _ _
-      {| map := (λ s ↦ (@Build_Fiber _ _ g z (f (point s)) (eq s),
-               @Build_Fiber _ _ f _ (point s) (refl _)));
+      {| map := (λ s ↦ (@Fiber.literal _ _ g z {| point := f (point s); eq := eq s |},
+                        @Fiber.literal _ _ f _ {| point := point s; eq := refl _ |}));
          inverse := _;
          unit := _;
          counit := _ |}).
-    - intros [[y β] [x α]]. exact (@Build_Fiber _ _ (g ∘ f)%_function z x
-        (transport (λ t ↦ g t = z) α⁻¹ β)).
+    - intros [[y β] [x α]]. exact (@Fiber.literal _ _ (g ∘ f)%_function z
+        {| point := x; eq := transport (λ t ↦ g t = z) α⁻¹ β |}).
     - intros [x p]. exact (refl _).
     - intros [[y β] [x α]]. cbn in α. revert β. elim α using eq_dom_rect. intro β. exact (refl _).
   Defined.
@@ -245,10 +253,11 @@ Module Pullback.
   Proof.
     refine '(@QuasiInvertibleMap.literal _ _
       {| map := (λ v : Fiber.Fiber f a ↦ (One.pt,(Fiber.point v,(Fiber.eq v)⁻¹)));
-         inverse := (λ t : Pullback.object f (λ _ : One ↦ a) ↦ @Fiber.Build_Fiber _ _ f a t.2.1 (t.2.2)⁻¹);
+         inverse := (λ t : Pullback.object f (λ _ : One ↦ a) ↦
+           @Fiber.literal _ _ f a {| point := t.2.1; eq := (t.2.2)⁻¹ |});
          unit := _;
          counit := _ |}).
-    - intros [x e]. exact (ap (λ r ↦ @Fiber.Build_Fiber _ _ f a x r) (Eq.invol e)⁻¹).
+    - intros [x e]. exact (ap (λ r ↦ @Fiber.literal _ _ f a {| point := x; eq := r |}) (Eq.invol e)⁻¹).
     - intros [[] [x e]]. exact (ap (λ r ↦ (One.pt,(x,r))) (Eq.invol e)).
   Defined.
 End Pullback.
@@ -260,10 +269,12 @@ Definition quasi_inverse_to_right_inverse {A B: Type} (f: A → B) (g: QuasiInve
   {| RightInverse.inverse := g; RightInverse.counit := QuasiInverse.counit f g |} : (RightInverse f).
 
 Module BiInverse.
-Inductive BiInverse {A B: Type} (f: A → B) := {
+  Prod Inductive BiInverse {A B : Type} (f : A → B) :=
     left : LeftInverse f;
-    right : RightInverse f;
-  }.
+    right : RightInverse f.
+  Arguments Build_BiInverse : clear implicits.
+  Arguments left {A B} f _.
+  Arguments right {A B} f _.
 End BiInverse.
 Export BiInverse (BiInverse(..), BiInverse_rect, BiInverse_rec, BiInverse_ind, BiInverse_sind).
 Export (coercions) BiInverse.
@@ -299,24 +310,26 @@ Defined.
 Module RightCoherence.
 Section Law.
   Context {A B: Type} {f:A→B} {g:B→A}.
-  Inductive RightCoherence (ϵ: (f∘g) ∼ (id B)) := {
-      (* mnemonic: involves the function f on the right of (g∘f) *)
-      unit : (id A)∼(g∘f);
-      witness: ∏ (x:A), (ap f (unit x)) = (ϵ (f x))⁻¹%_eq;
-    }.
+  Prod Inductive RightCoherence (ϵ : (f∘g) ∼ (id B)) :=
+    (* mnemonic: involves the function f on the right of (g∘f) *)
+    unit : (id A) ∼ (g∘f);
+    witness : ∏ (x:A), ap f (unit x) = (ϵ (f x))⁻¹%_eq.
 End Law.
+Arguments unit {A B f g} ϵ _.
+Arguments witness {A B f g} ϵ _.
 End RightCoherence.
 Export RightCoherence (RightCoherence(..), RightCoherence_rect, RightCoherence_rec, RightCoherence_ind, RightCoherence_sind).
 
 Module LeftCoherence.
 Section Law.
   Context {A B: Type} {f:A→B} {g:B→A}.
-  Inductive LeftCoherence (η: (id A) ∼ (g∘f)) := {
-      (* mnemonic: involves the function g on the left of (g∘f) *)
-      counit : (f∘g)∼(id B);
-      witness: ∏ (y:B), (ap g (counit y)) = (η (g y))⁻¹%_eq
-    }.
+  Prod Inductive LeftCoherence (η : (id A) ∼ (g∘f)) :=
+    (* mnemonic: involves the function g on the left of (g∘f) *)
+    counit : (f∘g) ∼ (id B);
+    witness : ∏ (y:B), ap g (counit y) = (η (g y))⁻¹%_eq.
 End Law.
+Arguments counit {A B f g} η _.
+Arguments witness {A B f g} η _.
 End LeftCoherence.
 Export LeftCoherence (LeftCoherence(..), LeftCoherence_rect, LeftCoherence_rec, LeftCoherence_ind, LeftCoherence_sind).
 
@@ -411,11 +424,14 @@ Definition right_to_left_coherence {A B:Type} {f:A→B} {g:B→A}
   (*     (RightCoherence.witness η ϵ). *)
 
 Module HalfAdjointEquivalence.
-Inductive HalfAdjointEquivalence {A B: Type} (f: A → B) := {
-    inverse:> B → A;
-    counit: (f∘inverse)∼(id B);
-    right_coherence: (RightCoherence counit);
-  }.
+  Prod Inductive HalfAdjointEquivalence {A B : Type} (f : A → B) :=
+    inverse :> B → A;
+    counit : (f∘inverse) ∼ (id B);
+    right_coherence : RightCoherence counit.
+  Arguments Build_HalfAdjointEquivalence : clear implicits.
+  Arguments inverse {A B} f _.
+  Arguments counit {A B} f _.
+  Arguments right_coherence {A B} f _.
 End HalfAdjointEquivalence.
 Export HalfAdjointEquivalence (HalfAdjointEquivalence(..), HalfAdjointEquivalence_rect, HalfAdjointEquivalence_rec, HalfAdjointEquivalence_ind, HalfAdjointEquivalence_sind).
 Export (coercions) HalfAdjointEquivalence.

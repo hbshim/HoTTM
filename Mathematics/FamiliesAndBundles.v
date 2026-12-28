@@ -117,7 +117,9 @@ Proof.
   - intros [[[X f] e] [[x p] h]].
     exact (@Sig.pair _ (λ t : PointedBundle B b ↦ ∑ d : bundle_family (forget_bundle_point t) b ≃ F,
       z = d (bundle_fiber_point t)) (@PointedBundle.literal B b {| total := X; projection := f; point := x; point_over := p |}) (e, h)).
-  - intros [[X f x p] [e h]]. exact (((@Bundle.literal B {| total := X; projection := f |}, e) : S), (@Fiber.Build_Fiber X B f b x p, h)).
+  - intros [[X f x p] [e h]].
+    exact (((@Bundle.literal B {| total := X; projection := f |}, e) : S),
+           (@Fiber.literal X B f b {| point := x; eq := p |}, h)).
   - intros [[[X f] e] [[x p] h]]. exact (refl _).
   - intros [[X f x p] [e h]]. exact (refl _).
 Defined.

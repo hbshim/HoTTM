@@ -1,5 +1,7 @@
 # Signed integers and polynomials in one variable
 
+[Number systems and their universal properties](number-systems/README.md) · [Subject index](number-systems/Index.md)
+
 The experimental arithmetic modules compute with signed integers and canonical coefficient lists. Start with the polynomial import for calculations in $\mathbb Z[X]$. The following blocks compile in order as one Rocq client.
 
 ```rocq
@@ -23,11 +25,11 @@ For the whole interface use `From HoTTM.Mathematics Require Import Arithmetic.` 
 | [Integers](../Mathematics/Arithmetic/Integers.v) | Signed ℤ, magnitude, arithmetic and literals | Foundation |
 | [Polynomials](../Mathematics/Arithmetic/Polynomials.v) | ℤ[X], `X`, `coeff`, `eval`, induction and coefficient laws | Integers |
 | [Division](../Mathematics/Arithmetic/Division.v) | Executable `Division.divmod` | Integers |
-| [IntegerComparison](../Mathematics/Arithmetic/IntegerComparison.v) | `Comparison.equivalence`, `SignedRing.ring` and `SignedRing.domain` | Integers and [formal differences](../FundamentalTheoremOfArithmetic.v) |
+| [IntegerComparison](../Mathematics/Arithmetic/IntegerComparison.v) | `Comparison.equivalence`, `SignedRing.ring` and `SignedRing.domain` | Integers and [formal differences](../Mathematics/Arithmetic/FormalDifferences.v) |
 | [EuclideanDomain](../Mathematics/Arithmetic/EuclideanDomain.v) | Correctness, `integer_euclidean_domain` and `FormalDivision.division` | Division and IntegerComparison |
 | [Bezout](../Mathematics/Arithmetic/Bezout.v) | `SignedBezout.bezout` and `SignedBezout.greatest` | IntegerComparison |
 
-The [combined import](../Mathematics/Arithmetic.v) leaves the older names in `FundamentalTheoremOfArithmetic`. Import that module explicitly for its short names. Its `Integer` is the set quotient of pairs of naturals. The signed type is `ℤ`, also written `Integer.Integer`. Use `Comparison.value` and `Comparison.normalize` to pass between them.
+The [combined import](../Mathematics/Arithmetic.v) leaves the older names in `FormalDifferences`. Import that module explicitly for its short names. Its `Integer` is the set quotient of pairs of naturals. The signed type is `ℤ`, also written `Integer.Integer`. Use `Comparison.value` and `Comparison.normalize` to pass between them.
 
 ## Scopes and coefficients
 
@@ -97,12 +99,12 @@ Example certified (a b : ℤ) (h : b = 0 → Zero) :
 
 ## Transferring arithmetic in both directions
 
-For the [formal differences](../FundamentalTheoremOfArithmetic.v), `(a ⊕ b ⊗ c)%diff` uses `integer_add` and `integer_mul`. Open `formal_difference_scope` locally for a sequence of these calculations. Divisibility `∣` is local to the factorization proof. The finite group proofs use `⋆` locally in `fermat_group_scope`. The field calculations use `0`, `1`, `⊞` and `⊠` in `fermat_ring_scope`. The latter interpretations depend on the chosen group or ring and expire with their sections.
+For the [formal differences](../Mathematics/Arithmetic/FormalDifferences.v), `(a ⊕ b ⊗ c)%diff` uses `integer_add` and `integer_mul`. Open `formal_difference_scope` locally for a sequence of these calculations. Divisibility `∣` is local to the factorization proof. The finite group proofs use `⋆` locally in `fermat_group_scope`. The field calculations use `0`, `1`, `⊞` and `⊠` in `fermat_ring_scope`. The latter interpretations depend on the chosen group or ring and expire with their sections.
 
 The equivalence sends a signed integer to a formal difference and normalizes a difference on the way back. The following division uses two unreduced differences, $9-26$ and $8-3$.
 
 ```rocq
-Import FundamentalTheoremOfArithmetic.
+Import FormalDifferences.
 Local Open Scope nat_scope.
 Local Open Scope integer_scope.
 

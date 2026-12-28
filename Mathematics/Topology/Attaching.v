@@ -107,25 +107,27 @@ Section Attaching.
     - exact right_continuous.
   Defined.
 
-  Definition outside_embedding (sx : is_set X) (closed_A : closed T A) (I : InteriorOn T) :
+  Definition outside_embedding (sx : is_set X) (closed_A : closed T A) :
     embedding (subspace T (complement A)) H attach_outside.
   Proof.
     refine '(outside_injective sx, _). refine '(_, _).
-    - intros V v. refine '(PropTrunc_rec (HProp.witness (is_open (induced_topology H attach_outside) V)) _
-        ((relative_open_trace T (complement A) I V).1 v)). intros [G [g p]].
+    - intros V v. pose (G := relative_extension (complement A) V).
+      pose (p := extension_trace (complement A) V).
+      pose (g := open_in_open_subspace (U := G) closed_A
+        (transport (λ W ↦ HProp.carrier (is_open (subspace T (complement A)) W)) p⁻¹%_eq v)).
       pose (D := attached_subset (complement A ∩ G) empty (λ a ↦ (λ w ↦ w.1 a.2,initial_to _))).
       assert (e : preimage attach_outside D = V).
       { apply subset_ext.
         - intros [x n] w. exact (mem_eq p (x,n) w.2).
         - intros [x n] w. exact (n,mem_eq p⁻¹%_eq (x,n) w). }
       exact (transport (λ W ↦ HProp.carrier (is_open (induced_topology H attach_outside) W)) e
-        (induced_continuous H attach_outside D (open_meet T closed_A g,open_empty S))).
+        (induced_continuous H attach_outside D (g,open_empty S))).
     - exact (continuous_restriction left_continuous (complement A)).
   Defined.
 
   Definition right_homeomorphism (sy : is_set Y) (I : InteriorOn T) (c : continuous (subspace T A) S f) :=
     embedding_onto_image (quotient_is_set R) (right_embedding sy I c).
-  Definition outside_homeomorphism (sx : is_set X) (closed_A : closed T A) (I : InteriorOn T) :=
-    embedding_onto_image (quotient_is_set R) (outside_embedding sx closed_A I).
+  Definition outside_homeomorphism (sx : is_set X) (closed_A : closed T A) :=
+    embedding_onto_image (quotient_is_set R) (outside_embedding sx closed_A).
 End Attaching.
 

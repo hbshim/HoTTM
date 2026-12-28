@@ -34,3 +34,13 @@ Check @kernel_of_monomorphism.
 Check @Kleisli.adjunction.
 Check @free_algebra_universal.
 Check @left_kan_along_left_adjoint.
+
+(** Form the limit before forgetting. The adjunction supplies its universal property in sets. *)
+Section TopologicalLimitsClient.
+  Context {J : Category} (F : Functor J topological_spaces).
+  Example continuous_limit : is_limit F topological_spaces_have_hom_sets (inverse_limit_cone F) :=
+    inverse_limit_universal F.
+  Example underlying_limit : is_limit (Functoriality.compose underlying_set_functor F)
+    set_category_has_hom_sets (map_cone underlying_set_functor (inverse_limit_cone F)) :=
+    forget_limit F _ (inverse_limit_universal F).
+End TopologicalLimitsClient.

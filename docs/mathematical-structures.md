@@ -13,31 +13,45 @@ For `f : A → B` and `g : B → A`, HoTTM writes `unit f g` for `id A ∼ g ∘
 | `LeftInverse f` | `LeftInverse.inverse`, `LeftInverse.unit` |
 | `RightInverse f` | `RightInverse.inverse`, `RightInverse.counit` |
 | `QuasiInverse f` | `QuasiInverse.inverse`, `QuasiInverse.unit`, `QuasiInverse.counit` |
+| `BiInverse f` | `BiInverse.left`, `BiInverse.right` |
+| `RightCoherence eps` | `RightCoherence.unit`, `RightCoherence.witness` |
+| `LeftCoherence eta` | `LeftCoherence.counit`, `LeftCoherence.witness` |
+| `HalfAdjointEquivalence f` | `HalfAdjointEquivalence.inverse`, `HalfAdjointEquivalence.counit`, `HalfAdjointEquivalence.right_coherence` |
+| `Equiv A B` | `Equiv.map`, `Equiv.inverse`, `Equiv.unit`, `Equiv.counit`, `Equiv.right_coherence` |
 | `SplitMono A B` | `SplitMono.map`, `SplitMono.inverse`, `SplitMono.unit` |
 | `SplitEpi A B` | `SplitEpi.map`, `SplitEpi.inverse`, `SplitEpi.counit` |
 | `QuasiInvertibleMap A B` | `QuasiInvertibleMap.map`, `QuasiInvertibleMap.inverse`, `QuasiInvertibleMap.unit`, `QuasiInvertibleMap.counit` |
 
-For `A : Type@{u}` and `B : Type@{v}`, all three bundled structures live in `Type@{max(u,v)}`. Every term argument in the following generated families is explicit. A completion that packages a remaining map and its laws in a Sigma has a result universe bounding both `u` and `v`. Here `eta : unit f g` and `eps : counit f g`. Fixing either law of a two-sided structure leaves the other law to supply. Fixing both maps of a one-sided structure exposes the admissible type of its sole law. [Kernel reduction tests](../Tests/Integration/InverseStructures.v)
+These declarations use flat `Prod Inductive` fields. The raw constructors of the fixed-map structures take `A B f` explicitly, as does `Fiber.Build_Fiber` before its endpoint and fields. The inverse projections of `LeftInverse`, `RightInverse` and `QuasiInverse` take `f` explicitly and the structure implicitly. For example, `@LeftInverse.inverse A B f l` is the function applied by `l y`. All three projections of `HalfAdjointEquivalence` take `f` and the structure explicitly. The projections of `RightCoherence` take `eps` and the structure, and those of `LeftCoherence` take `eta` and the structure. Inspect each interface with `Print Structure`, for example `Print Structure RightCoherence.`
+
+For `A : Type@{u}` and `B : Type@{v}`, `SplitMono A B`, `SplitEpi A B` and `QuasiInvertibleMap A B` live in `Type@{max(u,v)}`. The terminal `pred` families on fixed maps infer `A B`. The earlier names `LeftInverse.unit_pred`, `RightInverse.counit_pred` and `QuasiInverse.counit_pred` are transparent aliases with explicit `A B`. The other pre-existing inverse predicates also keep their explicit arguments. A completion that packages a remaining map and its laws in a Sigma has a result universe bounding both `u` and `v`. Here `eta : unit f g` and `eps : counit f g`. Fixing either law of a two-sided structure leaves the other law to supply. Fixing both maps of a one-sided structure exposes the admissible type of its sole law. [Kernel reduction tests](../Tests/Integration/InverseStructures.v)
 
 | Application | Definitional reduction |
 | --- | --- |
 | `QuasiInvertibleMap.map_pred A B f` | `∑ g : B → A, unit f g × counit f g` |
 | `QuasiInvertibleMap.inverse_pred A B g` | `∑ f : A → B, unit f g × counit f g` |
 | `QuasiInvertibleMap.unit_pred A B f g eta`, `QuasiInverse.unit_pred A B f g eta` | `counit f g` |
-| `QuasiInvertibleMap.pred A B f g eps`, `QuasiInverse.counit_pred A B f g eps` | `unit f g` |
+| `QuasiInvertibleMap.pred A B f g eps`, `QuasiInverse.pred f g eps`, `QuasiInverse.counit_pred A B f g eps` | `unit f g` |
 | `SplitMono.map_pred A B f` | `∑ g : B → A, unit f g` |
 | `SplitMono.inverse_pred A B g` | `∑ f : A → B, unit f g` |
-| `SplitMono.pred A B f g`, `LeftInverse.inverse_pred A B f g`, `LeftInverse.unit_pred A B f g` | `unit f g` |
+| `SplitMono.pred A B f g`, `LeftInverse.inverse_pred A B f g`, `LeftInverse.pred f g`, `LeftInverse.unit_pred A B f g` | `unit f g` |
 | `SplitEpi.map_pred A B f` | `∑ g : B → A, counit f g` |
 | `SplitEpi.inverse_pred A B g` | `∑ f : A → B, counit f g` |
-| `SplitEpi.pred A B f g`, `RightInverse.inverse_pred A B f g`, `RightInverse.counit_pred A B f g` | `counit f g` |
+| `SplitEpi.pred A B f g`, `RightInverse.inverse_pred A B f g`, `RightInverse.pred f g`, `RightInverse.counit_pred A B f g` | `counit f g` |
 | `QuasiInverse.inverse_pred A B f g` | `unit f g × counit f g` |
+
+Two conventions matter when extending these structures in another module.
+
+- A fully applied parent such as `value :> Equiv A B` or `value :> Sig A B` now contributes its fields to a child `Prod Inductive`. To keep a single argument and its coercion, write `#[unflatten] value :> Equiv A B`. [Bundled parent fields](ProdInductive.md#when-a-parent-stays-bundled)
+- Standalone derivations on these structures follow the parameters of the type. For example, after `Derive Completions LeftInverse.`, write `inverse_completion f g` or `@inverse_completion A B f g`. The original exported predicates in the table keep their argument conventions. [Derivation rules](derive-predicates.md)
 
 Use `split_mono_left_inverse`, `split_epi_right_inverse`, and `quasi_invertible_map_quasi_inverse` to recover witnesses for a fixed map. The corresponding bundling functions are `split_mono_of_left_inverse`, `split_epi_of_right_inverse`, and `quasi_invertible_map_of_quasi_inverse`. The former Sigma representation of `QuasiInvertibleMap` has a different inductive head. Convert explicitly with `quasi_invertible_map_to_sigma` and `sigma_to_quasi_invertible_map`. Both round trips follow by equality induction on the structures by constructor elimination. The existing `sigma_quasi_inverse_iff_equiv` compares this Sigma presentation with equivalences. Trocq packages its maps and homotopies directly as a `QuasiInvertibleMap`. [Definitions and round trips](../Foundation/PointwiseEquality.v)
 
 `split_mono_to_epi` and `split_epi_to_mono` exchange the maps and reverse the stored paths pointwise. Reversing twice gives back the original homotopy by path involution and function extensionality. These round trips establish `split_mono_epi_equiv : SplitMono A B ≃ SplitEpi B A`. Separately, `quasi_invertible_map_to_equiv` adjointifies quasi-inverse data, retaining both maps by reduction and supplying the triangle law. `equiv_to_quasi_invertible_map` forgets that coherence. [Duality and adjointification](../Foundation/Equivalence.v)
 
 ## Paths in a dependent sum
+
+The dependent sum has constructor `Sig.pair` and projections `Sig.pr1` and `Sig.pr2`. The fiber of a map `f : A → B` over `y : B` is a separate structure `Fiber.Fiber f y` with fields `point : A` and `eq : f point = y`. Its predicate `Fiber.pred f y x` computes to `f x = y`. [Dependent sum](../Foundation/BasicTypes.v) · [Fiber and inverse structures](../Foundation/PointwiseEquality.v)
 
 For `w v : ∑ x : A, B x`, the core exports
 

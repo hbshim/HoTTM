@@ -11,10 +11,10 @@ Proof.
   refine '(_, _).
   - intros n x a. refine '(PropTrunc_rec prop_trunc_is_prop _ n).
     intros [U [u [s t]]]. exact (local_intro u (s x a) t).
-  - intro h. apply ptr. refine '(@Sig.pair _ _ (interior I N) _).
+  - intro h. apply ptr. refine '(@Sig.pair _ _ (small_interior I N) _).
     refine '(interior_open I N, _). refine '(_, _).
     + intros x a. exact ((interior_spec I N x).2 (h x a)).
-    + exact (interior_below I N).
+    + exact (small_interior_below I N).
 Defined.
 
 Definition is_neighborhood_base {X J} (T : Topology X) (x : X) (B : J → Subset X) :=
@@ -85,18 +85,18 @@ Proof.
   apply ptr. refine '(@Sig.pair _ _ j _). intros y t. exact (((b y).2 _).1 (h y (s y t))).
 Defined.
 
-Definition interior_local_base {X J} {T : Topology X} (I : InteriorOn T) {x} {B : J → Subset X}
+Definition interior_local_base {X J} (T : Topology X) {x} {B : J → Subset X}
   (base : is_neighborhood_base T x B) (A : Subset X) :
-  interior I A x ↔ basic_neighborhood B x A :=
-  ((base.2 A).1 ∘ (interior_spec I A x).1,(interior_spec I A x).2 ∘ (base.2 A).2).
+  interior T A x ↔ basic_neighborhood B x A :=
+  base.2 A.
 
-Definition closure_local_base {X J} {T : Topology X} (I : InteriorOn T) {x} {B : J → Subset X}
+Definition closure_local_base {X J} (T : Topology X) {x} {B : J → Subset X}
   (base : is_neighborhood_base T x B) (A : Subset X) :
-  closure I A x ↔ (∏ i, ((B i ∩ A) ⊆ empty) → 0).
+  closure T A x ↔ (∏ i, ((B i ∩ A) ⊆ empty) → 0).
 Proof.
   refine '(_, _).
-  - intros c i. exact ((closure_neighborhood I A x).1 c (B i) (local_base_member base i)).
-  - intros h c. refine '(PropTrunc_rec (HProp.witness empty_prop) _ ((interior_local_base I base _).1 c)).
+  - intros c i. exact ((closure_neighborhood T A x).1 c (B i) (local_base_member base i)).
+  - intro h. apply ((closure_negative T A x).2). intro c. refine '(PropTrunc_rec (HProp.witness empty_prop) _ ((interior_local_base T base _).1 c)).
     intros [i [_ s]]. exact (h i (λ y a ↦ s y a.1 a.2)).
 Defined.
 
@@ -111,14 +111,14 @@ Definition closed_local_base {X} {T : Topology X} {J : X → Type} {B : ∏ x, J
   closed T V ↔ (∏ x, (V x → 0) → basic_neighborhood (B x) x (complement V)) :=
   open_local_base b (complement V).
 
-Definition boundary_local_base {X J} {T : Topology X} (I : InteriorOn T) {x} {B : J → Subset X}
+Definition boundary_local_base {X J} (T : Topology X) {x} {B : J → Subset X}
   (b : is_neighborhood_base T x B) (A : Subset X) :
-  boundary I A x ↔ (∏ i, ((((B i ∩ A) ⊆ empty) → 0) × (((B i ∩ complement A) ⊆ empty) → 0))).
+  boundary T A x ↔ (∏ i, ((((B i ∩ A) ⊆ empty) → 0) × (((B i ∩ complement A) ⊆ empty) → 0))).
 Proof.
   refine '(_, _).
-  - intros w i. exact ((closure_local_base I b A).1 w.1 i,(closure_local_base I b _).1 w.2 i).
-  - intro h. exact ((closure_local_base I b A).2 (λ i ↦ (h i).1),
-      (closure_local_base I b _).2 (λ i ↦ (h i).2)).
+  - intros w i. exact ((closure_local_base T b A).1 w.1 i,(closure_local_base T b _).1 w.2 i).
+  - intro h. exact ((closure_local_base T b A).2 (λ i ↦ (h i).1),
+      (closure_local_base T b _).2 (λ i ↦ (h i).2)).
 Defined.
 
 Section System.
@@ -209,20 +209,20 @@ Proof.
 Defined.
 
 Definition singleton {X} (s : is_set X) (x : X) : Subset X := λ y ↦ HProp.literal {| carrier := y = x; witness := s y x |}.
-Definition derived_set {X} (s : is_set X) {T : Topology X} (I : InteriorOn T) (A : Subset X) : Subset X :=
-  λ x ↦ closure I (A ∩ complement (singleton s x)) x.
+Definition derived_set {X} (s : is_set X) (T : Topology X) (A : Subset X) : Subset X :=
+  λ x ↦ closure T (A ∩ complement (singleton s x)) x.
 
-Definition closure_derived {X} (s : is_set X) {T : Topology X} (I : InteriorOn T) (A : Subset X) :
-  closure I A = A ∪ derived_set s I A.
+Definition closure_derived {X} (s : is_set X) (T : Topology X) (A : Subset X) :
+  closure T A = A ∪ derived_set s T A.
 Proof.
   apply subset_ext.
   - intros x c. elim (lem (A x)) using Sum.Sum_rect.
     + intro a. exact (ptr (Sum.inl a)).
-    + intro n. apply ptr. apply Sum.inr. refine '(closure_monotone I (A := A)
+    + intro n. apply ptr. apply Sum.inr. refine '(closure_monotone T (A := A)
         (B := A ∩ complement (singleton s x)) _ x c).
       intros y a. refine '(a, _). intro p. exact (n (transport (λ z ↦ HProp.carrier (A z)) p a)).
-  - intros x w. refine '(PropTrunc_rec (HProp.witness (closure I A x)) _ w). intros [a|b].
-    + exact (closure_above I A x a).
-    + exact (closure_monotone I (A := A ∩ complement (singleton s x)) (B := A) (λ _ z ↦ z.1) x b).
+  - intros x w. refine '(PropTrunc_rec (HProp.witness (closure T A x)) _ w). intros [a|b].
+    + exact (closure_above T A x a).
+    + exact (closure_monotone T (A := A ∩ complement (singleton s x)) (B := A) (λ _ z ↦ z.1) x b).
 Defined.
 

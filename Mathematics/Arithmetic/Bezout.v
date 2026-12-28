@@ -1,6 +1,7 @@
 (** Reuse the extended algorithm and its choice of gcd up to a unit. *)
 From HoTTM.Mathematics.Arithmetic Require Export IntegerComparison.
-Import FundamentalTheoremOfArithmetic Comparison SignedRing.
+From HoTTM.Mathematics.Arithmetic Require Import FormalBezout.
+Import Comparison SignedRing.
 Local Open Scope integer_scope.
 Local Open Scope formal_difference_scope.
 
@@ -25,8 +26,13 @@ Module SignedBezout.
   Proof.
     pose (g := BezoutGCD.gcd d).
     pose (s := BezoutGCD.left_coefficient d). pose (t := BezoutGCD.right_coefficient d).
-    refine '(BezoutGCD.Build_BezoutGCD ring a b (normalize g) _ _
-      (normalize s) (normalize t) _).
+    refine '(@BezoutGCD.literal ring a b
+      {| gcd := normalize g;
+         divides_left := _;
+         divides_right := _;
+         left_coefficient := normalize s;
+         right_coefficient := normalize t;
+         identity := _ |}).
     - exact (common g a (BezoutGCD.divides_left d)).
     - exact (common g b (BezoutGCD.divides_right d)).
     - refine '(comap (Param01_paths _ _ graph _ _ _ _ _ _) (BezoutGCD.identity d)).

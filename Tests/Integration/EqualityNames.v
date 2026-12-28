@@ -8,6 +8,22 @@ Example category_name@{i v | i < v} :
 Example groupoid_name@{i v | i < v} :
   eq@{v} EqGrpd@{i} EqualityGroupoid@{i} := refl _.
 
+(* Check the actual constructor instances after unfolding each client.
+   Conversion alone can identify different instances of a cumulative type. *)
+Section PinnedConstructors.
+  Universes i j k. Constraint i <= k, j <= k.
+  Context (A : Type@{i}) (B : A → Type@{j}) (R : EndoRelation@{i j} A).
+  Ltac2 Eval
+    let d := eval hnf in (@projection_composition@{i j k} A B) in
+    let (head, _) := Constr.decompose_app_list d in
+    Control.assert_true (Constr.equal head '(@DisplayedComposition.Build_DisplayedComposition@{k k k j k})).
+  Ltac2 Eval
+    let g := eval hnf in (FreeEqualityGroupoidRel@{k i j} A R) in
+    let (_, args) := Constr.decompose_app_list g in
+    let (head, _) := Constr.decompose_app_list (List.last args) in
+    Control.assert_true (Constr.equal head '(@QuiverM.make@{i k})).
+End PinnedConstructors.
+
 Section QuiverPresentation.
   Universes o a h m k.
   Constraint o <= h, a <= h, h <= k, m <= k.

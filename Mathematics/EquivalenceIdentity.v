@@ -13,21 +13,23 @@ Definition pt_eq_induction {A : Type} {B : A → Type} (f : ∏ x, B x)
 Local Definition identity_hae_contr (A : Type) : is_contractible (is_equiv (id A)).
 Proof.
   pose (base := {| HalfAdjointEquivalence.inverse := id A; HalfAdjointEquivalence.counit := λ x ↦ refl x;
-    HalfAdjointEquivalence.right_coherence := @Build_RightCoherence A A (id A) (id A) (λ x ↦ refl x)
-      (λ x ↦ refl x) (λ x ↦ refl (refl x)) |}
+    HalfAdjointEquivalence.right_coherence := @RightCoherence.literal A A (id A) (id A) (λ x ↦ refl x)
+      {| unit := λ x ↦ refl x; witness := λ x ↦ refl (refl x) |} |}
       : is_equiv (id A)).
   refine '(base, _).
   intros [g eps [eta coh]]. revert eps coh. revert g eta.
   refine '(pt_eq_induction (id A) (λ g eta ↦ ∏ (eps : g ∼ id A)
     (coh : ∏ x, ap (id A) (eta x) = (eps x)⁻¹%_eq),
-    base = @Build_HalfAdjointEquivalence A A (id A) g eps
-      (@Build_RightCoherence A A (id A) g eps eta coh)) _).
+    base = @HalfAdjointEquivalence.literal A A (id A)
+      {| inverse := g; counit := eps;
+         right_coherence := @RightCoherence.literal A A (id A) g eps
+           {| unit := eta; witness := coh |} |}) _).
   intros eps coh.
   pose (T := ∏ x : A, ∑ p : x = x, refl x = p⁻¹%_eq).
   pose (pack := λ s : T ↦
     ({| HalfAdjointEquivalence.inverse := id A; HalfAdjointEquivalence.counit := λ x ↦ (s x).1;
-        HalfAdjointEquivalence.right_coherence := @Build_RightCoherence A A (id A) (id A) (λ x ↦ (s x).1)
-          (λ x ↦ refl x) (λ x ↦ (s x).2) |}
+        HalfAdjointEquivalence.right_coherence := @RightCoherence.literal A A (id A) (id A) (λ x ↦ (s x).1)
+          {| unit := λ x ↦ refl x; witness := λ x ↦ (s x).2 |} |}
       : is_equiv (id A))).
   pose (s := (λ x : A ↦ @Sig.pair (x = x) (λ p ↦ refl x = p⁻¹%_eq) (refl x) (refl (refl x))) : T).
   pose (t := (λ x : A ↦ @Sig.pair (x = x) (λ p ↦ refl x = p⁻¹%_eq) (eps x) (coh x)) : T).
@@ -49,7 +51,10 @@ Proof.
     pose (c := identity_hae_contr T). exact ((c.2 u)⁻¹ · c.2 v)%_eq. }
   revert s. intros [g eps [eta coh]].
   exact (h {| Equiv.map := f; Equiv.inverse := g; Equiv.unit := eta; Equiv.counit := eps; Equiv.right_coherence := coh |}
-    (@Build_HalfAdjointEquivalence A B f g eps (@Build_RightCoherence A B f g eps eta coh)) t).
+    (@HalfAdjointEquivalence.literal A B f
+      {| inverse := g; counit := eps;
+         right_coherence := @RightCoherence.literal A B f g eps
+           {| unit := eta; witness := coh |} |}) t).
 Defined.
 
 Definition equiv_eq_equiv_map_eq {A B : Type} (e d : A ≃ B) : (e = d) ≃ (Equiv.map e = Equiv.map d).

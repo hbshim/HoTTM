@@ -4,7 +4,7 @@ Import Division.
 Local Open Scope nat_scope.
 Local Open Scope integer_scope.
 
-Fail Check HoTTM.FundamentalTheoremOfArithmetic.integer_domain.
+Fail Check HoTTM.Mathematics.Arithmetic.FormalDifferences.integer_domain.
 
 Compute divmod (-17) 5 (signed_nonzero _).
 Compute divmod (-17) (-5) (signed_nonzero _).
@@ -34,7 +34,7 @@ Example zero_excluded (nz : 0%Z = 0%Z → Zero) : Zero := nz (refl _).
 
 (** The proofs use the comparison with formal differences. *)
 From HoTTM.Mathematics.Arithmetic Require Import EuclideanDomain Bezout.
-Import FundamentalTheoremOfArithmetic.
+Import FormalBezout.
 Local Open Scope nat_scope.
 Local Open Scope integer_scope.
 
@@ -51,7 +51,7 @@ Example agrees_on_naturals (n d : ℕ) :
 (** Even with variable inputs the domain uses the given operations and
     both projections of its division data compute without a transport. *)
 Example comparison_map (a : ℤ) : Comparison.equivalence a = Comparison.value a := refl _.
-Example comparison_inverse (z : FundamentalTheoremOfArithmetic.Integer) :
+Example comparison_inverse (z : FormalDifferences.Integer) :
   Equiv.inverse Comparison.equivalence z = Comparison.normalize z := refl _.
 Example multiplication (a b : ℤ) : CommutativeRing.mul SignedRing.ring a b = a * b := refl _.
 Example measure (a : ℤ) :

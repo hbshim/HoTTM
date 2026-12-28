@@ -9,6 +9,6 @@
 (rocq.theory
  (name HoTTM.Tests.Integration)
  (modules CategoricalAlgebra EqualityNames OrdinaryCategoryTheory HigherInductives FoundationalInterfaces FoundationalReduction Concatenation IdentityAndTruncation FunctionExtensionality NativeMathematics NativeReplacements GeneralTopology LivePredicates SyntheticRewrite ModularTransfer
-          IntegerPolynomials SignedDivision ArithmeticClient ArithmeticTransfer ArithmeticCases)
+          IntegerPolynomials SignedDivision ArithmeticClient ArithmeticTransfer ArithmeticCases NumberSystems RealNumbers Hamilton OrderedTower)
  (theories HoTTM)
  (flags (:standard -noinit)))

@@ -69,7 +69,9 @@ _integration:
 		Tests/Integration/FunctionExtensionality.vo Tests/Integration/NativeMathematics.vo Tests/Integration/NativeReplacements.vo \
 		Tests/Integration/GeneralTopology.vo Tests/Integration/ModularTransfer.vo Tests/Integration/SyntheticRewrite.vo Tests/TrocqTest.vo \
 		Tests/Integration/IntegerPolynomials.vo Tests/Integration/SignedDivision.vo \
-		Tests/Integration/ArithmeticClient.vo Tests/Integration/ArithmeticCases.vo Tests/Integration/ArithmeticTransfer.vo
+		Tests/Integration/ArithmeticClient.vo Tests/Integration/ArithmeticCases.vo Tests/Integration/ArithmeticTransfer.vo Tests/Integration/NumberSystems.vo \
+		Tests/Integration/RealNumbers.vo Tests/Integration/Hamilton.vo Tests/Integration/OrderedTower.vo \
+		Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.vo Mathematics/NumberTheory/FermatLittleTheorem.vo
 	python3 Tests/Integration/check-notation-scopes.py
 	python3 Tests/Integration/check-notation-printing.py
 	python3 Tests/Integration/check-arithmetic.py

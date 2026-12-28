@@ -16,12 +16,13 @@ Module Division.
   Definition step (d : ℕ) (c : Counter) : Counter.
   Proof.
     destruct c as [q r [|t]].
-    - exact (Counter.Build_Counter (Nat.succ q) 0 d).
-    - exact (Counter.Build_Counter q (Nat.succ r) t).
+    - exact (Counter.literal {| quotient := Nat.succ q; remainder := 0; complement := d |}).
+    - exact (Counter.literal {| quotient := q; remainder := Nat.succ r; complement := t |}).
   Defined.
 
   Definition count (n d : ℕ) : Counter :=
-    Nat.Nat_rect (λ _ ↦ Counter) (Counter.Build_Counter 0 0 d)
+    Nat.Nat_rect (λ _ ↦ Counter)
+      (Counter.literal {| quotient := 0; remainder := 0; complement := d |})
       (λ _ ↦ step d) n.
 
   Definition natural (n d : ℕ) : ℤ × ℕ :=

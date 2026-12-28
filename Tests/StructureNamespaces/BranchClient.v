@@ -96,6 +96,18 @@ Section Levels.
   Context (X : Type@{i}) (Y : Type@{j}) (x : X) (y : Y).
   Example low : Levels.Level.low.input_pred@{i j} (X:=X) Y x = Y := refl _.
   Example high : Levels.Level.high.output_pred@{i j} (X:=X) Y y = X := refl _.
+  (* A nullary branch has a real constant named literal. *)
+  Example empty_levels :
+    @Trace.empty.literal@{i j i} X (λ _ ↦ Y) = @Trace.empty@{i j i} X (λ _ ↦ Y) := refl _.
+  (* Both forms select the second constructor of Level. *)
+  Ltac2 Eval
+    let raw := '(@Levels.Level.high@{i j} X Y y x) in
+    Control.assert_true (Constr.equal raw
+      '(Levels.Level.high.literal@{i j} {| input := x; output := y |}));
+    Control.assert_true (Constr.equal raw
+      '(@Levels.Level.high.literal@{i j} X Y {| output := y; input := x |})).
+  Fail Check Levels.Level.low.literal@{i} {| input := x; output := y |}.
+  Fail Check @Levels.Level.high.literal@{j i} X Y {| input := x; output := y |}.
 End Levels.
 Print Assumptions Walk.step.pack.
 Print Assumptions append.

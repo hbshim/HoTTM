@@ -151,7 +151,7 @@ Example shared_obligations (A : Type) (x : A) (p : x = x) :
 
 With `other ::= law` in the second list, `Separate` stores arbitrary loops `p` and `q`. The laws of the two reconstructed parents compute to `p` and `q` respectively. Neither construction assumes uniqueness of identity proofs.
 
-**The [integer client](../Tests/StructureNamespaces/IntegerSharing.v)** applies the same rule to `carrier` and `carrier_set`. Its additive parent is [`Group`](../FermatLittleTheorem.v). Its multiplicative parent is a local commutative monoid. The adapter `from_ring` uses [`CommutativeRing` and `integer_ring`](../FundamentalTheoremOfArithmetic.v), deriving the two additive left laws from commutativity and the right laws.
+**The [integer client](../Tests/StructureNamespaces/IntegerSharing.v)** applies the same rule to `carrier` and `carrier_set`. Its additive parent is [`Group`](../Mathematics/Algebra/Groups.v). Its multiplicative parent is a local commutative monoid. The adapter `from_ring` uses [`CommutativeRing` and `integer_ring`](../Mathematics/Arithmetic/FormalDifferences.v), deriving the two additive left laws from commutativity and the right laws.
 
 ```coq
 Example common_witness (R : Ring) :
@@ -264,7 +264,7 @@ Example diagonal_relation_computes (A : Type) (x : A) :
 
 In `S.literal {| … |}`, Rocq infers the structure parameters from the record. In `@S.literal p₁ … pₙ {| … |}`, supply every structure parameter in constructor order, including those declared with braces or brackets. Use `_` for a parameter Rocq can infer. Parenthesize compound arguments as in an ordinary explicit application. The final field block supplies the remaining constructor arguments by name.
 
-Both forms require a nonempty block of unqualified stored field names. Each label is checked before constructing the record. Repeated labels, local aliases, reconstructed parents and other defined projections are rejected. Fields may appear in any order, and the final semicolon is optional. Rocq checks the values in declaration order, including dependent fields, holes and nested literals. Omitted fields must be inferable or supplied during the proof. The marker has no kernel declaration. For an explicit universe instance use the constructor. If a function is also named `S.literal`, write `(S.literal)` or `(@S.literal)` to apply that function to a record.
+Both forms require a nonempty block of unqualified stored field names. Each label is checked before constructing the record. Repeated labels, local aliases, reconstructed parents and other defined projections are rejected. Fields may appear in any order, and the final semicolon is optional. Rocq checks the values in declaration order, including dependent fields, holes and nested literals. Omitted fields must be inferable or supplied during the proof. The marker has no kernel declaration. Write `S.literal@{i j}` or `@S.literal@{i j} A` before the block to fix the constructor instance independently of parameter inference. The order, arity and constraints come from the selected constructor, including for `S.c.literal@{i j}`. If a function is also named `S.literal`, parenthesize its reference, as in `(S.literal)` or `(@S.literal@{i j})`, before applying it to a record. [Checked examples](ProdInductive.md#choosing-the-constructor-universes)
 
 ### Explicit owner modules
 

@@ -6,7 +6,18 @@ import subprocess
 import tempfile
 
 
-PREDICATES = """Prod Inductive Triple (A B C : Type) := seed : A; tag : B; value : C.
+PREDICATES = """Section EarlySigma.
+  Universes i.
+  Context (A : Type@{i}) (B : A → Type@{i}) (x : A) (y : B x).
+  Let s : Sig@{i} A B := @Sig.literal@{i} A B {| pr2 := y; pr1 := x |}.
+  Context (P : Sig@{i} A B → Type) (z : P (@Sig.pair@{i} A B x y)).
+  Definition early_literal : P s := z.
+  Definition early_pair : P (x, y) := z.
+  Definition early_exists : P (exists B x y) := z.
+  Definition early_second : B x := s.2.
+  Definition early_fiber : Sig.pred A B s.1 := y.
+End EarlySigma.
+Prod Inductive Triple (A B C : Type) := seed : A; tag : B; value : C.
 Definition extras (A B C : Type) (x : A) (y : B) (z : C) : Triple.seed_pred A B C x := (y,z).
 Definition earlier_fields (A B C : Type) (x : A) (y : B) (z : C) : Triple.pred A B C z := (x,y).
 Prod Inductive Single (A : Type) := entry : A.
@@ -212,6 +223,12 @@ def main():
     examples = []
     with tempfile.TemporaryDirectory() as tmp:
         client = Path(tmp) / "Client.v"
+        # Inspect the registration before Import shortens the name to exists.
+        client.write_text("Require HoTTM.Foundation.BasicTypes. Print Registered.\n")
+        registered = subprocess.run(["rocq", "repl", "-batch", *flags, "-l", client],
+                                    check=True, text=True, stdout=subprocess.PIPE).stdout
+        if "BasicTypes.Sig.exists registered as trocq.exist" not in registered.splitlines():
+            raise ValueError(f"Unexpected dependent-pair registration: {registered}")
         for path, example in STAGES:
             glob = (root / (path + ".glob")).read_text()
             if re.search(r"^R\d+:\d+ Trocq\.HoTTNotations \S+ .* not$", glob, re.M):

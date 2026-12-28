@@ -70,7 +70,7 @@ Definition embedding_injective_refl {A B : Type} (f : A → B)
   (h : truncated_map (trunc_index_S minus_two) f) (x : A) :
   embedding_injective f h x x (refl (f x)) = refl x.
 Proof.
-  pose (s := @Fiber.Build_Fiber A B f (f x) x (refl (f x))).
+  pose (s := @Fiber.literal A B f (f x) {| point := x; eq := refl (f x) |}).
   exact (ap (ap (@Fiber.point A B f (f x))) ((h (f x) s s).2 (refl s))).
 Defined.
 

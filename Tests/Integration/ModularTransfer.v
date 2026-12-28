@@ -1,5 +1,5 @@
 (** Native applications of modular reduction and finite tuple representations. *)
-From HoTTM Require Import Foundation FundamentalTheoremOfArithmetic FermatLittleTheorem.
+From HoTTM.Mathematics Require Import NumberTheory.FermatLittleTheorem BinaryWords Arithmetic.BinaryNaturals.
 Local Open Scope nat_scope.
 
 Section FiniteUniverses.

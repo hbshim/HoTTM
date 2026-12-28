@@ -1,29 +1,72 @@
 # General topology
 
-General topology is an experimental part of HoTTM. The constructions and their interfaces evolve together with the foundation. This guide describes the sources at the same revision.
+General topology in HoTTM is experimental. The starting point is a family of open subsets of a type. We can compare several such families without changing the type of a point. When the space itself is the object of a construction, we specify that its points form a set and bundle the topology with the carrier. Continuous maps between these bundles are the arrows of the category of spaces.
 
-```coq
+This reference covers the implemented library. Each chapter is an independent Rocq client. Read its examples in order, with one fresh session per chapter. The [declaration index](general-topology/declarations.md) connects names, field interfaces and source lines to the explanations.
+
+## Getting started
+
+```rocq
 From HoTTM.Mathematics Require Import GeneralTopology.
 Local Open Scope subset_scope.
+
+Example from_discrete {X Y} (S : Topology Y) (f : X → Y) :
+  continuous (discrete X) S f :=
+  λ V v ↦ One.pt.
+
+Example pullback {X Y} (f : X → Y) (V : Subset Y) (x : X) :
+  preimage f V x = V (f x) := refl _.
 ```
 
-A `Topology X` specifies which predicates on `X` are open. A `TopologicalSpace` bundles a carrier, its sethood proof and its topology. The unbundled API lets several topologies share one carrier. `subset_ext` turns mutual inclusion into equality of subsets. `topology_ext` does the same for compatible topologies. [Subsets](../Mathematics/Subsets.v) · [Spaces](../Mathematics/Topology/Spaces.v)
+The first example uses the definition of the discrete topology. Every subset is open, so the inverse image test asks for a point of the unit type. The second equality holds by reduction with all inputs still variables. Try replacing `discrete X` by an arbitrary `T` in the first example. One now needs an argument that the preimage is open in `T`.
 
-| Construction | Entry points |
+The [public import](../Mathematics/GeneralTopology.v) exports the subject modules and the topological constructions in category theory. For smaller dependencies, use a subject import such as `From HoTTM.Mathematics.Topology Require Import Maps.` For general facts about limits or adjunctions also import `HoTTM.Mathematics.CategoryTheory`. See [category theory](general-topology/category.md) for a worked example.
+
+## Reading order
+
+| Part | Mathematical question | Read next |
+| --- | --- | --- |
+| I | How do we describe a space? | [1. Subsets, opens and bases](general-topology/spaces.md), then [2. Neighborhoods, interior and closure](general-topology/operators.md) |
+| II | How do we compare spaces and construct new ones? | [3. Continuity, subspaces and identity](general-topology/maps.md), then [4. Products, quotients and attachments](general-topology/constructions.md) |
+| III | How do local tests detect global properties? | [5. Filters, nets and sequences](general-topology/convergence.md), [6. Separation, covers and compactness](general-topology/compactness.md), then [7. Components and continua](general-topology/connectedness.md) |
+| IV | What can an arrow or a diagram tell us? | [8. The category of spaces](general-topology/category.md) |
+| V | How can we compare points uniformly and study families of maps? | [9. Uniformities and proximity](general-topology/uniformity.md), then [10. Spaces of functions](general-topology/functions.md) |
+| VI | How does a distance recover the topology, and what can an estimate compute? | [11. Metric spaces](general-topology/metrics.md) |
+| Reference | Where is a result declared and which names have moved? | [Declaration index](general-topology/declarations.md) and [changes and limits](general-topology/interfaces.md) |
+
+The dependency order has branches. [Subsets](../Mathematics/Subsets.v) and [spaces](../Mathematics/Topology/Spaces.v) support bases and the local definition of interior. Maps use both. The final topology leads to quotients and gluing. The initial topology leads to products, nets and the evaluation of functions. Filters supply a common language for compactness and completeness. Connectedness also uses separation and compactness. On a separate branch the [category of spaces](../Mathematics/CategoryTheory/TopologicalSpaces.v) uses [structured maps](../Mathematics/Topology/SpaceIdentity.v). Its [limit and extension theorems](../Mathematics/CategoryTheory/TopologicalLimits.v) draw on the general categorical library. These branches can be read independently of the metric theory. [Metric spaces](general-topology/metrics.md) bring the [real order](../Mathematics/Analysis/RealOrder.v) together with the neighborhood, filter and uniformity constructions. This branch uses the [norm](../Mathematics/Analysis/Norms.v) for the metric on the real line and [rational error estimates](../Mathematics/Analysis/Completeness.v) for its completeness. The cumulative import includes all of these topology modules. For just balls and their topology use `From HoTTM.Mathematics.Topology Require Import Metrics.`
+
+## Reading the notation
+
+| Expression | Meaning and use |
 | --- | --- |
-| Open sets, closed sets and neighborhoods | `topology_of_open_family`, `topology_of_closed_family`, `open_union`, `neighborhood`, `topology_of_neighborhoods` |
-| Interior, closure and boundary | `InteriorOn`, `interior`, `in_closure`, `closure_as_intersection`, `boundary`, `topology_of_interior`, `topology_of_closure` |
-| Bases and subbases | `is_basis`, `basis_topology`, `generated_topology`, `is_neighborhood_base`, `product_neighborhood_base` |
-| Continuity, subspaces and embeddings | `continuous`, `continuity_at_points`, `subspace`, `relative_open_trace`, `embedding`, `Homeomorphism` |
-| Weak topologies and products | `initial_topology`, `initial_universal`, `product_universal`, `finite_product_box`, `evaluation_embedding` |
-| Quotients and attachments | `final_topology`, `quotient_universal`, `decomposition_topology`, `identification_space`, `sum_space`, `attached_space` |
+| `A x`, `is_open T A` | A proposition is used through its carrier. An element is evidence of membership or openness. |
+| `A ⊆ B`, `A ∩ B`, `A ∪ B` | Open `subset_scope` locally or annotate the whole expression as `(A ∩ B ⊆ C)%subset`. Intersection binds more tightly than union. |
+| `(distance d x y < r.1)%metric` | The distance is less than the positive radius. Open `metric_scope` locally for `<`, `≤` and `+` on reals. |
+| `∑ x, P x`, `exists_merely P` | The first supplies a witness by projection. The second is a proposition, obtained by truncation. |
+| `p.1`, `p.2` | Projections of dependent pairs. For a mathematical structure use named fields such as `ContinuousMap.witness f`. |
+| `P ↔ Q`, `A ≃ B` | Two implications, or a map with equivalence data. Use `.1` and `.2` for the implications, `Equiv.map` and `Equiv.inverse` for the maps. |
+| `f ∼ g`, `f = g` | Pointwise equality and equality of functions. Function extensionality passes from the first to the second. |
+| `(p · q)%_eq`, `(p⁻¹)%_eq`, `(g ∘ f)%cat` | Explicit scopes for paths and categorical composition. Ordinary composition of functions also uses `∘`. |
+| `T = S`, `X = Y` | A path between structures on a fixed carrier, or between bundled spaces. The latter can change the carrier. |
 
-`Subset@{x p} X` takes independent universes for the carrier and membership. Quantifying over all open or closed subsets can raise the membership universe. `InteriorOn T` specifies an operation on subsets of a fixed space, with `interior I A x ↔ neighborhood T x A`. It supplies small representatives for those predicates. [`InteriorOperator X`](../Mathematics/Topology/Operators.v) starts with the carrier and operator laws, from which one constructs a topology. Constructors accept a suitable indexed basis, existing `Small` witnesses or decisions. The discrete interior computes to the identity. The predicate `in_closure T A x` expresses membership of `x` in the intersection of all small closed supersets of `A`. The endomorphism `closure I` computes by complement and interior. The classical theorem `closure_as_intersection` uses `dne` to identify the two membership propositions. On a discrete space the two formulas give `A x` and `¬¬ A x`, respectively. [Interior and closure](../Mathematics/Topology/Interior.v) · [Neighborhoods](../Mathematics/Topology/Neighborhoods.v)
+The proof terms use HoTTM's [equality](../Foundation/Equality.v), [pointwise equality](../Foundation/PointwiseEquality.v) and [univalence infrastructure](../Foundation/Equivalence.v). A definitional computation can be checked with `refl _`. A constructed path supports `transport` even when it does not compute on open terms. A homeomorphism provides two continuous functions. [Chapter 3](general-topology/maps.md) proves the separate step from these functions to a path of spaces.
 
-Given `h : f ∼ g` and `c : continuous T S f`, [`continuous_of_pt_eq h c`](../Mathematics/Topology/Maps.v) transports continuity along the function equality obtained by function extensionality. Its hypothesis gives equality at every input. A continuous deformation between two maps would be a different hypothesis.
+## Running the chapters
 
-Use `final_universal` to test a map out of a quotient and `product_universal` to test a map into a product. Openness for the final topology reduces to openness of a preimage. The forward map from the quotient by the fibers of a surjection computes to that surjection on representatives. The predicate descended by `attached_subset` computes on both summands. [Maps](../Mathematics/Topology/Maps.v) · [Quotients](../Mathematics/Topology/Quotients.v) · [Computation checks](../Tests/Integration/GeneralTopology.v)
+From the repository root, enter `nix develop` and run `make all`. In that shell the following commands use the [existing extractor](examples/check_examples.py) and the compiled project. They do not depend on a vault, generated site or editor configuration.
 
-A homeomorphism identifies the types of open sets. The equivalence sends an open set to its direct image, and continuity of the inverse proves this image open. The equality `homeomorphism_open_sets_identity` permits substitution in families of open sets. The proof of `inverse_continuous_iff_open` rewrites the direct image as the inverse map’s preimage. [Homeomorphisms](../Mathematics/Topology/Homeomorphisms.v)
+```sh
+set -eu
+out=$(mktemp -d)
+for page in docs/general-topology.md docs/general-topology/*.md
+do
+  if grep -Eq '^```(rocq|coq)$' "$page"
+  then
+    python3 docs/examples/check_examples.py "$page" > "$out/TopologyChapter.v"
+    rocq c -q -noinit -R "$DUNE_BUILD_DIR/default" HoTTM "$out/TopologyChapter.v"
+  fi
+done
+```
 
-For the attachment of a span, `Attaching.cocone` gives the compatibility of the two canonical maps along the attaching map. For the indexed product, continuity into the product is detected by the projections. These are the two directions of the universal properties. [Attachment](../Mathematics/Topology/Attaching.v) · [Product topology](../Mathematics/Topology/Maps.v) · [Terminology](HoTTM-manual.md#colimits-limits-and-quotients)
+Each invocation compiles a fresh client, including the examples in the interface notes. The declaration index is lookup material. The [topology integration tests](../Tests/Integration/GeneralTopology.v) and [category clients](../Tests/Integration/OrdinaryCategoryTheory.v) additionally check computation on symbolic inputs and explicit universes. Run `make integration` and then `make check-kernel` for project verification. Use `Print Assumptions` on the theorem actually applied when logical dependencies matter.

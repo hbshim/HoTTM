@@ -92,7 +92,53 @@ Module Ordinary.
     @Ordinary.literal A {| item := x |} = @box A x := refl _.
   Example ordinary_universes@{i} (A : Type@{i}) (x : A) :
     @Ordinary.literal@{i} A (@box A x) = @box A x := refl _.
+  Example ordinary_universes_record@{i} (A : Type@{i}) (x : A) :
+    @Ordinary.literal@{i} A {| item := x |} = @box A x := refl _.
+  Example ordinary_inferred_record@{i} (A : Type@{i}) (x : A) :
+    Ordinary.literal@{i} {| item := x |} = @box A x := refl _.
 End Ordinary.
+
+Module Instances.
+  Module Manual.
+    Inductive Manual@{i j | i < j} {A : Type@{i}} (B : Type@{j}) := pack {
+      key : A; value : B
+    }.
+    Derive Structure Predicates Manual.
+  End Manual.
+  Prod Inductive Automatic@{i j | i < j} {A : Type@{i}} (B : Type@{j}) := pack
+    key : A; value : B.
+  Module Alias := Manual.
+
+  Section Levels.
+    Universes i j k. Constraint i < j. Constraint j < k.
+    Context (A B : Type@{i}) (x : A) (y : B).
+
+    (* Both types fit below the requested levels. Compare elaborated terms
+       before conversion or an expected result can identify fresh levels. *)
+    Ltac2 Eval
+      let raw := '(@Alias.pack@{j k} A B x y) in
+      Control.assert_true (Constr.equal raw '(Alias.literal@{j k} {| value := y; key := x |}));
+      Control.assert_true (Constr.equal raw '(@Manual.literal@{j k} _ B {| key := x; value := y |}));
+      Control.assert_false (Constr.equal raw '(Manual.literal {| key := x; value := y |})).
+    Ltac2 Eval
+      let raw := '(@Automatic.pack@{j k} A B x y) in
+      Control.assert_true (Constr.equal raw '(Automatic.literal@{j k} {| value := y; key := x |}));
+      Control.assert_true (Constr.equal raw '(@Automatic.literal@{j k} A B {| key := x; value := y |}));
+      Control.assert_false (Constr.equal raw '(@Automatic.literal A B {| key := x; value := y |})).
+    Example annotated_missing (P : A → B → Type) (h : P x y) :
+      @Explicit.MixedFields.literal@{i i k} _ _ P {| evidence := h |} =
+      @Explicit.MixedFields.make@{i i k} A B P x y h := refl _.
+    Example fills : @Manual.Manual@{j k} A B.
+    Proof. refine '(@Manual.literal@{j k} A B {| key := x |}). exact y. Defined.
+    Example filled : fills = @Manual.pack@{j k} A B x y := refl _.
+    Fail Check @Manual.literal@{i} A B {| key := x; value := y |}.
+    Fail Check Automatic.literal@{i j k} {| key := x; value := y |}.
+    Fail Check Manual.literal@{k j} {| key := x; value := y |}.
+    Fail Check @Automatic.literal@{j j} A B {| key := x; value := y |}.
+    Fail Check Manual.literal@{i j} {| bad := x; value := y |}.
+    Fail Check @Automatic.literal@{i j} A B {| key := x; key := x; value := y |}.
+  End Levels.
+End Instances.
 
 (* The actual explicit owner arrives through a compiled library. *)
 Definition identity (G : Quiver) : QuiverMorphism G G :=

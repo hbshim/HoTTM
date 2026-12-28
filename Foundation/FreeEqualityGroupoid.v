@@ -122,7 +122,8 @@ Section Relation.
   Local Notation dom := EndoRelatedPair.dom.
   Local Notation cod := EndoRelatedPair.cod.
 
-  Local Notation 𝒢 := (QuiverM.make@{o h} Obj Mor dom cod).
+  Local Notation 𝒢 := (QuiverM.literal@{o h}
+    {| Obj := Obj; Mor := Mor; dom := dom; cod := cod |}).
 
   Definition FreeEqualityGroupoidRel : Type@{h} := (FreeEqualityGroupoid@{o h h} 𝒢).
 

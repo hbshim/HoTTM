@@ -8,7 +8,7 @@ from reference import Reference, install_ids, load_pages
 
 FILES = [
     "Foundation/BasicTypes.v", "Foundation/Equality.v", "Foundation/BasicHigherInductiveTypes.v",
-    "FundamentalTheoremOfArithmetic.v", "Tests/Integration/CategoricalAlgebra.v",
+    "Mathematics/Arithmetic/NaturalArithmetic.v", "Tests/Integration/CategoricalAlgebra.v",
     "Tests/Integration/HigherInductives.v", "Tests/Integration/SyntheticRewrite.v",
     "Foundation/EqualityAlgebra.v", "Foundation/PropositionalTruncation.v", "Infra/TrocqBridge.v",
     "Foundation/Equivalence.v", "Tests/Integration/Predicates.v", "Tests/Integration/TacticAvailability.v",
@@ -24,7 +24,7 @@ def main():
     foundation = "HoTTM.Foundation."
     nat = foundation + "BasicTypes.Nat."
     basic = foundation + "BasicHigherInductiveTypes.Circle."
-    pred = "HoTTM.FundamentalTheoremOfArithmetic.nat_pred"
+    pred = "HoTTM.Mathematics.Arithmetic.NaturalArithmetic.nat_pred"
     clauses = ref.rules[pred]
     assert [r.formula() for r in clauses] == [r"$0 \mapsto 0$", r"$\mathsf{succ}\,n \mapsto n$"]
     assert all(r.kind == "judgmental" for r in clauses)
@@ -63,7 +63,7 @@ def main():
     assert "longer clause" in equality and ref.declaration_link(agreement.law) in equality
     assert agreement.formula() not in equality
     # Exercise the same renderer used by the vault, including anchor navigation.
-    rendered = ref.render(next(p for p in ref.pages if p.path == "FundamentalTheoremOfArithmetic.v"))
+    rendered = ref.render(next(p for p in ref.pages if p.path == "Mathematics/Arithmetic/NaturalArithmetic.v"))
     block = rendered.split("### nat&#95;pred\n", 1)[1].split("\n### ", 1)[0]
     assert block.index(" Declaration\n") < block.index("Computation rules") < block.index("Exported type")
     assert clauses[1].formula() in block and "Reference/Foundation/BasicTypes#^d-" in block

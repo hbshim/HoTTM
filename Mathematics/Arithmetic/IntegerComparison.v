@@ -1,7 +1,7 @@
 (** Proofs comparing the signed integers with HoTTM's formal differences.
     Neither the arithmetic nor the division algorithm imports this file. *)
 From HoTTM.Mathematics.Arithmetic Require Export Integers.
-From HoTTM Require Import FundamentalTheoremOfArithmetic.
+From HoTTM.Mathematics.Arithmetic Require Import FormalDifferences.
 
 Local Open Scope nat_scope.
 Local Open Scope integer_scope.
@@ -29,16 +29,16 @@ Module Comparison.
   Proof. destruct s as [[|n]|n]. all: exact (refl _). Defined.
 
   Definition value (x : ℤ) := signed_value (encode x).
-  Definition normalize (z : FundamentalTheoremOfArithmetic.Integer) := decode (integer_normal_form z).1.
+  Definition normalize (z : FormalDifferences.Integer) := decode (integer_normal_form z).1.
 
   Definition injective {x y : ℤ} (p : value x = value y) : x = y :=
     ((decode_encode x)⁻¹ · ap decode (signed_injective _ _ p) · decode_encode y)%_eq.
 
-  Definition value_normalize (z : FundamentalTheoremOfArithmetic.Integer) : value (normalize z) = z :=
+  Definition value_normalize (z : FormalDifferences.Integer) : value (normalize z) = z :=
     (ap signed_value (encode_decode (integer_normal_form z).1) ·
       (integer_normal_form z).2)%_eq.
 
-  Definition equivalence : ℤ ≃ FundamentalTheoremOfArithmetic.Integer.
+  Definition equivalence : ℤ ≃ FormalDifferences.Integer.
   Proof.
     equiv_from_qinv.
     exact (QuasiInvertibleMap.literal {| map := value; inverse := normalize;
@@ -177,9 +177,22 @@ Module SignedRing.
 
   Monomorphic Definition ring : CommutativeRing@{Set}.
   Proof.
-    refine '(CommutativeRing.Build_CommutativeRing ℤ carrier_set 0 1
-      Integer.add Integer.neg Integer.mul add_comm add_assoc Integer.add_zero
-      Integer.sub_self mul_comm mul_assoc _ distrib).
+    refine '(CommutativeRing.literal
+      {| carrier := ℤ;
+         carrier_set := carrier_set;
+         zero := 0;
+         one := 1;
+         add := Integer.add;
+         neg := Integer.neg;
+         mul := Integer.mul;
+         add_comm := add_comm;
+         add_assoc := add_assoc;
+         add_zero := Integer.add_zero;
+         add_neg := Integer.sub_self;
+         mul_comm := mul_comm;
+         mul_assoc := mul_assoc;
+         mul_one := _;
+         distrib := distrib |}).
     (* One compatibility path suffices, with no registration for one. *)
     intro x. apply injective. exact (value_mul x 1 · integer_mul_one (value x))%_eq.
   Defined.
@@ -191,8 +204,9 @@ Module SignedRing.
   Proof. trocq. exact integer_cancel. Defined.
 
   Definition domain : IntegralDomainStructure ring :=
-    IntegralDomainStructure.Build_IntegralDomainStructure ring
-      (λ p ↦ integer_nontrivial (ap value p)) cancel.
+    @IntegralDomainStructure.literal ring
+      {| nontrivial := λ p ↦ integer_nontrivial (ap value p);
+         cancel := cancel |}.
 
   (** The mixed-carrier transfer also works with a second graph on ℕ.
       These four rewrites checked faster and need no product registration. *)

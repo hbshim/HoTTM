@@ -51,19 +51,19 @@ Local Open Scope integer_scope.""")
     examples("signed", signed(), 283)
     print("""Example natural : (2 + 3)%nat = 5%nat := refl _.
 From HoTTM.Mathematics.Arithmetic Require Import Division.
-Fail Check HoTTM.FundamentalTheoremOfArithmetic.integer_domain.
+Fail Check HoTTM.Mathematics.Arithmetic.FormalDifferences.integer_domain.
 Fail Check (Division.divmod 7 0 (Division.signed_nonzero _)).
 Fail Check (Division.divmod 7 (-0) (Division.signed_nonzero _)).""")
     examples("division", ((f"Division.divmod ({a}) ({b}) (Division.signed_nonzero _)",
                            f"(({q})%Z, {r}%nat)") for a, b, q, r in divisions()), 492)
     print("""From HoTTM.Mathematics.Arithmetic Require Import Polynomials.
-Fail Check HoTTM.FundamentalTheoremOfArithmetic.integer_domain.
+Fail Check HoTTM.Mathematics.Arithmetic.FormalDifferences.integer_domain.
 Local Open Scope polynomial_scope.""")
     examples("polynomial", polynomials(), 117)
-    print("""Require HoTTM.FundamentalTheoremOfArithmetic.
+    print("""Require HoTTM.Mathematics.Arithmetic.NaturalArithmetic.
 Local Open Scope nat_scope.
 Definition earlier (a d : ℕ) : ℤ × ℕ :=
-  let v := FundamentalTheoremOfArithmetic.natural_division a d in (Integer.of_nat v.1, v.2.1).""")
+  let v := NaturalArithmetic.natural_division a d in (Integer.of_nat v.1, v.2.1).""")
     examples("natural_division", ((f"Division.natural {a} {b-1}", f"earlier {a} {b-1}")
                                   for a, b, _, _ in divisions() if a >= 0 and b > 0), 126)
 

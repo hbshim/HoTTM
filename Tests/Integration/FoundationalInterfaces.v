@@ -7,6 +7,13 @@ Section BasicInterfaces.
     (∑ (x : A) (b : P x), Q x b) := id _.
   Example witnesses_compute (x : A) (b : P x) (c : Q x b) :
     (nested_witness (exists _ x (exists _ b c))).2.2 = c := refl c.
+  Example sigma_literal (x : A) (b : P x) :
+    Sig.literal@{u} {| pr1 := x; pr2 := b |} = Sig.pair x b := refl _.
+  Example sigma_exists (x : A) (b : P x) :
+    @Sig.exists@{u} A P x b = (x,b) := refl _.
+  Example sigma_condition (x : A) : Sig.pr1_pred A P x = P x := refl _.
+  Example sigma_elimination (R : Sig@{u} A P → Type@{v}) (d : ∏ x b, R (x,b))
+    (x : A) (b : P x) : @Sig.Sig_rect@{u v} A P R d (x,b) = d x b := refl _.
   Definition sigma_eliminator := @Sig.Sig_rect@{u v}.
   Definition sum_eliminator := @Sum.Sum_rect@{u v}.
   Definition unbased_eliminator := @eq_unbased_rect@{u v}.
@@ -198,6 +205,9 @@ Section PointwiseEqualityScope.
   Check (f ∼ g)%_function.
 End PointwiseEqualityScope.
 
+Example fiber_levels@{i j |} (A : Type@{i}) (B : Type@{j}) (f : A → B) (x : A) :
+  Fiber.point (@Fiber.literal@{i j} A B f (f x) {| point := x; eq := refl _ |}) = x := refl _.
+
 Section DependentFunctions.
   Context {A : Type} {B : A → Type} (f g : ∏ x, B x) (H : pt_eq f g).
   Example component (x : A) : H⁻¹%_pteq x = Eq.inv (H x) := refl _.
@@ -206,6 +216,13 @@ Section DependentFunctions.
 End DependentFunctions.
 
 From HoTTM.Foundation Require Import Equivalence.
+
+Example equiv_levels@{i j k | i <= k, j <= k}
+  (A : Type@{i}) (B : Type@{j}) (f : A → B) (g : B → A)
+  (eps : (f ∘ g) ∼ id B) (r : @RightCoherence@{i j k} A B f g eps) (x : A) :
+  (@Equiv.literal@{i j k} A B
+    {| map := f; inverse := g; unit := RightCoherence.unit eps r; counit := eps;
+       right_coherence := RightCoherence.witness eps r |}) x = f x := refl _.
 
 Section EquivalenceScope.
   Context {A B C : Type} (e : A ≃ B) (d : B ≃ C) (a : A) (b : B).

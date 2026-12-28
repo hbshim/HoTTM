@@ -44,7 +44,7 @@ OPERATIONS = [
     ("(A + B)%type", "Sum A B"),
     ("(1 + 2)%nat", "Nat.add 1%nat 2%nat"),
 ]
-ARITHMETIC = """From HoTTM Require Import Foundation FundamentalTheoremOfArithmetic.
+ARITHMETIC = """From HoTTM.Mathematics.Arithmetic Require Import FormalDifferences.
 From HoTTM.Mathematics.Arithmetic Require Import Polynomials.
 Set Printing Width 3000.
 Section Operations.

@@ -36,6 +36,23 @@ def round_trip(directory, name, imports, samples):
     print(f"{name}: {len(printed)} printed forms parsed and checked by reflexivity.")
 
 
+def check_rational_printing(directory):
+    # Retain the quotient boundary. A complete cbv here would print the
+    # quotient constructor and the implementation of its representative.
+    imports = ("From HoTTM.Mathematics.Arithmetic Require Import RationalOrder.\n"
+               "Local Open Scope rational_scope.\nSet Printing Width 3000.\n")
+    expressions = ["2 + (-3) // 4", "(-5) // 2", "0x10 + 1 // 3"]
+    output = compile_client(directory, "FractionPrinting", imports + "".join(
+        f"Check ({expr}).\n" for expr in expressions))
+    printed = re.findall(r"^(.+)\n\s*: ℚ$", output, re.M)
+    if printed != ["2 + -3 // 4", "-5 // 2", "16 + 1 // 3"]:
+        raise ValueError(f"Unexpected fraction notation: {output}")
+    readback = "".join(f"Example value_{i} : ({value}) = ({expr}) := refl _.\n"
+                       for i, (value, expr) in enumerate(zip(printed, expressions, strict=True)))
+    compile_client(directory, "FractionReadback", imports + readback)
+    print(f"Fractions: {len(printed)} printed expressions parsed and checked by reflexivity.")
+
+
 def check_printing(directory):
     samples = [
         ("(-0)%Z", "0%Z", "ℤ"), ("((-2)^3)%Z", "(-8)%Z", "ℤ"),
@@ -113,8 +130,13 @@ def check_assumptions(directory):
     if len(expected) != 332 or sum(key.startswith(ARITHMETIC + "Division.") for key in expected) != 18:
         raise ValueError(f"Check the arithmetic declaration inventory ({len(expected)} names)")
     source = "From HoTTM Require Import Foundation.\nRequire " + " ".join(libraries) + ".\n"
+    audit(directory, "Assumptions", source, expected)
+    print(f"Checked assumptions of {len(expected)} declarations, including 18 closed division declarations.")
+
+
+def audit(directory, client_name, source, expected):
     source += "".join(f"Print Assumptions {name}.\n" for name in expected)
-    output = compile_client(directory, "Assumptions", source)
+    output = compile_client(directory, client_name, source)
     blocks = re.split(r"(?=^Closed under the global context|^Axioms:)", output, flags=re.M)
     if blocks[0].strip():
         raise ValueError(blocks[0])
@@ -127,10 +149,46 @@ def check_assumptions(directory):
                 raise ValueError(f"Unrecognized assumptions for {name}: {block}")
         if actual != wanted:
             raise ValueError(f"{name}: expected {wanted}, got {actual}")
-    print(f"Checked assumptions of {len(expected)} declarations, including 18 closed division declarations.")
+
+
+def check_number_systems(directory):
+    source = "From HoTTM.Mathematics Require Import NumberSystems Arithmetic.RationalMaps.\n"
+    quotient = {"ua", "ua_counit", "FreeEqualityGroupoid.mor"}
+    groups = [
+        (quotient, """
+            Rational.field RationalOrder.compare rational_extension_unique
+            rational_extension_extends RationalMaps.preserves RationalMaps.injective
+            SqrtTwo.nested SqrtTwo.squares SqrtTwo.exact_error Dedekind.least Cauchy.upper_bound
+            RealComparison.compare RealComparison.embedding RealComparison.strict
+            RealComparison.recovers RealComparison.equivalence Locators.rational_locator
+            LocatorSearch.refine_before LocatorSearch.brackets SquareRootTwo.locator
+            SquareRootTwo.comparison SquareDensity.dense RegularCompletion.dense RegularCompletion.unique
+            RealLimits.complete RealLimits.error RealLimits.unique RealLimits.cauchy_complete
+            RealOrder.lower_inclusion"""),
+        (quotient | {"lem"}, """
+            Dedekind.classical_location Locators.classical LocatorSearch.comparison
+            LocatorSearch.transported_lower RealLimits.cauchy_limit
+            RealRing.ring RealOrder.cone RealOrder.linear RealOrder.weak RealOrder.strict
+            RealField.field RealEmbedding.embedding CauchyField.field CauchyField.hom
+            CauchyField.embedding CauchyField.compare_mul CauchyField.compare_inverse
+            CauchyField.transport_add CauchyField.transport_mul CauchyField.transport_neg
+            CauchyField.transport_zero CauchyField.transport_one CauchyField.transport_rational
+            CauchyField.transport_le CauchyField.transport_lt RealRoot.square RealRoot.multiplicative
+            BisectionValue.identifies BisectionValue.square
+            ComplexNorm.squared ComplexNorm.product ComplexNorm.triangle ComplexNorm.definite
+            QuaternionNorm.squared QuaternionNorm.product QuaternionNorm.triangle QuaternionNorm.definite
+            NumberLine.complex_field NumberLine.inverse_left NumberLine.inverse_right NumberLine.project"""),
+        (set(), "ComplexNumbers.field ComplexNumbers.norm_mul Hamilton.norm_mul Hamilton.noncommutative"),
+        ({"FreeEqualityGroupoid.mor"}, "Hamilton.inverse_right Hamilton.inverse_left"),
+    ]
+    expected = {name: axioms for axioms, names in groups for name in names.split()}
+    audit(directory, "NumberSystemAssumptions", source, expected)
+    print(f"Checked assumptions of {len(expected)} number system declarations.")
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="hottm-arithmetic-") as tmp:
         check_printing(Path(tmp))
+        check_rational_printing(Path(tmp))
         check_assumptions(Path(tmp))
+        check_number_systems(Path(tmp))

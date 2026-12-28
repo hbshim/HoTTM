@@ -35,7 +35,7 @@ Proof.
 Defined.
 
 (** The reverse import order is exercised by ArithmeticTransfer. *)
-From HoTTM Require Import FundamentalTheoremOfArithmetic FermatLittleTheorem.
+From HoTTM.Mathematics.Arithmetic Require Import Residues.
 Example formal_embedding (n : ℕ) : (of_nat n : Integer) = difference n 0 := refl _.
 Example old_carrier : CommutativeRing.carrier integer_ring = Integer := refl _.
 Example residue_carrier (n : ℕ) : CommutativeRing.carrier (residue_ring n) = Residue n := refl _.

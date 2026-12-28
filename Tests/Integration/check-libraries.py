@@ -20,14 +20,15 @@ def main():
             raise ValueError(f"Unexpected library header {header!r} for {obj}")
         libraries.append(header[1:])
 
-    required = {"HoTTM.Foundation", "HoTTM.FundamentalTheoremOfArithmetic",
-                "HoTTM.FermatLittleTheorem", "HoTTM.Tests.Integration.CategoricalAlgebra",
+    required = {"HoTTM.Foundation", "HoTTM.Mathematics.NumberTheory.FundamentalTheoremOfArithmetic",
+                "HoTTM.Mathematics.NumberTheory.FermatLittleTheorem", "HoTTM.Tests.Integration.CategoricalAlgebra",
                 "HoTTM.Tests.Integration.SyntheticRewrite", "HoTTM.Tests.Integration.ModularTransfer",
                 "HoTTM.Mathematics.Arithmetic", "HoTTM.docs.examples.ArithmeticGuide",
                 "HoTTM.Tests.Integration.IntegerPolynomials", "HoTTM.Tests.Integration.SignedDivision",
                 "HoTTM.Tests.Integration.ArithmeticClient", "HoTTM.Tests.Integration.ArithmeticCases",
                 "HoTTM.Tests.Integration.ArithmeticTransfer",
-                "HoTTM.Tests.TrocqTest"}
+                "HoTTM.Tests.Integration.NumberSystems", "HoTTM.Tests.Integration.RealNumbers",
+                "HoTTM.Tests.Integration.Hamilton", "HoTTM.Tests.Integration.OrderedTower", "HoTTM.Tests.TrocqTest"}
     missing = required.difference(libraries)
     if missing:
         raise ValueError(f"Missing compiled libraries: {', '.join(sorted(missing))}")

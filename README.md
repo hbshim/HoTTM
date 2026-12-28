@@ -78,20 +78,30 @@ Use `From HoTTM.Mathematics.Arithmetic Require Import Polynomials.` and `Local O
 
 The [arithmetic modules](Mathematics/Arithmetic.v) also supply Euclidean division and Bézout witnesses. Signed arithmetic and division compute directly. An equivalence with formal differences lets Trocq transfer ring laws to signed integers and certified division back to formal differences. The two earlier developments use the formal differences throughout.
 
-- **The fundamental theorem of arithmetic.** The development constructs the integers from formal differences of natural numbers. It studies what it takes to express unique factorization in the integer ring and recover uniqueness of prime factors for a natural number up to reordering. [FundamentalTheoremOfArithmetic.v](FundamentalTheoremOfArithmetic.v)
-- **Fermat’s little theorem.** This file builds on the first. It explores how to count a finite type given the mere existence of an enumeration, relate the orders of a finite group and a subgroup using cosets, and prove congruences in residue rings. The equivalence with finite indices supplies the computational maps for rewriting modular operations. The worked examples classify squares and cubes modulo seven and give the obstruction to three nonzero cubes modulo nine. [FermatLittleTheorem.v](FermatLittleTheorem.v)
+- **The fundamental theorem of arithmetic.** The [arithmetic and algebra guide](docs/number-systems.md) traces the construction from formal differences of natural numbers and the comparison with signed integers. It studies what it takes to express unique factorization in the integer ring and recover uniqueness of prime factors for a natural number up to reordering. [FundamentalTheoremOfArithmetic.v](Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v)
+- **Fermat’s little theorem.** This application shares the integer arithmetic and Bézout algorithm with factorization. It explores how to count a finite type given the mere existence of an enumeration, relate the orders of a finite group and a subgroup using cosets, and prove congruences in residue rings. The equivalence with finite indices supplies the computational maps for rewriting modular operations. The worked examples classify squares and cubes modulo seven and give the obstruction to three nonzero cubes modulo nine. [FermatLittleTheorem.v](Mathematics/NumberTheory/FermatLittleTheorem.v)
+
+### Number systems
+
+The experimental [number systems](docs/number-systems.md) include ordered
+fractions, Dedekind cuts, regular Cauchy approximations and their comparison.
+The square root of two supplies computable rational bounds and a locator.
+Use `From HoTTM.Mathematics Require Import NumberSystems.` for complex
+numbers and Hamilton quaternions over the real field, including both norms.
+The [concrete examples](Tests/Integration/OrderedTower.v) distinguish
+coordinate computations from proved identities.
 
 ### General topology
 
 The experimental topology development covers open sets, neighborhoods, bases, continuity, subspaces, products, quotients and attachments. Its unbundled interface lets several topologies share a carrier. For example, the classical closure theorem identifies the complement of the interior of the complement with the intersection of all closed supersets. [General topology guide](docs/general-topology.md) · [Public module](Mathematics/GeneralTopology.v)
 
-For example, the interior of a subset of a discrete space computes to the subset itself. Reflexivity proves this directly.
+The [metric chapter](docs/general-topology/metrics.md) connects the real line, metric balls and uniform spaces. For a discrete space, the chosen small representative of the interior reduces to the subset itself.
 
 ```coq
 From HoTTM.Mathematics Require Import GeneralTopology.
 
 Example discrete_interior_example {X : Type} (A : Subset X) :
-  interior (discrete_interiors X) A = A := refl A.
+  small_interior (discrete_interiors X) A = A := refl A.
 ```
 
 ## Category theory

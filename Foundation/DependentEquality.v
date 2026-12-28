@@ -286,9 +286,10 @@ Proof. elim p using eq_rect. intro x. simpl. refl (refl (f x)). Defined.
 Definition projection_composition@{i j k | i <= k, j <= k} {A : Type@{i}} (B : A → Type@{j}) :
   @DisplayedComposition@{k k k j k} (EqualityCategory A) (Sig@{k} A B) (@Sig.pr1 A B).
 Proof.
-  refine '(@DisplayedComposition.Build_DisplayedComposition@{k k k j k} (EqualityCategory A) (Sig@{k} A B) (@Sig.pr1 A B)
-    (λ a b p ↦ ProjectionLift.coordinate_type@{i j k j} B p a.2 b.2)
-    (λ a b c g f v u ↦ Sig.lift_concat@{k k} u v) _).
+  refine '(@DisplayedComposition.literal@{k k k j k} (EqualityCategory A) (Sig@{k} A B) (@Sig.pr1 A B)
+    {| hom := λ a b p ↦ ProjectionLift.coordinate_type@{i j k j} B p a.2 b.2;
+       compose := λ a b c g f v u ↦ Sig.lift_concat@{k k} u v;
+       assoc := _ |}).
   intros [a x] [b y] [c z] [d t] h g f. cbn in f,g,h.
   revert x y z t g h. destruct f as [a]. intros x y z t g. revert x y z t.
   destruct g as [a]. intros x y z t h. revert x y z t. destruct h as [a].

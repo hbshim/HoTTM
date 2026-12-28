@@ -6,14 +6,15 @@ From HoTTM.Foundation Require Export Notations.
 #[export] Set Polymorphic Inductive Cumulativity.
 #[export] Unset Universe Minimization ToSet.
 
+Declare ML Module "HoTTM.predicates".
+
 Module Sig.
-  Inductive Sig@{u} (A:Type@{u}) (B:A→Type@{u}): Type@{u} :=
-    pair { pr1: A;
-           pr2: (B pr1)}.
+  (* Each field predicate reduces to B pr1. Neither needs a prior sum or unit. *)
+  Prod Inductive Sig@{u} (A : Type@{u}) (B : A → Type@{u}) : Type@{u} := pair
+    pr1 : A;
+    pr2 : B pr1.
 
   Arguments pair {A B} _ _.
-  Arguments pr1 {A B} _.
-  Arguments pr2 {A B} _.
 
   Definition exists@{u} {A : Type@{u}} (B : A → Type@{u})
     (x : A) (y : B x) : Sig@{u} A B := @pair@{u} A B x y.
@@ -127,5 +128,3 @@ Module BasicTypeNotations.
   Bind Scope nat_scope with Nat.
 End BasicTypeNotations.
 Export BasicTypeNotations.
-
-Declare ML Module "HoTTM.predicates".

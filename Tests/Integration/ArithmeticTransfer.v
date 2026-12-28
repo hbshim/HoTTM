@@ -1,6 +1,6 @@
 (** Import the formal differences first. Their names and operations remain
     available alongside the signed ones, with no coercion between carriers. *)
-From HoTTM Require Import Foundation FundamentalTheoremOfArithmetic.
+From HoTTM.Mathematics.Arithmetic Require Import FormalBezout.
 Local Open Scope nat_scope.
 Definition legacy (n : ℕ) : Integer := of_nat (n + 1).
 
@@ -12,6 +12,18 @@ Fail Definition to_signed (u : Integer) : ℤ := u.
 
 Import Comparison Division.
 Local Open Scope integer_scope.
+
+Section CounterComputation.
+  Context (q r t d : ℕ).
+  Example counter_reset :
+    step d (Counter.Build_Counter q r 0%nat) = Counter.Build_Counter (Nat.succ q) 0%nat d := refl _.
+  Example counter_advance :
+    step d (Counter.Build_Counter q r (Nat.succ t)) = Counter.Build_Counter q (Nat.succ r) t := refl _.
+  Example counter_initial : count 0%nat d = Counter.Build_Counter 0%nat 0%nat d := refl _.
+  Example counter_partial (e : d = t) :
+    ap (λ u ↦ Counter.literal {| quotient := q; remainder := 0%nat; complement := u |}) e =
+    ap (Counter.Build_Counter q 0%nat) e := refl _.
+End CounterComputation.
 
 Example forward_map (x : ℤ) : map graph x = value x := refl _.
 Example backward_map (z : Integer) : map reverse z = normalize z := refl _.

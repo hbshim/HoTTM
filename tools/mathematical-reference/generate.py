@@ -304,7 +304,10 @@ def notes(
 
     section(
         "Arithmetic and algebra",
-        ["FundamentalTheoremOfArithmetic.v", "FermatLittleTheorem.v"],
+        ["Mathematics/Arithmetic.v", "Mathematics/Decisions.v", "Mathematics/FiniteTypes.v",
+         "Mathematics/BinaryWords.v"]
+        + sorted(p for p in pool if p.startswith(("Mathematics/Arithmetic/", "Mathematics/Algebra/",
+                                                "Mathematics/NumberTheory/"))),
     )
     section(
         "General topology",

@@ -35,4 +35,4 @@ The declaration index records the former qualified name, its current owner, prov
 
 The regression clients give typed witnesses for the comparison formulas expressed in the current interfaces. They can be compiled with `make integration`. [Computations and universes](../Tests/Integration/NativeMathematics.v) · [Former statements](../Tests/Integration/NativeReplacements.v)
 
-Fixed-width words have two computational enumerations. In `binary_word_indices` the first bit selects a block of indices. In `little_endian_word_indices` the first bit has weight one. Reversing the tuple relates the conventions in every width. At width eight both enumerate `Fin 256`. [Word equivalences](../FermatLittleTheorem.v) · [Octet computations](../Tests/Integration/ModularTransfer.v)
+Fixed-width words have two computational enumerations. In `binary_word_indices` the first bit selects a block of indices. In `little_endian_word_indices` the first bit has weight one. Reversing the tuple relates the conventions in every width. At width eight both enumerate `Fin 256`. [Word equivalences](../Mathematics/BinaryWords.v) · [Octet computations](../Tests/Integration/ModularTransfer.v)

@@ -78,26 +78,43 @@ let find_owner path field =
         | _ -> acc) !owners [] in
       match candidates with [r] -> Some r | _ -> None
 
-(* Only the inferred form has a field label immediately after the marker.
-   For @ applications, inspect the final record after parsing the arguments.
-   Leave universe-annotated references to Rocq's ordinary application rule. *)
-let literal_ahead ~explicit =
+(* Rocq's [constr] entry parses an @ reference with its optional universe
+   instance, stopping before any arguments. Give it a non-consuming view
+   with that prefix in both forms. Only commit the tokens once we know this
+   is a literal. Ordinary inferred applications then keep their own grammar. *)
+let literal_head ~explicit =
   let parser_fun kw tokens =
-    let peek k = Gramlib.LStream.peek_nth kw k tokens in
+    let open Gramlib.LStream in
+    let peek k = peek_nth kw k tokens in
     let fail () = raise Gramlib.Stream.Failure in
-    let rec fields rev k =
+    let rec last_field k =
       match peek k with
-      | Tok.FIELD s -> fields (s :: rev) (k + 1)
-      | next -> rev, next, k
-    in
-    let head = match peek 0 with Tok.IDENT s -> s | _ -> fail () in
-    match fields [head] 1 with
-    | "literal" :: (_ :: _), next, _ when explicit && next <> Tok.KEYWORD "@{" -> ()
-    | "literal" :: (_ :: _ as path), Tok.KEYWORD "{|", k ->
-      let path = DirPath.make (List.map Id.of_string path) in
-      (match peek (k + 1) with
-       | Tok.IDENT field when Option.has_some (find_owner path (Id.of_string field)) -> ()
-       | _ -> fail ())
+      | Tok.FIELD s -> (match peek (k+1) with
+        | Tok.FIELD _ -> last_field (k+1)
+        | _ when String.equal s "literal" -> ()
+        | _ -> fail ())
+      | _ -> fail () in
+    (match peek 0 with Tok.IDENT _ -> last_field 1 | _ -> fail ());
+    let start = count tokens and pos = ref (-1) in
+    let view = from ~loc:(current_loc tokens) (fun _ ->
+      let k = !pos in
+      incr pos;
+      if k < 0 then Some (Tok.KEYWORD "@", current_loc tokens)
+      else let t = peek k in Some (t, get_loc (start+k) tokens)) in
+    let head = Procq.Entry.parse_token_stream Procq.Constr.constr view in
+    match head.CAst.v with
+    | CAppExpl (((marker, _) as reference), []) ->
+      let n = count view - 1 in
+      (* For @ applications, inspect the final record after the arguments. *)
+      if not explicit then begin
+        if peek n <> Tok.KEYWORD "{|" then fail ();
+        match peek (n+1) with
+        | Tok.IDENT field when Option.has_some
+            (find_owner (Libnames.qualid_path marker) (Id.of_string field)) -> ()
+        | _ -> fail ()
+      end;
+      njunk kw n tokens;
+      reference
     | _ -> fail ()
   in
   Procq.Entry.of_parser "HoTTM structure literal prefix" { parser_fun }
@@ -146,7 +163,7 @@ let validate marker (record : Structures.Structure.t) fields build =
 (* Rocq inserts fresh parameter holes for CRecord, even under a type cast.
    Supply the parameters to the actual constructor before it checks dependent
    fields. As for CRecord, omitted fields are record obligations. *)
-let construct loc marker (record : Structures.Structure.t) params stored _ values =
+let construct loc (marker, instance) (record : Structures.Structure.t) params stored _ values =
   if List.length params <> record.nparams then
     CErrors.user_err ~loc Pp.(Libnames.pr_qualid marker ++ str " expects " ++
       int record.nparams ++ str " structure parameters before the fields.");
@@ -166,38 +183,39 @@ let construct loc marker (record : Structures.Structure.t) params stored _ value
   let selected = Option.default (record.name,1) (branch record.name) in
   let path = Nametab.path_of_global (GlobRef.ConstructRef selected) in
   let ctor = Libnames.qualid_of_path ?loc:marker.CAst.loc path in
-  CAst.make ~loc (CAppExpl ((ctor, None), params @ List.map argument stored))
+  CAst.make ~loc (CAppExpl ((ctor, instance), params @ List.map argument stored))
 
-let explicit_application args marker () _ loc =
-  let ordinary () = CAst.make ~loc (CAppExpl ((marker, None), args)) in
+let explicit_application args ((marker, _) as reference) _ loc =
+  let ordinary () = CAst.make ~loc (CAppExpl (reference, args)) in
   match List.rev args with
   | { CAst.v = CRecord (((first, _) :: _) as fields) } :: rev_params
     when Libnames.qualid_is_ident first ->
     (match find_owner (Libnames.qualid_path marker) (Libnames.qualid_basename first) with
-     | Some record -> validate marker record fields (construct loc marker record (List.rev rev_params))
+     | Some record -> validate marker record fields (construct loc reference record (List.rev rev_params))
      | None -> ordinary ())
   | _ -> ordinary ()
 
 let () =
   let open Procq in
-  let rule = Rule.(next (next (next (next (next stop
-    (Symbol.nterm (literal_ahead ~explicit:false))) (Symbol.nterm Prim.qualid))
+  let rule = Rule.(next (next (next (next stop
+    (Symbol.nterm (literal_head ~explicit:false)))
     (Symbol.token (Tok.PKEYWORD "{|"))) (Symbol.nterm Constr.record_declaration))
     (Symbol.nterm Prim.bar_cbrace)) in
-  let action () record _ marker () loc =
+  let action () record _ ((marker, instance) as reference) loc =
     match record.CAst.v with
     | CRecord (((first,_)::_) as fields) ->
       let owner = find_owner (Libnames.qualid_path marker) (Libnames.qualid_basename first) in
       let r = Option.get owner in
-      let build = match branch r.name with
-        | None -> (fun _ fields _ -> CAst.make ~loc (CRecord fields))
-        | Some _ -> construct loc marker r (List.init r.nparams (fun _ -> CAst.make ~loc (CHole None))) in
+      (* CRecord has no slot for a constructor instance. *)
+      let build = match instance, branch r.name with
+        | None, None -> (fun _ fields _ -> CAst.make ~loc (CRecord fields))
+        | _ -> construct loc reference r (List.init r.nparams (fun _ -> CAst.make ~loc (CHole None))) in
       validate marker r fields build
     | _ -> assert false
   in
   grammar_extend Constr.term (Reuse (Some "0", [Production.make rule action]));
   (* Use the same precedence and argument grammar as Rocq's @ application. *)
-  let explicit = Rule.(next (next (next (next stop
-    (Symbol.token (Tok.PKEYWORD "@"))) (Symbol.nterm (literal_ahead ~explicit:true)))
-    (Symbol.nterm Prim.qualid)) (Symbol.list0 Symbol.next)) in
+  let explicit = Rule.(next (next (next stop
+    (Symbol.token (Tok.PKEYWORD "@"))) (Symbol.nterm (literal_head ~explicit:true)))
+    (Symbol.list0 Symbol.next)) in
   grammar_extend Constr.term (Reuse (Some "10", [Production.make explicit explicit_application]))

@@ -10,7 +10,7 @@ The first part develops [declarations](#declaring-a-structure), [literals](#cons
 
 ## Declaring a structure
 
-The examples use the following environment. In this distribution [`BasicTypes`](../Foundation/BasicTypes.v#L131) loads the plugin. `Equality` adds the equality used in the examples. We will import the structures needed for a later example when we reach it.
+The examples use the following environment. [`BasicTypes`](../Foundation/BasicTypes.v#L9) loads the plugin before declaring the dependent sum `Sig`. `Equality` adds the equality used in the examples. We will import the structures needed for a later example when we reach it.
 
 ```rocq
 From HoTTM.Foundation Require Import Equality.
@@ -164,9 +164,36 @@ A positional call follows the declaration order. In a literal, write the structu
 | `Entry.literal {\| key := k; value := v \|}` | Rocq infers the parameters from the fields. |
 | `@Entry.literal K V {\| key := k; value := v \|}` | Give every parameter, including implicit ones, before the block. Use `_` for a parameter Rocq can infer. |
 
-The inferred form qualifies the labels and hands the resulting record expression to Rocq, as illustrated by `ordinary_literal`. The explicit form builds a constructor application with parameters already in place. That distinction will matter when [a field leaves a parameter ambiguous](#when-inference-needs-help).
+For an ordinary record without a universe annotation, the inferred form qualifies the labels and hands the resulting record expression to Rocq, as illustrated by `ordinary_literal`. The explicit form builds a constructor application with parameters already in place. That distinction will matter when [a field leaves a parameter ambiguous](#when-inference-needs-help).
 
-Both forms check every label against the stored fields of the named structure before arranging the values. Use a nonempty block and supply each stored label at most once. A module alias works as a qualifier too. Within a section, a projection can identify the registered record when the qualifier is the section name. The marker `literal` is syntax. Inspect the constructor with `About` and use it for explicit universe instances. Parenthesize a reference such as `(S.literal)` to call an ordinary function with that name.
+Both forms check every label against the stored fields of the named structure before arranging the values. Use a nonempty block and supply each stored label at most once. A module alias works as a qualifier too. Within a section, a projection can identify the registered record when the qualifier is the section name. The marker `literal` is syntax. Parenthesize a reference such as `(S.literal)` or `(@S.literal@{i})` to call an ordinary function with that name.
+
+### Choosing the constructor universes
+
+The two `@` signs have independent roles. A leading `@` supplies all the structure parameters. An instance immediately after `.literal` fixes the constructor universes in the order shown by `About Entry.make.` Here the key type fits in both `i` and `j`. We choose `j` for the key and `i` for its value in both forms.
+
+```rocq
+Section EntryLevels.
+  Universes i j. Constraint i < j.
+  Context (K : Type@{i}) (V : K → Type@{i}) (k : K) (v : V k).
+  Example inferred_levels :
+    Entry.literal@{j i} {| key := k; value := v |} = Entry.make@{j i} K V k v := refl _.
+  Example explicit_levels :
+    @Entry.literal@{j i} K V {| value := v; key := k |} = Entry.make@{j i} K V k v := refl _.
+  Fail Check @Entry.literal@{j} K V {| key := k; value := v |}.
+End EntryLevels.
+```
+
+An annotated literal applies the constructor directly. Without a leading `@`, Rocq fills in its parameter holes from the fields. The same rule applies to an [existing registered record](#registering-an-existing-record) and to a [selected branch](#universe-parameters).
+
+The dependent sum `Sig@{u} A B` has a single level for both the base and the family. Its constructor `Sig.pair` infers the type and family. Both predicates compute to the fiber over the first coordinate. The second field is all that remains to complete the first, and its type depends on the first.
+
+```rocq
+Example dependent_entry@{u} (A : Type@{u}) (B : A → Type@{u}) (x : A) (y : B x) :
+  @Sig.literal@{u} A B {| pr2 := y; pr1 := x |} = (x, y) := refl _.
+Example dependent_fiber (A : Type) (B : A → Type) (x : A) :
+  Sig.pr1_pred A B x = Sig.pred A B x := refl _.
+```
 
 ### Omitting fields and filling holes
 
@@ -1276,6 +1303,10 @@ Module ManualLoop.
 End ManualLoop.
 Export ManualLoop (ManualLoop).
 
+Example registered_levels@{o h +} (G : QuiverH@{o h}) (x : G) (f : QuiverH.Hom G x x) :
+  @ManualLoop.literal@{o h} G {| arrow := f; base := x |} =
+  @ManualLoop.Build_ManualLoop@{o h} G x f := refl _.
+
 Example manual_loop (G : QuiverH) (x : G) (f : QuiverH.Hom G x x) :
   ManualLoop.arrow (@ManualLoop.literal G {| base := x; arrow := f |}) = f := refl _.
 ```
@@ -1421,13 +1452,14 @@ field        ::= attributes? identifier binders (":" | ":>") type notations?
                | identifier inventory ":>" parent-application notations?
 inventory    ::= "(" selection ";" (selection (";" selection)* ";"?)? ")"
 selection    ::= old | local ":=" old | public "::=" old
-literal      ::= path ".literal" assignments
-               | "@" path ".literal" argument* assignments
+literal      ::= path ".literal" instance? assignments
+               | "@" path ".literal" instance? argument* assignments
+instance     ::= "@{" level* "}"
 assignments  ::= "{|" assignment (";" assignment)* ";"? "|}"
 assignment   ::= identifier binders ":=" term
 ```
 
-Here `path` is a module path, possibly an alias, and `parameters` and `binders` may be empty. `sort` includes the colon. Only the constructor form accepts a parameter separator `|`. An inventory requires the parent syntax shown above. The plugin recognizes `::=` in that inventory without reserving a new operator throughout the term language. The [syntax table](#syntax-at-a-glance) gives examples with concrete punctuation.
+Here `path` names a structure or a constructor branch, possibly through a module alias. The optional `instance` follows Rocq’s constructor reference syntax. Both `parameters` and `binders` may be empty. `sort` includes the colon. Only the constructor form accepts a parameter separator `|`. An inventory requires the parent syntax shown above. The plugin recognizes `::=` in that inventory without reserving a new operator throughout the term language. The [syntax table](#syntax-at-a-glance) gives examples with concrete punctuation.
 
 ### Generated interface
 
@@ -1440,7 +1472,7 @@ For a standalone field declaration `S`, let `p` stand for the structure paramete
 | `S.f` | All parameters maximally implicit, then an explicit structure value, then the field's own arguments. |
 | `S.parent` | A transparent coercion rebuilding the parent, with maximally implicit parameters and an explicit structure value. |
 | `S.f_pred` and `S.pred` | One transparent family per stored field. The terminal name `pred` replaces the final `f_pred`. |
-| `S.literal` and `@S.literal` | Both forms accept each stored field at most once, in any order. |
+| `S.literal` and `@S.literal` | Both forms accept an optional constructor instance and each stored field at most once, in any order. |
 | `S.S_rect` and related eliminators | The branch binds the stored fields and any [induction hypotheses](#induction-over-the-children) supplied by Rocq. A reconstructed parent adds no binder. |
 | `SStructure` | Generated under the [single-parent conditions](#generation-rules). It has its own constructor, projections, literals and predicates. |
 
@@ -1461,9 +1493,16 @@ About Ranked.pred.
 Unset Printing Universes.
 
 Fail Check Ranked.low_pred@{Set Set}.
+Section RankedLevels.
+  Universes i j. Constraint i < j.
+  Context (X : Type@{i}) (Y : Type@{j}) (x : X) (y : Y).
+  Example ranked_levels :
+    @Ranked.ranked.literal@{i j} X Y {| high := y; low := x |} = @Ranked.ranked@{i j} X Y x y := refl _.
+  Fail Check Ranked.ranked.literal@{j i} {| low := x; high := y |}.
+End RankedLevels.
 ```
 
-With `i < j`, `Ranked.low_pred@{i j}` retains both levels, including the constraint. The explicit instance `@{Set Set}` fails because both levels would be equal. With a monomorphic declaration the generated families have no universe instance to supply.
+With `i < j`, `Ranked.low_pred@{i j}` retains both levels, including the constraint. The explicit instance `@{Set Set}` fails because both levels would be equal. The branch literal passes its instance to `Ranked.ranked`. Reversing the levels violates the same constraint. With a monomorphic declaration the generated families have no universe instance to supply.
 
 ```rocq
 Monomorphic Prod Inductive Flag := flag : One.
@@ -1537,6 +1576,7 @@ These forms are schematic. Substitute names and parameters from your declaration
 | Recover a flattened parent | `S.parent s` or a coercion inserted for `s` |
 | Inspect a structure | `Print Structure S.` or `Print Structure Outer.S.S.` |
 | Inspect a projection or predicate | `About S.x.`, `Check @S.x.`, `Print S.x_pred.`, `Print S.pred.` |
+| Choose constructor universes | `S.literal@{i j} {\| x := a \|}` or `@S.literal@{i j} A {\| x := a \|}` |
 | Fix a parent | `SStructure p` and `@SStructure.literal p {\| x := a \|}` |
 | Add operations in the same module | `Module S.` … `Prod Inductive S … .` … `End S.` |
 | Export the short type and coercions | `Export S (S).` and `Export (coercions) S.` |

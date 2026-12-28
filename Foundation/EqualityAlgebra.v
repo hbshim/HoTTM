@@ -60,7 +60,7 @@ Module FiberSquare.
     - intro e. destruct e as [w]. exact (refl (Fiber.point w), Eq.unit (Fiber.eq w)).
     - destruct u as [x α]. destruct v as [y β]. intros [q c]. cbn in q,c.
       revert α β c. destruct q as [x]. intros α β c.
-      exact (ap (λ e ↦ @Fiber.Build_Fiber E A f a x e) ((Eq.unit β)⁻¹ · c)⁻¹).
+      exact (ap (λ e ↦ @Fiber.literal E A f a {| point := x; eq := e |}) ((Eq.unit β)⁻¹ · c)⁻¹).
     - intro e. destruct e as [w]. destruct w as [x α]. cbn.
       elim α using eq_dom_rect. exact (refl _).
     - destruct u as [x α]. destruct v as [y β]. intros [q c]. cbn in q,c.
@@ -139,7 +139,8 @@ Module ProjectionLift.
     (transport P p s.2 = t.2) → lifted_equality (@Sig.pr1 A P) p (x:=s) (y:=t).
   Proof.
     destruct s as [a u]. destruct t as [b v]. intro d.
-    exact (@Fiber.Build_Fiber _ _ (ap (@Sig.pr1 A P)) p (pair_equality P p d) (projection_rule P p d)).
+    exact (@Fiber.literal _ _ (ap (@Sig.pr1 A P)) p
+      {| point := pair_equality P p d; eq := projection_rule P p d |}).
   Defined.
 
   Definition compare {A : Type} (P : A → Type) (s t : ∑ a, P a) (p : s.1 = t.1) :

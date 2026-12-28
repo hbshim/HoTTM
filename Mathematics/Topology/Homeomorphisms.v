@@ -92,20 +92,27 @@ Proof.
       (closed_preimages (homeo_continuous H) _ v)).
 Defined.
 
-Definition homeomorphism_iff_closure {X Y} {T : Topology X} {S : Topology Y}
-  (I : InteriorOn T) (K : InteriorOn S) (e : X ≃ Y) :
-  (continuous T S e × continuous S T (Equiv.inverse e)) ↔
-  (∏ A, direct_image e (closure I A) = closure K (direct_image e A)).
+Definition homeomorphism_closure {X Y} {T : Topology X} {S : Topology Y} (e : X ≃ Y)
+  (c : continuous T S e) (back : continuous S T (Equiv.inverse e)) (A : Subset X) :
+  direct_image e (closure T A) = closure S (direct_image e A).
 Proof.
-  refine '(_, _).
-  - intros [c back] A. apply subset_ext.
-    + exact (closure_image I K c A).
-    + apply (closure_least K ((inverse_continuous_iff_closed T S e).1 back _ (closure_closed I A))).
-      apply ((image_preimage e _ _).2). intros x a. exact (image_intro e _ x (closure_above I A x a)).
-  - intro h. refine '(_, _).
-    + exact (continuous_of_closure_image I K e (λ A ↦ mem_eq (h A))).
-    + apply ((inverse_continuous_iff_closed T S e).2). intros V v. apply ((closure_fixed K _).2).
-      exact ((h V)⁻¹ · ap (direct_image e) ((closure_fixed I V).1 v))%_eq.
+  apply subset_ext.
+  - exact (closure_image c A).
+  - intros y h. apply ptr. refine '{| Fiber.point := (Equiv.inverse e y,_); Fiber.eq := Equiv.counit e y |}.
+    intros V v s. apply (h (preimage (Equiv.inverse e) V) (closed_preimages back V v)).
+    apply ((image_preimage e _ _).2). intros x a.
+    exact (transport (λ z ↦ HProp.carrier (V z)) (Equiv.unit e x) (s x a)).
+Defined.
+
+Definition homeomorphism_iff_closure {X Y} (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
+  (continuous T S e × continuous S T (Equiv.inverse e)) ↔
+  (∏ A, direct_image e (closure T A) = closure S (direct_image e A)).
+Proof.
+  refine '((λ w ↦ homeomorphism_closure e w.1 w.2), _).
+  intro h. refine '(_, _).
+  - exact (continuous_of_closure_image T S e (λ A ↦ mem_eq (h A))).
+  - apply ((inverse_continuous_iff_closed T S e).2). intros V v. apply ((closure_fixed S _).2).
+    intros y a. exact (image_monotone e (closure_of_closed v) y (mem_eq (h V)⁻¹%_eq y a)).
 Defined.
 
 Section Image.

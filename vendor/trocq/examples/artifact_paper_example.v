@@ -11,7 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From HoTTM Require Import Foundation FermatLittleTheorem.
+From HoTTM.Mathematics.Arithmetic Require Import BinaryNaturals.
 From Trocq Require Import Stdlib Trocq.
 
 Set Universe Polymorphism.

@@ -1,6 +1,7 @@
 (** Certification of the direct quotient and remainder on signed integers. *)
 From HoTTM.Mathematics.Arithmetic Require Export Division IntegerComparison.
-Import FundamentalTheoremOfArithmetic Division.
+From HoTTM.Mathematics.Arithmetic Require Import FormalDivision.
+Import Division.
 Local Open Scope nat_scope.
 
 Module Euclidean.
@@ -8,18 +9,20 @@ Module Euclidean.
       agreement with the old [natural_division] without executing its
       strong induction or its equality transports in the new algorithm. *)
   Local Definition partial_block (n q d : ℕ)
-    (start : count n d = Counter.Build_Counter q 0 d) :
-    ∏ r t : ℕ, r + t = d → count (n + r) d = Counter.Build_Counter q r t.
+    (start : count n d = Counter.literal {| quotient := q; remainder := 0; complement := d |}) :
+    ∏ r t : ℕ, r + t = d →
+      count (n + r) d = Counter.literal {| quotient := q; remainder := r; complement := t |}.
   Proof.
     intro r. elim r.
     - intros t h. rewrite (add_zero n). rewrite start.
-      exact (ap (Counter.Build_Counter q 0) h⁻¹%_eq).
+      exact (ap (λ u ↦ Counter.literal {| quotient := q; remainder := 0; complement := u |}) h⁻¹%_eq).
     - intros k ih t h. rewrite (add_succ n k).
       exact (ap (step d) (ih (Nat.succ t) (add_succ k t · h)%_eq)).
   Defined.
 
   Local Definition whole_blocks (q d : ℕ) :
-    count (nat_mul (Nat.succ d) q) d = Counter.Build_Counter q 0 d.
+    count (nat_mul (Nat.succ d) q) d =
+      Counter.literal {| quotient := q; remainder := 0; complement := d |}.
   Proof.
     elim q.
     - rewrite (mul_zero (Nat.succ d)). exact (refl _).
@@ -31,7 +34,7 @@ Module Euclidean.
 
   Definition count_spec (n d q r t : ℕ)
     (p : n = nat_mul (Nat.succ d) q + r) (h : Nat.succ r + t = Nat.succ d) :
-    count n d = Counter.Build_Counter q r t :=
+    count n d = Counter.literal {| quotient := q; remainder := r; complement := t |} :=
     (ap (λ k ↦ count k d) p ·
       partial_block _ q d (whole_blocks q d) r t (ap nat_pred h))%_eq.
 
@@ -139,8 +142,11 @@ Prod Inductive EuclideanDomainStructure (R : CommutativeRing) :=
 
 Definition integer_euclidean_domain : EuclideanDomainStructure SignedRing.ring.
 Proof.
-  refine '(EuclideanDomainStructure.Build_EuclideanDomainStructure SignedRing.ring
-    SignedRing.domain Integer.magnitude SignedRing.nondecrease _).
+  refine '(@EuclideanDomainStructure.literal SignedRing.ring
+    {| domain := SignedRing.domain;
+       measure := Integer.magnitude;
+       nondecrease := SignedRing.nondecrease;
+       division := _ |}).
   intros a b nz.
   pose (v := divmod a b nz). pose (h := Euclidean.divmod_valid a b nz).
   exists v.1. exists (Integer.of_nat v.2). apply Sig.pair.

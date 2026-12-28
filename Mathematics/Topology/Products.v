@@ -74,23 +74,23 @@ Section Product.
 
   Section Projection.
     Context (j : J) (sj : is_set J) (dec : ∏ i, (j = i) + ((j = i) → 0)).
-    Let update (z : P) (v : Y j) (i : J) : Y i :=
+    Definition coordinate_update (z : P) (v : Y j) (i : J) : Y i :=
       Sum.Sum_rect _ _ (λ _ ↦ Y i) (λ p ↦ transport Y p v) (λ _ ↦ z i) (dec i).
-    Local Definition update_at (z : P) (v : Y j) : update z v j = v.
+    Definition coordinate_update_at (z : P) (v : Y j) : coordinate_update z v j = v.
     Proof.
-      unfold update. elim (dec j) using Sum.Sum_rect.
+      unfold coordinate_update. elim (dec j) using Sum.Sum_rect.
       - intro p. exact (ap (λ t ↦ transport Y t v) (sj j j p (refl j))).
       - intro n. exact (initial_to _ (n (refl j))).
     Defined.
-    Local Definition update_original (z : P) : update z (z j) = z.
+    Definition coordinate_update_original (z : P) : coordinate_update z (z j) = z.
     Proof.
-      refine '(funext_equiv _ _ _). intro i. unfold update. elim (dec i) using Sum.Sum_rect.
+      refine '(funext_equiv _ _ _). intro i. unfold coordinate_update. elim (dec i) using Sum.Sum_rect.
       - intro p. exact (apd z p).
       - intro n. exact (refl _).
     Defined.
-    Local Definition change_coordinate (z : P) : continuous (S j) T (update z).
+    Definition change_coordinate (z : P) : continuous (S j) T (coordinate_update z).
     Proof.
-      apply ((product_universal (S j) S _).2). intro i. unfold update. elim (dec i) using Sum.Sum_rect.
+      apply ((product_universal (S j) S _).2). intro i. unfold coordinate_update. elim (dec i) using Sum.Sum_rect.
       - intro p. revert i p. apply (eq_dom_rect j (λ i p ↦ continuous (S j) (S i) (transport Y p))).
         exact (continuous_id (S j)).
       - intro n. exact (continuous_constant (S j) (S i) (z i)).
@@ -101,8 +101,8 @@ Section Product.
       refine '(PropTrunc_rec prop_trunc_is_prop _ a). intros [[z b] p].
       refine '(transport (λ r ↦ HProp.carrier (neighborhood (S j) r (direct_image (λ w : P ↦ w j) U))) p _).
       refine '(local_intro (U := direct_image (λ w : P ↦ w j) U) (change_coordinate z U u) _ _).
-      - exact (transport (λ t ↦ HProp.carrier (U t)) (update_original z)⁻¹%_eq b).
-      - intros t e. apply ptr. exact {| Fiber.point := (update z t,e); Fiber.eq := update_at z t |}.
+      - exact (transport (λ t ↦ HProp.carrier (U t)) (coordinate_update_original z)⁻¹%_eq b).
+      - intros t e. apply ptr. exact {| Fiber.point := (coordinate_update z t,e); Fiber.eq := coordinate_update_at z t |}.
     Defined.
   End Projection.
 
@@ -155,9 +155,8 @@ Section Evaluation.
       exact (no (ptr (@Sig.pair _ (λ i ↦ (f i x = f i z) → 0) j k))).
   Defined.
 
-  Context (K : ∏ j, InteriorOn (S j)).
   Definition separates_closed_sets := ∏ V : Subset X, closed T V → ∏ x, (V x → 0) →
-    exists_merely (λ j ↦ closure (K j) (direct_image (f j) V) (f j x) → 0).
+    exists_merely (λ j ↦ closure (S j) (direct_image (f j) V) (f j x) → 0).
 
   Context (c : ∏ j, continuous T (S j) (f j)).
 
@@ -168,19 +167,17 @@ Section Evaluation.
     - intros sep U. refine '(_, _).
       + intros o x a. refine '(PropTrunc_rec prop_trunc_is_prop _
           (sep (complement U) (closed_complement T o) x (λ n ↦ n a))). intros [j n].
-        pose (G := interior (K j) (complement (direct_image (f j) (complement U)))).
-        pose (g := interior_open (K j) (complement (direct_image (f j) (complement U)))).
-        refine '(basic_intro (initial_subbasis S f) (U := U) (@Sig.pair _ _ j (@Sig.pair _ _ G g)) _ _).
-        * exact (dne (G (f j x)) n).
-        * intros y b. apply (dne (U y)). intro nu.
-          exact (interior_below (K j) _ _ b (image_intro (f j) (complement U) y nu)).
+        refine '(PropTrunc_rec prop_trunc_is_prop _ (exterior_of_not_closure n)). intros [G [g [b t]]].
+        refine '(basic_intro (initial_subbasis S f) (U := U) (@Sig.pair _ _ j (@Sig.pair _ _ G g)) b _).
+        intros y h. apply (dne (U y)). intro nu.
+        exact (t _ h (image_intro (f j) (complement U) y nu)).
       + intro o. apply (open_local T). intros x a.
         refine '(PropTrunc_rec prop_trunc_is_prop _ (o x a)). intros [[j [G g]] [b s]].
         exact (local_intro (c j G g) b s).
     - intros base V v x n.
       refine '(PropTrunc_rec prop_trunc_is_prop _ ((base (complement V)).1 v x n)).
       intros [[j [G g]] [b s]]. apply ptr. refine '(@Sig.pair _ _ j _).
-      intro cl. apply cl. refine '(interior_greatest (K j) (A := complement (direct_image (f j) V)) g _ _ b).
+      intro cl. apply ((closure_negative (S j) _ _).1 cl). refine '(interior_greatest (S j) (A := complement (direct_image (f j) V)) g _ _ b).
       intros y a im. refine '(PropTrunc_rec (HProp.witness empty_prop) _ im). intro w.
       exact (s (Fiber.point w).1 (transport (λ t ↦ HProp.carrier (G t)) (Fiber.eq w)⁻¹%_eq a) (Fiber.point w).2).
   Defined.
@@ -197,16 +194,16 @@ Section Evaluation.
 End Evaluation.
 
 Definition separating_evaluation_embedding {X J} {Y : J → Type} (T : Topology X)
-  (S : ∏ j, Topology (Y j)) (f : ∏ j, X → Y j) (K : ∏ j, InteriorOn (S j))
+  (S : ∏ j, Topology (Y j)) (f : ∏ j, X → Y j)
   (c : ∏ j, continuous T (S j) (f j)) (sx : is_set X)
-  (t1 : ∏ z, closed T (singleton sx z)) (sep : separates_closed_sets T S f K) :
+  (t1 : ∏ z, closed T (singleton sx z)) (sep : separates_closed_sets T S f) :
   embedding T (product_topology S) (evaluation f).
 Proof.
   apply (evaluation_embedding T S f). refine '(_, _).
   - intros x z p. apply (dne HProp.literal {| carrier := _; witness := sx x z |}). intro n.
     refine '(PropTrunc_rec (HProp.witness empty_prop) _ (sep (singleton sx z) (t1 z) x n)). intros [j dis].
-    apply dis. refine '(closure_above (K j) _ _ _). apply ptr.
+    apply dis. refine '(closure_above (S j) _ _ _). apply ptr.
     exact {| Fiber.point := (z,refl z); Fiber.eq := (happly p j)⁻¹%_eq |}.
-  - exact (separating_initial T S f K c sep).
+  - exact (separating_initial T S f c sep).
 Defined.
 

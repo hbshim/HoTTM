@@ -1,6 +1,6 @@
 (* Two views of the existing integer ring. Keep the arithmetic interfaces
    unchanged, including Group's two-sided identity and inverse laws. *)
-From HoTTM Require Import Foundation FundamentalTheoremOfArithmetic FermatLittleTheorem.
+From HoTTM.Mathematics Require Import Arithmetic.FormalDifferences Algebra.Groups.
 
 Prod Inductive CommutativeMonoid :=
   carrier :> Type;

@@ -23,6 +23,6 @@ A hypothesis moves forward. To prove a goal through a new goal, Trocq needs a ma
 | [A cubic obstruction modulo nine](../examples/std/flt3_step.v) | If the product of three integers is nonzero modulo three, their cubes cannot satisfy $a^3+b^3=c^3$. Reduction from modulus nine to three is a ring homomorphism. |
 | [Vectors and tuples](../examples/std/Vector_tuple.v) | A word of length $n$ represents a number below $2^n$. Writing and then reading the same bit recovers the supplied bit. |
 
-The four originals retain their Mathematical Components dependencies as historical examples. The native applications use HoTTM’s arithmetic and finite tuples. [Arithmetic constructions](../../../FermatLittleTheorem.v) · [Checked applications](../../../Tests/Integration/ModularTransfer.v)
+The four originals retain their Mathematical Components dependencies as historical examples. The native applications use HoTTM’s arithmetic and finite tuples. [Arithmetic constructions](../../../Mathematics/NumberTheory/FermatLittleTheorem.v) · [Checked applications](../../../Tests/Integration/ModularTransfer.v)
 
 Other worked translations include unary and binary natural numbers, and the split relation between lists and optional values. For the original exposition and software conventions see the tutorial accompanying the paper. [Binary numerals](../examples/peano_bin_nat.v) · [Lists and options](../examples/list_option.v) · [Original Trocq tutorial](https://github.com/rocq-community/trocq/blob/6535cc65386464058f1848a8302971f93dfeb5c8/docs/quick-start.md)

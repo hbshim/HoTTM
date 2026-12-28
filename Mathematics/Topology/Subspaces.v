@@ -2,37 +2,34 @@
 From HoTTM.Mathematics.Topology Require Export Maps Neighborhoods.
 Local Open Scope subset_scope.
 
-Definition closure_image {X Y} {T : Topology X} {S : Topology Y} (I : InteriorOn T) (K : InteriorOn S)
+Definition continuous_closure {X Y} {T : Topology X} {S : Topology Y}
   {f : X → Y} (c : continuous T S f) (A : Subset X) :
-  direct_image f (closure I A) ⊆ closure K (direct_image f A).
-Proof.
-  apply ((image_preimage f _ _).2). intros x a n. apply a. apply ((interior_spec I _ x).2).
-  pose (m := (continuity_at_points T S f).1 c x _ ((interior_spec K _ (f x)).1 n)).
-  exact (neighborhood_upward (U := preimage f (complement (direct_image f A)))
-    (V := complement A) (λ y k b ↦ k (image_intro f A y b)) m).
-Defined.
+  closure T A ⊆ preimage f (closure S (direct_image f A)) :=
+  λ x h V v s ↦ h (preimage f V) (closed_preimages c V v) ((image_preimage f A V).1 s).
 
-Definition continuous_of_closure_image {X Y} {T : Topology X} {S : Topology Y}
-  (I : InteriorOn T) (K : InteriorOn S) (f : X → Y)
-  (h : ∏ A, direct_image f (closure I A) ⊆ closure K (direct_image f A)) : continuous T S f.
+Definition closure_image {X Y} {T : Topology X} {S : Topology Y}
+  {f : X → Y} (c : continuous T S f) (A : Subset X) :
+  direct_image f (closure T A) ⊆ closure S (direct_image f A) :=
+  (image_preimage f _ _).2 (continuous_closure c A).
+
+Definition continuous_of_closure_image {X Y} (T : Topology X) (S : Topology Y) (f : X → Y)
+  (h : ∏ A, direct_image f (closure T A) ⊆ closure S (direct_image f A)) : continuous T S f.
 Proof.
-  apply continuous_of_closed_preimages. intros V v. apply ((closure_fixed I _).2).
-  apply subset_ext.
-  - intros x a. apply (closure_least K v ((image_preimage f (preimage f V) V).2 (subset_refl _)) (f x)).
-    exact (h _ _ (image_intro f _ x a)).
-  - apply closure_above.
+  apply continuous_of_closed_preimages. intros V v. apply ((closure_fixed T _).2).
+  intros x a. apply (closure_least S v ((image_preimage f (preimage f V) V).2 (subset_refl _)) (f x)).
+  exact (h _ _ (image_intro f _ x a)).
 Defined.
 
 Definition closure_of_closure_image {X Y} {T : Topology X} {S : Topology Y}
-  (I : InteriorOn T) (K : InteriorOn S) {f : X → Y} (c : continuous T S f) (A : Subset X) :
-  closure K (direct_image f (closure I A)) = closure K (direct_image f A) :=
-  subset_ext _ _ (λ y w ↦ mem_eq (closure_idempotent K _) y (closure_monotone K (closure_image I K c A) y w))
-    (closure_monotone K (image_monotone f (closure_above I A))).
+  {f : X → Y} (c : continuous T S f) (A : Subset X) :
+  closure S (direct_image f (closure T A)) = closure S (direct_image f A) :=
+  subset_ext _ _ (λ y w ↦ mem_eq (closure_idempotent S _) y (closure_monotone S (closure_image c A) y w))
+    (closure_monotone S (image_monotone f (closure_above T A))).
 
-Definition dense_image {X Y} {T : Topology X} {S : Topology Y} (I : InteriorOn T) (K : InteriorOn S)
-  {f : X → Y} (c : continuous T S f) {A B : Subset X} (dense : B ⊆ closure I A) :
-  direct_image f B ⊆ closure K (direct_image f A) :=
-  λ y w ↦ closure_image I K c A y (image_monotone f dense y w).
+Definition dense_image {X Y} {T : Topology X} {S : Topology Y}
+  {f : X → Y} (c : continuous T S f) {A B : Subset X} (dense : B ⊆ closure T A) :
+  direct_image f B ⊆ closure S (direct_image f A) :=
+  λ y w ↦ closure_image c A y (image_monotone f dense y w).
 
 Definition continuous_into_subspace {X Y} (T : Topology X) (S : Topology Y) (A : Subset Y)
   (f : X → ∑ y, A y) : continuous T (subspace S A) f ↔ continuous T S (Sig.pr1 ∘ f) :=
@@ -58,11 +55,11 @@ Section Relative.
     is_open S U ↔ PropTrunc (∑ V : Subset X, is_open T V × (preimage inc V = U)).
   Proof.
     refine '(_, _).
-    - intro o. pose (V := interior I (relative_extension U)). apply ptr.
+    - intro o. pose (V := small_interior I (relative_extension U)). apply ptr.
       refine '(@Sig.pair _ _ V (interior_open I _, _)). apply subset_ext.
-      + intros [x a] v. exact (interior_below I _ x v a).
+      + intros [x a] v. exact (small_interior_below I _ x v a).
       + intros [x a] u. refine '(PropTrunc_rec (HProp.witness (V x)) _ (o (x,a) u)).
-        intros [[G g] [b s]]. exact (interior_greatest I (A := relative_extension U) g
+        intros [[G g] [b s]]. exact (small_interior_greatest I (A := relative_extension U) g
           (λ y t h ↦ s (y,h) t) x b).
     - intro w. refine '(PropTrunc_rec (HProp.witness (is_open S U)) _ w). intros [V [v p]].
       exact (transport (λ W ↦ HProp.carrier (is_open S W)) p (induced_continuous T inc V v)).
@@ -90,13 +87,14 @@ Section Relative.
         ((continuity_at_points S T inc).1 (induced_continuous T inc) z _ n)).
   Defined.
 
-  Definition relative_closure (I : InteriorOn T) (K : InteriorOn S) (U : Subset Z) :
-    closure K U = preimage inc (closure I (direct_image inc U)).
+  Definition relative_closure (U : Subset Z) :
+    closure S U = preimage inc (closure T (direct_image inc U)).
   Proof.
     apply subset_ext.
-    - exact ((image_preimage inc _ _).1 (closure_image K I (induced_continuous T inc) U)).
-    - intros z c n. apply c. apply ((interior_spec I _ (inc z)).2).
-      refine '(PropTrunc_rec prop_trunc_is_prop _ ((interior_spec K _ z).1 n)). intros [V [v [a s]]].
+    - exact (continuous_closure (induced_continuous T inc) U).
+    - intros z c. apply ((closure_negative S U z).2). intro n.
+      apply ((closure_negative T _ (inc z)).1 c).
+      refine '(PropTrunc_rec prop_trunc_is_prop _ n). intros [V [v [a s]]].
       refine '(PropTrunc_rec prop_trunc_is_prop _ (v z a)). intros [[G g] [b t]].
       refine '(local_intro (U := complement (direct_image inc U)) g b _).
       intros y h e. refine '(PropTrunc_rec (HProp.witness empty_prop) _ e). intro w.
@@ -158,26 +156,24 @@ Definition paste_open {X Y} {T : Topology X} {S : Topology Y} (f : X → Y) {A B
     (open_join T (open_in_open_subspace a (c U o)) (open_in_open_subspace b (k U o))).
 
 
-Definition closed_in_closed_subspace {X} {T : Topology X} (I : InteriorOn T) {A U : Subset X}
+Definition closed_in_closed_subspace {X} {T : Topology X} {A U : Subset X}
   (a : closed T A) (c : closed (subspace T A) (preimage Sig.pr1 U)) : closed T (A ∩ U).
 Proof.
-  refine '(PropTrunc_rec (HProp.witness (closed T (A ∩ U))) _ ((relative_closed_trace T A I _).1 c)).
-  intros [V [v p]].
-  assert (e : A ∩ V = A ∩ U).
-  { apply subset_ext.
-    - intros x w. exact (w.1,mem_eq p (x,w.1) w.2).
-    - intros x w. exact (w.1,mem_eq p⁻¹%_eq (x,w.1) w.2). }
-  exact (transport (λ W ↦ HProp.carrier (closed T W)) e (closed_meet T a v)).
+  apply (open_local T). intros x n. elim (lem (A x)) using Sum.Sum_rect.
+  - intro t. refine '(PropTrunc_rec prop_trunc_is_prop _ (c (x,t) (λ u ↦ n (t,u)))).
+    intros [[G g] [b s]]. exact (local_intro (U := complement (A ∩ U)) g b
+      (λ y h w ↦ s (y,w.1) h w.2)).
+  - intro m. exact (local_intro (B := is_open T) (V := complement A) (U := complement (A ∩ U)) a m (λ y k w ↦ k w.1)).
 Defined.
 
-Definition paste_closed {X Y} {T : Topology X} (I : InteriorOn T) {S : Topology Y} (f : X → Y)
+Definition paste_closed {X Y} {T : Topology X} {S : Topology Y} (f : X → Y)
   {A B : Subset X} (a : closed T A) (b : closed T B) (cover : ∏ x, (A ∪ B) x)
   (c : continuous (subspace T A) S (λ z ↦ f z.1)) (k : continuous (subspace T B) S (λ z ↦ f z.1)) :
   continuous T S f.
 Proof.
   apply continuous_of_closed_preimages. intros V v.
   exact (transport (λ W ↦ HProp.carrier (closed T W)) (cover_join A B _ cover)
-    (closed_join T (closed_in_closed_subspace I a (closed_preimages c V v))
-      (closed_in_closed_subspace I b (closed_preimages k V v)))).
+    (closed_join T (closed_in_closed_subspace a (closed_preimages c V v))
+      (closed_in_closed_subspace b (closed_preimages k V v)))).
 Defined.
 

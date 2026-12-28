@@ -201,7 +201,7 @@ Check step_admissible.
 End FixedPoints.
 ```
 
-To specify the fields by name, write `FixedMap.literal {| point := x; step := f; fixed := s |}`. To supply the carrier as well, write `@FixedMap.literal A {| point := x; step := f; fixed := s; |}`. The `@` form takes all structure parameters in constructor order, including implicit ones. For an ordinary record declared inside `Module S.`, run `Derive Structure Predicates S.` to enable both forms inside the module and after it closes. [Quiver morphism example](derive-predicates.md#explicit-owner-modules)
+To specify the fields by name, write `FixedMap.literal {| point := x; step := f; fixed := s |}`. To supply the carrier as well, write `@FixedMap.literal A {| point := x; step := f; fixed := s; |}`. The leading `@` takes all structure parameters in constructor order, including implicit ones. To fix the constructor universes independently, append the instance to the marker, as in `S.literal@{i j}` or `@S.literal@{i j} A`. [Checked examples](ProdInductive.md#choosing-the-constructor-universes) For an ordinary record declared inside `Module S.`, run `Derive Structure Predicates S.` to enable both forms inside the module and after it closes. [Quiver morphism example](derive-predicates.md#explicit-owner-modules)
 
 `FixedMap.pack A x f s` builds the same instance. Each stored field becomes a projection on a receiver, so the type of `FixedMap.fixed m` already mentions `FixedMap.step m` and `FixedMap.point m`. In `iterate_twice`, applying the endomorphism to its fixed-point path produces the first half of the proof. `FixedMap.FixedMap_rect` exposes the three fields in order. Namespaced projections allow another structure to have a field called `point`. A coercion field uses `:>`, as the carrier of `HProp` does. Without an explicit constructor name the default here would be `FixedMap.Build_FixedMap`. [Structure declarations](mathematical-structures.md)
 
@@ -303,6 +303,8 @@ End QuiverExamples.
 In `edge_quiver` there is a generating arrow from zero to one. `crossing` equates their *images* in the realization. Giving it the type `Two.zero = Two.one` would erase the distinction between a vertex and its image. `realize_family` shows what replaces the arrow equality for a varying target. The two chosen values must agree after transport along the generating edge. Use `FreeEqualityGroupoid_compt1` for the dependent edge equation and `FreeEqualityGroupoid_comp1` for the ordinary one. The relation-indexed versions have the prefix `FreeEqualityGroupoidRel_`.
 
 ### Retain or hide a witness
+
+The dependent sum `Sig A P` is itself a [two-field `Prod Inductive`](ProdInductive.md#choosing-the-constructor-universes). Its constructor `Sig.pair a p` is written `(a,p)`. Given `a : A`, both `Sig.pr1_pred A P a` and `Sig.pred A P a` compute to `P a`.
 
 Use `∃ a, P a` when a later algorithm will project a witness. In BasicTypes this is a witness-carrying dependent sum, also written `∑ a, P a`. Use `exists_merely P` to assert mere existence. It is the bundled proposition on the propositional truncation of that sum. A consumer that only has to prove another proposition can use the hidden witness inside the recursor. A function that returns a chosen `a` needs more data.
 
@@ -1168,7 +1170,7 @@ Each foundational file exports its predecessor. The ordered table lists the math
 
 ### Imports by purpose
 
-Use `From HoTTM Require Import Foundation.` for ordinary mathematics. The [foundational dependency table](../Foundation/Dependencies.md) identifies where a construction or tactic first appears. Further imports can name individual mathematical subjects, including the experimental `HoTTM.Mathematics.GeneralTopology`. The experiments in integer factorization and in finite groups and residue rings live in `FundamentalTheoremOfArithmetic.v` and `FermatLittleTheorem.v`.
+Use `From HoTTM Require Import Foundation.` for ordinary mathematics. The [foundational dependency table](../Foundation/Dependencies.md) identifies where a construction or tactic first appears. Further imports can name individual mathematical subjects, including the experimental `HoTTM.Mathematics.GeneralTopology`. The experiments in integer factorization and in finite groups and residue rings live in [number theory](../Mathematics/NumberTheory/). See the [reading guide](number-systems.md) for the independent algebra, arithmetic and finite-type imports.
 
 Use `From HoTTM.Mathematics.Arithmetic Require Import Polynomials.` for signed integers and integer polynomials, or replace `Polynomials` with `Division` for executable division. The combined import `From HoTTM.Mathematics Require Import Arithmetic.` also supplies the equivalence with formal differences, the Euclidean domain and Bézout witnesses. [Arithmetic guide and checked examples](arithmetic.md)
 
@@ -1294,7 +1296,7 @@ In general, the projection $\sum_{x:A}P(x)\to A$ forgets the fiber coordinate. I
 
 For a constant family, the dependent sum is a binary product and the dependent product is a function type. The product projections characterize maps **into** the product. The coproduct injections characterize maps **out of** the coproduct. In the language of mapping types these are natural equivalences $(T\to A\times B)\simeq(T\to A)\times(T\to B)$ and $(A+B\to T)\simeq(A\to T)\times(B\to T)$. The empty coproduct is initial and the empty product terminal. The uniqueness assertions are contractibility of the corresponding mapping types. [Basic types and notation](../Foundation/BasicTypes.v) · [Products](../Mathematics/Products.v) · [HoTT Book, §§1.5, 1.7, 2.6 and 2.15](https://homotopytypetheory.org/book/)
 
-The difference between data and a property also appears in ordinary mathematics. An element of a subtype is a point with evidence of membership. In a direct image, membership records mere existence of such a preimage. Similarly, an enumeration of a finite type supplies both a length and a labeling by that many positions. Its propositional truncation says that an enumeration exists. The development of Fermat’s theorem extracts a cardinal number using uniqueness of the length. [Subsets and their images](../Mathematics/Subsets.v) · [Propositions](../Foundation/Logic.v) · [is_finite cardinality](../FermatLittleTheorem.v)
+The difference between data and a property also appears in ordinary mathematics. An element of a subtype is a point with evidence of membership. In a direct image, membership records mere existence of such a preimage. Similarly, an enumeration of a finite type supplies both a length and a labeling by that many positions. Its propositional truncation says that an enumeration exists. The development of Fermat’s theorem extracts a cardinal number using uniqueness of the length. [Subsets and their images](../Mathematics/Subsets.v) · [Propositions](../Foundation/Logic.v) · [is_finite cardinality](../Mathematics/FiniteTypes.v)
 
 ### Generators, induction and computation
 

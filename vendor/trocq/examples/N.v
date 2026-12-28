@@ -11,7 +11,7 @@
 (*                            * see LICENSE file for the text of the license *)
 (*****************************************************************************)
 
-From HoTTM Require Import Foundation FermatLittleTheorem.
+From HoTTM.Mathematics.Arithmetic Require Import BinaryNaturals.
 
 (* The arithmetic development supplies both the computational equivalence
    and the identity of the unary and binary carriers. *)
