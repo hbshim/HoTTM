@@ -49,3 +49,63 @@ VERNAC COMMAND EXTEND UnivalenceProof STATE open_proof
 | #[ atts = Vernacentries.DefAttributes.def_attributes; ]
   [ "Univalence" ua_header(h) ] => { classify h } -> { start atts h }
 END
+
+{
+let map_header = function
+  | VernacDefinition ((NoDischarge, Decls.Definition),
+      ({ CAst.v = Names.Name id; loc }, universes), body) ->
+    id, loc, universes, body
+  | _ -> CErrors.user_err (Pp.str "Expected Trocq Map Definition or Trocq Map f as graph.")
+
+let classify_map h =
+  let name, _, _, body = map_header h in
+  let names = [name; Trocq_graph.graph_name name] in
+  match body with
+  | ProveBody _ -> Vernacextend.(VtStartProof (Doesn'tGuaranteeOpacity, names))
+  | DefineBody _ -> Vernacextend.(VtSideff (names, VtNow))
+
+let map_definition atts after h =
+  let open Vernacentries.DefAttributes in
+  let name, loc, universes, body = map_header h in
+  let graph = Trocq_graph.graph_name name in
+  if atts.program then CErrors.user_err ?loc (Pp.str "Complete Program obligations before registering the map.");
+  let hook = Declare.Hook.make (fun { Declare.Hook.S.dref; scope; _ } ->
+    if atts.canonical_instance then Canonical.declare_canonical_structure ?local:atts.locality dref;
+    Trocq_graph.generate ~after ~scope ~name:graph dref) in
+  match body with
+  | ProveBody (binders, ty) -> Vernactypes.vtopenproof (fun () ->
+    Declare.check_exists graph;
+    ComDefinition.do_definition_interactive ?loc ~name ~scope:atts.scope
+      ~program_mode:false ~poly:atts.polymorphic ~typing_flags:atts.typing_flags
+      ?clearbody:atts.clearbody ?using:atts.using ?user_warns:atts.user_warns
+      ~hook ~kind:Decls.(IsDefinition Definition) universes binders ty)
+  | DefineBody (_, Some _, _, _) -> CErrors.user_err ?loc (Pp.str "Register an evaluated definition with Trocq Map f as graph.")
+  | DefineBody (binders, None, value, ty) -> Vernactypes.vtnoproof (fun () ->
+    Declare.check_exists graph;
+    ComDefinition.do_definition ?loc ~name ~scope:atts.scope ~poly:atts.polymorphic
+      ?typing_flags:atts.typing_flags ?clearbody:atts.clearbody ?using:atts.using
+      ?user_warns:atts.user_warns ~hook ~kind:Decls.Definition universes binders None value ty)
+
+let register_map locality after p name =
+  let scope = if locality = Some true then Locality.Global Locality.ImportNeedQualified
+    else Locality.default_scope in
+  Trocq_graph.generate ~after ~scope ~name (Nametab.locate p)
+}
+
+VERNAC COMMAND EXTEND TransferGraph STATE CUSTOM
+| #[ atts = Vernacentries.DefAttributes.def_attributes; ]
+  [ "Trocq" "Map" ua_header(h) ] => { classify_map h } -> { map_definition atts 0 h }
+| #[ atts = Vernacentries.DefAttributes.def_attributes; ]
+  [ "Trocq" "Map" "after" natural(n) ua_header(h) ] => { classify_map h } -> { map_definition atts n h }
+END
+
+VERNAC COMMAND EXTEND RegisterTransferGraph CLASSIFIED AS SIDEFF
+| #[ locality = Attributes.locality; ]
+  [ "Trocq" "Map" global(p) "as" ident(name) ] -> { register_map locality 0 p name }
+| #[ locality = Attributes.locality; ]
+  [ "Trocq" "Map" "after" natural(n) global(p) "as" ident(name) ] -> { register_map locality n p name }
+END
+
+VERNAC COMMAND EXTEND ShowTransferGraph CLASSIFIED AS QUERY
+| [ "Trocq" "Print" "Graph" global(p) ] -> { Trocq_graph.show (Nametab.locate p) }
+END

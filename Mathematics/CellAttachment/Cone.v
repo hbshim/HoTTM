@@ -60,15 +60,21 @@ Section Dependent.
 
 End Dependent.
 
-Section Ordinary.
-  Context {D X : Type} (K : D → X) {x y : D} (w : x = y)
-    {p : K x = K y} (E : ap K w = p).
-  Context (T : Type) (u : X → T) {e : u (K x) = u (K y)}
-    (n : ap u p = e) (v : T).
-  Definition line (b : D) := u (K b) = v.
+Definition line {D X : Type} (K : D → X) (T : Type) (u : X → T) (v : T)
+  (b : D) := u (K b) = v.
 
-  Definition convert_map (i : line x) (j : line y) :
-    Sig.lift line w i j ≃ (join e j = i).
+(** Keep the projection of an edge under K at the boundary level.
+    The image under the ordinary map may need a larger comparison level. *)
+Section Ordinary.
+  Universes h m k.
+  Constraint h <= k, m <= k.
+  Context {D X : Type@{h}} (K : D → X) {x y : D} (w : x = y)
+    {p : K x = K y} (E : ap@{h} K w = p).
+  Context (T : Type@{m}) (u : X → T) {e : u (K x) = u (K y)}
+    (n : ap@{k} u p = e) (v : T).
+  Local Notation L := (line K T u v).
+  Definition convert_map (i : L x) (j : L y) :
+    Sig.lift@{h m m k} L w i j ≃ (join@{m} e j = i).
   Proof.
     destruct n using eq_dom_rect. destruct E using eq_dom_rect.
     revert i j. elim w. intro b. exact at_start_map.
@@ -102,13 +108,23 @@ Section Images.
     destruct E using eq_dom_rect. elim w. intro b. exact (at_start_action g (H b)).
   Defined.
 
-  Definition side_map {T : Type} (g : Y → T)
-    {e : g (J (K x)) = g (J (K y))} (n : ap (g ∘ J) p = e) :
-    tri_map g (side K J H w E F) (compare_map J g F n) =
-    convert_map K w E T (g ∘ J) n (g z) (ap g (H x)) (ap g (H y))
-      (apd (λ b ↦ ap g (H b)) w).
+End Images.
+
+(** Use cumulativity for an ordinary target smaller than the level k
+    shared by its path action and the target triangle. *)
+Section OrdinaryImages.
+  Universes h k.
+  Constraint h <= k.
+  Context {D X Y : Type@{h}} (K : D → X) (J : X → Y) {z : Y}
+    (H : ∏ d, J (K d) = z) {x y : D} (w : x = y)
+    {p : K x = K y} (E : ap@{h} K w = p) {a : J (K x) = J (K y)} (F : ap@{h} J p = a).
+  Definition side_map {T : Type@{k}} (g : Y → T)
+    {e : g (J (K x)) = g (J (K y))} (n : ap@{k} (g ∘ J) p = e) :
+    tri_map@{h k k} g (side K J H w E F) (compare_map@{h h k k} J g F n) =
+    convert_map@{h k k} K w E T (g ∘ J) n (g z) (ap@{k} g (H x)) (ap@{k} g (H y))
+      (apd@{h k k} (B:=line K T (g ∘ J) (g z)) (λ b ↦ ap@{k} g (H b)) w).
   Proof.
     destruct n using eq_dom_rect. destruct F using eq_dom_rect.
-    destruct E using eq_dom_rect. elim w. intro b. exact (at_start_image g (H b)).
+    destruct E using eq_dom_rect. elim w. intro b. exact (at_start_image@{h k k} g (H b)).
   Defined.
-End Images.
+End OrdinaryImages.

@@ -2,10 +2,16 @@
 (include_subdirs qualified)
 
 (rocq.theory
+ (stdlib no)
+ (rocqdep_flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq))
  (name HoTTM)
- (plugins HoTTM.ua HoTTM.predicates HoTTM.hits)
- (theories Ltac2 HoTTM.Infra.Tactics elpi_elpi elpi Trocq)
- (flags (:standard -emacs -noinit -bytecode-compiler yes)))
+ (plugins HoTTM.ua HoTTM.predicates HoTTM.hits HoTTM.language)
+ (theories HoTTM.Infra.Tactics)
+ (flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq -emacs -noinit -bytecode-compiler yes)))
 
 ; rocq dep reports absolute Findlib paths for an external build directory.
 ; Build the native archives before Dune exposes their package metadata.
@@ -14,5 +20,6 @@
  (deps %{lib:HoTTM.rewrite:hottm_rewrite.cmxs}
        %{lib:HoTTM.predicates:hottm_predicates.cmxs}
        %{lib:HoTTM.ua:hottm_ua.cmxs}
+       %{lib:HoTTM.language:hottm_language.cmxs}
        %{lib:HoTTM.hits:hottm_hits.cmxs})
  (action (write-file %{target} "# DUNE_GEN\n")))

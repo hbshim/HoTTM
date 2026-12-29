@@ -120,10 +120,13 @@ Definition tri_map {Y T : Type} (g : Y → T)
   {d : g x = g y} (m : ap g a = d) : join d (ap g k) = ap g h.
 Proof. destruct m using eq_dom_rect. destruct k. exact (ap (ap g) l). Defined.
 
-Definition cut_map {Y T : Type} (g : Y → T) {x y z : Y}
-  {a b : x = y} {k : y = z} {h : x = z} (l : join a k = h) (r : join b k = h)
-  {d e : g x = g y} (m : ap g a = d) (n : ap g b = e) :
-  corrected g (cut l r) m n = cut (tri_map g l m) (tri_map g r n).
+(** The source cut is at the carrier level i. Only the target cut needs
+    the comparison level j. Equating the two blocks a higher codomain. *)
+Definition cut_map@{i t j | i <= j, t <= j}
+  {Y : Type@{i}} {T : Type@{t}} (g : Y → T) {x y z : Y}
+  {a b : x = y} {k : y = z} {h : x = z} (l : join@{i} a k = h) (r : join@{i} b k = h)
+  {d e : g x = g y} (m : ap@{j} g a = d) (n : ap@{j} g b = e) :
+  corrected@{i t j} g (cut@{i} l r) m n = cut@{j} (tri_map@{i t j} g l m) (tri_map@{i t j} g r n).
 Proof.
   destruct m using eq_dom_rect. destruct n using eq_dom_rect.
   destruct k. destruct r using eq_dom_rect. exact (refl _).

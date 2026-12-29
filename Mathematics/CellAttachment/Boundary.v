@@ -33,8 +33,12 @@ Definition move_pair {U V W : Type} {A B : U → V → Type}
   R i j u v = R i' j' (move A l r u) (move B l r v).
 Proof. destruct l. destruct r. exact (refl _). Defined.
 
+(** The paths in a row are at m, including when the graph comparison
+    itself needs a larger level. Leaving both instances to inference in
+    rows_beta equated these levels for the two conversions. *)
 Section Rows.
-  Context (L : Rim → Type) (A B : L west → L east → Type)
+  Universes h m.
+  Context (L : Rim@{h} → Type@{m}) (A B : L west → L east → Type)
     (U : ∏ i j, Sig.lift L upper i j ≃ A i j)
     (V : ∏ i j, Sig.lift L lower i j ≃ B i j)
     (i : L west) (j : L east) (a : A i j) (b : B i j).
@@ -48,10 +52,10 @@ Section Rows.
       (λ k l p q ↦ R k l (U k l p) (V k l q))
       (beta west) (beta east) (apd s upper) (apd s lower)) _).
     exact (pair_action (R i j)
-      (ap (U i j) (move_section L s rows beta upper · Rim_rect_beta_upper L i j (Equiv.inverse (U i j) a)
-        (Equiv.inverse (V i j) b))%_eq · Equiv.counit (U i j) a)%_eq
-      (ap (V i j) (move_section L s rows beta lower · Rim_rect_beta_lower L i j (Equiv.inverse (U i j) a)
-        (Equiv.inverse (V i j) b))%_eq · Equiv.counit (V i j) b)%_eq).
+      (ap (U i j) (Eq.concat@{m} (move_section@{_ m _} L s rows beta upper)
+        (Rim_rect_beta_upper L i j (Equiv.inverse (U i j) a) (Equiv.inverse (V i j) b))) · Equiv.counit (U i j) a)%_eq
+      (ap (V i j) (Eq.concat@{m} (move_section@{_ m _} L s rows beta lower)
+        (Rim_rect_beta_lower L i j (Equiv.inverse (U i j) a) (Equiv.inverse (V i j) b))) · Equiv.counit (V i j) b)%_eq).
   Defined.
 End Rows.
 
@@ -80,12 +84,13 @@ Section Attachment.
   End SectionData.
 
   Section MapData.
+    Universe k.
     Context (T : Type) (u : X → T) {d e : u x = u y}
-      (m : ap u p = d) (n : ap u q = e) (s : d = e).
+      (m : ap@{k} u p = d) (n : ap@{k} u q = e) (s : d = e).
     Definition strip : ∏ w, line K T u (u y) w :=
       rows (line K T u (u y)) (λ i j ↦ join d j = i) (λ i j ↦ join e j = i)
-        (convert_map K upper (upper_eq p q) T u m (u y))
-        (convert_map K lower (lower_eq p q) T u n (u y))
+        (convert_map@{_ k k} K upper (upper_eq p q) T u m (u y))
+        (convert_map@{_ k k} K lower (lower_eq p q) T u n (u y))
         e (refl (u y)) s (refl e).
   End MapData.
 End Attachment.
@@ -134,11 +139,12 @@ Section Computation.
 End Computation.
 
 Section Ordinary.
-  Context {X : Type} {x y : X} (p q : x = y) (T : Type) (u : X → T)
-    {d e : u x = u y} (m : ap u p = d) (n : ap u q = e).
-  Local Notation K := (rim p q).
-  Local Notation U := (convert_map K upper (upper_eq p q) T u m).
-  Local Notation V := (convert_map K lower (lower_eq p q) T u n).
+  Universes h k. Constraint h <= k.
+  Context {X : Type@{h}} {x y : X} (p q : x = y) (T : Type@{k}) (u : X → T)
+    {d e : u x = u y} (m : ap@{k} u p = d) (n : ap@{k} u q = e).
+  Local Notation K := (rim@{h h h} p q).
+  Local Notation U := (convert_map@{h k k} K upper (upper_eq p q) T u m).
+  Local Notation V := (convert_map@{h k k} K lower (lower_eq p q) T u n).
   Definition inspect (v : T) (w : ∏ b, line K T u v b) : d = e :=
     cut (U v _ _ (apd w upper)) (V v _ _ (apd w lower)).
   Definition inspect_beta (s : d = e) (w : ∏ b, line K T u (u y) b)
@@ -148,16 +154,18 @@ Section Ordinary.
       (pasted (d:=d) (e:=e)) w beta.
 End Ordinary.
 
-Definition inspect_map {X Y : Type} (J : X → Y) {x y : X} (p q : x = y)
-  {z : Y} (H : ∏ w, J (rim p q w) = z)
-  {a b : J x = J y} (F : ap J p = a) (G : ap J q = b)
-  {T : Type} (g : Y → T) {d e : g (J x) = g (J y)}
-  (m : ap (g ∘ J) p = d) (n : ap (g ∘ J) q = e) :
-  corrected g (surface J p q H F G) (compare_map J g F m) (compare_map J g G n) =
-  inspect p q T (g ∘ J) m n (g z) (λ b ↦ ap g (H b)) :=
-  (cut_map g (side (rim p q) J H upper (upper_eq p q) F)
-      (side (rim p q) J H lower (lower_eq p q) G)
-      (compare_map J g F m) (compare_map J g G n) ·
-   pair_action (pasted (d:=d) (e:=e) (ap g (H west)) (ap g (H east)))
-     (side_map (rim p q) J H upper (upper_eq p q) F g m)
-     (side_map (rim p q) J H lower (lower_eq p q) G g n))%_eq.
+(** Fix the rim and its two boundary paths at h throughout the comparison.
+    Moving the rim to k changes the type of the supplied seam family H. *)
+Definition inspect_map@{h k | h <= k} {X Y : Type@{h}} (J : X → Y) {x y : X} (p q : x = y)
+  {z : Y} (H : ∏ w, J (rim@{h h h} p q w) = z)
+  {a b : J x = J y} (F : ap@{h} J p = a) (G : ap@{h} J q = b)
+  {T : Type@{k}} (g : Y → T) {d e : g (J x) = g (J y)}
+  (m : ap@{k} (g ∘ J) p = d) (n : ap@{k} (g ∘ J) q = e) :
+  corrected@{h k k} g (surface@{h h h h h} J p q H F G) (compare_map@{h h k k} J g F m) (compare_map@{h h k k} J g G n) =
+  inspect@{h k} p q T (g ∘ J) m n (g z) (λ b ↦ ap@{k} g (H b)) :=
+  (cut_map@{h k k} g (side (rim@{h h h} p q) J H upper (upper_eq p q) F)
+      (side (rim@{h h h} p q) J H lower (lower_eq p q) G)
+      (compare_map@{h h k k} J g F m) (compare_map@{h h k k} J g G n) ·
+   pair_action (pasted (d:=d) (e:=e) (ap@{k} g (H west)) (ap@{k} g (H east)))
+     (side_map@{h k} (rim@{h h h} p q) J H upper (upper_eq p q) F g m)
+     (side_map@{h k} (rim@{h h h} p q) J H lower (lower_eq p q) G g n))%_eq.

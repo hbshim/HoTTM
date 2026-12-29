@@ -82,7 +82,7 @@ Higher Inductive? PreviewSusp (A : Type) :=
 
 For a higher constructor, the optional `:>` names the carrier explicitly. In this example `meridian : A → pole_n = pole_s :> PreviewSusp A.` gives the same normalized signature. An omitted annotation uses the enclosing carrier applied to its parameters in declaration order. An explicit annotation must match that application. Both commands generate the same rules and universes across the two spellings.
 
-The OCaml grammar handles this syntax locally and passes a typed signature tree to Elpi. Elpi checks binding, arities and the ambient carrier, generates the abstract algebra for Rocq elaboration, and computes the displayed algebra. For a point with telescope Γ, a method gives an element in the motive over that point for each γ in Γ. For a generating arrow from l to r, the method is a lift over the realized morphism with the chosen point methods as endpoints. Both `H_rect` and `H_ind` use `Sig.lift` for this data. A constant motive yields recursion. Rocq elaborates and checks the entire realizing declaration. The safety of the guarded eliminator is shared by all signatures. The translation follows the algebra, displayed-algebra and section interpretation for the supported fragment. [Kaposi and Kovács](https://arxiv.org/abs/1902.00297) · [Reference implementation](https://github.com/akaposi/hiit-signatures)
+The OCaml grammar passes the signature to the [native graph translator](../Infra/plugin/hit_graph.ml). It checks binding, arities and the ambient carrier, generates the abstract algebra for Rocq elaboration, and computes the displayed algebra. [Declaration and preview](../Infra/plugin/hit_declare.ml) elaborate the same commands. A preview restores the initial state. For a point with telescope Γ, a method gives an element in the motive over that point for each γ in Γ. For a generating arrow from l to r, the method is a lift over the realized morphism with the chosen point methods as endpoints. Both `H_rect` and `H_ind` use `Sig.lift` for this data. A constant motive yields recursion. Rocq elaborates and checks the entire realizing declaration. The safety of the guarded eliminator is shared by all signatures. The translation follows the algebra, displayed-algebra and section interpretation for the supported fragment. [Kaposi and Kovács](https://arxiv.org/abs/1902.00297) · [Reference implementation](https://github.com/akaposi/hiit-signatures)
 
 ## Faces and named methods
 
@@ -117,7 +117,9 @@ The two edge laws change the endpoints of the actual dependent action to the spe
 
 The implementation realizes the point and edge graph, then attaches a cone for each labeled face. [Disc](../Mathematics/CellAttachment/Disc.v) proves the filling and reading laws. [Cone](../Mathematics/CellAttachment/Cone.v) converts the seams to triangles. [Boundary](../Mathematics/CellAttachment/Boundary.v) recovers the specified cell, and [Words](../Mathematics/CellAttachment/Words.v) compares composite and inverse actions with the public edge computations. These proofs use the graph principles. No individual example needs a realization.
 
-Use inferred universe instances in ordinary mathematics. The generated section keeps the motive and comparison levels separate. Its seam proof shares the instances of the cone data and the reading rule to avoid expanding large convertible terms. In [CellUniverses.v](../Tests/HIT/CellUniverses.v), a smaller motive works directly for elimination and by cumulativity for the face law. A larger motive works for the dependent face law. The ordinary face law ties the target to the parameter level in this example. This interface provides no resizing.
+Use inferred universe instances in ordinary mathematics. The generated section keeps the motive and comparison levels separate. The [fixed-carrier clients](../Tests/HIT/CellUniverses.v) instantiate `Family@{h h h}` once with `l < h < k`. They prove the point, both edge and face computations for dependent motives in `Type@{l}` and `Type@{k}` and for ordinary targets in both universes. The smaller ordinary target uses cumulativity. The dependent rule takes the lower instance directly.
+
+In [Boundary.rows_beta](../Mathematics/CellAttachment/Boundary.v) the paths between method values compose in the motive universe. Identifying that universe with the level used for the entire row forced a lower bound on the motive. The source cut in [Disc.cut_map](../Mathematics/CellAttachment/Disc.v) stays at the carrier level. The target cut and the action of the map need an upper bound for the carrier and the target. Equating the two cuts' levels constrained the target to the carrier universe. These choices preserve the original carrier in all four tests. No resizing is used.
 
 ## Iterated attachments
 
@@ -143,9 +145,27 @@ The computation is propositional above the points. Applying a section to a cell 
 
 [Uniform](../Mathematics/CellAttachment/Uniform.v) defines a boundary by recursion on its depth. A pair of points has depth zero. Each further pair is taken in the previous equality type. [UniformAction.beta_cell](../Mathematics/CellAttachment/UniformAction.v) reads the chosen method on the cell attached to a boundary of **any** depth. [Batch.beta_cell](../Mathematics/CellAttachment/Batch.v) does this simultaneously for a family of labels. [Alignment](../Mathematics/CellAttachment/Alignment.v) compares the restriction of the new section with the previous section and transports that comparison to the next boundary. The ordinary rule uses the corresponding comparisons for constant families.
 
-The [generator](../Infra/plugin/hit_globular.ml) takes a narrower input. Write constructors in increasing dimension, use only external constructor arguments and give named, saturated parallel sides at each positive level. In dimensions above two the substituted higher boundaries must agree syntactically. The generator recursively elaborates the lower signature, pulls its methods back along the inclusion and attaches all labels of the current dimension together. It has no dimension switch for particular examples. The checked clients go through dimension four. The two-dimensional word calculation remains available for signatures ending at faces. A third cell over `f : (e · e)%_eq = e` would also need a comparison between the two word evaluations after the next inclusion. This case is rejected.
+The [globular generator](../Infra/plugin/hit_globular.ml) takes named, saturated parallel sides. Write constructors in increasing dimension with external arguments. The substituted higher boundaries must agree syntactically. Each stage elaborates the lower signature, pulls its methods back along the inclusion and attaches all labels of the current dimension together. The checked named towers reach dimension four.
 
-At each attachment, the carrier and method are placed in a common polymorphic universe and type families use a larger level. This lets Rocq compare occurrences of the same cone without unfolding the entire lower construction. It can restrict elimination for a carrier whose universe has already been fixed. No resizing is used.
+### Three-cells over words
+
+The [word generator](../Infra/plugin/hit_word.ml) also accepts a pair of faces between parallel edge words as the boundary of a three-cell. Words can contain named edges, reflexivity, inversion and either bracketing of concatenation. For example, the author can write
+
+```rocq
+Higher Inductive WordBoundary :=
+  | x : WordBoundary | y : WordBoundary | z : WordBoundary;
+  | p : x = y | q : y = z | r : x = z;
+  | α : (p · q)%_eq = r | β : (p · q)%_eq = r;
+  γ : α = β.
+```
+
+For lifts `l`, `m`, `n` of the three edges, put `D t := cell P t (Sig.lift_concat l m) n`. The author supplies `a : D α`, `b : D β` and `h : Sig.lift D γ a b`. The [checked client](../Tests/HIT/WordBoundary.v) has `see_beta_γ : see_image_γ = h`. A second client requires two different methods over the same pair of faces. Swapping them fails.
+
+In the lower realization, the image of a word under the inclusion and the word of the images are related by the concatenation and inverse laws. [WordAlignment](../Mathematics/CellAttachment/WordAlignment.v) proves the corresponding equations for lifts. Its `reframe` moves the two ends of a face. Its `compare_action` proves that changing the endpoints of the observed face agrees with reindexing the lower action. Applying `top` to the action computed by relative attachment gives the displayed image of the three-cell. Its inverse selects the seam method, and the counit recovers the input witness. For an ordinary motive the analogous equivalences convert paths in the target to lifts over the word.
+
+Changing the bracketing on only one of two parallel faces changes the boundary. The generator rejects that declaration. A face comparing the two bracketings can take `Eq.assoc` as its ordinary method. The client tests this comparison and the dependent rule. A tower of dimension four or greater still requires named edges throughout.
+
+The comparison for an iterated attachment still uses common levels for its cone data and methods. The fixed-carrier checks above concern the two-dimensional rule. They give no general resizing or independent-level result for iterated attachments.
 
 ## Recursive inputs
 
@@ -170,7 +190,11 @@ Each approximation adds a bouquet indexed by the labels and the preceding approx
 
 Two further shapes use different mathematical arguments. A nullary point with a unary operation and a seam from each successor to its input admits [contraction](../Mathematics/CellAttachment/Tower.v). The successor computes by the inverse of the given seam method. Its seam computation changes that endpoint explicitly. A labeled point with a path between any two inputs admits [propositional truncation](../Mathematics/CellAttachment/Collapse.v). In this case the supplied path method itself implies propositional fibres. For point-only declarations, Rocq supplies polynomial induction, including branches returning a child at a varying index. A branch receives the child function followed by its pointwise induction hypothesis.
 
-These formation rules do not provide general induction for recursive path signatures. Even a single path from the centre to an arbitrary input has a moving endpoint. The bouquet argument requires two fixed endpoints. Two recursive inputs to one loop would need comparisons coordinated over both inputs.
+For `line : ∏ x : C, base = x`, the author supplies `d : ∏ x (v : P x), Sig.lift P (line x) u v`. For every `x`, this contracts the fiber at `transport P (line x) u`. The [contraction argument](../Mathematics/CellAttachment/Contraction.v) uses that consequence of the method to recover the specified lift. The carrier can be realized by the one-point type. This argument does not apply to a loop with fixed endpoints.
+
+For `edge : C → C → z = z`, the method is `∏ x y, P x → P y → Sig.lift P (edge x y) u u`. The [joint descent](../Mathematics/CellAttachment/Joint.v) constructs each bouquet from the pairs at the preceding stage. [Diagonal](../Mathematics/CellAttachment/Diagonal.v) extends data at equal stages to a section over all pairs. At stages of unequal number it transports from the nearer side of the diagonal. Its square law recovers the prescribed joint comparison when both arguments advance. Restricting the resulting section back to the diagonal returns the original section pointwise. This lets the computation proof descend over the same pairs as the constructor.
+
+The `Multiple` test obtains `apd joint (edge x y) = d x y (joint x) (joint y)`. The `Detect` client changes either input to the method while keeping the other fixed, and distinguishes the resulting lifts by univalence. This checks dependence of the method on both values. It makes no assertion that the computed section attains every possible value.
 
 ## Indexed transport and substitution
 
@@ -187,7 +211,19 @@ The ordinary result has type `∏ i : I, Corridor I s t r i → Y`. A dependent 
 
 The [realization](../Mathematics/CellAttachment/Pane.v) retains a path from each vertex position to the requested index. [Indexed](../Mathematics/CellAttachment/Indexed.v) proves the changes of base and recovers edge and face actions using [Compare](../Mathematics/CellAttachment/Compare.v). In the substitution test, pulling back along `h` uses an explicit `ap h r = t` to compare a new path with the old one. Applying that change of base to a face gives the substituted face. The final example uses univalence to show why distinct transport labels on the same endpoints cannot be silently identified.
 
-The indexed face grammar currently takes one vertex family, one two-argument edge family and one two-argument face family comparing lanes at the same incidence. A face between different incidences would need a base comparison and a reindexed boundary. The command rejects that syntax even when a separate proof of the base comparison is available. The fibrewise recursive loop and the point-only polynomial rules are separate cases. Arbitrary recursion across a change of index remains open.
+For two different labels `r s : i a = i b`, the author supplies `e : r = s`. Write `edge_over F x y` for the family sending `t` to `transport F t x = y`. If `first k` and `second k` lie over `r` and `s`, respectively, the new boundary has the form `transport (edge_over F (z a) (z b)) e (first k) = second k`. A face label may select different lane labels on its two sides. The two lane families must have a common label type and fixed vertices and base paths. The [checked example](../Tests/HIT/Routes.v) gives the full syntax and rejects a reversed base identification.
+
+The [construction](../Mathematics/CellAttachment/Routes.v) represents the second lane over the first base path and transports it along `e`. Given the displayed family of edge methods `D`, the second endpoint of the face method lies over the second lane, and the first is `reindex D e (d k)`. Induction on `e` converts these methods before applying the panel eliminator, so the vertex still computes by reflexivity. The two edge computations and the action on the transported face recover the given data. Under substitution, endpoint identifications whisker the new paths. A comparison at the first label and the two base equalities determine the comparison at the second. The proofs `face` and `displayed` transport the boundary and its method together. The client checks their action on the supplied computation.
+
+## Uniform formation for indexed recursive loops
+
+The [mixed family](../Mathematics/CellAttachment/Mixed.v) takes an index type `I`, labels `L i` and a function `next : ∏ i, L i → I`. At each output index there is a point `b i`. For every label `l`, an input in fiber `next i l` generates a loop at `b i`. The displayed method sees that input and its section value in the changed fiber. There is no order or equality requirement on the two indices.
+
+The [native compiler](../Infra/plugin/hit_indexed.ml) accepts any finite nonempty list of such loop constructors after the point family. Each takes the output index, an arbitrary telescope of external labels and one direct recursive argument. The argument must have the declared parameters and an index determined by the preceding external data. Both endpoints must be the point at the output index. The family and its constructors cannot occur in a label type or an index expression. The compiler uses ordinary induction on the disjoint sum of the label telescopes to calculate the child index and select the appropriate method. The original single fiberwise rule retains its earlier specialization.
+
+The sequence starts with the empty family and advances all fibers simultaneously. Each bouquet is indexed by the sum over labels of the previous fiber at the corresponding child index. The recursive hypothesis on a seam comes from that same child fiber. The eliminator and its computation proof both descend along these seams. [Shift and Loom](../Tests/HIT/Mixed.v) exercise a change of index, reindexing along an arbitrary map, multiple constructors with different dependent telescopes, reordered clauses and missing or ill-typed inputs. Each generated point law is judgmental. Each loop law returns the chosen method applied to the section at its declared child.
+
+This formation rule allows a direct recursive argument in each loop. The separate joint rule handles two inputs to a based loop. Neither provides arbitrary recursive boundaries, simultaneous recursive points and faces, or general semantics for all positive higher signatures.
 
 ## Computation and assumptions
 
@@ -229,7 +265,7 @@ In `EqualitySquare p p' p0 p1`, the arguments are the top, left, right and botto
 
 Run `make -j8 all integration` and `make -j8 check-isolated` in the Nix development environment. The public client compiles as a separate Dune theory. Open `Tests/Integration/HigherInductives.v` in Proof General or use `dune rocq top Tests/Integration/HigherInductives.v` for its ordinary interactive context. Integration also checks signatures, privacy, computation, universes, exact generated assumptions and preview state. For the full printed terms and the independent kernel trust summary, run `python3 Tests/HIT/audit.py --evidence interfaces.txt --kernel-evidence kernel.txt` in the same built environment. [Audit](../Tests/HIT/audit.py)
 
-**TODO** includes recursive constructors with moving boundaries, mixed words in higher dimensions, reindexed faces across incidences and a general semantics of supported extensions. The ordinary cubical algebra and the derived set-quotient interface are already available for independent mathematical use.
+**TODO** includes composite words in towers above dimension three, more general moving boundaries, multiple independent changes of incidence in one signature, and a general semantics combining the supported fragments. The ordinary cubical algebra and the derived set-quotient interface are already available for independent mathematical use.
 
 **NOTTODO** covers kernel reduction extensions, computational cubical primitives, computational univalence, upstream typeclasses, a Coq-HoTT compilation dependency, a primitive truncation or sethood axiom, and unrestricted elimination on private carriers. These would change the foundation or duplicate mathematics derived here.
 

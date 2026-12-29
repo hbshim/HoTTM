@@ -646,3 +646,16 @@ Number Notation BinNat BinaryDigits.read BinaryDigits.write : binNat_scope.
 (* Number Notation Nat of_num_uint to_num_uint (abstract after 5000) : nat_scope. *)
 
 (* Number Notation Nat of_num_uint to_num_hex_uint (abstract after 5000) : hexadecimal_int_scope. *)
+
+Derive Branches option.
+Derive Branches uint.
+Derive Branches hexadecimal_uint.
+Derive Branches int.
+Derive Branches hexadecimal_int.
+Derive Branches decimal.
+Derive Branches hexadecimal.
+Derive Branches num_uint.
+Derive Branches num_int.
+Derive Branches number.
+Derive Branches BinPositive.
+Derive Branches BinNat.

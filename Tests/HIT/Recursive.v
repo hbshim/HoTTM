@@ -35,8 +35,46 @@ Section Truncate.
   Definition all_pairs x y : apd trunc (blur A x y) = d x y (trunc x) (trunc y) :=
     trunc_beta_blur x y.
 End Truncate.
-Fail Higher Inductive Unbased := base : Unbased; line : ∏ x : Unbased, base = x.
-Fail Higher Inductive Multiple := z : Multiple; edge : Multiple → Multiple → z = z.
+Higher Inductive Unbased := base : Unbased; line : ∏ x : Unbased, base = x.
+Section Moving.
+  Context (P : Unbased → Type) (u : P base)
+    (d : ∏ x (v : P x), Sig.lift P (line x) u v).
+  Higher Definition from_base : ∏ x : Unbased, P x := base => u; line => d.
+  Definition start : from_base base = u := refl _.
+  Definition at_input x : apd from_base (line x) = d x (from_base x) := from_base_beta_line x.
+  Definition forced x : ∏ v : P x, transport P (line x) u = v := d x.
+  Fail Higher Definition missing_input : ∏ x : Unbased, P x :=
+    base => u; line => forced base u.
+End Moving.
+Section Constant.
+  Context (Y : Type) (u : Y) (d : ∏ (_ : Unbased) (v : Y), u = v).
+  Higher Definition run : Unbased → Y := base => u; line => d.
+  Definition computation x : ap run (line x) = d x (run x) := run_beta_line x.
+End Constant.
+Print Assumptions at_input.
+Print Assumptions computation.
+Fail Higher Inductive ReverseLine := b : ReverseLine; to_base : ∏ x : ReverseLine, x = b.
+Higher Inductive Multiple := z : Multiple; edge : Multiple → Multiple → z = z.
+Section JointInputs.
+  Context (P : Multiple → Type) (u : P z)
+    (d : ∏ x y, P x → P y → Sig.lift P (edge x y) u u).
+  Higher Definition joint : ∏ x : Multiple, P x := edge => d; z => u.
+  Definition at_z : joint z = u := refl _.
+  Definition at_edge x y : apd joint (edge x y) = d x y (joint x) (joint y) :=
+    joint_beta_edge x y.
+  Fail Higher Definition unary : ∏ x : Multiple, P x := z => u; edge => d z.
+  Fail Definition reversed x y : apd joint (edge x y) = d y x (joint y) (joint x) :=
+    joint_beta_edge x y.
+End JointInputs.
+Section OrdinaryInputs.
+  Context (Y : Type) (u : Y) (d : Multiple → Multiple → Y → Y → u = u).
+  Higher Definition plain : Multiple → Y := z => u; edge => d.
+  Definition two_inputs x y : ap plain (edge x y) = d x y (plain x) (plain y) :=
+    plain_beta_edge x y.
+End OrdinaryInputs.
+Print Assumptions at_edge.
+Print Assumptions two_inputs.
+Fail Higher Inductive Negative := zeroN : Negative; opN : (Negative → One) → zeroN = zeroN.
 Print Assumptions use.
 Print Assumptions labelled.
 Print Assumptions seam.
@@ -95,4 +133,21 @@ Definition changes x (h : active hub lap x root = active hub lap x other) : Zero
   distinct hub lap x h.
 Print Assumptions noninterchangeable.
 Print Assumptions changes.
+(** Both arguments affect the chosen lift in a family admitting higher
+    information. These tests vary a method input while fixing the other. *)
+Definition G (_ : Multiple) := Y.
+Definition choose (x y : Multiple) (v w : Y) : Sig.lift G (edge x y) root root :=
+  Sig.lift_const (Two.Two_rect (λ _ ↦ root = root) (refl root) (pick w) v.1).
+Higher Definition both : ∏ x : Multiple, G x := z => root; edge => choose.
+Definition observes x y : apd both (edge x y) = choose x y (both x) (both y) :=
+  both_beta_edge x y.
+Definition left_changes x y (e : choose x y root root = choose x y other root) : Zero :=
+  differs (equiv_injective (@lift_const_equiv Multiple Y z z (edge x y) root root) e).
+Definition right_changes x y (e : choose x y root root = choose x y root other) : Zero :=
+  differs (equiv_injective (@lift_const_equiv Multiple Y z z (edge x y) root root) e).
+Definition chosen (e : apd both (edge z z) = choose z z other root) : Zero :=
+  left_changes z z ((observes z z)⁻¹ · e)%_eq.
+Print Assumptions left_changes.
+Print Assumptions right_changes.
+Print Assumptions chosen.
 End Detect.

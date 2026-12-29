@@ -19,17 +19,3 @@ let find path =
   match Cmap.find_opt path !entries with
   | Some e when Environ.mem_constant e env && arity path = arity e -> Some e
   | _ -> None
-
-let _ =
-  let open Elpi.API in
-  let open BuiltIn in
-  let open BuiltInPredicate in
-  let open Notation in
-  let gref = Elpi_plugin.Rocq_elpi_HOAS.gref in
-  declare ~file_name:"hottm-companions" [
-    MLCode (Pred ("trocq.db.equiv-companion",
-      In (gref, "Path", Out (gref, "Companion", Easy "Registered computational companion of a type equality.")),
-      (fun path _ ~depth:_ -> match path with
-        | GlobRef.ConstRef p ->
-          (match find p with Some e -> !: (GlobRef.ConstRef e) | None -> raise No_clause)
-        | _ -> raise No_clause)), DocAbove)]

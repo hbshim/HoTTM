@@ -134,7 +134,7 @@ The mathematical backend uses HoTTM’s native datatypes and equality. The depen
 
 The manual’s examples can be stepped through in Proof General. They show how to choose an elimination motive, descend operations to a quotient and verify computation rules. When writing a proof, `eq_elim? p.` displays the path-induction rules available for `p` in the current context. [Manual examples](docs/examples/Manual.v) · [Equality elimination](docs/equality-elimination.md) · [Proof tactics](docs/tactics.md)
 
-The vendored Trocq backend transfers results across relations and equivalences using HoTTM’s equality. Ordinary `rewrite` performs synthetic substitution and computes conjugation along a transparent univalent identification. Trocq also transfers judgements across one-way relations. The developer reference covers registration, universe audits and kernel checks. [Trocq tutorial](docs/trocq-tutorial.md) · [Developer reference](docs/trocq-architecture.md)
+The [native Trocq backend](docs/native-trocq.md) transfers results across relations and equivalences using HoTTM’s equality. Ordinary `rewrite` performs synthetic substitution and computes conjugation along a transparent univalent identification. Trocq also transfers judgements across one-way relations. The developer reference covers registration, universe audits and kernel checks. [Trocq tutorial](docs/trocq-tutorial.md) · [Implementation and tests](docs/native-trocq.md)
 
 The [mathematical naming guide](docs/naming.md) distinguishes laws on fixed objects, bundled structures and identifications by equality or equivalence.
 
@@ -158,7 +158,7 @@ For individual checks, enter `nix develop` and run the matching target.
 | `make -j8 integration` | Check public imports, computation rules, rewriting, modular transfer, topology and the executable guides. |
 | `make -j8 check-kernel` | Build the project and independently recheck every compiled project library with Rocq. |
 | `dune build @docs/examples/runtest` | Compile the mathematical manual and Trocq tutorial and check the shared terminology table. |
-| `make -j8 trocq` | Build the core and install the vendored Trocq backend in the local cache. |
+| `make -j8 trocq` | Build the core and install the native Trocq backend in the local cache. |
 | `make -j8 check-isolated` | Build and test Trocq with a private installation and check its compiled proofs. |
 
 ## Licensing

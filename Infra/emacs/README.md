@@ -31,6 +31,12 @@ Dune projects use `dune rocq top` with the visited file's flags and plugins. Sta
 
 Use the usual Proof General **Compile** operation to save the visited source and build its object. Processing a command also works in an unfinished script. At startup, the build guard asks Dune to prepare the dependencies for that script's toplevel. At the next proof advance, and when an editor compilation finishes, the active script checks for changed sources and compiled libraries. A busy proof queue retains control until its next idle boundary. [Build targets](../../docs/build-portability.md#incremental-and-clean-builds)
 
+With the local Rocq edition of PG, interactive step, advance to point and process buffer prepare cold or changed dependencies in a subprocess. See `*HoTTM preparation*` for progress and failures. Press `C-c C-c` to cancel submission. A build that owns the lock can finish safely. Its cancelled request cannot advance the proof. An edit, changed session, different selected script or stale dependency record also requires a new request. Programmatic calls can still prepare synchronously.
+
+Each checkout keeps one Python process for status queries. Each request samples current inputs and products under the existing build lock. A missing or malformed reply stops submission. Repeat the command to start a new process. Long Rocq commands and replay can still take time.
+
+Set `hottm-pg-hints` to nil before opening a script to skip ElDoc and native discovery startup. Optional observer errors disable hints in that shell. The script queue still owns errors, goals and acknowledgments.
+
 Auto Revert refreshes inactive clean buffers. An active proof can accept a changed suffix in place. If a processed command changes, Proof General retracts to before that command. The editor tries to replay to a unique matching command in the same proof. When the enclosing goal statement changed, it leaves the last unambiguous boundary available for inspection. If the source changed after Proof General parsed the next group of commands, press the same processing key again to parse the refreshed text.
 
 A changed loaded library or native plugin, a changed toolchain, or different Dune toplevel arguments can require a fresh Rocq process. Replay uses Proof General's usual queue. A proof error leaves the accepted prefix and the diagnostic available. Use `M-x diff-buffer-with-file` to inspect conflicting disk and buffer edits. Save an edited import before asking Dune to prepare it. Dependency build errors appear in `*HoTTM dependencies*`. After correcting the problem, repeat Compile or advance the proof. An Emacs started with an inherited environment needs the updated development shell when the flake changes. A configured environment hook can import it in place.
@@ -120,7 +126,7 @@ In the name minibuffer, `C-c ?` previews the full declaration using the same que
 
 ### What the prover exposes
 
-- In a built HoTTM checkout, the Dune launcher loads the read-only `HoTTM.discovery` plugin into the script's own Rocq process. `HoTTMInventory` and the diagnostic `Print HoTTM Names` use Rocq's `Search.generic_search` before blacklist filtering. It visits the named context of the focused goal, section variables, constants, inductives and constructors, including generated fields, predicates and elimination schemes. Rocq's name table supplies the shortest unambiguous spelling and the full path. The inventory also offers `EqQvr`, `EqCat` and `EqGrpd` when they resolve to `EqualityQuiver`, `EqualityCategory` and `EqualityGroupoid`, respectively. A local binding takes precedence. `HoTTMTypes` reads types by declaration identity. Optional declaration previews use `HoTTMVerify` to identify the intended reference in context. Notations, aliases, anonymous binders and inaccessible kernel objects may be absent.
+- In a built HoTTM checkout, PG requests the read-only `HoTTM.discovery` plugin after the first Rocq prompt using the normal invisible command queue. `HoTTMInventory` and the diagnostic `Print HoTTM Names` use Rocq's `Search.generic_search` before blacklist filtering. It visits the named context of the focused goal, section variables, constants, inductives and constructors, including generated fields, predicates and elimination schemes. Rocq's name table supplies the shortest unambiguous spelling and the full path. The inventory also offers `EqQvr`, `EqCat` and `EqGrpd` when they resolve to `EqualityQuiver`, `EqualityCategory` and `EqualityGroupoid`, respectively. A local binding takes precedence. `HoTTMTypes` reads types by declaration identity. Optional declaration previews use `HoTTMVerify` to identify the intended reference in context. Notations, aliases, anonymous binders and inaccessible kernel objects may be absent.
 - Ordinary Rocq and sessions started without the plugin use `Search _`. The current search blacklist and printing settings apply. A repeated spelling triggers a targeted `Locate` to recover qualified alternatives. A qualified prefix can trigger one additional module search. Optional previews use `About` and a read-only `Check` with stock term quotation and comparison. Missing types, hidden names, disabled syntax and unresolved implicits can limit the information displayed. Discovery never changes search options or starts a second prover.
 - `Print Ltac Signatures`, `Print Ltac2 Signatures` and the active tactic grammars supply definitions and literal notation heads. The default view hides most non-tactic Ltac2 functions and some numbered helpers. A `PG hint` pairs a Proof General spelling with a matching live primitive. Identifier aliases can be absent from both signatures and grammar. Availability also depends on proof mode and local syntax.
 - The vernacular grammar, printable forms, declaration tokens and boolean options supply command heads. A few composite forms such as `Local Notation`, `Prod Inductive` and `Univalence Definition` need additional rules. Proof General templates serve as a fallback for missing declaration grammar. Nested alternatives, punctuation-led syntax and arbitrary plugin parsers cannot be enumerated exhaustively. Argument hints summarize a production and do not enforce its grammar.
@@ -142,9 +148,38 @@ nix develop --command emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
 
 Add the installed directories for Embark, Corfu (including its extensions), Orderless, Vertico and their dependencies with `-L` to exercise the optional frontends. The batch tests check Corfu filtering, formatting, documentation and acceptance without creating a graphical child frame.
 
-In a disposable HoTTM checkout, run the guarded editor test from the development shell. It creates a temporary theory and native plugin in that checkout and removes their sources after the test.
+### Guard and preparation tests
+
+Run the following in separate disposable checkouts with their own external
+build directories and no active editor or other build. They change sources,
+products and plugin inputs during the tests.
 
 ```sh
+python3 -B Tests/Emacs/check-editor-status.py
+HOTTM_PG_TEST_ROOT="$PWD" emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
+  -l Tests/Emacs/hottm-pg-preparation-tests.el -f ert-run-tests-batch-and-exit
 HOTTM_PG_TEST_ROOT="$PWD" emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
   -l Tests/Emacs/hottm-pg-guard-tests.el -f ert-run-tests-batch-and-exit
+HOTTM_PG_TEST_ROOT="$PWD" emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
+  -l Tests/Emacs/hottm-pg-native-tests.el -f ert-run-tests-batch-and-exit
 ```
+
+The [native replay](../../Tests/Emacs/hottm-pg-native-tests.el) opens a new file in
+the disposable checkout. Proof General checks a generated transfer graph, a proof
+ending in `Defined.`, preview and selection of a named relation, judgmental
+computation and a graph HIT with a seam. It restarts Rocq and checks the accepted
+position, loaded libraries, native plugins and generated names again. It tests
+the restart decision with a copy of the build record for a previous backend or
+a changed transfer plugin.
+This starts a separate batch session. It never connects to a running Emacs server.
+
+### Scoped declaration language
+
+[Language](../../Mathematics/Language.v) enables the short declaration commands
+in the prover. The editor recognizes `Structure`, `Inductive?`, grouped
+alternatives and named predicative bundle levels. Fontification does not
+activate an import. The [batch replay](../../Tests/Emacs/hottm-pg-native-tests.el)
+checks an equality field, a generated equality and an inferred proposition
+in the same script as native transfer and higher cells. It checks the accepted
+position, plugin inventory and absence of external theories again after restart.
+[Examples and limits](../../docs/declaration-language.md)

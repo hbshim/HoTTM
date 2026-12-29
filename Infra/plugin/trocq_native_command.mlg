@@ -1,0 +1,70 @@
+DECLARE PLUGIN "HoTTM.transfer"
+{
+open Stdarg
+open Trocq_registry
+}
+VERNAC COMMAND EXTEND NativeTrocqUse CLASSIFIED AS SIDEFF
+| [ "Trocq" "Weakenings" ne_global_list(rs) ] -> { weakenings rs }
+| #[ locality = Attributes.locality; ]
+  [ "Trocq" "Use" ne_global_list(rs) ] -> { register locality None rs }
+| #[ locality = Attributes.locality; ]
+  [ "Trocq" "RelatedWith" global(l) ne_global_list(rs) ] -> { register locality (Some (Nametab.locate l)) rs }
+| #[ locality = Attributes.locality; ]
+  [ "Trocq" "Register" "Funext" global(a) global(b) ] -> { register_proofs locality true a b }
+| #[ locality = Attributes.locality; ]
+  [ "Trocq" "Register" "RelationPaths" global(a) global(b) ] -> { register_proofs locality false a b }
+| [ "Trocq" "Register" "Funext" global(a) ] -> {
+    let _ = a in CErrors.user_err (Pp.str "Supply the beta law after the extensionality witness.") }
+END
+
+VERNAC COMMAND EXTEND NativeTrocqPrint CLASSIFIED AS QUERY
+| [ "Trocq" "Usage" ] -> {
+    Feedback.msg_notice Pp.(v 0 (prlist_with_sep fnl str [
+      "Trocq Map [after n] Definition f ...";
+      "Trocq Map [after n] f as graph.";
+      "Trocq Derive I [as prefix] [using binary_family].";
+      "Trocq Derive Symmetry I.  Trocq Derive Injections I.";
+      "Trocq Use witness ...";
+      "Trocq Weakenings witness ...";
+      "Trocq RelatedWith label witness ...";
+      "Trocq Print Translations [source].";
+      "Trocq Coercion On.  Trocq Coercion Off.";
+      "trocq [to target] [with label ...].  trocq?";
+      "trocq_relation r in h as k."
+    ])) }
+| [ "Trocq" "Print" "Translations" ] -> { print None }
+| [ "Trocq" "Print" "Translations" global(g) ] -> { print (Some (Nametab.locate g)) }
+END
+
+VERNAC COMMAND EXTEND NativeTrocqDerive STATE CUSTOM
+| [ "Trocq" "Derive" "Injections" global(g) ] => { Vernacextend.VtSideff ([], Vernacextend.VtNow) }
+  -> { Trocq_inductive.derive ~mode:`Injections g None }
+| [ "Trocq" "Derive" "Symmetry" global(g) ] => { Vernacextend.VtSideff ([], Vernacextend.VtNow) }
+  -> { Trocq_inductive.derive ~mode:`Symmetry g None }
+| [ "Trocq" "Derive" global(g) ] => { Vernacextend.VtSideff ([], Vernacextend.VtNow) }
+  -> { Trocq_inductive.derive g None }
+| [ "Trocq" "Derive" global(g) "as" ident(p) ] => { Vernacextend.VtSideff ([], Vernacextend.VtNow) }
+  -> { Trocq_inductive.derive g (Some p) }
+| [ "Trocq" "Derive" global(g) "using" global(r) ] => { Vernacextend.VtSideff ([], Vernacextend.VtNow) }
+  -> { Trocq_inductive.derive ~using:r g None }
+| [ "Trocq" "Derive" global(g) "as" ident(p) "using" global(r) ] => { Vernacextend.VtSideff ([], Vernacextend.VtNow) }
+  -> { Trocq_inductive.derive ~using:r g (Some p) }
+END
+
+VERNAC COMMAND EXTEND NativeTrocqBinary CLASSIFIED AS QUERY
+| [ "Trocq" "Check" "Binary" global(x) global(y) ] -> { check_binary x y }
+END
+
+VERNAC COMMAND EXTEND NativeTrocqDependencies CLASSIFIED AS QUERY STATE opaque_access
+| [ "Trocq" "Audit" global(g) ne_global_list(gs) ] -> { Trocq_audit.check g gs }
+END
+
+VERNAC COMMAND EXTEND NativeTrocqIsolation CLASSIFIED AS QUERY
+| [ "Trocq" "Check" "Isolation" ] -> { Trocq_audit.isolation () }
+| [ "Trocq" "Check" "Lift" global(g) global(w) ] -> { check_lift g w }
+END
+
+VERNAC COMMAND EXTEND NativeTrocqCoercion CLASSIFIED AS SIDEFF
+| [ "Trocq" "Coercion" "On" ] -> { Trocq_translate.set_coercion true }
+| [ "Trocq" "Coercion" "Off" ] -> { Trocq_translate.set_coercion false }
+END

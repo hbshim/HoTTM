@@ -2,7 +2,7 @@
 From Ltac2 Require Import Printf.
 (* Use the native equality notation throughout the public foundation. *)
 From Trocq Require Export -(notations) Trocq.
-From Trocq Require Export Common TypeWitness RelPaths Relnm TrocqLtac2.
+From Trocq Require Export Common TypeWitness RelPaths TrocqLtac2.
 From HoTTM.Foundation Require Export Equivalence.
 Declare ML Module "HoTTM.ua".
 
@@ -97,65 +97,17 @@ Ltac2 Set SyntheticRewrite.computation := fun p f forward =>
 
 (* Resolve the registered constant at this occurrence's universe instance.
    Check conversion again after section discharge or module substitution. *)
-Elpi Tactic hottm_path_graph.
-Elpi Accumulate Plugin "hottm-companions".
-Elpi Accumulate lp:{{
-  % Generated companions copy the complete context of the path, including
-  % proof-only levels. The foundational funext has its own inferred context:
-  % its body supplies the actual equivalence and its elaborated instance.
-  pred companion i:gref, o:gref, o:bool.
-  companion Path Equiv tt :- trocq.db.equiv-companion Path Equiv, !.
-  companion Path Equiv ff :- coq.locate "HoTTM.Foundation.Equivalence.funext" Path,
-                             coq.locate "HoTTM.Foundation.Equivalence.funext_equiv" Equiv.
-
-  pred graph i:term, o:term, o:bool.
-  graph P R ff :-
-    coq.safe-dest-app P Head Args, (Head = global Path ; Head = pglobal Path _),
-    companion Path Companion SharedContext,
-    coq.reduction.lazy.whd P (app [U, A, B, Actual]),
-    (U = global UA ; U = pglobal UA _), coq.locate "HoTTM.Foundation.Equivalence.ua" UA,
-    if (SharedContext = tt)
-       (if (Head = pglobal _ I) (EHead = pglobal Companion I) (EHead = global Companion),
-        coq.mk-app EHead Args E)
-       (E = Actual, coq.safe-dest-app E EHead _,
-        (EHead = global Companion ; EHead = pglobal Companion _)),
-    coq.typecheck E _ ok, coq.unify-eq Actual E ok,
-    coq.mk-app {coq.env.global {coq.locate "Trocq.Common.equiv_to_param"} } [A,B,E] R,
-    coq.typecheck R _ ok, !.
-  graph (app [Inv, _, _, _, P]) R Reversed :-
-    (Inv = global Ref ; Inv = pglobal Ref _), coq.locate "HoTTM.Foundation.Equality.Eq.inv" Ref,
-    graph P R Inner, if (Inner = tt) (Reversed = ff) (Reversed = tt).
-
-  % A whole endpoint takes priority over one contained in a compound type.
-  pred match-rank i:list term, i:term, i:term, o:int.
-  match-rank _ T X 2 :- coq.unify-eq T X ok, !.
-  match-rank Vars T X 1 :- (pi mark\ sigma out\
-    (pi s\ copy s mark :- sigma original\ prune original Vars, original = s, coq.unify-eq s X ok, !)
-      => (copy T out, occurs mark out)), !.
-  match-rank _ _ _ 0.
-
-  solve (goal C _ _ _ [trm P, trm Default, trm Subject] as Goal) Goals :-
-    if (graph P Direct Reversed) (
-      coq.typecheck Direct (app [_, A, B]) ok,
-      std.map C (d\ v\ (d = decl v _ _ ; d = def v _ _ _)) Vars,
-      match-rank Vars Subject A Left, match-rank Vars Subject B Right,
-      if (Left = Right, Left > 0)
-        (coq.ltac.fail 0 "Both path endpoints match. Specify the orientation with 'using' and the equivalence")
-        (if (Right > Left ; Right = 0, Left = 0, Reversed = tt)
-           (coq.mk-app {coq.env.global {coq.locate "Trocq.Hierarchy.Param44_sym"} } [A,B,Direct] R)
-           (R = Direct))
-    ) (R = Default),
-    refine.typecheck R Goal Goals.
-}}.
-
-(* Elpi consults the companion registry at the universe instance of the path. *)
-Local Ltac2 select_graph (p : constr) (fallback : constr) (subject : constr) :=
-  ltac1:(p r s |- elpi hottm_path_graph ltac_term:(p) ltac_term:(r) ltac_term:(s))
-    (Ltac1.of_constr p) (Ltac1.of_constr fallback) (Ltac1.of_constr subject).
+Local Ltac2 @ external select_graph : constr -> constr -> constr -> constr :=
+  "HoTTM.ua" "path_graph".
 
 Local Ltac2 path_graph p subject :=
-  let fallback := constr:(id_to_param $p) in
-  constr:((ltac2:(select_graph p fallback subject)) : Param44.Rel _ _).
+  select_graph p constr:(id_to_param $p) subject.
+
+Ltac2 @ external trocq_graph : constr -> constr := "HoTTM.ua" "map_graph".
+Ltac2 @ external trocq_weaken : ident -> constr -> constr := "HoTTM.ua" "weaken".
+Ltac2 @ external trocq_converse : constr -> constr := "HoTTM.ua" "converse".
+Ltac2 @ external trocq_function_rule : bool -> ident -> constr -> constr -> constr -> constr -> constr :=
+  "HoTTM.ua" "function_rule".
 
 Ltac2 Type exn ::= [ EndpointsUnify ].
 (* Roll back instantiations made while checking either orientation. *)

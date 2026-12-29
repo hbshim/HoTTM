@@ -1,3 +1,6 @@
+Monomorphic Universe UniverseTest_lower_bound.
+Monomorphic Definition native_ceiling (X : Type@{UniverseTest_lower_bound}) := X.
+Fail Require Corelib.Init.Logic.
 From Trocq Require Import Trocq TypeWitness RelPaths.
 Require Import HoTTM.Foundation.Equivalence.
 
@@ -95,8 +98,8 @@ End DependentSections.
    The negative control checks that the historical ceiling is in scope. *)
 Section AboveCoreEquality.
   Universe i j.
-  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, i < j.
-  Fail Check (@Corelib.Init.Logic.eq_sym Type@{i}).
+  Constraint UniverseTest_lower_bound < i, i < j.
+  Fail Check (native_ceiling Type@{i}).
   Context (P Q : Type@{j} → Type).
   Context (consume : ∏ X Y, Param44.Rel@{j} X Y → Q Y → P X).
   Local Definition observe_above X Y (r : Param44.Rel@{j} X Y) :=

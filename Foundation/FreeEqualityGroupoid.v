@@ -93,6 +93,7 @@ Module FreeEqualityGroupoid.
     Defined.
   End Recursion.
 
+  Derive Branches FreeEqualityGroupoid.
 End FreeEqualityGroupoid.
 
 Export FreeEqualityGroupoid (FreeEqualityGroupoid,

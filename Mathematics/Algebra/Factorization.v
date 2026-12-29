@@ -166,3 +166,7 @@ Proof.
   elim m using Matching_rect. exact match_empty.
   intros x y ts us vs v d _ ih. exact (match_cons (h x y v) (map_removal g d) ih).
 Defined.
+
+Derive Branches Factors.
+Derive Branches Removal.
+Derive Branches Matching.

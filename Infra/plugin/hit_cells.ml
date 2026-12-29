@@ -91,7 +91,7 @@ let derive s =
     let mode = if dep then "rect" else "rec" in
     let stem t = mode ^ "_" ^ t in
     let pref = s.h ^ "_" ^ mode and f = "sf__" ^ stem "graph" and target = "sf__P" in
-    let act = if dep then "apd" else "ap" in
+    let act = if dep then "apd" else "ap@{sf__k}" in
     let meth w = word (if dep then `Dep else `Method) w in
     let m = local (stem "m") and coh = local (stem "coh") in
     let beta n = pref ^ "_beta_" ^ n in
@@ -100,8 +100,8 @@ let derive s =
     (* Align the repeated cone terms in the seam law. The motive and the
        comparison level stay independent for elimination into small fibers.
        See Tests/HIT/CellUniverses.v for both orders and the face bounds. *)
-    if dep then emit "Universe sf__m sf__k";
-    emit "Context (%s : %s)" target (if dep then s.h ^ " → Type@{sf__m}" else "Type");
+    if dep then emit "Universe sf__m sf__k" else emit "Universe sf__k";
+    emit "Context (%s : %s)" target (if dep then s.h ^ " → Type@{sf__m}" else "Type@{sf__k}");
     List.iter (fun o ->
       let ty = match o.dim with
         | 0 -> if dep then call target [gen o] else target
@@ -142,7 +142,7 @@ let derive s =
     let rec public_law w =
       if is_edge w then law w else if w.kids=[] then fmt "((refl _) :> %s %s %s = %s)" act pref (pub w) (meth w)
       else op_at dep pref w public_law in
-    let internal w = call (if dep then "HoTTM.Mathematics.CellAttachment.Cone.compare" else "HoTTM.Mathematics.CellAttachment.Cone.compare_map") [j;pref;fact w;m w] in
+    let internal w = call (if dep then "HoTTM.Mathematics.CellAttachment.Cone.compare" else "HoTTM.Mathematics.CellAttachment.Cone.compare_map@{_ _ _ sf__k}") [j;pref;fact w;m w] in
     List.iter (fun w ->
       let ty=words [act;pref;pub w;"=";meth w] in
       if is_edge w then begin
@@ -156,13 +156,13 @@ let derive s =
         call "Eq.concat" [a;b] in
       define (stem "coh") w (internal w ^ " = " ^ law w) proof) !nodes;
     List.iter (fun o -> let l,r=sides o in
-      let obs=if dep then "HoTTM.Mathematics.CellAttachment.Boundary.observe_action" else "HoTTM.Mathematics.CellAttachment.Boundary.inspect_map" in
+      let obs=if dep then "HoTTM.Mathematics.CellAttachment.Boundary.observe_action" else "HoTTM.Mathematics.CellAttachment.Boundary.inspect_map@{_ sf__k}" in
       let read=call obs [frame o;pref;m l;m r] in
       let b=if dep then "HoTTM.Mathematics.CellAttachment.Boundary.observe_beta@{_ _ _ _ _ sf__m sf__k} " ^ frame o else words ["HoTTM.Mathematics.CellAttachment.Boundary.inspect_beta";gw l;gw r] in
       let trace=fmt "(fun sf__w => %s %s %s)" act pref (explicit (space ^ seam o) ps (ids o.bs @ ["sf__w"])) in
       let rule=explicit (space ^ "Space_" ^ mode ^ "_beta_" ^ seam o) ps (data @ ids o.bs) in
       let result=call b [target;f;m l;m r;given o;trace;rule] in
-      let image=call (if dep then "HoTTM.Mathematics.CellAttachment.Disc.adjusted" else "HoTTM.Mathematics.CellAttachment.Disc.corrected") [pref;gen o] in
+      let image=call (if dep then "HoTTM.Mathematics.CellAttachment.Disc.adjusted" else "HoTTM.Mathematics.CellAttachment.Disc.corrected@{_ sf__k sf__k}") [pref;gen o] in
       def (beta o.n) o.bs (call image [public_law l;public_law r] ^ " = " ^ given o)
         (call "HoTTM.Mathematics.CellAttachment.Words.replace" [image;coh l;coh r;call "Eq.concat" [read;result]])) faces;
     emit "End %s" section in
@@ -200,14 +200,22 @@ let constant path =
   | GlobRef.ConstRef c -> c
   | _ | exception Not_found -> fail ("Expected a declared carrier at " ^ path)
 let run ~preview ~qualified input =
-  let h,ps,sort,groups = input.CAst.v in
+  let levels,(h,ps,sort,groups) = input.CAst.v in
+  distinct levels;
+  let universe=match sort with
+    | Some (Ref v) when String.starts_with ~prefix:"Type@{" v ->
+      let u=String.sub v 6 (String.length v-7) in
+      if not (List.mem u levels) then fail ("Undeclared carrier universe " ^ u ^ " on " ^ h);
+      Some u
+    | _ -> None in
   let index=match sort with
     | None | Some (Ref "Type") -> None
+    | _ when Option.has_some universe -> None
     | Some (Pi([],i,Ref "Type")) -> Some i
     | _ -> fail "Expected a result sort Type or an indexed family I → Type." in
   let params=flat ps in
   let points,rest=match groups with
-    | pts::xs -> pts,List.concat xs | [] -> fail "Expected point constructors." in
+    | pts::xs -> pts,List.concat xs | [] -> [],[] in
   let point (n,t,a) =
     if a<>None || (index=None && snd (telescope ~check:false 0 t) <> app (Ref h) (vars params)) then
       fail ("Expected a point returning " ^ h ^ " at " ^ n ^ ". End the point group with ; before paths.");
@@ -225,10 +233,11 @@ let run ~preview ~qualified input =
       Lib.add_leaf (entry (constant (s.h ^ "_HIT." ^ s.h),(s,custom,index<>None))) in
   let recurs=List.exists (fun o -> List.exists (fun (_,t) -> occurs h t) o.bs) graph_ops in
   if graph && not recurs && index=None && rest<>[] then
-    Hit_declare.run ~preview ~qualified
+    Hit_declare.run ~preview ~qualified ~levels ~universe
       ~after:(save {h;params;ops=graph_ops})
       (CAst.map (fun _ -> make_signature h ps pts rest) input)
   else perform ~loc:(loc input) ~preview (fun () ->
+    if levels<>[] then fail "Explicit declaration levels are available on graph signatures.";
     if qualified then fail "The qualified attribute requires a graph signature.";
     if Lib.sections_are_opened () then fail "Bind HIT parameters on the declaration, outside a section.";
     List.iter (fun (n,t,a) ->
@@ -236,7 +245,9 @@ let run ~preview ~qualified input =
       if a<>None then fail ("Explicit :> annotations require a graph at " ^ n)) rest;
     List.iter (fun (_,t,_) -> ignore (telescope 0 t)) (points @ rest);
     let s=if index<>None then
-        let ops=ops 0 points @ List.concat (List.mapi (fun k f -> ops (k+1) [f]) rest) in
+        let ops=ops 0 points @ (if recurs then ops 1 rest else if List.length rest=3 then
+          ops 1 (CList.firstn 2 rest) @ ops 2 (CList.skipn 2 rest) else
+          List.concat (List.mapi (fun k f -> ops (k+1) [f]) rest)) in
         {h;params;ops}
       else if recurs || rest=[] then {h;params;ops=graph_ops} else
       analyse (h,ps,pts @ List.map (fun (n,t,_) -> Point(n,t)) rest) in
@@ -249,13 +260,17 @@ let run ~preview ~qualified input =
         fail "Alternatives in one group must have the same dimension. Separate groups with ;.") groups;
     match index with
     | _ when rest=[] -> Hit_indexed.polynomial index s,save ~custom:true s
-    | Some i when recurs -> Hit_indexed.loops i s,save ~custom:true s
-    | Some i -> Hit_indexed.panel i s,save ~custom:true s
+    | Some i when recurs -> Hit_indexed.recursive i s,save ~custom:true s
+    | Some i -> Hit_indexed.faces i s,save ~custom:true s
     | None when recurs -> Hit_recursive.derive s,save ~custom:true s
     | None -> begin
       require (support ^ "Disc.cell");
       let d=(List.hd (List.rev s.ops)).dim in
-      if d>2 then begin
+      if d=3 && List.exists Hit_word.composite s.ops then begin
+        require (support ^ "WordAlignment.top");
+        let lower=derive {s with ops=List.filter (fun o -> o.dim<3) s.ops} in
+        Hit_word.stage s lower,save ~custom:true s
+      end else if d>2 then begin
         List.iter (fun o ->
           if o.dim>=2 then begin
             let check t=match t with

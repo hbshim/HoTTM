@@ -1,0 +1,59 @@
+(** Template universe controls adapted from Trocq's polymorphic derivation
+    fixture, Inria and MERCE, LGPL-3.0. *)
+From HoTTM.Infra Require Import TrocqBridge.
+Section TemplateInput.
+  Local Unset Universe Polymorphism.
+  #[universes(template)] Inductive RawTemplate (A : Type) :=
+  | raw_nil | raw (x : A) (xs : RawTemplate A).
+  #[universes(template)] Inductive TemplatePair (A B : Type) :=
+  | template_pair (x : A) (y : B).
+End TemplateInput.
+Trocq Derive RawTemplate.
+Trocq Derive TemplatePair.
+Set Printing Universes.
+About TemplatePair_R.
+Unset Printing Universes.
+
+Local Definition both {X Y : Type} (x : X) (y : Y) : X × Y := (x,y).
+Section Independent.
+  Universes i j k. Constraint RawTemplate.u0 < i, i < j, j < k.
+  Context (A A' : Type@{i}) (B B' : Type@{j}).
+  Context (RA : Param44.Rel@{i} A A') (RB : Param44.Rel@{j} B B').
+  Definition binary_at_two_levels := TemplatePair_R@{i j k} A A' RA B B' RB.
+  Definition strong_at_two_levels := TemplatePair_rel44 A A' RA B B' RB.
+  Definition template_twice :=
+    both (RawTemplate_rel44 A A' RA) (RawTemplate_rel44 B B' RB).
+  Context (a : A) (a' : A') (ar : RA a a') (b : B) (b' : B') (br : RB b b').
+  Definition template_cons_twice :=
+    both (@raw_R A A' RA a a' ar _ _ (@raw_nil_R A A' RA))
+         (@raw_R B B' RB b b' br _ _ (@raw_nil_R B B' RB)).
+End Independent.
+
+Monomorphic Universe rigid_carrier.
+Section MixedInput.
+  Local Unset Universe Polymorphism.
+  #[universes(template)] Inductive Mixed (A : Type) (B : Type@{rigid_carrier}) :=
+    mixed (x : A) (y : B).
+End MixedInput.
+Fail Trocq Derive Mixed.
+Fail Check Mixed_R.
+
+Module Existing.
+  Inductive Box (A : Type) := box : A → Box A.
+  Inductive Related (A B : Type) (R : A → B → Type) : Box A → Box B → Type :=
+  | chosen a b : R a b → Related A B R (box A a) (box B b).
+  Inductive Wrong (A B : Type) (R : A → B → Type) : Box A → Box B → Type :=
+  | missing a b : Wrong A B R (box A a) (box B b).
+  Fail Trocq Derive Box using Wrong.
+  Fail Check Box_rel44.
+  Fail Trocq Check Binary Box Wrong.
+  Trocq Derive Box using Related.
+  Trocq Derive Box using Related.
+  Trocq Check Binary Box Related.
+  Trocq Check Binary box chosen.
+  Fail Check Box_R.
+  Example keeps_relation (A B : Type) (R : Param44.Rel A B) :
+    Param44.R _ _ (Box_rel44 A B R) = Related A B R := refl _.
+  Example computes (A B : Type) (R : Param44.Rel A B) (a : A) :
+    map (Box_rel44 A B R) (box A a) = box B (map R a) := refl _.
+End Existing.

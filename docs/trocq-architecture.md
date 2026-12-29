@@ -1,6 +1,11 @@
 # HoTTM-native Trocq developer reference
 
-HoTTM supplies paths, equivalences and univalence. The vendored Trocq backend uses them to prove how relations lift through type constructors. At a use of `trocq`, Elpi selects those proved constructions and assembles a Rocq term. For example, a full relation between two occurrences of `Type` is built by applying `Param44_Type44` to two named HoTTM-native proofs. The finished theorem can be inspected and kernel-checked like a handwritten theorem. For executable examples, see the [proof tutorial](trocq-tutorial.md).
+The [native build and implementation guide](native-trocq.md) describes the maintained
+OCaml translator and its tests. [The tutorial](trocq-tutorial.md) uses the current
+declaration and proof commands. The following implementation map documents the
+historical comparison backend. Its Elpi commands and build instructions apply only
+to that implementation. To run its regression suite use
+`nix develop .#comparison --command make check-comparison`.
 
 ## Source and build map
 

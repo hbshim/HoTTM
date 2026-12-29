@@ -58,9 +58,22 @@ let inspect env ~nparams ~nindices context conclusion =
     CList.skipn (List.length args - nindices) args in
   { params; fields; result; indices }
 
-let constructor env mib mip k instance =
+let constructor ?(name_slots=false) env mib mip k instance =
   let context, conclusion = mip.mind_nf_lc.(k) in
   let context = Vars.subst_instance_context instance context in
+  (* For an existing ordinary constructor only its new Data type needs
+     field names. Leave the source binder names and argument modes intact. *)
+  let context = if not name_slots then context else
+    let module D=Context.Rel.Declaration in
+    let avoid=List.fold_left (fun s d -> match D.get_name d with
+      | Name.Anonymous -> s | Name.Name n -> Id.Set.add n s) Id.Set.empty context in
+    let avoid=ref avoid in
+    let count=mip.mind_consnrealdecls.(k) in
+    List.mapi (fun j d ->
+      if j>=count || not (Name.is_anonymous (D.get_name d)) then d else
+      let id=Namegen.next_ident_away (Id.of_string ("arg" ^ string_of_int (count-j))) !avoid in
+      avoid:=Id.Set.add id !avoid;
+      D.set_name (Name.Name id) d) context in
   let conclusion = Vars.subst_instance_constr instance conclusion in
   context, inspect env ~nparams:mib.mind_nparams ~nindices:mip.mind_nrealargs context conclusion
 

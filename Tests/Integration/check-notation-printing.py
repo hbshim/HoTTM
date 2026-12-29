@@ -5,6 +5,8 @@ import re
 import subprocess
 import tempfile
 
+from native_paths import native_paths
+
 
 BUILD = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
 BASE = """From HoTTM Require Import Foundation.
@@ -65,7 +67,7 @@ def compile_client(directory, name, text):
     source = directory / (name + ".v")
     source.write_text(text + "End Operations.\n")
     return subprocess.check_output(
-        ["rocq", "compile", "-q", "-noinit", "-R", BUILD, "HoTTM", source],
+        ["rocq", "compile", "-q", "-noinit", *native_paths(), "-R", BUILD, "HoTTM", source],
         cwd=directory, text=True)
 
 

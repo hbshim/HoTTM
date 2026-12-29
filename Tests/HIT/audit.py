@@ -18,18 +18,29 @@ PRIMITIVE = "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid."
 MOR = "FreeEqualityGroupoid.mor"
 BETA = "FreeEqualityGroupoid_compt1"
 UNIVALENCE = {"ua", "ua_unit", "ua_counit", "ua_right_coherence"}
+NATIVE_ROOT = None
 
 def loadpath():
+    if NATIVE_ROOT is not None:
+        paths = ["-boot"]
+        for name in ("Ltac2", "HoTTM", "Trocq"):
+            paths.extend(("-R", str(NATIVE_ROOT / name), name))
+        return paths
     root = Path(os.environ.get("DUNE_BUILD_DIR", "_build")).resolve() / "default"
-    return ["-R", str(root), "HoTTM", "-Q", str(root / "Tests/HIT"), "HoTTM.HITTests"]
+    prefix = Path(os.environ["TROCQ_PREFIX"])
+    return ["-boot", "-R", prefix / "Ltac2", "Ltac2", "-R", prefix / "Trocq", "Trocq",
+            "-R", str(root), "HoTTM", "-Q", str(root / "Tests/HIT"), "HoTTM.HITTests"]
 
 
 def check_kernel(evidence):
     modules = ["HoTTM.Foundation", "HoTTM.HITTests.InputQuiver",
                "HoTTM.HITTests.Elimination", "HoTTM.HITTests.Protection", "HoTTM.Tests.Integration.HigherInductives",
                "HoTTM.Tests.Integration.FoundationalInterfaces",
-               "HoTTM.HITTests.Globular", "HoTTM.HITTests.Recursive",
-               "HoTTM.HITTests.Indexed", "HoTTM.HITTests.Polynomial", "HoTTM.HITTests.Walkthrough", "HoTTM.HITTests.Clients"]
+               "HoTTM.HITTests.PublicSyntax", "HoTTM.HITTests.Unimported",
+               "HoTTM.HITTests.Branches", "HoTTM.HITTests.Decomposition",
+               "HoTTM.HITTests.Predicative", "HoTTM.HITTests.DeclaredLevels",
+               "HoTTM.HITTests.Globular", "HoTTM.HITTests.WordBoundary", "HoTTM.HITTests.Recursive",
+               "HoTTM.HITTests.Indexed", "HoTTM.HITTests.Routes", "HoTTM.HITTests.Mixed", "HoTTM.HITTests.Polynomial", "HoTTM.HITTests.Walkthrough", "HoTTM.HITTests.Clients"]
     command = ["rocq", "check", "-silent", "-o", *loadpath(), *modules]
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if result.returncode or "CONTEXT SUMMARY" not in result.stdout:
@@ -62,9 +73,18 @@ PRESENTATIONS = {
                     "Corridor": "endpt lane join"},
     "Cells": {"Grouped": "elem strand cycle across", "LoopGraph": "dot turn"},
     "Globular": {"Chamber": "x y p q a b front rear",
-                 "Galaxy": "site ray side back left right summit"},
+                 "Galaxy": "site ray side back left right summit",
+                 "WordBoundary": "z e f top"},
+    "WordBoundary": {"WordBoundary": "x y z p q r α β γ",
+                     "Associativity.Bracket": "pt p q r a b witness",
+                     "Parameterized.Reversal": "pt p l r compare",
+                     "Independent.Fresh": "u v a b l r fill fill'"},
+    "DeclaredLevels": {"Bridge": "east west line"},
+    "PublicSyntax": {"Lights": "red blue", "Single": "one", "Empty": "", "Stretch": "east west line"},
     "Recursive": {"Coil": "hub lap", "Rotor": "center twist", "Stair": "zero rise down",
-                  "Hide": "entry blur"},
+                  "Hide": "entry blur", "Unbased": "base line", "Multiple": "z edge"},
+    "Mixed": {"Shift": "root loop", "Loom": "seed jump thread"},
+    "Routes": {"Routes": "z first second film"},
     "Indexed": {"Deck": "pt edge face", "Plain": "origin way step"},
     "Polynomial": {"Tree": "node", "Chain": "stop add", "Each": "zero spin"},
     "Clients": {"Independent.Twig": "sprout", "Independent.Spur": "centre clockwise reverse face seal"},
@@ -148,6 +168,149 @@ def check_boundaries(directory):
                 or "line 2," not in result.stdout):
             raise ValueError(f"Expected a local rejection of {source!r}\n{result.stdout}")
     print(f"Rejected {len(malformed)} malformed declarations at their source.")
+
+    errors = [
+        ("Higher Inductive Bad := z : Bad; p : z = z; "
+         "| a : (p · p)%_eq = p | b : p = (p · p)%_eq; top : a = b.",
+         "Nonparallel higher boundaries at top"),
+        ("Higher Inductive Bad (I : Type) : I → Type := z : ∏ i : I, Bad I i; "
+         "op : ∏ i : I, (Bad I i → I) → One → Bad I i → z i = z i.",
+         "A recursive occurrence in a label type"),
+        ("Higher Inductive Bad (I : Type) (f : I → I) : I → Type := "
+         "z : ∏ i : I, Bad I f i; op : ∏ i : I, Bad I f (f i) → z i = z (f i).",
+         "Expected a loop at the point of the output fiber"),
+        ("Higher Inductive Bad (I : Type) (a b : I) (r s : a = b) : I → Type := "
+         "z : ∏ j : I, Bad I a b r s j; "
+         "| l : ∏ k : One, transport (Bad I a b r s) r (z a) = z b "
+         "| t : ∏ k : One, transport (Bad I a b r s) s (z a) = z b; "
+         "w : ∏ k : One, l k = t k.", "Expected transport"),
+    ]
+    for source, diagnostic in errors:
+        script.write_text(prefix + source + "\n")
+        failure = subprocess.run(command, cwd=directory, text=True, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT)
+        output = " ".join(failure.stdout.split())
+        if (not failure.returncode or "line 2," not in output or "Anomaly" in output
+                or "Error:" not in output or diagnostic not in output):
+            raise ValueError(f"Expected {diagnostic} for {source!r}\n{output}")
+    print(f"Checked {len(errors)} higher boundary and recursion diagnostics.")
+
+
+def check_obligations(directory):
+    flags = [*loadpath(), "-Q", str(directory), "Branches"]
+    base = """From HoTTM.Foundation Require Export Equality.
+Inductive Entry (I : Type) : I → Type := tag : ∏ i : I, Entry I i.
+Derive Branches Deferred Entry.
+Fail Check Branch Obligations.
+Fail Check Entry.tag.pack.
+"""
+    resolved = """From Branches Require Import Base.
+Resolve Branch Obligations.
+Check Entry.tag.pack.
+Check Branch Obligations.
+"""
+
+    def compile_one(name, source, expected=None):
+        file = directory / f"{name}.v"
+        file.write_text(source)
+        result = subprocess.run(["rocq", "c", "-q", "-noinit", *flags, file.name], cwd=directory,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if expected is None:
+            if result.returncode:
+                raise ValueError(result.stdout)
+        elif not result.returncode or expected not in " ".join(result.stdout.split()):
+            raise ValueError(f"Expected {expected} in {result.stdout}")
+
+    compile_one("Base", base)
+    for name in ("First", "Second"):
+        compile_one(name, resolved)
+    for first, second in (("First", "Second"), ("Second", "First")):
+        begin = f"From Branches Require Import Base {first}.\n"
+        end = f"From Branches Require Import {second}.\n"
+        compile_one(f"Clash{first}", begin + end, "Conflicting packers")
+        compile_one(f"Alias{first}", begin + "Fail " + end + f"""Module Alias := {first}.Entry.
+Check Branch Obligations.
+Definition test (I : Type) (i : I) :
+  Alias.tag.pack I i (i,refl _) = Base.tag I i := refl _.
+""")
+    result = subprocess.run(["rocq", "check", "-silent", *flags, "Branches.AliasFirst",
+                             "Branches.AliasSecond"], cwd=directory, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True)
+    if result.returncode:
+        raise ValueError(result.stdout)
+    print("Rejected both orders of conflicting packers and kernel-checked both aliases.")
+
+
+def check_language(directory):
+    command = ["rocq", "repl", "-q", "-noinit", "-batch", "-output-directory", str(directory),
+               *loadpath(), "-l", str(directory / "Public.v")]
+    source = directory / "Public.v"
+    docs = Path(__file__).resolve().parents[2] / "docs"
+    guide = subprocess.check_output(["python3", "-B", docs / "examples/check_examples.py",
+                                    docs / "declaration-language.md"], text=True)
+    source.write_text(guide)
+    subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    start = "From HoTTM.Mathematics Require Import Language.\n"
+    for bad in ("Record Bad := { payload : Type }.", "Class Bad := { payload : Type }.",
+                "Variant Bad := bad.", "Local Record Bad := { payload : Type }.",
+                "Time Record Bad := { payload : Type }.",
+                "#[universes(polymorphic)] Record Bad := { payload : Type }."):
+        source.write_text(start + bad + "\n")
+        trial = subprocess.run(command, cwd=directory, text=True, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT)
+        if not trial.returncode or "Use Structure for a bundle" not in trial.stdout:
+            raise ValueError(f"Native declaration guard for {bad}: {trial.stdout}")
+    context = start + """Section Reprint.
+Universes u v. Constraint u < v.
+Context (S T : Set@{u}) (x y : S) (P : Prop@{u}) (X : Type@{u}).
+Set Printing Width 10000.
+Set Printing Universes.
+"""
+    terms = ["Prop@{u}", "Set@{u}", "(x = y : Prop@{u})", "(P : Set@{u})",
+             "((X → S) : Set@{u})", "(S = T : Set@{v})"]
+    # Instances for auxiliary proof levels are fresh in each compilation.
+    queries = [("Unset Printing Universes.\n" if i == 4 else "") +
+               f'Redirect "bundle{i}" Check {t}.\n' for i, t in enumerate(terms)]
+    source.write_text(context + "".join(queries) + "End Reprint.\n")
+    subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    checks = []
+    for i, term in enumerate(terms):
+        printed = (directory / f"bundle{i}.out").read_text().splitlines()[0]
+        if i < 2 and printed != ("HProp@{u}" if i == 0 else "HSet@{u}"):
+            raise ValueError(f"Lost the named universe of {term}: {printed}")
+        checks.append(f"Check (refl _ : ({printed}) = {term}).")
+    source.write_text(context + "\n".join(checks) + "\nEnd Reprint.\n")
+    subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    # Undo the import, then undo and replay generated declarations.
+    session = """From HoTTM.Mathematics Require Language.
+Import Language.
+Structure Foo := raw : Type.
+Back 2.
+Record Foo := build { raw : Type }.
+Check build.
+Import Language.
+Inductive Stamp := seal : Stamp.
+Derive Branches Stamp.
+Back.
+Fail Check Stamp.seal.Data.
+Derive Branches Stamp.
+Derive Decomposition Stamp as Shape.
+Back.
+Fail Check Shape.equality.
+Derive Decomposition Stamp as Shape.
+Definition after_replay : Shape.unpack seal = (Shape.tag_seal, Stamp.seal.build) := refl _.
+Check after_replay.
+Trocq Check Isolation.
+Quit.
+"""
+    replay = subprocess.run(["rocq", "repl", "-q", "-noinit", *loadpath()],
+                            cwd=directory, input=session, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, check=True).stdout
+    if ("Error:" in replay or "Anomaly" in replay or "after_replay is defined" not in replay
+            or replay.count("Module Shape is defined") != 2):
+        raise ValueError(replay)
+    print("Checked six declaration guards, six bundle round trips and interactive undo.")
+
 
 def check_path_printing(directory):
     prefix = '''From HoTTM.Foundation Require Import Equality.
@@ -337,14 +500,20 @@ def inspect(directory, evidence):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--native-root", type=Path,
+                        help="use a source-only native build with -boot")
     parser.add_argument("--evidence", type=Path)
     parser.add_argument("--kernel-evidence", type=Path)
     args = parser.parse_args()
+    if args.native_root is not None:
+        NATIVE_ROOT = args.native_root.resolve(strict=True)
     with tempfile.TemporaryDirectory() as tmp:
         inspect(Path(tmp), args.evidence)
         compare_spellings(Path(tmp))
         check_path_printing(Path(tmp))
         check_shared_arguments(Path(tmp))
         check_boundaries(Path(tmp))
+        check_language(Path(tmp))
+        check_obligations(Path(tmp))
         check_presentations(Path(tmp))
     check_kernel(args.kernel_evidence)

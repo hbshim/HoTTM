@@ -5,6 +5,8 @@ import shutil
 import subprocess
 import tempfile
 
+from native_paths import native_paths
+
 
 IMPORTS = """From HoTTM.Foundation Require Import Quiver.
 From HoTTMNamespaceTests Require Import FlatParents.
@@ -86,7 +88,7 @@ Quit.
 
 def main():
     build = Path(os.environ["DUNE_BUILD_DIR"]) / "default"
-    rocq = ["rocq", "repl", "-q", "-noinit",
+    rocq = ["rocq", "repl", "-q", "-noinit", *native_paths(),
             "-Q", build / "Infra", "HoTTM.Infra",
             "-Q", build / "Foundation", "HoTTM.Foundation",
             "-Q", build / "Tests/StructureNamespaces", "HoTTMNamespaceTests"]

@@ -126,7 +126,7 @@ Derive the relation for a new datatype and register the lifting you need. The de
 
 ```rocq
 Inductive Box@{u} (A : Type@{u}) : Type@{u} := box (value : A).
-#[only(trocq_poly)] Elpi derive Box.
+Trocq Derive Box.
 Trocq Use Box_rel44.
 
 Definition change_box {A B : Type} (e : A ≃ B) (v : Box A) : Box B.
@@ -136,4 +136,4 @@ Example change_box_computes {A B : Type} (e : A ≃ B) (a : A) :
   change_box e (box A a) = box B (e a) := refl _.
 ```
 
-`Trocq Print Translations Box.` displays the registered lifting. Use `Print Assumptions` on a completed proof to inspect its foundations. A full relation between types gives a type equality via `relation_path`. The directional classes also describe transfers requiring only a map, a graph comparison, or a section law. The developer reference gives these classes, their variance under binders, the universe rules, and the limits on automatic datatype derivation. [Trocq developer reference](trocq-architecture.md) · [Datatype tests](../vendor/trocq/tests/inductives/polymorphic.v)
+`Trocq Print Translations Box.` displays the registered lifting. Use `Print Assumptions` on a completed proof to inspect its foundations. A full relation between types gives a type equality via `relation_path`. The directional classes also describe transfers requiring only a map, a graph comparison, or a section law. The developer reference gives these classes, their variance under binders, the universe rules, and the limits on automatic datatype derivation. [Trocq developer reference](native-trocq.md) · [Datatype tests](../Tests/Trocq/NativeTemplates.v.in)

@@ -1,0 +1,4 @@
+From HoTTM.Infra Require Import TrocqBridge.
+Definition first := mkParam01 (λ _ : One ↦ Two.zero).
+Trocq Use first.
+Trocq RelatedWith first first.

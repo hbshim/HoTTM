@@ -141,3 +141,4 @@ Proof.
   exact (local_intro (finite_meet_open T S o m) b s).
 Defined.
 
+Derive Branches FiniteMeet.

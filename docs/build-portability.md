@@ -9,7 +9,7 @@ nix develop
 make -j8 all integration
 ```
 
-The lockfile selects Rocq 9.1.1, Rocq-Elpi, OCaml, Dune, the native compiler and the build utilities. Trocq is vendored with the project. For an independent build of its backend and regression fixtures, run `make -j8 check-isolated` in the development shell. [Pinned inputs](../flake.lock) · [Development shell](../flake.nix) · [Trocq build](trocq-architecture.md)
+The lockfile selects Rocq 9.1.1, OCaml, Dune, the native compiler and the build utilities. The native transfer theory and its generators belong to HoTTM. For an independent build of its backend and regression fixtures, run `make -j8 check-isolated` in the development shell. [Pinned inputs](../flake.lock) · [Development shell](../flake.nix) · [Trocq build](native-trocq.md)
 
 ## Editing a proof
 
@@ -24,9 +24,9 @@ A fresh Dune toplevel rebuilds edited native plugins through their Findlib packa
 
 ## Incremental and clean builds
 
-Make stores compiled objects and generated Makefiles in a local cache for each checkout. Dune tracks the mathematical source dependencies. Before reusing Trocq, the build checks the compiled foundation, the installation contents and the libraries loaded by the bridge. Concurrent invocations of Make share the checkout’s build lock. [Build driver](../tools/live-build.py)
+Make stores compiled objects and generated transfer sources in a local cache for each checkout. Dune tracks the mathematical source dependencies. Before reusing Trocq, the build checks the compiled foundation, the installation contents and the libraries loaded by the bridge. Concurrent invocations of Make share the checkout’s build lock. [Build driver](../tools/live-build.py)
 
-Use `make -j8 file HOTTM_FILE=path/to/Script.v` for one object and its prerequisites. The native plugin installation is shared. A target in the bootstrap prefix through `Foundation/Equivalence.v` builds against its own prerequisites, with an empty Trocq theory directory on its load path. This also permits opening an unfinished bootstrap proof. A later target checks the compiled prefix and Trocq installation. Changes to the prefix can require rebuilding Trocq. A new installation verifies the bootstrap once more with the installed theory path. A numeric Make job limit also sets Dune's parallelism. The recursive Trocq build inherits Make's jobserver.
+Use `make -j8 file HOTTM_FILE=path/to/Script.v` for one object and its prerequisites. The native plugin installation is shared. A target in the bootstrap prefix through `Foundation/Equivalence.v` builds against its own prerequisites, with an empty Trocq theory directory on its load path. This also permits opening an unfinished bootstrap proof. A later target checks the compiled prefix and Trocq installation. Changes to the prefix can require rebuilding Trocq. A new installation verifies the bootstrap once more with the installed theory path. A numeric Make job limit also sets Dune's parallelism.
 
 The editor uses `make -j8 rocq-deps HOTTM_FILE=path/to/Script.v` to prepare an unfinished script. Dune computes its toplevel arguments and dependencies, and the guard returns the verified object and plugin identities to Emacs. Use `make -j8 foundations` for the cumulative foundation or `make -j8 all` for all consumers.
 
@@ -54,6 +54,6 @@ Request a Linux build for significant changes to the build system, Nix environme
 
 - A missing declaration after a source edit also merits a source check. Verify the defining module and its consumers are from the same revision. A fresh build reproduces a removed name even if a previous checkout compiled.
 - If Dune reports a split external-theory path, choose a machine-local `HOTTM_BUILD_ROOT` without spaces. The source checkout itself may contain spaces.
-- The flake exposes shells where the locked packages provide a native OCaml compiler, Findlib and Rocq-Elpi. On systems without a shell, `nix develop` reports the missing platform output. For an independently provisioned compatible toolchain, Make accepts `TROCQ_BUILD_ROCQPATH` and `TROCQ_BUILD_OCAMLPATH` for the external Rocq and Findlib installations. [Makefile](../Makefile)
+- The flake requires a native OCaml compiler and Findlib for the pinned Rocq. The optional historical comparison shell also provides Rocq-Elpi. A bare Rocq client needs `-boot -noinit -R "$TROCQ_PREFIX/Ltac2" Ltac2 -R "$TROCQ_PREFIX/Trocq" Trocq` before its project load paths. Use `dune rocq top` to obtain the project's actual arguments. [Makefile](../Makefile)
 
 The independent kernel check also compiles the maintained Trocq examples in a temporary directory and checks foreign references in types, transparent bodies and opaque proofs. [Dependency inventory](external-dependencies.md)

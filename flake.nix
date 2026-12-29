@@ -27,8 +27,8 @@
           });
           shell = plugin: extras:
             let
-              tools = with pkgs; [
-                rocq plugin ocaml.ocaml ocaml.findlib dune
+              tools = with pkgs; [ rocq ] ++ lib.optional (plugin != null) plugin ++ [
+                ocaml.ocaml ocaml.findlib dune
                 stdenv.cc stdenv.cc.bintools
                 gnumake bash coreutils diffutils findutils gawk gnugrep gnused rsync
                 (python3.withPackages (ps: [ ps.filelock ]))
@@ -43,14 +43,14 @@
               OCAMLLIB = "${ocaml.ocaml}/lib/ocaml";
               OCAMLFIND_CONF = "${ocaml.findlib}/etc/findlib.conf";
               DUNE_CACHE = "disabled";
-              TROCQ_ROCQ_ELPI_VERSION = plugin.version;
-              TROCQ_BUILD_ROCQPATH = "${plugin}/lib/coq/${rocq.rocq-version}/user-contrib";
+              TROCQ_ROCQ_ELPI_VERSION = if plugin == null then "" else plugin.version;
+              TROCQ_BUILD_ROCQPATH = if plugin == null then "" else "${plugin}/lib/coq/${rocq.rocq-version}/user-contrib";
               shellHook = ''
                 export TROCQ_BUILD_OCAMLPATH="$OCAMLPATH"
                 export ROCQPATH="$TROCQ_BUILD_ROCQPATH"
                 export COQPATH=
                 root=$(pwd -P)
-                while [ "$root" != / ] && [ ! -f "$root/vendor/trocq/std/_CoqProject" ]; do
+                while [ "$root" != / ] && [ ! -f "$root/tools/native-transfer.py" ]; do
                   root=$(dirname "$root")
                 done
                 if [ "$root" != / ]; then
@@ -58,7 +58,7 @@
                   export DUNE_BUILD_DIR="$build_root/_build-local"
                   export TROCQ_PREFIX="$build_root/.trocq-dev"
                   export OCAMLPATH="$DUNE_BUILD_DIR/install/default/lib''${OCAMLPATH:+:$OCAMLPATH}"
-                  export ROCQPATH="$TROCQ_PREFIX:$ROCQPATH"
+                  export ROCQPATH=""
                 else
                   unset TROCQ_PREFIX
                 fi
@@ -74,11 +74,14 @@
             };
         in lib.optionalAttrs
           (ocaml.ocaml.nativeCompilers &&
-            lib.all (lib.meta.availableOn pkgs.stdenv.hostPlatform) [ ocaml.findlib rocq elpi ]) {
-          default = shell elpi [];
+            lib.all (lib.meta.availableOn pkgs.stdenv.hostPlatform) [ ocaml.findlib rocq ]) ({
+          native = shell null [];
+          default = shell null [];
+          interactive = shell null [ ocaml.utop ocaml.odoc ocaml.merlin ];
+        } // lib.optionalAttrs (lib.meta.availableOn pkgs.stdenv.hostPlatform elpi) {
+          comparison = shell elpi [];
           elpi351 = shell elpi351 [];
-          interactive = shell elpi [ ocaml.utop ocaml.odoc ocaml.merlin ];
-        };
+        });
     in {
       devShells = lib.genAttrs lib.systems.flakeExposed shellsFor;
     };

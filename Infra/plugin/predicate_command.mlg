@@ -38,3 +38,20 @@ END
 VERNAC COMMAND EXTEND ProdConstructors CLASSIFIED AS QUERY
 | [ "Print" "Prod" "Constructors" ] -> { Structure_query.constructors () }
 END
+
+VERNAC COMMAND EXTEND OrdinaryBranches STATE CUSTOM
+| [ "Derive" "Decomposition" global(s) "as" ident(t) ] => { Vernacextend.VtSideff ([],Vernacextend.VtNow) }
+  -> { Constructor_decomposition.generate s t }
+| [ "Derive" "Branches" global(s) ] => { Vernacextend.VtSideff ([],Vernacextend.VtNow) }
+  -> { Branch_helpers.generate Branch_helpers.Now s }
+| [ "Derive" "Branches" "Deferred" global(s) ] => { Vernacextend.VtSideff ([],Vernacextend.VtNow) }
+  -> { Branch_helpers.generate Branch_helpers.Deferred s }
+| [ "Resolve" "Branch" "Obligations" ] => { Vernacextend.VtSideff ([],Vernacextend.VtNow) }
+  -> { Branch_helpers.resolve_pending () }
+| [ "Resolve" "Branches" global(s) ] => { Vernacextend.VtSideff ([],Vernacextend.VtNow) }
+  -> { Branch_helpers.generate Branch_helpers.Resolve s }
+END
+
+VERNAC COMMAND EXTEND BranchObligations CLASSIFIED AS QUERY
+| [ "Check" "Branch" "Obligations" ] -> { Branch_helpers.check () }
+END

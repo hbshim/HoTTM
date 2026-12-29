@@ -17,24 +17,46 @@ Check Param_native.Zero.Zero_rel44. Check Param_native.One.One_rel44.
 Check Param_native.Two.Two_rel44. Check Param_native.Nat.Nat_rel44.
 Check Param_native.Sum.Sum_rel44. Check Param_native.Option.option_rel44.
 
-(* Look up the exact heads in both Elpi dispatchers, in the environment a
-   downstream client receives. Matching an unqualified Some is insufficient. *)
-Elpi Command check_native_option.
-Elpi Accumulate Db derive.param2.db.
-Elpi Accumulate Db trocq.db.
-Elpi Accumulate lp:{{
-  main [] :- coq.locate "HoTTM.Infra.RocqNumberBridge.option" I, coq.env.global I Head,
-  std.forall [pr "option" "option_R", pr "Some" "Some_R", pr "None" "None_R"] (p\ sigma a b s d x y z\
-    p = pr a b, coq.locate {calc ("HoTTM.Infra.RocqNumberBridge." ^ a)} s,
-    coq.locate {calc ("Trocq.generic.Param_option." ^ b)} d, coq.env.global s x,
-    param x x y, paramR x x z, coq.term->gref y d, coq.term->gref z d),
-  std.forall [map0,map1,map2a,map2b,map3,map4] (m\
-    std.forall [map0,map1,map2a,map2b,map3,map4] (n\ sigma id expected r\
-      id is "Trocq.generic.Param_option.option_rel" ^ {map-class.to_string m} ^ {map-class.to_string n},
-      coq.locate id expected, trocq.db.param-ind Head (pc m n) r, coq.term->gref r expected)).
-}}.
-Elpi check_native_option.
-
+Trocq Check Binary HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_R.
+Trocq Check Binary HoTTM.Infra.RocqNumberBridge.Some Trocq.generic.Param_option.Some_R.
+Trocq Check Binary HoTTM.Infra.RocqNumberBridge.None Trocq.generic.Param_option.None_R.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel00.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel01.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel02a.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel02b.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel03.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel04.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel10.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel11.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel12a.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel12b.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel13.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel14.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2a0.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2a1.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2a2a.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2a2b.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2a3.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2a4.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2b0.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2b1.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2b2a.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2b2b.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2b3.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel2b4.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel30.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel31.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel32a.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel32b.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel33.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel34.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel40.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel41.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel42a.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel42b.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel43.
+Trocq Check Lift HoTTM.Infra.RocqNumberBridge.option Trocq.generic.Param_option.option_rel44.
+Fail Trocq Check Binary HoTTM.Infra.RocqNumberBridge.Some Trocq.generic.Param_option.None_R.
 Section NativeSum.
   Context {A B X Y : Type} (a : A) (r : Param44.Rel A B) (s : Param44.Rel X Y).
   Definition native_sum_map := Param44.map _ _ (Param_native.Sum.Sum_rel44 _ _ r _ _ s).

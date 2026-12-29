@@ -351,6 +351,8 @@ Module Polynomial.
     - intros k ih.
       exact (constant_mul a (a ^ k) · ap (mul (constant a)) ih)%_eq.
   Defined.
+  Derive Branches Terms.
+  Derive Branches Polynomial.
 End Polynomial.
 
 Export (notations, coercions) Polynomial.

@@ -1,27 +1,27 @@
-; Each stage loads its own native library. Rocq-Elpi is needed by the transfer and HIT plugins.
+; Each stage loads its own native library.
 (include_subdirs no)
 
-(rocq.pp (modules predicate_command prod_inductive_namespace trocq_ua_command hit_command))
+(rocq.pp (modules predicate_command prod_inductive_namespace trocq_ua_command trocq_native_command hit_command))
 
 (library
  (name hottm_predicates)
  (public_name HoTTM.predicates)
- (modules checked_constructor constructor_branch derive_inductive_predicates structure_literal structure_query inherited_fields structure_inheritance prod_inductive_namespace predicate_command)
+ (modules checked_constructor constructor_branch branch_helpers constructor_decomposition derive_inductive_predicates structure_literal structure_query inherited_fields structure_inheritance prod_inductive_namespace predicate_command)
  (libraries rocq-runtime.vernac)
  (flags :standard -rectypes))
 
 (library
  (name hottm_ua)
  (public_name HoTTM.ua)
- (modules trocq_companion_registry trocq_equivalence_companion trocq_ua_command)
- (libraries rocq-runtime.vernac rocq-elpi.elpi)
+ (modules trocq_class trocq_rules trocq_graph trocq_companion_registry trocq_path trocq_equivalence_companion trocq_ua_command)
+ (libraries rocq-runtime.vernac rocq-runtime.plugins.ltac2)
  (flags :standard -rectypes))
 
 (library
  (name hottm_hits)
  (public_name HoTTM.hits)
- (modules hit_checked hit_syntax hit_declare hit_plan hit_indexed hit_globular hit_recursive hit_cells hit_command)
- (libraries rocq-runtime.vernac rocq-elpi.elpi HoTTM.predicates)
+ (modules hit_checked hit_syntax hit_graph hit_declare hit_plan hit_indexed hit_globular hit_word hit_recursive hit_cells hit_command)
+ (libraries rocq-runtime.vernac HoTTM.predicates)
  (flags :standard -rectypes))
 
 (library
@@ -29,4 +29,18 @@
  (public_name HoTTM.rewrite)
  (modules hottm_rewrite)
  (libraries rocq-runtime.plugins.ltac2)
+ (flags :standard -rectypes))
+
+(library
+ (name hottm_transfer)
+ (public_name HoTTM.transfer)
+ (modules trocq_audit trocq_inductive trocq_registry trocq_translate trocq_native_command)
+ (libraries HoTTM.ua HoTTM.predicates rocq-runtime.plugins.ltac2)
+ (flags :standard -rectypes))
+
+(library
+ (name hottm_language)
+ (public_name HoTTM.language)
+ (modules hottm_language)
+ (libraries rocq-runtime.vernac)
  (flags :standard -rectypes))

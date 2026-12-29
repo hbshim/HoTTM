@@ -5,9 +5,7 @@ import re
 import subprocess
 import tempfile
 
-from audit_contexts import HOTTM_LOAD_PATH, REPORTS, ROOT, audit_contexts
-
-FIXTURE = ROOT / "Tests/Trocq/FunextCoverage.v"
+FIXTURE = Path(__file__).with_name("FunextCoverage.v")
 CLASSES = ("0", "1", "2a", "2b", "3", "4")
 STRONG = {"2b", "3", "4"}
 CASES = [
@@ -102,6 +100,7 @@ def verify(log):
 
 
 def main():
+    from audit_contexts import HOTTM_LOAD_PATH, REPORTS, ROOT, audit_contexts
     log_path = REPORTS / "trocq-funext.log"
     with tempfile.TemporaryDirectory(prefix="hottm-trocq-") as temp:
         source = Path(temp) / "FunextExhaustive.v"

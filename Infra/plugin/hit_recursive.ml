@@ -1,5 +1,5 @@
 (* Positive recursive arguments for which the displayed algebra can be
-   derived from labelled descent, contraction or propositional truncation.
+   derived from labelled or joint descent, contraction or propositional truncation.
    Selection uses the checked incidence pattern, never the public names. *)
 open Hit_syntax
 open Hit_plan
@@ -8,7 +8,7 @@ let derive s =
   let carrier=app (Ref s.h) (vars s.params) in
   let external_data t = not (List.exists (fun n -> occurs n t) (s.h :: names s)) in
   let unsupported () = fail ("Unsupported recursion in " ^ s.h ^
-    ". Expected one based recursive loop, a unary operation identified with its input, or a path between arbitrary inputs.") in
+    ". Expected a line from the base to its input, a based loop with one or two recursive inputs, a unary operation identified with its input, or a path between arbitrary inputs.") in
   let build family args h ops point recursor rec_laws eliminator dep_laws =
     let ref n = support ^ family ^ "." ^ n in
     require (ref h);
@@ -25,9 +25,18 @@ let derive s =
      | [_,x] when x=carrier ->
        build "Descent" [] "unlabelled" [b,"root";p,"loop"] b
          "map" [p,"map_beta"] "simple" [p,"simple_beta"]
+     | [_,x;_,y] when x=carrier && y=carrier ->
+       build "Joint" [] "C" [b,"b";p,"edge"] b
+         "run" [p,"beta_run"] "section" [p,"beta_edge"]
      | [_,a;_,x] when x=carrier && external_data a ->
        build "Descent" [show a] "C" [b,"b";p,"turn"] b
          "run" [p,"beta_run"] "section" [p,"beta_turn"]
+     | _ -> unsupported ())
+  | [b],[p] when b.bs=[] ->
+    (match p.bs with
+     | [x,t] when t=carrier && p.ty=Eq(Ref b.n,Ref x) ->
+       build "Contraction" [] "C" [b,"base";p,"line"] b
+         "run" [p,"beta_run"] "section" [p,"beta_line"]
      | _ -> unsupported ())
   | [b;f],[p] when b.bs=[] ->
     (match f.bs,p.bs with

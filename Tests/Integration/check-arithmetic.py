@@ -5,6 +5,8 @@ import re
 import subprocess
 import tempfile
 
+from native_paths import native_paths
+
 
 BUILD = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
 ARITHMETIC = "HoTTM.Mathematics.Arithmetic."
@@ -14,7 +16,7 @@ INTEGRATION = "HoTTM.Tests.Integration."
 def compile_client(directory, name, text):
     source = directory / (name + ".v")
     source.write_text(text, encoding="utf-8")
-    result = subprocess.run(["rocq", "compile", "-q", "-noinit", "-R", BUILD, "HoTTM", source],
+    result = subprocess.run(["rocq", "compile", "-q", "-noinit", *native_paths(), "-R", BUILD, "HoTTM", source],
                             cwd=directory, text=True, stdout=subprocess.PIPE, check=True)
     return result.stdout
 

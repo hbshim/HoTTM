@@ -131,3 +131,4 @@ Section Attaching.
     embedding_onto_image (quotient_is_set R) (outside_embedding sx closed_A).
 End Attaching.
 
+Derive Branches attaching_relation.

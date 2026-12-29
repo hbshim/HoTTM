@@ -640,6 +640,7 @@ Inductive trunc_index : Type :=
 (* | trunc_S : ∏ (n: trunc_index), (∏ (x y:A), isTrunc (x = y) n) *)
 (*                                  → isTrunc A (trunc_index_S n). *)
 
+Derive Branches trunc_index.
 End PointwiseEquality.
 Module PtEq := PointwiseEquality.
 Notation pt_eq := pointwise_equality (only parsing).

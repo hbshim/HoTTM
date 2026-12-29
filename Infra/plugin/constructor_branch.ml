@@ -228,9 +228,9 @@ let indexed ctor mip sigma instance udecl poly params fields actual kinds =
   define ~family:false (name "pack")
     (bind input all (apply transport [space;motive;start;dest;p;value]))
 
-let declare_branch ?plan ~syntax ~register ((ind,j) as ctor) =
+let declare_branch ?plan ?(ordinary=false) ?(defer=false) ~syntax ~register ((ind,j) as ctor) =
   let mib,mip = Global.lookup_inductive ind in
-  let sigma,instance,udecl,poly,context,{params;fields;indices;_} = analyze ~prod:true ctor in
+  let sigma,instance,udecl,poly,context,{params;fields;indices;_} = analyze ~branch:ordinary ~prod:true ctor in
   let data,projections = data_record plan syntax mib mip (j-1) sigma instance udecl poly context in
   let kinds = statuses ind mib.mind_nparams in
   Impargs.set_implicits false (GlobRef.IndRef data) [kinds];
@@ -264,5 +264,5 @@ let declare_branch ?plan ~syntax ~register ((ind,j) as ctor) =
   if fields = [] then def "literal" body kinds;
   def "inject" (Term.mkNamedLambda (Context.make_annot x Sorts.Relevant) typ body)
     (List.map (fun _ -> Name.Anonymous,Glob_term.MaxImplicit) params);
-  if mip.mind_nrealargs > 0 then
+  if not defer && mip.mind_nrealargs > 0 then
     indexed ctor mip sigma instance udecl poly params fields indices kinds

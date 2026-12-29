@@ -324,14 +324,14 @@ def notes(
     )
     section(
         "Infrastructure and public interfaces",
-        sorted(p for p in pool if p.startswith("Infra/") or "/" not in p),
+        sorted(p for p in pool if (p.startswith("Infra/") and not p.startswith("Infra/Transfer/")) or "/" not in p),
     )
     section(
         "Trocq mathematical backend",
         sorted(
             p
             for p in pool
-            if p.startswith(("vendor/trocq/std/", "vendor/trocq/generic/"))
+            if p.startswith("Infra/Transfer/")
         ),
     )
     section(
@@ -339,7 +339,7 @@ def notes(
         sorted(
             p
             for p in pool
-            if p.startswith(("docs/examples/", "vendor/trocq/examples/"))
+            if p.startswith(("docs/examples/", "Tests/Trocq/Examples/", "vendor/trocq/examples/"))
         ),
     )
     section("Regression and integration libraries", sorted(pool))

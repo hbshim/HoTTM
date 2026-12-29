@@ -8,7 +8,7 @@ let ident = Procq.Constr.ident
 let global = Procq.Constr.global
 let id = Names.Id.to_string
 let qualified_attribute = Attributes.bool_attribute ~name:"qualified"
-let (wit_hit_input : presentation CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_input"
+let (wit_hit_input : (string list * presentation) CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_input"
 let hit_input = Procq.create_generic_entry2 "hit_input" (Genarg.rawwit wit_hit_input)
 }
 
@@ -57,19 +57,24 @@ GRAMMAR EXTEND Gram
   hit_clause: [[ n = ident; "=>"; t = hit_term -> { id n,CAst.make ~loc t } ]];
   hit_definition: [[ n = ident; ":"; t = hit_term; ":="; xs = LIST1 hit_clause SEP ";" ->
       { CAst.make ~loc (id n,t,xs) } ]];
-  hit_input: [[ n = ident; ps = LIST0 hit_paren; sort = OPT [ ":"; t = hit_term -> { t } ];
-    ":="; groups = LIST1 hit_group SEP ";" ->
-    { CAst.make ~loc (id n,ps,sort,groups) } ]];
+  hit_input: [[ n = ident;
+    levels = OPT [ "@{"; us = LIST1 ident; "}" -> { List.map id us } ];
+    ps = LIST0 hit_paren; sort = OPT [ ":"; t = hit_term -> { t } ];
+    ":="; groups = LIST0 hit_group SEP ";" ->
+    { CAst.make ~loc (Option.default [] levels,(id n,ps,sort,groups)) } ]];
 END
 
 {
 let () = Genprint.register_vernac_print0 wit_hit_input
-  (fun s -> Genprint.PrinterBasic (fun _ _ -> Pp.str (present s.CAst.v)))
+  (fun s -> Genprint.PrinterBasic (fun _ _ ->
+    let us,(n,ps,t,groups)=s.CAst.v in
+    let n=match us with [] -> n | _ -> n ^ "@{" ^ String.concat " " us ^ "}" in
+    Pp.str (present (n,ps,t,groups))))
 }
 
 VERNAC COMMAND EXTEND HigherInductive STATE CUSTOM
 | #[ qualified = qualified_attribute; ] [ "Higher" "Inductive" hit_input(s) ]
-  => { let n,_,_,_ = s.CAst.v in Vernacextend.VtSideff ([Names.Id.of_string n], Vernacextend.VtNow) }
+  => { let _,(n,_,_,_) = s.CAst.v in Vernacextend.VtSideff ([Names.Id.of_string n], Vernacextend.VtNow) }
   -> { Hit_cells.run ~preview:false ~qualified:(Option.default false qualified) s }
 END
 

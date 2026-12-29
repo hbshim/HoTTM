@@ -8,6 +8,7 @@ import re
 import subprocess
 import tempfile
 
+from native_clients import sort_case as case
 from audit_contexts import HOTTM_LOAD_PATH, REPORTS, ROOT, audit_contexts
 
 CLASSES = ("0", "1", "2a", "2b", "3", "4")
@@ -84,32 +85,15 @@ def expected_assumptions(m, n):
     return set()
 
 
-def case(m, n):
-    c = m + n
-    return f"""
-Section Case_{c}.
-  Universe i j.
-  Constraint i < j.
-  Context (P Q : Type@{{j}} → Type).
-  Context (consume : ∏ (X Y : Type@{{j}}), Param{c}.Rel@{{j}} X Y → Q Y → P X).
-  Local Definition observe_{c} X Y (r : Param{c}.Rel@{{j}} X Y) :=
-    mkParam01 (consume X Y r).
-  Trocq Use observe_{c}.
-  Definition type_{c} (target : Q Type@{{i}}) : P Type@{{i}}.
-  Proof. trocq to (Q Type@{{i}}). exact target. Defined.
-End Case_{c}.
-"""
-
-
 def report_file(work, name, command):
     return (work / f"{name}-{command}.out").read_text()
 
 
-def verify_companion_contexts():
-    with (REPORTS / "UniverseCoverage-contexts.tsv").open() as contexts:
+def verify_companion_contexts(directory=REPORTS, library="UniverseCoverage"):
+    with (directory / f"{library}-contexts.tsv").open() as contexts:
         levels = {r["name"]: r["levels"] for r in csv.DictReader(contexts, delimiter="\t")}
     edges = {}
-    with gzip.open(REPORTS / "UniverseCoverage-constraints.tsv.gz", "rt") as constraints:
+    with gzip.open(directory / f"{library}-constraints.tsv.gz", "rt") as constraints:
         for r in csv.DictReader(constraints, delimiter="\t"):
             edges.setdefault(r["name"], set()).add((r["left"], r["comparison"], r["right"]))
     for path in ("split_refutation", "representation", "high_named", "choose_at"):
@@ -183,7 +167,7 @@ def verify(work, names, log):
         raise ValueError("Missing strict universe constraints in the checked declaration")
 
 
-def main():
+def coverage_source(*, native=False):
     names = {f"type_{m}{n}": expected_assumptions(m, n) for m, n in CASES}
     names.update(EXAMPLES)
     source = """From Trocq Require Import Trocq.
@@ -200,15 +184,26 @@ From HoTTM.Tests.Trocq Require Import Frozen.DeMorgan Frozen.LowBit NativePathTe
             source += f'Unset Printing Notations. Redirect "type_{m}{n}-rule" Print {rule}. Set Printing Notations.\n'
         else:
             refs = f'"PParam{m}{n}_Type"'
-        source += f'Elpi audit_paths "type_{m}{n}" {refs}.\n'
-    for name in EXAMPLES:
-        source += f'Elpi audit_paths "{name}".\n'
+        if native:
+            source += f'Trocq Audit type_{m}{n} ' + refs.replace('"', '') + '.\n'
+        else:
+            source += f'Elpi audit_paths "type_{m}{n}" {refs}.\n'
+    if native:
+        source += "Trocq Check Isolation.\n"
+    else:
+        for name in EXAMPLES:
+            source += f'Elpi audit_paths "{name}".\n'
     for name in names:
         source += f'Set Printing Universes. Redirect "{name}-about" About {name}. Unset Printing Universes.\n'
         source += f'Redirect "{name}-assumptions" Print Assumptions {name}.\n'
         if name.startswith("type_") or name in PRINT_TRANSFERS:
             source += f'Redirect "{name}-term" Print {name}.\n'
     source += 'Set Printing Universes.\nRedirect "nested_universes-universes" Print nested_universes.\n'
+    return names, source
+
+
+def main():
+    names, source = coverage_source()
     log_path = REPORTS / "trocq-univalence.log"
     with tempfile.TemporaryDirectory(prefix="hottm-universe-") as temp, log_path.open("w") as log:
         work = Path(temp)

@@ -1,0 +1,3 @@
+From Trocq Require Export Hierarchy Param_Type Param_arrow Param_forall.
+Set Universe Polymorphism. Unset Universe Minimization ToSet.
+(* Generate dispatch *)

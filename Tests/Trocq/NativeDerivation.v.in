@@ -1,0 +1,102 @@
+From HoTTM.Infra Require Import TrocqBridge.
+Inductive Forest (A : Type) :=
+| leaf : A → Forest A
+| fork : Forest A → Forest A → Forest A.
+Trocq Derive Forest.
+Trocq Check Binary Forest Forest_R.
+Trocq Check Binary fork fork_R.
+Fail Trocq Check Binary leaf fork_R.
+(* Idempotence is necessary for re-imported polymorphic derivations. *)
+Trocq Derive Forest.
+Fail Trocq Derive Forest as another.
+Fail Check another_rel44.
+Fail Trocq Derive Nat.Fin.
+Fail Check Fin_R.
+Inductive Unsupported (A : Type) := stored : (A → A) → Unsupported A.
+Fail Trocq Derive Unsupported.
+Fail Check Unsupported_R.
+
+Section RaisedRelation.
+  Universes i j h l k. Constraint i < j, j < h, h < l, l < k.
+  Context (A B : Type@{i}).
+  Definition weak (r : Param00.Rel@{j} A B) :
+      Param00.Rel@{k} (Forest@{h} A) (Forest@{l} B) := Forest_rel00 A B r.
+  Definition strong (r : Param44.Rel@{j} A B) :
+      Param44.Rel@{k} (Forest@{h} A) (Forest@{l} B) := Forest_rel44 A B r.
+  Example strong_leaf (r : Param44.Rel@{j} A B) (a : A) :
+      map (strong r) (leaf A a) = leaf B (map r a) := refl _.
+End RaisedRelation.
+
+Module ClosedField.
+  Inductive Choice := yes | no.
+  Inductive Container := pack : Choice → Container.
+  Fail Trocq Derive Container.
+  Fail Check Container_R.
+  Trocq Derive Choice.
+  Trocq Derive Container.
+  Example keep_constructor : map Container_rel44 (pack yes) = pack yes := refl _.
+  Example keep_reverse : comap Container_rel44 (pack no) = pack no := refl _.
+  Example keep_witness : Container_mRRmK (pack yes) (pack yes) (pack_R yes yes yes_R)
+      = refl (pack_R yes yes yes_R) := refl _.
+End ClosedField.
+
+Section DoubleRecursion.
+  Universes i j. Constraint i < j.
+  Context (A B : Type@{i}) (r : Param44.Rel@{i} A B).
+  (* A change of relation universe requires an explicit construction. *)
+  Fail Definition silent_raise : Param44.Rel@{j} A B := r.
+  Definition to_forest (t : Forest A) : Forest B.
+  Proof. trocq_relation r in t as moved. exact moved. Defined.
+  Definition from_forest (t : Forest B) : Forest A.
+  Proof.
+    let s := trocq_converse constr:(r) in
+    trocq_relation $s in t as moved. exact moved.
+  Defined.
+  Example both_branches (a b : A) :
+    to_forest (fork A (leaf A a) (leaf A b)) = fork B (leaf B (map r a)) (leaf B (map r b)) :=
+    refl _.
+  Example backward_leaf (b : B) : from_forest (leaf B b) = leaf A (comap r b) := refl _.
+  Definition lifted := Forest_rel44 A B r.
+  Example section_left x y (s : lifted x y) :
+    map_in_R lifted x y (R_in_map lifted x y s) = s := R_in_mapK lifted x y s.
+  Example section_right x y (s : lifted x y) :
+    comap_in_R lifted y x (R_in_comap lifted y x s) = s := R_in_comapK lifted y x s.
+End DoubleRecursion.
+
+Section Choices.
+  Context (A B C : Type) (left : B → A) (right : C → A).
+  Local Definition via_B := mkParam01 left.
+  Local Definition via_C := mkParam01 right.
+  Trocq Use via_B via_C.
+  Definition select_target (b : B) : A.
+  Proof. Fail trocq. trocq to B. exact b. Defined.
+  Example selected (b : B) : select_target b = left b := refl _.
+End Choices.
+Trocq Check Isolation.
+
+Section Preview.
+  Context (A B : Type) (f : B → A).
+  Local Definition use_f := mkParam01 f.
+  Trocq RelatedWith use_f use_f.
+  Definition before (x : A) : A.
+  Proof. trocq? to B with use_f. exact x. Defined.
+  Example unchanged : before = id A := refl _.
+End Preview.
+
+Module Named.
+  Definition discard := mkParam10 (id One).
+  Trocq Weakenings discard.
+  Example same_relation : Param00.R _ _ discard_weakened_to_00 = Param10.R _ _ discard := refl _.
+  Fail Trocq Weakenings discard.
+  Definition program {A B : Type} (r : Param44.Rel A B) := r.
+  Trocq Weakenings program.
+  Example program_map (A B : Type) (r : Param44.Rel A B) :
+    map (program_weakened_to_10 r) = map r := refl _.
+  Example program_reverse (A B : Type) (r : Param44.Rel A B) :
+    comap (program_weakened_to_01 r) = comap r := refl _.
+  Definition unrelated := id One.
+  Fail Trocq Weakenings unrelated.
+  Definition honest := mkParam01 (id One).
+  Fail Trocq Weakenings honest discard.
+  Fail Check honest_weakened_to_00.
+End Named.

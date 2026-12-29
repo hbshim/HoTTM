@@ -30,6 +30,9 @@
            '("Higher Inductive Interval :=\n  | i0 : Interval\n  | i1 : Interval;\n  seg : i0 = i1 :> Interval.\n"
              "Higher Inductive Circle :=\n  base : Circle;\n  loop : base = base.\n"
              "Module M.\n  Higher Inductive? Bouquet :=\n    | p : Bouquet\n    | q : Bouquet;\n    a : p=q;\n    b : q=p.\n  Check p.\nEnd M.\n"
+             "Structure Span@{u} (A : Type@{u}) :=\n  base : A;\n  element : base = base.\n"
+             "Inductive? CheckEdge :=\n  z : CheckEdge;\n  p : z = z.\n"
+             "Inductive Arc :=\n  | left : Arc\n  | right : Arc;\n  edge : left = right.\n"
              "Prod Inductive Pair :=\n  base : Type;\n  item : base.\n"))
     (let ((text (replace-regexp-in-string "^ +" "" expected)))
       (dotimes (_ 3)
@@ -107,6 +110,16 @@
     (should-not (hottm-pg-syntax-test--face "ua"))
     (should-not (hottm-pg-syntax-test--face "ua" 2))
     (should-not (hottm-pg-syntax-test--face "pathelim" 2))))
+
+(ert-deftest hottm-pg-native-transfer-phrases ()
+  (hottm-pg-syntax-test--buffer
+      "Trocq Map Definition forget := Category.quiver.\nTrocq Print Graph forget.\nTrocq Derive Symmetry List.\nGoal A.\nProof.\n  trocq? with r.\n  trocq with r.\nAbort.\n"
+    (font-lock-ensure)
+    (dolist (word '("Map" "Print" "Graph" "Symmetry"))
+      (should (eq (hottm-pg-syntax-test--face word) 'font-lock-keyword-face)))
+    (should (member '(:weight bold) (hottm-pg-syntax-test--face "forget")))
+    (should (eq (hottm-pg-syntax-test--face "?") 'proof-tactics-name-face))
+    (should (eq (hottm-pg-syntax-test--face "trocq with") 'proof-tactics-name-face))))
 
 (ert-deftest hottm-pg-refreshes-edited-role-lists ()
   (hottm-pg-syntax-test--buffer "Check MyPredicate. new_tactic x."

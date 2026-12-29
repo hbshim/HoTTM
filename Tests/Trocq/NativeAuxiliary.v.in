@@ -1,0 +1,73 @@
+From HoTTM.Infra Require Import TrocqBridge.
+From Demo Require Import coverage.
+Trocq Derive testFalse.
+Trocq Derive Symmetry testFalse.
+Trocq Derive Injections testFalse.
+Print Assumptions testFalse_rsymK.
+Trocq Derive testUnit.
+Trocq Derive Symmetry testUnit.
+Trocq Derive Injections testUnit.
+Print Assumptions testUnit_rsymK.
+Trocq Derive testBool.
+Trocq Derive Symmetry testBool.
+Trocq Derive Injections testBool.
+Print Assumptions testBool_rsymK.
+Trocq Derive Wrap.
+Trocq Derive Symmetry Wrap.
+Trocq Derive Injections Wrap.
+Print Assumptions Wrap_rsymK.
+Trocq Derive WrapMore.
+Trocq Derive Symmetry WrapMore.
+Trocq Derive Injections WrapMore.
+Print Assumptions WrapMore_rsymK.
+Trocq Derive Nat.
+Trocq Derive Symmetry Nat.
+Trocq Derive Injections Nat.
+Print Assumptions Nat_rsymK.
+Trocq Derive Box.
+Trocq Derive Symmetry Box.
+Trocq Derive Injections Box.
+Print Assumptions Box_rsymK.
+Trocq Derive Option.
+Trocq Derive Symmetry Option.
+Trocq Derive Injections Option.
+Print Assumptions Option_rsymK.
+Trocq Derive Prod.
+Trocq Derive Symmetry Prod.
+Trocq Derive Injections Prod.
+Print Assumptions Prod_rsymK.
+Trocq Derive ThreeTypes.
+Trocq Derive Symmetry ThreeTypes.
+Trocq Derive Injections ThreeTypes.
+Print Assumptions ThreeTypes_rsymK.
+Trocq Derive List.
+Trocq Derive Symmetry List.
+Trocq Derive Injections List.
+Print Assumptions List_rsymK.
+
+Section Recursive.
+  Context (A B : Type) (R : A → B → Type) (a : A) (b : B) (r : R a b)
+          (l : List A) (m : List B) (h : List_R A B R l m).
+  Let S := λ b a ↦ R a b.
+  Example reverse_cons :
+    List_sym A B R (Cons A a l) (Cons B b m) (Cons_R A B R a b r l m h) =
+    Cons_R B A S b a r m l (List_sym A B R l m h) := refl _.
+  Example reverse_twice :
+    List_sym B A S m l (List_sym A B R l m h) = h := List_symK A B R l m h.
+  Example tail_injection :
+    List_injections22 A a a l l (refl _) = refl l := refl _.
+  Example tail_default : projCons2 A a l (Nil A) = l := refl _.
+  Example tail_selected (u : List A) : projCons2 A a l (Cons A a u) = u := refl _.
+  Example tail_section_computes :
+    List_injK22 A a a (refl _) l l (refl _) = refl (refl l) := refl _.
+  Example tail_section (a' : A) (p : a = a') (l' : List A) (q : l = l') :
+    List_injections22 A a a' l l'
+      (ap (λ x ↦ Cons A x l) p · (ap (Cons A a') q · refl _))%_eq = q :=
+    List_injK22 A a a' p l l' q.
+  Fail Definition swap_witness : List_sym B A S m l (List_sym A B R l m h) = h :=
+    refl _.
+End Recursive.
+Print Assumptions tail_section.
+Print Assumptions reverse_twice.
+Fail Trocq Derive Symmetry List.
+Fail Trocq Derive Injections List.

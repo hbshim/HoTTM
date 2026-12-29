@@ -5,9 +5,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from native_paths import native_paths
+
 
 build = Path(os.environ["DUNE_BUILD_DIR"]) / "default"
-rocq = ["rocq", "repl", "-q", "-noinit",
+rocq = ["rocq", "repl", "-q", "-noinit", *native_paths(),
         "-Q", build / "Foundation", "HoTTM.Foundation",
         "-Q", build / "Infra", "HoTTM.Infra",
         "-Q", build / "Tests/StructureNamespaces", "HoTTMNamespaceTests"]

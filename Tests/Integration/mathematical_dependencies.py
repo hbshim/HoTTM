@@ -14,10 +14,7 @@ REFERENCES = {
     "vendor/trocq/examples/std/" + name + ".v"
     for name in ("Vector_tuple", "int_to_Zp", "square_and_cube_mod7", "flt3_step")
 }
-TECHNICAL = {
-    "Ltac2.Ltac2", "Ltac2.Printf", "Ltac2.Unification", "elpi.elpi",
-    "elpi.apps.derive", "elpi.apps.derive.param2", "elpi.apps.derive.projK",
-}
+TECHNICAL = {"Ltac2.Ltac2", "Ltac2.Printf", "Ltac2.Unification"}
 REGISTRY = {"elpi.apps.derive.derive.param2.param_db", "elpi.apps.derive.derive.param2.store_param"}
 # These regressions deliberately present Rocq's registered equality to its native tactics.
 FOREIGN_CONTROLS = {
@@ -51,7 +48,7 @@ def vernacular(text):
 
 
 def source_imports():
-    sources = [p for directory in ("Foundation", "Infra", "Mathematics", "Tests", "docs/examples", "vendor/trocq")
+    sources = [p for directory in ("Foundation", "Infra", "Mathematics", "Tests", "docs/examples")
                for p in (ROOT / directory).rglob("*.v") if not p.is_symlink()]
     sources.extend(ROOT.glob("*.v"))
     local = {p.stem for p in sources}
@@ -64,7 +61,8 @@ def source_imports():
         if name in REFERENCES:
             continue
         external = set()
-        for prefix, modules in require.findall(vernacular(p.read_text())):
+        commands = re.sub(r"\bFail\s+Require\s+[^.\s]+(?:\.[^.\s]+)*\.", "", vernacular(p.read_text()))
+        for prefix, modules in require.findall(commands):
             for m in modules.split():
                 full = f"{prefix}.{m}" if prefix else m
                 head = full.split(".")[0]

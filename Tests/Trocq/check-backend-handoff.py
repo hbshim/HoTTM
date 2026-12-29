@@ -29,6 +29,8 @@ with tempfile.TemporaryDirectory() as directory:
         os.environ.pop("HOTTM_BUILD_ROOT", None)
         os.environ["XDG_CACHE_HOME"] = str(cache)
         guard = runpy.run_path(str(guard_path))
+        guard = runpy.run_path(str(guard_path.parent.parent / "Tests/Trocq/comparison/handoff.py"),
+                               init_globals=guard)
         build = guard["BUILD"]
         if not build.is_relative_to(cache / "hottm"):
             raise RuntimeError("Expected build artifacts in the machine-local cache")

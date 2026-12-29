@@ -160,6 +160,8 @@ To eliminate over an equivalent presentation, `equiv_rect e P s b` moves `s (Equ
 
 ## Structures
 
+The [optional declaration language](declaration-language.md) reads `Structure` as the flat structure command. It also supplies predicative `Prop@{u}` and `Set@{u}` bundles and uses `Inductive` for constructors that can generate equalities. This manual keeps the longer spellings that work with the foundation alone.
+
 Suppose an algorithm iterates a self-map and you want to retain a designated fixed point. The data are a point $x:A$, an endomorphism $f:A\to A$, and a path $f(x)=x$. The last field depends on both earlier fields. A single flat declaration provides a bundle, accessors and types for the data needed to complete a proposed endomorphism.
 
 ```rocq
@@ -1084,7 +1086,14 @@ Section ChangeGoal.
   Definition solve_through (b : B) : A.
   Proof. trocq to B with via_B. exact b. Defined.
   Example target_proof (b : B) : solve_through b = back b := refl _.
-  Fail Trocq Use via_B.
+  Goal A. Fail trocq to B. Abort.
+  Section AlsoDefault.
+    Trocq Use via_B.
+    Definition dual_use (b : B) : A.
+    Proof. trocq to B. exact b. Defined.
+    Example dual_computes b : dual_use b = back b := refl _.
+  End AlsoDefault.
+  Goal A. Fail trocq to B. Abort.
   Local Definition default_back := mkParam01 back.
   Trocq Use default_back.
   Trocq Print Translations A.
@@ -1103,7 +1112,7 @@ For example, to transfer through a packet that wraps one element, derive the pol
 ```rocq
 Module TransferTools.
 Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A).
-#[only(trocq_poly)] Elpi derive Packet.
+Trocq Derive Packet.
 Check Packet_R.
 Check Packet_rel44.
 Trocq Use Packet_rel44.
@@ -1128,8 +1137,8 @@ The tested mathematical interfaces can be used directly for set quotients, depen
 | `elim z.` on a quiver after reopening `NaturalNumber` | Reopening this earlier stage selects ordinary elimination. Use the named `FreeEqualityGroupoid_rect`, or reopen `HoTTM.Foundation.FreeEqualityGroupoid` for quiver-aware `elim`. The public `Foundation` import selects quiver elimination. |
 | Selecting part of a dependent expression | The selected occurrences must abstract to a well-typed motive. Rewriting a hypothesis reindexes the later data that depend on it. |
 | Substitution at an opaque type identification | Ordinary transport is available. For computation use a comparison with the univalent image of a chosen equivalence, as in `TransferChoices.certified`. |
-| Registering the *same* Trocq witness in the labelled and default databases | In `TransferChoices` the second registration attempts to create an existing weakened witness. Use the labelled option directly or give the default witness its own local name as shown. |
-| A warning about the `only` attribute during polymorphic datatype derivation | In this Rocq/Elpi combination, the packet example emits a warning and still generates `Packet_R` and `Packet_rel44`. Check the generated declarations before registering the lifting. |
+| Choosing between labelled and default rules | One witness may play both roles. A local default disappears when its section closes. Select an applicable witness explicitly when several are available. |
+| Derivation on indexed families | Supply the indexed translation when the ordinary polynomial derivation cannot infer it. |
 | Namespaced structures inside a Rocq `Section` | `Prod Inductive S` can reuse an enclosing `Module S.` opened before the section. Rocq forbids starting a new module there. Otherwise put the parameters on the declaration outside the section or use ordinary `Inductive` and `Derive Predicates`. [Modules and sections](derive-predicates.md#modules-and-sections) |
 | Structure declarations | The generator accepts [recursive fields](#recursive-structures) subject to Rocq’s strict positivity check. It requires unrestricted elimination and distinct field names within each constructor. Branch modules must be declared outside sections. Mutual blocks, anonymous or let-bound fields, and template-polymorphic inductives are outside this interface. |
 | Recursively generated points, faces between generating paths, or an indexed family of new carriers | Point-only polynomials use Rocq induction. Import `HoTTM.Mathematics.HigherCells` for [iterated cells](higher-inductives.md#iterated-attachments), [recursive loops and specified contractions](higher-inductives.md#recursive-inputs) and [indexed lanes and faces](higher-inductives.md#indexed-transport-and-substitution). Each extension has its own formation conditions. |

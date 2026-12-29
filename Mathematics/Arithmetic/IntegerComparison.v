@@ -159,7 +159,7 @@ End Comparison.
 Module SignedRing.
   Import Comparison.
   Trocq Use graph add_graph mul_graph zero_graph empty_graph.
-
+  Trocq Weakenings graph empty_graph.
   (** State each law on the signed operations before packaging it. This
       gives Trocq matching carrier instances at the binders and operands.
       Keep the elementary zero and inverse proofs used by polynomials. *)

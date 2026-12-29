@@ -1,0 +1,46 @@
+From HoTTM.Infra Require Import TrocqBridge.
+
+Import HoTTNotations.
+From Demo Require Import coverage.
+Unset Uniform Inductive Parameters.
+
+Trocq Derive testFalse.
+Check testFalse_mRRmK : forall f1 f2 fR, testFalse_mR f1 f2 (testFalse_Rm f1 f2 fR) = fR.
+
+Trocq Derive testUnit.
+Check testUnit_mRRmK : forall u1 u2 uR, testUnit_mR u1 u2 (testUnit_Rm u1 u2 uR) = uR.
+
+Trocq Derive testBool.
+Check testBool_mRRmK : forall b1 b2 bR, testBool_mR b1 b2 (testBool_Rm b1 b2 bR) = bR.
+
+Trocq Derive Wrap.
+Check Wrap_mRRmK : forall w1 w2 wR, Wrap_mR w1 w2 (Wrap_Rm w1 w2 wR) = wR.
+
+Trocq Derive WrapMore.
+Check WrapMore_mRRmK : forall w1 w2 wR, WrapMore_mR w1 w2 (WrapMore_Rm w1 w2 wR) = wR.
+
+Trocq Derive Nat.
+Check Nat_mRRmK : forall n1 n2 nR, Nat_mR n1 n2 (Nat_Rm n1 n2 nR) = nR.
+
+Trocq Derive Box.
+About Box_mRRmK.
+(* Check Box_mRRmK. Bug? Why does it break? *)
+
+Trocq Derive Option.
+About Option_mRRmK.
+(* Check Option_mRRmK : forall A1 A2 (AR : forall (_: A1) (_ : A2), Type) (AM : Map4.Has AR),
+  forall o1 o2 oR, Option_mR A1 A2 AR AM o1 o2 (Option_Rm A1 A2 AR AM o1 o2 oR) = oR. *)
+
+Trocq Derive Prod.
+Check Prod_mRRmK : forall A1 A2 (AR : forall (_ : A1) (_ : A2), Type) (AM : Map4.Has AR) B1 B2 (BR : forall (_ : B1) (_ : B2), Type) (BM : Map4.Has BR),
+  forall p1 p2 pR, Prod_mR A1 A2 AR AM B1 B2 BR BM p1 p2 (Prod_Rm A1 A2 AR AM B1 B2 BR BM p1 p2 pR) = pR.
+
+Trocq Derive ThreeTypes.
+Check ThreeTypes_mRRmK :
+forall A1 A2 (AR : forall (_:A1) (_:A2), Type) (AM : Map4.Has AR),
+forall B1 B2 (BR : forall (_:B1) (_:B2), Type) (BM : Map4.Has BR),
+forall C1 C2 (CR : forall (_:C1) (_:C2), Type) (CM : Map4.Has CR),
+  forall t1 t2 tR, ThreeTypes_mR A1 A2 AR AM B1 B2 BR BM C1 C2 CR CM t1 t2 (ThreeTypes_Rm A1 A2 AR AM B1 B2 BR BM C1 C2 CR CM t1 t2 tR) = tR.
+
+Trocq Derive List.
+Check List_mRRmK : forall A1 A2 (AR : forall (_ :A1) (_ : A2), Type) (AM : Map4.Has AR), forall l1 t2 lR, List_mR A1 A2 AR AM l1 t2 (List_Rm A1 A2 AR AM l1 t2 lR) = lR.

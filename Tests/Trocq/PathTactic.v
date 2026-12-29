@@ -1,3 +1,4 @@
+Monomorphic Universe PathTactic_lower_bound.
 From Trocq Require Import Trocq.
 From HoTTM.Foundation Require Import Equivalence.
 From HoTTM.Infra Require Import TrocqBridge.
@@ -146,7 +147,7 @@ Defined.
 
 Section Universes.
   Universe i j.
-  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, i < j.
+  Constraint PathTactic_lower_bound < i, i < j.
   Context (A : Type@{i}) (B : Type@{j}) (p : @Equality.eq Type@{j} A B).
   Example high_universe_path (b : B) : A.
   Proof. trocq_path p. exact b. Defined.
@@ -155,11 +156,11 @@ Section Universes.
   Proof. trocq_path p in a as b. exact b. Defined.
 End Universes.
 
-Elpi audit_paths "along_path" "comap" "id_to_param".
-Elpi audit_paths "sigma_eq_type" "ua" "sigma_eq_equiv".
-Elpi audit_paths "sig_eq_dependent_goal" "Equality.transport" "Eq.inv" "sigma_eq_type".
-Elpi audit_paths "sig_eq_trocq_goal" "comap" "equiv_to_param" "sigma_eq_equiv".
-Elpi audit_paths "transfer_refutation" "comap" "id_to_param" "split_refutation_path".
-Elpi audit_paths "structured_path" "Param01_forall" "Param01_arrow" "Param10_paths" "Param01_paths".
-Elpi audit_paths "hypothesis_pair" "map" "id_to_param".
-Elpi audit_paths "hypothesis_refutation" "map" "equiv_to_param" "split_refutation_equiv".
+Trocq Audit along_path comap id_to_param.
+Trocq Audit sigma_eq_type ua sigma_eq_equiv.
+Trocq Audit sig_eq_dependent_goal Equality.transport Eq.inv sigma_eq_type.
+Trocq Audit sig_eq_trocq_goal comap equiv_to_param sigma_eq_equiv.
+Trocq Audit transfer_refutation comap id_to_param split_refutation_path.
+Trocq Audit structured_path Param01_forall Param01_arrow Param10_paths Param01_paths.
+Trocq Audit hypothesis_pair map id_to_param.
+Trocq Audit hypothesis_refutation map equiv_to_param split_refutation_equiv.

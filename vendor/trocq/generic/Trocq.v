@@ -12,6 +12,7 @@
 (*****************************************************************************)
 
 From Trocq Require Export
+  Relnm
   Database Hierarchy Vernac Param Common
   Param_arrow Param_Type Param_forall Param_prod Param_sigma Param_trans Param_paths
   Param_Empty Param_bool Param_nat Param_sum Param_option Param_list Param_vector

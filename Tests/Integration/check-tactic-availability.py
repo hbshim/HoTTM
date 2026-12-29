@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 
+from native_paths import native_paths
+
 
 ROOT = Path(__file__).resolve().parents[2]
 TESTS = ROOT / "Tests/Integration"
@@ -54,7 +56,7 @@ def main():
         infra, core, tests = (root / name for name in ("Infra", "Foundation", "Integration"))
         for directory in (infra, core, tests):
             directory.mkdir()
-        paths = ["-Q", infra, "HoTTM.Infra", "-Q", core, "HoTTM.Foundation",
+        paths = [*native_paths(), "-Q", infra, "HoTTM.Infra", "-Q", core, "HoTTM.Foundation",
                  "-Q", tests, "HoTTM.Tests.Integration"]
         flags = ["-q", "-noinit", *paths]
 

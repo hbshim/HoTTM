@@ -1,13 +1,22 @@
-# An opam-style switch installs Rocq-Elpi below rocq's library directory.
-# Split-prefix installations (including the flake) supply this path explicitly.
-TROCQ_BUILD_ROCQPATH ?= $(shell rocq c -where)/user-contrib
-ifeq ($(shell test -f "$(TROCQ_BUILD_ROCQPATH)/elpi/elpi.vo" && echo found),)
-$(error Set TROCQ_BUILD_ROCQPATH to the user-contrib directory containing elpi/elpi.vo, or enter nix develop)
-endif
+# The native checks build in a fresh source-only tree. Do not probe the
+# installed Elpi backend or the production cache for these targets.
+native_checks := check-bootstrap check-native check-native-mathematics check-native-dune
+.PHONY: $(native_checks)
+check-bootstrap:
+	python3 -B Tests/Trocq/check-bootstrap.py
+check-native:
+	python3 -B Tests/Trocq/check-bootstrap.py --native
+check-native-mathematics:
+	python3 -B Tests/Trocq/check-bootstrap.py --mathematics
+check-native-dune:
+	python3 -B Tests/Trocq/native_project.py
+
+.DEFAULT_GOAL := all
+ifneq ($(strip $(filter-out $(native_checks),$(or $(MAKECMDGOALS),all))),)
 ifeq ($(origin TROCQ_BUILD_OCAMLPATH),undefined)
 TROCQ_BUILD_OCAMLPATH := $(OCAMLPATH)
 endif
-export TROCQ_BUILD_ROCQPATH TROCQ_BUILD_OCAMLPATH
+export TROCQ_BUILD_OCAMLPATH
 ifeq ($(origin HOTTM_PATH_SEPARATOR),undefined)
 HOTTM_PATH_SEPARATOR := $(shell python3 -c 'import os; print(os.pathsep)')
 endif
@@ -21,13 +30,13 @@ endif
 export HOTTM_BUILD_ROOT
 export DUNE_BUILD_DIR := $(HOTTM_BUILD_ROOT)/_build-local
 export TROCQ_PREFIX := $(HOTTM_BUILD_ROOT)/.trocq-dev
-export ROCQPATH := $(TROCQ_PREFIX)$(HOTTM_PATH_SEPARATOR)$(TROCQ_BUILD_ROCQPATH)
+export ROCQPATH :=
+native_paths = -boot -R "$(TROCQ_PREFIX)/Ltac2" Ltac2 -R "$(TROCQ_PREFIX)/Trocq" Trocq
 export OCAMLPATH := $(DUNE_BUILD_DIR)/install/default/lib$(if $(TROCQ_BUILD_OCAMLPATH),$(HOTTM_PATH_SEPARATOR)$(TROCQ_BUILD_OCAMLPATH))
 unexport COQPATH
 # Make owns the lifetime of the mutable external Trocq installation.
 export DUNE_CACHE := disabled
 
-.DEFAULT_GOAL := all
 live_targets := all foundations trocq integration check-kernel file rocq-deps
 # Pass the source as data, including spaces and literal dollar signs.
 override HOTTM_FILE := $(value HOTTM_FILE)
@@ -61,7 +70,7 @@ _integration:
 	dune rocq top --root . Tests/Integration/LivePredicates.v -- -batch -l "$(CURDIR)/Tests/Integration/LivePredicates.v"
 	dune build --root . Infra/Tactics/All.vo Infra/TrocqBridge.vo Foundation/Logic.vo Foundation/Relation.vo Foundation.vo \
 		Tests/HIT/Walkthrough.vo Tests/HIT/Cells.vo Tests/HIT/CellUniverses.vo \
-		Tests/HIT/Globular.vo Tests/HIT/Recursive.vo Tests/HIT/Indexed.vo Tests/HIT/Polynomial.vo Tests/HIT/Clients.vo \
+		Tests/HIT/Globular.vo Tests/HIT/WordBoundary.vo Tests/HIT/Recursive.vo Tests/HIT/Indexed.vo Tests/HIT/Polynomial.vo Tests/HIT/Clients.vo \
 		Tests/HIT/Syntax.vo Tests/HIT/Universes.vo Tests/HIT/Computations.vo Tests/HIT/InputQuiver.vo Tests/HIT/Elimination.vo Tests/HIT/Protection.vo \
 		Tests/Integration/CategoricalAlgebra.vo Tests/Integration/EqualityNames.vo Tests/Integration/OrdinaryCategoryTheory.vo \
 		Tests/Integration/HigherInductives.vo Tests/Integration/FoundationalInterfaces.vo \
@@ -75,10 +84,10 @@ _integration:
 	python3 Tests/Integration/check-notation-scopes.py
 	python3 Tests/Integration/check-notation-printing.py
 	python3 Tests/Integration/check-arithmetic.py
-	rocq repl -q -noinit -batch -R "$(DUNE_BUILD_DIR)/default" HoTTM \
-		-l Tests/Integration/Exports.v -l Tests/Integration/MathematicalStructures.v \
-		-l Tests/Integration/Predicates.v -l Tests/Integration/InverseStructures.v \
-		-l Tests/Integration/EqualityElimination.v -l Tests/Integration/PrimitiveElimination.v
+	rocq repl -q -noinit -batch $(native_paths) -R "$(DUNE_BUILD_DIR)/default" HoTTM \
+		-l "$(CURDIR)/Tests/Integration/Exports.v" -l "$(CURDIR)/Tests/Integration/MathematicalStructures.v" \
+		-l "$(CURDIR)/Tests/Integration/Predicates.v" -l "$(CURDIR)/Tests/Integration/InverseStructures.v" \
+		-l "$(CURDIR)/Tests/Integration/EqualityElimination.v" -l "$(CURDIR)/Tests/Integration/PrimitiveElimination.v"
 	python3 Tests/Integration/check-foundation-chain.py
 	python3 Tests/Integration/check-equality-elimination-state.py
 	python3 Tests/Integration/check-tactic-availability.py
@@ -89,5 +98,9 @@ _check-kernel: _all
 
 check: check-isolated
 
-check-isolated:
+check-isolated: check-native-mathematics
+
+.PHONY: check-comparison
+check-comparison:
 	+sh Tests/Trocq/check-isolated.sh "$(MAKE)"
+endif

@@ -1,0 +1,2 @@
+; Staged with logical root Trocq by the independent source-only build.
+(include_subdirs no)

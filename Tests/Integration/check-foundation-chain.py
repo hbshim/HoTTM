@@ -1,7 +1,9 @@
 """Check each direct dependency and exercise the cumulative exports in fresh Rocq sessions."""
+import argparse
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import tempfile
 
@@ -118,14 +120,14 @@ End GroupoidScope.
 STAGES = [
     ("Infra/Tactics/All", "Ltac2 Check TacticEnv.term."),
     ("Foundation/Notations", "Check (∏ A : Type, A)."),
-    ("Foundation/BasicTypes", PREDICATES),
+    ("Foundation/BasicTypes", PREDICATES + "\nCheck Nat.Fin.next.Data. Check Nat.succ.inject."),
     ("Infra/RocqNumberBridge", "Check (10%nat : ℕ). Check (0xA%hexnat : ℕ). Check (0xA%binNat : BinNat). "
                               "Definition optional {A : Type} (x : option A) : RocqNumberBridge.option A := x. "
                               "Check (fun A (a : A) => (Some a : RocqNumberBridge.option A)). "
                               "Check (@None : forall A : Type, RocqNumberBridge.option A). Check @option_rect. "
                               "Check RocqNumberBridge.DecimalDigits.digit_count. "
                               "Check RocqNumberBridge.HexadecimalDigits.digit_count."),
-    ("Foundation/Equality", EQUALITY),
+    ("Foundation/Equality", EQUALITY + "\nCheck @Fin.next.pack. Check @eq.refl.pack. Check Branch Obligations."),
     ("Foundation/PointwiseEquality", "Check @pointwise_equality. Check @pt_eq. Check @PtEq.unit. Check @PointwiseEquality.unit. Check @Pullback.fiber. Check @Fiber.projection."),
     ("Foundation/Quiver", QUIVER_MAPS),
     ("Foundation/Category", CATEGORY),
@@ -193,7 +195,7 @@ def check_equality_names(client, flags):
         raise ValueError(f"Expected canonical equality names, got {printed}")
 
 
-def main():
+def main(native_root=None):
     source = Path(__file__).resolve().parents[2]
     table = source / "Foundation/Dependencies.md"
     links = re.findall(r"^\| \d+ \| \[[^]]+\]\(([^)]+\.v)\)", table.read_text(), re.M)
@@ -206,6 +208,10 @@ def main():
              for f in (source / folder).rglob("*.v") if not f.is_symlink() and not f.name.startswith(".#")}
     implementations = {"Infra/Tactics/" + name for name in [*EARLY_TACTICS, "TacticEnv", "Concat", "elim"]}
     implementations.add("Infra/TrocqPointwise")
+    # The native backend has its own logical root. Account for its inputs
+    # individually so an unlisted file still fails this inventory.
+    transfer = runpy.run_path(str(source / "tools/native-transfer.py"))["inputs"]()
+    implementations.update("Infra/Transfer/" + n[:-2] for n in transfer if n.endswith(".v"))
     if files | {"Foundation"} != set(stages) | implementations:
         raise ValueError("The documented stages and their supporting files must cover the source tree")
 
@@ -214,11 +220,20 @@ def main():
     entries = {link.split("#", 1)[0] for link in re.findall(r"\]\(([^)]+)\)", inventory.read_text())}
     sources = {p.relative_to(infra).as_posix() for p in infra.rglob("*") if p.is_file()
                and (p.suffix in {".v", ".ml", ".mlg", ".el"} or p.name in {"dune", "hottm-pg-dune-top"})}
+    sources.update("Transfer/" + n for n in transfer)
     if missing := sources - entries:
         raise ValueError(f"Infrastructure files missing from the source map: {sorted(missing)}")
 
-    root = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
-    flags = ["-q", "-noinit", "-R", root, "HoTTM"]
+    flags = ["-q", "-noinit"]
+    if native_root is None:
+        from native_paths import native_paths
+        flags += native_paths()
+        root = Path(os.environ["DUNE_BUILD_DIR"]).resolve() / "default"
+    else:
+        native_root = native_root.resolve(strict=True)
+        root = native_root / "HoTTM"
+        flags += ["-boot", "-R", native_root / "Ltac2", "Ltac2", "-R", native_root / "Trocq", "Trocq"]
+    flags += ["-R", root, "HoTTM"]
     previous = []
     examples = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -269,4 +284,6 @@ Check (fun P : BinNat -> Type => fun h : P 0xFFFFFFFFFFFFFFFF%binNat =>
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-root", type=Path)
+    main(parser.parse_args().native_root)

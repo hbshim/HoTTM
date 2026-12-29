@@ -24,12 +24,12 @@ let source_universes env = function
       univdecl_qualities = Array.to_list qs; univdecl_instance = Array.to_list us } in
     sigma, instance, decl, true
 
-let check_shape mib mip =
-  if mib.mind_ntypes <> 1 then error (Pp.str "mutual inductives are unsupported.");
+let check_shape ~branch mib mip =
+  if not branch && mib.mind_ntypes <> 1 then error (Pp.str "mutual inductives are unsupported.");
   if mib.mind_finite = CoFinite then error (Pp.str "coinductives are unsupported.");
   if Array.length mip.mind_consnames = 0 then error (Pp.str "the inductive has no constructors.");
   if Option.has_some mib.mind_template then error (Pp.str "template-polymorphic inductives are unsupported.");
-  if Inductive.is_private (mib, mip) || Option.has_some mip.mind_squashed then
+  if (not branch && Inductive.is_private (mib, mip)) || Option.has_some mip.mind_squashed then
     error (Pp.str "the inductive has restricted elimination.")
 
 include Checked_constructor
@@ -106,13 +106,13 @@ let select ~ordinary reference =
   | _ | exception Not_found -> error Pp.(str "expected an inductive" ++
       str (if ordinary then " or constructor" else "") ++ str ", got " ++ Libnames.pr_qualid reference ++ str ".")
 
-let analyze ~prod (ind,j) =
+let analyze ?(branch=false) ~prod (ind,j) =
   let k = j-1 in
   let env = Global.env () in
   let mib, mip = Inductive.lookup_mind_specif env ind in
-  check_shape mib mip;
+  check_shape ~branch mib mip;
   let sigma, instance, udecl, poly = source_universes env mib.mind_universes in
-  let context, checked = Checked_constructor.constructor env mib mip k instance in
+  let context, checked = Checked_constructor.constructor ~name_slots:branch env mib mip k instance in
   if (not prod
       && List.exists Context.Rel.Declaration.is_local_def context)
      || List.exists Context.Rel.Declaration.is_local_def mib.mind_params_ctxt

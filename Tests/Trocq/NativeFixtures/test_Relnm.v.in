@@ -1,0 +1,37 @@
+From HoTTM.Infra Require Import TrocqBridge.
+
+From Demo Require Import coverage.
+
+Trocq Derive testFalse.
+Check testFalse_rel44.
+
+Trocq Derive testUnit.
+Check  testUnit_rel44.
+
+Trocq Derive testBool.
+Check  testBool_rel44.
+
+Trocq Derive Wrap.
+Check  Wrap_rel44.
+
+Trocq Derive WrapMore.
+Check  WrapMore_rel44.
+
+Trocq Derive Nat.
+Check  Nat_rel44.
+
+Trocq Derive Box.
+Check  Box_rel44.
+
+Trocq Derive Option.
+Check  Option_rel44.
+
+Trocq Derive Prod.
+Check  Prod_rel44.
+
+Trocq Derive ThreeTypes.
+Check  ThreeTypes_rel44.
+
+Trocq Derive List.
+Check List_rel44.
+Check List_rel2a2a.

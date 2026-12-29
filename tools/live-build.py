@@ -5,12 +5,14 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
+import time
 import uuid
 
-from filelock import FileLock
+from filelock import FileLock, Timeout
 
 
 def build_root():
@@ -33,12 +35,12 @@ DUNE = BUILD / "_build-local"
 FOUNDATION = DUNE / "default/Foundation"
 CACHE = BUILD / "_build-trocq"
 PREFIX = BUILD / ".trocq-dev"
-VENDOR = Path("vendor/trocq")
+TOOLS = Path(__file__).resolve().parent
 BACKEND_RECORD = ".hottm-backend.json"
-# These are the only foundational objects against which the vendor is built.
+# These are the only foundational objects against which the transfer theory is built.
 BOOTSTRAP_SOURCES = (
     *("Infra/Tactics/" + name + ".v" for name in (
-        "TacticEnv", "Concat", "refl", "lhs", "rhs", "inverse", "construct",
+        "TacticEnv", "elim", "Concat", "refl", "lhs", "rhs", "inverse", "construct",
         "pathelim", "sig_eq_elim", "contradiction", "ua", "cancel_concat",
         "simplify_concat", "eq_elim", "rewrite", "All",
     )),
@@ -102,28 +104,24 @@ def toolchain(generation=None):
     # Mutable installations can supply a generation ID from their provisioner.
     # Without one, each independent invocation starts from known sources.
     generation = os.environ.get("HOTTM_TOOLCHAIN_ID") or generation or uuid.uuid4().hex
-    programs = ("rocq", "ocamlc", "ocamlopt", "ocamlfind", "elpi", "dune",
+    programs = ("rocq", "ocamlc", "ocamlopt", "ocamlfind", "dune",
                 "cc", "as", "ar", "ranlib", "ld")
-    executables = {p: os.path.realpath(shutil.which(p) or p) for p in programs}
+    executables = {}
+    for program in (*programs, "python3", "make"):
+        path = shutil.which(program)
+        if path:
+            info = os.stat(path)
+            executables[program] = (os.path.realpath(path), info.st_ino, info.st_size,
+                                    info.st_ctime_ns, info.st_mtime_ns)
+        else:
+            executables[program] = None
     config = {name: os.environ.get(name, "") for name in
-              ("TROCQ_BUILD_ROCQPATH", "TROCQ_BUILD_OCAMLPATH", "OCAMLPARAM",
-               "OCAMLFIND_CONF", "NIX_CFLAGS_COMPILE", "NIX_LDFLAGS")}
+              ("TROCQ_BUILD_OCAMLPATH", "OCAMLPARAM",
+               "OCAMLFIND_CONF", "NIX_CFLAGS_COMPILE", "NIX_LDFLAGS",
+               "ROCQLIB", "ROCQRUNTIMELIB", "OCAMLLIB", "CAML_LD_LIBRARY_PATH",
+               "HOTTM_PATH_SEPARATOR")}
+    config["HOTTM_PATH_SEPARATOR"] = os.environ.get("HOTTM_PATH_SEPARATOR", os.pathsep)
     return fingerprint([generation, executables, config])
-
-
-def backend_sources():
-    # The vendor uses links from std/generic into generic/. Preserve the link
-    # layout and copy only build inputs, even if someone ran make in vendor/.
-    sources = [VENDOR / name for name in ("Makefile", "Makefile.common", "Makefile.local.common")]
-    configs = {"Makefile", "Makefile.rocq.local", "Makefile.rocq.local-late", "_CoqProject"}
-    for name in ("std", "generic", "elpi"):
-        for path in files(VENDOR / name):
-            if not path.name.startswith((".", "#")) and (
-                path.suffix in {".v", ".elpi"} or path.name in configs
-                or (path.is_symlink() and path.is_dir())
-            ):
-                sources.append(path)
-    return sources
 
 
 def installed_files(prefix):
@@ -131,82 +129,9 @@ def installed_files(prefix):
             if p != prefix / BACKEND_RECORD}
 
 
-def load_backend(prefix):
-    # Use the consumer's logical mappings. An input-addressed package can have
-    # the same installation path on two hosts and different Rocq assumptions.
-    external = Path(os.environ["TROCQ_BUILD_ROCQPATH"]).resolve()
-    prefix = prefix.resolve()
-    separator = os.environ.get("HOTTM_PATH_SEPARATOR", os.pathsep)
-    env = dict(os.environ, TROCQ_PREFIX=str(prefix),
-               ROCQPATH=separator.join((str(prefix), str(external))))
-    result = subprocess.run(
-        ["rocq", "repl", "-q", "-noinit", "-batch",
-         "-Q", external / "elpi_elpi", "elpi_elpi", "-Q", external / "elpi", "elpi",
-         "-Q", FOUNDATION, "HoTTM.Foundation", "-Q", DUNE / "default/Infra", "HoTTM.Infra",
-         "-Q", prefix / "Trocq", "Trocq",
-         "-require", "elpi.elpi", "-require", "Trocq.generic.Trocq",
-         "-require", "Trocq.Common", "-require", "Trocq.TypeWitness", "-require", "Trocq.RelPaths",
-         "-require", "Trocq.Relnm", "-require", "Trocq.generic.TrocqLtac2"],
-        env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-    )
-    if result.returncode:
-        print(f"Rocq rejected the Trocq installation at {prefix}:\n{result.stdout}",
-              file=sys.stderr, flush=True)
-    return result
-
-
 def bootstrap_objects():
     return {name: digest(obj) for name in BOOTSTRAP_SOURCES
             if (obj := (DUNE / "default" / name).with_suffix(".vo")).is_file()}
-
-
-def backend(command, identity):
-    sources = backend_sources()
-    key = fingerprint([identity, digest(Path(__file__)), {str(p): digest(p) for p in sources},
-                       bootstrap_objects()])
-    record = read_record(PREFIX / BACKEND_RECORD) if not PREFIX.is_symlink() else {}
-    if (record.get("inputs") == key and (PREFIX / "Trocq/generic/Trocq.vo").is_file()
-            and record.get("files") == installed_files(PREFIX)
-            and load_backend(PREFIX).returncode == 0):
-        installed = record["files"]
-    else:
-        print("Building Trocq from source for the active Rocq libraries.", flush=True)
-        # This sibling of vendor/trocq has the same depth for the vendor's
-        # relative -Q path. Elpi records physical source locations in objects.
-        # Keep the staging name stable across repairs in the same checkout.
-        stage = CACHE / "backend"
-        remove(stage)
-        stage.mkdir()
-        try:
-            for src in sources:
-                dst = stage / src.relative_to(VENDOR)
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src, dst, follow_symlinks=False)
-            new = stage / "install"
-            # Only these two vendor files import HoTTM's native notation.
-            # The other files use the Rocq prelude and Trocq's own grammar.
-            make(command, "install-std", "COQLIBINSTALL=../install",
-                 "COQEXTRAFLAGS=-require-import HoTTM.Infra.TrocqPointwise",
-                 "--eval=TypeWitness.vo RelPaths.vo: private COQFLAGS += -noinit",
-                 cwd=stage)
-            installed = installed_files(new)
-            if "Trocq/generic/Trocq.vo" not in installed:
-                raise RuntimeError("The vendor install did not produce Trocq/generic/Trocq.vo")
-            load_backend(new).check_returncode()
-            save_record(new / BACKEND_RECORD, {"inputs": key, "files": installed})
-            if PREFIX.exists() or PREFIX.is_symlink():
-                PREFIX.rename(stage / "previous")
-            try:
-                new.rename(PREFIX)
-            except OSError:
-                if (stage / "previous").exists():
-                    (stage / "previous").rename(PREFIX)
-                raise
-        finally:
-            remove(stage)
-    # These installed files are inputs to Dune's Rocq consumers.
-    return fingerprint({p: d for p, d in installed.items()
-                        if Path(p).suffix in {".vo", ".elpi", ".cmxs"}})
 
 
 def dune_files():
@@ -228,11 +153,15 @@ def dune_files():
 def editor_stamp(roots):
     """Detect edits, replacements and new inputs, including preserved mtimes."""
     entries = []
+    def check_walk(error):
+        if not isinstance(error, FileNotFoundError):
+            raise error
+
     for root, products in roots:
-        for directory, dirs, names in os.walk(root):
+        for directory, dirs, names in os.walk(root, onerror=check_walk):
             if not products:
                 dirs[:] = [d for d in dirs if not d.startswith((".", "_build"))
-                           and d != "bak"]
+                           and d not in {"bak", "vendor"}]
             for subdir in dirs:
                 path = os.path.join(directory, subdir)
                 if os.path.islink(path):
@@ -240,7 +169,7 @@ def editor_stamp(roots):
             for name in names:
                 suffix = os.path.splitext(name)[1]
                 if products:
-                    if suffix not in {".vo", ".vos", ".cmxs", ".elpi"} and name != "META":
+                    if suffix not in {".vo", ".vos", ".cmxs"} and name != "META":
                         continue
                 elif (name.startswith((".", "#")) or name.endswith("~") or
                       suffix in {".vo", ".vos", ".vok", ".glob", ".aux", ".pyc"}):
@@ -263,8 +192,7 @@ def editor_sources():
 
 
 def editor_products():
-    external = Path(os.environ["TROCQ_BUILD_ROCQPATH"])
-    roots = (DUNE / "default", DUNE / "install", PREFIX, external / "elpi", external / "elpi_elpi")
+    roots = (DUNE / "default", DUNE / "install", PREFIX, CACHE / "bootstrap")
     return fingerprint([toolchain("mutable"), editor_stamp([(root, True) for root in roots])])
 
 
@@ -274,12 +202,8 @@ def editor_session(identity, products, inputs, env):
     libraries = {str((DUNE / name).resolve()): value for name, value in products.items()
                  if name.endswith((".vo", ".vos"))}
     installed = read_record(Path(env["TROCQ_PREFIX"]) / BACKEND_RECORD).get("files", {})
-    libraries.update({str(PREFIX / name): value for name, value in installed.items()
+    libraries.update({str(Path(env["TROCQ_PREFIX"]) / name): value for name, value in installed.items()
                       if name.endswith(".vo")})
-    external = Path(os.environ["TROCQ_BUILD_ROCQPATH"])
-    for theory in ("elpi", "elpi_elpi"):
-        libraries.update({str(p.resolve()): digest(p.resolve())
-                          for p in (external / theory).rglob("*.vo")})
     plugins = {}
     lib = DUNE / "install/default/lib"
     for archive in (lib / "HoTTM").rglob("*.cmxs"):
@@ -288,8 +212,7 @@ def editor_session(identity, products, inputs, env):
     return {"context": [identity, str(DUNE)], "sources": inputs, "products": editor_products(),
             "libraries": libraries, "plugins": plugins,
             "environment": {k: env[k] for k in ("DUNE_BUILD_DIR", "DUNE_CACHE", "OCAMLPATH",
-                                                 "ROCQPATH", "TROCQ_PREFIX")},
-            "elpi": fingerprint({p: v for p, v in installed.items() if p.endswith(".elpi")})}
+                                                 "ROCQPATH", "TROCQ_PREFIX")}}
 
 
 def checkpoint(context, dependency, state_path, db, backup):
@@ -304,36 +227,117 @@ def checkpoint(context, dependency, state_path, db, backup):
     return products
 
 
-def bootstrap_environment():
-    # Dune requires the external theory's directory to exist. The stable
-    # prefix has no Trocq imports. Keep stale vendor objects off its load path.
+def ltac2_inputs(identity):
+    if "version 9.1.1" not in subprocess.check_output(["rocq", "-v"], text=True):
+        raise RuntimeError("The Ltac2 source adaptation requires Rocq 9.1.1")
+    src = runpy.run_path(str(TOOLS / "native-ltac2.py"))["source_directory"]()
+    key = fingerprint([identity, digest(TOOLS / "native-ltac2.py"), digest(Path(__file__)),
+                       {p.name: digest(p.resolve()) for p in src.glob("*.v")}])
+    return src, key
+
+
+def run_at(work):
+    def invoke(*args, capture=False):
+        return subprocess.run(args, cwd=work, check=True, text=True,
+                              stdout=subprocess.PIPE if capture else None).stdout
+    return invoke
+
+
+def verified(prefix, key):
+    if prefix.is_symlink() or (prefix / BACKEND_RECORD).is_symlink():
+        return None
+    record = read_record(prefix / BACKEND_RECORD)
+    if (record.get("ltac2") == key and (prefix / "Ltac2/Ltac2.vo").is_file()
+            and record.get("files") == installed_files(prefix)):
+        return record
+    return None
+
+
+def publish(stage, prefix, record):
+    record["files"] = installed_files(stage)
+    save_record(stage / BACKEND_RECORD, record)
+    previous = prefix.with_suffix(".previous")
+    remove(previous)
+    if prefix.is_symlink() or prefix.exists():
+        prefix.rename(previous)
+    try:
+        stage.rename(prefix)
+    except OSError:
+        if previous.exists() or previous.is_symlink():
+            previous.rename(prefix)
+        raise
+    remove(previous)
+    return record
+
+
+def bootstrap_environment(identity):
+    # Never expose stale Trocq objects while editing the early foundation.
     prefix = CACHE / "bootstrap"
-    theory = prefix / "Trocq"
-    if (prefix.is_symlink() or (prefix.exists() and
-            (not prefix.is_dir() or set(prefix.iterdir()) != {theory} or
-             theory.is_symlink() or not theory.is_dir() or any(theory.iterdir())))):
-        remove(prefix)
-    theory.mkdir(parents=True, exist_ok=True)
-    separator = os.environ.get("HOTTM_PATH_SEPARATOR", os.pathsep)
-    rocqpath = separator.join([str(prefix), os.environ["TROCQ_BUILD_ROCQPATH"]])
-    return dict(os.environ, TROCQ_PREFIX=str(prefix), ROCQPATH=rocqpath)
+    src, key = ltac2_inputs(identity)
+    if not (verified(prefix, key) and (prefix / "Trocq").is_dir()
+            and not (prefix / "Trocq").is_symlink() and not any((prefix / "Trocq").iterdir())):
+        print("Rebuilding Ltac2 from Rocq 9.1.1 sources under -boot.", flush=True)
+        stage = CACHE / "ltac2-build"
+        remove(stage)
+        stage.mkdir()
+        (stage / "Trocq").mkdir()
+        runpy.run_path(str(TOOLS / "native-ltac2.py"))["copy_ltac2"](src, stage / "Ltac2")
+        invoke = run_at(stage)
+        flags = ["-boot", "-noinit", "-R", "Ltac2", "Ltac2"]
+        files = sorted(p.relative_to(stage) for p in (stage / "Ltac2").glob("*.v"))
+        order = invoke("rocq", "dep", *flags, "-sort", *files, capture=True).split()
+        if len(order) != 38 or set(map(Path, order)) != set(files):
+            raise ValueError("Unexpected Ltac2 dependency inventory")
+        for path in order:
+            invoke("rocq", "c", "-q", *flags, path)
+        publish(stage, prefix, {"ltac2": key})
+    return dict(os.environ, TROCQ_PREFIX=str(prefix), ROCQPATH="")
+
+
+def load_backend(prefix):
+    return subprocess.run(
+        ["rocq", "repl", "-q", "-boot", "-noinit", "-batch",
+         "-R", prefix / "Ltac2", "Ltac2", "-R", prefix / "Trocq", "Trocq",
+         "-Q", FOUNDATION, "HoTTM.Foundation", "-Q", DUNE / "default/Infra", "HoTTM.Infra",
+         "-require", "Trocq.Trocq", "-require", "Trocq.TypeWitness", "-require", "Trocq.RelPaths",
+         "-require", "Trocq.Relnm", "-require", "Trocq.TrocqLtac2"])
 
 
 def prepare_backend(command, identity, previous, db):
-    cold = not (PREFIX / "Trocq/generic/Trocq.vo").is_file()
-    if cold:
-        env = bootstrap_environment()
-        make(command, "_bootstrap", "ROCQPATH=" + env["ROCQPATH"], "TROCQ_PREFIX=" + env["TROCQ_PREFIX"])
+    theory = runpy.run_path(str(TOOLS / "native-transfer.py"))
+    _, key = ltac2_inputs(identity)
+    record = verified(PREFIX, key)
+    if record is None:
+        env = bootstrap_environment(identity)
+        make(command, "_bootstrap", "TROCQ_PREFIX=" + env["TROCQ_PREFIX"])
     else:
         make(command, "_bootstrap")
-    dependency = backend(command, identity)
-    if cold:
-        # The first Dune invocation uses a provisional external theory path.
-        # Settle its rules with the installed path before accepting the cache.
+    sources = [TOOLS / "native-transfer.py", Path("Infra/plugin/trocq_class.ml"),
+               Path("Infra/plugin/trocq_generate.ml"),
+               *(theory["THEORY"] / name for name in theory["inputs"]())]
+    inputs = fingerprint([key, {str(p): digest(p.resolve()) for p in sources}, bootstrap_objects()])
+    if not (record and record.get("inputs") == inputs and load_backend(PREFIX).returncode == 0):
+        print("Building Trocq from source against the active Dune foundation.", flush=True)
+        early = Path(bootstrap_environment(identity)["TROCQ_PREFIX"])
+        stage = CACHE / "native-install"
+        remove(stage)
+        stage.mkdir()
+        shutil.copytree(early / "Ltac2", stage / "Ltac2")
+        invoke = run_at(stage)
+        theory["generate"](stage, invoke)
+        for module in theory["MODULES"]:
+            invoke("rocq", "c", "-q", "-boot", "-noinit", "-R", "Ltac2", "Ltac2",
+                   "-R", "Trocq", "Trocq", "-Q", FOUNDATION, "HoTTM.Foundation",
+                   "-Q", DUNE / "default/Infra", "HoTTM.Infra",
+                   "-require-import", "HoTTM.Foundation.Notations",
+                   "-require-import", "HoTTM.Infra.TrocqPointwise", f"Trocq/{module}.v")
+        load_backend(stage).check_returncode()
+        record = publish(stage, PREFIX, {"ltac2": key, "inputs": inputs})
         before = bootstrap_objects()
         make(command, "_bootstrap")
         if before != bootstrap_objects():
-            dependency = backend(command, identity)
+            raise RuntimeError("Foundation changed during native installation. Retry from the new prefix.")
+    dependency = fingerprint({p: d for p, d in record["files"].items() if p.endswith(".vo")})
     if previous is not None and previous != dependency:
         # rocqdep can omit installed libraries. Reconsider the Dune graph
         # when the verified external objects change under the same prefix.
@@ -377,10 +381,23 @@ def run(command, goals):
                 shutil.copyfile(backup, db)
         expected = state.get("files", {})
         products = dune_files()
+        # A failed first compilation can leave an incomplete index. Discard
+        # it before comparing with the checkpoint. No verified output was
+        # lost if neither snapshot contains the corresponding object.
+        for name in products.keys() - expected.keys():
+            if name.endswith(".glob"):
+                obj = name.removesuffix(".glob") + ".vo"
+                if obj not in products and obj not in expected:
+                    print("Discarding incomplete Rocq index:", name, flush=True)
+                    remove(DUNE / name)
+                    del products[name]
         if expected != products:
             # Dune trusts its multi-output rule records even when a synced
             # target is missing. Dropping only the file-digest DB is insufficient.
-            print("Refreshing Dune rules after a missing or changed product.", flush=True)
+            changed = sorted(name for name in expected.keys() | products.keys()
+                             if expected.get(name) != products.get(name))
+            print(f"Refreshing Dune rules after {len(changed)} product changes: "
+                  + ", ".join(changed[:4]), flush=True)
             db.unlink(missing_ok=True)
         for name, actual in products.items():
             if expected.get(name) != actual:
@@ -395,8 +412,8 @@ def run(command, goals):
     if early:
         # This prefix is the input to Trocq. Building its consumers here
         # would prevent editing an unfinished foundational declaration.
-        make(command, "_plugins")
-        env = bootstrap_environment()
+        env = bootstrap_environment(identity)
+        make(command, "_plugins", "TROCQ_PREFIX=" + env["TROCQ_PREFIX"])
     else:
         dependency = prepare_backend(command, identity, dependency, db)
     if goals & {"file", "rocq-deps"} and (not state or state.get("backend") != dependency):
@@ -409,6 +426,7 @@ def run(command, goals):
     if "file" in goals:
         subprocess.run(["dune", "build", "--root", ".", source + "o"], env=env, check=True)
     if "rocq-deps" in goals:
+        print("Preparing Dune dependencies and launch flags.", flush=True)
         # Dune prepares exactly the session it would launch, even if the
         # visited proof is unfinished. Include the actual toplevel flags in
         # the compatibility check (load paths and theory flags can change).
@@ -426,6 +444,28 @@ def run(command, goals):
         print("HOTTM_SESSION " + json.dumps(session), flush=True)
 
 
+def editor_status(lock):
+    """One nonblocking, guarded sample. Never retain validity between calls."""
+    try:
+        with lock.acquire(timeout=0):
+            return f"{editor_sources()} {editor_products()}"
+    except Timeout:
+        return "busy"
+
+
+def serve_editor(lock):
+    # One private pipe per physical checkout. No socket, build or command API.
+    script = Path(__file__).resolve()
+    original = digest(script)
+    checkout = Path.cwd()
+    for line in sys.stdin:
+        if not re.fullmatch(r"[0-9]{1,20}\n", line):
+            sys.exit("Invalid editor request")
+        if checkout != Path.cwd() or digest(script) != original:
+            sys.exit("HoTTM status helper changed. Repeat the command.")
+        print(line.rstrip(), editor_status(lock), flush=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--print-build-root"]:
         print(BUILD)
@@ -436,16 +476,27 @@ if __name__ == "__main__":
         sys.exit(0)
     CACHE.mkdir(parents=True, exist_ok=True)
     lock = FileLock(str(CACHE / "live.lock"))
-    if sys.argv[1:] == ["--editor-status"]:
-        from filelock import Timeout
-        try:
-            with lock.acquire(timeout=0):
-                print(editor_sources(), editor_products())
-        except Timeout:
-            sys.exit("HoTTM build in progress. Continue after it finishes.")
+    if sys.argv[1:] == ["--editor-server"]:
+        serve_editor(lock)
         sys.exit(0)
+    if sys.argv[1:] == ["--editor-status"]:
+        status = editor_status(lock)
+        if status == "busy":
+            sys.exit("HoTTM build in progress. Continue after it finishes.")
+        print(status)
+        sys.exit(0)
+    editor = "rocq-deps" in sys.argv[2:]
+    started = time.monotonic()
+    if editor:
+        print("Waiting for the HoTTM build lock.", flush=True)
     with lock:
+        acquired = time.monotonic()
+        if editor:
+            print(f"Build lock acquired after {acquired - started:.3f}s. Checking products.", flush=True)
         try:
             run(sys.argv[1], set(sys.argv[2:]))
         except subprocess.CalledProcessError as error:
             sys.exit(error.returncode)
+        finally:
+            if editor:
+                print(f"Guarded preparation took {time.monotonic() - acquired:.3f}s.", flush=True)

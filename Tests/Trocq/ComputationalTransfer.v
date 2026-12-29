@@ -1,3 +1,4 @@
+Monomorphic Universe ComputationalTransfer_lower_bound.
 From Trocq Require Import Trocq.
 From HoTTM.Foundation Require Import Equivalence.
 From HoTTM.Infra Require Import TrocqBridge.
@@ -181,7 +182,7 @@ End RegisteredFamily.
 
 Section ExplicitUniverses.
   Universe i j.
-  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, i < j.
+  Constraint ComputationalTransfer_lower_bound < i, i < j.
   Context (A : Type@{i}) (B : Type@{j}) (e : A ≃ B).
   Definition high_computational_map (a : A) : B.
   Proof. trocq_path (ua e) using e in a as b. exact b. Defined.
@@ -206,15 +207,15 @@ Section WitnessUniverses.
     map_at_two_levels a = (f Type@{i} a, f Type@{j} a) := refl _.
 End WitnessUniverses.
 
-Elpi audit_paths "forward_pair" "map" "equiv_to_param".
-Elpi audit_paths "inverse_map" "map" "Param44_sym" "equiv_to_param".
-Elpi audit_paths "certified_map" "map" "equiv_to_param".
-Elpi audit_paths "split_hypothesis" "map" "equiv_to_param" "split_refutation_equiv".
-Elpi audit_paths "nested_map" "map" "Param10_arrow" "equiv_to_param".
-Elpi audit_paths "weak_map" "map" "Param10_arrow".
-Elpi audit_paths "dependent_map" "Param10_forall" "Param10_arrow" "Param10_paths" "Param01_paths".
-Elpi audit_paths "fixed_fibers" "Param10_forall" "equiv_to_param" "eq_relation" "ap".
-Elpi audit_paths "forward_section" "Param10_forall" "fiber_rule".
-Elpi audit_paths "map_choices" "prod_rel10" "Param_native.Sum.Sum_rel10".
-Elpi audit_paths "map_family" "family_rule" "map".
-Elpi audit_paths "high_computational_map" "map" "equiv_to_param".
+Trocq Audit forward_pair map equiv_to_param.
+Trocq Audit inverse_map map Param44_sym equiv_to_param.
+Trocq Audit certified_map map equiv_to_param.
+Trocq Audit split_hypothesis map equiv_to_param split_refutation_equiv.
+Trocq Audit nested_map map Param10_arrow equiv_to_param.
+Trocq Audit weak_map map Param10_arrow.
+Trocq Audit dependent_map Param10_forall Param10_arrow Param10_paths Param01_paths.
+Trocq Audit fixed_fibers Param10_forall equiv_to_param eq_relation ap.
+Trocq Audit forward_section Param10_forall fiber_rule.
+Trocq Audit map_choices prod_rel10 Param_native.Sum.Sum_rel10.
+Trocq Audit map_family family_rule map.
+Trocq Audit high_computational_map map equiv_to_param.

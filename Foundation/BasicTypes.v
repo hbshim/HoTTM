@@ -24,6 +24,14 @@ End Sig.
 Export Sig (Sig).
 Export Sig (exists).
 
+Module One.
+  Inductive One : Type :=
+    pt : One.
+  Derive Branches One.
+End One.
+Export One (One).
+Bind Scope type_scope with One.
+
 Module Sum.
   Inductive Sum@{u} (A B: Type@{u}): Type@{u} :=
   | inl : A → (Sum A B)
@@ -31,6 +39,7 @@ Module Sum.
 
   Arguments inl {A B} _.
   Arguments inr {A B} _.
+  Derive Branches Sum.
 End Sum.
 Export Sum (Sum).
 
@@ -41,22 +50,18 @@ Module List.
 
   Arguments nil {A}.
   Arguments cons {A} _ _.
+  Derive Branches List.
 End List.
 
 Inductive Zero: Type := .
 Bind Scope type_scope with Zero.
-
-Module One.
-  Inductive One : Type :=
-    pt : One.
-End One.
-Export One (One).
-Bind Scope type_scope with One.
+Derive Branches Zero.
 
 Module Two.
   Inductive Two : Type :=
   | zero : Two
   | one : Two.
+  Derive Branches Two.
 End Two.
 Export Two (Two).
 Bind Scope type_scope with Two.
@@ -73,10 +78,15 @@ Module Nat.
   | first {n:Nat} : Fin (succ n)
   | next {n:Nat} : Fin n → Fin (succ n).
 
+  (* A branch can be described before transport exists. Its condition
+     at a specified index and its packer are resolved in Equality. *)
+  Derive Branches Deferred Fin.
+
   Definition fin_empty (i : Fin zero) : Zero :=
     @Fin_rect (λ n _ ↦ Nat_rect (λ _ ↦ Type) Zero (λ _ _ ↦ One) n)
       (λ _ ↦ One.pt) (λ _ _ _ ↦ One.pt) zero i.
 
+  Derive Branches Nat.
 End Nat.
 Export Nat (Nat).
 Export Nat (Fin).

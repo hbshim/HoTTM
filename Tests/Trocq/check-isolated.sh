@@ -11,8 +11,8 @@ mkdir -p "$work/vendor/trocq"
 echo "Isolated Trocq build: $work"
 
 printf '%s\n' "$bootstrap_sources" | rsync -a --files-from=- ./ "$work/"
-rsync -aR Makefile dune dune-project tools/live-build.py \
-  Infra/Tactics/dune Infra/TrocqBridge.v \
+rsync -aR Makefile dune-project tools/live-build.py Tests/Trocq/comparison/handoff.py \
+  Infra/TrocqBridge.v \
   Infra/plugin/dune Infra/plugin/*.mlg Infra/plugin/*.ml \
   Tests/Trocq/*.v Tests/Trocq/Frozen/*.v Tests/Integration/Predicates.v Tests/Integration/InverseStructures.v \
   Tests/Integration/check-predicate-state.py Tests/Integration/mathematical_dependencies.py \
@@ -27,6 +27,12 @@ rsync -aR Makefile dune dune-project tools/live-build.py \
     Makefile Makefile.common Makefile.local.common elpi generic std tests "$work/vendor/trocq/"
 )
 
+for fixture in Tests/Trocq/comparison/*.v.in; do
+  name=$(basename "$fixture" .in)
+  cp "$fixture" "$work/Tests/Trocq/$name"
+done
+cp Tests/Trocq/comparison/project.dune "$work/dune"
+cp Tests/Trocq/comparison/tactics.dune "$work/Infra/Tactics/dune"
 cd "$work"
 export HOTTM_BUILD_ROOT="$work"
 export DUNE_BUILD_DIR="$work/_build-local"
@@ -39,7 +45,7 @@ unset COQPATH
 # This source-only workspace already has a private prefix and Dune directory.
 # Dune resolves the Trocq theory before building the bootstrap subset.
 mkdir -p "$TROCQ_PREFIX/Trocq"
-"$make_command" _bootstrap
+"$make_command" _bootstrap "ROCQPATH=$ROCQPATH"
 # Match the vendor-only vocabulary and native imports in tools/live-build.py.
 make_vendor() {
   "$make_command" -C vendor/trocq "$@" \
@@ -61,6 +67,7 @@ cp _build-local/default/.HoTTM.theory.d "$reports/fixture-dependencies.d"
 python3 Tests/Trocq/check-funext.py
 python3 Tests/Trocq/check-univalence.py
 python3 Tests/Trocq/check-companions.py
+python3 Tests/Trocq/check-native-rules.py --comparison
 python3 Tests/Trocq/check-inductives.py
 python3 Tests/Trocq/check-backend-handoff.py "$make_command" > "$reports/backend-handoff.log" 2>&1 || {
   cat "$reports/backend-handoff.log" >&2
@@ -80,7 +87,7 @@ Check ReloadProbe.witness.
 Check ReloadProbe.reload_probe.
 Fail Check ReloadProbe.pred.
 ROCQ
-dune rocq top Foundation/Equality.v -- -batch -l "$reports/PluginReload.v" > "$reports/plugin-reload.log" 2>&1 || {
+dune rocq top --root . Foundation/Equality.v -- -batch -l "$reports/PluginReload.v" > "$reports/plugin-reload.log" 2>&1 || {
   cat "$reports/plugin-reload.log" >&2
   exit 1
 }

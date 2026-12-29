@@ -1,0 +1,96 @@
+"""Generate independent order and variance tests for the native rule builder."""
+import argparse
+from itertools import product
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+# Represent each direction by the data it contains. No implementation paths
+# or graph traversal are shared with the OCaml weakening code.
+DATA = {"0": set(), "1": {"f"}, "2a": {"f", "in"}, "2b": {"f", "out"},
+        "3": {"f", "in", "out"}, "4": {"f", "in", "out", "section"}}
+CLASSES = list(product(DATA, repeat=2))
+ARROW = dict(zip(DATA, ("0", "1", "2b", "2a", "3", "4"), strict=True))
+FORALL = dict(zip(DATA, ("0", "2a", "4", "2a", "4", "4"), strict=True))
+
+
+def raised_lifts():
+    # The input relation, the two lifted carriers and the result relation
+    # need not live at the same level. Use the same client on each backend.
+    yield "From Trocq Require Import Param_list."
+    for m, n in CLASSES:
+        cls = f"Param{m}{n}"
+        yield (f"Definition lift_{m}{n}@{{i j h l k + | i < j, j < h, h < l, l < k +}} "
+               f"(A B : Type@{{i}}) (r : {cls}.Rel@{{j}} A B) : "
+               f"{cls}.Rel@{{k}} (List.List@{{h}} A) (List.List@{{l}} B) := list_rel{m}{n} A B r.")
+
+
+def matrix():
+    yield "From HoTTM.Infra Require Import TrocqBridge."
+    yield "Section Order. Context {A B : Type}."
+    for m, n in CLASSES:
+        src = f"Param{m}{n}"
+        yield f"Section Source. Context (r : {src}.Rel A B)."
+        yield f"Definition reverse_{m}{n} : Param{n}{m}.Rel B A."
+        yield "Proof. let w := trocq_converse constr:(r) in exact $w. Defined."
+        yield f"Example reversed_{m}{n} a b : Param{n}{m}.R B A reverse_{m}{n} b a = {src}.R A B r a b := refl _."
+        for p, q in CLASSES:
+            dst = f"Param{p}{q}"
+            name = f"weak_{m}{n}_{p}{q}"
+            body = f"ltac2:(let w := trocq_weaken @{dst} constr:(r) in exact $w)"
+            decl = f"Definition {name} : {dst}.Rel A B := {body}."
+            if DATA[p] <= DATA[m] and DATA[q] <= DATA[n]:
+                yield decl
+                yield f"Example {name}_R : {dst}.R A B {name} = {src}.R A B r := refl _."
+            else:
+                yield "Fail " + decl
+        yield "End Source."
+    yield "End Order."
+    for dep, need in (("false", ARROW), ("true", FORALL)):
+        for m, n in CLASSES:
+            cls = f"Param{m}{n}"
+            dom = f"Param{need[n]}{need[m]}"
+            yield "Section Function. Universes i j k. Constraint i < j, j < k."
+            yield "Context {A A' : Type@{i}} (r : Param44.Rel@{i} A A')."
+            if dep == "true":
+                yield "Context (B : A → Type@{j}) (B' : A' → Type@{j})."
+                yield f"Context (s : ∏ a a', {dom}.R A A' r a a' → {cls}.Rel@{{j}} (B a) (B' a'))."
+                target = "(∏ a, B a) (∏ a', B' a')"
+            else:
+                yield f"Context (B B' : Type@{{j}}) (s : {cls}.Rel@{{j}} B B')."
+                target = "(A → B) (A' → B')"
+            name = f"fn_{dep}_{m}{n}"
+            yield f"Definition {name} : {cls}.Rel@{{k}} {target}."
+            yield (f"Proof. let w := trocq_function_rule {dep} @{cls} constr:(r) constr:(B) "
+                   "constr:(B') constr:(s) in exact $w. Defined.")
+            yield "End Function."
+            yield f"Print Assumptions {name}."
+    yield from raised_lifts()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--comparison", action="store_true",
+                        help="use the historical environment's installed Ltac2")
+    args = parser.parse_args()
+    build = Path(os.environ.get("DUNE_BUILD_DIR", "_build-local")).resolve() / "default"
+    prefix = Path(os.environ["TROCQ_PREFIX"]).resolve(strict=True)
+    # Only the explicit Elpi comparison uses the installed Ltac2.
+    boot = [] if args.comparison else ["-boot", "-R", prefix / "Ltac2", "Ltac2"]
+    load = [*boot, "-R", prefix / "Trocq", "Trocq",
+            "-Q", build / "Foundation", "HoTTM.Foundation", "-Q", build / "Infra", "HoTTM.Infra"]
+    with tempfile.TemporaryDirectory(prefix="trocq-native-") as tmp:
+        path = Path(tmp) / "NativeRules.v"
+        path.write_text("\n".join(matrix()) + "\n")
+        result = subprocess.run(["rocq", "c", "-noinit", "-q", *load, path.name],
+                                cwd=tmp, text=True, stdout=subprocess.PIPE, check=True)
+        if result.stdout.count("Closed under the global context") != 18 or result.stdout.count("Axioms:") != 54:
+            raise RuntimeError(result.stdout)
+        subprocess.run(["rocq", "check", "-silent", *load, "-Q", tmp, "", "NativeRules"],
+                       cwd=tmp, check=True)
+    print("Verified 400 weakenings, 896 rejections, 36 converses and 72 function rules.")
+
+
+if __name__ == "__main__":
+    main()

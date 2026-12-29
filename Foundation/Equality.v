@@ -256,6 +256,12 @@ Proof.
   exact (id (B x)).
 Defined.
 
+(* Close the deferred index helpers at the first common point where
+   both equality and transport are available. *)
+Resolve Branch Obligations.
+Derive Branches eq.
+Check Branch Obligations.
+
 Theorem two_one_ne_zero@{i} (p : @eq@{i} Two@{i} Two.one@{i} Two.zero@{i}) : Zero@{Set}.
 Proof.
   exact (@transport@{i} Two@{i} (λ b ↦ match b with

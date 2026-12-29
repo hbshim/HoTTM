@@ -68,10 +68,16 @@
           (find-file file)
           (when native
             (unless (and init (file-readable-p init)) (ert-skip "Build the discovery plugin"))
+            ;; This probe supplies its own complete load path. A surrounding
+            ;; _CoqProject must not replace the arguments on activation.
+            (setq-local coq-use-project-file nil)
             (setq-local coq-prog-args
                         (append (list "-q" "-l" init)
                                 (when (eq native 'foundation)
-                                  (list "-noinit" "-R" (expand-file-name "default" (getenv "DUNE_BUILD_DIR"))
+                                  (list "-boot" "-noinit"
+                                        "-R" (expand-file-name "Ltac2" (getenv "TROCQ_PREFIX")) "Ltac2"
+                                        "-R" (expand-file-name "Trocq" (getenv "TROCQ_PREFIX")) "Trocq"
+                                        "-R" (expand-file-name "default" (getenv "DUNE_BUILD_DIR"))
                                         "HoTTM")))))
           (goto-char (point-max))
           (should-not (hottm-pg-completion-at-point))

@@ -1,0 +1,17 @@
+From HoTTM.Infra Require Import TrocqBridge.
+Require Demo.RuleOwner.
+Goal Two. Fail trocq to One. Abort.
+Import Demo.RuleOwner.
+Definition selected : Two.
+Proof. trocq to One. exact One.pt. Defined.
+Example selected_computes : selected = Two.zero := refl _.
+Definition second := mkParam01 (λ _ : One ↦ Two.one).
+Trocq Use second.
+Trocq RelatedWith second second.
+Goal Two. Fail trocq to One. Abort.
+Definition chosen : Two.
+Proof. trocq to One with second. exact One.pt. Defined.
+Example chosen_computes : chosen = Two.one := refl _.
+Definition original : Two.
+Proof. trocq to One with first. exact One.pt. Defined.
+Example original_computes : original = Two.zero := refl _.

@@ -19,10 +19,16 @@
    (run python3 %{dep:check_examples.py} %{dep:../ProdInductive.md}))))
 
 (rocq.theory
+ (stdlib no)
+ (rocqdep_flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq))
  (name HoTTM.docs.examples)
  (modules Manual ArithmeticGuide TrocqGuide ProdInductiveGuide ProdInductiveClient)
  (theories HoTTM)
- (flags (:standard -noinit)))
+ (flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq -noinit)))
 
 (rule
  (alias runtest)

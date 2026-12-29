@@ -628,7 +628,14 @@ Section ChangeGoal.
   Definition solve_through (b : B) : A.
   Proof. trocq to B with via_B. exact b. Defined.
   Example target_proof (b : B) : solve_through b = back b := refl _.
-  Fail Trocq Use via_B.
+  Goal A. Fail trocq to B. Abort.
+  Section AlsoDefault.
+    Trocq Use via_B.
+    Definition dual_use (b : B) : A.
+    Proof. trocq to B. exact b. Defined.
+    Example dual_computes b : dual_use b = back b := refl _.
+  End AlsoDefault.
+  Goal A. Fail trocq to B. Abort.
   Local Definition default_back := mkParam01 back.
   Trocq Use default_back.
   Trocq Print Translations A.
@@ -639,7 +646,7 @@ End TransferChoices.
 
 Module TransferTools.
 Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A).
-#[only(trocq_poly)] Elpi derive Packet.
+Trocq Derive Packet.
 Check Packet_R.
 Check Packet_rel44.
 Trocq Use Packet_rel44.

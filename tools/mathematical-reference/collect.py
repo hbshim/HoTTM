@@ -50,21 +50,16 @@ def sources():
         if actual != path:
             aliases[str(path)] = str(actual)
             continue
-        if path.parts[:3] == ("vendor", "trocq", "examples") and path.stem in UPSTREAM:
-            index[str(path)] = None
-        elif path.parts[:3] == ("vendor", "trocq", "examples"):
+        if path.parts[:2] == ("vendor", "trocq"):
+            # Historical comparison inputs have a conflicting logical root.
+            # Keep the four original reference pages without loading them.
+            if path.stem in UPSTREAM:
+                index[str(path)] = None
+            continue
+        if path.parts[:3] == ("Tests", "Trocq", "Examples"):
             index[str(path)] = "Trocq_examples." + path.stem
-        elif path.parts[:3] == ("vendor", "trocq", "tests"):
-            index[str(path)] = "Top." + ".".join(path.with_suffix("").parts[3:])
-        elif path.parts[:2] == ("vendor", "trocq"):
-            tail = (
-                path.with_suffix("").parts[3:]
-                if path.parts[2] == "std"
-                else path.with_suffix("").parts[2:]
-            )
-            index[str(path)] = "Trocq." + (
-                path.stem if tail[:2] == ("generic", "inductives") else ".".join(tail)
-            )
+        elif path.parts[:2] == ("Infra", "Transfer"):
+            index[str(path)] = "Trocq." + ".".join(path.with_suffix("").parts[2:])
         elif path.parts[:2] == ("Tests", "HIT"):
             index[str(path)] = "HoTTM.HITTests." + path.stem
         elif path.parts[:2] == ("Tests", "StructureNamespaces"):
@@ -114,58 +109,31 @@ def compile_reader(work):
     )
 
 
-def capture(path, lib, work, build, prefix, cache):
+def capture(path, lib, work, build, prefix, cache, *, native_root=None):
     source = (ROOT / path).read_bytes()
     unit = work / "inspect" / lib / (lib.rsplit(".", 1)[-1] + ".v")
     unit.parent.mkdir(parents=True, exist_ok=True)
-    program = source
-    expected_failure = None
-    if (
-        path == "vendor/trocq/tests/inductives/derive_registered_product.v"
-        and os.environ.get(
-            "TROCQ_BUILD_ROCQ_ELPI_VERSION",
-            os.environ.get("TROCQ_ROCQ_ELPI_VERSION", ""),
-        ).startswith("3.4.")
-    ):
-        # The project tests this exact stock-Elpi failure in check-inductives.py.
-        # All mathematical declarations precede it. Preserve their native offsets.
-        command = b'Elpi derive.param2 "Wrapped".'
-        expected_failure = source.index(command)
-        program = source[:expected_failure] + source[expected_failure:].replace(
-            command, b"Fail " + command, 1
-        ).replace(b"Check Wrapped_R.", b"Fail Check Wrapped_R.", 1)
-    unit.write_bytes(PREFIX + program + SUFFIX)
+    unit.write_bytes(PREFIX + source + SUFFIX)
     out = unit.with_suffix(".outline")
     glob = unit.with_suffix(".glob")
     own = work / "units"
-    args = [
-        "rocq",
-        "c",
-        "-q",
-        *(
-            []
-            if path.startswith("vendor/")
-            and not path.startswith("vendor/trocq/examples/")
-            else ["-noinit"]
-        ),
-        "-bytecode-compiler",
-        "yes",
-        "-Q",
-        build,
-        "HoTTM",
-        "-Q",
-        build / "Tests/HIT",
-        "HoTTM.HITTests",
-        "-Q",
-        build / "Tests/StructureNamespaces",
-        "HoTTMNamespaceTests",
-        "-R",
-        prefix / "Trocq",
-        "Trocq",
-        "-R",
-        prefix / "Trocq/Elpi",
-        "Trocq.Elpi",
-    ]
+    args = ["rocq", "c", "-q", "-bytecode-compiler", "yes"]
+    if native_root is not None:
+        args += ["-boot", "-noinit"]
+        for name in ("Ltac2", "HoTTM", "Trocq", "HoTTMNamespaceTests"):
+            if (native_root / name).is_dir():
+                args += ["-R", native_root / name, name]
+    else:
+        args += [
+            "-boot", "-noinit", "-R", prefix / "Ltac2", "Ltac2",
+            "-R", build, "HoTTM",
+            "-Q", build / "Tests/HIT", "HoTTM.HITTests",
+            "-Q", build / "Tests/StructureNamespaces", "HoTTMNamespaceTests",
+            "-R", prefix / "Trocq", "Trocq",
+        ]
+    if path.startswith(("Infra/Transfer/", "Tests/Trocq/Examples/")):
+        args += ["-require-import", "HoTTM.Foundation.Notations",
+                 "-require-import", "HoTTM.Infra.TrocqPointwise"]
     # Fixtures import their peers. Keep the ordinary, already-built mathematical
     # libraries authoritative while compiling each instrumented source independently.
     for sub, name in (
@@ -199,7 +167,7 @@ def capture(path, lib, work, build, prefix, cache):
         "rows": rows,
         "glob": globtext,
         "sha": hashlib.sha256(source).hexdigest(),
-        "expected_failure": expected_failure,
+        "expected_failure": None,
     }
     cache.parent.mkdir(parents=True, exist_ok=True)
     temp = cache.with_suffix(".tmp")
@@ -221,13 +189,7 @@ def collect(index, cache, jobs):
             path
             for path, file in files.items()
             if not file.exists()
-            or path.startswith(
-                (
-                    "Tests/Trocq/",
-                    "vendor/trocq/tests/inductives/",
-                    "vendor/trocq/examples/",
-                )
-            )
+            or path.startswith("Tests/Trocq/")
         ]
         # Retry dependent fixtures when their peer libraries have become available.
         # Dependencies of an unfinished batch can be anywhere in the source order.
@@ -267,7 +229,8 @@ def inventory(index, jobs):
                 "*.v",
                 "*.ml",
                 "*.mlg",
-                "*.elpi",
+                "*.v.in",
+                "tools/native-*.py",
                 "*dune*",
                 "flake.*",
                 "*Makefile*",

@@ -6,6 +6,31 @@ open Declarations
 module L = Univ.Level
 
 let qualid = Libnames.qualid_of_string
+(* Compare the two components themselves. Counting universe variables in
+   the surrounding definition would miss a repeated instance of the head. *)
+let distinct_instances name expected =
+  let env = Global.env () in
+  let fail () = CErrors.user_err (Pp.str "Expected two distinct universe instances of the requested head.") in
+  let expected = Nametab.locate expected in
+  let instance t =
+    let h, _ = Constr.decompose_app t in
+    match Constr.kind h with
+    | Constr.Const _ | Constr.Construct _ ->
+      let g, u = Constr.destRef h in
+      if Environ.QGlobRef.equal env g expected then u else fail ()
+    | _ -> fail () in
+  let rec inspect body = match Constr.kind body with
+    | Constr.Lambda (_,_,b) -> inspect b
+    | Constr.App (_, [|_;_;a;b|]) ->
+      if UVars.Instance.equal (instance a) (instance b) then fail ()
+    | _ -> fail () in
+  match Nametab.locate name with
+  | Names.GlobRef.ConstRef c ->
+    begin match (Environ.lookup_constant c env).const_body with
+    | Def t -> inspect t
+    | _ -> fail ()
+    end
+  | _ -> fail ()
 let level l = match L.var_index l, L.name l with
   | Some i, _ -> "v" ^ string_of_int i
   | _, Some g ->
@@ -73,6 +98,8 @@ let report () =
     try while true do inspect out edges env (input_line input) done with End_of_file -> ())
 }
 
+{ open Stdarg }
 VERNAC COMMAND EXTEND InspectUniverseContexts CLASSIFIED AS QUERY
 | [ "Inspect" "Universe" "Contexts" ] -> { report () }
+| [ "Inspect" "Distinct" "Instances" global(d) global(h) ] -> { distinct_instances d h }
 END

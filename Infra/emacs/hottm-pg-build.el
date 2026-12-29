@@ -12,6 +12,8 @@
 (defvar proof-assert-command-hook)
 (defvar proof-follow-mode)
 (defvar coq-prog-name)
+(defvar coq-prog-args)
+(defvar coq-load-path)
 (defvar proof-script-buffer)
 (defvar proof-shell-buffer)
 (defvar proof-shell-busy)
@@ -80,42 +82,222 @@
         (run-hooks 'hottm-pg-environment-hook))
       (setq hottm-pg--flake-version version))))
 
-(defun hottm-pg--prepare-dependencies ()
-  (hottm-pg--check-environment)
-  (let ((default-directory hottm-pg--guarded-root)
-        (file (file-truename buffer-file-name))
-        (log (get-buffer-create "*HoTTM dependencies*")))
-    (with-current-buffer log
-      (let ((inhibit-read-only t)) (erase-buffer)))
-    (unless (zerop (process-file "make" nil log nil "--no-print-directory" "-s" "-j8"
-                                 "rocq-deps" (concat "HOTTM_FILE=" file)))
-      (display-buffer log)
-      (user-error "HoTTM dependency build failed. See %s" (buffer-name log)))
-    (with-current-buffer log
-      (goto-char (point-max))
-      (unless (re-search-backward "^HOTTM_SESSION " nil t)
-        (user-error "Missing HoTTM dependency record in %s" (buffer-name log)))
-      (goto-char (match-end 0))
+(defvar hottm-pg--status-serial 0)
+
+(defun hottm-pg--status-context ()
+  ;; A pipe inherits its environment once. Replacing Python or this script
+  ;; (even with the same mtime) must retire that pipe as well.
+  (let ((python (or (executable-find "python3") (user-error "Missing Python 3"))))
+    (list (file-truename default-directory)
+          python (file-truename python) (hottm-pg--disk-version (file-truename python))
+          (hottm-pg--disk-version "tools/live-build.py")
+          (copy-sequence exec-path) (copy-sequence process-environment))))
+
+(defun hottm-pg--fresh-session-p (snapshot &optional prepare-on-busy)
+  "Compare fresh stamps under the build lock. Never cache a positive answer."
+  (let* ((default-directory hottm-pg--guarded-root)
+         (name (concat "HoTTM status " default-directory))
+         (context (hottm-pg--status-context))
+         (proc (get-process name))
+         (id (number-to-string (cl-incf hottm-pg--status-serial)))
+         (deadline (+ (float-time) 3))
+         reply)
+    (when (and proc (not (process-get proc 'context)))
+      (user-error "HoTTM status process name is already in use"))
+    (when (and proc (process-get proc 'checking))
+      (user-error "Another dependency check is in progress"))
+    (unless (and (process-live-p proc) (equal context (process-get proc 'context)))
+      (when proc (delete-process proc))
+      (setq proc (make-process
+                  :name name :command (list (nth 1 context) "-B" "-u" "tools/live-build.py"
+                                            "--editor-server")
+                  :connection-type 'pipe :coding 'utf-8-unix :noquery t
+                  :sentinel #'ignore
+                  :filter (lambda (p chunk)
+                            (process-put p 'reply (concat (process-get p 'reply) chunk)))))
+      (process-put proc 'context context))
+    (process-put proc 'checking t)
+    (unwind-protect
+        (progn
+          (when (process-get proc 'reply) (user-error "Unsolicited HoTTM status"))
+          (process-send-string proc (concat id "\n"))
+          (while (and (process-live-p proc) (< (float-time) deadline)
+                      (not (string-search "\n" (or (process-get proc 'reply) ""))))
+            (accept-process-output proc 0.05))
+          (let ((line (process-get proc 'reply)))
+            (unless (and (process-live-p proc) line
+                         (equal context (hottm-pg--status-context))
+                         (string-match-p
+                          (concat "\\`" id " \\(?:busy\\|[0-9a-f]\\{64\\} [0-9a-f]\\{64\\}\\)\n\\'") line))
+              (user-error "Missing, stale or invalid HoTTM status. Repeat the command"))
+            (setq reply line)
+            (process-put proc 'reply nil)))
+      (process-put proc 'checking nil)
+      ;; Drop partial reads on timeout, C-g or protocol errors. No retry here.
+      (unless reply (delete-process proc)))
+    (when (and (not prepare-on-busy) (equal reply (concat id " busy\n")))
+      (user-error "HoTTM build in progress. Repeat at the next idle boundary"))
+    (equal reply (concat id " " (gethash "sources" snapshot) " "
+                         (gethash "products" snapshot) "\n"))))
+
+(defvar proof-prepare-command-function)
+(defvar proof-cancel-preparation)
+(defvar proof-action-list)
+(defvar hottm-pg--submission nil
+  "Script and optional build record while resuming an interactive command.")
+
+(defun hottm-pg--build-command ()
+  (unless (file-regular-p buffer-file-name)
+    (user-error "Save the script before starting its Dune toplevel"))
+  (list "make" "--no-print-directory" "-s" "-j8" "rocq-deps"
+        (concat "HOTTM_FILE=" (file-truename buffer-file-name))))
+
+(defun hottm-pg--build-record (log)
+  (with-current-buffer log
+    (goto-char (point-max))
+    (unless (re-search-backward "^HOTTM_SESSION " nil t)
+      (user-error "Missing HoTTM dependency record in %s" (buffer-name log)))
+    (let ((start (match-end 0)))
+      (when (re-search-backward "^HOTTM_SESSION " nil t)
+        (user-error "Ambiguous dependency record in %s" (buffer-name log)))
+      (goto-char start)
       (json-parse-buffer))))
 
+(defun hottm-pg--prepare-dependencies ()
+  "Use the interactive result or prepare for a synchronous PG caller."
+  (hottm-pg--check-environment)
+  (let* ((default-directory hottm-pg--guarded-root)
+         (session
+          (if hottm-pg--submission
+              (or (and (eq (car hottm-pg--submission) (current-buffer))
+                       (cdr hottm-pg--submission))
+                  (user-error "HoTTM changed before submission. Repeat the command"))
+            (let ((log (get-buffer-create "*HoTTM dependencies*")))
+              (with-current-buffer log (let ((inhibit-read-only t)) (erase-buffer)))
+              (unless (zerop (apply #'process-file "make" nil log nil
+                                    (cdr (hottm-pg--build-command))))
+                (display-buffer log)
+                (user-error "HoTTM dependency build failed. See %s" (buffer-name log)))
+              (hottm-pg--build-record log)))))
+    (unless (hottm-pg--fresh-session-p session)
+      (user-error "Dependencies changed during preparation. Repeat the command"))
+    session))
+
+(defun hottm-pg--request-state ()
+  "Capture the script, command boundary, shell, launch inputs and disk revision."
+  (let* ((default-directory hottm-pg--guarded-root)
+         (proc (and (proof-shell-live-buffer) (get-buffer-process proof-shell-buffer))))
+    (list buffer-file-name (file-truename buffer-file-name)
+          (hottm-pg--disk-version buffer-file-name) (buffer-chars-modified-tick)
+          (point-min) (point-max) (proof-unprocessed-begin)
+          proof-script-buffer proc (and proc (process-get proc 'hottm-build))
+          (hottm-pg--status-context) (hottm-pg--flake-version)
+          coq-prog-name (copy-tree coq-prog-args) (copy-tree coq-load-path))))
+
+(defun hottm-pg--finish-preparation (build script window state cancel resume)
+  "Resume one request only if it still owns the unchanged script and session."
+  (let ((log (process-buffer build)))
+    (unless (and (buffer-live-p script) (buffer-live-p log))
+      (user-error "Preparation buffer closed. No command submitted"))
+    (unless (and (eq (process-status build) 'exit) (zerop (process-exit-status build)))
+      (user-error "Dependency build failed. See %s" (buffer-name log)))
+    (with-current-buffer script
+      (let* ((record (hottm-pg--build-record log))
+             (hottm-pg--submission (cons script record)))
+        ;; Waiting for the status reply may run timers and other sentinels.
+        (unless (and (equal state (hottm-pg--request-state))
+                     (hottm-pg--fresh-session-p record)
+                     (eq proof-cancel-preparation cancel)
+                     (eq window (selected-window))
+                     (eq script (window-buffer window))
+                     (not proof-shell-busy) (not proof-action-list)
+                     (equal state (hottm-pg--request-state)))
+          (user-error "Preparation cancelled or stale. No command submitted"))
+        (setq proof-cancel-preparation nil)
+        (funcall resume)))
+    (kill-buffer log)))
+
+(defun hottm-pg--prepare-command (resume)
+  "Prepare a cold or changed HoTTM script before activating or queuing it.
+RESUME captures the requested position and omit-proofs choice in PG."
+  (when proof-cancel-preparation
+    (user-error "Preparation pending. Use C-c C-c to cancel first"))
+  (hottm-pg--check-environment)
+  (let* ((script (current-buffer))
+         (state (hottm-pg--request-state))
+         (proc (and (eq script proof-script-buffer) (proof-shell-live-buffer)
+                    (get-buffer-process proof-shell-buffer)))
+         (old (and proc (process-get proc 'hottm-build)))
+         (fresh (and old (hottm-pg--fresh-session-p old t))))
+    (unless (equal state (hottm-pg--request-state))
+      (user-error "Script or session changed during lookup. Repeat the command"))
+    (if fresh
+        (let ((hottm-pg--submission (cons script nil))) (funcall resume))
+      (hottm-pg--start-preparation script state resume))))
+
+(defun hottm-pg--start-preparation (script state resume)
+  "Run Make outside the command loop and let C-c C-c detach this request."
+  (when (or proof-shell-busy proof-action-list)
+    (user-error "Wait for Rocq before preparing changed dependencies"))
+  (let* ((default-directory hottm-pg--guarded-root)
+         (command (hottm-pg--build-command))
+         (log (generate-new-buffer "*HoTTM preparation*"))
+         (started (float-time))
+         (window (selected-window))
+         (cancel (lambda ()
+                   ;; A child may own the build lock. Detach the request
+                   ;; and let Make finish safely, never submit its result.
+                   (setq proof-cancel-preparation nil)
+                   (message "Submission cancelled. Build continues in %s" (buffer-name log)))))
+    (make-process
+     :name "HoTTM dependencies" :buffer log :command command
+     :connection-type 'pipe :noquery t :coding 'utf-8-unix
+     :filter
+     (lambda (build chunk)
+       (when (buffer-live-p log)
+         (internal-default-process-filter build chunk)
+         (when (and (eq proof-cancel-preparation cancel)
+                    (string-match "^\\(Waiting for the HoTTM build lock\\|Build lock acquired\\|Preparing Dune\\|Building Trocq\\)[^\n]*" chunk))
+           (message "%s  C-c C-c cancels submission" (match-string 0 chunk)))))
+     :sentinel
+     (lambda (build _event)
+       (when (and (memq (process-status build) '(exit signal))
+                  (eq proof-cancel-preparation cancel))
+         (unwind-protect
+             (condition-case problem
+                 (progn
+                   (message "HoTTM preparation finished in %.2fs" (- (float-time) started))
+                   (hottm-pg--finish-preparation build script window state cancel resume))
+               (error (message "HoTTM: %s" (error-message-string problem))))
+           (when (eq proof-cancel-preparation cancel)
+             (setq proof-cancel-preparation nil))))))
+    (setq proof-cancel-preparation cancel)
+    (message "Preparing HoTTM in %s. C-c C-c cancels submission" (buffer-name log))))
+
 (defun hottm-pg--launch-dependencies ()
+  (when proof-cancel-preparation
+    (user-error "HoTTM is preparing a command. Use C-c C-c to cancel"))
   ;; A restart immediately following recovery already has this guarded result.
   (unless (file-exists-p buffer-file-name)
     (user-error "Save this new HoTTM script before starting its Dune toplevel"))
-  (unless (and hottm-pg--recovering hottm-pg--prepared-session)
+  (if (and hottm-pg--recovering hottm-pg--prepared-session)
+      (unless (hottm-pg--fresh-session-p hottm-pg--prepared-session)
+        (user-error "Dependencies changed before restart. Repeat the command"))
     (setq hottm-pg--prepared-session (hottm-pg--prepare-dependencies))))
 
 (defun hottm-pg--session-changes (old new)
   "Return a reason to restart the current prover, or nil."
   (cond
    ((not old) "previous session has no build record")
+   ;; An existing session from the previous backend cannot unload its ML
+   ;; modules. Native plugins and both rebuilt theories have ordinary entries.
+   ((and (gethash "elpi" old) (not (gethash "elpi" new))) "previous transfer backend")
    ((not (equal (gethash "context" old) (gethash "context" new))) "toolchain or build directory")
    ((not (equal (gethash "flags" old) (gethash "flags" new))) "Dune toplevel arguments")
    (t
     (let ((libraries (gethash "libraries" new))
           (plugins (gethash "plugins" new))
           (changed (make-hash-table :test #'equal))
-          (elpi (not (equal (gethash "elpi" old) (gethash "elpi" new))))
           packages)
       (maphash (lambda (file hash)
                  (unless (equal hash (gethash file libraries))
@@ -124,12 +306,11 @@
       (maphash (lambda (package hash)
                  (unless (equal hash (gethash package plugins)) (push package packages)))
                (gethash "plugins" old))
-      (when (or packages elpi (> (hash-table-count changed) 0))
+      (when (or packages (> (hash-table-count changed) 0))
         (let ((session (hottm-pg--session)))
-          (or (and (or packages elpi)
+          (or (and packages
                    (let ((loaded (split-string (hottm-pg--query session "Print ML Modules"))))
-                     (or (cl-intersection loaded packages :test #'equal)
-                         (and elpi (cl-find-if (lambda (s) (string-match-p "elpi" s)) loaded)))))
+                     (cl-intersection loaded packages :test #'equal)))
               (and (> (hash-table-count changed) 0)
                    (cl-some
                     (lambda (lib)
@@ -142,18 +323,6 @@
                                 (and (not (equal before (gethash file libraries))) lib))
                             lib))))
                     (split-string (hottm-pg--query session "Print Libraries")))))))))))
-
-(defun hottm-pg--fresh-session-p (snapshot)
-  (let ((default-directory hottm-pg--guarded-root)
-        (output (generate-new-buffer " *HoTTM status*")))
-    (unwind-protect
-        (let ((status (process-file "python3" nil (list output t) nil
-                                    "tools/live-build.py" "--editor-status")))
-          (with-current-buffer output
-            (unless (zerop status) (user-error "%s" (string-trim (buffer-string))))
-            (equal (split-string (buffer-string))
-                   (list (gethash "sources" snapshot) (gethash "products" snapshot)))))
-      (kill-buffer output))))
 
 (defun hottm-pg--incoming-source ()
   "Return changed disk text. Refuse an unreviewed merge before touching PG."
@@ -239,6 +408,8 @@
 
 (defun hottm-pg--synchronize (&optional before-assert)
   "Check the visited source and the active prover at a PG command boundary."
+  (when proof-cancel-preparation
+    (user-error "HoTTM is preparing a command. Use C-c C-c to cancel"))
   (unless hottm-pg--recovering
     (save-restriction
       (widen)
@@ -270,6 +441,8 @@
                                 (hottm-pg-restart-and-replay t))
                         ((> target (proof-unprocessed-begin)) (proof-assert-until-point)))
                   (proof-shell-wait)))
+              (unless (hottm-pg--fresh-session-p next)
+                (user-error "Dependencies changed during replay. Stop at the checked boundary"))
               (process-put (get-buffer-process proof-shell-buffer) 'hottm-build next)
               (unless (= target (proof-unprocessed-begin))
                 (user-error "Replay stopped at %d. See the Proof General response" (proof-unprocessed-begin))))
@@ -315,6 +488,7 @@
   (add-hook 'hottm-pg-before-compile-hook #'hottm-pg--synchronize nil t)
   (add-hook 'hottm-pg-before-compile-hook #'hottm-pg--check-environment nil t)
   (when (equal coq-prog-name hottm-pg--dune-top)
+    (setq-local proof-prepare-command-function #'hottm-pg--prepare-command)
     (add-hook 'proof-shell-before-process-hook #'hottm-pg--launch-dependencies -50 t)
     (add-hook 'proof-assert-command-hook #'hottm-pg--guard-assert -90 t))
   (setq-local hottm-pg-compilation-finish-function

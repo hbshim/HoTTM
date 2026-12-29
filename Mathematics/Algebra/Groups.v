@@ -117,3 +117,5 @@ Proof. intros a h. refine '(PropTrunc_rec (HProp.witness (Subgroup.member H a)) 
 Defined.
 Definition power_word {G : Group} (x : G) (n : ℕ) : GeneratedBy x (group_power G x n) :=
   Nat.Nat_rect (λ n ↦ GeneratedBy x (group_power G x n)) identity_word (λ k h ↦ product_word generator_word h) n.
+
+Derive Branches GeneratedBy.

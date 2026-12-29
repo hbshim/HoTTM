@@ -2,6 +2,20 @@
     and computational transport. *)
 From HoTTM Require Import Foundation.
 
+(* Test-only relation for the two foreign-equality controls in
+   SyntheticRewrite.v. Register it only inside this separate client. This
+   lets Rocq's own rewrite and reflexivity tactics run under -boot. *)
+Fail Require Corelib.Init.Logic.
+Module Other.
+  Inductive equality (A : Type) (x : A) : A → Prop :=
+  | equal : equality A x x.
+  Arguments equality {A} x _.
+  Register equality as core.eq.type.
+  Register equal as core.eq.refl.
+  Register equality_ind as core.eq.ind.
+  Register equality_rect as core.eq.rect.
+End Other.
+
 Section Ordinary.
   Context {A : Type} (P : A → Type) (a b c : A) (p : a = b) (q : b = c).
   Definition forward_hyp (v : P a) : P b.
@@ -43,7 +57,7 @@ Section Clauses.
   Proof. rewrite p in h, k. exact (h,k). Defined.
   Example repeat (k : ∏ x, f x = x) : f (f a) = a.
   Proof. rewrite !k. exact (refl _). Defined.
-  Example foreign_relation (P : A → Type) (p : Corelib.Init.Logic.eq a b) (h : P a) : P b.
+  Example foreign_relation (P : A → Type) (p : Other.equality a b) (h : P a) : P b.
   Proof. rewrite <- p. exact h. Defined.
 End Clauses.
 
@@ -114,7 +128,7 @@ Section RaisedComputationalRewrite.
 End RaisedComputationalRewrite.
 
 Module NativeReflexivity.
-  Example native_reflexivity (A : Type) (a : A) : @Corelib.Init.Logic.eq A a a.
+  Example native_reflexivity (A : Type) (a : A) : @Other.equality A a a.
   Proof. Fail refl. Fail refl a. reflexivity. Qed.
 End NativeReflexivity.
 

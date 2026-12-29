@@ -7,6 +7,8 @@ Inria & MERCE and the holders named in the individual files. The upstream
 revision is `6535cc65386464058f1848a8302971f93dfeb5c8`. The original license,
 attribution and file headers accompany the source. [Upstream revision](https://github.com/rocq-community/trocq/commit/6535cc65386464058f1848a8302971f93dfeb5c8) · [LICENSE](LICENSE) · [AUTHORS](AUTHORS)
 
+The adaptation of 29 December 2026 re-exports `Relnm` from `generic/Trocq.v`. This keeps the public derivation interface available when the HoTTM bridge selects a backend through its main import.
+
 The parent Git history contains the upstream subtree import at `d73777e`
 and the subsequent import of the complete edited function-extensionality
 checkout at `fe13a98`. The working two-equality integration is preserved at

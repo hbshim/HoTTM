@@ -1,8 +1,13 @@
 (include_subdirs no)
 
 (rocq.theory
+ (stdlib no)
  (name HoTTMNamespaceTests)
  (plugins HoTTM.predicates)
  (theories HoTTM)
- (rocqdep_flags (:standard -exclude-dir StructureNamespaces))
- (flags (:standard -exclude-dir StructureNamespaces -noinit)))
+ (rocqdep_flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq -exclude-dir StructureNamespaces))
+ (flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq -exclude-dir StructureNamespaces -noinit)))

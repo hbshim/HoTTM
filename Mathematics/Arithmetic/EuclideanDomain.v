@@ -191,7 +191,7 @@ Module FormalDivision.
   Local Monomorphic Definition result_graph u a (p : reverse u a) v b (q : reverse v b) :
     Param01.Rel (result u v) (signed_result a b) := mkParam01 (send u a p v b q).
   Trocq Use reverse reverse_zero empty_graph result_graph.
-
+  Trocq Weakenings reverse empty_graph result_graph.
   (** Trocq supplies both normal forms and pulls the nonzero hypothesis
       back through the graph. Neither output projection inspects the proof. *)
   Monomorphic Definition division : ∏ u v : Integer, (v = old_zero → Zero) → result u v.

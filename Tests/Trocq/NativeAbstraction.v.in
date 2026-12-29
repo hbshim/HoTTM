@@ -1,0 +1,48 @@
+(** The relation is arbitrary. Neither a map nor an equality of the carriers
+    is available. The operation taking a function specifies its action. *)
+From HoTTM.Infra Require Import TrocqBridge.
+Section Abstraction.
+  Context (A B : Type) (R : A → B → Type).
+  Context (P : (A → A) → Type) (Q : (B → B) → Type).
+  Context (move : ∏ f g, (∏ a b, R a b → R (f a) (g b)) → Q g → P f).
+  Local Definition op_rule (f : A → A) (g : B → B)
+    (s : ∏ a b, R a b → R (f a) (g b)) := mkParam01 (move f g s).
+  Trocq Use op_rule.
+  Definition use_identity (h : Q (λ x ↦ x)) : P (λ x ↦ x).
+  Proof. trocq to (Q (λ x ↦ x)). exact h. Defined.
+  Example use_identity_computes (h : Q (λ x ↦ x)) :
+    use_identity h = move (λ x ↦ x) (λ x ↦ x) (λ _ _ r ↦ r) h := refl _.
+
+  Context (S : (A → A → A) → Type) (T : (B → B → B) → Type).
+  Context (act : ∏ f g, (∏ a b, R a b → ∏ x y, R x y → R (f a x) (g b y)) → T g → S f).
+  Local Definition binary_rule (f : A → A → A) (g : B → B → B)
+    (s : ∏ a b, R a b → ∏ x y, R x y → R (f a x) (g b y)) := mkParam01 (act f g s).
+  Trocq Use binary_rule.
+  Definition use_first (h : T (λ a _ ↦ a)) : S (λ a _ ↦ a).
+  Proof.
+    Fail trocq to (T (λ _ b ↦ b)).
+    trocq to (T (λ a _ ↦ a)). exact h.
+  Defined.
+  Example use_first_computes (h : T (λ a _ ↦ a)) :
+    use_first h = act (λ a _ ↦ a) (λ a _ ↦ a) (λ _ _ r _ _ _ ↦ r) h := refl _.
+End Abstraction.
+
+Section Directed.
+  Context (A B C : Type) (ab : A → B) (ac : A → C).
+  Local Definition stay_B := mkParam01 (id B).
+  Local Definition graph_B := Fun.toParam ab.
+  Local Definition graph_C := Fun.toParam ac.
+  Trocq Use graph_B graph_C stay_B.
+  Definition along_B (f : B → B) : A → B.
+  Proof. Fail trocq. trocq to (B → B). exact f. Defined.
+  Example along_B_computes (f : B → B) : along_B f = (λ a ↦ f (ab a)) := refl _.
+  Context (F : A → Type) (G : B → Type) (H : B → Type)
+    (left : ∏ a b, ab a = b → G b → F a) (right : ∏ a b, ab a = b → H b → F a).
+  Local Definition left_rule a b p := mkParam01 (left a b p).
+  Local Definition right_rule a b p := mkParam01 (right a b p).
+  Trocq Use left_rule right_rule.
+  Definition along_G (g : ∏ b, G b) : ∏ a, F a.
+  Proof. Fail trocq. trocq to (∏ b, G b). exact g. Defined.
+  Example along_G_computes (g : ∏ b, G b) :
+    along_G g = (λ a ↦ left a (ab a) (refl _) (g (ab a))) := refl _.
+End Directed.

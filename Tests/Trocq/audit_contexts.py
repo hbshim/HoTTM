@@ -19,7 +19,8 @@ HOTTM_LOAD_PATH = [
 OLD_CEILING = "Corelib.Init.Logic.Logic_lemmas.equality.u0"
 
 
-def audit_contexts(work, library, names, *, above=(), sources=None, stock_template=None, imports=""):
+def audit_contexts(work, library, names, *, above=(), sources=None, stock_template=None, imports="",
+                   native_root=None, interop=None, instances=()):
     sources = sources or {}
     if not isinstance(above, dict):
         above = {name: {OLD_CEILING} for name in above}
@@ -37,33 +38,55 @@ def audit_contexts(work, library, names, *, above=(), sources=None, stock_templa
     # Separate controls exercise an upper bound present only in a constraint,
     # a fixed sort appearing only in a transparent body, and the ceiling's origin.
     inspector = work / "InspectContexts.v"
-    inspector.write_text(f"""From Trocq Require Import Trocq Relnm.
+    flags = HOTTM_LOAD_PATH
+    output = REPORTS
+    control = "Corelib.Init.Logic.eq_sym"
+    ceiling = OLD_CEILING
+    preamble = ""
+    if native_root is not None:
+        flags = ["-boot", "-noinit"]
+        for root in ("Ltac2", "HoTTM", "Trocq", "Demo"):
+            flags += ["-R", str(native_root / root), root]
+        output = native_root
+        control = "rigid_probe"
+        ceiling = "InspectContexts.audit_limit"
+        preamble = "Fail Require Corelib.Init.Logic.\n"
+        if interop is not None:
+            # The optional stock test has its own output and load paths.
+            # Never add Corelib to any of the independence checks.
+            corelib, output = interop
+            flags += ["-R", str(corelib), "Corelib", "-Q", str(output), ""]
+            preamble = "Require Corelib.Init.Datatypes Corelib.Init.Logic.\n"
+    pairs = "\n".join(f"Inspect Distinct Instances {d} {h}." for d, h in instances)
+    inspector.write_text(f"""{preamble}From Trocq Require Import Trocq Relnm.
 {imports}
 Require Import {library}.
 Monomorphic Universe audit_limit.
+Monomorphic Definition rigid_probe (X : Type@{{audit_limit}}) := X.
 Polymorphic Definition upper_probe@{{i | i < audit_limit}} (A : Type@{{i}}) := A.
 Polymorphic Definition body_probe@{{i | audit_limit < i}} : Type@{{i}} := Type@{{audit_limit}}.
 Declare ML Module "univ-audit.plugin".
 Inspect Universe Contexts.
+{pairs}
 """)
-    report = REPORTS / f"{library}-contexts.tsv"
+    report = output / f"{library}-contexts.tsv"
     manifest = work / "context-names"
     names = list(dict.fromkeys(names))
-    controls = ["upper_probe", "body_probe", "Corelib.Init.Logic.eq_sym"]
+    controls = ["upper_probe", "body_probe", control]
     if stock_template:
         controls.append(stock_template + "_R")
     manifest.write_text("\n".join([*names, *sources, *controls]) + "\n")
     edges = work / "edges.tsv"
     env = dict(os.environ, OCAMLPATH=os.pathsep.join([str(work), os.getenv("OCAMLPATH", "")]),
                HOTTM_AUDIT_REPORT=str(report), HOTTM_AUDIT_NAMES=str(manifest), HOTTM_AUDIT_EDGES=str(edges))
-    subprocess.run(["rocq", "compile", "-q", *HOTTM_LOAD_PATH, inspector.name],
+    subprocess.run(["rocq", "compile", "-q", *flags, inspector.name],
                    cwd=work, env=env, check=True)
-    with edges.open("rb") as src, gzip.open(REPORTS / f"{library}-constraints.tsv.gz", "wb") as dst:
+    with edges.open("rb") as src, gzip.open(output / f"{library}-constraints.tsv.gz", "wb") as dst:
         shutil.copyfileobj(src, dst)
     with report.open() as f:
         rows = {r["name"]: r for r in csv.DictReader(f, delimiter="\t")}
     limit = "InspectContexts.audit_limit"
-    if (rows["Corelib.Init.Logic.eq_sym"]["type-globals"] != OLD_CEILING
+    if (rows[control]["type-globals"] != ceiling
             or rows["upper_probe"]["fixed-constraints"] != f"v0<{limit}"
             or rows["upper_probe"]["type-globals"]
             or rows["body_probe"]["body-globals"] != limit):

@@ -165,6 +165,8 @@ Module Integer.
     - exact (difference_self m).
     - exact (difference_self m).
   Defined.
+  Derive Branches Nonzero.
+  Derive Branches Integer.
 End Integer.
 
 Export (notations, coercions) Integer.

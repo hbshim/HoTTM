@@ -30,7 +30,7 @@
 (declare-function proof-queue-or-locked-end "proof-script" ())
 (declare-function hottm-pg--session "hottm-pg" ())
 (declare-function hottm-pg--query "hottm-pg" (session command &optional optional))
-(declare-function hottm-pg--eldoc-input "hottm-pg" ())
+(defvar hottm-pg--observer-failure)
 (declare-function hottm-pg--project-root "hottm-pg" (file))
 (declare-function hottm-pg--read-registry "hottm-pg" (file visit))
 (declare-function hottm-pg--id-char-p "hottm-pg" (ch &optional initial))
@@ -78,9 +78,6 @@ PG itself sets `proof-marker' at point immediately before sending."
                        (not (string-match-p "\\.[ \t]+[^ \t]" input)))
                   (point-marker) 'unknown))))))
 
-(with-eval-after-load 'scomint
-  (advice-add 'scomint-send-input :before #'hottm-pg--observe-input))
-
 (defun hottm-pg--state ()
   "Identify the current script, process, accepted extent and command generation."
   (unless (and (derived-mode-p 'coq-mode) (eq (current-buffer) (bound-and-true-p proof-script-buffer)))
@@ -89,7 +86,8 @@ PG itself sets `proof-marker' at point immediately before sending."
     (user-error "Proof General has queued commands"))
   (let ((session (hottm-pg--session)))
     (with-current-buffer proof-shell-buffer
-      (add-hook 'proof-shell-insert-hook #'hottm-pg--eldoc-input nil t)
+      (when hottm-pg--observer-failure
+        (user-error "Discovery disabled for this Rocq session. Restart to retry"))
       (let ((end (process-mark (nth 1 session))))
         (unless (= end (point-max)) (user-error "Unsent input in the Rocq shell"))
         (when hottm-pg--direct-input

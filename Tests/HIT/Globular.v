@@ -47,5 +47,5 @@ Fail Higher Inductive Skew :=
   z : Skew; p0 : z = z; p1 : z = z; u0 : p0 = p1; v0 : p1 = p0; t0 : u0 = v0.
 Fail Higher Inductive Mixed :=
   z : Mixed; | edge : z = z | face : edge = edge.
-Fail Higher Inductive WordBoundary :=
+Higher Inductive WordBoundary :=
   z : WordBoundary; e : z = z; f : (e · e)%_eq = e; top : f = f.

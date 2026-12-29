@@ -1,3 +1,4 @@
+Monomorphic Universe CompanionTransfer_lower_bound.
 From Trocq Require Import Trocq.
 From HoTTM.Foundation Require Import Equivalence.
 From HoTTM.Infra Require Import TrocqBridge.
@@ -182,7 +183,7 @@ End Lifecycle.
 
 Section High.
   Universe i j.
-  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, i < j.
+  Constraint CompanionTransfer_lower_bound < i, i < j.
   Univalence Definition high_named (A : Type@{i}) (B : Type@{j}) (e : A ≃ B) :
     @Equality.eq Type@{j} A B.
   Proof. ua. exact e. Defined.
@@ -210,17 +211,17 @@ Section Instances.
     instance_pair x = (Equiv.map (choose Type@{i}) x, Equiv.map (choose Type@{j}) x) := refl _.
 End Instances.
 
-Elpi audit_paths "automatic_split" "equiv_to_param" "DeMorgan.split_refutation_equiv" "map".
-Elpi audit_paths "automatic_encode" "equiv_to_param" "LowBit.representation_equiv" "map".
-Elpi audit_paths "inverse_decode" "equiv_to_param" "Param44_sym" "LowBit.representation_equiv".
-Elpi audit_paths "argument_conversion" "equiv_to_param" "Param10_arrow".
-Elpi audit_paths "left_goal" "comap" "First.named_equiv".
-Elpi audit_paths "inverse_goal" "comap" "Param44_sym" "First.named_equiv".
-Elpi audit_paths "qualified_map" "Second.named_equiv".
-Elpi audit_paths "Lifecycle.plain_transfer" "id_to_param".
-Elpi audit_paths "Lifecycle.unregistered_transfer" "id_to_param".
-Elpi audit_paths "instance_pair" "equiv_to_param" "choose_at_equiv".
-Elpi audit_paths "equiv_to_param_inverse_graph" "path_relation_inverse" "equiv_to_param_graph".
+Trocq Audit automatic_split equiv_to_param DeMorgan.split_refutation_equiv map.
+Trocq Audit automatic_encode equiv_to_param LowBit.representation_equiv map.
+Trocq Audit inverse_decode equiv_to_param Param44_sym LowBit.representation_equiv.
+Trocq Audit argument_conversion equiv_to_param Param10_arrow.
+Trocq Audit left_goal comap First.named_equiv.
+Trocq Audit inverse_goal comap Param44_sym First.named_equiv.
+Trocq Audit qualified_map Second.named_equiv.
+Trocq Audit Lifecycle.plain_transfer id_to_param.
+Trocq Audit Lifecycle.unregistered_transfer id_to_param.
+Trocq Audit instance_pair equiv_to_param choose_at_equiv.
+Trocq Audit equiv_to_param_inverse_graph path_relation_inverse equiv_to_param_graph.
 
 Section FunctionExtensionality.
   Context {A : Type} {B : A → Type} (f g : ∏ x, B x).
@@ -249,5 +250,5 @@ Section FunctionExtensionality.
     evaluate_path p = happly p := refl _.
 End FunctionExtensionality.
 
-Elpi audit_paths "extend_pt_eq" "HoTTM.Foundation.Equivalence.funext_equiv" "equiv_to_param".
-Elpi audit_paths "evaluate_path" "HoTTM.Foundation.Equivalence.funext_equiv" "Param44_sym".
+Trocq Audit extend_pt_eq HoTTM.Foundation.Equivalence.funext_equiv equiv_to_param.
+Trocq Audit evaluate_path HoTTM.Foundation.Equivalence.funext_equiv Param44_sym.

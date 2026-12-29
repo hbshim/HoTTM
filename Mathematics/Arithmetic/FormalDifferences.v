@@ -338,3 +338,5 @@ Definition one_mul x := (integer_mul_comm (of_nat 1) x · integer_mul_one x)%_eq
 Definition cancel_natural_mul (a : N) (nz : (a=0) → Zero) (b c : N) (e : a*b=a*c) : b=c :=
   of_nat_injective b c (integer_cancel (of_nat a) (λ p ↦ nz (of_nat_injective a 0 p)) _ _
     ((of_nat_mul a b)⁻¹ · ap of_nat e · of_nat_mul a c)%_eq).
+
+Derive Branches SignedMagnitude.

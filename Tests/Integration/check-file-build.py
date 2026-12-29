@@ -24,12 +24,13 @@ with tempfile.TemporaryDirectory(prefix="hottm-file-") as tmp:
     root.mkdir()
     for name in ("Makefile", "dune", "dune-project", "flake.nix", "flake.lock", "Foundation.v"):
         shutil.copy2(project / name, root / name)
-    for name in ("Foundation", "Infra", "vendor/trocq"):
+    for name in ("Foundation", "Infra"):
         shutil.copytree(project / name, root / name, symlinks=True,
                         ignore=shutil.ignore_patterns(".git", "_build*", "*.vo", "*.vos", "*.vok",
                                                       "*.glob", "*.aux", ".DS_Store", ".#*"))
     (root / "tools").mkdir()
-    shutil.copy2(project / "tools/live-build.py", root / "tools/live-build.py")
+    for name in ("live-build.py", "native-transfer.py", "native-ltac2.py"):
+        shutil.copy2(project / "tools" / name, root / "tools" / name)
     fixture = root / "GuardTests"
     fixture.mkdir()
     base = fixture / "Base.v"
@@ -63,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix="hottm-file-") as tmp:
     assert not (cache / ".trocq-dev").exists()
     assert not (cache / "_build-local/default/Foundation/BasicTypes.vo").exists()
     probe = root.parent / "Probe.v"
-    probe.write_text("From HoTTM.Foundation Require Import Notations.\nFail Require Trocq.generic.Trocq.\n")
+    probe.write_text("From HoTTM.Foundation Require Import Notations.\nFail Require Trocq.Trocq. Fail Require Corelib.Init.Ltac. Fail Require elpi.elpi.\n")
     subprocess.run(["dune", "rocq", "top", "--root", ".", "--no-build", "Foundation/BasicTypes.v",
                     "--", "-batch", "-l", probe], check=True, cwd=root,
                    env=env | session["environment"])
@@ -76,6 +77,14 @@ with tempfile.TemporaryDirectory(prefix="hottm-file-") as tmp:
     assert (objects / "Base.vo").is_file() and not (objects / "Later.vo").exists()
     build("prepare a script whose last command fails", "GuardTests/Broken.v", target="rocq-deps")
     assert not (objects / "Broken.vo").exists()
+    partial = objects / "Broken.glob"
+    assert not partial.exists()
+    partial.write_text("unfinished index")
+    saved_time = (objects / "Leaf.vo").stat().st_mtime_ns
+    log = build("discard an orphan index without rebuilding the closure", "GuardTests/Leaf.v")
+    assert "Discarding incomplete Rocq index: default/GuardTests/Broken.glob" in log
+    assert "Refreshing Dune rules" not in log and not partial.exists()
+    assert saved_time == (objects / "Leaf.vo").stat().st_mtime_ns
     build("build a downstream client explicitly", "GuardTests/Later.v")
     later = (objects / "Later.vo").stat().st_mtime_ns
     leaf_time = (objects / "Leaf.vo").stat().st_mtime_ns
@@ -95,12 +104,22 @@ with tempfile.TemporaryDirectory(prefix="hottm-file-") as tmp:
     assert later == (objects / "Later.vo").stat().st_mtime_ns
 
     previous = json.loads(state.read_text())["backend"]
-    rule = root / "vendor/trocq/elpi/generation/pparam-type.elpi"
-    rule.write_text(rule.read_text() + "\n% Guarded file build test.\n")
+    rule = root / "Infra/Transfer/Trocq.v"
+    rule.write_text(rule.read_text() + "\nDefinition guarded_backend_change := Type.\n")
     log = build("Trocq source and installed rule change", "GuardTests/Leaf.v")
     assert "Building Trocq from source" in log
     assert previous != json.loads(state.read_text())["backend"]
     assert later == (objects / "Later.vo").stat().st_mtime_ns
+
+    # A stale library at exactly the same installed path must not survive.
+    library = cache / ".trocq-dev/Trocq/Trocq.vo"
+    expected = sha(library)
+    library.write_bytes(b"foreign provider")
+    log = build("repair a substituted Trocq library", "GuardTests/Leaf.v")
+    assert "Building Trocq from source" in log and sha(library) == expected
+    stamp = library.stat().st_mtime_ns
+    build("reuse the repaired installation", "GuardTests/Leaf.v")
+    assert stamp == library.stat().st_mtime_ns
 
     obj = objects / "Leaf.vo"
     valid_hash = sha(obj)

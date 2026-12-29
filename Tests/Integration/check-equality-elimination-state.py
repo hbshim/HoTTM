@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from native_paths import native_paths
+
 
 def snapshot(label):
     return f"""printf "BEGIN {label}".
@@ -92,7 +94,7 @@ Abort.
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp) / "State.v"
         script.write_text(proof, encoding="utf-8")
-        paths = ["-Q", build / "Foundation", "HoTTM.Foundation",
+        paths = [*native_paths(), "-Q", build / "Foundation", "HoTTM.Foundation",
                  "-Q", build / "Infra", "HoTTM.Infra",
                  "-Q", build / "Tests/Integration", "HoTTM.Tests.Integration"]
         result = subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", *paths, "-l", script],

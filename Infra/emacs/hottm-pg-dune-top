@@ -10,12 +10,6 @@ if [ "$1" = top ] && [ "$2" = -emacs ]; then
     if [ "$1" = -topfile ]; then
         shift 2
     fi
-    # Only a built HoTTM environment supplies the optional editor plugin.
-    plugin=${DUNE_BUILD_DIR:-}/install/default/lib/HoTTM/discovery
-    if [ -n "${DUNE_BUILD_DIR:-}" ] && [ -r "$plugin/hottm-pg-init.v" ] &&
-       [ -f "$plugin/hottm_discovery.cmxs" ]; then
-        set -- -l "$plugin/hottm-pg-init.v" "$@"
-    fi
     if [ -n "${HOTTM_PG_GUARDED_ROOT:-}" ]; then
         cd "$HOTTM_PG_GUARDED_ROOT" || exit 1
         exec dune rocq top --root . --no-build \

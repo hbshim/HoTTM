@@ -1,6 +1,12 @@
 (include_subdirs no)
 (rocq.theory
+ (stdlib no)
+ (rocqdep_flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq))
  (name HoTTM.HITTests)
  (theories HoTTM)
  (plugins HoTTM.hits)
- (flags (:standard -noinit)))
+ (flags (:standard -boot
+   -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
+   -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq -noinit)))

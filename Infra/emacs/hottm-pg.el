@@ -83,6 +83,10 @@
 The default inherits the environment from Emacs."
   :type 'hook)
 
+(defcustom hottm-pg-hints t
+  "Enable live type hints and discovery for newly opened Rocq sessions."
+  :type 'boolean)
+
 (defcustom hottm-pg-syntax 'project
   "Where to enable the HoTTM vernacular and constructor indentation."
   :type '(choice (const :tag "HoTTM checkouts" project)
@@ -141,13 +145,15 @@ LOADING-MODE also allows the initial lookup before `coq-mode' is defined."
 
 (defun hottm-pg--setup ()
   "Set per-script defaults before applying directory and file variables."
-  ;; PG writes the computed top-level arguments and program back at startup.
-  (make-local-variable 'coq-prog-args)
-  (make-local-variable 'proof-prog-name)
   (setq-local compile-command '(hottm-pg--compile-command))
   (add-hook 'hack-local-variables-hook #'hottm-pg--dune-settings -10 t)
-  (hottm-pg--setup-eldoc)
-  (add-hook 'completion-at-point-functions #'hottm-pg-completion-at-point -50 t)
+  (when hottm-pg-hints
+    (condition-case problem
+        (with-timeout (0.1 (error "Hint setup timed out"))
+          (hottm-pg--setup-eldoc)
+          (when (featurep 'hottm-pg-discovery)
+            (add-hook 'completion-at-point-functions #'hottm-pg-completion-at-point -50 t)))
+      (error (message "Rocq hints unavailable: %s" (error-message-string problem)))))
   ;; Frontends can cycle replacements without ever running the exit
   ;; function. Every accepted Rocq name must go through that function.
   (setq-local completion-category-overrides (copy-tree completion-category-overrides))
@@ -167,7 +173,7 @@ LOADING-MODE also allows the initial lookup before `coq-mode' is defined."
       (unless (local-variable-p (car setting))
         (set (make-local-variable (car setting)) (cdr setting))))
     (when (and (file-regular-p (expand-file-name "tools/live-build.py" root))
-               (file-regular-p (expand-file-name "vendor/trocq/std/_CoqProject" root)))
+               (file-regular-p (expand-file-name "tools/native-transfer.py" root)))
       (require 'hottm-pg-build)
       (hottm-pg-build-setup root))))
 
@@ -1340,6 +1346,50 @@ without replacing renames, or choose a parent and insert both parts."
 (defvar-local hottm-pg--eldoc-generation 0)
 (defvar-local hottm-pg--eldoc-deferred nil)
 
+(defvar-local hottm-pg--observer-failure nil)
+(defvar scomint-input-observer)
+(defvar scomint-output-observer)
+(defvar scomint-observer-failed)
+(defvar proof-marker)
+(declare-function hottm-pg--observe-input "hottm-pg-discovery" (&rest args))
+
+(defun hottm-pg--invalidate-hints (observer)
+  (setq hottm-pg--observer-failure observer
+        hottm-pg--eldoc-deferred nil hottm-pg--eldoc-reply nil
+        hottm-pg--direct-input 'unknown)
+  (cl-incf hottm-pg--eldoc-generation))
+
+(defun hottm-pg--input ()
+  ;; A direct shell RET has no script action.  Only the discovery observer
+  ;; can tell whether its prompt will be sufficient to recover the state.
+  (when (and (markerp proof-marker) (equal (marker-position proof-marker) (point)))
+    (hottm-pg--eldoc-input))
+  (when (featurep 'hottm-pg-discovery) (hottm-pg--observe-input)))
+
+(declare-function scomint--notify "scomint" (observer &rest args))
+
+(defun hottm-pg--init-hints ()
+  "Attach optional observers to the current shell."
+  (setq-local scomint-input-observer #'hottm-pg--input
+              scomint-output-observer #'hottm-pg--eldoc-output))
+
+(defun hottm-pg--init-shell ()
+  "Set up shell-local hints and request native completion once."
+  (if (not (and hottm-pg-hints (fboundp 'scomint--notify)))
+      (hottm-pg--invalidate-hints 'disabled)
+    (setq-local scomint-observer-failed #'hottm-pg--invalidate-hints)
+    (scomint--notify #'hottm-pg--init-hints)
+    ;; A malformed -l file used to terminate Rocq before its first prompt.
+    ;; Use one fixed command on the normal queue. Only an acknowledged error
+    ;; permits continuing without native completion. Never replay the send.
+    (when (and (not hottm-pg--observer-failure) (featurep 'hottm-pg-discovery)
+               (buffer-live-p proof-script-buffer)
+               (buffer-local-value 'hottm-pg--guarded-root proof-script-buffer))
+      (proof-shell-invisible-command "Declare ML Module \"HoTTM.discovery\"."
+                                     t #'ignore 'no-response-display 'no-error-display)
+      (when (eq proof-shell-last-output-kind 'error)
+        (message "Native completion unavailable. Using Rocq Search")))))
+
 (defun hottm-pg--eldoc-input ()
   ;; Every other PG command can change the proof or printing environment,
   ;; even an invisible command at the same script position.
@@ -1377,7 +1427,9 @@ without replacing renames, or choose a parent and insert both parts."
                                   'no-goals-display 'dont-show-when-silent)))
 
 (defun hottm-pg--eldoc-environment ()
-  (when (and (eq (current-buffer) (bound-and-true-p proof-script-buffer))
+  (when (and (buffer-live-p proof-shell-buffer)
+             (not (buffer-local-value 'hottm-pg--observer-failure proof-shell-buffer))
+             (eq (current-buffer) (bound-and-true-p proof-script-buffer))
              (not proof-shell-busy))
     (when-let* ((session (ignore-errors (hottm-pg--session))))
       (cons (buffer-local-value 'hottm-pg--eldoc-generation proof-shell-buffer) session))))
@@ -1549,7 +1601,8 @@ Use `projection' when only the general signature can be determined."
   (when (and (not hottm-pg--reading)
              (eq (current-buffer) (bound-and-true-p proof-script-buffer))
              (eq (bound-and-true-p coq-query-result-function) 'coq-pg-query-result)
-             (proof-shell-live-buffer))
+             (proof-shell-live-buffer)
+             (not (buffer-local-value 'hottm-pg--observer-failure proof-shell-buffer)))
     (let* ((script (current-buffer)) (pos (point)) (tick (buffer-chars-modified-tick))
            (proc (get-buffer-process proof-shell-buffer))
            (current (lambda ()
@@ -1558,9 +1611,6 @@ Use `projection' when only the general signature can be determined."
                            (eq proc (get-buffer-process proof-shell-buffer))
                            (with-current-buffer script
                              (and (= pos (point)) (= tick (buffer-chars-modified-tick))))))))
-      (with-current-buffer proof-shell-buffer
-        (add-hook 'proof-shell-insert-hook #'hottm-pg--eldoc-input nil t)
-        (add-hook 'scomint-output-filter-functions #'hottm-pg--eldoc-output 95 t))
       (if proof-shell-busy
           (progn
             (with-current-buffer proof-shell-buffer
@@ -1579,8 +1629,12 @@ Use `projection' when only the general signature can be determined."
   (when (eq eldoc-echo-area-use-multiline-p 'truncate-sym-name-if-fit)
     (setq-local eldoc-echo-area-use-multiline-p 3)))
 
-(require 'hottm-pg-discovery
-         (expand-file-name "hottm-pg-discovery" (file-name-directory hottm-pg--dune-top)))
+(when hottm-pg-hints
+  (condition-case problem
+      (with-timeout (0.5 (error "Discovery initialization timed out"))
+        (require 'hottm-pg-discovery
+                 (expand-file-name "hottm-pg-discovery" (file-name-directory hottm-pg--dune-top))))
+    (error (message "Discovery unavailable: %s" (error-message-string problem)))))
 
 (declare-function embark-act "ext:embark" (&optional arg))
 (with-eval-after-load 'coq-mode
@@ -1589,12 +1643,15 @@ Use `projection' when only the general signature can be determined."
     (keymap-set coq-mode-map "C-;" #'embark-act)))
 
 (with-eval-after-load 'embark
-  (require 'hottm-pg-embark
-           (expand-file-name "hottm-pg-embark" (file-name-directory hottm-pg--dune-top))))
+  (when (featurep 'hottm-pg-discovery)
+    (condition-case problem
+        (require 'hottm-pg-embark
+                 (expand-file-name "hottm-pg-embark" (file-name-directory hottm-pg--dune-top)))
+      (error (message "Rocq Embark actions unavailable: %s" (error-message-string problem))))))
 
 ;;;; HoTTM vernacular, binders and constructor indentation
 
-(defcustom hottm-pg-declarations '("Higher Inductive?" "Higher Inductive" "Higher Definition" "Prod Inductive" "Definition" "Inductive"
+(defcustom hottm-pg-declarations '("Higher Inductive?" "Inductive?" "Higher Inductive" "Higher Definition" "Prod Inductive" "Trocq Map Definition" "Definition" "Inductive"
     "CoInductive" "Variant" "Record" "Structure" "Class" "Theorem" "Lemma" "Corollary"
     "Proposition" "Fact" "Remark" "Example" "Fixpoint" "CoFixpoint" "Let" "Let Fixpoint"
     "Let CoFixpoint" "Instance" "Axiom" "Parameter" "Conjecture" "Module" "Module Type"
@@ -1602,7 +1659,11 @@ Use `projection' when only the general signature can be determined."
   "Commands immediately followed by a declaration name."
   :type '(repeat string))
 
-(defcustom hottm-pg-commands '("Derive Predicates" "Derive Completions" "Derive Admissibilities" "Trocq Derive Equiv" "Trocq RelatedWith")
+(defcustom hottm-pg-commands '("Derive Predicates" "Derive Completions" "Derive Admissibilities"
+    "Trocq Map" "Trocq Use" "Trocq Weakenings" "Trocq RelatedWith" "Trocq Derive" "Trocq Derive Equiv"
+    "Trocq Derive Symmetry" "Trocq Derive Injections" "Trocq Coercion" "Trocq Usage"
+    "Trocq Print Graph" "Trocq Print Translations" "Trocq Register Funext"
+    "Trocq Register RelationPaths" "Trocq Check Isolation")
   "Additional vernacular command phrases."
   :type '(repeat string))
 
@@ -1610,13 +1671,13 @@ Use `projection' when only the general signature can be determined."
   "HoTTM vernacular prefixes, such as Univalence."
   :type '(repeat string))
 
-(defcustom hottm-pg-types '("HProp" "PropTrunc" "SetTrunc" "SetQuotient"
+(defcustom hottm-pg-types '("HProp" "HSet" "PropTrunc" "SetTrunc" "SetQuotient"
                             "FreeEqualityGroupoid" "FrEqGrpd"
                             "FreeEqualityGroupoidRel" "FrEqGrpdRel")
   "Type-like identifiers to display like Type."
   :type '(repeat string))
 
-(defcustom hottm-pg-tactics '("eq_elim?" "eq_elim" "pathelim" "sig_eq_elim" "trocq_path" "trocq_relation"
+(defcustom hottm-pg-tactics '("eq_elim?" "eq_elim" "pathelim" "sig_eq_elim" "trocq" "trocq?" "trocq_path" "trocq_relation"
     "mynorm" "myunfold" "ua" "cancel" "construct")
   "Tactics to recognize in tactic position."
   :type '(repeat string))
@@ -1724,17 +1785,35 @@ Use `projection' when only the general signature can be determined."
           (throw 'found t)))
       nil)))
 
+(defun hottm-pg--syntax-higher-groups-p ()
+  "Recognize a top-level group separator before the end of this sentence."
+  (save-excursion
+    (catch 'group
+      (while (re-search-forward (rx (or ";" (seq "." (or space buffer-end)))) nil t)
+        (let* ((start (match-beginning 0))
+               (state (save-excursion (syntax-ppss start))))
+          (when (and (zerop (car state)) (not (nth 8 state))
+                     (not (eq (char-before start) ?.)))
+            (throw 'group (eq (char-after start) ?\;)))))
+      nil)))
+
 (defun hottm-pg--syntax-field-column ()
   "Indent top-level fields and alternatives from the declaration heading."
   (let ((here (point)))
     (save-excursion
       (hottm-pg--syntax-after-prefixes)
-      (when (and (< (point) here) (looking-at (rx (or "Higher" "Prod") symbol-end)))
-        (let ((column (current-indentation)))
-          (goto-char (match-end 0))
-          (when (and (hottm-pg--syntax-consume "Inductive")
-                     (re-search-forward ":=" here t))
-            (+ column 2)))))))
+      (let ((column (current-indentation)))
+        (when (and (< (point) here)
+                   (or (and (or (hottm-pg--syntax-consume "Higher")
+                                (hottm-pg--syntax-consume "Prod"))
+                            (hottm-pg--syntax-consume "Inductive"))
+                       (hottm-pg--syntax-consume "Structure")
+                       (and (hottm-pg--syntax-consume "Inductive")
+                            (or (hottm-pg--syntax-consume "?")
+                                ;; Leave ordinary bars and matches to PG.
+                                (hottm-pg--syntax-higher-groups-p))))
+                   (re-search-forward ":=" here t))
+          (+ column 2))))))
 
 (defun hottm-pg--syntax-ordinary-bar ()
   "Align later constructors when the first bar is inline after an inductive :=."
@@ -1821,6 +1900,7 @@ Use `projection' when only the general signature can be determined."
 (with-eval-after-load 'coq-mode
   (define-key coq-mode-map [remap coq-Compile] #'hottm-pg-compile))
 (with-eval-after-load 'coq
+  (add-hook 'proof-shell-init-hook #'hottm-pg--init-shell)
   (add-hook 'proof-shell-before-process-hook #'hottm-pg--prepare-shell 30)
   (add-hook 'scomint-mode-hook #'hottm-pg--shell-setup))
 
