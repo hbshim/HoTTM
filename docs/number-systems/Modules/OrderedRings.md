@@ -1,6 +1,6 @@
 # OrderedRings
 
-[One set with two operations](../Algebra.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/OrderedRings.v)
+[One set with two operations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Algebra.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.OrderedRings.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.OrderedRings.
 
 ### Order.sign
 
-[Line 28](../../../Mathematics/Algebra/OrderedRings.v#L28) · definition
+[Line 28](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L28) · definition
 
 ```text
 ∏ {R : CommutativeRing}, PositiveCone R → R → Type
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.OrderedRings.
 
 ### Order.difference
 
-[Line 29](../../../Mathematics/Algebra/OrderedRings.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L29) · definition
 
 ```text
 ∏ {R : CommutativeRing}, R → R → R
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Algebra.OrderedRings.
 
 ### Order.lt
 
-[Line 30](../../../Mathematics/Algebra/OrderedRings.v#L30) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L30) · definition
 
 ```text
 ∏ {R : CommutativeRing}, PositiveCone R → R → R → HProp
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Algebra.OrderedRings.
 
 ### Order.le
 
-[Line 31](../../../Mathematics/Algebra/OrderedRings.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L31) · definition
 
 ```text
 ∏ {R : CommutativeRing}, PositiveCone R → R → R → HProp
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Algebra.OrderedRings.
 
 ### Order.apart
 
-[Line 32](../../../Mathematics/Algebra/OrderedRings.v#L32) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L32) · definition
 
 ```text
 ∏ {R : CommutativeRing}, PositiveCone R → R → R → HProp
@@ -50,7 +50,7 @@ Require Import HoTTM.Mathematics.Algebra.OrderedRings.
 
 ### Order.cancel
 
-[Line 34](../../../Mathematics/Algebra/OrderedRings.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L34) · definition
 
 ```text
 ∏ {R : CommutativeRing} (x y : R),
@@ -59,7 +59,7 @@ CommutativeRing.add R x (Order.difference y x) = y
 
 ### Order.cancel_opp
 
-[Line 38](../../../Mathematics/Algebra/OrderedRings.v#L38) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L38) · definition
 
 ```text
 ∏ {R : CommutativeRing} (x y : R),
@@ -68,7 +68,7 @@ Order.difference (CommutativeRing.add R x y) x = y
 
 ### Order.chain
 
-[Line 41](../../../Mathematics/Algebra/OrderedRings.v#L41) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L41) · definition
 
 ```text
 ∏ {R : CommutativeRing} (x y z : R),
@@ -78,7 +78,7 @@ Order.difference z x
 
 ### Order.opposite
 
-[Line 45](../../../Mathematics/Algebra/OrderedRings.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L45) · definition
 
 ```text
 ∏ {R : CommutativeRing} (x y : R),
@@ -87,7 +87,7 @@ CommutativeRing.neg R (Order.difference y x) = Order.difference x y
 
 ### Order.irreflexive
 
-[Line 52](../../../Mathematics/Algebra/OrderedRings.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L52) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R) (x : R), Order.lt P x x → 0
@@ -95,7 +95,7 @@ CommutativeRing.neg R (Order.difference y x) = Order.difference x y
 
 ### Order.transitive
 
-[Line 56](../../../Mathematics/Algebra/OrderedRings.v#L56) · definition
+[Line 56](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L56) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R) {x y z : R},
@@ -104,7 +104,7 @@ Order.lt P x y → Order.lt P y z → Order.lt P x z
 
 ### Order.weak
 
-[Line 58](../../../Mathematics/Algebra/OrderedRings.v#L58) · definition
+[Line 58](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L58) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R) {x y : R},
@@ -113,7 +113,7 @@ Order.lt P x y → Order.le P x y
 
 ### Order.lt_zero
 
-[Line 59](../../../Mathematics/Algebra/OrderedRings.v#L59) · definition
+[Line 59](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L59) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R) (x : R),
@@ -122,7 +122,7 @@ Order.lt P (CommutativeRing.zero R) x ↔ PositiveCone.positive P x
 
 ### Order.translate
 
-[Line 65](../../../Mathematics/Algebra/OrderedRings.v#L65) · definition
+[Line 65](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L65) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R) (t x y : R),
@@ -131,7 +131,7 @@ Order.lt P x y → Order.lt P (CommutativeRing.add R t x) (CommutativeRing.add R
 
 ### Order.multiply
 
-[Line 73](../../../Mathematics/Algebra/OrderedRings.v#L73) · definition
+[Line 73](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L73) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R) (t x y : R),
@@ -142,7 +142,7 @@ PositiveCone.positive P t
 
 ### Order.linear_of_sign
 
-[Line 82](../../../Mathematics/Algebra/OrderedRings.v#L82) · definition
+[Line 82](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L82) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -151,7 +151,7 @@ PositiveCone.positive P t
 
 ### Order.cotransitive
 
-[Line 99](../../../Mathematics/Algebra/OrderedRings.v#L99) · definition
+[Line 99](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L99) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -161,7 +161,7 @@ LinearOrderStructure P
 
 ### Order.mixed
 
-[Line 102](../../../Mathematics/Algebra/OrderedRings.v#L102) · definition
+[Line 102](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L102) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -171,7 +171,7 @@ LinearOrderStructure P
 
 ### Order.mixed_right
 
-[Line 107](../../../Mathematics/Algebra/OrderedRings.v#L107) · definition
+[Line 107](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L107) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -181,7 +181,7 @@ LinearOrderStructure P
 
 ### Order.le_trans
 
-[Line 112](../../../Mathematics/Algebra/OrderedRings.v#L112) · definition
+[Line 112](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L112) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -191,7 +191,7 @@ LinearOrderStructure P
 
 ### Order.antisymmetric
 
-[Line 114](../../../Mathematics/Algebra/OrderedRings.v#L114) · definition
+[Line 114](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L114) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -202,7 +202,7 @@ LinearOrderStructure P → ∏ {x y : R}, Order.le P x y → Order.le P y x → 
 
 ### PositiveCone.PositiveCone
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · inductive
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · inductive
 
 ```text
 CommutativeRing → Type
@@ -210,7 +210,7 @@ CommutativeRing → Type
 
 ### PositiveCone.Build_PositiveCone
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · constructor
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · constructor
 
 ```text
 ∏ (R : CommutativeRing) (positive : R → HProp),
@@ -223,7 +223,7 @@ CommutativeRing → Type
 
 ### PositiveCone.PositiveCone_rect
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R → Type),
@@ -245,7 +245,7 @@ CommutativeRing → Type
 
 ### PositiveCone.PositiveCone_ind
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R → Prop),
@@ -267,7 +267,7 @@ CommutativeRing → Type
 
 ### PositiveCone.PositiveCone_rec
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R → Set),
@@ -289,7 +289,7 @@ CommutativeRing → Type
 
 ### PositiveCone.PositiveCone_sind
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R → SProp),
@@ -311,7 +311,7 @@ CommutativeRing → Type
 
 ### PositiveCone.positive
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ {R : CommutativeRing}, PositiveCone R → R → HProp
@@ -319,7 +319,7 @@ CommutativeRing → Type
 
 ### PositiveCone.excludes_zero
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ {R : CommutativeRing} (p : PositiveCone R),
@@ -328,7 +328,7 @@ PositiveCone.positive p (CommutativeRing.zero R) → 0
 
 ### PositiveCone.contains_one
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ {R : CommutativeRing} (p : PositiveCone R),
@@ -337,7 +337,7 @@ PositiveCone.positive p (CommutativeRing.one R)
 
 ### PositiveCone.sum
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ {R : CommutativeRing} (p : PositiveCone R) (x y : R),
@@ -347,7 +347,7 @@ PositiveCone.positive p x
 
 ### PositiveCone.product
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ {R : CommutativeRing} (p : PositiveCone R) (x y : R),
@@ -357,7 +357,7 @@ PositiveCone.positive p x
 
 ### PositiveCone.positive_pred
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ R : CommutativeRing, (R → HProp) → Type
@@ -365,7 +365,7 @@ PositiveCone.positive p x
 
 ### PositiveCone.excludes_zero_pred
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (positive : R → HProp),
@@ -374,7 +374,7 @@ PositiveCone.positive p x
 
 ### PositiveCone.contains_one_pred
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (positive : R → HProp),
@@ -383,7 +383,7 @@ positive (CommutativeRing.one R) → Type
 
 ### PositiveCone.sum_pred
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (positive : R → HProp),
@@ -392,7 +392,7 @@ positive (CommutativeRing.one R) → Type
 
 ### PositiveCone.pred
 
-[Line 7](../../../Mathematics/Algebra/OrderedRings.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L7) · definition
 
 ```text
 ∏ (R : CommutativeRing) (positive : R → HProp),
@@ -401,7 +401,7 @@ positive (CommutativeRing.one R) → Type
 
 ### LinearOrderStructure.LinearOrderStructure
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · inductive
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · inductive
 
 ```text
 ∏ {R : CommutativeRing}, PositiveCone R → Type
@@ -409,7 +409,7 @@ positive (CommutativeRing.one R) → Type
 
 ### LinearOrderStructure.Build_LinearOrderStructure
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · constructor
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · constructor
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -425,7 +425,7 @@ positive (CommutativeRing.one R) → Type
 
 ### LinearOrderStructure.LinearOrderStructure_rect
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R) (P0 : LinearOrderStructure P → Type),
@@ -447,7 +447,7 @@ positive (CommutativeRing.one R) → Type
 
 ### LinearOrderStructure.LinearOrderStructure_ind
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R) (P0 : LinearOrderStructure P → Prop),
@@ -469,7 +469,7 @@ positive (CommutativeRing.one R) → Type
 
 ### LinearOrderStructure.LinearOrderStructure_rec
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R) (P0 : LinearOrderStructure P → Set),
@@ -491,7 +491,7 @@ positive (CommutativeRing.one R) → Type
 
 ### LinearOrderStructure.LinearOrderStructure_sind
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R) (P0 : LinearOrderStructure P → SProp),
@@ -513,7 +513,7 @@ positive (CommutativeRing.one R) → Type
 
 ### LinearOrderStructure.tight
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ {R : CommutativeRing} {P : PositiveCone R},
@@ -526,7 +526,7 @@ LinearOrderStructure P
 
 ### LinearOrderStructure.split_sum
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ {R : CommutativeRing} {P : PositiveCone R},
@@ -538,7 +538,7 @@ LinearOrderStructure P
 
 ### LinearOrderStructure.tight_pred
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -551,7 +551,7 @@ LinearOrderStructure P
 
 ### LinearOrderStructure.pred
 
-[Line 14](../../../Mathematics/Algebra/OrderedRings.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L14) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -563,12 +563,12 @@ LinearOrderStructure P
 
 ## Notation in context
 
-[Line 23](../../../Mathematics/Algebra/OrderedRings.v#L23) · `Local Notation pos := (PositiveCone.positive P).`
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L23) · `Local Notation pos := (PositiveCone.positive P).`
 
-[Line 24](../../../Mathematics/Algebra/OrderedRings.v#L24) · `Local Notation zero := (CommutativeRing.zero R).`
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L24) · `Local Notation zero := (CommutativeRing.zero R).`
 
-[Line 25](../../../Mathematics/Algebra/OrderedRings.v#L25) · `Local Notation plus := (CommutativeRing.add R).`
+[Line 25](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L25) · `Local Notation plus := (CommutativeRing.add R).`
 
-[Line 26](../../../Mathematics/Algebra/OrderedRings.v#L26) · `Local Notation opp := (CommutativeRing.neg R).`
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L26) · `Local Notation opp := (CommutativeRing.neg R).`
 
-[Line 27](../../../Mathematics/Algebra/OrderedRings.v#L27) · `Local Notation times := (CommutativeRing.mul R).`
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L27) · `Local Notation times := (CommutativeRing.mul R).`

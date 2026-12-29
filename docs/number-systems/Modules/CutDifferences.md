@@ -1,6 +1,6 @@
 # CutDifferences
 
-[Multiplication from positive witnesses](../Multiplication.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/CutDifferences.v)
+[Multiplication from positive witnesses](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Multiplication.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.CutDifferences.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.CutDifferences.
 
 ### Differences.nonnegative_zero
 
-[Line 14](../../../Mathematics/Analysis/CutDifferences.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L14) · definition
 
 ```text
 nn zero
@@ -18,7 +18,7 @@ nn zero
 
 ### Differences.nonnegative_one
 
-[Line 15](../../../Mathematics/Analysis/CutDifferences.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L15) · definition
 
 ```text
 nn one
@@ -26,7 +26,7 @@ nn one
 
 ### Differences.add_le
 
-[Line 16](../../../Mathematics/Analysis/CutDifferences.v#L16) · theorem
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L16) · theorem
 
 ```text
 ∏ {x y z w : D},
@@ -35,7 +35,7 @@ Dedekind.le x z → Dedekind.le y w → Dedekind.le (add x y) (add z w)
 
 ### Differences.nonnegative_sum
 
-[Line 22](../../../Mathematics/Analysis/CutDifferences.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L22) · definition
 
 ```text
 ∏ {x y : D}, nn x → nn y → nn (add x y)
@@ -43,7 +43,7 @@ Dedekind.le x z → Dedekind.le y w → Dedekind.le (add x y) (add z w)
 
 ### Differences.nonpositive
 
-[Line 24](../../../Mathematics/Analysis/CutDifferences.v#L24) · theorem
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L24) · theorem
 
 ```text
 ∏ x : D, (pos x → 0) → nn (neg x)
@@ -51,7 +51,7 @@ Dedekind.le x z → Dedekind.le y w → Dedekind.le (add x y) (add z w)
 
 ### Differences.signs
 
-[Line 29](../../../Mathematics/Analysis/CutDifferences.v#L29) · theorem
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L29) · theorem
 
 ```text
 ∏ x : D, (nn x + nn (neg x))%type
@@ -59,7 +59,7 @@ Dedekind.le x z → Dedekind.le y w → Dedekind.le (add x y) (add z w)
 
 ### Differences.cancel
 
-[Line 35](../../../Mathematics/Analysis/CutDifferences.v#L35) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L35) · definition
 
 ```text
 ∏ a x y : D, add x a = add y a → x = y
@@ -67,7 +67,7 @@ Dedekind.le x z → Dedekind.le y w → Dedekind.le (add x y) (add z w)
 
 ### Differences.swap
 
-[Line 37](../../../Mathematics/Analysis/CutDifferences.v#L37) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L37) · definition
 
 ```text
 ∏ a b c : D, add a (add b c) = add b (add a c)
@@ -75,7 +75,7 @@ Dedekind.le x z → Dedekind.le y w → Dedekind.le (add x y) (add z w)
 
 ### Differences.interchange
 
-[Line 39](../../../Mathematics/Analysis/CutDifferences.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L39) · definition
 
 ```text
 ∏ a b c d : D, add (add a b) (add c d) = add (add a c) (add b d)
@@ -83,7 +83,7 @@ Dedekind.le x z → Dedekind.le y w → Dedekind.le (add x y) (add z w)
 
 ### Differences.sub
 
-[Line 42](../../../Mathematics/Analysis/CutDifferences.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L42) · definition
 
 ```text
 D → D → D
@@ -91,7 +91,7 @@ D → D → D
 
 ### Differences.undo
 
-[Line 43](../../../Mathematics/Analysis/CutDifferences.v#L43) · definition
+[Line 43](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L43) · definition
 
 ```text
 ∏ x y : D, add (Differences.sub x y) y = x
@@ -99,7 +99,7 @@ D → D → D
 
 ### Differences.sub_zero
 
-[Line 45](../../../Mathematics/Analysis/CutDifferences.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L45) · definition
 
 ```text
 ∏ x : D, Differences.sub x zero = x
@@ -107,7 +107,7 @@ D → D → D
 
 ### Differences.sub_sum
 
-[Line 46](../../../Mathematics/Analysis/CutDifferences.v#L46) · theorem
+[Line 46](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L46) · theorem
 
 ```text
 ∏ a b c d : D,
@@ -117,7 +117,7 @@ add (Differences.sub a b) (Differences.sub c d)
 
 ### Differences.balance
 
-[Line 53](../../../Mathematics/Analysis/CutDifferences.v#L53) · theorem
+[Line 53](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L53) · theorem
 
 ```text
 ∏ a b c d : D, Differences.sub a b = Differences.sub c d ↔ add a d = add c b
@@ -125,7 +125,7 @@ add (Differences.sub a b) (Differences.sub c d)
 
 ### Differences.split
 
-[Line 62](../../../Mathematics/Analysis/CutDifferences.v#L62) · theorem
+[Line 62](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L62) · theorem
 
 ```text
 ∏ x : D, ∑ a b : D, nn a × nn b × (x = Differences.sub a b)
@@ -133,7 +133,7 @@ add (Differences.sub a b) (Differences.sub c d)
 
 ### Differences.extension
 
-[Line 70](../../../Mathematics/Analysis/CutDifferences.v#L70) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L70) · definition
 
 ```text
 (D → D) → D → D
@@ -141,7 +141,7 @@ add (Differences.sub a b) (Differences.sub c d)
 
 ### Differences.additive
 
-[Line 71](../../../Mathematics/Analysis/CutDifferences.v#L71) · definition
+[Line 71](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L71) · definition
 
 ```text
 (D → D) → Type
@@ -149,7 +149,7 @@ add (Differences.sub a b) (Differences.sub c d)
 
 ### Differences.on_cone
 
-[Line 72](../../../Mathematics/Analysis/CutDifferences.v#L72) · definition
+[Line 72](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L72) · definition
 
 ```text
 (D → D) → Type
@@ -157,7 +157,7 @@ add (Differences.sub a b) (Differences.sub c d)
 
 ### Differences.extend_sub
 
-[Line 73](../../../Mathematics/Analysis/CutDifferences.v#L73) · theorem
+[Line 73](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L73) · theorem
 
 ```text
 ∏ f : D → D,
@@ -171,7 +171,7 @@ Differences.on_cone f
 
 ### Differences.extend_add
 
-[Line 79](../../../Mathematics/Analysis/CutDifferences.v#L79) · theorem
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L79) · theorem
 
 ```text
 ∏ f : D → D, Differences.on_cone f → Differences.additive (Differences.extension f)
@@ -179,7 +179,7 @@ Differences.on_cone f
 
 ### Differences.extend_nonnegative
 
-[Line 87](../../../Mathematics/Analysis/CutDifferences.v#L87) · theorem
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L87) · theorem
 
 ```text
 ∏ f : D → D,
@@ -188,7 +188,7 @@ Differences.on_cone f → ∏ x : D, nn x → Differences.extension f x = f x
 
 ### Differences.preserve_sub
 
-[Line 96](../../../Mathematics/Analysis/CutDifferences.v#L96) · definition
+[Line 96](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L96) · definition
 
 ```text
 ∏ f : D → D,
@@ -198,7 +198,7 @@ Differences.additive f
 
 ### Differences.agree
 
-[Line 99](../../../Mathematics/Analysis/CutDifferences.v#L99) · theorem
+[Line 99](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L99) · theorem
 
 ```text
 ∏ f g : D → D,
@@ -208,7 +208,7 @@ Differences.additive f
 
 ### Differences.difference_additive
 
-[Line 108](../../../Mathematics/Analysis/CutDifferences.v#L108) · definition
+[Line 108](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L108) · definition
 
 ```text
 ∏ f g : D → D,
@@ -219,12 +219,12 @@ Differences.additive f
 
 ## Notation in context
 
-[Line 7](../../../Mathematics/Analysis/CutDifferences.v#L7) · `Local Notation D := Dedekind.Real.Real.`
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L7) · `Local Notation D := Dedekind.Real.Real.`
 
-[Line 8](../../../Mathematics/Analysis/CutDifferences.v#L8) · `Local Notation L := Dedekind.Real.lower.`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L8) · `Local Notation L := Dedekind.Real.lower.`
 
-[Line 9](../../../Mathematics/Analysis/CutDifferences.v#L9) · `Local Notation O := Ground.zero.`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L9) · `Local Notation O := Ground.zero.`
 
-[Line 10](../../../Mathematics/Analysis/CutDifferences.v#L10) · `Local Notation nn := PositiveProduct.nonnegative.`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L10) · `Local Notation nn := PositiveProduct.nonnegative.`
 
-[Line 11](../../../Mathematics/Analysis/CutDifferences.v#L11) · `Local Notation pos := PositiveProduct.positive.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CutDifferences.v#L11) · `Local Notation pos := PositiveProduct.positive.`

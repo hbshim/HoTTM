@@ -49,8 +49,8 @@ Example certified (a b : ℤ) (h : b = 0%Z → Zero) :
 
 Here `w.1` is signed and `w.2` is natural. In the equation the latter enters through the natural-to-integer coercion. In the bound it stays natural. The concrete calculation above is judgmental. This theorem certifies its two specifications for variable inputs.
 
-For formal differences, a pair $(a,b)$ represents $a-b$. Equality compares $a+d$ with $c+b$ for a second pair $(c,d)$. Normalizing removes the common part and retains the sign. To transfer division one must transport the nonzero premise, the quotient, and the proof of the equation. The natural remainder can be retained. Work through the [Bézout and division client](../arithmetic.md#Transferring%20arithmetic%20in%20both%20directions) to see why this is a dependent transfer.
+For formal differences, a pair $(a,b)$ represents $a-b$. Equality compares $a+d$ with $c+b$ for a second pair $(c,d)$. Normalizing removes the common part and retains the sign. To transfer division one must transport the nonzero premise, the quotient, and the proof of the equation. The natural remainder can be retained. Work through the [Bézout and division client](https://github.com/hbshim/HoTTM/blob/main/docs/arithmetic.md#transferring-arithmetic-in-both-directions) to see why this is a dependent transfer.
 
-For polynomials, start with the [coefficient and evaluation examples](../arithmetic.md). A degree issue has a simple cause. Appending a zero leading coefficient leaves the same polynomial. The fold law therefore has a compatibility premise. The guide checks the boundary case and an extensional proof of cancellation.
+For polynomials, start with the [coefficient and evaluation examples](https://github.com/hbshim/HoTTM/blob/main/docs/arithmetic.md). A degree issue has a simple cause. Appending a zero leading coefficient leaves the same polynomial. The fold law therefore has a compatibility premise. The guide checks the boundary case and an extensional proof of cancellation.
 
-[Reading order](README.md) · [From integers to rationals](Rationals.md)
+[Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md) · [From integers to rationals](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Rationals.md)

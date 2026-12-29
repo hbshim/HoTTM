@@ -1,6 +1,6 @@
 # FundamentalTheoremOfArithmetic
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v)
 
 ```text
 Require Import HoTTM.Mathematics.NumberTheory.FundamentalTheoremOfArithmetic.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.NumberTheory.FundamentalTheoremOfArithmetic.
 
 ### integers_are_a_unique_factorization_domain
 
-[Line 9](../../../Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L9) · definition
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L9) · definition
 
 ```text
 UniqueFactorizationDomainStructure integer_ring
@@ -18,7 +18,7 @@ UniqueFactorizationDomainStructure integer_ring
 
 ### numerical_factorization_from_ufd
 
-[Line 22](../../../Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L22) · definition
 
 ```text
 UniqueFactorizationDomainStructure integer_ring
@@ -29,7 +29,7 @@ UniqueFactorizationDomainStructure integer_ring
 
 ### fundamental_theorem_of_arithmetic
 
-[Line 38](../../../Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L38) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L39) · definition
 
 ```text
 ∏ n : N,
@@ -38,7 +38,7 @@ UniqueFactorizationDomainStructure integer_ring
 
 ### positive_integer_factorization
 
-[Line 42](../../../Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L42) · definition
+[Line 43](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L43) · definition
 
 ```text
 ∏ z : Integer,
@@ -50,6 +50,6 @@ integer_lt (of_nat 1) z
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/NumberTheory/FundamentalTheoremOfArithmetic.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`

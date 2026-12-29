@@ -1,6 +1,6 @@
 # Complex
 
-[A square root of minus one](../Complex.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Complex.v)
+[A square root of minus one](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Complex.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Complex.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Complex.
 
 ### ComplexNumbers.ext
 
-[Line 24](../../../Mathematics/Algebra/Complex.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L24) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Complex R),
@@ -19,7 +19,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.carrier_set
 
-[Line 29](../../../Mathematics/Algebra/Complex.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L29) · definition
 
 ```text
 ∏ R : CommutativeRing, is_set (Complex R)
@@ -27,7 +27,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.scalar
 
-[Line 37](../../../Mathematics/Algebra/Complex.v#L37) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L37) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Complex R
@@ -35,7 +35,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.zero
 
-[Line 38](../../../Mathematics/Algebra/Complex.v#L38) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L38) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R
@@ -43,7 +43,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.one
 
-[Line 39](../../../Mathematics/Algebra/Complex.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L39) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R
@@ -51,7 +51,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.i
 
-[Line 40](../../../Mathematics/Algebra/Complex.v#L40) · definition
+[Line 40](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L40) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R
@@ -59,7 +59,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.add
 
-[Line 41](../../../Mathematics/Algebra/Complex.v#L41) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L41) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R → Complex R → Complex R
@@ -67,7 +67,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.neg
 
-[Line 42](../../../Mathematics/Algebra/Complex.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L42) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R → Complex R
@@ -75,7 +75,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.mul
 
-[Line 43](../../../Mathematics/Algebra/Complex.v#L43) · definition
+[Line 43](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L43) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R → Complex R → Complex R
@@ -83,7 +83,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.conjugate
 
-[Line 46](../../../Mathematics/Algebra/Complex.v#L46) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L47) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R → Complex R
@@ -91,7 +91,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.norm_squared
 
-[Line 47](../../../Mathematics/Algebra/Complex.v#L47) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L48) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R → R
@@ -99,7 +99,7 @@ Complex.re x = Complex.re y → Complex.im x = Complex.im y → x = y
 
 ### ComplexNumbers.injective
 
-[Line 48](../../../Mathematics/Algebra/Complex.v#L48) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L49) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : R),
@@ -108,7 +108,7 @@ ComplexNumbers.scalar R x = ComplexNumbers.scalar R y → x = y
 
 ### ComplexNumbers.add_comm
 
-[Line 52](../../../Mathematics/Algebra/Complex.v#L52) · definition
+[Line 53](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L53) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Complex R),
@@ -117,7 +117,7 @@ ComplexNumbers.add R x y = ComplexNumbers.add R y x
 
 ### ComplexNumbers.add_assoc
 
-[Line 54](../../../Mathematics/Algebra/Complex.v#L54) · definition
+[Line 55](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L55) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y z : Complex R),
@@ -127,7 +127,7 @@ ComplexNumbers.add R x (ComplexNumbers.add R y z)
 
 ### ComplexNumbers.add_zero
 
-[Line 56](../../../Mathematics/Algebra/Complex.v#L56) · definition
+[Line 57](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L57) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Complex R),
@@ -136,7 +136,7 @@ ComplexNumbers.add R x (ComplexNumbers.zero R) = x
 
 ### ComplexNumbers.add_neg
 
-[Line 58](../../../Mathematics/Algebra/Complex.v#L58) · definition
+[Line 59](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L59) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Complex R),
@@ -145,7 +145,7 @@ ComplexNumbers.add R x (ComplexNumbers.neg R x) = ComplexNumbers.zero R
 
 ### ComplexNumbers.mul_comm
 
-[Line 60](../../../Mathematics/Algebra/Complex.v#L60) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L61) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Complex R),
@@ -154,7 +154,7 @@ ComplexNumbers.mul R x y = ComplexNumbers.mul R y x
 
 ### ComplexNumbers.mul_assoc
 
-[Line 62](../../../Mathematics/Algebra/Complex.v#L62) · definition
+[Line 63](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L63) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y z : Complex R),
@@ -164,7 +164,7 @@ ComplexNumbers.mul R x (ComplexNumbers.mul R y z)
 
 ### ComplexNumbers.mul_one
 
-[Line 64](../../../Mathematics/Algebra/Complex.v#L64) · definition
+[Line 65](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L65) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Complex R),
@@ -173,7 +173,7 @@ ComplexNumbers.mul R x (ComplexNumbers.one R) = x
 
 ### ComplexNumbers.distrib
 
-[Line 66](../../../Mathematics/Algebra/Complex.v#L66) · definition
+[Line 67](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L67) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y z : Complex R),
@@ -183,7 +183,7 @@ ComplexNumbers.add R (ComplexNumbers.mul R x y) (ComplexNumbers.mul R x z)
 
 ### ComplexNumbers.ring
 
-[Line 69](../../../Mathematics/Algebra/Complex.v#L69) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L70) · definition
 
 ```text
 CommutativeRing → CommutativeRing
@@ -191,7 +191,7 @@ CommutativeRing → CommutativeRing
 
 ### ComplexNumbers.scalar_mul
 
-[Line 74](../../../Mathematics/Algebra/Complex.v#L74) · definition
+[Line 75](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L75) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : R),
@@ -201,7 +201,7 @@ ComplexNumbers.mul R (ComplexNumbers.scalar R x) (ComplexNumbers.scalar R y)
 
 ### ComplexNumbers.embedding
 
-[Line 76](../../../Mathematics/Algebra/Complex.v#L76) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L77) · definition
 
 ```text
 ∏ R : CommutativeRing, RingHom R (ComplexNumbers.ring R)
@@ -209,7 +209,7 @@ ComplexNumbers.mul R (ComplexNumbers.scalar R x) (ComplexNumbers.scalar R y)
 
 ### ComplexNumbers.i_squared
 
-[Line 84](../../../Mathematics/Algebra/Complex.v#L84) · definition
+[Line 86](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L86) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -219,7 +219,7 @@ ComplexNumbers.neg R (ComplexNumbers.one R)
 
 ### ComplexNumbers.involution
 
-[Line 86](../../../Mathematics/Algebra/Complex.v#L86) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L88) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Complex R),
@@ -228,7 +228,7 @@ ComplexNumbers.conjugate R (ComplexNumbers.conjugate R x) = x
 
 ### ComplexNumbers.conjugate_add
 
-[Line 88](../../../Mathematics/Algebra/Complex.v#L88) · definition
+[Line 90](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L90) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Complex R),
@@ -238,7 +238,7 @@ ComplexNumbers.add R (ComplexNumbers.conjugate R x) (ComplexNumbers.conjugate R 
 
 ### ComplexNumbers.conjugate_neg
 
-[Line 90](../../../Mathematics/Algebra/Complex.v#L90) · definition
+[Line 92](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L92) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Complex R),
@@ -248,7 +248,7 @@ ComplexNumbers.neg R (ComplexNumbers.conjugate R x)
 
 ### ComplexNumbers.conjugate_mul
 
-[Line 92](../../../Mathematics/Algebra/Complex.v#L92) · definition
+[Line 94](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L94) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Complex R),
@@ -258,7 +258,7 @@ ComplexNumbers.mul R (ComplexNumbers.conjugate R x) (ComplexNumbers.conjugate R 
 
 ### ComplexNumbers.conjugate_scalar
 
-[Line 94](../../../Mathematics/Algebra/Complex.v#L94) · definition
+[Line 96](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L96) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R),
@@ -267,7 +267,7 @@ ComplexNumbers.conjugate R (ComplexNumbers.scalar R x) = ComplexNumbers.scalar R
 
 ### ComplexNumbers.conjugate_i
 
-[Line 96](../../../Mathematics/Algebra/Complex.v#L96) · definition
+[Line 98](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L98) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -277,7 +277,7 @@ ComplexNumbers.neg R (ComplexNumbers.i R)
 
 ### ComplexNumbers.norm_product
 
-[Line 98](../../../Mathematics/Algebra/Complex.v#L98) · definition
+[Line 100](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L100) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Complex R),
@@ -287,7 +287,7 @@ ComplexNumbers.scalar R (ComplexNumbers.norm_squared R x)
 
 ### ComplexNumbers.norm_mul
 
-[Line 104](../../../Mathematics/Algebra/Complex.v#L104) · definition
+[Line 107](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L107) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Complex R),
@@ -298,7 +298,7 @@ CommutativeRing.mul R (ComplexNumbers.norm_squared R x)
 
 ### ComplexNumbers.norm_nonnegative
 
-[Line 113](../../../Mathematics/Algebra/Complex.v#L113) · definition
+[Line 116](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L116) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -308,7 +308,7 @@ LinearOrderStructure P
 
 ### ComplexNumbers.definite
 
-[Line 115](../../../Mathematics/Algebra/Complex.v#L115) · definition
+[Line 118](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L118) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -320,7 +320,7 @@ LinearOrderStructure P
 
 ### ComplexNumbers.invert
 
-[Line 119](../../../Mathematics/Algebra/Complex.v#L119) · definition
+[Line 122](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L122) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -332,7 +332,7 @@ LinearOrderStructure P
 
 ### ComplexNumbers.field
 
-[Line 126](../../../Mathematics/Algebra/Complex.v#L126) · definition
+[Line 130](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L130) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -343,7 +343,7 @@ LinearOrderStructure P → FieldStructure R → FieldStructure (ComplexNumbers.r
 
 ### Complex.Complex
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · inductive
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · inductive
 
 ```text
 CommutativeRing → Type
@@ -351,7 +351,7 @@ CommutativeRing → Type
 
 ### Complex.Build_Complex
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · constructor
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · constructor
 
 ```text
 ∏ R : CommutativeRing, R → R → Complex R
@@ -359,7 +359,7 @@ CommutativeRing → Type
 
 ### Complex.Complex_rect
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Complex R → Type),
@@ -368,7 +368,7 @@ CommutativeRing → Type
 
 ### Complex.Complex_ind
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Complex R → Prop),
@@ -377,7 +377,7 @@ CommutativeRing → Type
 
 ### Complex.Complex_rec
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Complex R → Set),
@@ -386,7 +386,7 @@ CommutativeRing → Type
 
 ### Complex.Complex_sind
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Complex R → SProp),
@@ -395,7 +395,7 @@ CommutativeRing → Type
 
 ### Complex.re
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ {R : CommutativeRing}, Complex R → R
@@ -403,7 +403,7 @@ CommutativeRing → Type
 
 ### Complex.im
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ {R : CommutativeRing}, Complex R → R
@@ -411,7 +411,7 @@ CommutativeRing → Type
 
 ### Complex.re_pred
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Type
@@ -419,7 +419,7 @@ CommutativeRing → Type
 
 ### Complex.pred
 
-[Line 6](../../../Mathematics/Algebra/Complex.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L6) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Type
@@ -427,20 +427,20 @@ CommutativeRing → Type
 
 ## Notation in context
 
-[Line 14](../../../Mathematics/Algebra/Complex.v#L14) · `Local Notation C := (Complex R).`
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L14) · `Local Notation C := (Complex R).`
 
-[Line 15](../../../Mathematics/Algebra/Complex.v#L15) · `Local Notation mk := (@Complex.Build_Complex R).`
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L15) · `Local Notation mk := (@Complex.Build_Complex R).`
 
-[Line 16](../../../Mathematics/Algebra/Complex.v#L16) · `Local Notation plus := (CommutativeRing.add R).`
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L16) · `Local Notation plus := (CommutativeRing.add R).`
 
-[Line 17](../../../Mathematics/Algebra/Complex.v#L17) · `Local Notation times := (CommutativeRing.mul R).`
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L17) · `Local Notation times := (CommutativeRing.mul R).`
 
-[Line 18](../../../Mathematics/Algebra/Complex.v#L18) · `Local Notation opp := (CommutativeRing.neg R).`
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L18) · `Local Notation opp := (CommutativeRing.neg R).`
 
-[Line 19](../../../Mathematics/Algebra/Complex.v#L19) · `Local Notation O := (CommutativeRing.zero R).`
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L19) · `Local Notation O := (CommutativeRing.zero R).`
 
-[Line 20](../../../Mathematics/Algebra/Complex.v#L20) · `Local Notation I := (CommutativeRing.one R).`
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L20) · `Local Notation I := (CommutativeRing.one R).`
 
-[Line 21](../../../Mathematics/Algebra/Complex.v#L21) · `Local Notation re := Complex.re.`
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L21) · `Local Notation re := Complex.re.`
 
-[Line 22](../../../Mathematics/Algebra/Complex.v#L22) · `Local Notation im := Complex.im.`
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Complex.v#L22) · `Local Notation im := Complex.im.`

@@ -47,4 +47,4 @@ Print Assumptions RealLimits.cauchy_complete.
 
 Here convergence on the Cauchy presentation is tested on its image under `RealComparison.compare`. The return map `LocatorSearch.to_cauchy` uses the classical comparison. Inspect the limit construction itself as well as the convergence proof. In this client only the third assumptions printout, for `cauchy_limit`, lists `lem`. The lower subset of the returned real reduces to the cut already constructed. Its convergence proof can therefore omit the classical proof that the subset is realizable.
 
-[Comparing the two lines](Comparison.md) · [Dedekind cuts](Cuts.md) · [Reading order](README.md)
+[Comparing the two lines](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Comparison.md) · [Dedekind cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cuts.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

@@ -1,6 +1,6 @@
 # FormalDivision
 
-[Computing with integers](../Integers.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/FormalDivision.v)
+[Computing with integers](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDivision.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.FormalDivision.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.FormalDivision.
 
 ### negative_division
 
-[Line 13](../../../Mathematics/Arithmetic/FormalDivision.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDivision.v#L13) · definition
 
 ```text
 ∏ n d : N,
@@ -21,7 +21,7 @@ Require Import HoTTM.Mathematics.Arithmetic.FormalDivision.
 
 ### division_by_positive
 
-[Line 31](../../../Mathematics/Arithmetic/FormalDivision.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDivision.v#L31) · definition
 
 ```text
 ∏ (a : Integer) (d : N),
@@ -31,7 +31,7 @@ Require Import HoTTM.Mathematics.Arithmetic.FormalDivision.
 
 ### integer_division
 
-[Line 47](../../../Mathematics/Arithmetic/FormalDivision.v#L47) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDivision.v#L47) · definition
 
 ```text
 ∏ a b : Integer,
@@ -41,6 +41,6 @@ Require Import HoTTM.Mathematics.Arithmetic.FormalDivision.
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Arithmetic/FormalDivision.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDivision.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Arithmetic/FormalDivision.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDivision.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`

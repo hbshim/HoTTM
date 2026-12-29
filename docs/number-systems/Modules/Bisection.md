@@ -1,6 +1,6 @@
 # Bisection
 
-[Certified bisection of the interval from 1 to 2](../Bisection.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/Bisection.v)
+[Certified bisection of the interval from 1 to 2](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.Bisection.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Bisection.
 
 ### Dyadic.next
 
-[Line 13](../../../Mathematics/Arithmetic/Bisection.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L13) · definition
 
 ```text
 Fraction → Fraction
@@ -18,7 +18,7 @@ Fraction → Fraction
 
 ### Dyadic.left
 
-[Line 15](../../../Mathematics/Arithmetic/Bisection.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L15) · definition
 
 ```text
 Fraction → Fraction
@@ -26,7 +26,7 @@ Fraction → Fraction
 
 ### Dyadic.right
 
-[Line 18](../../../Mathematics/Arithmetic/Bisection.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L18) · definition
 
 ```text
 Fraction → Fraction
@@ -34,7 +34,7 @@ Fraction → Fraction
 
 ### Dyadic.step
 
-[Line 19](../../../Mathematics/Arithmetic/Bisection.v#L19) · definition
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L19) · definition
 
 ```text
 Fraction → Fraction
@@ -42,7 +42,7 @@ Fraction → Fraction
 
 ### Dyadic.same_left
 
-[Line 27](../../../Mathematics/Arithmetic/Bisection.v#L27) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L27) · definition
 
 ```text
 ∏ a : Fraction, Rational.value (Dyadic.left a) = Rational.value a
@@ -50,7 +50,7 @@ Fraction → Fraction
 
 ### Dyadic.same_right
 
-[Line 29](../../../Mathematics/Arithmetic/Bisection.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L29) · definition
 
 ```text
 ∏ a : Fraction,
@@ -59,7 +59,7 @@ Rational.value (Dyadic.next (Dyadic.right a)) = Rational.value (Dyadic.next a)
 
 ### Dyadic.advance
 
-[Line 31](../../../Mathematics/Arithmetic/Bisection.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L31) · definition
 
 ```text
 ∏ a : Fraction,
@@ -69,7 +69,7 @@ Rational.value (Dyadic.next a)
 
 ### Dyadic.half
 
-[Line 34](../../../Mathematics/Arithmetic/Bisection.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L34) · definition
 
 ```text
 ∏ a : Fraction,
@@ -79,7 +79,7 @@ Rational.value (Dyadic.step (Dyadic.left a)) =
 
 ### SqrtTwo.two
 
-[Line 45](../../../Mathematics/Arithmetic/Bisection.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L45) · definition
 
 ```text
 ℚ
@@ -87,7 +87,7 @@ Rational.value (Dyadic.step (Dyadic.left a)) =
 
 ### SqrtTwo.square
 
-[Line 46](../../../Mathematics/Arithmetic/Bisection.v#L46) · definition
+[Line 46](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L46) · definition
 
 ```text
 ℚ → ℚ
@@ -95,7 +95,7 @@ Rational.value (Dyadic.step (Dyadic.left a)) =
 
 ### SqrtTwo.lower_at
 
-[Line 47](../../../Mathematics/Arithmetic/Bisection.v#L47) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L47) · definition
 
 ```text
 Fraction → ℚ
@@ -103,7 +103,7 @@ Fraction → ℚ
 
 ### SqrtTwo.upper_at
 
-[Line 48](../../../Mathematics/Arithmetic/Bisection.v#L48) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L48) · definition
 
 ```text
 Fraction → ℚ
@@ -111,7 +111,7 @@ Fraction → ℚ
 
 ### SqrtTwo.middle
 
-[Line 49](../../../Mathematics/Arithmetic/Bisection.v#L49) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L49) · definition
 
 ```text
 Fraction → ℚ
@@ -119,7 +119,7 @@ Fraction → ℚ
 
 ### SqrtTwo.width
 
-[Line 50](../../../Mathematics/Arithmetic/Bisection.v#L50) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L50) · definition
 
 ```text
 Fraction → ℚ
@@ -127,7 +127,7 @@ Fraction → ℚ
 
 ### SqrtTwo.choose
 
-[Line 52](../../../Mathematics/Arithmetic/Bisection.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L52) · definition
 
 ```text
 ∏ a : Fraction,
@@ -137,7 +137,7 @@ Fraction → ℚ
 
 ### SqrtTwo.bisect
 
-[Line 59](../../../Mathematics/Arithmetic/Bisection.v#L59) · definition
+[Line 59](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L59) · definition
 
 ```text
 Fraction → Fraction
@@ -145,7 +145,7 @@ Fraction → Fraction
 
 ### SqrtTwo.start
 
-[Line 61](../../../Mathematics/Arithmetic/Bisection.v#L61) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L61) · definition
 
 ```text
 Fraction
@@ -153,7 +153,7 @@ Fraction
 
 ### SqrtTwo.state
 
-[Line 62](../../../Mathematics/Arithmetic/Bisection.v#L62) · definition
+[Line 62](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L62) · definition
 
 ```text
 ℕ → Fraction
@@ -161,7 +161,7 @@ Fraction
 
 ### SqrtTwo.lower
 
-[Line 63](../../../Mathematics/Arithmetic/Bisection.v#L63) · definition
+[Line 63](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L63) · definition
 
 ```text
 ℕ → ℚ
@@ -169,7 +169,7 @@ Fraction
 
 ### SqrtTwo.upper
 
-[Line 64](../../../Mathematics/Arithmetic/Bisection.v#L64) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L64) · definition
 
 ```text
 ℕ → ℚ
@@ -177,7 +177,7 @@ Fraction
 
 ### SqrtTwo.error
 
-[Line 65](../../../Mathematics/Arithmetic/Bisection.v#L65) · definition
+[Line 65](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L65) · definition
 
 ```text
 ℕ → ℚ
@@ -185,7 +185,7 @@ Fraction
 
 ### SqrtTwo.width_positive
 
-[Line 67](../../../Mathematics/Arithmetic/Bisection.v#L67) · definition
+[Line 67](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L67) · definition
 
 ```text
 ∏ a : Fraction, RationalOrder.positive (SqrtTwo.width a)
@@ -193,7 +193,7 @@ Fraction
 
 ### SqrtTwo.ordered
 
-[Line 69](../../../Mathematics/Arithmetic/Bisection.v#L69) · definition
+[Line 69](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L69) · definition
 
 ```text
 ∏ a : Fraction, (SqrtTwo.lower_at a < SqrtTwo.upper_at a)%Q
@@ -201,7 +201,7 @@ Fraction
 
 ### SqrtTwo.left_order
 
-[Line 76](../../../Mathematics/Arithmetic/Bisection.v#L76) · definition
+[Line 76](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L76) · definition
 
 ```text
 ∏ a : Fraction, (SqrtTwo.lower_at a < SqrtTwo.middle a)%Q
@@ -209,7 +209,7 @@ Fraction
 
 ### SqrtTwo.right_order
 
-[Line 78](../../../Mathematics/Arithmetic/Bisection.v#L78) · definition
+[Line 78](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L78) · definition
 
 ```text
 ∏ a : Fraction, (SqrtTwo.middle a < SqrtTwo.upper_at a)%Q
@@ -217,7 +217,7 @@ Fraction
 
 ### SqrtTwo.nesting
 
-[Line 81](../../../Mathematics/Arithmetic/Bisection.v#L81) · definition
+[Line 81](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L81) · definition
 
 ```text
 ∏ a : Fraction,
@@ -227,7 +227,7 @@ Fraction
 
 ### SqrtTwo.halving
 
-[Line 95](../../../Mathematics/Arithmetic/Bisection.v#L95) · definition
+[Line 95](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L95) · definition
 
 ```text
 ∏ a : Fraction, SqrtTwo.width (SqrtTwo.bisect a) = (1 // 2 * SqrtTwo.width a)%Q
@@ -235,7 +235,7 @@ Fraction
 
 ### SqrtTwo.width_error
 
-[Line 97](../../../Mathematics/Arithmetic/Bisection.v#L97) · definition
+[Line 97](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L97) · definition
 
 ```text
 ∏ k : ℕ, SqrtTwo.width (SqrtTwo.state k) = SqrtTwo.error k
@@ -243,7 +243,7 @@ Fraction
 
 ### SqrtTwo.exact_error
 
-[Line 102](../../../Mathematics/Arithmetic/Bisection.v#L102) · definition
+[Line 102](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L102) · definition
 
 ```text
 ∏ k : ℕ, (SqrtTwo.upper k - SqrtTwo.lower k)%Q = SqrtTwo.error k
@@ -251,7 +251,7 @@ Fraction
 
 ### SqrtTwo.straddles
 
-[Line 107](../../../Mathematics/Arithmetic/Bisection.v#L107) · definition
+[Line 107](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L107) · definition
 
 ```text
 Fraction → Type
@@ -259,7 +259,7 @@ Fraction → Type
 
 ### SqrtTwo.preserve
 
-[Line 109](../../../Mathematics/Arithmetic/Bisection.v#L109) · definition
+[Line 109](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L109) · definition
 
 ```text
 ∏ a : Fraction, SqrtTwo.straddles a → SqrtTwo.straddles (SqrtTwo.bisect a)
@@ -267,7 +267,7 @@ Fraction → Type
 
 ### SqrtTwo.initial
 
-[Line 117](../../../Mathematics/Arithmetic/Bisection.v#L117) · definition
+[Line 117](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L117) · definition
 
 ```text
 SqrtTwo.straddles SqrtTwo.start
@@ -275,7 +275,7 @@ SqrtTwo.straddles SqrtTwo.start
 
 ### SqrtTwo.squares
 
-[Line 125](../../../Mathematics/Arithmetic/Bisection.v#L125) · definition
+[Line 125](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L125) · definition
 
 ```text
 ∏ k : ℕ, SqrtTwo.straddles (SqrtTwo.state k)
@@ -283,7 +283,7 @@ SqrtTwo.straddles SqrtTwo.start
 
 ### SqrtTwo.nonnegative
 
-[Line 127](../../../Mathematics/Arithmetic/Bisection.v#L127) · definition
+[Line 127](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L127) · definition
 
 ```text
 ∏ k : ℕ, (Rational.zero ≤ SqrtTwo.lower k)%Q
@@ -291,7 +291,7 @@ SqrtTwo.straddles SqrtTwo.start
 
 ### SqrtTwo.nested
 
-[Line 134](../../../Mathematics/Arithmetic/Bisection.v#L134) · definition
+[Line 134](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L134) · definition
 
 ```text
 ∏ k : ℕ,
@@ -301,7 +301,7 @@ SqrtTwo.straddles SqrtTwo.start
 
 ### SqrtTwo.error_bound
 
-[Line 136](../../../Mathematics/Arithmetic/Bisection.v#L136) · definition
+[Line 136](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L136) · definition
 
 ```text
 ∏ k : ℕ, (SqrtTwo.upper k - SqrtTwo.lower k ≤ SqrtTwo.error k)%Q
@@ -309,6 +309,6 @@ SqrtTwo.straddles SqrtTwo.start
 
 ## Notation in context
 
-[Line 11](../../../Mathematics/Arithmetic/Bisection.v#L11) · `Local Notation n := Fraction.numerator.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L11) · `Local Notation n := Fraction.numerator.`
 
-[Line 12](../../../Mathematics/Arithmetic/Bisection.v#L12) · `Local Notation d := Fraction.denominator.`
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bisection.v#L12) · `Local Notation d := Fraction.denominator.`

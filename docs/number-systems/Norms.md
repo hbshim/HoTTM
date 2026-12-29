@@ -1,6 +1,6 @@
 # From squared norms to the triangle inequality
 
-A squared norm is especially convenient for multiplication. For addition, however, $|x+y|^2\le |x|^2+|y|^2$ would already fail at $x=y=1$. The missing term is twice the scalar part of $x\bar y$. The [coordinate identities](Modules/Polarization.md) isolate that term before any square roots are taken.
+A squared norm is especially convenient for multiplication. For addition, however, $|x+y|^2\le |x|^2+|y|^2$ would already fail at $x=y=1$. The missing term is twice the scalar part of $x\bar y$. The [coordinate identities](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/Polarization.md) isolate that term before any square roots are taken.
 
 ## Two algebras, one estimate
 
@@ -15,7 +15,7 @@ $$
 N(x+y)=N(x)+N(y)+2\operatorname{Re}(x\bar y)
  \le (\|x\|+\|y\|)^2.
 $$
-The right side is the square of a nonnegative real. Monotonicity of the square root and the [root of a square](Roots.md) give the desired inequality. This works for quaternions because $x\bar y$ retains its order. No commutativity of the quaternion factors is needed.
+The right side is the square of a nonnegative real. Monotonicity of the square root and the [root of a square](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Roots.md) give the desired inequality. This works for quaternions because $x\bar y$ retains its order. No commutativity of the quaternion factors is needed.
 
 ```rocq
 From HoTTM.Mathematics.Analysis Require Import Norms.
@@ -34,8 +34,8 @@ About QuaternionNorm.definite.
 Print Assumptions QuaternionNorm.triangle.
 ```
 
-The two results are inequalities between cuts, so `Dedekind.le` can be used directly. The [metric chapter](../general-topology/metrics.md) restricts the complex norm to scalars to obtain real distance. This reuses its triangle inequality and brings in both the complex algebra and classical real arithmetic. A generic ball argument can instead import just `HoTTM.Mathematics.Topology.Metrics`.
+The two results are inequalities between cuts, so `Dedekind.le` can be used directly. The [metric chapter](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/metrics.md) restricts the complex norm to scalars to obtain real distance. This reuses its triangle inequality and brings in both the complex algebra and classical real arithmetic. A generic ball argument can instead import just `HoTTM.Mathematics.Topology.Metrics`.
 
 Use `About` to inspect these signatures while reading. Rechecking the inferred type of the product law with `Check` can take much longer.
 
-[Complex plane](Complex.md) · [Quaternions](Quaternions.md) · [Reading order](README.md)
+[Complex plane](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Complex.md) · [Quaternions](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Quaternions.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

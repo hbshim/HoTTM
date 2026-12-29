@@ -1,6 +1,6 @@
 # Groups
 
-[One set with two operations](../Algebra.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Groups.v)
+[One set with two operations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Algebra.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Groups.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Groups.
 
 ### subgroup_carrier
 
-[Line 23](../../../Mathematics/Algebra/Groups.v#L23) · definition
+[Line 25](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L25) · definition
 
 ```text
 ∏ {G : Group}, Subgroup G → Type
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.Groups.
 
 ### subgroup_group
 
-[Line 25](../../../Mathematics/Algebra/Groups.v#L25) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L27) · definition
 
 ```text
 ∏ {G : Group}, Subgroup G → Group
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Algebra.Groups.
 
 ### subgroup_inclusion
 
-[Line 44](../../../Mathematics/Algebra/Groups.v#L44) · definition
+[Line 46](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L46) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G), GroupHom (subgroup_group H) G
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Algebra.Groups.
 
 ### undo_left
 
-[Line 58](../../../Mathematics/Algebra/Groups.v#L58) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L60) · definition
 
 ```text
 ∏ (G : Group) (x y : G),
@@ -43,7 +43,7 @@ Group.multiply G (Group.inverse G x) (Group.multiply G x y) = y
 
 ### group_cancel_left
 
-[Line 60](../../../Mathematics/Algebra/Groups.v#L60) · definition
+[Line 62](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L62) · definition
 
 ```text
 ∏ (G : Group) (a x y : G), Group.multiply G a x = Group.multiply G a y → x = y
@@ -51,7 +51,7 @@ Group.multiply G (Group.inverse G x) (Group.multiply G x y) = y
 
 ### group_power
 
-[Line 62](../../../Mathematics/Algebra/Groups.v#L62) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L64) · definition
 
 ```text
 ∏ G : Group, G → N → G
@@ -59,7 +59,7 @@ Group.multiply G (Group.inverse G x) (Group.multiply G x y) = y
 
 ### power_add
 
-[Line 64](../../../Mathematics/Algebra/Groups.v#L64) · definition
+[Line 67](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L67) · definition
 
 ```text
 ∏ (G : Group) (x : G) (n m : N),
@@ -68,7 +68,7 @@ group_power G x (n + m) = Group.multiply G (group_power G x n) (group_power G x 
 
 ### power_one
 
-[Line 69](../../../Mathematics/Algebra/Groups.v#L69) · definition
+[Line 72](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L72) · definition
 
 ```text
 ∏ (G : Group) (x : G), group_power G x 1 = x
@@ -76,7 +76,7 @@ group_power G x (n + m) = Group.multiply G (group_power G x n) (group_power G x 
 
 ### power_multiply
 
-[Line 70](../../../Mathematics/Algebra/Groups.v#L70) · definition
+[Line 73](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L73) · definition
 
 ```text
 ∏ (G : Group) (x : G) (n m : N),
@@ -85,7 +85,7 @@ group_power G x (n * m) = group_power G (group_power G x m) n
 
 ### power_identity
 
-[Line 74](../../../Mathematics/Algebra/Groups.v#L74) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L77) · definition
 
 ```text
 ∏ (G : Group) (n : N), group_power G (Group.identity G) n = Group.identity G
@@ -93,7 +93,7 @@ group_power G x (n * m) = group_power G (group_power G x m) n
 
 ### power_of_multiple
 
-[Line 76](../../../Mathematics/Algebra/Groups.v#L76) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L79) · definition
 
 ```text
 ∏ (G : Group) (x : G) (m : N),
@@ -103,7 +103,7 @@ group_power G x m = Group.identity G
 
 ### hom_power
 
-[Line 80](../../../Mathematics/Algebra/Groups.v#L80) · definition
+[Line 83](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L83) · definition
 
 ```text
 ∏ {G K : Group} (f : GroupHom G K) (x : G) (n : N),
@@ -112,7 +112,7 @@ f (group_power G x n) = group_power K (f x) n
 
 ### cyclic_subgroup
 
-[Line 94](../../../Mathematics/Algebra/Groups.v#L94) · definition
+[Line 98](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L98) · definition
 
 ```text
 ∏ {G : Group}, G → Subgroup G
@@ -120,7 +120,7 @@ f (group_power G x n) = group_power K (f x) n
 
 ### cyclic_least
 
-[Line 105](../../../Mathematics/Algebra/Groups.v#L105) · definition
+[Line 109](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L109) · definition
 
 ```text
 ∏ {G : Group} (x : G) (H : Subgroup G),
@@ -130,7 +130,7 @@ Subgroup.member H x
 
 ### power_word
 
-[Line 114](../../../Mathematics/Algebra/Groups.v#L114) · definition
+[Line 118](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L118) · definition
 
 ```text
 ∏ {G : Group} (x : G) (n : N), GeneratedBy x (group_power G x n)
@@ -140,7 +140,7 @@ Subgroup.member H x
 
 ### Group.Group
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · inductive
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · inductive
 
 ```text
 Type
@@ -148,7 +148,7 @@ Type
 
 ### Group.Build_Group
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · constructor
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · constructor
 
 ```text
 ∏ carrier : Type,
@@ -164,7 +164,7 @@ is_set carrier
 
 ### Group.Group_rect
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ P : Group → Type,
@@ -194,7 +194,7 @@ is_set carrier
 
 ### Group.Group_ind
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ P : Group → Prop,
@@ -224,7 +224,7 @@ is_set carrier
 
 ### Group.Group_rec
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ P : Group → Set,
@@ -254,7 +254,7 @@ is_set carrier
 
 ### Group.Group_sind
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ P : Group → SProp,
@@ -284,7 +284,7 @@ is_set carrier
 
 ### Group.carrier
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 Group → Type
@@ -292,7 +292,7 @@ Group → Type
 
 ### Group.carrier_set
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ g : Group, is_set g
@@ -300,7 +300,7 @@ Group → Type
 
 ### Group.identity
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ g : Group, g
@@ -308,7 +308,7 @@ Group → Type
 
 ### Group.multiply
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ g : Group, g → g → g
@@ -316,7 +316,7 @@ Group → Type
 
 ### Group.inverse
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ g : Group, g → g
@@ -324,7 +324,7 @@ Group → Type
 
 ### Group.associative
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (g : Group) (x y z : g),
@@ -334,7 +334,7 @@ Group.multiply g x (Group.multiply g y z)
 
 ### Group.identity_left
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (g : Group) (x : g), Group.multiply g (Group.identity g) x = x
@@ -342,7 +342,7 @@ Group.multiply g x (Group.multiply g y z)
 
 ### Group.identity_right
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (g : Group) (x : g), Group.multiply g x (Group.identity g) = x
@@ -350,7 +350,7 @@ Group.multiply g x (Group.multiply g y z)
 
 ### Group.inverse_left
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (g : Group) (x : g), Group.multiply g (Group.inverse g x) x = Group.identity g
@@ -358,7 +358,7 @@ Group.multiply g x (Group.multiply g y z)
 
 ### Group.inverse_right
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (g : Group) (x : g), Group.multiply g x (Group.inverse g x) = Group.identity g
@@ -366,7 +366,7 @@ Group.multiply g x (Group.multiply g y z)
 
 ### Group.carrier_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 Type → Type
@@ -374,7 +374,7 @@ Type → Type
 
 ### Group.carrier_set_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ carrier : Type, is_set carrier → Type
@@ -382,7 +382,7 @@ Type → Type
 
 ### Group.identity_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ carrier : Type, carrier → Type
@@ -390,7 +390,7 @@ Type → Type
 
 ### Group.multiply_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -398,7 +398,7 @@ Type → Type
 
 ### Group.inverse_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier) → Type
@@ -406,7 +406,7 @@ Type → Type
 
 ### Group.associative_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (carrier : Type) (multiply : carrier → carrier → carrier),
@@ -415,7 +415,7 @@ Type → Type
 
 ### Group.identity_left_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier),
@@ -424,7 +424,7 @@ Type → Type
 
 ### Group.identity_right_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier),
@@ -433,7 +433,7 @@ Type → Type
 
 ### Group.inverse_left_pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier)
@@ -443,7 +443,7 @@ Type → Type
 
 ### Group.pred
 
-[Line 7](../../../Mathematics/Algebra/Groups.v#L7) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L8) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier)
@@ -453,7 +453,7 @@ Type → Type
 
 ### GroupHom.GroupHom
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · inductive
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · inductive
 
 ```text
 Group → Group → Type
@@ -461,7 +461,7 @@ Group → Group → Type
 
 ### GroupHom.Build_GroupHom
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · constructor
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · constructor
 
 ```text
 ∏ (G K : Group) (map : G → K),
@@ -472,7 +472,7 @@ map (Group.identity G) = Group.identity K
 
 ### GroupHom.GroupHom_rect
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ (G K : Group) (P : GroupHom G K → Type),
@@ -490,7 +490,7 @@ map (Group.identity G) = Group.identity K
 
 ### GroupHom.GroupHom_ind
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ (G K : Group) (P : GroupHom G K → Prop),
@@ -508,7 +508,7 @@ map (Group.identity G) = Group.identity K
 
 ### GroupHom.GroupHom_rec
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ (G K : Group) (P : GroupHom G K → Set),
@@ -526,7 +526,7 @@ map (Group.identity G) = Group.identity K
 
 ### GroupHom.GroupHom_sind
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ (G K : Group) (P : GroupHom G K → SProp),
@@ -544,7 +544,7 @@ map (Group.identity G) = Group.identity K
 
 ### GroupHom.map
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ {G K : Group}, GroupHom G K → G → K
@@ -552,7 +552,7 @@ map (Group.identity G) = Group.identity K
 
 ### GroupHom.preserves_identity
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ {G K : Group} (g : GroupHom G K), g (Group.identity G) = Group.identity K
@@ -560,7 +560,7 @@ map (Group.identity G) = Group.identity K
 
 ### GroupHom.preserves_product
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ {G K : Group} (g : GroupHom G K) (x y : G),
@@ -569,7 +569,7 @@ g (Group.multiply G x y) = Group.multiply K (g x) (g y)
 
 ### GroupHom.map_pred
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ G K : Group, (G → K) → Type
@@ -577,7 +577,7 @@ g (Group.multiply G x y) = Group.multiply K (g x) (g y)
 
 ### GroupHom.preserves_identity_pred
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ (G K : Group) (map : G → K), map (Group.identity G) = Group.identity K → Type
@@ -585,7 +585,7 @@ g (Group.multiply G x y) = Group.multiply K (g x) (g y)
 
 ### GroupHom.pred
 
-[Line 15](../../../Mathematics/Algebra/Groups.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L16) · definition
 
 ```text
 ∏ (G K : Group) (map : G → K),
@@ -594,7 +594,7 @@ g (Group.multiply G x y) = Group.multiply K (g x) (g y)
 
 ### Subgroup.Subgroup
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · inductive
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · inductive
 
 ```text
 Group → Type
@@ -602,7 +602,7 @@ Group → Type
 
 ### Subgroup.Build_Subgroup
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · constructor
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · constructor
 
 ```text
 ∏ (G : Group) (member : G → HProp),
@@ -613,7 +613,7 @@ member (Group.identity G)
 
 ### Subgroup.Subgroup_rect
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ (G : Group) (P : Subgroup G → Type),
@@ -632,7 +632,7 @@ member (Group.identity G)
 
 ### Subgroup.Subgroup_ind
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ (G : Group) (P : Subgroup G → Prop),
@@ -651,7 +651,7 @@ member (Group.identity G)
 
 ### Subgroup.Subgroup_rec
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ (G : Group) (P : Subgroup G → Set),
@@ -670,7 +670,7 @@ member (Group.identity G)
 
 ### Subgroup.Subgroup_sind
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ (G : Group) (P : Subgroup G → SProp),
@@ -689,7 +689,7 @@ member (Group.identity G)
 
 ### Subgroup.member
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ {G : Group}, Subgroup G → G → HProp
@@ -697,7 +697,7 @@ member (Group.identity G)
 
 ### Subgroup.contains_identity
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ {G : Group} (s : Subgroup G), Subgroup.member s (Group.identity G)
@@ -705,7 +705,7 @@ member (Group.identity G)
 
 ### Subgroup.closed_product
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ {G : Group} (s : Subgroup G) (x y : G),
@@ -715,7 +715,7 @@ Subgroup.member s x
 
 ### Subgroup.closed_inverse
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ {G : Group} (s : Subgroup G) (x : G),
@@ -724,7 +724,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### Subgroup.member_pred
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ G : Group, (G → HProp) → Type
@@ -732,7 +732,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### Subgroup.contains_identity_pred
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ (G : Group) (member : G → HProp), member (Group.identity G) → Type
@@ -740,7 +740,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### Subgroup.closed_product_pred
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ (G : Group) (member : G → HProp),
@@ -749,7 +749,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### Subgroup.pred
 
-[Line 19](../../../Mathematics/Algebra/Groups.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L21) · definition
 
 ```text
 ∏ (G : Group) (member : G → HProp),
@@ -760,7 +760,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### GeneratedBy
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · inductive
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · inductive
 
 ```text
 ∏ {G : Group}, G → G → Type
@@ -768,7 +768,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### generator_word
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · constructor
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · constructor
 
 ```text
 ∏ {G : Group} {x : G}, GeneratedBy x x
@@ -776,7 +776,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### identity_word
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · constructor
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · constructor
 
 ```text
 ∏ {G : Group} {x : G}, GeneratedBy x (Group.identity G)
@@ -784,7 +784,7 @@ Subgroup.member s x → Subgroup.member s (Group.inverse G x)
 
 ### product_word
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · constructor
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · constructor
 
 ```text
 ∏ {G : Group} {x a b : G},
@@ -793,7 +793,7 @@ GeneratedBy x a → GeneratedBy x b → GeneratedBy x (Group.multiply G a b)
 
 ### inverse_word
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · constructor
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · constructor
 
 ```text
 ∏ {G : Group} {x a : G}, GeneratedBy x a → GeneratedBy x (Group.inverse G a)
@@ -801,7 +801,7 @@ GeneratedBy x a → GeneratedBy x b → GeneratedBy x (Group.multiply G a b)
 
 ### GeneratedBy_rect
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · definition
 
 ```text
 ∏ (G : Group) (x : G) (P : ∏ c : G, GeneratedBy x c → Type),
@@ -818,7 +818,7 @@ P x generator_word
 
 ### GeneratedBy_ind
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · definition
 
 ```text
 ∏ (G : Group) (x : G) (P : ∏ c : G, GeneratedBy x c → Prop),
@@ -835,7 +835,7 @@ P x generator_word
 
 ### GeneratedBy_rec
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · definition
 
 ```text
 ∏ (G : Group) (x : G) (P : ∏ c : G, GeneratedBy x c → Set),
@@ -852,7 +852,7 @@ P x generator_word
 
 ### GeneratedBy_sind
 
-[Line 85](../../../Mathematics/Algebra/Groups.v#L85) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L88) · definition
 
 ```text
 ∏ (G : Group) (x : G) (P : ∏ c : G, GeneratedBy x c → SProp),
@@ -869,10 +869,10 @@ P x generator_word
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Algebra/Groups.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Algebra/Groups.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
 
-[Line 55](../../../Mathematics/Algebra/Groups.v#L55) · `Local Infix "⋆" := (Group.multiply G) : fermat_group_scope.`
+[Line 57](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L57) · `Local Infix "⋆" := (Group.multiply G) : fermat_group_scope.`
 
-[Line 57](../../../Mathematics/Algebra/Groups.v#L57) · `Local Notation e := (Group.identity G).`
+[Line 59](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Groups.v#L59) · `Local Notation e := (Group.identity G).`

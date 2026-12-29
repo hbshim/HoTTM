@@ -1,6 +1,6 @@
 # RealOrder
 
-[The ordered field of cuts](../Field.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/RealOrder.v)
+[The ordered field of cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Field.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.RealOrder.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.RealOrder.
 
 ### RealOrder.cone
 
-[Line 14](../../../Mathematics/Analysis/RealOrder.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L14) · definition
 
 ```text
 PositiveCone RealRing.ring
@@ -18,7 +18,7 @@ PositiveCone RealRing.ring
 
 ### RealOrder.sign
 
-[Line 24](../../../Mathematics/Analysis/RealOrder.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L24) · definition
 
 ```text
 ∏ x : D, Order.sign RealOrder.cone x
@@ -26,7 +26,7 @@ PositiveCone RealRing.ring
 
 ### RealOrder.linear
 
-[Line 31](../../../Mathematics/Analysis/RealOrder.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L31) · definition
 
 ```text
 LinearOrderStructure RealOrder.cone
@@ -34,7 +34,7 @@ LinearOrderStructure RealOrder.cone
 
 ### RealOrder.strict
 
-[Line 32](../../../Mathematics/Analysis/RealOrder.v#L32) · theorem
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L32) · theorem
 
 ```text
 ∏ x y : D, Order.lt RealOrder.cone x y = Dedekind.lt x y
@@ -42,7 +42,7 @@ LinearOrderStructure RealOrder.cone
 
 ### RealOrder.lower_inclusion
 
-[Line 48](../../../Mathematics/Analysis/RealOrder.v#L48) · theorem
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L49) · theorem
 
 ```text
 ∏ x y : D, (Dedekind.lt y x → 0) → Dedekind.le x y
@@ -50,7 +50,7 @@ LinearOrderStructure RealOrder.cone
 
 ### RealOrder.weak
 
-[Line 60](../../../Mathematics/Analysis/RealOrder.v#L60) · theorem
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L61) · theorem
 
 ```text
 ∏ x y : D, Order.le RealOrder.cone x y = Dedekind.le x y
@@ -58,12 +58,12 @@ LinearOrderStructure RealOrder.cone
 
 ## Notation in context
 
-[Line 7](../../../Mathematics/Analysis/RealOrder.v#L7) · `Local Notation D := Dedekind.Real.Real.`
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L7) · `Local Notation D := Dedekind.Real.Real.`
 
-[Line 8](../../../Mathematics/Analysis/RealOrder.v#L8) · `Local Notation L := Dedekind.Real.lower.`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L8) · `Local Notation L := Dedekind.Real.lower.`
 
-[Line 9](../../../Mathematics/Analysis/RealOrder.v#L9) · `Local Notation O := Ground.zero.`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L9) · `Local Notation O := Ground.zero.`
 
-[Line 10](../../../Mathematics/Analysis/RealOrder.v#L10) · `Local Notation nn := PositiveProduct.nonnegative.`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L10) · `Local Notation nn := PositiveProduct.nonnegative.`
 
-[Line 11](../../../Mathematics/Analysis/RealOrder.v#L11) · `Local Notation pos := PositiveProduct.positive.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v#L11) · `Local Notation pos := PositiveProduct.positive.`

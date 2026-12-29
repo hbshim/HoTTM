@@ -1,10 +1,10 @@
 # 5. Filters, nets and sequences
 
-[Guide](../general-topology.md) · [Previous](constructions.md) · [Next](compactness.md) · [Index](declarations.md)
+[Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Previous](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/constructions.md) · [Next](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/compactness.md) · [Index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md)
 
 ## Keeping only the eventual information
 
-When several different indexing schemes encode the same convergence, record just the sets in which the values eventually lie. A [filter](../../Mathematics/Topology/Filters.v) $F$ on $X$ consists of a predicate on small subsets, membership of the whole space, upward closure and closure under binary intersection. Properness here gives mere inhabitation of every member. `Filter.member` is also written `belongs`. The fields `whole`, `upward`, `inter` and `proper` are qualified by `Filter`. In `finer F G` each member of $F$ belongs to $G$. Read the second argument as the refinement.
+When several different indexing schemes encode the same convergence, record just the sets in which the values eventually lie. A [filter](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Filters.v) $F$ on $X$ consists of a predicate on small subsets, membership of the whole space, upward closure and closure under binary intersection. Properness here gives mere inhabitation of every member. `Filter.member` is also written `belongs`. The fields `whole`, `upward`, `inter` and `proper` are qualified by `Filter`. In `finer F G` each member of $F$ belongs to $G$. Read the second argument as the refinement.
 
 A principal filter on an inhabited set consists of its supersets. In the image filter along $f$ one tests membership by preimage. Here is a calculation without a choice of point of the generating subset.
 
@@ -42,11 +42,11 @@ Example ultra_at_a_cluster {X} (T : Topology X) (x : X) (F : Filter X)
   ultra_cluster_limit u h.
 ```
 
-[Maximal filters](../../Mathematics/Topology/MaximalFilters.v) orders refinements and constructs an upper bound for chains. `ultrafilter_extension` takes mere existence of a maximal refinement. A chain bound does not produce that maximal element by itself. When an ultrafilter is already supplied, none of these existence issues arise.
+[Maximal filters](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/MaximalFilters.v) orders refinements and constructs an upper bound for chains. `ultrafilter_extension` takes mere existence of a maximal refinement. A chain bound does not produce that maximal element by itself. When an ultrafilter is already supplied, none of these existence issues arise.
 
 ## Tracking visits with a net
 
-A [direction](../../Mathematics/Topology/Nets.v) on $J$ is a reflexive transitive relation `later D`, a mere inhabitant and a common upper bound merely existing for each pair. The upper bound supports intersection of eventual properties. A net is an ordinary function $p:J\to X$. `eventually` quantifies over a tail, `frequently` asks for a visit after every index, and `tail_filter` makes the first test into filter membership. A net limit is definitionally a filter limit.
+A [direction](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Nets.v) on $J$ is a reflexive transitive relation `later D`, a mere inhabitant and a common upper bound merely existing for each pair. The upper bound supports intersection of eventual properties. A net is an ordinary function $p:J\to X$. `eventually` quantifies over a tail, `frequently` asks for a visit after every index, and `tail_filter` makes the first test into filter membership. A net limit is definitionally a filter limit.
 
 ```rocq
 Section Values.
@@ -71,7 +71,7 @@ For closure one can use `closure_filter` or `closure_net`. The existence of the 
 
 ## What changes for a sequence?
 
-The [sequence direction](../../Mathematics/Topology/Sequences.v) fixes the index in advance. A limit of a sequence in $A$ belongs to its closure. To go back, choose a countable neighborhood base at the point within the goal of mere existence, take successive finite intersections, and sample the traces on $A$. The extra datum concerns only these traces.
+The [sequence direction](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Sequences.v) fixes the index in advance. A limit of a sequence in $A$ belongs to its closure. To go back, choose a countable neighborhood base at the point within the goal of mere existence, take successive finite intersections, and sample the traces on $A$. The extra datum concerns only these traces.
 
 ```rocq
 Example countable_test {X} {T : Topology X} (b : first_countable T)
@@ -79,4 +79,4 @@ Example countable_test {X} {T : Topology X} (b : first_countable T)
   closure T A ⊆ sequential_closure T A := first_countable_closure b A s.
 ```
 
-`samples_traces A` takes individual inhabitation of each trace to mere existence of a simultaneous selection. First countability by itself supplies no such operation. With the appropriate samples, `sequence_closed`, `sequence_open` and `sequence_continuity` recover tests by sequences. When no samples are available, use the net or filter statements. These tests also underlie [compactness](compactness.md) and [uniform convergence](functions.md).
+`samples_traces A` takes individual inhabitation of each trace to mere existence of a simultaneous selection. First countability by itself supplies no such operation. With the appropriate samples, `sequence_closed`, `sequence_open` and `sequence_continuity` recover tests by sequences. When no samples are available, use the net or filter statements. These tests also underlie [compactness](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/compactness.md) and [uniform convergence](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/functions.md).

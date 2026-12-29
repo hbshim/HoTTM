@@ -1,10 +1,10 @@
 # 6. Separation, covers and compactness
 
-[Guide](../general-topology.md) · [Previous](convergence.md) · [Next](connectedness.md) · [Index](declarations.md)
+[Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Previous](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/convergence.md) · [Next](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/connectedness.md) · [Index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md)
 
 ## From separation to uniqueness
 
-[Separation](../../Mathematics/Topology/Separation.v) starts with two points. A $T_0$ test distinguishes them by membership in an open set. The $T_1$ condition lets us prescribe which of two distinct points belongs to the open set. In a Hausdorff space they have disjoint open neighborhoods. For a set, `t1_singletons` identifies the second test with closedness of singletons. The set hypothesis makes equality between points a proposition.
+[Separation](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Separation.v) starts with two points. A $T_0$ test distinguishes them by membership in an open set. The $T_1$ condition lets us prescribe which of two distinct points belongs to the open set. In a Hausdorff space they have disjoint open neighborhoods. For a set, `t1_singletons` identifies the second test with closedness of singletons. The set hypothesis makes equality between points a proposition.
 
 If a filter converges to two distinct points, their disjoint neighborhoods would have inhabited intersection. This gives `filter_unique` and hence `net_unique`. A useful consequence goes beyond proving an equation. Given mere existence of a limit, the type of pairs consisting of a point and its limit proof is a proposition. We can recover the pair by truncation elimination.
 
@@ -26,7 +26,7 @@ This construction is especially useful for indexed families. Recover each unique
 
 ## Shrinking neighborhoods
 
-Regularity separates a point from a closed set. Normality separates two closed sets. In [Regularity](../../Mathematics/Topology/Regularity.v) the additional $T_1$ condition is written explicitly in `t3` and `t4`. In a regular space one can fit the closure of an open neighborhood inside any prescribed open neighborhood. Normality lets one do this for a whole closed set.
+Regularity separates a point from a closed set. Normality separates two closed sets. In [Regularity](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Regularity.v) the additional $T_1$ condition is written explicitly in `t3` and `t4`. In a regular space one can fit the closure of an open neighborhood inside any prescribed open neighborhood. Normality lets one do this for a whole closed set.
 
 ```rocq
 Example inside_regular {X} {T : Topology X} (r : regular T)
@@ -44,7 +44,7 @@ Here $G$ is small and its closure can be large. The inclusion is well typed with
 
 ## Compactness of a subset
 
-A family $B:J\to\mathcal P(X)$ covers $A$ if $A\subseteq\bigcup B$. A refinement asks for containment in some member, separately for each refining set. [Covers](../../Mathematics/Topology/Covers.v) reuses the finite tree of generators for unions. The empty tree evaluates to the empty set, a leaf to the indicated member and a branching node to union. Here is the computation for a family with repeated indices allowed.
+A family $B:J\to\mathcal P(X)$ covers $A$ if $A\subseteq\bigcup B$. A refinement asks for containment in some member, separately for each refining set. [Covers](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Covers.v) reuses the finite tree of generators for unions. The empty tree evaluates to the empty set, a leaf to the indicated member and a branching node to union. Here is the computation for a family with repeated indices allowed.
 
 ```rocq
 Example two_members {X J} (B : J → Subset X) (i j : J) :
@@ -52,7 +52,7 @@ Example two_members {X J} (B : J → Subset X) (i j : J) :
   refl _.
 ```
 
-[Compactness](../../Mathematics/Topology/Compactness.v) of $A$ asks for mere existence of such a finite subcover of each open cover of $A$. `compact_space T` specializes to the full subset. The universe of cover indices matters when applying a compactness proof to a family indexed by sets or filters. Let the use of the theorem determine that level.
+[Compactness](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Compactness.v) of $A$ asks for mere existence of such a finite subcover of each open cover of $A$. `compact_space T` specializes to the full subset. The universe of cover indices matters when applying a compactness proof to a family indexed by sets or filters. Let the use of the theorem determine that level.
 
 To prove that the continuous image of a two-point set is closed, combine compactness of each singleton with the union, image and Hausdorff theorems. We need neither decidable equality on the source nor injectivity of the map.
 
@@ -71,11 +71,11 @@ Example continuous_equivalence {X Y} {T : Topology X} {S : Topology Y}
   Homeomorphism T S := compact_homeomorphism k h f c.
 ```
 
-The second proof uses the closed map theorem. Every closed subset of the compact domain is compact and every compact subset of the Hausdorff range is closed. Thus the inverse is continuous. For compactness of a large closure inside a compact subset, `compact_closure_in` works with closed tests defining that closure. See [compact subsets](../../Mathematics/Topology/CompactSubsets.v) for point versus compact separation, disjoint compact sets and normality of compact Hausdorff spaces.
+The second proof uses the closed map theorem. Every closed subset of the compact domain is compact and every compact subset of the Hausdorff range is closed. Thus the inverse is continuous. For compactness of a large closure inside a compact subset, `compact_closure_in` works with closed tests defining that closure. See [compact subsets](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/CompactSubsets.v) for point versus compact separation, disjoint compact sets and normality of compact Hausdorff spaces.
 
 ## Passing between compactness tests
 
-An open cover without a finite subcover gives complements having the finite intersection property. The corresponding filter is the basis of `fip_compact` and `filter_to_compact`. In the other direction `compact_filter` gives a cluster point for every filter. `compact_net` and `compact_of_net` use the [filter and net constructions](convergence.md). For an ultrafilter every cluster point is a limit. We can therefore evaluate a convergent ultrafilter on a compact Hausdorff space without an arbitrary selection.
+An open cover without a finite subcover gives complements having the finite intersection property. The corresponding filter is the basis of `fip_compact` and `filter_to_compact`. In the other direction `compact_filter` gives a cluster point for every filter. `compact_net` and `compact_of_net` use the [filter and net constructions](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/convergence.md). For an ultrafilter every cluster point is a limit. We can therefore evaluate a convergent ultrafilter on a compact Hausdorff space without an arbitrary selection.
 
 ```rocq
 Definition ultra_value {X} (s : is_set X) {T : Topology X}
@@ -87,7 +87,7 @@ For a product, project an ultrafilter to each factor. `ultra_product` uses uniqu
 
 ## Compactifications and refinements
 
-`locally_compact` means every neighborhood contains a compact neighborhood. [Compactifications](../../Mathematics/Topology/Compactifications.v) uses a dense embedding into a compact Hausdorff space. Adjoin a point using $X+1$. An open containing the new point must contain the complement of some compact closed subset of $X$ on the old side. A cover member at infinity leaves at most this compact part to cover. Local compactness allows separation from the new point. Noncompactness ensures density of the old copy.
+`locally_compact` means every neighborhood contains a compact neighborhood. [Compactifications](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Compactifications.v) uses a dense embedding into a compact Hausdorff space. Adjoin a point using $X+1$. An open containing the new point must contain the complement of some compact closed subset of $X$ on the old side. A cover member at infinity leaves at most this compact part to cover. Local compactness allows separation from the new point. Noncompactness ensures density of the old copy.
 
 ```rocq
 Example add_infinity {X} (T : Topology X) (h : hausdorff T)
@@ -96,11 +96,11 @@ Example add_infinity {X} (T : Topology X) (h : hausdorff T)
   one_point_compactification T h l n.
 ```
 
-`dominates` asks for a continuous factorization. Uniqueness follows from dense agreement. `equivalent_compactifications` compares mutually inverse extensions. For the categorical universal property see [Chapter 8](category.md).
+`dominates` asks for a continuous factorization. Uniqueness follows from dense agreement. `equivalent_compactifications` compares mutually inverse extensions. For the categorical universal property see [Chapter 8](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/category.md).
 
 For second countability one uses a basis indexed by natural numbers. `second_separable` takes points marked in inhabited basic opens. `second_lindelof` uses a chosen covering member for each eligible basic open. These data permit simultaneous selections. `countably_compact` restricts the covers themselves to sequences.
 
-A locally finite family meets only finitely many members near each point. This makes the union of a locally finite family of closed sets closed. [Paracompactness](../../Mathematics/Topology/Paracompactness.v) includes Hausdorffness and requires a locally finite open refinement of each open cover. `paracompact_normal` proves normality on a set. Star and barycentric refinements have separate tests. [Baire spaces](../../Mathematics/Topology/Baire.v) require countable intersections of dense opens to be dense. `g_delta_baire` obtains this for a $G_\delta$ subspace of a compact regular space given a rule selecting admissible closed stages for the nested construction. The finite intersection argument `nested_fip` needs no such selection.
+A locally finite family meets only finitely many members near each point. This makes the union of a locally finite family of closed sets closed. [Paracompactness](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Paracompactness.v) includes Hausdorffness and requires a locally finite open refinement of each open cover. `paracompact_normal` proves normality on a set. Star and barycentric refinements have separate tests. [Baire spaces](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Baire.v) require countable intersections of dense opens to be dense. `g_delta_baire` obtains this for a $G_\delta$ subspace of a compact regular space given a rule selecting admissible closed stages for the nested construction. The finite intersection argument `nested_fip` needs no such selection.
 
 ## Nonempty intersections and dense intersections
 

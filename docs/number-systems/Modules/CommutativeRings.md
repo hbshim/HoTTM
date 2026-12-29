@@ -1,6 +1,6 @@
 # CommutativeRings
 
-[One set with two operations](../Algebra.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/CommutativeRings.v)
+[One set with two operations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Algebra.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.CommutativeRings.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.CommutativeRings.
 
 ### ring_power
 
-[Line 27](../../../Mathematics/Algebra/CommutativeRings.v#L27) · definition
+[Line 28](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L28) · definition
 
 ```text
 ∏ R : CommutativeRing, R → ℕ → R
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.CommutativeRings.
 
 ### hom_ring_power
 
-[Line 29](../../../Mathematics/Algebra/CommutativeRings.v#L29) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L30) · definition
 
 ```text
 ∏ {R S : CommutativeRing} (f : RingHom R S) (x : R) (n : ℕ),
@@ -29,7 +29,7 @@ f (ring_power R x n) = ring_power S (f x) n
 
 ### CommutativeRing.CommutativeRing
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · inductive
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · inductive
 
 ```text
 Type
@@ -37,7 +37,7 @@ Type
 
 ### CommutativeRing.Build_CommutativeRing
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · constructor
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · constructor
 
 ```text
 ∏ carrier : Type,
@@ -57,7 +57,7 @@ is_set carrier
 
 ### CommutativeRing.CommutativeRing_rect
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ P : CommutativeRing → Type,
@@ -95,7 +95,7 @@ is_set carrier
 
 ### CommutativeRing.CommutativeRing_ind
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ P : CommutativeRing → Prop,
@@ -133,7 +133,7 @@ is_set carrier
 
 ### CommutativeRing.CommutativeRing_rec
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ P : CommutativeRing → Set,
@@ -171,7 +171,7 @@ is_set carrier
 
 ### CommutativeRing.CommutativeRing_sind
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ P : CommutativeRing → SProp,
@@ -209,7 +209,7 @@ is_set carrier
 
 ### CommutativeRing.carrier
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 CommutativeRing → Type
@@ -217,7 +217,7 @@ CommutativeRing → Type
 
 ### CommutativeRing.carrier_set
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ c : CommutativeRing, is_set c
@@ -225,7 +225,7 @@ CommutativeRing → Type
 
 ### CommutativeRing.zero
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ c : CommutativeRing, c
@@ -233,7 +233,7 @@ CommutativeRing → Type
 
 ### CommutativeRing.one
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ c : CommutativeRing, c
@@ -241,7 +241,7 @@ CommutativeRing → Type
 
 ### CommutativeRing.add
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ c : CommutativeRing, c → c → c
@@ -249,7 +249,7 @@ CommutativeRing → Type
 
 ### CommutativeRing.neg
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ c : CommutativeRing, c → c
@@ -257,7 +257,7 @@ CommutativeRing → Type
 
 ### CommutativeRing.mul
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ c : CommutativeRing, c → c → c
@@ -265,7 +265,7 @@ CommutativeRing → Type
 
 ### CommutativeRing.add_comm
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x y : c),
@@ -274,7 +274,7 @@ CommutativeRing.add c x y = CommutativeRing.add c y x
 
 ### CommutativeRing.add_assoc
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x y z : c),
@@ -284,7 +284,7 @@ CommutativeRing.add c x (CommutativeRing.add c y z)
 
 ### CommutativeRing.add_zero
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x : c),
@@ -293,7 +293,7 @@ CommutativeRing.add c x (CommutativeRing.zero c) = x
 
 ### CommutativeRing.add_neg
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x : c),
@@ -302,7 +302,7 @@ CommutativeRing.add c x (CommutativeRing.neg c x) = CommutativeRing.zero c
 
 ### CommutativeRing.mul_comm
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x y : c),
@@ -311,7 +311,7 @@ CommutativeRing.mul c x y = CommutativeRing.mul c y x
 
 ### CommutativeRing.mul_assoc
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x y z : c),
@@ -321,7 +321,7 @@ CommutativeRing.mul c x (CommutativeRing.mul c y z)
 
 ### CommutativeRing.mul_one
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x : c),
@@ -330,7 +330,7 @@ CommutativeRing.mul c x (CommutativeRing.one c) = x
 
 ### CommutativeRing.distrib
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (c : CommutativeRing) (x y z : c),
@@ -340,7 +340,7 @@ CommutativeRing.add c (CommutativeRing.mul c x y) (CommutativeRing.mul c x z)
 
 ### CommutativeRing.carrier_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 Type → Type
@@ -348,7 +348,7 @@ Type → Type
 
 ### CommutativeRing.carrier_set_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ carrier : Type, is_set carrier → Type
@@ -356,7 +356,7 @@ Type → Type
 
 ### CommutativeRing.zero_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ carrier : Type, carrier → Type
@@ -364,7 +364,7 @@ Type → Type
 
 ### CommutativeRing.one_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ carrier : Type, carrier → Type
@@ -372,7 +372,7 @@ Type → Type
 
 ### CommutativeRing.add_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -380,7 +380,7 @@ Type → Type
 
 ### CommutativeRing.neg_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier) → Type
@@ -388,7 +388,7 @@ Type → Type
 
 ### CommutativeRing.mul_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -396,7 +396,7 @@ Type → Type
 
 ### CommutativeRing.add_comm_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (add : carrier → carrier → carrier),
@@ -405,7 +405,7 @@ Type → Type
 
 ### CommutativeRing.add_assoc_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (add : carrier → carrier → carrier),
@@ -414,7 +414,7 @@ Type → Type
 
 ### CommutativeRing.add_zero_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (zero : carrier) (add : carrier → carrier → carrier),
@@ -423,7 +423,7 @@ Type → Type
 
 ### CommutativeRing.add_neg_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (zero : carrier) (add : carrier → carrier → carrier)
@@ -432,7 +432,7 @@ Type → Type
 
 ### CommutativeRing.mul_comm_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (mul : carrier → carrier → carrier),
@@ -441,7 +441,7 @@ Type → Type
 
 ### CommutativeRing.mul_assoc_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (mul : carrier → carrier → carrier),
@@ -450,7 +450,7 @@ Type → Type
 
 ### CommutativeRing.mul_one_pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (one : carrier) (mul : carrier → carrier → carrier),
@@ -459,7 +459,7 @@ Type → Type
 
 ### CommutativeRing.pred
 
-[Line 3](../../../Mathematics/Algebra/CommutativeRings.v#L3) · definition
+[Line 3](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L3) · definition
 
 ```text
 ∏ (carrier : Type) (add mul : carrier → carrier → carrier),
@@ -468,7 +468,7 @@ Type → Type
 
 ### RingHom.RingHom
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · inductive
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · inductive
 
 ```text
 CommutativeRing → CommutativeRing → Type
@@ -476,7 +476,7 @@ CommutativeRing → CommutativeRing → Type
 
 ### RingHom.Build_RingHom
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · constructor
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · constructor
 
 ```text
 ∏ (R S : CommutativeRing) (map : R → S),
@@ -492,7 +492,7 @@ map (CommutativeRing.zero R) = CommutativeRing.zero S
 
 ### RingHom.RingHom_rect
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (P : RingHom R S → Type),
@@ -521,7 +521,7 @@ map (CommutativeRing.zero R) = CommutativeRing.zero S
 
 ### RingHom.RingHom_ind
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (P : RingHom R S → Prop),
@@ -550,7 +550,7 @@ map (CommutativeRing.zero R) = CommutativeRing.zero S
 
 ### RingHom.RingHom_rec
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (P : RingHom R S → Set),
@@ -579,7 +579,7 @@ map (CommutativeRing.zero R) = CommutativeRing.zero S
 
 ### RingHom.RingHom_sind
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (P : RingHom R S → SProp),
@@ -608,7 +608,7 @@ map (CommutativeRing.zero R) = CommutativeRing.zero S
 
 ### RingHom.map
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ {R S : CommutativeRing}, RingHom R S → R → S
@@ -616,7 +616,7 @@ map (CommutativeRing.zero R) = CommutativeRing.zero S
 
 ### RingHom.preserves_zero
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ {R S : CommutativeRing} (r : RingHom R S),
@@ -625,7 +625,7 @@ r (CommutativeRing.zero R) = CommutativeRing.zero S
 
 ### RingHom.preserves_one
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ {R S : CommutativeRing} (r : RingHom R S),
@@ -634,7 +634,7 @@ r (CommutativeRing.one R) = CommutativeRing.one S
 
 ### RingHom.preserves_add
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ {R S : CommutativeRing} (r : RingHom R S) (x y : R),
@@ -643,7 +643,7 @@ r (CommutativeRing.add R x y) = CommutativeRing.add S (r x) (r y)
 
 ### RingHom.preserves_neg
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ {R S : CommutativeRing} (r : RingHom R S) (x : R),
@@ -652,7 +652,7 @@ r (CommutativeRing.neg R x) = CommutativeRing.neg S (r x)
 
 ### RingHom.preserves_mul
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ {R S : CommutativeRing} (r : RingHom R S) (x y : R),
@@ -661,7 +661,7 @@ r (CommutativeRing.mul R x y) = CommutativeRing.mul S (r x) (r y)
 
 ### RingHom.map_pred
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ R S : CommutativeRing, (R → S) → Type
@@ -669,7 +669,7 @@ r (CommutativeRing.mul R x y) = CommutativeRing.mul S (r x) (r y)
 
 ### RingHom.preserves_zero_pred
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (map : R → S),
@@ -678,7 +678,7 @@ map (CommutativeRing.zero R) = CommutativeRing.zero S → Type
 
 ### RingHom.preserves_one_pred
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (map : R → S),
@@ -687,7 +687,7 @@ map (CommutativeRing.one R) = CommutativeRing.one S → Type
 
 ### RingHom.preserves_add_pred
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (map : R → S),
@@ -697,7 +697,7 @@ map (CommutativeRing.one R) = CommutativeRing.one S → Type
 
 ### RingHom.preserves_neg_pred
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (map : R → S),
@@ -706,7 +706,7 @@ map (CommutativeRing.one R) = CommutativeRing.one S → Type
 
 ### RingHom.pred
 
-[Line 20](../../../Mathematics/Algebra/CommutativeRings.v#L20) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/CommutativeRings.v#L21) · definition
 
 ```text
 ∏ (R S : CommutativeRing) (map : R → S),

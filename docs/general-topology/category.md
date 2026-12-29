@@ -1,10 +1,10 @@
 # 8. The category of spaces
 
-[Guide](../general-topology.md) · [Previous](connectedness.md) · [Next](uniformity.md) · [Index](declarations.md)
+[Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Previous](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/connectedness.md) · [Next](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/uniformity.md) · [Index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md)
 
 ## Continuous maps as arrows
 
-A topological space is an object of `topological_spaces`. Its points form a set, though the **type of spaces** need not be a set. The [category definition](../../Mathematics/CategoryTheory/TopologicalSpaces.v) takes `continuous_maps X Y` as the hom type. This is the same `ContinuousMap` used for topologies on fixed carriers in [Chapter 3](maps.md). Its map field coerces to a function. `morphism` packages a function and its continuity proof. The general categorical API supplies identities, composition and functors.
+A topological space is an object of `topological_spaces`. Its points form a set, though the **type of spaces** need not be a set. The [category definition](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/CategoryTheory/TopologicalSpaces.v) takes `continuous_maps X Y` as the hom type. This is the same `ContinuousMap` used for topologies on fixed carriers in [Chapter 3](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/maps.md). Its map field coerces to a function. `morphism` packages a function and its continuity proof. The general categorical API supplies identities, composition and functors.
 
 ```rocq
 From HoTTM.Mathematics Require Import GeneralTopology CategoryTheory.
@@ -50,13 +50,13 @@ Section Change.
 End Change.
 ```
 
-The last step uses the structure identity argument of [SpaceIdentity](../../Mathematics/Topology/SpaceIdentity.v). Having a function from isomorphisms to paths does not by itself establish categorical univalence. That stronger assertion would also identify the comparison with an inverse of the canonical equality-to-isomorphism map.
+The last step uses the structure identity argument of [SpaceIdentity](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/SpaceIdentity.v). Having a function from isomorphisms to paths does not by itself establish categorical univalence. That stronger assertion would also identify the comparison with an inverse of the canonical equality-to-isomorphism map.
 
 ## A limit from compatible tuples
 
-Suppose $F:J\to\mathrm{Top}$ is a diagram. Forget the topologies and take the set limit. Its points are compatible families. Equip this set with the initial topology for the legs of that cone. The projection equations still hold as equations of continuous maps because continuity witnesses are unique. For a new cone, factor the underlying cone uniquely in sets. Each component of the factorization is a continuous leg, so [initial universality](constructions.md) proves continuity of the factorization itself.
+Suppose $F:J\to\mathrm{Top}$ is a diagram. Forget the topologies and take the set limit. Its points are compatible families. Equip this set with the initial topology for the legs of that cone. The projection equations still hold as equations of continuous maps because continuity witnesses are unique. For a new cone, factor the underlying cone uniquely in sets. Each component of the factorization is a continuous leg, so [initial universality](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/constructions.md) proves continuity of the factorization itself.
 
-[TopologicalLimits](../../Mathematics/CategoryTheory/TopologicalLimits.v) implements this argument using [the general limit interface](../../Mathematics/CategoryTheory/Limits.v). A cone is a vertex paired with a natural transformation. The universal property says that for every cone the type of factoring arrows together with their commuting triangles is contractible. Its center gives both a map and its equations.
+[TopologicalLimits](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/CategoryTheory/TopologicalLimits.v) implements this argument using [the general limit interface](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/CategoryTheory/Limits.v). A cone is a vertex paired with a natural transformation. The universal property says that for every cone the type of factoring arrows together with their commuting triangles is contractible. Its center gives both a map and its equations.
 
 ```rocq
 Section Diagram.
@@ -79,11 +79,11 @@ Section Diagram.
 End Diagram.
 ```
 
-The last line invokes preservation of limits by a right adjoint through [Adjunctions](../../Mathematics/CategoryTheory/Adjunctions.v) and the limit library. It applies to any limiting cone, even one constructed differently. For a sequence of bonding maps use this interface once the diagram is supplied. The universal property by itself does not prove that the type of compatible tuples is inhabited.
+The last line invokes preservation of limits by a right adjoint through [Adjunctions](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/CategoryTheory/Adjunctions.v) and the limit library. It applies to any limiting cone, even one constructed differently. For a sequence of bonding maps use this interface once the diagram is supplied. The universal property by itself does not prove that the type of compatible tuples is inhabited.
 
 ## Dense arrows and universal extensions
 
-[Bundled spaces](../../Mathematics/Topology/BundledSpaces.v) give a full subcategory of Hausdorff spaces and the inclusion of compact Hausdorff spaces. In the former `dense_epimorphism` converts agreement after a dense map into equality. The separation of the **target** of the two test maps is essential here.
+[Bundled spaces](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/BundledSpaces.v) give a full subcategory of Hausdorff spaces and the inclusion of compact Hausdorff spaces. In the former `dense_epimorphism` converts agreement after a dense map into equality. The separation of the **target** of the two test maps is essential here.
 
 Fix a continuous $i:X\to K$ with $K$ compact Hausdorff. The property `universal_compactification i` asks for a universal arrow to that inclusion. If the range is dense, mere existence of extensions into every compact Hausdorff space suffices by `universal_of_extensions`. Two extensions agree on the image, hence everywhere. The type of extensions is therefore a proposition. Eliminating mere existence into this type gives its center.
 
@@ -101,4 +101,4 @@ Section Extension.
 End Extension.
 ```
 
-This is an interface for using or recognizing a universal extension. Existence of a suitable compactification and the embedding assertion in the [topological definition](compactness.md) are separate mathematical problems. The argument introduces no operator selecting extensions from arbitrary inhabited types.
+This is an interface for using or recognizing a universal extension. Existence of a suitable compactification and the embedding assertion in the [topological definition](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/compactness.md) are separate mathematical problems. The argument introduces no operator selecting extensions from arbitrary inhabited types.

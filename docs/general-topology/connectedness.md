@@ -1,10 +1,10 @@
 # 7. Components and continua
 
-[Guide](../general-topology.md) · [Previous](compactness.md) · [Next](category.md) · [Index](declarations.md)
+[Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Previous](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/compactness.md) · [Next](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/category.md) · [Index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md)
 
 ## Testing connectedness in the ambient space
 
-Imagine two opens $U,V$ covering a subset $A$, with disjoint traces on $A$. If one can exhibit a point in each trace, $A$ is disconnected. [Connectedness](../../Mathematics/Topology/Connectedness.v) rules out those data. The opens may intersect away from $A$. This test applies to the empty subset and to predicates whose values are too large for the open-set family of the ambient topology.
+Imagine two opens $U,V$ covering a subset $A$, with disjoint traces on $A$. If one can exhibit a point in each trace, $A$ is disconnected. [Connectedness](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Connectedness.v) rules out those data. The opens may intersect away from $A$. This test applies to the empty subset and to predicates whose values are too large for the open-set family of the ambient topology.
 
 A continuous image is connected because a proposed separation pulls back. If a connected $A$ is contained in $B$ and $B$ in the closure of $A$, an open trace on $B$ that misses $A$ would also miss its closure. In particular, closure preserves connectedness. Both arguments can be combined without an intermediate subspace.
 
@@ -43,7 +43,7 @@ Section Pieces.
 End Pieces.
 ```
 
-`component T x` specializes $A$ to the whole space. The last example passes through a decided truth value to get a small representative. [Components](../../Mathematics/Topology/Components.v) uses this representation for topological tests. For closedness let $C$ be the small component and let $y$ be in its closure. The subset
+`component T x` specializes $A$ to the whole space. The last example passes through a decided truth value to get a small representative. [Components](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Components.v) uses this representation for topological tests. For closedness let $C$ be the small component and let $y$ be in its closure. The subset
 $$
 C\subseteq C\cup\{y\}\subseteq\overline C
 $$
@@ -61,7 +61,7 @@ Example open_piece {X} {T : Topology X} (l : locally_connected T)
 
 ## Directed intersections
 
-In [Continua](../../Mathematics/Topology/Continua.v), `continuum T` combines compactness, Hausdorffness and connectedness. A `subcontinuum T K` asks for compactness and connectedness of the subset, with separation supplied by the ambient space where needed. Neither convention entails an inhabitant. Supply inhabitation separately in results that assert it.
+In [Continua](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Continua.v), `continuum T` combines compactness, Hausdorffness and connectedness. A `subcontinuum T K` asks for compactness and connectedness of the subset, with separation supplied by the ambient space where needed. Neither convention entails an inhabitant. Supply inhabitation separately in results that assert it.
 
 ```rocq
 Example singleton_continuum {X} (s : is_set X) (T : Topology X) (x : X) :
@@ -82,11 +82,11 @@ The second projection gives a subcontinuum. The key lemma `directed_inside` says
 
 ## From components to clopen neighborhoods
 
-In a locally connected space the components are clopen. The cover of the space by its components therefore has a finite subcover in the compact case. `finitely_many_components` expresses finiteness by the same finite trees used for covers in [Chapter 6](compactness.md). A related observation concerns a cutting. Each open side with the cut point restored is closed. A separation of that closed piece would give an open part away from the cut point separating the entire space. `connected_with_boundary_point` isolates this argument, and `cutting_left` and `cutting_right` give the two subcontinua.
+In a locally connected space the components are clopen. The cover of the space by its components therefore has a finite subcover in the compact case. `finitely_many_components` expresses finiteness by the same finite trees used for covers in [Chapter 6](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/compactness.md). A related observation concerns a cutting. Each open side with the cut point restored is closed. A separation of that closed piece would give an open part away from the cut point separating the entire space. `connected_with_boundary_point` isolates this argument, and `cutting_left` and `cutting_right` give the two subcontinua.
 
 For the reverse problem of separating points by clopen sets, consider the intersection of **all** clopen neighborhoods of $x$ in a compact Hausdorff space. The family is directed by binary intersection. If two disjoint opens cover the intersection, some clopen neighborhood already lies inside their union. Its trace on the side containing $x$ is another clopen neighborhood. It must contain the entire intersection. The reduction from a relative separation to disjoint ambient opens uses compact separation, just as for directed intersections of continua.
 
-Thus the intersection is connected. If every connected subset has at most one point, the intersection consists of $x$ alone and one of its defining neighborhoods lies inside each open containing $x$. The [clopen basis theorem](../../Mathematics/Topology/ClopenBases.v) uses the possibly large intersection directly.
+Thus the intersection is connected. If every connected subset has at most one point, the intersection consists of $x$ alone and one of its defining neighborhoods lies inside each open containing $x$. The [clopen basis theorem](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/ClopenBases.v) uses the possibly large intersection directly.
 
 ```rocq
 Example distinguish_by_clopens {X} (s : is_set X) {T : Topology X}

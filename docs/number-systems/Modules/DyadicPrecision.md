@@ -1,6 +1,6 @@
 # DyadicPrecision
 
-[Certified bisection of the interval from 1 to 2](../Bisection.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/DyadicPrecision.v)
+[Certified bisection of the interval from 1 to 2](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.error_positive
 
-[Line 10](../../../Mathematics/Analysis/DyadicPrecision.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L10) · definition
 
 ```text
 ∏ n : ℕ, RationalOrder.positive (SqrtTwo.error n)
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.decrease
 
-[Line 15](../../../Mathematics/Analysis/DyadicPrecision.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L15) · definition
 
 ```text
 ∏ n : ℕ, (SqrtTwo.error (Nat.succ n) < SqrtTwo.error n)%Q
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.move
 
-[Line 18](../../../Mathematics/Analysis/DyadicPrecision.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L18) · definition
 
 ```text
 ∏ (a : ℚ) {x y : ℚ}, (x ≤ y)%Q → (a + x ≤ a + y)%Q
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.spent
 
-[Line 22](../../../Mathematics/Analysis/DyadicPrecision.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L22) · definition
 
 ```text
 ℚ → ℕ → ℚ
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.budget
 
-[Line 23](../../../Mathematics/Analysis/DyadicPrecision.v#L23) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L23) · definition
 
 ```text
 ∏ (e : ℚ) (n : ℕ),
@@ -52,7 +52,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.small
 
-[Line 35](../../../Mathematics/Analysis/DyadicPrecision.v#L35) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L35) · definition
 
 ```text
 ∏ e : Precision.Precision, exists_merely (λ n : ℕ ↦ (SqrtTwo.error n < e.1)%Q)
@@ -60,7 +60,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.first
 
-[Line 42](../../../Mathematics/Analysis/DyadicPrecision.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L42) · definition
 
 ```text
 ∏ e : Precision.Precision,
@@ -69,7 +69,7 @@ Require Import HoTTM.Mathematics.Analysis.DyadicPrecision.
 
 ### DyadicPrecision.index
 
-[Line 44](../../../Mathematics/Analysis/DyadicPrecision.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L44) · definition
 
 ```text
 Precision.Precision → ℕ
@@ -77,7 +77,7 @@ Precision.Precision → ℕ
 
 ### DyadicPrecision.thin
 
-[Line 45](../../../Mathematics/Analysis/DyadicPrecision.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L45) · definition
 
 ```text
 ∏ e : Precision.Precision,
@@ -87,7 +87,7 @@ Precision.Precision → ℕ
 
 ### DyadicPrecision.included
 
-[Line 53](../../../Mathematics/Analysis/DyadicPrecision.v#L53) · definition
+[Line 53](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L53) · definition
 
 ```text
 ∏ i j : ℕ,
@@ -97,7 +97,7 @@ Precision.Precision → ℕ
 
 ### DyadicPrecision.coherent
 
-[Line 63](../../../Mathematics/Analysis/DyadicPrecision.v#L63) · definition
+[Line 63](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v#L63) · definition
 
 ```text
 ∏ i j : ℕ, (SqrtTwo.lower i ≤ SqrtTwo.upper j)%Q

@@ -1,6 +1,6 @@
 # IntegerFactorization
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/IntegerFactorization.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.IntegerFactorization.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.IntegerFactorization.
 
 ### unit_product
 
-[Line 17](../../../Mathematics/Arithmetic/IntegerFactorization.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L17) · definition
 
 ```text
 ∏ a b : Integer,
@@ -19,7 +19,7 @@ unit integer_ring a → unit integer_ring b → unit integer_ring (a ⊗ b)
 
 ### factorization_unit
 
-[Line 26](../../../Mathematics/Arithmetic/IntegerFactorization.v#L26) · definition
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L26) · definition
 
 ```text
 ∏ x : Integer, unit integer_ring x → Factorization integer_ring x
@@ -27,7 +27,7 @@ unit integer_ring a → unit integer_ring b → unit integer_ring (a ⊗ b)
 
 ### factorization_single
 
-[Line 34](../../../Mathematics/Arithmetic/IntegerFactorization.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L34) · definition
 
 ```text
 ∏ p : Integer, irreducible integer_ring p → Factorization integer_ring p
@@ -35,7 +35,7 @@ unit integer_ring a → unit integer_ring b → unit integer_ring (a ⊗ b)
 
 ### factorization_product
 
-[Line 42](../../../Mathematics/Arithmetic/IntegerFactorization.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L42) · definition
 
 ```text
 ∏ x y : Integer,
@@ -45,7 +45,7 @@ Factorization integer_ring x
 
 ### proper_splitting
 
-[Line 60](../../../Mathematics/Arithmetic/IntegerFactorization.v#L60) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L60) · definition
 
 ```text
 N → Type
@@ -53,7 +53,7 @@ N → Type
 
 ### decide_splitting
 
-[Line 61](../../../Mathematics/Arithmetic/IntegerFactorization.v#L61) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L61) · definition
 
 ```text
 ∏ n : N, (proper_splitting n + (proper_splitting n → 0))%type
@@ -61,7 +61,7 @@ N → Type
 
 ### proper_factor_bound
 
-[Line 64](../../../Mathematics/Arithmetic/IntegerFactorization.v#L64) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L64) · definition
 
 ```text
 ∏ a b : N, (a * b = 0 → 0) → (b = 1 → 0) → (a * b > a)%nat_compare
@@ -69,7 +69,7 @@ N → Type
 
 ### irreducible_without_splitting
 
-[Line 76](../../../Mathematics/Arithmetic/IntegerFactorization.v#L76) · definition
+[Line 76](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L76) · definition
 
 ```text
 ∏ n : N,
@@ -79,7 +79,7 @@ N → Type
 
 ### factorize_natural
 
-[Line 98](../../../Mathematics/Arithmetic/IntegerFactorization.v#L98) · definition
+[Line 98](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L98) · definition
 
 ```text
 ∏ n : N, (n = 0 → 0) → Factorization integer_ring (of_nat n)
@@ -87,7 +87,7 @@ N → Type
 
 ### negate_factorization
 
-[Line 116](../../../Mathematics/Arithmetic/IntegerFactorization.v#L116) · definition
+[Line 116](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L116) · definition
 
 ```text
 ∏ x : Integer,
@@ -96,7 +96,7 @@ Factorization integer_ring x → Factorization integer_ring (integer_neg x)
 
 ### integer_factorization
 
-[Line 131](../../../Mathematics/Arithmetic/IntegerFactorization.v#L131) · definition
+[Line 132](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L132) · definition
 
 ```text
 ∏ z : Integer, (z = of_nat 0 → 0) → Factorization integer_ring z
@@ -104,7 +104,7 @@ Factorization integer_ring x → Factorization integer_ring (integer_neg x)
 
 ### find_associate
 
-[Line 145](../../../Mathematics/Arithmetic/IntegerFactorization.v#L145) · definition
+[Line 146](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L146) · definition
 
 ```text
 ∏ p : Integer,
@@ -118,7 +118,7 @@ irreducible integer_ring p
 
 ### match_products
 
-[Line 161](../../../Mathematics/Arithmetic/IntegerFactorization.v#L161) · definition
+[Line 162](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L162) · definition
 
 ```text
 ∏ xs ys : Factors integer_ring,
@@ -134,7 +134,7 @@ all_factors (irreducible integer_ring) xs
 
 ### integer_factorization_unique
 
-[Line 194](../../../Mathematics/Arithmetic/IntegerFactorization.v#L194) · definition
+[Line 195](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L195) · definition
 
 ```text
 ∏ (x : Integer) (f g : Factorization integer_ring x),
@@ -144,7 +144,7 @@ Matching (associated integer_ring) (Factorization.factors f)
 
 ### integer_factorization_permutation
 
-[Line 200](../../../Mathematics/Arithmetic/IntegerFactorization.v#L200) · definition
+[Line 202](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L202) · definition
 
 ```text
 ∏ (z : Integer) (f g : Factorization integer_ring z),
@@ -155,7 +155,7 @@ Matching (associated integer_ring) (Factorization.factors f)
 
 ### abs_product
 
-[Line 205](../../../Mathematics/Arithmetic/IntegerFactorization.v#L205) · definition
+[Line 207](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L207) · definition
 
 ```text
 ∏ xs : Factors Integer,
@@ -165,7 +165,7 @@ natural_product (map_factors absolute xs)
 
 ### of_nat_product
 
-[Line 209](../../../Mathematics/Arithmetic/IntegerFactorization.v#L209) · definition
+[Line 211](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L211) · definition
 
 ```text
 ∏ xs : Factors N,
@@ -175,7 +175,7 @@ Factorization.product integer_ring (map_factors of_nat xs)
 
 ### NumericalFactorization
 
-[Line 214](../../../Mathematics/Arithmetic/IntegerFactorization.v#L214) · definition
+[Line 216](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L216) · definition
 
 ```text
 N → Type
@@ -183,7 +183,7 @@ N → Type
 
 ### normalize_factorization
 
-[Line 217](../../../Mathematics/Arithmetic/IntegerFactorization.v#L217) · definition
+[Line 220](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L220) · definition
 
 ```text
 ∏ n : N, Factorization integer_ring (of_nat n) → NumericalFactorization n
@@ -191,7 +191,7 @@ N → Type
 
 ### embed_factorization
 
-[Line 226](../../../Mathematics/Arithmetic/IntegerFactorization.v#L226) · definition
+[Line 229](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L229) · definition
 
 ```text
 ∏ n : N, NumericalFactorization n → Factorization integer_ring (of_nat n)
@@ -199,7 +199,7 @@ N → Type
 
 ### abs_of_nat_list
 
-[Line 234](../../../Mathematics/Arithmetic/IntegerFactorization.v#L234) · definition
+[Line 237](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L237) · definition
 
 ```text
 ∏ xs : Factors N, map_factors absolute (map_factors of_nat xs) = xs
@@ -207,7 +207,7 @@ N → Type
 
 ### NumericalUniqueness
 
-[Line 241](../../../Mathematics/Arithmetic/IntegerFactorization.v#L241) · definition
+[Line 244](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L244) · definition
 
 ```text
 N → Type
@@ -215,8 +215,8 @@ N → Type
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Arithmetic/IntegerFactorization.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Arithmetic/IntegerFactorization.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
 
-[Line 9](../../../Mathematics/Arithmetic/IntegerFactorization.v#L9) · `Local Notation "a ∣ b" := (divides integer_ring a b) (at level 70) : formal_difference_scope.`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerFactorization.v#L9) · `Local Notation "a ∣ b" := (divides integer_ring a b) (at level 70) : formal_difference_scope.`

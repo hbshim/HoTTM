@@ -1,6 +1,6 @@
 # 1. Subsets, opens and bases
 
-[Guide](../general-topology.md) · [Next chapter](operators.md) · [Index](declarations.md)
+[Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Next chapter](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/operators.md) · [Index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md)
 
 ## Membership before equality
 
@@ -53,7 +53,7 @@ Definition one_point_example : TopologicalSpace :=
 
 The fields of `Topology` are the predicate `is_open`, evidence for the whole space, closure under binary intersection and the local axiom. For the last field `local_member O U x` means that some $V$ in the family $O$ contains $x$ and lies in $U$. Its elimination rule `local_rec` asks for a proposition as target. Above, that proposition is `U p`. There is no function selecting a neighborhood at every point.
 
-Open families satisfying the usual union axiom can be entered through `topology_of_open_family`. The local formulation accepts every cover for which the result is represented by the given subset. It avoids a global size bound on all covers. `open_empty`, `open_join` and `open_union` recover the expected instances. The closed-family constructor is in [Chapter 2](operators.md).
+Open families satisfying the usual union axiom can be entered through `topology_of_open_family`. The local formulation accepts every cover for which the result is represented by the given subset. It avoids a global size bound on all covers. `open_empty`, `open_join` and `open_union` recover the expected instances. The closed-family constructor is in [Chapter 2](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/operators.md).
 
 ## Three topologies on one carrier
 
@@ -109,4 +109,4 @@ End Generators.
 
 `FiniteMeet J` is a tree with constructors `meet_unit`, `meet_generator` and `meet_pair`. Its eliminator is useful when a proof must combine finitely many local witnesses. No order, list of distinct indices or cardinality bound is required. `generated_least` characterizes the result among topologies containing the generators. For an existing topology `is_basis T B` identifies its opens with the pointwise basic-open criterion. `basis_neighborhood` gives the local form.
 
-[Subsets](../../Mathematics/Subsets.v) · [Topology and bundled spaces](../../Mathematics/Topology/Spaces.v) · [Bases](../../Mathematics/Topology/Bases.v) · [Neighborhood systems](../../Mathematics/Topology/Neighborhoods.v)
+[Subsets](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Subsets.v) · [Topology and bundled spaces](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Spaces.v) · [Bases](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Bases.v) · [Neighborhood systems](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Neighborhoods.v)

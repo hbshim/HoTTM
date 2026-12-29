@@ -1,6 +1,6 @@
 # Rationals
 
-[Rationals and extension of scalars](../Rationals.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/Rationals.v)
+[Rationals and extension of scalars](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Rationals.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.Rationals.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Rationals.
 
 ### Rational.Rational
 
-[Line 9](../../../Mathematics/Arithmetic/Rationals.v#L9) · definition
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L9) · definition
 
 ```text
 Type
@@ -18,7 +18,7 @@ Type
 
 ### Rational.value
 
-[Line 12](../../../Mathematics/Arithmetic/Rationals.v#L12) · definition
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L12) · definition
 
 ```text
 Fraction → ℚ
@@ -26,7 +26,7 @@ Fraction → ℚ
 
 ### Rational.ratio
 
-[Line 13](../../../Mathematics/Arithmetic/Rationals.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L13) · definition
 
 ```text
 ℤ → ∏ y : ℤ, IntegerOrder.positive y → ℚ
@@ -34,7 +34,7 @@ Fraction → ℚ
 
 ### Rational.of_integer
 
-[Line 15](../../../Mathematics/Arithmetic/Rationals.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L15) · definition
 
 ```text
 ℤ → ℚ
@@ -42,7 +42,7 @@ Fraction → ℚ
 
 ### Rational.zero
 
-[Line 16](../../../Mathematics/Arithmetic/Rationals.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L16) · definition
 
 ```text
 ℚ
@@ -50,7 +50,7 @@ Fraction → ℚ
 
 ### Rational.one
 
-[Line 17](../../../Mathematics/Arithmetic/Rationals.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L17) · definition
 
 ```text
 ℚ
@@ -58,7 +58,7 @@ Fraction → ℚ
 
 ### Rational.carrier_set
 
-[Line 18](../../../Mathematics/Arithmetic/Rationals.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L18) · definition
 
 ```text
 is_set ℚ
@@ -66,7 +66,7 @@ is_set ℚ
 
 ### Rational.eq_fraction
 
-[Line 19](../../../Mathematics/Arithmetic/Rationals.v#L19) · definition
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L20) · definition
 
 ```text
 ∏ a b : Fraction, Rational.value a = Rational.value b ↔ Fractions.same a b
@@ -74,7 +74,7 @@ is_set ℚ
 
 ### Rational.equal
 
-[Line 21](../../../Mathematics/Arithmetic/Rationals.v#L21) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L22) · definition
 
 ```text
 ∏ {a b : Fraction}, Fractions.same a b → Rational.value a = Rational.value b
@@ -82,7 +82,7 @@ is_set ℚ
 
 ### Rational.injective
 
-[Line 22](../../../Mathematics/Arithmetic/Rationals.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L23) · definition
 
 ```text
 ∏ x y : ℤ, x = y → x = y
@@ -90,7 +90,7 @@ is_set ℚ
 
 ### Rational.add
 
-[Line 25](../../../Mathematics/Arithmetic/Rationals.v#L25) · definition
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L26) · definition
 
 ```text
 ℚ → ℚ → ℚ
@@ -98,7 +98,7 @@ is_set ℚ
 
 ### Rational.mul
 
-[Line 29](../../../Mathematics/Arithmetic/Rationals.v#L29) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L30) · definition
 
 ```text
 ℚ → ℚ → ℚ
@@ -106,7 +106,7 @@ is_set ℚ
 
 ### Rational.neg
 
-[Line 33](../../../Mathematics/Arithmetic/Rationals.v#L33) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L34) · definition
 
 ```text
 ℚ → ℚ
@@ -114,7 +114,7 @@ is_set ℚ
 
 ### Rational.sub
 
-[Line 34](../../../Mathematics/Arithmetic/Rationals.v#L34) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L35) · definition
 
 ```text
 ℚ → ℚ → ℚ
@@ -122,7 +122,7 @@ is_set ℚ
 
 ### Rational.law1
 
-[Line 36](../../../Mathematics/Arithmetic/Rationals.v#L36) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L37) · definition
 
 ```text
 ∏ f g : ℚ → ℚ,
@@ -131,7 +131,7 @@ is_set ℚ
 
 ### Rational.law2
 
-[Line 39](../../../Mathematics/Arithmetic/Rationals.v#L39) · definition
+[Line 40](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L40) · definition
 
 ```text
 ∏ f g : ℚ → ℚ → ℚ,
@@ -142,7 +142,7 @@ is_set ℚ
 
 ### Rational.law3
 
-[Line 42](../../../Mathematics/Arithmetic/Rationals.v#L42) · definition
+[Line 43](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L43) · definition
 
 ```text
 ∏ f g : ℚ → ℚ → ℚ → ℚ,
@@ -154,7 +154,7 @@ is_set ℚ
 
 ### Rational.add_comm
 
-[Line 51](../../../Mathematics/Arithmetic/Rationals.v#L51) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L52) · definition
 
 ```text
 ∏ x y : ℚ, (x + y)%Q = (y + x)%Q
@@ -162,7 +162,7 @@ is_set ℚ
 
 ### Rational.mul_comm
 
-[Line 53](../../../Mathematics/Arithmetic/Rationals.v#L53) · definition
+[Line 54](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L54) · definition
 
 ```text
 ∏ x y : ℚ, (x * y)%Q = (y * x)%Q
@@ -170,7 +170,7 @@ is_set ℚ
 
 ### Rational.add_assoc
 
-[Line 55](../../../Mathematics/Arithmetic/Rationals.v#L55) · definition
+[Line 56](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L56) · definition
 
 ```text
 ∏ x y z : ℚ, (x + y + z)%Q = (x + (y + z))%Q
@@ -178,7 +178,7 @@ is_set ℚ
 
 ### Rational.mul_assoc
 
-[Line 57](../../../Mathematics/Arithmetic/Rationals.v#L57) · definition
+[Line 58](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L58) · definition
 
 ```text
 ∏ x y z : ℚ, (x * y * z)%Q = (x * (y * z))%Q
@@ -186,7 +186,7 @@ is_set ℚ
 
 ### Rational.distrib
 
-[Line 59](../../../Mathematics/Arithmetic/Rationals.v#L59) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L60) · definition
 
 ```text
 ∏ x y z : ℚ, (x * (y + z))%Q = (x * y + x * z)%Q
@@ -194,7 +194,7 @@ is_set ℚ
 
 ### Rational.add_zero
 
-[Line 61](../../../Mathematics/Arithmetic/Rationals.v#L61) · definition
+[Line 62](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L62) · definition
 
 ```text
 ∏ x : ℚ, (x + Rational.zero)%Q = x
@@ -202,7 +202,7 @@ is_set ℚ
 
 ### Rational.mul_one
 
-[Line 63](../../../Mathematics/Arithmetic/Rationals.v#L63) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L64) · definition
 
 ```text
 ∏ x : ℚ, (x * Rational.one)%Q = x
@@ -210,7 +210,7 @@ is_set ℚ
 
 ### Rational.cancel_sum
 
-[Line 65](../../../Mathematics/Arithmetic/Rationals.v#L65) · definition
+[Line 66](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L66) · definition
 
 ```text
 ∏ z : ℤ, z + - z = 0
@@ -218,7 +218,7 @@ is_set ℚ
 
 ### Rational.add_neg
 
-[Line 66](../../../Mathematics/Arithmetic/Rationals.v#L66) · definition
+[Line 67](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L67) · definition
 
 ```text
 ∏ x : ℚ, (x + - x)%Q = Rational.zero
@@ -226,7 +226,7 @@ is_set ℚ
 
 ### Rational.ring
 
-[Line 73](../../../Mathematics/Arithmetic/Rationals.v#L73) · definition
+[Line 74](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L74) · definition
 
 ```text
 CommutativeRing
@@ -234,7 +234,7 @@ CommutativeRing
 
 ### Rational.embedding
 
-[Line 79](../../../Mathematics/Arithmetic/Rationals.v#L79) · definition
+[Line 80](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L80) · definition
 
 ```text
 RingHom SignedRing.ring Rational.ring
@@ -242,7 +242,7 @@ RingHom SignedRing.ring Rational.ring
 
 ### Rational.numerator_zero
 
-[Line 88](../../../Mathematics/Arithmetic/Rationals.v#L88) · definition
+[Line 89](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L89) · definition
 
 ```text
 ∏ a : Fraction, Fraction.numerator a = 0 → Rational.value a = Rational.zero
@@ -250,7 +250,7 @@ RingHom SignedRing.ring Rational.ring
 
 ### Rational.invert_fraction
 
-[Line 91](../../../Mathematics/Arithmetic/Rationals.v#L91) · definition
+[Line 92](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L92) · definition
 
 ```text
 ∏ a : Fraction,
@@ -260,7 +260,7 @@ RingHom SignedRing.ring Rational.ring
 
 ### Rational.invert
 
-[Line 104](../../../Mathematics/Arithmetic/Rationals.v#L104) · definition
+[Line 105](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L105) · definition
 
 ```text
 ∏ x : ℚ, (x = Rational.zero → 0) → Divisibility.unit Rational.ring x
@@ -268,7 +268,7 @@ RingHom SignedRing.ring Rational.ring
 
 ### Rational.field
 
-[Line 107](../../../Mathematics/Arithmetic/Rationals.v#L107) · definition
+[Line 108](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L108) · definition
 
 ```text
 FieldStructure Rational.ring
@@ -276,7 +276,7 @@ FieldStructure Rational.ring
 
 ### Rational.inverse
 
-[Line 110](../../../Mathematics/Arithmetic/Rationals.v#L110) · definition
+[Line 112](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L112) · definition
 
 ```text
 ∏ x : ℚ, (x = Rational.zero → 0) → Rational.ring
@@ -284,7 +284,7 @@ FieldStructure Rational.ring
 
 ### Rational.divide
 
-[Line 111](../../../Mathematics/Arithmetic/Rationals.v#L111) · definition
+[Line 113](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L113) · definition
 
 ```text
 ℚ → ∏ y : ℚ, (y = Rational.zero → 0) → ℚ
@@ -292,14 +292,14 @@ FieldStructure Rational.ring
 
 ## Notation in context
 
-[Line 10](../../../Mathematics/Arithmetic/Rationals.v#L10) · `Notation "'ℚ'" := Rational : type_scope.`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L10) · `Notation "'ℚ'" := Rational : type_scope.`
 
-[Line 117](../../../Mathematics/Arithmetic/Rationals.v#L117) · `Infix "+" := add : rational_scope.`
+[Line 119](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L119) · `Infix "+" := add : rational_scope.`
 
-[Line 118](../../../Mathematics/Arithmetic/Rationals.v#L118) · `Infix "-" := sub : rational_scope.`
+[Line 120](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L120) · `Infix "-" := sub : rational_scope.`
 
-[Line 119](../../../Mathematics/Arithmetic/Rationals.v#L119) · `Notation "- x" := (neg x) : rational_scope.`
+[Line 121](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L121) · `Notation "- x" := (neg x) : rational_scope.`
 
-[Line 120](../../../Mathematics/Arithmetic/Rationals.v#L120) · `Infix "*" := mul : rational_scope.`
+[Line 122](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L122) · `Infix "*" := mul : rational_scope.`
 
-[Line 121](../../../Mathematics/Arithmetic/Rationals.v#L121) · `Notation "x // y" := (ratio x%Z y%Z One.pt) (at level 40, left associativity) : rational_scope.`
+[Line 123](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Rationals.v#L123) · `Notation "x // y" := (ratio x%Z y%Z One.pt) (at level 40, left associativity) : rational_scope.`

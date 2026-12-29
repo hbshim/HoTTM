@@ -42,4 +42,4 @@ Over an ordered field, a sum of nonnegative elements can vanish only when both v
 
 These results are parameterized by the base structure. Specializing them to a particular real construction requires an actual field structure, cone and order on that carrier. The order of multiplication in the proof is also worth keeping in view for quaternions, where conjugation reverses products.
 
-[Hamilton arithmetic](Quaternions.md) · [One carrier, two operations](Algebra.md) · [Specialization to cuts](Field.md#Instantiating%20the%20two%20algebras) · [Reading order](README.md)
+[Hamilton arithmetic](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Quaternions.md) · [One carrier, two operations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Algebra.md) · [Specialization to cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Field.md#instantiating-the-two-algebras) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

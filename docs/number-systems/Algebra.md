@@ -51,6 +51,6 @@ The first explicit argument of `compose_hom g f` acts last. The source, middle a
 
 A cone $P$ on a commutative ring excludes zero, contains one and is closed under addition and multiplication. Define $x<y$ by $P(y-x)$ and $x\le y$ by the impossibility of $y<x$. For example, transitivity follows from the sum of $y-x$ and $z-y$ after cancelling the middle terms. The ring equalities perform the rearrangement. The cone law supplies positivity.
 
-The extra fields of `LinearOrderStructure` have distinct jobs. Tightness recovers zero when neither a value nor its negative is positive. Splitting a positive sum gives a *merely inhabited* disjunction. This suffices for a proposition-valued proof of cotransitivity by writing $z-x=(y-x)+(z-y)$. A function that has to choose an interval needs actual case data. The [rational comparison](Rationals.md) supplies it.
+The extra fields of `LinearOrderStructure` have distinct jobs. Tightness recovers zero when neither a value nor its negative is positive. Splitting a positive sum gives a *merely inhabited* disjunction. This suffices for a proposition-valued proof of cotransitivity by writing $z-x=(y-x)+(z-y)$. A function that has to choose an interval needs actual case data. The [rational comparison](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Rationals.md) supplies it.
 
-[Reading order](README.md) · [Signed calculations](Integers.md)
+[Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md) · [Signed calculations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md)

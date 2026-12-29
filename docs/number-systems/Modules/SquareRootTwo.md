@@ -1,6 +1,6 @@
 # SquareRootTwo
 
-[What a locator tells a program](../Locators.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/SquareRootTwo.v)
+[What a locator tells a program](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.SquareRootTwo.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareRootTwo.
 
 ### SquareRootTwo.two
 
-[Line 11](../../../Mathematics/Analysis/SquareRootTwo.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L11) · definition
 
 ```text
 RationalScale.Q
@@ -18,7 +18,7 @@ RationalScale.Q
 
 ### SquareRootTwo.certified
 
-[Line 21](../../../Mathematics/Analysis/SquareRootTwo.v#L21) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L21) · definition
 
 ```text
 ∏ a : ℕ → Fraction,
@@ -33,7 +33,7 @@ RationalScale.Q
 
 ### SquareRootTwo.bisection
 
-[Line 27](../../../Mathematics/Analysis/SquareRootTwo.v#L27) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L27) · definition
 
 ```text
 SquareRootTwo.Enclosures.Enclosures
@@ -41,7 +41,7 @@ SquareRootTwo.Enclosures.Enclosures
 
 ### SquareRootTwo.lower
 
-[Line 29](../../../Mathematics/Analysis/SquareRootTwo.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L29) · definition
 
 ```text
 ℕ → RationalScale.Q
@@ -49,7 +49,7 @@ SquareRootTwo.Enclosures.Enclosures
 
 ### SquareRootTwo.upper
 
-[Line 30](../../../Mathematics/Analysis/SquareRootTwo.v#L30) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L30) · definition
 
 ```text
 ℕ → RationalScale.Q
@@ -57,7 +57,7 @@ SquareRootTwo.Enclosures.Enclosures
 
 ### SquareRootTwo.index
 
-[Line 31](../../../Mathematics/Analysis/SquareRootTwo.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L31) · definition
 
 ```text
 RationalScale.E → ℕ
@@ -65,7 +65,7 @@ RationalScale.E → ℕ
 
 ### SquareRootTwo.coherent
 
-[Line 32](../../../Mathematics/Analysis/SquareRootTwo.v#L32) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L32) · definition
 
 ```text
 ∏ i j : ℕ,
@@ -75,7 +75,7 @@ RationalScale.le (SquareRootTwo.Enclosures.left SquareRootTwo.bisection i)
 
 ### SquareRootTwo.thin
 
-[Line 33](../../../Mathematics/Analysis/SquareRootTwo.v#L33) · definition
+[Line 33](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L33) · definition
 
 ```text
 ∏ e : RationalScale.E,
@@ -90,7 +90,7 @@ RationalScale.lt
 
 ### SquareRootTwo.approximation
 
-[Line 36](../../../Mathematics/Analysis/SquareRootTwo.v#L36) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L36) · definition
 
 ```text
 Cauchy.Approximation.Approximation
@@ -98,7 +98,7 @@ Cauchy.Approximation.Approximation
 
 ### SquareRootTwo.cauchy
 
-[Line 39](../../../Mathematics/Analysis/SquareRootTwo.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L39) · definition
 
 ```text
 Cauchy.Real.Real
@@ -106,7 +106,7 @@ Cauchy.Real.Real
 
 ### SquareRootTwo.cut
 
-[Line 40](../../../Mathematics/Analysis/SquareRootTwo.v#L40) · definition
+[Line 40](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L40) · definition
 
 ```text
 Subset RationalScale.Q
@@ -114,7 +114,7 @@ Subset RationalScale.Q
 
 ### SquareRootTwo.agreement
 
-[Line 41](../../../Mathematics/Analysis/SquareRootTwo.v#L41) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L41) · definition
 
 ```text
 Cauchy.bounds SquareRootTwo.approximation = SquareRootTwo.cut
@@ -122,7 +122,7 @@ Cauchy.bounds SquareRootTwo.approximation = SquareRootTwo.cut
 
 ### SquareRootTwo.dedekind
 
-[Line 52](../../../Mathematics/Analysis/SquareRootTwo.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L52) · definition
 
 ```text
 Dedekind.Real.Real
@@ -130,7 +130,7 @@ Dedekind.Real.Real
 
 ### SquareRootTwo.comparison
 
-[Line 63](../../../Mathematics/Analysis/SquareRootTwo.v#L63) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L64) · definition
 
 ```text
 RealComparison.compare SquareRootTwo.cauchy = SquareRootTwo.dedekind
@@ -138,7 +138,7 @@ RealComparison.compare SquareRootTwo.cauchy = SquareRootTwo.dedekind
 
 ### SquareRootTwo.locator
 
-[Line 71](../../../Mathematics/Analysis/SquareRootTwo.v#L71) · definition
+[Line 73](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L73) · definition
 
 ```text
 Locator SquareRootTwo.dedekind
@@ -148,7 +148,7 @@ Locator SquareRootTwo.dedekind
 
 ### SquareRootTwo.Enclosures.Enclosures
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · inductive
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · inductive
 
 ```text
 Type
@@ -156,7 +156,7 @@ Type
 
 ### SquareRootTwo.Enclosures.Build_Enclosures
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · constructor
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · constructor
 
 ```text
 ∏ (left right : ℕ → RationalScale.Q) (modulus : RationalScale.E → ℕ),
@@ -173,7 +173,7 @@ Type
 
 ### SquareRootTwo.Enclosures.Enclosures_rect
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ P : SquareRootTwo.Enclosures.Enclosures → Type,
@@ -202,7 +202,7 @@ Type
 
 ### SquareRootTwo.Enclosures.Enclosures_ind
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ P : SquareRootTwo.Enclosures.Enclosures → Prop,
@@ -231,7 +231,7 @@ Type
 
 ### SquareRootTwo.Enclosures.Enclosures_rec
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ P : SquareRootTwo.Enclosures.Enclosures → Set,
@@ -260,7 +260,7 @@ Type
 
 ### SquareRootTwo.Enclosures.Enclosures_sind
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ P : SquareRootTwo.Enclosures.Enclosures → SProp,
@@ -289,7 +289,7 @@ Type
 
 ### SquareRootTwo.Enclosures.left
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 SquareRootTwo.Enclosures.Enclosures → ℕ → RationalScale.Q
@@ -297,7 +297,7 @@ SquareRootTwo.Enclosures.Enclosures → ℕ → RationalScale.Q
 
 ### SquareRootTwo.Enclosures.right
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 SquareRootTwo.Enclosures.Enclosures → ℕ → RationalScale.Q
@@ -305,7 +305,7 @@ SquareRootTwo.Enclosures.Enclosures → ℕ → RationalScale.Q
 
 ### SquareRootTwo.Enclosures.modulus
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 SquareRootTwo.Enclosures.Enclosures → RationalScale.E → ℕ
@@ -313,7 +313,7 @@ SquareRootTwo.Enclosures.Enclosures → RationalScale.E → ℕ
 
 ### SquareRootTwo.Enclosures.consistent
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ (e0 : SquareRootTwo.Enclosures.Enclosures) (i j : ℕ),
@@ -323,7 +323,7 @@ RationalScale.le (SquareRootTwo.Enclosures.left e0 i)
 
 ### SquareRootTwo.Enclosures.error
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ (e0 : SquareRootTwo.Enclosures.Enclosures) (e : RationalScale.E),
@@ -335,7 +335,7 @@ RationalScale.lt
 
 ### SquareRootTwo.Enclosures.squares
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ (e0 : SquareRootTwo.Enclosures.Enclosures) (n : ℕ),
@@ -350,7 +350,7 @@ RationalScale.le
 
 ### SquareRootTwo.Enclosures.left_pred
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 (ℕ → RationalScale.Q) → Type
@@ -358,7 +358,7 @@ RationalScale.le
 
 ### SquareRootTwo.Enclosures.right_pred
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 (ℕ → RationalScale.Q) → Type
@@ -366,7 +366,7 @@ RationalScale.le
 
 ### SquareRootTwo.Enclosures.modulus_pred
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 (RationalScale.E → ℕ) → Type
@@ -374,7 +374,7 @@ RationalScale.le
 
 ### SquareRootTwo.Enclosures.consistent_pred
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ left right : ℕ → RationalScale.Q,
@@ -383,7 +383,7 @@ RationalScale.le
 
 ### SquareRootTwo.Enclosures.error_pred
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ (left right : ℕ → RationalScale.Q) (modulus : RationalScale.E → ℕ),
@@ -394,7 +394,7 @@ RationalScale.le
 
 ### SquareRootTwo.Enclosures.pred
 
-[Line 13](../../../Mathematics/Analysis/SquareRootTwo.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L13) · definition
 
 ```text
 ∏ left right : ℕ → RationalScale.Q,
@@ -408,4 +408,4 @@ RationalScale.le
 
 ## Notation in context
 
-[Line 12](../../../Mathematics/Analysis/SquareRootTwo.v#L12) · `Local Notation M := (CommutativeRing.mul RationalScale.ring).`
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRootTwo.v#L12) · `Local Notation M := (CommutativeRing.mul RationalScale.ring).`

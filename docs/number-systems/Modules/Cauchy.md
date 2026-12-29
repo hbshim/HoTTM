@@ -1,6 +1,6 @@
 # Cauchy
 
-[A Cauchy name and the real it represents](../Cauchy.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/Cauchy.v)
+[A Cauchy name and the real it represents](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cauchy.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.Cauchy.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.Cauchy.
 
 ### Cauchy.narrow
 
-[Line 16](../../../Mathematics/Analysis/Cauchy.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L16) · definition
 
 ```text
 RationalScale.Q → RationalScale.Q → RationalScale.E → HProp
@@ -18,7 +18,7 @@ RationalScale.Q → RationalScale.Q → RationalScale.E → HProp
 
 ### Cauchy.bounds
 
-[Line 23](../../../Mathematics/Analysis/Cauchy.v#L23) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L24) · definition
 
 ```text
 Cauchy.Approximation.Approximation → Subset RationalScale.Q
@@ -26,7 +26,7 @@ Cauchy.Approximation.Approximation → Subset RationalScale.Q
 
 ### Cauchy.realized
 
-[Line 25](../../../Mathematics/Analysis/Cauchy.v#L25) · definition
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L26) · definition
 
 ```text
 Subset RationalScale.Q → HProp
@@ -34,7 +34,7 @@ Subset RationalScale.Q → HProp
 
 ### Cauchy.limit
 
-[Line 30](../../../Mathematics/Analysis/Cauchy.v#L30) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L32) · definition
 
 ```text
 Cauchy.Approximation.Approximation → Cauchy.Real.Real
@@ -42,7 +42,7 @@ Cauchy.Approximation.Approximation → Cauchy.Real.Real
 
 ### Cauchy.le
 
-[Line 33](../../../Mathematics/Analysis/Cauchy.v#L33) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L35) · definition
 
 ```text
 Cauchy.Real.Real → Cauchy.Real.Real → HProp
@@ -50,7 +50,7 @@ Cauchy.Real.Real → Cauchy.Real.Real → HProp
 
 ### Cauchy.lt
 
-[Line 34](../../../Mathematics/Analysis/Cauchy.v#L34) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L36) · definition
 
 ```text
 Cauchy.Real.Real → Cauchy.Real.Real → HProp
@@ -58,7 +58,7 @@ Cauchy.Real.Real → Cauchy.Real.Real → HProp
 
 ### Cauchy.ext
 
-[Line 36](../../../Mathematics/Analysis/Cauchy.v#L36) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L38) · definition
 
 ```text
 ∏ x y : Cauchy.Real.Real, Cauchy.Real.lower x = Cauchy.Real.lower y → x = y
@@ -66,7 +66,7 @@ Cauchy.Real.Real → Cauchy.Real.Real → HProp
 
 ### Cauchy.carrier_set
 
-[Line 41](../../../Mathematics/Analysis/Cauchy.v#L41) · definition
+[Line 43](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L43) · definition
 
 ```text
 is_set Cauchy.Real.Real
@@ -74,7 +74,7 @@ is_set Cauchy.Real.Real
 
 ### Cauchy.constant
 
-[Line 47](../../../Mathematics/Analysis/Cauchy.v#L47) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L49) · definition
 
 ```text
 RationalScale.Q → Cauchy.Approximation.Approximation
@@ -82,7 +82,7 @@ RationalScale.Q → Cauchy.Approximation.Approximation
 
 ### Cauchy.rational
 
-[Line 50](../../../Mathematics/Analysis/Cauchy.v#L50) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L52) · definition
 
 ```text
 RationalScale.Q → Cauchy.Real.Real
@@ -90,7 +90,7 @@ RationalScale.Q → Cauchy.Real.Real
 
 ### Cauchy.lower_intro
 
-[Line 51](../../../Mathematics/Analysis/Cauchy.v#L51) · definition
+[Line 53](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L53) · definition
 
 ```text
 ∏ (a : Cauchy.Approximation.Approximation) (e : RationalScale.E)
@@ -100,7 +100,7 @@ RationalScale.lt q (Cauchy.Approximation.lower a e) → Cauchy.bounds a q
 
 ### Cauchy.upper_excludes
 
-[Line 54](../../../Mathematics/Analysis/Cauchy.v#L54) · definition
+[Line 56](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L56) · definition
 
 ```text
 ∏ (a : Cauchy.Approximation.Approximation) (j : RationalScale.E),
@@ -109,7 +109,7 @@ Cauchy.bounds a (Cauchy.Approximation.upper a j) → 0
 
 ### Cauchy.lower_bound
 
-[Line 60](../../../Mathematics/Analysis/Cauchy.v#L60) · definition
+[Line 62](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L62) · definition
 
 ```text
 ∏ (a : Cauchy.Approximation.Approximation) (e : RationalScale.E),
@@ -118,7 +118,7 @@ Cauchy.le (Cauchy.rational (Cauchy.Approximation.lower a e)) (Cauchy.limit a)
 
 ### Cauchy.upper_bound
 
-[Line 66](../../../Mathematics/Analysis/Cauchy.v#L66) · definition
+[Line 68](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L68) · definition
 
 ```text
 ∏ (a : Cauchy.Approximation.Approximation) (e : RationalScale.E),
@@ -129,7 +129,7 @@ Cauchy.le (Cauchy.limit a) (Cauchy.rational (Cauchy.Approximation.upper a e))
 
 ### Cauchy.Approximation.Approximation
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · inductive
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · inductive
 
 ```text
 Type
@@ -137,7 +137,7 @@ Type
 
 ### Cauchy.Approximation.Build_Approximation
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · constructor
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · constructor
 
 ```text
 ∏ lower upper : RationalScale.E → RationalScale.Q,
@@ -148,7 +148,7 @@ Type
 
 ### Cauchy.Approximation.Approximation_rect
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ P : Cauchy.Approximation.Approximation → Type,
@@ -167,7 +167,7 @@ Type
 
 ### Cauchy.Approximation.Approximation_ind
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ P : Cauchy.Approximation.Approximation → Prop,
@@ -186,7 +186,7 @@ Type
 
 ### Cauchy.Approximation.Approximation_rec
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ P : Cauchy.Approximation.Approximation → Set,
@@ -205,7 +205,7 @@ Type
 
 ### Cauchy.Approximation.Approximation_sind
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ P : Cauchy.Approximation.Approximation → SProp,
@@ -224,7 +224,7 @@ Type
 
 ### Cauchy.Approximation.lower
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 Cauchy.Approximation.Approximation → RationalScale.E → RationalScale.Q
@@ -232,7 +232,7 @@ Cauchy.Approximation.Approximation → RationalScale.E → RationalScale.Q
 
 ### Cauchy.Approximation.upper
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 Cauchy.Approximation.Approximation → RationalScale.E → RationalScale.Q
@@ -240,7 +240,7 @@ Cauchy.Approximation.Approximation → RationalScale.E → RationalScale.Q
 
 ### Cauchy.Approximation.coherent
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ (a : Cauchy.Approximation.Approximation) (i j : RationalScale.E),
@@ -249,7 +249,7 @@ RationalScale.le (Cauchy.Approximation.lower a i) (Cauchy.Approximation.upper a 
 
 ### Cauchy.Approximation.thin
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ (a : Cauchy.Approximation.Approximation) (e : RationalScale.E),
@@ -258,7 +258,7 @@ Cauchy.narrow (Cauchy.Approximation.lower a e) (Cauchy.Approximation.upper a e) 
 
 ### Cauchy.Approximation.lower_pred
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 (RationalScale.E → RationalScale.Q) → Type
@@ -266,7 +266,7 @@ Cauchy.narrow (Cauchy.Approximation.lower a e) (Cauchy.Approximation.upper a e) 
 
 ### Cauchy.Approximation.upper_pred
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 (RationalScale.E → RationalScale.Q) → Type
@@ -274,7 +274,7 @@ Cauchy.narrow (Cauchy.Approximation.lower a e) (Cauchy.Approximation.upper a e) 
 
 ### Cauchy.Approximation.coherent_pred
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ lower upper : RationalScale.E → RationalScale.Q,
@@ -283,7 +283,7 @@ Cauchy.narrow (Cauchy.Approximation.lower a e) (Cauchy.Approximation.upper a e) 
 
 ### Cauchy.Approximation.pred
 
-[Line 17](../../../Mathematics/Analysis/Cauchy.v#L17) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L18) · definition
 
 ```text
 ∏ lower upper : RationalScale.E → RationalScale.Q,
@@ -292,7 +292,7 @@ Cauchy.narrow (Cauchy.Approximation.lower a e) (Cauchy.Approximation.upper a e) 
 
 ### Cauchy.Real.Real
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · inductive
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · inductive
 
 ```text
 Type
@@ -300,7 +300,7 @@ Type
 
 ### Cauchy.Real.Build_Real
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · constructor
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · constructor
 
 ```text
 ∏ lower : Subset RationalScale.Q, Cauchy.realized lower → Cauchy.Real.Real
@@ -308,7 +308,7 @@ Type
 
 ### Cauchy.Real.Real_rect
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 ∏ P : Cauchy.Real.Real → Type,
@@ -319,7 +319,7 @@ Type
 
 ### Cauchy.Real.Real_ind
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 ∏ P : Cauchy.Real.Real → Prop,
@@ -330,7 +330,7 @@ Type
 
 ### Cauchy.Real.Real_rec
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 ∏ P : Cauchy.Real.Real → Set,
@@ -341,7 +341,7 @@ Type
 
 ### Cauchy.Real.Real_sind
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 ∏ P : Cauchy.Real.Real → SProp,
@@ -352,7 +352,7 @@ Type
 
 ### Cauchy.Real.lower
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 Cauchy.Real.Real → Subset RationalScale.Q
@@ -360,7 +360,7 @@ Cauchy.Real.Real → Subset RationalScale.Q
 
 ### Cauchy.Real.witness
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 ∏ r : Cauchy.Real.Real, Cauchy.realized (Cauchy.Real.lower r)
@@ -368,7 +368,7 @@ Cauchy.Real.Real → Subset RationalScale.Q
 
 ### Cauchy.Real.lower_pred
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 Subset RationalScale.Q → Type
@@ -376,7 +376,7 @@ Subset RationalScale.Q → Type
 
 ### Cauchy.Real.pred
 
-[Line 26](../../../Mathematics/Analysis/Cauchy.v#L26) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Cauchy.v#L27) · definition
 
 ```text
 Subset RationalScale.Q → Type

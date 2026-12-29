@@ -1,6 +1,6 @@
 # LocatorSearch
 
-[What a locator tells a program](../Locators.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/LocatorSearch.v)
+[What a locator tells a program](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.LocatorSearch.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.LocatorSearch.
 
 ### LocatorSearch.Mesh.halve
 
-[Line 14](../../../Mathematics/Analysis/LocatorSearch.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L14) · definition
 
 ```text
 Precision.Precision → Precision.Precision
@@ -18,7 +18,7 @@ Precision.Precision → Precision.Precision
 
 ### LocatorSearch.Mesh.quarter
 
-[Line 15](../../../Mathematics/Analysis/LocatorSearch.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L15) · definition
 
 ```text
 Precision.Precision → Precision.Precision
@@ -26,7 +26,7 @@ Precision.Precision → Precision.Precision
 
 ### LocatorSearch.Mesh.bound
 
-[Line 16](../../../Mathematics/Analysis/LocatorSearch.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L16) · definition
 
 ```text
 ∏ (x : ℚ) (e : Precision.Precision),
@@ -35,7 +35,7 @@ Precision.Precision → Precision.Precision
 
 ### LocatorSearch.grid
 
-[Line 29](../../../Mathematics/Analysis/LocatorSearch.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L29) · definition
 
 ```text
 RationalScale.Q → RationalScale.E → ℕ → Scale.ring RationalScale.line
@@ -43,7 +43,7 @@ RationalScale.Q → RationalScale.E → ℕ → Scale.ring RationalScale.line
 
 ### LocatorSearch.quarter
 
-[Line 30](../../../Mathematics/Analysis/LocatorSearch.v#L30) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L30) · definition
 
 ```text
 RationalScale.E → RationalScale.E
@@ -51,7 +51,7 @@ RationalScale.E → RationalScale.E
 
 ### LocatorSearch.bound
 
-[Line 31](../../../Mathematics/Analysis/LocatorSearch.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L31) · definition
 
 ```text
 ∏ (x : RationalScale.Q) (e : RationalScale.E),
@@ -63,7 +63,7 @@ RationalScale.lt
 
 ### LocatorSearch.beyond
 
-[Line 33](../../../Mathematics/Analysis/LocatorSearch.v#L33) · definition
+[Line 33](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L33) · definition
 
 ```text
 ∏ (a b : RationalScale.Q) (e : RationalScale.E),
@@ -72,7 +72,7 @@ exists_merely (λ n : ℕ ↦ RationalScale.lt b (LocatorSearch.grid a e n))
 
 ### LocatorSearch.point
 
-[Line 43](../../../Mathematics/Analysis/LocatorSearch.v#L43) · definition
+[Line 43](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L43) · definition
 
 ```text
 RationalScale.Q → RationalScale.E → ℕ → Scale.ring RationalScale.line
@@ -80,7 +80,7 @@ RationalScale.Q → RationalScale.E → ℕ → Scale.ring RationalScale.line
 
 ### LocatorSearch.step
 
-[Line 44](../../../Mathematics/Analysis/LocatorSearch.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L44) · definition
 
 ```text
 ∏ (a : RationalScale.Q) (e : RationalScale.E) (n : ℕ),
@@ -89,7 +89,7 @@ RationalScale.lt (LocatorSearch.point a e n) (LocatorSearch.point a e (Nat.succ 
 
 ### LocatorSearch.query
 
-[Line 45](../../../Mathematics/Analysis/LocatorSearch.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L45) · definition
 
 ```text
 ∏ x : Dedekind.Real.Real,
@@ -101,7 +101,7 @@ Locator x
 
 ### LocatorSearch.success
 
-[Line 46](../../../Mathematics/Analysis/LocatorSearch.v#L46) · definition
+[Line 46](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L46) · definition
 
 ```text
 ∏ x : Dedekind.Real.Real, Locator x → RationalScale.Q → RationalScale.E → ℕ → HProp
@@ -109,7 +109,7 @@ Locator x
 
 ### LocatorSearch.test
 
-[Line 48](../../../Mathematics/Analysis/LocatorSearch.v#L48) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L48) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (loc : Locator x) (a : RationalScale.Q)
@@ -118,7 +118,7 @@ Locator x
 
 ### LocatorSearch.right
 
-[Line 49](../../../Mathematics/Analysis/LocatorSearch.v#L49) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L49) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (loc : Locator x) (a : RationalScale.Q)
@@ -129,7 +129,7 @@ LocatorSearch.success x loc a e n
 
 ### LocatorSearch.left
 
-[Line 55](../../../Mathematics/Analysis/LocatorSearch.v#L55) · definition
+[Line 55](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L55) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (loc : Locator x) (a : RationalScale.Q)
@@ -140,7 +140,7 @@ LocatorSearch.success x loc a e n
 
 ### LocatorSearch.terminates
 
-[Line 61](../../../Mathematics/Analysis/LocatorSearch.v#L61) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L61) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (loc : Locator x) (a : RationalScale.Q)
@@ -150,7 +150,7 @@ exists_merely (HProp.carrier ∘ LocatorSearch.success x loc a e)
 
 ### LocatorSearch.refine_with
 
-[Line 69](../../../Mathematics/Analysis/LocatorSearch.v#L69) · definition
+[Line 69](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L69) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (loc : Locator x) (a : RationalScale.Q)
@@ -162,7 +162,7 @@ Dedekind.Real.lower x a
 
 ### LocatorSearch.refine_from
 
-[Line 79](../../../Mathematics/Analysis/LocatorSearch.v#L79) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L79) · definition
 
 ```text
 ∏ x : Dedekind.Real.Real,
@@ -174,7 +174,7 @@ Locator x
 
 ### LocatorSearch.refine_before
 
-[Line 82](../../../Mathematics/Analysis/LocatorSearch.v#L82) · definition
+[Line 82](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L82) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (loc : Locator x) (a : RationalScale.Q)
@@ -187,7 +187,7 @@ Dedekind.Real.lower x a
 
 ### LocatorSearch.brackets
 
-[Line 85](../../../Mathematics/Analysis/LocatorSearch.v#L85) · definition
+[Line 86](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L86) · definition
 
 ```text
 ∏ x : Dedekind.Real.Real, Locator x → PropTrunc (RealComparison.supplies x)
@@ -195,7 +195,7 @@ Dedekind.Real.lower x a
 
 ### LocatorSearch.classical_brackets
 
-[Line 91](../../../Mathematics/Analysis/LocatorSearch.v#L91) · definition
+[Line 92](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L92) · definition
 
 ```text
 ∏ x : Dedekind.Real.Real, PropTrunc (RealComparison.supplies x)
@@ -203,7 +203,7 @@ Dedekind.Real.lower x a
 
 ### LocatorSearch.to_cauchy
 
-[Line 92](../../../Mathematics/Analysis/LocatorSearch.v#L92) · definition
+[Line 93](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L93) · definition
 
 ```text
 Dedekind.Real.Real → Cauchy.Real.Real
@@ -211,7 +211,7 @@ Dedekind.Real.Real → Cauchy.Real.Real
 
 ### LocatorSearch.comparison
 
-[Line 93](../../../Mathematics/Analysis/LocatorSearch.v#L93) · definition
+[Line 95](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L95) · definition
 
 ```text
 Cauchy.Real.Real ≃ Dedekind.Real.Real
@@ -219,7 +219,7 @@ Cauchy.Real.Real ≃ Dedekind.Real.Real
 
 ### LocatorSearch.real_lines_equal
 
-[Line 94](../../../Mathematics/Analysis/LocatorSearch.v#L94) · definition
+[Line 97](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L97) · definition
 
 ```text
 Cauchy.Real.Real = Dedekind.Real.Real
@@ -227,7 +227,7 @@ Cauchy.Real.Real = Dedekind.Real.Real
 
 ### LocatorSearch.transported_lower
 
-[Line 95](../../../Mathematics/Analysis/LocatorSearch.v#L95) · definition
+[Line 98](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L98) · definition
 
 ```text
 transport (λ T : Type ↦ T → Subset RationalScale.Q)
@@ -237,6 +237,6 @@ Dedekind.Real.lower
 
 ## Notation in context
 
-[Line 41](../../../Mathematics/Analysis/LocatorSearch.v#L41) · `Local Notation L := (Dedekind.Real.lower x).`
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L41) · `Local Notation L := (Dedekind.Real.lower x).`
 
-[Line 42](../../../Mathematics/Analysis/LocatorSearch.v#L42) · `Local Notation U := (Dedekind.upper x).`
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/LocatorSearch.v#L42) · `Local Notation U := (Dedekind.upper x).`

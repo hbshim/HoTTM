@@ -1,6 +1,6 @@
 # Completeness
 
-[From a Cauchy tail to a limit](../Completeness.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/Completeness.v)
+[From a Cauchy tail to a limit](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Completeness.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.Completeness.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.Completeness.
 
 ### RealLimits.self
 
-[Line 14](../../../Mathematics/Analysis/Completeness.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L14) · definition
 
 ```text
 ∏ n : ℕ, (n ≤ n)%nat
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Analysis.Completeness.
 
 ### RealLimits.left
 
-[Line 15](../../../Mathematics/Analysis/Completeness.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L15) · definition
 
 ```text
 ∏ n m : ℕ, (n ≤ n + m)%nat
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Analysis.Completeness.
 
 ### RealLimits.right
 
-[Line 16](../../../Mathematics/Analysis/Completeness.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L16) · definition
 
 ```text
 ∏ n m : ℕ, (m ≤ n + m)%nat
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Analysis.Completeness.
 
 ### RealLimits.within
 
-[Line 17](../../../Mathematics/Analysis/Completeness.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L17) · definition
 
 ```text
 RationalScale.E → Dedekind.Real.Real → Dedekind.Real.Real → Type
@@ -42,7 +42,7 @@ RationalScale.E → Dedekind.Real.Real → Dedekind.Real.Real → Type
 
 ### RealLimits.close_at
 
-[Line 18](../../../Mathematics/Analysis/Completeness.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L18) · definition
 
 ```text
 RationalScale.E → Dedekind.Real.Real → Dedekind.Real.Real → Type
@@ -50,7 +50,7 @@ RationalScale.E → Dedekind.Real.Real → Dedekind.Real.Real → Type
 
 ### RealLimits.tail
 
-[Line 19](../../../Mathematics/Analysis/Completeness.v#L19) · definition
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L20) · definition
 
 ```text
 (ℕ → Dedekind.Real.Real) → RationalScale.E → ℕ → Type
@@ -58,7 +58,7 @@ RationalScale.E → Dedekind.Real.Real → Dedekind.Real.Real → Type
 
 ### RealLimits.cauchy
 
-[Line 21](../../../Mathematics/Analysis/Completeness.v#L21) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L23) · definition
 
 ```text
 (ℕ → Dedekind.Real.Real) → Type
@@ -66,7 +66,7 @@ RationalScale.E → Dedekind.Real.Real → Dedekind.Real.Real → Type
 
 ### RealLimits.converges
 
-[Line 22](../../../Mathematics/Analysis/Completeness.v#L22) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L24) · definition
 
 ```text
 (ℕ → Dedekind.Real.Real) → Dedekind.Real.Real → Type
@@ -74,7 +74,7 @@ RationalScale.E → Dedekind.Real.Real → Dedekind.Real.Real → Type
 
 ### RealLimits.separate
 
-[Line 25](../../../Mathematics/Analysis/Completeness.v#L25) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L27) · definition
 
 ```text
 ∏ (p q : RationalScale.Q) (s : RationalScale.lt p q),
@@ -84,7 +84,7 @@ RationalScale.lt (RationalScale.shift (RationalScale.shift p e) e) q
 
 ### RealLimits.eventually
 
-[Line 32](../../../Mathematics/Analysis/Completeness.v#L32) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L34) · definition
 
 ```text
 (ℕ → Dedekind.Real.Real) → RationalScale.Q → Type
@@ -92,7 +92,7 @@ RationalScale.lt (RationalScale.shift (RationalScale.shift p e) e) q
 
 ### RealLimits.lower
 
-[Line 33](../../../Mathematics/Analysis/Completeness.v#L33) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L35) · definition
 
 ```text
 (ℕ → Dedekind.Real.Real) → Subset RationalScale.Q
@@ -100,7 +100,7 @@ RationalScale.lt (RationalScale.shift (RationalScale.shift p e) e) q
 
 ### RealLimits.intro
 
-[Line 34](../../../Mathematics/Analysis/Completeness.v#L34) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L36) · definition
 
 ```text
 ∏ (f : ℕ → Dedekind.Real.Real) {p q : RationalScale.Q},
@@ -109,7 +109,7 @@ RationalScale.lt p q → RealLimits.eventually f q → RealLimits.lower f p
 
 ### RealLimits.from_tail
 
-[Line 36](../../../Mathematics/Analysis/Completeness.v#L36) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L38) · definition
 
 ```text
 ∏ (f : ℕ → Dedekind.Real.Real) {n : ℕ} {e : RationalScale.E},
@@ -122,7 +122,7 @@ RealLimits.tail f e n
 
 ### RealLimits.to_tail
 
-[Line 46](../../../Mathematics/Analysis/Completeness.v#L46) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L48) · definition
 
 ```text
 ∏ (f : ℕ → Dedekind.Real.Real) {n : ℕ} {e : RationalScale.E},
@@ -135,7 +135,7 @@ RealLimits.tail f e n
 
 ### RealLimits.limit
 
-[Line 54](../../../Mathematics/Analysis/Completeness.v#L54) · definition
+[Line 57](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L57) · definition
 
 ```text
 ∏ f : ℕ → Dedekind.Real.Real, RealLimits.cauchy f → Dedekind.Real.Real
@@ -143,7 +143,7 @@ RealLimits.tail f e n
 
 ### RealLimits.error
 
-[Line 82](../../../Mathematics/Analysis/Completeness.v#L82) · definition
+[Line 86](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L86) · definition
 
 ```text
 ∏ (f : ℕ → Dedekind.Real.Real) (c : RealLimits.cauchy f) {e : RationalScale.E}
@@ -154,7 +154,7 @@ RealLimits.tail f e n
 
 ### RealLimits.complete
 
-[Line 84](../../../Mathematics/Analysis/Completeness.v#L84) · definition
+[Line 89](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L89) · definition
 
 ```text
 ∏ (f : ℕ → Dedekind.Real.Real) (c : RealLimits.cauchy f),
@@ -163,7 +163,7 @@ RealLimits.converges f (RealLimits.limit f c)
 
 ### RealLimits.limits_le
 
-[Line 91](../../../Mathematics/Analysis/Completeness.v#L91) · definition
+[Line 96](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L96) · definition
 
 ```text
 ∏ (f : ℕ → Dedekind.Real.Real) (x y : Dedekind.Real.Real),
@@ -172,7 +172,7 @@ RealLimits.converges f x → RealLimits.converges f y → Dedekind.le x y
 
 ### RealLimits.unique
 
-[Line 101](../../../Mathematics/Analysis/Completeness.v#L101) · definition
+[Line 107](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L107) · definition
 
 ```text
 ∏ (f : ℕ → Dedekind.Real.Real) (x y : Dedekind.Real.Real),
@@ -181,7 +181,7 @@ RealLimits.converges f x → RealLimits.converges f y → x = y
 
 ### RealLimits.comparison_sequence
 
-[Line 106](../../../Mathematics/Analysis/Completeness.v#L106) · definition
+[Line 112](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L112) · definition
 
 ```text
 (ℕ → Cauchy.Real.Real) → ℕ → Dedekind.Real.Real
@@ -189,7 +189,7 @@ RealLimits.converges f x → RealLimits.converges f y → x = y
 
 ### RealLimits.cauchy_limit
 
-[Line 107](../../../Mathematics/Analysis/Completeness.v#L107) · definition
+[Line 113](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L113) · definition
 
 ```text
 ∏ f : ℕ → Cauchy.Real.Real,
@@ -198,7 +198,7 @@ RealLimits.cauchy (RealLimits.comparison_sequence f) → Cauchy.Real.Real
 
 ### RealLimits.cauchy_complete
 
-[Line 109](../../../Mathematics/Analysis/Completeness.v#L109) · definition
+[Line 115](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L115) · definition
 
 ```text
 ∏ (f : ℕ → Cauchy.Real.Real)
@@ -209,8 +209,8 @@ RealLimits.converges (RealLimits.comparison_sequence f)
 
 ## Notation in context
 
-[Line 10](../../../Mathematics/Analysis/Completeness.v#L10) · `Local Notation D := Dedekind.Real.Real.`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L10) · `Local Notation D := Dedekind.Real.Real.`
 
-[Line 11](../../../Mathematics/Analysis/Completeness.v#L11) · `Local Notation L := Dedekind.Real.lower.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L11) · `Local Notation L := Dedekind.Real.lower.`
 
-[Line 12](../../../Mathematics/Analysis/Completeness.v#L12) · `Local Notation C := Cauchy.Real.Real.`
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Completeness.v#L12) · `Local Notation C := Cauchy.Real.Real.`

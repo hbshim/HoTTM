@@ -1,6 +1,6 @@
 # Fields
 
-[One set with two operations](../Algebra.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Fields.v)
+[One set with two operations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Algebra.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Fields.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Fields.
 
 ### left_one
 
-[Line 13](../../../Mathematics/Algebra/Fields.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L13) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R),
@@ -19,7 +19,7 @@ CommutativeRing.mul R (CommutativeRing.one R) x = x
 
 ### left_zero
 
-[Line 14](../../../Mathematics/Algebra/Fields.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L14) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R),
@@ -28,7 +28,7 @@ CommutativeRing.add R (CommutativeRing.zero R) x = x
 
 ### additive_group
 
-[Line 15](../../../Mathematics/Algebra/Fields.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L15) · definition
 
 ```text
 CommutativeRing → Group
@@ -36,7 +36,7 @@ CommutativeRing → Group
 
 ### times_zero
 
-[Line 27](../../../Mathematics/Algebra/Fields.v#L27) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L27) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R),
@@ -45,7 +45,7 @@ CommutativeRing.mul R x (CommutativeRing.zero R) = CommutativeRing.zero R
 
 ### ring_interchange
 
-[Line 32](../../../Mathematics/Algebra/Fields.v#L32) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L32) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b c d : R),
@@ -55,7 +55,7 @@ CommutativeRing.mul R (CommutativeRing.mul R a c) (CommutativeRing.mul R b d)
 
 ### inverse_unique
 
-[Line 37](../../../Mathematics/Algebra/Fields.v#L37) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L37) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b c : R),
@@ -65,7 +65,7 @@ CommutativeRing.one R = CommutativeRing.mul R a b
 
 ### unit_is_prop
 
-[Line 41](../../../Mathematics/Algebra/Fields.v#L41) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L41) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R), is_prop (Divisibility.unit R x)
@@ -73,7 +73,7 @@ CommutativeRing.one R = CommutativeRing.mul R a b
 
 ### ring_unit_product
 
-[Line 44](../../../Mathematics/Algebra/Fields.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L44) · definition
 
 ```text
 ∏ (R : CommutativeRing) {x y : R},
@@ -83,7 +83,7 @@ Divisibility.unit R x
 
 ### Units
 
-[Line 47](../../../Mathematics/Algebra/Fields.v#L47) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L47) · definition
 
 ```text
 CommutativeRing → Type
@@ -91,7 +91,7 @@ CommutativeRing → Type
 
 ### unit_value
 
-[Line 48](../../../Mathematics/Algebra/Fields.v#L48) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L48) · definition
 
 ```text
 ∏ R : CommutativeRing, Units R → R
@@ -99,7 +99,7 @@ CommutativeRing → Type
 
 ### units_group
 
-[Line 49](../../../Mathematics/Algebra/Fields.v#L49) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L50) · definition
 
 ```text
 CommutativeRing → Group
@@ -107,7 +107,7 @@ CommutativeRing → Group
 
 ### unit_value_product
 
-[Line 68](../../../Mathematics/Algebra/Fields.v#L68) · definition
+[Line 69](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L69) · definition
 
 ```text
 ∏ (R : CommutativeRing) (u v : Units R),
@@ -116,7 +116,7 @@ unit_value R (Group.multiply (units_group R) u v) = CommutativeRing.mul R u.1 v.
 
 ### unit_value_power
 
-[Line 69](../../../Mathematics/Algebra/Fields.v#L69) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L70) · definition
 
 ```text
 ∏ (R : CommutativeRing) (u : Units R) (n : ℕ),
@@ -127,7 +127,7 @@ unit_value R (group_power (units_group R) u n) = ring_power R u.1 n
 
 ### FieldStructure.FieldStructure
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · inductive
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · inductive
 
 ```text
 CommutativeRing → Type
@@ -135,7 +135,7 @@ CommutativeRing → Type
 
 ### FieldStructure.Build_FieldStructure
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · constructor
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · constructor
 
 ```text
 ∏ R : CommutativeRing,
@@ -146,7 +146,7 @@ unequal (CommutativeRing.one R) (CommutativeRing.zero R)
 
 ### FieldStructure.FieldStructure_rect
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : FieldStructure R → Type),
@@ -163,7 +163,7 @@ unequal (CommutativeRing.one R) (CommutativeRing.zero R)
 
 ### FieldStructure.FieldStructure_ind
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : FieldStructure R → Prop),
@@ -180,7 +180,7 @@ unequal (CommutativeRing.one R) (CommutativeRing.zero R)
 
 ### FieldStructure.FieldStructure_rec
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : FieldStructure R → Set),
@@ -197,7 +197,7 @@ unequal (CommutativeRing.one R) (CommutativeRing.zero R)
 
 ### FieldStructure.FieldStructure_sind
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : FieldStructure R → SProp),
@@ -214,7 +214,7 @@ unequal (CommutativeRing.one R) (CommutativeRing.zero R)
 
 ### FieldStructure.nontrivial
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -223,7 +223,7 @@ FieldStructure R → unequal (CommutativeRing.one R) (CommutativeRing.zero R)
 
 ### FieldStructure.invert_nonzero
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -233,7 +233,7 @@ FieldStructure R
 
 ### FieldStructure.nontrivial_pred
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -242,7 +242,7 @@ unequal (CommutativeRing.one R) (CommutativeRing.zero R) → Type
 
 ### FieldStructure.pred
 
-[Line 75](../../../Mathematics/Algebra/Fields.v#L75) · definition
+[Line 77](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L77) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -251,10 +251,10 @@ unequal (CommutativeRing.one R) (CommutativeRing.zero R) → Type
 
 ## Notation in context
 
-[Line 8](../../../Mathematics/Algebra/Fields.v#L8) · `Local Notation "1" := (CommutativeRing.one R) : fermat_ring_scope.`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L8) · `Local Notation "1" := (CommutativeRing.one R) : fermat_ring_scope.`
 
-[Line 9](../../../Mathematics/Algebra/Fields.v#L9) · `Local Notation "0" := (CommutativeRing.zero R) : fermat_ring_scope.`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L9) · `Local Notation "0" := (CommutativeRing.zero R) : fermat_ring_scope.`
 
-[Line 11](../../../Mathematics/Algebra/Fields.v#L11) · `Local Infix "⊞" := (CommutativeRing.add R) (at level 50, left associativity) : fermat_ring_scope.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L11) · `Local Infix "⊞" := (CommutativeRing.add R) (at level 50, left associativity) : fermat_ring_scope.`
 
-[Line 12](../../../Mathematics/Algebra/Fields.v#L12) · `Local Infix "⊠" := (CommutativeRing.mul R) (at level 40, left associativity) : fermat_ring_scope.`
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Fields.v#L12) · `Local Infix "⊠" := (CommutativeRing.mul R) (at level 40, left associativity) : fermat_ring_scope.`

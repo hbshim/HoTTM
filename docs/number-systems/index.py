@@ -1,5 +1,6 @@
 """Generate a subject index from the project's discharged mathematical outlines."""
 from collections import Counter, defaultdict
+import argparse
 from pathlib import Path
 import csv
 import tempfile
@@ -45,11 +46,11 @@ for chapter, names in groups.items():
         path = hits[0].relative_to(ROOT)
         paths[str(path)] = "HoTTM." + ".".join(path.with_suffix("").parts)
 
-def outlines():
+def outlines(captures):
     # A directory supplied for incremental review must contain complete captures.
     # Page rechecks the SHA-256 of every source before interpreting any offsets.
-    if len(sys.argv) > 1:
-        files = {p: Path(sys.argv[1]) / (lib + ".json.gz") for p, lib in paths.items()}
+    if captures:
+        files = {p: captures / (lib + ".json.gz") for p, lib in paths.items()}
         return {Path(p.path).stem: p for p in reference.load_pages(files)}
     with tempfile.TemporaryDirectory(prefix="number-outlines-") as folder:
         files = collect.collect(paths, Path(folder), 3)
@@ -58,12 +59,29 @@ def outlines():
 def show(text):
     return reference.MARKED.sub(lambda match: match[2] or match[1], text)
 
-def write(path, text):
+def write(path, text, revision):
+    if revision:
+        def address(match):
+            url = match[1]
+            target = (path.parent / url).resolve().relative_to(ROOT)
+            if target.suffix == '.v':
+                return '](' + reference.source_url(revision, target.as_posix()) + (match[2] or '') + ')'
+            return '](' + reference.source_url('main', target.as_posix()) + (match[2] or '') + ')'
+
+        text = re.sub(r'\]\(([^\s()#]+)(#[^\s()]*)?\)', address, text)
+
     path.parent.mkdir(exist_ok=True, parents=True)
     path.write_text("\n".join(line.rstrip() for line in text.splitlines()).rstrip() + "\n", encoding="utf-8")
 
 def main():
-    pages = outlines()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('captures', nargs='?', type=Path)
+    parser.add_argument('--public', metavar='COMMIT')
+    args = parser.parse_args()
+    if args.public:
+        import selected
+        selected.verify_revision(args.public)
+    pages = outlines(args.captures)
     mapping = defaultdict(list)
     with (HERE.parent / "declaration-renames.tsv").open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
@@ -83,6 +101,7 @@ def main():
             page = pages[module]
             body = [f"# {module}", f"[{title}](../{chapter}.md) · [Subject index](../Index.md) · [Source](../../../{page.path})", "```text\nRequire Import "+page.lib+".\n```"]
             sections = defaultdict(list)
+            used = set()
             for s in page.sentences:
                 for d in s.items:
                     src = f"[Line {d.line}](../../../{page.path}#L{d.line})"
@@ -92,7 +111,16 @@ def main():
                     assert d.name not in names, d.name
                     names.add(d.name)
                     short = d.name.removeprefix(page.lib+".")
-                    target = f"Modules/{module}.md#{quote(short, safe='')}"
+                    anchor = quote(short, safe='')
+                    if args.public:
+                        base = selected.github_heading(short)
+                        anchor = base
+                        suffix = 0
+                        while anchor in used:
+                            suffix += 1
+                            anchor = f'{base}-{suffix}'
+                        used.add(anchor)
+                    target = f"Modules/{module}.md#{anchor}"
                     targets[d.name] = target
                     category = {"ElpiTrocq":"Transfer helpers","ProdInductive":"Structures and generated fields","inductive":"Inductives and rules"}.get(s.kind,"Definitions and results")
                     ty = show(d.reading_type or d.typ).strip()
@@ -107,7 +135,7 @@ def main():
             k = sum(map(len,sections.values())) - h - n
             total.update(declarations=k,helpers=h,notation=n)
             index[-1] += f"\n| [{module}](Modules/{module}.md) | {k} | {h} | {n} |"
-            write(HERE / "Modules" / (module+".md"),"\n\n".join(body))
+            write(HERE / "Modules" / (module+".md"),"\n\n".join(body), args.public)
     if set(mapping) - names:
         raise ValueError(sorted(set(mapping)-names))
     for old in ("FundamentalTheoremOfArithmetic","FermatLittleTheorem"):
@@ -116,8 +144,8 @@ def main():
         moves.append("\n".join(f"- `{s.split('.',2)[2]}` → [`{t.removeprefix('HoTTM.Mathematics.')}`]({targets[t]})" for s,t in rows))
     summary = f"{len(pages)} modules, {total['declarations']:,} declarations, {total['helpers']} transfer helpers and {total['notation']} notation entries. All {sum(map(len,mapping.values()))} old addresses in the two theorem-file families have targets."
     index.insert(2,summary)
-    write(HERE / "Index.md","\n\n".join(index))
-    write(HERE / "Moves.md","\n\n".join(moves))
+    write(HERE / "Index.md","\n\n".join(index), args.public)
+    write(HERE / "Moves.md","\n\n".join(moves), args.public)
     print(summary)
 
 if __name__ == "__main__":

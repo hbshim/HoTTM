@@ -75,4 +75,4 @@ Check RationalMaps.injective.
 
 The extension construction asks how to obtain the map. The order argument assumes it has already been supplied.
 
-[Order from a cone](Algebra.md#Order%20from%20a%20cone) · [Certified bisection](Bisection.md) · [Reading order](README.md)
+[Order from a cone](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Algebra.md#order-from-a-cone) · [Certified bisection](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

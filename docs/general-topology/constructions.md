@@ -1,6 +1,6 @@
 # 4. Products, quotients and attachments
 
-[Guide](../general-topology.md) · [Previous](maps.md) · [Next](convergence.md) · [Index](declarations.md)
+[Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Previous](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/maps.md) · [Next](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/convergence.md) · [Index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md)
 
 ## Which way do maps go?
 
@@ -36,7 +36,7 @@ Section Coordinates.
 End Coordinates.
 ```
 
-The [general construction](../../Mathematics/Topology/Maps.v) takes the dependent product $\prod_j Y_j$ as its carrier. The index type can have its own universe. `evaluation_embedding` tells when evaluation into the product recovers a space as a subspace. One needs injectivity as well as equality with the initial topology. The separation tests in [Products](../../Mathematics/Topology/Products.v) give a way to establish these two facts.
+The [general construction](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Maps.v) takes the dependent product $\prod_j Y_j$ as its carrier. The index type can have its own universe. `evaluation_embedding` tells when evaluation into the product recovers a space as a subspace. One needs injectivity as well as equality with the initial topology. The separation tests in [Products](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Products.v) give a way to establish these two facts.
 
 ## Rectangles, boxes and sums
 
@@ -53,13 +53,13 @@ Example fold_copies {X J : Type} (T : Topology X) :
   (sum_universal (λ _ : J ↦ T) T (λ z ↦ z.2)).2 (λ _ ↦ continuous_id T).
 ```
 
-A rectangle has two open factors. A basic product neighborhood tests finitely many coordinates, as encoded by a `FiniteMeet` tree. A box may restrict all coordinates. For `Fin n` the distinction disappears by [finite_product_box](../../Mathematics/Topology/ProductBases.v), a path permitting substitution. For an open projection one can replace a single coordinate of a tuple already in the source. `projection_open` takes decisions for equality with that index and sethood for transport. `projection_open_classical` supplies the decisions. Closedness of projections can fail, as shown by the [projection example](../../Mathematics/Topology/ProjectionExample.v).
+A rectangle has two open factors. A basic product neighborhood tests finitely many coordinates, as encoded by a `FiniteMeet` tree. A box may restrict all coordinates. For `Fin n` the distinction disappears by [finite_product_box](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/ProductBases.v), a path permitting substitution. For an open projection one can replace a single coordinate of a tuple already in the source. `projection_open` takes decisions for equality with that index and sethood for transport. `projection_open_classical` supplies the decisions. Closedness of projections can fail, as shown by the [projection example](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/ProjectionExample.v).
 
 A disjoint union has dependent sum carrier. A map out of it restricts to one map on each summand. The two directions of `sum_universal` simply exchange arguments. For bundled spaces `sum_space` takes sethood of the indexing type, as the tags survive in the result. The product needs only pointwise sethood.
 
 ## Descending through a quotient
 
-A [quotient map](../../Mathematics/Topology/Quotients.v) is surjective and reflects as well as preserves openness by preimage. Open continuous surjections and closed continuous surjections are useful sources. Suppose $f$ factors through $q$ as $gq$. We can prove continuity of $g$ separately from the construction of its values. The following proof also works with pointwise agreement.
+A [quotient map](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Quotients.v) is surjective and reflects as well as preserves openness by preimage. Open continuous surjections and closed continuous surjections are useful sources. Suppose $f$ factors through $q$ as $gq$. We can prove continuity of $g$ separately from the construction of its values. The following proof also works with pointwise agreement.
 
 ```rocq
 Example descend {X Y Z} {T : Topology X} {S : Topology Y} {R : Topology Z}
@@ -89,4 +89,4 @@ Example seam {X Y} (A : Subset X) (f : (∑ x, A x) → Y) (a : ∑ x, A x) :
   Attaching.cocone A f a.
 ```
 
-The [attachment results](../../Mathematics/Topology/Attaching.v) distinguish the two pieces. With closed $A$ and $X$ a set, `outside_homeomorphism` identifies the complement with its image. The embedding of the right piece uses sethood of $Y$, continuity on $A$ and an `InteriorOn T` for an ambient open trace. The latter is a local requirement of that construction. The injections, their continuity and the gluing path can all be used before making such a choice.
+The [attachment results](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Attaching.v) distinguish the two pieces. With closed $A$ and $X$ a set, `outside_homeomorphism` identifies the complement with its image. The embedding of the right piece uses sethood of $Y$, continuity on $A$ and an `InteriorOn T` for an ambient open trace. The latter is a local requirement of that construction. The injections, their continuity and the gluing path can all be used before making such a choice.

@@ -1,6 +1,6 @@
 # Locators
 
-[What a locator tells a program](../Locators.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/Locators.v)
+[What a locator tells a program](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.Locators.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.Locators.
 
 ### Locator
 
-[Line 15](../../../Mathematics/Analysis/Locators.v#L15) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L16) · definition
 
 ```text
 Dedekind.Real.Real → Type
@@ -18,7 +18,7 @@ Dedekind.Real.Real → Type
 
 ### Locators.from_lower
 
-[Line 21](../../../Mathematics/Analysis/Locators.v#L21) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L22) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (q : Q),
@@ -27,7 +27,7 @@ Dedekind.Real.lower x q → Dedekind.lt (Dedekind.rational q) x
 
 ### Locators.to_lower
 
-[Line 28](../../../Mathematics/Analysis/Locators.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L29) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (q : Q),
@@ -36,7 +36,7 @@ Dedekind.lt (Dedekind.rational q) x → Dedekind.Real.lower x q
 
 ### Locators.from_upper
 
-[Line 34](../../../Mathematics/Analysis/Locators.v#L34) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L35) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (r : Q),
@@ -45,7 +45,7 @@ Dedekind.upper x r → Dedekind.lt x (Dedekind.rational r)
 
 ### Locators.to_upper
 
-[Line 39](../../../Mathematics/Analysis/Locators.v#L39) · definition
+[Line 40](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L40) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (r : Q),
@@ -54,7 +54,7 @@ Dedekind.lt x (Dedekind.rational r) → Dedekind.upper x r
 
 ### Locators.rational_locator
 
-[Line 45](../../../Mathematics/Analysis/Locators.v#L45) · definition
+[Line 46](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L46) · definition
 
 ```text
 ∏ a : Q, Locator (Dedekind.rational a)
@@ -62,7 +62,7 @@ Dedekind.lt x (Dedekind.rational r) → Dedekind.upper x r
 
 ### Locators.classical
 
-[Line 51](../../../Mathematics/Analysis/Locators.v#L51) · definition
+[Line 53](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L53) · definition
 
 ```text
 ∏ x : Dedekind.Real.Real, Locator x
@@ -70,7 +70,7 @@ Dedekind.lt x (Dedekind.rational r) → Dedekind.upper x r
 
 ### Locators.answer
 
-[Line 58](../../../Mathematics/Analysis/Locators.v#L58) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Locators.v#L60) · definition
 
 ```text
 ∏ {A B : Type}, A + B → ℕ

@@ -1,6 +1,6 @@
 # OrderedIntegers
 
-[Computing with integers](../Integers.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/OrderedIntegers.v)
+[Computing with integers](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.OrderedIntegers.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.OrderedIntegers.
 
 ### IntegerOrder.positive
 
-[Line 6](../../../Mathematics/Arithmetic/OrderedIntegers.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L6) · definition
 
 ```text
 ℤ → HProp
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Arithmetic.OrderedIntegers.
 
 ### IntegerOrder.sum
 
-[Line 14](../../../Mathematics/Arithmetic/OrderedIntegers.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L14) · definition
 
 ```text
 ∏ x y : ℤ,
@@ -27,7 +27,7 @@ IntegerOrder.positive x → IntegerOrder.positive y → IntegerOrder.positive (x
 
 ### IntegerOrder.product
 
-[Line 25](../../../Mathematics/Arithmetic/OrderedIntegers.v#L25) · definition
+[Line 25](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L25) · definition
 
 ```text
 ∏ x y : ℤ,
@@ -36,7 +36,7 @@ IntegerOrder.positive x → IntegerOrder.positive y → IntegerOrder.positive (x
 
 ### IntegerOrder.cone
 
-[Line 38](../../../Mathematics/Arithmetic/OrderedIntegers.v#L38) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L38) · definition
 
 ```text
 PositiveCone SignedRing.ring
@@ -44,7 +44,7 @@ PositiveCone SignedRing.ring
 
 ### IntegerOrder.sign
 
-[Line 42](../../../Mathematics/Arithmetic/OrderedIntegers.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L42) · definition
 
 ```text
 ∏ x : ℤ, Order.sign IntegerOrder.cone x
@@ -52,7 +52,7 @@ PositiveCone SignedRing.ring
 
 ### IntegerOrder.linear
 
-[Line 49](../../../Mathematics/Arithmetic/OrderedIntegers.v#L49) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L49) · definition
 
 ```text
 LinearOrderStructure IntegerOrder.cone
@@ -60,7 +60,7 @@ LinearOrderStructure IntegerOrder.cone
 
 ### IntegerOrder.lt
 
-[Line 50](../../../Mathematics/Arithmetic/OrderedIntegers.v#L50) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L50) · definition
 
 ```text
 ℤ → ℤ → HProp
@@ -68,7 +68,7 @@ LinearOrderStructure IntegerOrder.cone
 
 ### IntegerOrder.le
 
-[Line 51](../../../Mathematics/Arithmetic/OrderedIntegers.v#L51) · definition
+[Line 51](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L51) · definition
 
 ```text
 ℤ → ℤ → HProp
@@ -76,7 +76,7 @@ LinearOrderStructure IntegerOrder.cone
 
 ### IntegerOrder.compare
 
-[Line 52](../../../Mathematics/Arithmetic/OrderedIntegers.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L52) · definition
 
 ```text
 ∏ x y : ℤ, ((x = y) + (IntegerOrder.lt x y + IntegerOrder.lt y x))%type
@@ -84,7 +84,7 @@ LinearOrderStructure IntegerOrder.cone
 
 ### IntegerOrder.nonzero
 
-[Line 61](../../../Mathematics/Arithmetic/OrderedIntegers.v#L61) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/OrderedIntegers.v#L61) · definition
 
 ```text
 ∏ x : ℤ, IntegerOrder.positive x → x = 0 → 0

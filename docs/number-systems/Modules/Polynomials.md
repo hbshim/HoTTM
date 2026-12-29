@@ -1,6 +1,6 @@
 # Polynomials
 
-[Computing with integers](../Integers.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/Polynomials.v)
+[Computing with integers](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.cons
 
-[Line 25](../../../Mathematics/Arithmetic/Polynomials.v#L25) · definition
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L26) · definition
 
 ```text
 ℤ → ℤ[X] → ℤ[X]
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.constant
 
-[Line 34](../../../Mathematics/Arithmetic/Polynomials.v#L34) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L35) · definition
 
 ```text
 ℤ → ℤ[X]
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.one
 
-[Line 37](../../../Mathematics/Arithmetic/Polynomials.v#L37) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L38) · definition
 
 ```text
 ℤ[X]
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.X
 
-[Line 38](../../../Mathematics/Arithmetic/Polynomials.v#L38) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L39) · definition
 
 ```text
 ℤ[X]
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.head
 
-[Line 40](../../../Mathematics/Arithmetic/Polynomials.v#L40) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L41) · definition
 
 ```text
 ℤ[X] → ℤ
@@ -50,7 +50,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.tail
 
-[Line 48](../../../Mathematics/Arithmetic/Polynomials.v#L48) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L49) · definition
 
 ```text
 ℤ[X] → ℤ[X]
@@ -58,7 +58,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.coeff
 
-[Line 56](../../../Mathematics/Arithmetic/Polynomials.v#L56) · definition
+[Line 57](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L57) · definition
 
 ```text
 ℤ[X] → ℕ → ℤ
@@ -66,7 +66,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Polynomials.
 
 ### Polynomial.rect
 
-[Line 61](../../../Mathematics/Arithmetic/Polynomials.v#L61) · definition
+[Line 62](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L62) · definition
 
 ```text
 ∏ P : ℤ[X] → Type,
@@ -75,7 +75,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.fold
 
-[Line 71](../../../Mathematics/Arithmetic/Polynomials.v#L71) · definition
+[Line 72](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L72) · definition
 
 ```text
 ∏ {A : Type}, A → (ℤ → A → A) → ℤ[X] → A
@@ -83,7 +83,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.add
 
-[Line 74](../../../Mathematics/Arithmetic/Polynomials.v#L74) · definition
+[Line 75](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L75) · definition
 
 ```text
 ℤ[X] → ℤ[X] → ℤ[X]
@@ -91,7 +91,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.map
 
-[Line 79](../../../Mathematics/Arithmetic/Polynomials.v#L79) · definition
+[Line 80](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L80) · definition
 
 ```text
 (ℤ → ℤ) → ℤ[X] → ℤ[X]
@@ -99,7 +99,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.neg
 
-[Line 82](../../../Mathematics/Arithmetic/Polynomials.v#L82) · definition
+[Line 83](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L83) · definition
 
 ```text
 ℤ[X] → ℤ[X]
@@ -107,7 +107,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.sub
 
-[Line 83](../../../Mathematics/Arithmetic/Polynomials.v#L83) · definition
+[Line 84](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L84) · definition
 
 ```text
 ℤ[X] → ℤ[X] → ℤ[X]
@@ -115,7 +115,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.scale
 
-[Line 84](../../../Mathematics/Arithmetic/Polynomials.v#L84) · definition
+[Line 85](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L85) · definition
 
 ```text
 ℤ → ℤ[X] → ℤ[X]
@@ -123,7 +123,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.mul
 
-[Line 87](../../../Mathematics/Arithmetic/Polynomials.v#L87) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L88) · definition
 
 ```text
 ℤ[X] → ℤ[X] → ℤ[X]
@@ -131,7 +131,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.pow
 
-[Line 90](../../../Mathematics/Arithmetic/Polynomials.v#L90) · definition
+[Line 91](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L91) · definition
 
 ```text
 ℤ[X] → ℕ → ℤ[X]
@@ -139,7 +139,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.eval
 
-[Line 93](../../../Mathematics/Arithmetic/Polynomials.v#L93) · definition
+[Line 94](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L94) · definition
 
 ```text
 ℤ[X] → ℤ → ℤ
@@ -147,7 +147,7 @@ P 0%poly → (∏ (a : ℤ) (p : ℤ[X]), P p → P (Polynomial.cons a p)) → �
 
 ### Polynomial.Numerals.read
 
-[Line 98](../../../Mathematics/Arithmetic/Polynomials.v#L98) · definition
+[Line 99](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L99) · definition
 
 ```text
 RocqNumberBridge.num_int → ℤ[X]
@@ -155,7 +155,7 @@ RocqNumberBridge.num_int → ℤ[X]
 
 ### Polynomial.Numerals.write
 
-[Line 102](../../../Mathematics/Arithmetic/Polynomials.v#L102) · definition
+[Line 103](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L103) · definition
 
 ```text
 ℤ[X] → option RocqNumberBridge.num_int
@@ -163,7 +163,7 @@ RocqNumberBridge.num_int → ℤ[X]
 
 ### Polynomial.read_leading
 
-[Line 130](../../../Mathematics/Arithmetic/Polynomials.v#L130) · definition
+[Line 131](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L131) · definition
 
 ```text
 RocqNumberBridge.num_int → option Integer.Nonzero
@@ -171,7 +171,7 @@ RocqNumberBridge.num_int → option Integer.Nonzero
 
 ### Polynomial.write_leading
 
-[Line 135](../../../Mathematics/Arithmetic/Polynomials.v#L135) · definition
+[Line 136](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L136) · definition
 
 ```text
 Integer.Nonzero → RocqNumberBridge.num_int
@@ -179,7 +179,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.head_cons
 
-[Line 144](../../../Mathematics/Arithmetic/Polynomials.v#L144) · definition
+[Line 145](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L145) · definition
 
 ```text
 ∏ (a : ℤ) (p : ℤ[X]), Polynomial.head (Polynomial.cons a p) = a
@@ -187,7 +187,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.tail_cons
 
-[Line 151](../../../Mathematics/Arithmetic/Polynomials.v#L151) · definition
+[Line 152](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L152) · definition
 
 ```text
 ∏ (a : ℤ) (p : ℤ[X]), Polynomial.tail (Polynomial.cons a p) = p
@@ -195,7 +195,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.cons_head_tail
 
-[Line 158](../../../Mathematics/Arithmetic/Polynomials.v#L158) · definition
+[Line 159](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L159) · definition
 
 ```text
 ∏ p : ℤ[X], Polynomial.cons (Polynomial.head p) (Polynomial.tail p) = p
@@ -203,7 +203,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.coeff_zero
 
-[Line 166](../../../Mathematics/Arithmetic/Polynomials.v#L166) · definition
+[Line 167](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L167) · definition
 
 ```text
 ∏ n : ℕ, coeff 0 n = 0%Z
@@ -211,7 +211,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.coeff_cons_succ
 
-[Line 169](../../../Mathematics/Arithmetic/Polynomials.v#L169) · definition
+[Line 170](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L170) · definition
 
 ```text
 ∏ (a : ℤ) (p : ℤ[X]) (n : ℕ), coeff (Polynomial.cons a p) (Nat.succ n) = coeff p n
@@ -219,7 +219,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.eq_zero
 
-[Line 173](../../../Mathematics/Arithmetic/Polynomials.v#L173) · definition
+[Line 174](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L174) · definition
 
 ```text
 ∏ p : ℤ[X], (∏ n : ℕ, coeff p n = 0%Z) → p = 0%poly
@@ -227,7 +227,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.ext
 
-[Line 183](../../../Mathematics/Arithmetic/Polynomials.v#L183) · definition
+[Line 184](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L184) · definition
 
 ```text
 ∏ p q : ℤ[X], (∏ n : ℕ, coeff p n = coeff q n) → p = q
@@ -235,7 +235,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.eq_iff_coeff
 
-[Line 194](../../../Mathematics/Arithmetic/Polynomials.v#L194) · definition
+[Line 196](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L196) · definition
 
 ```text
 ∏ p q : ℤ[X], p = q ↔ (∏ n : ℕ, coeff p n = coeff q n)
@@ -243,7 +243,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.constant_injective
 
-[Line 198](../../../Mathematics/Arithmetic/Polynomials.v#L198) · definition
+[Line 200](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L200) · definition
 
 ```text
 ∏ a b : ℤ, a = b → a = b
@@ -251,7 +251,7 @@ Integer.Nonzero → RocqNumberBridge.num_int
 
 ### Polynomial.fold_cons
 
-[Line 203](../../../Mathematics/Arithmetic/Polynomials.v#L203) · definition
+[Line 205](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L205) · definition
 
 ```text
 ∏ {A : Type} (base : A) (step : ℤ → A → A),
@@ -263,7 +263,7 @@ step 0%Z base = base
 
 ### Polynomial.eval_cons
 
-[Line 214](../../../Mathematics/Arithmetic/Polynomials.v#L214) · definition
+[Line 217](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L217) · definition
 
 ```text
 ∏ (a : ℤ) (p : ℤ[X]) (x : ℤ), eval (Polynomial.cons a p) x = (a + x * eval p x)%Z
@@ -271,7 +271,7 @@ step 0%Z base = base
 
 ### Polynomial.eval_constant
 
-[Line 218](../../../Mathematics/Arithmetic/Polynomials.v#L218) · definition
+[Line 221](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L221) · definition
 
 ```text
 ∏ a x : ℤ, eval a x = a
@@ -279,7 +279,7 @@ step 0%Z base = base
 
 ### Polynomial.add_cons
 
-[Line 224](../../../Mathematics/Arithmetic/Polynomials.v#L224) · definition
+[Line 227](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L227) · definition
 
 ```text
 ∏ (a : ℤ) (p q : ℤ[X]),
@@ -289,7 +289,7 @@ Polynomial.cons (a + Polynomial.head q) (p + Polynomial.tail q)
 
 ### Polynomial.coeff_add
 
-[Line 234](../../../Mathematics/Arithmetic/Polynomials.v#L234) · definition
+[Line 237](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L237) · definition
 
 ```text
 ∏ (p q : ℤ[X]) (n : ℕ), coeff (p + q) n = (coeff p n + coeff q n)%Z
@@ -297,7 +297,7 @@ Polynomial.cons (a + Polynomial.head q) (p + Polynomial.tail q)
 
 ### Polynomial.add_zero
 
-[Line 247](../../../Mathematics/Arithmetic/Polynomials.v#L247) · definition
+[Line 250](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L250) · definition
 
 ```text
 ∏ p : ℤ[X], (p + 0)%poly = p
@@ -305,7 +305,7 @@ Polynomial.cons (a + Polynomial.head q) (p + Polynomial.tail q)
 
 ### Polynomial.map_cons
 
-[Line 253](../../../Mathematics/Arithmetic/Polynomials.v#L253) · definition
+[Line 256](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L256) · definition
 
 ```text
 ∏ f : ℤ → ℤ,
@@ -317,7 +317,7 @@ f 0%Z = 0%Z
 
 ### Polynomial.coeff_map
 
-[Line 257](../../../Mathematics/Arithmetic/Polynomials.v#L257) · definition
+[Line 260](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L260) · definition
 
 ```text
 ∏ f : ℤ → ℤ,
@@ -326,7 +326,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.coeff_neg
 
-[Line 268](../../../Mathematics/Arithmetic/Polynomials.v#L268) · definition
+[Line 271](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L271) · definition
 
 ```text
 ∏ (p : ℤ[X]) (n : ℕ), coeff (- p) n = (- coeff p n)%Z
@@ -334,7 +334,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.coeff_sub
 
-[Line 272](../../../Mathematics/Arithmetic/Polynomials.v#L272) · definition
+[Line 275](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L275) · definition
 
 ```text
 ∏ (p q : ℤ[X]) (n : ℕ), coeff (p - q) n = (coeff p n - coeff q n)%Z
@@ -342,7 +342,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.sub_self
 
-[Line 276](../../../Mathematics/Arithmetic/Polynomials.v#L276) · definition
+[Line 279](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L279) · definition
 
 ```text
 ∏ p : ℤ[X], (p - p)%poly = 0%poly
@@ -350,7 +350,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.coeff_scale
 
-[Line 282](../../../Mathematics/Arithmetic/Polynomials.v#L282) · definition
+[Line 285](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L285) · definition
 
 ```text
 ∏ (a : ℤ) (p : ℤ[X]) (n : ℕ), coeff (Polynomial.scale a p) n = (a * coeff p n)%Z
@@ -358,7 +358,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.scale_zero_left
 
-[Line 286](../../../Mathematics/Arithmetic/Polynomials.v#L286) · definition
+[Line 289](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L289) · definition
 
 ```text
 ∏ q : ℤ[X], Polynomial.scale 0 q = 0%poly
@@ -366,7 +366,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.mul_cons
 
-[Line 289](../../../Mathematics/Arithmetic/Polynomials.v#L289) · definition
+[Line 292](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L292) · definition
 
 ```text
 ∏ (a : ℤ) (p q : ℤ[X]),
@@ -376,7 +376,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.mul_head_tail
 
-[Line 296](../../../Mathematics/Arithmetic/Polynomials.v#L296) · definition
+[Line 300](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L300) · definition
 
 ```text
 ∏ p q : ℤ[X],
@@ -386,7 +386,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.coeff_mul_zero
 
-[Line 301](../../../Mathematics/Arithmetic/Polynomials.v#L301) · definition
+[Line 305](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L305) · definition
 
 ```text
 ∏ p q : ℤ[X], coeff (p * q) 0 = (coeff p 0 * coeff q 0)%Z
@@ -394,7 +394,7 @@ f 0%Z = 0%Z → ∏ (p : ℤ[X]) (n : ℕ), coeff (Polynomial.map f p) n = f (co
 
 ### Polynomial.coeff_mul_succ
 
-[Line 310](../../../Mathematics/Arithmetic/Polynomials.v#L310) · definition
+[Line 315](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L315) · definition
 
 ```text
 ∏ (p q : ℤ[X]) (n : ℕ),
@@ -404,7 +404,7 @@ coeff (p * q) (Nat.succ n) =
 
 ### Polynomial.constant_add
 
-[Line 320](../../../Mathematics/Arithmetic/Polynomials.v#L320) · definition
+[Line 325](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L325) · definition
 
 ```text
 ∏ a b : ℤ, (a + b)%Z = (a + b)%poly
@@ -412,7 +412,7 @@ coeff (p * q) (Nat.succ n) =
 
 ### Polynomial.constant_neg
 
-[Line 327](../../../Mathematics/Arithmetic/Polynomials.v#L327) · definition
+[Line 332](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L332) · definition
 
 ```text
 ∏ a : ℤ, (- a)%Z = (- a)%poly
@@ -420,7 +420,7 @@ coeff (p * q) (Nat.succ n) =
 
 ### Polynomial.constant_sub
 
-[Line 330](../../../Mathematics/Arithmetic/Polynomials.v#L330) · definition
+[Line 335](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L335) · definition
 
 ```text
 ∏ a b : ℤ, (a - b)%Z = (a - b)%poly
@@ -428,7 +428,7 @@ coeff (p * q) (Nat.succ n) =
 
 ### Polynomial.constant_mul
 
-[Line 333](../../../Mathematics/Arithmetic/Polynomials.v#L333) · definition
+[Line 338](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L338) · definition
 
 ```text
 ∏ a b : ℤ, (a * b)%Z = (a * b)%poly
@@ -436,7 +436,7 @@ coeff (p * q) (Nat.succ n) =
 
 ### Polynomial.constant_pow
 
-[Line 342](../../../Mathematics/Arithmetic/Polynomials.v#L342) · definition
+[Line 347](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L347) · definition
 
 ```text
 ∏ (a : ℤ) (n : ℕ), (a ^ n)%Z = (a ^ n)%poly
@@ -446,7 +446,7 @@ coeff (p * q) (Nat.succ n) =
 
 ### Polynomial.Terms
 
-[Line 13](../../../Mathematics/Arithmetic/Polynomials.v#L13) · inductive
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L13) · inductive
 
 ```text
 Type
@@ -454,7 +454,7 @@ Type
 
 ### Polynomial.last
 
-[Line 13](../../../Mathematics/Arithmetic/Polynomials.v#L13) · constructor
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L13) · constructor
 
 ```text
 Integer.Nonzero → Polynomial.Terms
@@ -462,7 +462,7 @@ Integer.Nonzero → Polynomial.Terms
 
 ### Polynomial.lower
 
-[Line 13](../../../Mathematics/Arithmetic/Polynomials.v#L13) · constructor
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L13) · constructor
 
 ```text
 ℤ → Polynomial.Terms → Polynomial.Terms
@@ -470,7 +470,7 @@ Integer.Nonzero → Polynomial.Terms
 
 ### Polynomial.Terms_rect
 
-[Line 13](../../../Mathematics/Arithmetic/Polynomials.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L13) · definition
 
 ```text
 ∏ P : Polynomial.Terms → Type,
@@ -481,7 +481,7 @@ Integer.Nonzero → Polynomial.Terms
 
 ### Polynomial.Terms_ind
 
-[Line 13](../../../Mathematics/Arithmetic/Polynomials.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L13) · definition
 
 ```text
 ∏ P : Polynomial.Terms → Prop,
@@ -492,7 +492,7 @@ Integer.Nonzero → Polynomial.Terms
 
 ### Polynomial.Terms_rec
 
-[Line 13](../../../Mathematics/Arithmetic/Polynomials.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L13) · definition
 
 ```text
 ∏ P : Polynomial.Terms → Set,
@@ -503,7 +503,7 @@ Integer.Nonzero → Polynomial.Terms
 
 ### Polynomial.Terms_sind
 
-[Line 13](../../../Mathematics/Arithmetic/Polynomials.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L13) · definition
 
 ```text
 ∏ P : Polynomial.Terms → SProp,
@@ -514,7 +514,7 @@ Integer.Nonzero → Polynomial.Terms
 
 ### Polynomial.Polynomial
 
-[Line 17](../../../Mathematics/Arithmetic/Polynomials.v#L17) · inductive
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L17) · inductive
 
 ```text
 Type
@@ -522,7 +522,7 @@ Type
 
 ### Polynomial.zero
 
-[Line 17](../../../Mathematics/Arithmetic/Polynomials.v#L17) · constructor
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L17) · constructor
 
 ```text
 ℤ[X]
@@ -530,7 +530,7 @@ Type
 
 ### Polynomial.terms
 
-[Line 17](../../../Mathematics/Arithmetic/Polynomials.v#L17) · constructor
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L17) · constructor
 
 ```text
 Polynomial.Terms → ℤ[X]
@@ -538,7 +538,7 @@ Polynomial.Terms → ℤ[X]
 
 ### Polynomial.Polynomial_rect
 
-[Line 17](../../../Mathematics/Arithmetic/Polynomials.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L17) · definition
 
 ```text
 ∏ P : ℤ[X] → Type,
@@ -547,7 +547,7 @@ P 0%poly → (∏ t : Polynomial.Terms, P (Polynomial.terms t)) → ∏ p : ℤ[
 
 ### Polynomial.Polynomial_ind
 
-[Line 17](../../../Mathematics/Arithmetic/Polynomials.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L17) · definition
 
 ```text
 ∏ P : ℤ[X] → Prop,
@@ -556,7 +556,7 @@ P 0%poly → (∏ t : Polynomial.Terms, P (Polynomial.terms t)) → ∏ p : ℤ[
 
 ### Polynomial.Polynomial_rec
 
-[Line 17](../../../Mathematics/Arithmetic/Polynomials.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L17) · definition
 
 ```text
 ∏ P : ℤ[X] → Set,
@@ -565,7 +565,7 @@ P 0%poly → (∏ t : Polynomial.Terms, P (Polynomial.terms t)) → ∏ p : ℤ[
 
 ### Polynomial.Polynomial_sind
 
-[Line 17](../../../Mathematics/Arithmetic/Polynomials.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L17) · definition
 
 ```text
 ∏ P : ℤ[X] → SProp,
@@ -574,18 +574,18 @@ P 0%poly → (∏ t : Polynomial.Terms, P (Polynomial.terms t)) → ∏ p : ℤ[
 
 ## Notation in context
 
-[Line 21](../../../Mathematics/Arithmetic/Polynomials.v#L21) · `Notation "'ℤ' [ 'X' ]" := Polynomial (format "ℤ [ X ]") : type_scope.`
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L21) · `Notation "'ℤ' [ 'X' ]" := Polynomial (format "ℤ [ X ]") : type_scope.`
 
-[Line 114](../../../Mathematics/Arithmetic/Polynomials.v#L114) · `Infix "+" := add : polynomial_scope.`
+[Line 115](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L115) · `Infix "+" := add : polynomial_scope.`
 
-[Line 115](../../../Mathematics/Arithmetic/Polynomials.v#L115) · `Infix "-" := sub : polynomial_scope.`
+[Line 116](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L116) · `Infix "-" := sub : polynomial_scope.`
 
-[Line 116](../../../Mathematics/Arithmetic/Polynomials.v#L116) · `Notation "- p" := (neg p) : polynomial_scope.`
+[Line 117](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L117) · `Notation "- p" := (neg p) : polynomial_scope.`
 
-[Line 117](../../../Mathematics/Arithmetic/Polynomials.v#L117) · `Infix "*" := mul : polynomial_scope.`
+[Line 118](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L118) · `Infix "*" := mul : polynomial_scope.`
 
-[Line 118](../../../Mathematics/Arithmetic/Polynomials.v#L118) · `Notation "p ^ n" := (pow p n%_nat) : polynomial_scope.`
+[Line 119](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L119) · `Notation "p ^ n" := (pow p n%_nat) : polynomial_scope.`
 
-[Line 119](../../../Mathematics/Arithmetic/Polynomials.v#L119) · `Notation "'⟦' a ; .. ; b '⟧'" := (cons a%_Z .. (cons b%_Z zero) ..) : polynomial_scope.`
+[Line 120](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L120) · `Notation "'⟦' a ; .. ; b '⟧'" := (cons a%_Z .. (cons b%_Z zero) ..) : polynomial_scope.`
 
-[Line 137](../../../Mathematics/Arithmetic/Polynomials.v#L137) · `Notation "'⟦' a ; .. ; b ; c '⟧'" := (terms (lower a%_Z .. (lower b%_Z (last c%_lead)) ..)) (only printing) : polynomial_scope.`
+[Line 138](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v#L138) · `Notation "'⟦' a ; .. ; b ; c '⟧'" := (terms (lower a%_Z .. (lower b%_Z (last c%_lead)) ..)) (only printing) : polynomial_scope.`

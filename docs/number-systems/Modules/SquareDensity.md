@@ -1,6 +1,6 @@
 # SquareDensity
 
-[Taking a nonnegative square root](../Roots.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/SquareDensity.v)
+[Taking a nonnegative square root](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Roots.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.SquareDensity.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.increase
 
-[Line 18](../../../Mathematics/Analysis/SquareDensity.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L18) · definition
 
 ```text
 ∏ (x : Q) {a : Q}, O < a → x < x + a
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.increase_left
 
-[Line 20](../../../Mathematics/Analysis/SquareDensity.v#L20) · definition
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L20) · definition
 
 ```text
 ∏ (x : Q) {a : Q}, O < a → x < a + x
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.monotone
 
-[Line 22](../../../Mathematics/Analysis/SquareDensity.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L22) · definition
 
 ```text
 ∏ {a b : Q}, O < a → a < b → a * a < b * b
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.weak
 
-[Line 24](../../../Mathematics/Analysis/SquareDensity.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L24) · definition
 
 ```text
 ∏ {a b : Q}, O < a → a ≤ b → a * a ≤ b * b
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.reflect_square
 
-[Line 26](../../../Mathematics/Analysis/SquareDensity.v#L26) · definition
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L26) · definition
 
 ```text
 ∏ {a b : Q}, O < b → a * a < b * b → a < b
@@ -50,7 +50,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.large
 
-[Line 28](../../../Mathematics/Analysis/SquareDensity.v#L28) · definition
+[Line 28](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L28) · definition
 
 ```text
 ∏ {r : Q}, O < r → r < (r + I) * (r + I)
@@ -58,7 +58,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.expansion
 
-[Line 34](../../../Mathematics/Analysis/SquareDensity.v#L34) · theorem
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L34) · theorem
 
 ```text
 ∏ x d : Q, (x + d) * (x + d) = x * x + (x + x + d) * d
@@ -66,7 +66,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareDensity.
 
 ### SquareDensity.grid
 
-[Line 44](../../../Mathematics/Analysis/SquareDensity.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L44) · definition
 
 ```text
 Q → ℕ → R
@@ -74,7 +74,7 @@ Q → ℕ → R
 
 ### SquareDensity.grid_nonnegative
 
-[Line 45](../../../Mathematics/Analysis/SquareDensity.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L45) · definition
 
 ```text
 ∏ d : Q, O < d → ∏ n : ℕ, O ≤ SquareDensity.grid d n
@@ -82,7 +82,7 @@ Q → ℕ → R
 
 ### SquareDensity.beyond
 
-[Line 49](../../../Mathematics/Analysis/SquareDensity.v#L49) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L49) · definition
 
 ```text
 ∏ d : Q, O < d → ∏ b : Q, exists_merely (λ n : ℕ ↦ b < SquareDensity.grid d n)
@@ -90,7 +90,7 @@ Q → ℕ → R
 
 ### SquareDensity.dense
 
-[Line 60](../../../Mathematics/Analysis/SquareDensity.v#L60) · theorem
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L60) · theorem
 
 ```text
 ∏ q r : Q,
@@ -101,20 +101,20 @@ O < q
 
 ## Notation in context
 
-[Line 7](../../../Mathematics/Analysis/SquareDensity.v#L7) · `Local Notation R := RationalScale.ring.`
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L7) · `Local Notation R := RationalScale.ring.`
 
-[Line 8](../../../Mathematics/Analysis/SquareDensity.v#L8) · `Local Notation D := Dedekind.Real.Real.`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L8) · `Local Notation D := Dedekind.Real.Real.`
 
-[Line 9](../../../Mathematics/Analysis/SquareDensity.v#L9) · `Local Notation L := Dedekind.Real.lower.`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L9) · `Local Notation L := Dedekind.Real.lower.`
 
-[Line 10](../../../Mathematics/Analysis/SquareDensity.v#L10) · `Local Notation U := Dedekind.upper.`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L10) · `Local Notation U := Dedekind.upper.`
 
-[Line 11](../../../Mathematics/Analysis/SquareDensity.v#L11) · `Local Notation O := Ground.zero.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L11) · `Local Notation O := Ground.zero.`
 
-[Line 12](../../../Mathematics/Analysis/SquareDensity.v#L12) · `Local Notation I := Ground.one.`
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L12) · `Local Notation I := Ground.one.`
 
-[Line 13](../../../Mathematics/Analysis/SquareDensity.v#L13) · `Local Notation down := Dedekind.Real.down.`
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L13) · `Local Notation down := Dedekind.Real.down.`
 
-[Line 14](../../../Mathematics/Analysis/SquareDensity.v#L14) · `Local Notation round := Dedekind.Real.round.`
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L14) · `Local Notation round := Dedekind.Real.round.`
 
-[Line 15](../../../Mathematics/Analysis/SquareDensity.v#L15) · `Local Notation incl := Dedekind.rational.`
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareDensity.v#L15) · `Local Notation incl := Dedekind.rational.`

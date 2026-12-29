@@ -1,6 +1,6 @@
 # Signed integers and polynomials in one variable
 
-[Number systems and their universal properties](number-systems/README.md) · [Subject index](number-systems/Index.md)
+[Number systems and their universal properties](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md)
 
 The experimental arithmetic modules compute with signed integers and canonical coefficient lists. Start with the polynomial import for calculations in $\mathbb Z[X]$. The following blocks compile in order as one Rocq client.
 
@@ -22,14 +22,14 @@ For the whole interface use `From HoTTM.Mathematics Require Import Arithmetic.` 
 
 | Module | What it supplies | Direct dependencies |
 | --- | --- | --- |
-| [Integers](../Mathematics/Arithmetic/Integers.v) | Signed ℤ, magnitude, arithmetic and literals | Foundation |
-| [Polynomials](../Mathematics/Arithmetic/Polynomials.v) | ℤ[X], `X`, `coeff`, `eval`, induction and coefficient laws | Integers |
-| [Division](../Mathematics/Arithmetic/Division.v) | Executable `Division.divmod` | Integers |
-| [IntegerComparison](../Mathematics/Arithmetic/IntegerComparison.v) | `Comparison.equivalence`, `SignedRing.ring` and `SignedRing.domain` | Integers and [formal differences](../Mathematics/Arithmetic/FormalDifferences.v) |
-| [EuclideanDomain](../Mathematics/Arithmetic/EuclideanDomain.v) | Correctness, `integer_euclidean_domain` and `FormalDivision.division` | Division and IntegerComparison |
-| [Bezout](../Mathematics/Arithmetic/Bezout.v) | `SignedBezout.bezout` and `SignedBezout.greatest` | IntegerComparison |
+| [Integers](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v) | Signed ℤ, magnitude, arithmetic and literals | Foundation |
+| [Polynomials](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Polynomials.v) | ℤ[X], `X`, `coeff`, `eval`, induction and coefficient laws | Integers |
+| [Division](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Division.v) | Executable `Division.divmod` | Integers |
+| [IntegerComparison](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/IntegerComparison.v) | `Comparison.equivalence`, `SignedRing.ring` and `SignedRing.domain` | Integers and [formal differences](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v) |
+| [EuclideanDomain](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/EuclideanDomain.v) | Correctness, `integer_euclidean_domain` and `FormalDivision.division` | Division and IntegerComparison |
+| [Bezout](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Bezout.v) | `SignedBezout.bezout` and `SignedBezout.greatest` | IntegerComparison |
 
-The [combined import](../Mathematics/Arithmetic.v) leaves the older names in `FormalDifferences`. Import that module explicitly for its short names. Its `Integer` is the set quotient of pairs of naturals. The signed type is `ℤ`, also written `Integer.Integer`. Use `Comparison.value` and `Comparison.normalize` to pass between them.
+The [combined import](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic.v) leaves the older names in `FormalDifferences`. Import that module explicitly for its short names. Its `Integer` is the set quotient of pairs of naturals. The signed type is `ℤ`, also written `Integer.Integer`. Use `Comparison.value` and `Comparison.normalize` to pass between them.
 
 ## Scopes and coefficients
 
@@ -48,7 +48,7 @@ Example group_sum (n : ℕ) (z : ℤ) :
 
 The two groupings in `group_sum` agree by preservation of addition. With variables, the two additions need not reduce to the same term. The analogous laws for constants cover negation, subtraction, multiplication and powers.
 
-Each nonzero integer stores a sign and the predecessor of its magnitude. Zero has its own constructor. The [numeral bridge](../Infra/RocqNumberBridge.v) reads unsigned decimal and hexadecimal digits for either sign. For example, `(-0xF)%Z` displays as `(-15)%Z`, and `(-0)%Z` reduces to zero. Only constant polynomials print as numerals. The last stored coefficient of every other polynomial is nonzero. Zeros at lower indices keep their positions.
+Each nonzero integer stores a sign and the predecessor of its magnitude. Zero has its own constructor. The [numeral bridge](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Infra/RocqNumberBridge.v) reads unsigned decimal and hexadecimal digits for either sign. For example, `(-0xF)%Z` displays as `(-15)%Z`, and `(-0)%Z` reduces to zero. Only constant polynomials print as numerals. The last stored coefficient of every other polynomial is nonzero. Zeros at lower indices keep their positions.
 
 ## Induction and equality
 
@@ -99,7 +99,7 @@ Example certified (a b : ℤ) (h : b = 0 → Zero) :
 
 ## Transferring arithmetic in both directions
 
-For the [formal differences](../Mathematics/Arithmetic/FormalDifferences.v), `(a ⊕ b ⊗ c)%diff` uses `integer_add` and `integer_mul`. Open `formal_difference_scope` locally for a sequence of these calculations. Divisibility `∣` is local to the factorization proof. The finite group proofs use `⋆` locally in `fermat_group_scope`. The field calculations use `0`, `1`, `⊞` and `⊠` in `fermat_ring_scope`. The latter interpretations depend on the chosen group or ring and expire with their sections.
+For the [formal differences](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v), `(a ⊕ b ⊗ c)%diff` uses `integer_add` and `integer_mul`. Open `formal_difference_scope` locally for a sequence of these calculations. Divisibility `∣` is local to the factorization proof. The finite group proofs use `⋆` locally in `fermat_group_scope`. The field calculations use `0`, `1`, `⊞` and `⊠` in `fermat_ring_scope`. The latter interpretations depend on the chosen group or ring and expire with their sections.
 
 The equivalence sends a signed integer to a formal difference and normalizes a difference on the way back. The following division uses two unreduced differences, $9-26$ and $8-3$.
 
@@ -128,6 +128,6 @@ The gcd and its two coefficients retain the sign convention of `integer_bezout`.
 | Division | The signed counter computes directly. In the other direction Trocq normalizes the inputs and transfers the nonzero premise. A dependent result map embeds the quotient, keeps the remainder and supplies the older equation and bound. |
 | Bézout and greatestness | Trocq's maps for dependent pairs and equality normalize the cofactors and carry the identity back without costly rewriting inside the older arithmetic. The forward divisibility proof is a direct application of multiplication compatibility. |
 
-The [combined client](../Tests/Integration/ArithmeticClient.v) checks the public names, local scopes and polynomial induction. The [transfer client](../Tests/Integration/ArithmeticTransfer.v) checks these projections on variable inputs, and the [division client](../Tests/Integration/SignedDivision.v) checks the domain and concrete witnesses. The [polynomial client](../Tests/Integration/IntegerPolynomials.v) exercises the coercions, printer and formal equality.
+The [combined client](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Tests/Integration/ArithmeticClient.v) checks the public names, local scopes and polynomial induction. The [transfer client](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Tests/Integration/ArithmeticTransfer.v) checks these projections on variable inputs, and the [division client](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Tests/Integration/SignedDivision.v) checks the domain and concrete witnesses. The [polynomial client](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Tests/Integration/IntegerPolynomials.v) exercises the coercions, printer and formal equality.
 
-Inside `nix develop`, `make -j8 all integration` compiles the guide, the clients and the [generated examples](../Tests/Integration/arithmetic-cases.py). The same command checks [print/read round trips and assumptions](../Tests/Integration/check-arithmetic.py). Run `make -j8 check-kernel` for the recursive kernel check.
+Inside `nix develop`, `make -j8 all integration` compiles the guide, the clients and the [generated examples](https://github.com/hbshim/HoTTM/blob/main/Tests/Integration/arithmetic-cases.py). The same command checks [print/read round trips and assumptions](https://github.com/hbshim/HoTTM/blob/main/Tests/Integration/check-arithmetic.py). Run `make -j8 check-kernel` for the recursive kernel check.

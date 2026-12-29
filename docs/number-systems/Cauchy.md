@@ -40,7 +40,7 @@ Print Assumptions Cauchy.upper_bound.
 
 `Cauchy.limit` stores the subset and merely the existence of a name for it. To identify two reals, show equality of their lower subsets and apply `Cauchy.ext`. Supplying an algorithm that returns endpoints for an arbitrary real would need a further argument. For numerical work, keep the name as well as its image.
 
-The parallel [Dedekind construction](Cuts.md) begins directly with a lower subset and its laws. A comparison must construct those laws from a name in one direction and establish realizability of a cut in the other. Surjectivity and extraction of an executable name must be audited separately.
+The parallel [Dedekind construction](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cuts.md) begins directly with a lower subset and its laws. A comparison must construct those laws from a name in one direction and establish realizability of a cut in the other. Surjectivity and extraction of an executable name must be audited separately.
 
 ## Recovering a limit from bounds
 
@@ -59,4 +59,4 @@ Print Assumptions RegularCompletion.unique.
 
 For a positive rational tolerance $e$, density asserts the mere existence of $q$ such that $q\le x\le q+e$. To compute endpoints, retain an explicit name or use a locator. This argument does not require the comparison with Dedekind cuts.
 
-[Locators](Locators.md) · [Reading order](README.md)
+[Locators](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

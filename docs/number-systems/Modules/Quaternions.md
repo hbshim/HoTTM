@@ -1,6 +1,6 @@
 # Quaternions
 
-[Why the order of quaternion products matters](../Quaternions.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Quaternions.v)
+[Why the order of quaternion products matters](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Quaternions.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Quaternions.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Quaternions.
 
 ### Hamilton.ext
 
-[Line 32](../../../Mathematics/Algebra/Quaternions.v#L32) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L32) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Quaternion R),
@@ -20,7 +20,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.carrier_set
 
-[Line 37](../../../Mathematics/Algebra/Quaternions.v#L37) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L37) · definition
 
 ```text
 ∏ R : CommutativeRing, is_set (Quaternion R)
@@ -28,7 +28,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.of_complex
 
-[Line 45](../../../Mathematics/Algebra/Quaternions.v#L45) · definition
+[Line 46](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L46) · definition
 
 ```text
 ∏ R : CommutativeRing, ComplexNumbers.ring R → Quaternion R
@@ -36,7 +36,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.scalar
 
-[Line 46](../../../Mathematics/Algebra/Quaternions.v#L46) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L47) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Quaternion R
@@ -44,7 +44,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.zero
 
-[Line 47](../../../Mathematics/Algebra/Quaternions.v#L47) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L48) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R
@@ -52,7 +52,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.one
 
-[Line 48](../../../Mathematics/Algebra/Quaternions.v#L48) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L49) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R
@@ -60,7 +60,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.i
 
-[Line 49](../../../Mathematics/Algebra/Quaternions.v#L49) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L50) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R
@@ -68,7 +68,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.j
 
-[Line 50](../../../Mathematics/Algebra/Quaternions.v#L50) · definition
+[Line 51](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L51) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R
@@ -76,7 +76,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.k
 
-[Line 51](../../../Mathematics/Algebra/Quaternions.v#L51) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L52) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R
@@ -84,7 +84,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.add
 
-[Line 52](../../../Mathematics/Algebra/Quaternions.v#L52) · definition
+[Line 53](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L53) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R → Quaternion R → Quaternion R
@@ -92,7 +92,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.neg
 
-[Line 53](../../../Mathematics/Algebra/Quaternions.v#L53) · definition
+[Line 54](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L54) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R → Quaternion R
@@ -100,7 +100,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.mul
 
-[Line 54](../../../Mathematics/Algebra/Quaternions.v#L54) · definition
+[Line 55](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L55) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R → Quaternion R → Quaternion R
@@ -108,7 +108,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.conjugate
 
-[Line 57](../../../Mathematics/Algebra/Quaternions.v#L57) · definition
+[Line 58](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L58) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R → Quaternion R
@@ -116,7 +116,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.norm_squared
 
-[Line 58](../../../Mathematics/Algebra/Quaternions.v#L58) · definition
+[Line 59](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L59) · definition
 
 ```text
 ∏ R : CommutativeRing, Quaternion R → R
@@ -124,7 +124,7 @@ Quaternion.first x = Quaternion.first y
 
 ### Hamilton.injective
 
-[Line 59](../../../Mathematics/Algebra/Quaternions.v#L59) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L60) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : ComplexNumbers.ring R),
@@ -133,7 +133,7 @@ Hamilton.of_complex R x = Hamilton.of_complex R y → x = y
 
 ### Hamilton.scalar_injective
 
-[Line 60](../../../Mathematics/Algebra/Quaternions.v#L60) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L61) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : R),
@@ -142,7 +142,7 @@ Hamilton.scalar R x = Hamilton.scalar R y → x = y
 
 ### Hamilton.bar_zero
 
-[Line 63](../../../Mathematics/Algebra/Quaternions.v#L63) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L64) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -152,7 +152,7 @@ CommutativeRing.zero (ComplexNumbers.ring R)
 
 ### Hamilton.bar_one
 
-[Line 64](../../../Mathematics/Algebra/Quaternions.v#L64) · definition
+[Line 65](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L65) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -162,7 +162,7 @@ CommutativeRing.one (ComplexNumbers.ring R)
 
 ### Hamilton.bar_mul
 
-[Line 65](../../../Mathematics/Algebra/Quaternions.v#L65) · definition
+[Line 66](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L66) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : ComplexNumbers.ring R),
@@ -173,7 +173,7 @@ CommutativeRing.mul (ComplexNumbers.ring R) (ComplexNumbers.conjugate R x)
 
 ### Hamilton.bar_add
 
-[Line 67](../../../Mathematics/Algebra/Quaternions.v#L67) · definition
+[Line 68](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L68) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : ComplexNumbers.ring R),
@@ -184,7 +184,7 @@ CommutativeRing.add (ComplexNumbers.ring R) (ComplexNumbers.conjugate R x)
 
 ### Hamilton.bar_neg
 
-[Line 69](../../../Mathematics/Algebra/Quaternions.v#L69) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L70) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : ComplexNumbers.ring R),
@@ -194,7 +194,7 @@ CommutativeRing.neg (ComplexNumbers.ring R) (ComplexNumbers.conjugate R x)
 
 ### Hamilton.add_comm
 
-[Line 83](../../../Mathematics/Algebra/Quaternions.v#L83) · definition
+[Line 84](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L84) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Quaternion R),
@@ -203,7 +203,7 @@ Hamilton.add R x y = Hamilton.add R y x
 
 ### Hamilton.add_assoc
 
-[Line 85](../../../Mathematics/Algebra/Quaternions.v#L85) · definition
+[Line 86](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L86) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y z : Quaternion R),
@@ -212,7 +212,7 @@ Hamilton.add R (Hamilton.add R x y) z = Hamilton.add R x (Hamilton.add R y z)
 
 ### Hamilton.add_zero
 
-[Line 87](../../../Mathematics/Algebra/Quaternions.v#L87) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L88) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R), Hamilton.add R x (Hamilton.zero R) = x
@@ -220,7 +220,7 @@ Hamilton.add R (Hamilton.add R x y) z = Hamilton.add R x (Hamilton.add R y z)
 
 ### Hamilton.add_neg
 
-[Line 89](../../../Mathematics/Algebra/Quaternions.v#L89) · definition
+[Line 90](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L90) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R),
@@ -229,7 +229,7 @@ Hamilton.add R x (Hamilton.neg R x) = Hamilton.zero R
 
 ### Hamilton.mul_assoc
 
-[Line 91](../../../Mathematics/Algebra/Quaternions.v#L91) · definition
+[Line 92](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L92) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y z : Quaternion R),
@@ -238,7 +238,7 @@ Hamilton.mul R (Hamilton.mul R x y) z = Hamilton.mul R x (Hamilton.mul R y z)
 
 ### Hamilton.mul_one
 
-[Line 93](../../../Mathematics/Algebra/Quaternions.v#L93) · definition
+[Line 94](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L94) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R), Hamilton.mul R x (Hamilton.one R) = x
@@ -246,7 +246,7 @@ Hamilton.mul R (Hamilton.mul R x y) z = Hamilton.mul R x (Hamilton.mul R y z)
 
 ### Hamilton.one_mul
 
-[Line 95](../../../Mathematics/Algebra/Quaternions.v#L95) · definition
+[Line 96](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L96) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R), Hamilton.mul R (Hamilton.one R) x = x
@@ -254,7 +254,7 @@ Hamilton.mul R (Hamilton.mul R x y) z = Hamilton.mul R x (Hamilton.mul R y z)
 
 ### Hamilton.distrib_left
 
-[Line 97](../../../Mathematics/Algebra/Quaternions.v#L97) · definition
+[Line 98](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L98) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y z : Quaternion R),
@@ -264,7 +264,7 @@ Hamilton.add R (Hamilton.mul R x y) (Hamilton.mul R x z)
 
 ### Hamilton.distrib_right
 
-[Line 99](../../../Mathematics/Algebra/Quaternions.v#L99) · definition
+[Line 100](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L100) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y z : Quaternion R),
@@ -274,7 +274,7 @@ Hamilton.add R (Hamilton.mul R x z) (Hamilton.mul R y z)
 
 ### Hamilton.ring
 
-[Line 101](../../../Mathematics/Algebra/Quaternions.v#L101) · definition
+[Line 102](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L102) · definition
 
 ```text
 CommutativeRing → Ring
@@ -282,7 +282,7 @@ CommutativeRing → Ring
 
 ### Hamilton.embedding_add
 
-[Line 108](../../../Mathematics/Algebra/Quaternions.v#L108) · definition
+[Line 109](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L109) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : ComplexNumbers.ring R),
@@ -292,7 +292,7 @@ Hamilton.add R (Hamilton.of_complex R x) (Hamilton.of_complex R y)
 
 ### Hamilton.embedding_neg
 
-[Line 110](../../../Mathematics/Algebra/Quaternions.v#L110) · definition
+[Line 111](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L111) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : ComplexNumbers.ring R),
@@ -302,7 +302,7 @@ Hamilton.neg R (Hamilton.of_complex R x)
 
 ### Hamilton.embedding_mul
 
-[Line 112](../../../Mathematics/Algebra/Quaternions.v#L112) · definition
+[Line 113](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L113) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : ComplexNumbers.ring R),
@@ -312,7 +312,7 @@ Hamilton.mul R (Hamilton.of_complex R x) (Hamilton.of_complex R y)
 
 ### Hamilton.ij
 
-[Line 114](../../../Mathematics/Algebra/Quaternions.v#L114) · definition
+[Line 116](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L116) · definition
 
 ```text
 ∏ R : CommutativeRing, Hamilton.mul R (Hamilton.i R) (Hamilton.j R) = Hamilton.k R
@@ -320,7 +320,7 @@ Hamilton.mul R (Hamilton.of_complex R x) (Hamilton.of_complex R y)
 
 ### Hamilton.ji
 
-[Line 116](../../../Mathematics/Algebra/Quaternions.v#L116) · definition
+[Line 119](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L119) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -329,7 +329,7 @@ Hamilton.mul R (Hamilton.j R) (Hamilton.i R) = Hamilton.neg R (Hamilton.k R)
 
 ### Hamilton.i_squared
 
-[Line 118](../../../Mathematics/Algebra/Quaternions.v#L118) · definition
+[Line 121](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L121) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -338,7 +338,7 @@ Hamilton.mul R (Hamilton.i R) (Hamilton.i R) = Hamilton.neg R (Hamilton.one R)
 
 ### Hamilton.involution
 
-[Line 120](../../../Mathematics/Algebra/Quaternions.v#L120) · definition
+[Line 123](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L123) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R),
@@ -347,7 +347,7 @@ Hamilton.conjugate R (Hamilton.conjugate R x) = x
 
 ### Hamilton.conjugate_add
 
-[Line 122](../../../Mathematics/Algebra/Quaternions.v#L122) · definition
+[Line 125](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L125) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Quaternion R),
@@ -357,7 +357,7 @@ Hamilton.add R (Hamilton.conjugate R x) (Hamilton.conjugate R y)
 
 ### Hamilton.conjugate_mul
 
-[Line 124](../../../Mathematics/Algebra/Quaternions.v#L124) · definition
+[Line 128](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L128) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Quaternion R),
@@ -367,7 +367,7 @@ Hamilton.mul R (Hamilton.conjugate R y) (Hamilton.conjugate R x)
 
 ### Hamilton.central
 
-[Line 126](../../../Mathematics/Algebra/Quaternions.v#L126) · definition
+[Line 130](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L130) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R) (y : Quaternion R),
@@ -376,7 +376,7 @@ Hamilton.mul R (Hamilton.scalar R x) y = Hamilton.mul R y (Hamilton.scalar R x)
 
 ### Hamilton.scalar_mul
 
-[Line 128](../../../Mathematics/Algebra/Quaternions.v#L128) · definition
+[Line 132](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L132) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : R),
@@ -386,7 +386,7 @@ Hamilton.mul R (Hamilton.scalar R x) (Hamilton.scalar R y)
 
 ### Hamilton.sum_norms
 
-[Line 130](../../../Mathematics/Algebra/Quaternions.v#L130) · definition
+[Line 134](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L134) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R),
@@ -400,7 +400,7 @@ ComplexNumbers.scalar R (Hamilton.norm_squared R x)
 
 ### Hamilton.norm_product
 
-[Line 135](../../../Mathematics/Algebra/Quaternions.v#L135) · definition
+[Line 139](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L139) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R),
@@ -410,7 +410,7 @@ Hamilton.scalar R (Hamilton.norm_squared R x)
 
 ### Hamilton.product_norm
 
-[Line 142](../../../Mathematics/Algebra/Quaternions.v#L142) · definition
+[Line 147](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L147) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : Quaternion R),
@@ -420,7 +420,7 @@ Hamilton.scalar R (Hamilton.norm_squared R x)
 
 ### Hamilton.norm_mul
 
-[Line 149](../../../Mathematics/Algebra/Quaternions.v#L149) · definition
+[Line 154](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L154) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x y : Quaternion R),
@@ -430,7 +430,7 @@ CommutativeRing.mul R (Hamilton.norm_squared R x) (Hamilton.norm_squared R y)
 
 ### Hamilton.norm_nonnegative
 
-[Line 162](../../../Mathematics/Algebra/Quaternions.v#L162) · definition
+[Line 167](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L167) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -440,7 +440,7 @@ LinearOrderStructure P
 
 ### Hamilton.definite
 
-[Line 165](../../../Mathematics/Algebra/Quaternions.v#L165) · definition
+[Line 170](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L170) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -451,7 +451,7 @@ LinearOrderStructure P
 
 ### Hamilton.noncommutative
 
-[Line 175](../../../Mathematics/Algebra/Quaternions.v#L175) · definition
+[Line 180](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L180) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -462,7 +462,7 @@ PositiveCone R
 
 ### Hamilton.reciprocal
 
-[Line 185](../../../Mathematics/Algebra/Quaternions.v#L185) · definition
+[Line 190](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L190) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -474,7 +474,7 @@ LinearOrderStructure P
 
 ### Hamilton.inverse
 
-[Line 187](../../../Mathematics/Algebra/Quaternions.v#L187) · definition
+[Line 192](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L192) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R),
@@ -484,7 +484,7 @@ LinearOrderStructure P
 
 ### Hamilton.inverse_right
 
-[Line 189](../../../Mathematics/Algebra/Quaternions.v#L189) · definition
+[Line 195](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L195) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R) (L : LinearOrderStructure P)
@@ -494,7 +494,7 @@ Hamilton.mul R x (Hamilton.inverse R P L K x h) = Hamilton.one R
 
 ### Hamilton.inverse_left
 
-[Line 192](../../../Mathematics/Algebra/Quaternions.v#L192) · definition
+[Line 199](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L199) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : PositiveCone R) (L : LinearOrderStructure P)
@@ -506,7 +506,7 @@ Hamilton.mul R (Hamilton.inverse R P L K x h) x = Hamilton.one R
 
 ### Quaternion.Quaternion
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · inductive
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · inductive
 
 ```text
 CommutativeRing → Type
@@ -514,7 +514,7 @@ CommutativeRing → Type
 
 ### Quaternion.Build_Quaternion
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · constructor
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · constructor
 
 ```text
 ∏ R : CommutativeRing, Complex R → Complex R → Quaternion R
@@ -522,7 +522,7 @@ CommutativeRing → Type
 
 ### Quaternion.Quaternion_rect
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Quaternion R → Type),
@@ -533,7 +533,7 @@ CommutativeRing → Type
 
 ### Quaternion.Quaternion_ind
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Quaternion R → Prop),
@@ -544,7 +544,7 @@ CommutativeRing → Type
 
 ### Quaternion.Quaternion_rec
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Quaternion R → Set),
@@ -555,7 +555,7 @@ CommutativeRing → Type
 
 ### Quaternion.Quaternion_sind
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : Quaternion R → SProp),
@@ -566,7 +566,7 @@ CommutativeRing → Type
 
 ### Quaternion.first
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ {R : CommutativeRing}, Quaternion R → Complex R
@@ -574,7 +574,7 @@ CommutativeRing → Type
 
 ### Quaternion.second
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ {R : CommutativeRing}, Quaternion R → Complex R
@@ -582,7 +582,7 @@ CommutativeRing → Type
 
 ### Quaternion.first_pred
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R → Type
@@ -590,7 +590,7 @@ CommutativeRing → Type
 
 ### Quaternion.pred
 
-[Line 8](../../../Mathematics/Algebra/Quaternions.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L8) · definition
 
 ```text
 ∏ R : CommutativeRing, Complex R → Type
@@ -598,32 +598,32 @@ CommutativeRing → Type
 
 ## Notation in context
 
-[Line 16](../../../Mathematics/Algebra/Quaternions.v#L16) · `Local Notation C := (ComplexNumbers.ring R).`
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L16) · `Local Notation C := (ComplexNumbers.ring R).`
 
-[Line 17](../../../Mathematics/Algebra/Quaternions.v#L17) · `Local Notation H := (Quaternion R).`
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L17) · `Local Notation H := (Quaternion R).`
 
-[Line 18](../../../Mathematics/Algebra/Quaternions.v#L18) · `Local Notation mk := (@Quaternion.Build_Quaternion R).`
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L18) · `Local Notation mk := (@Quaternion.Build_Quaternion R).`
 
-[Line 19](../../../Mathematics/Algebra/Quaternions.v#L19) · `Local Notation a := Quaternion.first.`
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L19) · `Local Notation a := Quaternion.first.`
 
-[Line 20](../../../Mathematics/Algebra/Quaternions.v#L20) · `Local Notation b := Quaternion.second.`
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L20) · `Local Notation b := Quaternion.second.`
 
-[Line 21](../../../Mathematics/Algebra/Quaternions.v#L21) · `Local Notation plus := (CommutativeRing.add C).`
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L21) · `Local Notation plus := (CommutativeRing.add C).`
 
-[Line 22](../../../Mathematics/Algebra/Quaternions.v#L22) · `Local Notation times := (CommutativeRing.mul C).`
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L22) · `Local Notation times := (CommutativeRing.mul C).`
 
-[Line 23](../../../Mathematics/Algebra/Quaternions.v#L23) · `Local Notation opp := (CommutativeRing.neg C).`
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L23) · `Local Notation opp := (CommutativeRing.neg C).`
 
-[Line 24](../../../Mathematics/Algebra/Quaternions.v#L24) · `Local Notation O := (CommutativeRing.zero C).`
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L24) · `Local Notation O := (CommutativeRing.zero C).`
 
-[Line 25](../../../Mathematics/Algebra/Quaternions.v#L25) · `Local Notation I := (CommutativeRing.one C).`
+[Line 25](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L25) · `Local Notation I := (CommutativeRing.one C).`
 
-[Line 26](../../../Mathematics/Algebra/Quaternions.v#L26) · `Local Notation bar := (ComplexNumbers.conjugate R).`
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L26) · `Local Notation bar := (ComplexNumbers.conjugate R).`
 
-[Line 27](../../../Mathematics/Algebra/Quaternions.v#L27) · `Local Notation inc := (ComplexNumbers.scalar R).`
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L27) · `Local Notation inc := (ComplexNumbers.scalar R).`
 
-[Line 28](../../../Mathematics/Algebra/Quaternions.v#L28) · `Local Notation sq := (ComplexNumbers.norm_squared R).`
+[Line 28](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L28) · `Local Notation sq := (ComplexNumbers.norm_squared R).`
 
-[Line 29](../../../Mathematics/Algebra/Quaternions.v#L29) · `Local Notation radd := (CommutativeRing.add R).`
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L29) · `Local Notation radd := (CommutativeRing.add R).`
 
-[Line 30](../../../Mathematics/Algebra/Quaternions.v#L30) · `Local Notation rmul := (CommutativeRing.mul R).`
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Quaternions.v#L30) · `Local Notation rmul := (CommutativeRing.mul R).`

@@ -1,6 +1,6 @@
 # Squares
 
-[A square root of minus one](../Complex.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Squares.v)
+[A square root of minus one](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Complex.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Squares.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Squares.
 
 ### Squares.nonnegative
 
-[Line 12](../../../Mathematics/Algebra/Squares.v#L12) · definition
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L12) · definition
 
 ```text
 ∏ {R : CommutativeRing}, PositiveCone R → R → Type
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.Squares.
 
 ### Squares.square_zero
 
-[Line 13](../../../Mathematics/Algebra/Squares.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L13) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -30,7 +30,7 @@ LinearOrderStructure P
 
 ### Squares.square
 
-[Line 21](../../../Mathematics/Algebra/Squares.v#L21) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L21) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -39,7 +39,7 @@ LinearOrderStructure P → ∏ x : R, Squares.nonnegative P (CommutativeRing.mul
 
 ### Squares.sum
 
-[Line 31](../../../Mathematics/Algebra/Squares.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L31) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -51,7 +51,7 @@ LinearOrderStructure P
 
 ### Squares.vanishing
 
-[Line 37](../../../Mathematics/Algebra/Squares.v#L37) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L37) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -65,7 +65,7 @@ LinearOrderStructure P
 
 ### Squares.component
 
-[Line 47](../../../Mathematics/Algebra/Squares.v#L47) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L47) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -77,12 +77,12 @@ LinearOrderStructure P
 
 ## Notation in context
 
-[Line 7](../../../Mathematics/Algebra/Squares.v#L7) · `Local Notation pos := (PositiveCone.positive P).`
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L7) · `Local Notation pos := (PositiveCone.positive P).`
 
-[Line 8](../../../Mathematics/Algebra/Squares.v#L8) · `Local Notation zero := (CommutativeRing.zero R).`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L8) · `Local Notation zero := (CommutativeRing.zero R).`
 
-[Line 9](../../../Mathematics/Algebra/Squares.v#L9) · `Local Notation opp := (CommutativeRing.neg R).`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L9) · `Local Notation opp := (CommutativeRing.neg R).`
 
-[Line 10](../../../Mathematics/Algebra/Squares.v#L10) · `Local Notation plus := (CommutativeRing.add R).`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L10) · `Local Notation plus := (CommutativeRing.add R).`
 
-[Line 11](../../../Mathematics/Algebra/Squares.v#L11) · `Local Notation times := (CommutativeRing.mul R).`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Squares.v#L11) · `Local Notation times := (CommutativeRing.mul R).`

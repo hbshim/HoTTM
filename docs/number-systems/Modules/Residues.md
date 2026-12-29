@@ -1,6 +1,6 @@
 # Residues
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/Residues.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.Residues.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Residues.
 
 ### integer_subtract
 
-[Line 11](../../../Mathematics/Arithmetic/Residues.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L11) · definition
 
 ```text
 Integer → Integer → Integer
@@ -18,7 +18,7 @@ Integer → Integer → Integer
 
 ### modular_congruence
 
-[Line 12](../../../Mathematics/Arithmetic/Residues.v#L12) · definition
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L12) · definition
 
 ```text
 N → Integer → Integer → Type
@@ -26,7 +26,7 @@ N → Integer → Integer → Type
 
 ### multiple_shift
 
-[Line 13](../../../Mathematics/Arithmetic/Residues.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L13) · definition
 
 ```text
 N → Integer → Integer → Type
@@ -34,7 +34,7 @@ N → Integer → Integer → Type
 
 ### add_subtract
 
-[Line 14](../../../Mathematics/Arithmetic/Residues.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L14) · definition
 
 ```text
 ∏ a b : Integer, b ⊕ integer_subtract a b = a
@@ -42,7 +42,7 @@ N → Integer → Integer → Type
 
 ### congruence_shift
 
-[Line 16](../../../Mathematics/Arithmetic/Residues.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L16) · definition
 
 ```text
 ∏ (m : N) (a b : Integer), modular_congruence m a b ↔ multiple_shift m a b
@@ -50,7 +50,7 @@ N → Integer → Integer → Type
 
 ### reverse_shift
 
-[Line 23](../../../Mathematics/Arithmetic/Residues.v#L23) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L23) · definition
 
 ```text
 ∏ (m : N) (a b k : Integer),
@@ -59,7 +59,7 @@ a = b ⊕ of_nat m ⊗ k → b = a ⊕ of_nat m ⊗ integer_neg k
 
 ### modular_refl
 
-[Line 29](../../../Mathematics/Arithmetic/Residues.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L29) · definition
 
 ```text
 ∏ (m : N) (a : Integer), modular_congruence m a a
@@ -67,7 +67,7 @@ a = b ⊕ of_nat m ⊗ k → b = a ⊕ of_nat m ⊗ integer_neg k
 
 ### modular_sym
 
-[Line 32](../../../Mathematics/Arithmetic/Residues.v#L32) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L32) · definition
 
 ```text
 ∏ (m : N) (a b : Integer), modular_congruence m a b → modular_congruence m b a
@@ -75,7 +75,7 @@ a = b ⊕ of_nat m ⊗ k → b = a ⊕ of_nat m ⊗ integer_neg k
 
 ### modular_trans
 
-[Line 34](../../../Mathematics/Arithmetic/Residues.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L34) · definition
 
 ```text
 ∏ (m : N) (a b c : Integer),
@@ -84,7 +84,7 @@ modular_congruence m a b → modular_congruence m b c → modular_congruence m a
 
 ### nonzero_embedding
 
-[Line 42](../../../Mathematics/Arithmetic/Residues.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L42) · definition
 
 ```text
 ∏ {m : N}, unequal m 0 → unequal (of_nat m) (of_nat 0)
@@ -92,7 +92,7 @@ modular_congruence m a b → modular_congruence m b c → modular_congruence m a
 
 ### multiple_is_prop
 
-[Line 44](../../../Mathematics/Arithmetic/Residues.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L44) · definition
 
 ```text
 ∏ m a : Integer, unequal m (of_nat 0) → is_prop (divides integer_ring m a)
@@ -100,7 +100,7 @@ modular_congruence m a b → modular_congruence m b c → modular_congruence m a
 
 ### congruence_prop
 
-[Line 47](../../../Mathematics/Arithmetic/Residues.v#L47) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L47) · definition
 
 ```text
 ∏ m : N, unequal m 0 → Integer → Integer → HProp
@@ -108,7 +108,7 @@ modular_congruence m a b → modular_congruence m b c → modular_congruence m a
 
 ### congruence_laws
 
-[Line 49](../../../Mathematics/Arithmetic/Residues.v#L49) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L49) · definition
 
 ```text
 ∏ m : N, EquivalenceRelation.relation_pred (modular_congruence m)
@@ -116,7 +116,7 @@ modular_congruence m a b → modular_congruence m b c → modular_congruence m a
 
 ### Residue
 
-[Line 51](../../../Mathematics/Arithmetic/Residues.v#L51) · definition
+[Line 51](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L51) · definition
 
 ```text
 N → Set
@@ -124,7 +124,7 @@ N → Set
 
 ### residue
 
-[Line 52](../../../Mathematics/Arithmetic/Residues.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L52) · definition
 
 ```text
 ∏ m : N, Integer → Residue m
@@ -132,7 +132,7 @@ N → Set
 
 ### residue_effective
 
-[Line 53](../../../Mathematics/Arithmetic/Residues.v#L53) · definition
+[Line 54](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L54) · definition
 
 ```text
 ∏ m : N,
@@ -141,7 +141,7 @@ unequal m 0 → ∏ a b : Integer, residue m a = residue m b ↔ modular_congrue
 
 ### add_respects_congruence
 
-[Line 57](../../../Mathematics/Arithmetic/Residues.v#L57) · definition
+[Line 58](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L58) · definition
 
 ```text
 ∏ (m : N) (a b : Integer),
@@ -150,7 +150,7 @@ modular_congruence m a b → ∏ c : Integer, modular_congruence m (a ⊕ c) (b 
 
 ### mul_respects_congruence
 
-[Line 63](../../../Mathematics/Arithmetic/Residues.v#L63) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L64) · definition
 
 ```text
 ∏ (m : N) (a b : Integer),
@@ -159,7 +159,7 @@ modular_congruence m a b → ∏ c : Integer, modular_congruence m (a ⊗ c) (b 
 
 ### commuted_congruence
 
-[Line 69](../../../Mathematics/Arithmetic/Residues.v#L69) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L70) · definition
 
 ```text
 ∏ (m : N) (op : Integer → Integer → Integer),
@@ -172,7 +172,7 @@ modular_congruence m a b → ∏ c : Integer, modular_congruence m (a ⊗ c) (b 
 
 ### neg_as_product
 
-[Line 73](../../../Mathematics/Arithmetic/Residues.v#L73) · definition
+[Line 74](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L74) · definition
 
 ```text
 ∏ x : Integer, integer_neg x = x ⊗ integer_neg (of_nat 1)
@@ -180,7 +180,7 @@ modular_congruence m a b → ∏ c : Integer, modular_congruence m (a ⊗ c) (b 
 
 ### neg_respects_congruence
 
-[Line 75](../../../Mathematics/Arithmetic/Residues.v#L75) · definition
+[Line 76](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L76) · definition
 
 ```text
 ∏ (m : N) (a b : Integer),
@@ -189,7 +189,7 @@ modular_congruence m a b → modular_congruence m (integer_neg a) (integer_neg b
 
 ### residue_add
 
-[Line 79](../../../Mathematics/Arithmetic/Residues.v#L79) · definition
+[Line 80](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L80) · definition
 
 ```text
 ∏ m : N, Residue m → Residue m → Residue m
@@ -197,7 +197,7 @@ modular_congruence m a b → modular_congruence m (integer_neg a) (integer_neg b
 
 ### residue_mul
 
-[Line 82](../../../Mathematics/Arithmetic/Residues.v#L82) · definition
+[Line 83](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L83) · definition
 
 ```text
 ∏ m : N, Residue m → Residue m → Residue m
@@ -205,7 +205,7 @@ modular_congruence m a b → modular_congruence m (integer_neg a) (integer_neg b
 
 ### residue_neg
 
-[Line 85](../../../Mathematics/Arithmetic/Residues.v#L85) · definition
+[Line 86](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L86) · definition
 
 ```text
 ∏ m : N, Residue m → Residue m
@@ -213,7 +213,7 @@ modular_congruence m a b → modular_congruence m (integer_neg a) (integer_neg b
 
 ### law1
 
-[Line 92](../../../Mathematics/Arithmetic/Residues.v#L92) · definition
+[Line 93](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L93) · definition
 
 ```text
 ∏ (m : N) (f g : Residue m → Residue m),
@@ -222,7 +222,7 @@ modular_congruence m a b → modular_congruence m (integer_neg a) (integer_neg b
 
 ### law2
 
-[Line 94](../../../Mathematics/Arithmetic/Residues.v#L94) · definition
+[Line 95](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L95) · definition
 
 ```text
 ∏ (m : N) (f g : Residue m → Residue m → Residue m),
@@ -232,7 +232,7 @@ modular_congruence m a b → modular_congruence m (integer_neg a) (integer_neg b
 
 ### law3
 
-[Line 96](../../../Mathematics/Arithmetic/Residues.v#L96) · definition
+[Line 97](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L97) · definition
 
 ```text
 ∏ (m : N) (f g : Residue m → Residue m → Residue m → Residue m),
@@ -244,7 +244,7 @@ modular_congruence m a b → modular_congruence m (integer_neg a) (integer_neg b
 
 ### residue_ring
 
-[Line 101](../../../Mathematics/Arithmetic/Residues.v#L101) · definition
+[Line 102](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L102) · definition
 
 ```text
 N → CommutativeRing
@@ -252,7 +252,7 @@ N → CommutativeRing
 
 ### positive_shift_impossible
 
-[Line 130](../../../Mathematics/Arithmetic/Residues.v#L130) · definition
+[Line 131](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L131) · definition
 
 ```text
 ∏ m r s t : N,
@@ -261,7 +261,7 @@ N → CommutativeRing
 
 ### bounded_residue_unique
 
-[Line 138](../../../Mathematics/Arithmetic/Residues.v#L138) · definition
+[Line 139](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L139) · definition
 
 ```text
 ∏ m r s : N,
@@ -271,7 +271,7 @@ N → CommutativeRing
 
 ### standard_remainder
 
-[Line 158](../../../Mathematics/Arithmetic/Residues.v#L158) · definition
+[Line 159](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L159) · definition
 
 ```text
 ∏ m : N,
@@ -281,7 +281,7 @@ unequal m 0
 
 ### remainder_invariant
 
-[Line 165](../../../Mathematics/Arithmetic/Residues.v#L165) · definition
+[Line 166](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L166) · definition
 
 ```text
 ∏ (m : N) (nz : unequal m 0) (a b : Integer),
@@ -291,7 +291,7 @@ modular_congruence m a b
 
 ### residue_index
 
-[Line 170](../../../Mathematics/Arithmetic/Residues.v#L170) · definition
+[Line 171](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L171) · definition
 
 ```text
 ∏ m : N, unequal m 0 → Residue m → Fin m
@@ -299,7 +299,7 @@ modular_congruence m a b
 
 ### residue_fin_equiv
 
-[Line 175](../../../Mathematics/Arithmetic/Residues.v#L175) · definition
+[Line 176](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L176) · definition
 
 ```text
 ∏ m : N, unequal m 0 → Residue m ≃ Fin m
@@ -307,7 +307,7 @@ modular_congruence m a b
 
 ### finite_residues
 
-[Line 185](../../../Mathematics/Arithmetic/Residues.v#L185) · definition
+[Line 186](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L186) · definition
 
 ```text
 ∏ m : N, unequal m 0 → is_finite (Residue m)
@@ -315,7 +315,7 @@ modular_congruence m a b
 
 ### residue_cardinal
 
-[Line 186](../../../Mathematics/Arithmetic/Residues.v#L186) · definition
+[Line 187](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L187) · definition
 
 ```text
 ∏ (m : N) (nz : unequal m 0), cardinal (finite_residues m nz) = m
@@ -323,7 +323,7 @@ modular_congruence m a b
 
 ### residue_eq_fin
 
-[Line 191](../../../Mathematics/Arithmetic/Residues.v#L191) · definition
+[Line 192](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L192) · definition
 
 ```text
 ∏ m : N, unequal m 0 → Residue m = Fin m
@@ -331,7 +331,7 @@ modular_congruence m a b
 
 ### residue_decides_equality
 
-[Line 194](../../../Mathematics/Arithmetic/Residues.v#L194) · definition
+[Line 195](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L195) · definition
 
 ```text
 ∏ m : N, unequal m 0 → equality_decision (Residue m)
@@ -339,7 +339,7 @@ modular_congruence m a b
 
 ### standard_representative
 
-[Line 197](../../../Mathematics/Arithmetic/Residues.v#L197) · definition
+[Line 198](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L198) · definition
 
 ```text
 ∏ m : N,
@@ -353,7 +353,7 @@ unequal m 0
 
 ### residue_hom
 
-[Line 207](../../../Mathematics/Arithmetic/Residues.v#L207) · definition
+[Line 208](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L208) · definition
 
 ```text
 ∏ m : N, RingHom integer_ring (residue_ring m)
@@ -361,7 +361,7 @@ unequal m 0
 
 ### residue_power
 
-[Line 216](../../../Mathematics/Arithmetic/Residues.v#L216) · definition
+[Line 217](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L217) · definition
 
 ```text
 ∏ (m : N) (a : Integer) (n : N),
@@ -371,7 +371,7 @@ ring_power (residue_ring m) (residue_hom m a) n
 
 ### mod_zero_iff
 
-[Line 218](../../../Mathematics/Arithmetic/Residues.v#L218) · definition
+[Line 219](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L219) · definition
 
 ```text
 ∏ m : N,
@@ -382,7 +382,7 @@ unequal m 0
 
 ### natural_numerals_compute
 
-[Line 231](../../../Mathematics/Arithmetic/Residues.v#L231) · definition
+[Line 232](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L232) · definition
 
 ```text
 (2 : N) = 2
@@ -390,7 +390,7 @@ unequal m 0
 
 ### specified_cardinal_computes
 
-[Line 232](../../../Mathematics/Arithmetic/Residues.v#L232) · definition
+[Line 233](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L233) · definition
 
 ```text
 cardinal (ptr (3, id_equiv (Fin 3)) : is_finite (Fin 3)) = 3
@@ -398,7 +398,7 @@ cardinal (ptr (3, id_equiv (Fin 3)) : is_finite (Fin 3)) = 3
 
 ### additive_power_computes
 
-[Line 233](../../../Mathematics/Arithmetic/Residues.v#L233) · definition
+[Line 234](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L234) · definition
 
 ```text
 group_power (additive_group integer_ring) (of_nat 3) 4 = of_nat 12
@@ -406,7 +406,7 @@ group_power (additive_group integer_ring) (of_nat 3) 4 = of_nat 12
 
 ### quotient_product_computes
 
-[Line 234](../../../Mathematics/Arithmetic/Residues.v#L234) · definition
+[Line 235](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L235) · definition
 
 ```text
 ∏ (m : N) (a b : Integer),
@@ -415,7 +415,7 @@ residue_mul m (residue m a) (residue m b) = residue m (a ⊗ b)
 
 ### negative_remainder_computes
 
-[Line 236](../../../Mathematics/Arithmetic/Residues.v#L236) · definition
+[Line 237](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L237) · definition
 
 ```text
 fin_value
@@ -426,7 +426,7 @@ fin_value
 
 ### negative_residue_mod_five
 
-[Line 238](../../../Mathematics/Arithmetic/Residues.v#L238) · definition
+[Line 239](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L239) · definition
 
 ```text
 residue 5 (integer_neg (of_nat 17)) = residue 5 (of_nat 3)
@@ -434,7 +434,7 @@ residue 5 (integer_neg (of_nat 17)) = residue 5 (of_nat 3)
 
 ### two_to_the_fourth_mod_five
 
-[Line 240](../../../Mathematics/Arithmetic/Residues.v#L240) · definition
+[Line 241](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L241) · definition
 
 ```text
 modular_congruence 5 (ring_power integer_ring (of_nat 2) 4) (of_nat 1)
@@ -442,7 +442,7 @@ modular_congruence 5 (ring_power integer_ring (of_nat 2) 4) (of_nat 1)
 
 ### residue_natural
 
-[Line 246](../../../Mathematics/Arithmetic/Residues.v#L246) · definition
+[Line 247](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L247) · definition
 
 ```text
 ∏ m : N, N → Residue m
@@ -450,7 +450,7 @@ modular_congruence 5 (ring_power integer_ring (of_nat 2) 4) (of_nat 1)
 
 ### residue_representatives
 
-[Line 248](../../../Mathematics/Arithmetic/Residues.v#L248) · definition
+[Line 249](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L249) · definition
 
 ```text
 ∏ {m : N},
@@ -461,7 +461,7 @@ unequal m 0
 
 ### residue_section
 
-[Line 252](../../../Mathematics/Arithmetic/Residues.v#L252) · definition
+[Line 253](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L253) · definition
 
 ```text
 ∏ {m : N}, unequal m 0 → RightInverse (residue m)
@@ -469,7 +469,7 @@ unequal m 0
 
 ### residue_congruence_reduction
 
-[Line 256](../../../Mathematics/Arithmetic/Residues.v#L256) · definition
+[Line 257](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L257) · definition
 
 ```text
 ∏ {m n : N},
@@ -479,7 +479,7 @@ natural_divides m n
 
 ### residue_reduction
 
-[Line 260](../../../Mathematics/Arithmetic/Residues.v#L260) · definition
+[Line 261](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L261) · definition
 
 ```text
 ∏ {m n : N}, natural_divides m n → Residue n → Residue m
@@ -487,7 +487,7 @@ natural_divides m n
 
 ### residue_reduction_hom
 
-[Line 265](../../../Mathematics/Arithmetic/Residues.v#L265) · definition
+[Line 266](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L266) · definition
 
 ```text
 ∏ {m n : N}, natural_divides m n → RingHom (residue_ring n) (residue_ring m)
@@ -495,7 +495,7 @@ natural_divides m n
 
 ### residue_remainder
 
-[Line 284](../../../Mathematics/Arithmetic/Residues.v#L284) · definition
+[Line 285](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L285) · definition
 
 ```text
 ∏ m n q r : N, n = r + m * q → residue_natural m n = residue_natural m r
@@ -503,7 +503,7 @@ natural_divides m n
 
 ### residue_square
 
-[Line 290](../../../Mathematics/Arithmetic/Residues.v#L290) · definition
+[Line 291](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L291) · definition
 
 ```text
 ∏ m : N, Residue m → Residue m
@@ -511,7 +511,7 @@ natural_divides m n
 
 ### residue_cube
 
-[Line 291](../../../Mathematics/Arithmetic/Residues.v#L291) · definition
+[Line 292](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L292) · definition
 
 ```text
 ∏ m : N, Residue m → Residue m
@@ -519,7 +519,7 @@ natural_divides m n
 
 ### square_remainder
 
-[Line 293](../../../Mathematics/Arithmetic/Residues.v#L293) · definition
+[Line 294](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L294) · definition
 
 ```text
 ∏ m i q r : N,
@@ -528,7 +528,7 @@ i * i = r + m * q → residue_square m (residue_natural m i) = residue_natural m
 
 ### cube_remainder
 
-[Line 296](../../../Mathematics/Arithmetic/Residues.v#L296) · definition
+[Line 297](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L297) · definition
 
 ```text
 ∏ m i q r : N,
@@ -537,7 +537,7 @@ i * i * i = r + m * q → residue_cube m (residue_natural m i) = residue_natural
 
 ### bounded_residue_injective
 
-[Line 301](../../../Mathematics/Arithmetic/Residues.v#L301) · definition
+[Line 302](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L302) · definition
 
 ```text
 ∏ {m : N},
@@ -549,7 +549,7 @@ unequal m 0
 
 ### integer_square_reduction
 
-[Line 307](../../../Mathematics/Arithmetic/Residues.v#L307) · definition
+[Line 308](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L308) · definition
 
 ```text
 ∏ m : N,
@@ -559,7 +559,7 @@ unequal m 0
 
 ### zero_residue_product
 
-[Line 312](../../../Mathematics/Arithmetic/Residues.v#L312) · definition
+[Line 313](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L313) · definition
 
 ```text
 ∏ (m : N) (a b : Integer),
@@ -568,7 +568,7 @@ residue m a = residue_natural m 0 → residue m (a ⊗ b) = residue_natural m 0
 
 ### sum_remainder
 
-[Line 317](../../../Mathematics/Arithmetic/Residues.v#L317) · definition
+[Line 318](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L318) · definition
 
 ```text
 ∏ m a b q r : N,
@@ -578,10 +578,10 @@ a + b = r + m * q
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Arithmetic/Residues.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Arithmetic/Residues.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
 
-[Line 90](../../../Mathematics/Arithmetic/Residues.v#L90) · `Local Notation Q := (Residue m).`
+[Line 91](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L91) · `Local Notation Q := (Residue m).`
 
-[Line 91](../../../Mathematics/Arithmetic/Residues.v#L91) · `Local Notation q := (residue m).`
+[Line 92](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Residues.v#L92) · `Local Notation q := (residue m).`

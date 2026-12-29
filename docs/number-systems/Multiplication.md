@@ -1,6 +1,6 @@
 # Multiplication from positive witnesses
 
-There is a trap in copying the formula for [sums](Addition.md). Two very negative rationals below two positive numbers can have a product larger than either input, even when the intended product is small. For nonnegative factors require both rational witnesses to be positive.
+There is a trap in copying the formula for [sums](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Addition.md). Two very negative rationals below two positive numbers can have a product larger than either input, even when the intended product is small. For nonnegative factors require both rational witnesses to be positive.
 
 For given cuts $x,y$, include $q$ if $q<0$ or if there merely exist $0<a<x$ and $0<b<y$ with $q\le ab$. The first alternative matters. When one factor is zero there is no positive witness for that factor. The remaining lower set is exactly the set of negative rationals.
 
@@ -26,7 +26,7 @@ The type of `PositiveProduct.mul` accepts two cuts without requiring nonnegativi
 
 To see the role of ordered rational arithmetic in distributivity, consider two positive witnesses for the first factor in the sum $xy+xz$. Both lie below $x$. Replacing them with the larger one can only increase the two rational products, so one common witness suffices for $x(y+z)$. Zero factors must also be covered. A proof restricted to strictly positive arguments would miss those cases.
 
-[Product declarations](Modules/CutProduct.md) · [Reading order](README.md)
+[Product declarations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/CutProduct.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)
 
 ## Signed arguments by additivity
 
@@ -56,4 +56,4 @@ Print Assumptions RealRing.ring.
 
 Extend a row of the original product in its second variable. Then hold that extended argument fixed and extend the column in the first variable. The two additivity proofs yield distributivity. To prove associativity, compare $(xy)z$ and $x(yz)$ as functions of $x$ with $y,z$ fixed. Each side is additive in $x$. By `Differences.agree` it suffices to compare them on nonnegative $x$. Repeat for $y$ and $z$, where the same argument now reduces the result to the original cone theorem. One does not have to enumerate eight sign patterns.
 
-[Difference maps](Modules/CutDifferences.md) · [Signed product](Modules/SignedProduct.md) · [Reading order](README.md)
+[Difference maps](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/CutDifferences.md) · [Signed product](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/SignedProduct.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

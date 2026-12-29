@@ -1,6 +1,6 @@
 # Reindex
 
-[Comparing names and cuts](../Comparison.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Reindex.v)
+[Comparing names and cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Comparison.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Reindex.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Reindex.
 
 ### Reindex.zero
 
-[Line 10](../../../Mathematics/Algebra/Reindex.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L10) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing), A ≃ R → A
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.Reindex.
 
 ### Reindex.one
 
-[Line 11](../../../Mathematics/Algebra/Reindex.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L11) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing), A ≃ R → A
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Algebra.Reindex.
 
 ### Reindex.add
 
-[Line 12](../../../Mathematics/Algebra/Reindex.v#L12) · definition
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L12) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing), A ≃ R → A → A → A
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Algebra.Reindex.
 
 ### Reindex.neg
 
-[Line 13](../../../Mathematics/Algebra/Reindex.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L13) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing), A ≃ R → A → A
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Algebra.Reindex.
 
 ### Reindex.mul
 
-[Line 14](../../../Mathematics/Algebra/Reindex.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L14) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing), A ≃ R → A → A → A
@@ -50,7 +50,7 @@ Require Import HoTTM.Mathematics.Algebra.Reindex.
 
 ### Reindex.preserves_zero
 
-[Line 15](../../../Mathematics/Algebra/Reindex.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L15) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing) (e : A ≃ R),
@@ -59,7 +59,7 @@ e (Reindex.zero R e) = CommutativeRing.zero R
 
 ### Reindex.preserves_one
 
-[Line 16](../../../Mathematics/Algebra/Reindex.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L16) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing) (e : A ≃ R),
@@ -68,7 +68,7 @@ e (Reindex.one R e) = CommutativeRing.one R
 
 ### Reindex.preserves_add
 
-[Line 17](../../../Mathematics/Algebra/Reindex.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L17) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing) (e : A ≃ R) (x y : A),
@@ -77,7 +77,7 @@ e (Reindex.add R e x y) = CommutativeRing.add R (e x) (e y)
 
 ### Reindex.preserves_neg
 
-[Line 18](../../../Mathematics/Algebra/Reindex.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L18) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing) (e : A ≃ R) (x : A),
@@ -86,7 +86,7 @@ e (Reindex.neg R e x) = CommutativeRing.neg R (e x)
 
 ### Reindex.preserves_mul
 
-[Line 19](../../../Mathematics/Algebra/Reindex.v#L19) · definition
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L19) · definition
 
 ```text
 ∏ {A : Type} (R : CommutativeRing) (e : A ≃ R) (x y : A),
@@ -95,7 +95,7 @@ e (Reindex.mul R e x y) = CommutativeRing.mul R (e x) (e y)
 
 ### Reindex.ring
 
-[Line 20](../../../Mathematics/Algebra/Reindex.v#L20) · definition
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L20) · definition
 
 ```text
 ∏ {A : Type}, is_set A → ∏ R : CommutativeRing, A ≃ R → CommutativeRing
@@ -103,7 +103,7 @@ e (Reindex.mul R e x y) = CommutativeRing.mul R (e x) (e y)
 
 ### Reindex.hom
 
-[Line 44](../../../Mathematics/Algebra/Reindex.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L44) · definition
 
 ```text
 ∏ {A : Type} (s : is_set A) (R : CommutativeRing) (e : A ≃ R),
@@ -112,7 +112,7 @@ RingHom (Reindex.ring s R e) R
 
 ### Reindex.lift
 
-[Line 47](../../../Mathematics/Algebra/Reindex.v#L47) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L47) · definition
 
 ```text
 ∏ {A : Type} (s : is_set A) (R : CommutativeRing) (e : A ≃ R) {B : CommutativeRing}
@@ -122,7 +122,7 @@ RingHom (Reindex.ring s R e) R
 
 ### Reindex.field
 
-[Line 61](../../../Mathematics/Algebra/Reindex.v#L61) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L61) · definition
 
 ```text
 ∏ {A : Type} (s : is_set A) (R : CommutativeRing) (e : A ≃ R),
@@ -131,7 +131,7 @@ FieldStructure R → FieldStructure (Reindex.ring s R e)
 
 ### Reindex.cone
 
-[Line 71](../../../Mathematics/Algebra/Reindex.v#L71) · definition
+[Line 71](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L71) · definition
 
 ```text
 ∏ {A : Type} (s : is_set A) (R : CommutativeRing) (e : A ≃ R),
@@ -140,7 +140,7 @@ PositiveCone R → PositiveCone (Reindex.ring s R e)
 
 ### Reindex.linear
 
-[Line 82](../../../Mathematics/Algebra/Reindex.v#L82) · definition
+[Line 82](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L82) · definition
 
 ```text
 ∏ {A : Type} (s : is_set A) (R : CommutativeRing) (e : A ≃ R) (P : PositiveCone R),
@@ -149,7 +149,7 @@ LinearOrderStructure P → LinearOrderStructure (Reindex.cone s R e P)
 
 ### Reindex.strict
 
-[Line 90](../../../Mathematics/Algebra/Reindex.v#L90) · definition
+[Line 90](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L90) · definition
 
 ```text
 ∏ {A : Type} (s : is_set A) (R : CommutativeRing) (e : A ≃ R) (P : PositiveCone R)
@@ -158,7 +158,7 @@ LinearOrderStructure P → LinearOrderStructure (Reindex.cone s R e P)
 
 ### OperationTransport.binary
 
-[Line 98](../../../Mathematics/Algebra/Reindex.v#L98) · definition
+[Line 98](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L98) · definition
 
 ```text
 ∏ {A B : Type} (e : A ≃ B) (f : B → B → B),
@@ -169,7 +169,7 @@ f
 
 ### OperationTransport.unary
 
-[Line 109](../../../Mathematics/Algebra/Reindex.v#L109) · definition
+[Line 109](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L109) · definition
 
 ```text
 ∏ {A B : Type} (e : A ≃ B) (f : B → B),
@@ -178,7 +178,7 @@ transport (λ X : Type ↦ X → X) (ua e) (λ x : A ↦ Equiv.inverse e (f (e x
 
 ### OperationTransport.relation
 
-[Line 119](../../../Mathematics/Algebra/Reindex.v#L119) · definition
+[Line 119](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L119) · definition
 
 ```text
 ∏ {A B T : Type} (e : A ≃ B) (f : B → B → T),
@@ -187,12 +187,12 @@ transport (λ X : Type ↦ X → X → T) (ua e) (λ x y : A ↦ f (e x) (e y)) 
 
 ## Notation in context
 
-[Line 6](../../../Mathematics/Algebra/Reindex.v#L6) · `Local Notation back := (Equiv.inverse e).`
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L6) · `Local Notation back := (Equiv.inverse e).`
 
-[Line 7](../../../Mathematics/Algebra/Reindex.v#L7) · `Local Notation plus := (CommutativeRing.add R).`
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L7) · `Local Notation plus := (CommutativeRing.add R).`
 
-[Line 8](../../../Mathematics/Algebra/Reindex.v#L8) · `Local Notation times := (CommutativeRing.mul R).`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L8) · `Local Notation times := (CommutativeRing.mul R).`
 
-[Line 9](../../../Mathematics/Algebra/Reindex.v#L9) · `Local Notation opp := (CommutativeRing.neg R).`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L9) · `Local Notation opp := (CommutativeRing.neg R).`
 
-[Line 70](../../../Mathematics/Algebra/Reindex.v#L70) · `Local Notation pos := (PositiveCone.positive P).`
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Reindex.v#L70) · `Local Notation pos := (PositiveCone.positive P).`

@@ -46,4 +46,4 @@ Print Assumptions Hamilton.noncommutative.
 
 Definiteness makes $N(x)$ nonzero whenever $x$ is nonzero. Thus $y=\bar x N(x)^{-1}$ exists over the indicated field. The two products have separate proofs. The ordering of the factors matters even though the final answers coincide. The construction works with a supplied ordered field. It does not equip a particular real carrier with field operations.
 
-[Complex arithmetic](Complex.md) · [Hamilton declarations](Modules/Quaternions.md) · [Specialization to cuts](Field.md#Instantiating%20the%20two%20algebras) · [Reading order](README.md)
+[Complex arithmetic](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Complex.md) · [Hamilton declarations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/Quaternions.md) · [Specialization to cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Field.md#instantiating-the-two-algebras) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

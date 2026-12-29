@@ -1,6 +1,6 @@
 # Integers
 
-[Computing with integers](../Integers.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/Integers.v)
+[Computing with integers](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.Integers.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.of_nat
 
-[Line 22](../../../Mathematics/Arithmetic/Integers.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L22) · definition
 
 ```text
 ℕ → ℤ
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.magnitude
 
-[Line 30](../../../Mathematics/Arithmetic/Integers.v#L30) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L30) · definition
 
 ```text
 ℤ → ℕ
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.neg
 
-[Line 38](../../../Mathematics/Arithmetic/Integers.v#L38) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L38) · definition
 
 ```text
 ℤ → ℤ
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.difference
 
-[Line 47](../../../Mathematics/Arithmetic/Integers.v#L47) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L48) · definition
 
 ```text
 ℕ → ℕ → ℤ
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.add
 
-[Line 56](../../../Mathematics/Arithmetic/Integers.v#L56) · definition
+[Line 57](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L57) · definition
 
 ```text
 ℤ → ℤ → ℤ
@@ -50,7 +50,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.sub
 
-[Line 69](../../../Mathematics/Arithmetic/Integers.v#L69) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L70) · definition
 
 ```text
 ℤ → ℤ → ℤ
@@ -58,7 +58,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.mul
 
-[Line 71](../../../Mathematics/Arithmetic/Integers.v#L71) · definition
+[Line 72](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L72) · definition
 
 ```text
 ℤ → ℤ → ℤ
@@ -66,7 +66,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.one
 
-[Line 86](../../../Mathematics/Arithmetic/Integers.v#L86) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L87) · definition
 
 ```text
 ℤ
@@ -74,7 +74,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.pow
 
-[Line 87](../../../Mathematics/Arithmetic/Integers.v#L87) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L88) · definition
 
 ```text
 ℤ → ℕ → ℤ
@@ -82,7 +82,7 @@ Require Import HoTTM.Mathematics.Arithmetic.Integers.
 
 ### Integer.Numerals.read
 
-[Line 95](../../../Mathematics/Arithmetic/Integers.v#L95) · definition
+[Line 96](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L96) · definition
 
 ```text
 RocqNumberBridge.num_int → ℤ
@@ -90,7 +90,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.Numerals.write
 
-[Line 103](../../../Mathematics/Arithmetic/Integers.v#L103) · definition
+[Line 104](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L104) · definition
 
 ```text
 ℤ → RocqNumberBridge.num_int
@@ -98,7 +98,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.magnitude_of_nat
 
-[Line 120](../../../Mathematics/Arithmetic/Integers.v#L120) · definition
+[Line 121](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L121) · definition
 
 ```text
 ∏ n : ℕ, Integer.magnitude n = n
@@ -106,7 +106,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.of_nat_injective
 
-[Line 123](../../../Mathematics/Arithmetic/Integers.v#L123) · definition
+[Line 124](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L124) · definition
 
 ```text
 ∏ m n : ℕ, m = n → m = n
@@ -114,7 +114,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.of_nat_add
 
-[Line 126](../../../Mathematics/Arithmetic/Integers.v#L126) · definition
+[Line 127](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L127) · definition
 
 ```text
 ∏ m n : ℕ, (m + n)%nat = (m + n)%Z
@@ -122,7 +122,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.of_nat_mul
 
-[Line 138](../../../Mathematics/Arithmetic/Integers.v#L138) · definition
+[Line 139](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L139) · definition
 
 ```text
 ∏ m n : ℕ, RocqNumberBridge.tail_mul m n = (m * n)%Z
@@ -130,7 +130,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.add_zero
 
-[Line 151](../../../Mathematics/Arithmetic/Integers.v#L151) · definition
+[Line 152](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L152) · definition
 
 ```text
 ∏ x : ℤ, (x + 0)%Z = x
@@ -138,7 +138,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.mul_zero
 
-[Line 154](../../../Mathematics/Arithmetic/Integers.v#L154) · definition
+[Line 155](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L155) · definition
 
 ```text
 ∏ x : ℤ, (x * 0)%Z = 0%Z
@@ -146,7 +146,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.difference_self
 
-[Line 157](../../../Mathematics/Arithmetic/Integers.v#L157) · definition
+[Line 158](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L158) · definition
 
 ```text
 ∏ n : ℕ, Integer.difference n n = 0%Z
@@ -154,7 +154,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.sub_self
 
-[Line 160](../../../Mathematics/Arithmetic/Integers.v#L160) · definition
+[Line 161](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L161) · definition
 
 ```text
 ∏ x : ℤ, (x - x)%Z = 0%Z
@@ -164,7 +164,7 @@ RocqNumberBridge.num_int → ℤ
 
 ### Integer.Nonzero
 
-[Line 11](../../../Mathematics/Arithmetic/Integers.v#L11) · inductive
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L11) · inductive
 
 ```text
 Type
@@ -172,7 +172,7 @@ Type
 
 ### Integer.positive
 
-[Line 11](../../../Mathematics/Arithmetic/Integers.v#L11) · constructor
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L11) · constructor
 
 ```text
 ℕ → Integer.Nonzero
@@ -180,7 +180,7 @@ Type
 
 ### Integer.negative
 
-[Line 11](../../../Mathematics/Arithmetic/Integers.v#L11) · constructor
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L11) · constructor
 
 ```text
 ℕ → Integer.Nonzero
@@ -188,7 +188,7 @@ Type
 
 ### Integer.Nonzero_rect
 
-[Line 11](../../../Mathematics/Arithmetic/Integers.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L11) · definition
 
 ```text
 ∏ P : Integer.Nonzero → Type,
@@ -198,7 +198,7 @@ Type
 
 ### Integer.Nonzero_ind
 
-[Line 11](../../../Mathematics/Arithmetic/Integers.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L11) · definition
 
 ```text
 ∏ P : Integer.Nonzero → Prop,
@@ -208,7 +208,7 @@ Type
 
 ### Integer.Nonzero_rec
 
-[Line 11](../../../Mathematics/Arithmetic/Integers.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L11) · definition
 
 ```text
 ∏ P : Integer.Nonzero → Set,
@@ -218,7 +218,7 @@ Type
 
 ### Integer.Nonzero_sind
 
-[Line 11](../../../Mathematics/Arithmetic/Integers.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L11) · definition
 
 ```text
 ∏ P : Integer.Nonzero → SProp,
@@ -228,7 +228,7 @@ Type
 
 ### Integer.Integer
 
-[Line 15](../../../Mathematics/Arithmetic/Integers.v#L15) · inductive
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L15) · inductive
 
 ```text
 Type
@@ -236,7 +236,7 @@ Type
 
 ### Integer.zero
 
-[Line 15](../../../Mathematics/Arithmetic/Integers.v#L15) · constructor
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L15) · constructor
 
 ```text
 ℤ
@@ -244,7 +244,7 @@ Type
 
 ### Integer.signed
 
-[Line 15](../../../Mathematics/Arithmetic/Integers.v#L15) · constructor
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L15) · constructor
 
 ```text
 Integer.Nonzero → ℤ
@@ -252,7 +252,7 @@ Integer.Nonzero → ℤ
 
 ### Integer.Integer_rect
 
-[Line 15](../../../Mathematics/Arithmetic/Integers.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L15) · definition
 
 ```text
 ∏ P : ℤ → Type,
@@ -261,7 +261,7 @@ P 0%Z → (∏ n : Integer.Nonzero, P (Integer.signed n)) → ∏ i : ℤ, P i
 
 ### Integer.Integer_ind
 
-[Line 15](../../../Mathematics/Arithmetic/Integers.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L15) · definition
 
 ```text
 ∏ P : ℤ → Prop,
@@ -270,7 +270,7 @@ P 0%Z → (∏ n : Integer.Nonzero, P (Integer.signed n)) → ∏ i : ℤ, P i
 
 ### Integer.Integer_rec
 
-[Line 15](../../../Mathematics/Arithmetic/Integers.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L15) · definition
 
 ```text
 ∏ P : ℤ → Set, P 0%Z → (∏ n : Integer.Nonzero, P (Integer.signed n)) → ∏ i : ℤ, P i
@@ -278,7 +278,7 @@ P 0%Z → (∏ n : Integer.Nonzero, P (Integer.signed n)) → ∏ i : ℤ, P i
 
 ### Integer.Integer_sind
 
-[Line 15](../../../Mathematics/Arithmetic/Integers.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L15) · definition
 
 ```text
 ∏ P : ℤ → SProp,
@@ -287,14 +287,14 @@ P 0%Z → (∏ n : Integer.Nonzero, P (Integer.signed n)) → ∏ i : ℤ, P i
 
 ## Notation in context
 
-[Line 19](../../../Mathematics/Arithmetic/Integers.v#L19) · `Notation "'ℤ'" := Integer : type_scope.`
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L19) · `Notation "'ℤ'" := Integer : type_scope.`
 
-[Line 113](../../../Mathematics/Arithmetic/Integers.v#L113) · `Infix "+" := add : integer_scope.`
+[Line 114](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L114) · `Infix "+" := add : integer_scope.`
 
-[Line 114](../../../Mathematics/Arithmetic/Integers.v#L114) · `Infix "-" := sub : integer_scope.`
+[Line 115](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L115) · `Infix "-" := sub : integer_scope.`
 
-[Line 115](../../../Mathematics/Arithmetic/Integers.v#L115) · `Notation "- x" := (neg x) : integer_scope.`
+[Line 116](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L116) · `Notation "- x" := (neg x) : integer_scope.`
 
-[Line 116](../../../Mathematics/Arithmetic/Integers.v#L116) · `Infix "*" := mul : integer_scope.`
+[Line 117](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L117) · `Infix "*" := mul : integer_scope.`
 
-[Line 117](../../../Mathematics/Arithmetic/Integers.v#L117) · `Notation "x ^ n" := (pow x n%_nat) : integer_scope.`
+[Line 118](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/Integers.v#L118) · `Notation "x ^ n" := (pow x n%_nat) : integer_scope.`

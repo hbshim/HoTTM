@@ -38,7 +38,7 @@ Compare the two assumption lists. The first uses the project's quotient and univ
 
 ## A branch that computes at the square root of two
 
-For a gap $q<r$, ask the [nested bisection](Bisection.md) for an interval $[l,u]$ of width strictly less than $r-q$. Compare the two rationals $q$ and $l$. If $q<l$, return the left injection. Otherwise $u<l+(r-q)\le r$, which gives the right injection. This decision uses rational arithmetic. The proof that the bisection eventually reaches the requested width is in [DyadicPrecision](Modules/DyadicPrecision.md).
+For a gap $q<r$, ask the [nested bisection](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) for an interval $[l,u]$ of width strictly less than $r-q$. Compare the two rationals $q$ and $l$. If $q<l$, return the left injection. Otherwise $u<l+(r-q)\le r$, which gives the right injection. This decision uses rational arithmetic. The proof that the bisection eventually reaches the requested width is in [DyadicPrecision](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/DyadicPrecision.md).
 
 ```rocq
 From HoTTM.Mathematics.Analysis Require Import SquareRootTwo LocatorSearch.
@@ -92,6 +92,6 @@ Print Assumptions LocatorSearch.refine_from.
 
 Here `2%nat` gives a known successful test. Its proof is checked by reflexivity. The search can therefore run without unfolding a general existence proof. The stored endpoint is $112/64$. The quotient law reduces it to $7/4$. The midpoint $3/2$ then has absolute error less than $1/4$ by the strict endpoint bounds. The displayed Rocq error certificate concerns the bracket width, not a floating-point evaluation.
 
-When there is no known successful index, `refine_from` uses termination from an upper bound and the Archimedean property. The next chapter explains how the same search gives a [comparison without countable choice](Comparison.md#Obtaining%20the%20whole%20family).
+When there is no known successful index, `refine_from` uses termination from an upper bound and the Archimedean property. The next chapter explains how the same search gives a [comparison without countable choice](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Comparison.md#obtaining-the-whole-family).
 
-[Dedekind cuts](Cuts.md) · [Cauchy names](Cauchy.md) · [Reading order](README.md)
+[Dedekind cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cuts.md) · [Cauchy names](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cauchy.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

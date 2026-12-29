@@ -45,4 +45,4 @@ Write $l_k,u_k$ for the endpoints. The initial squares straddle two. Each compar
 
 Return the rational endpoints along with their certificates. For a rounded midpoint $y$ with a separately proved rounding error $\rho$, the triangle inequality gives $|y-\sqrt2|\le \rho+2^{-k-1}$ once the enclosure is interpreted over the reals. This estimate describes a future client. It does not supply floating-point arithmetic, a rounding rule or a conversion from an arbitrary cut. Outward rounding of the two endpoints would require two additional inequalities.
 
-[Fraction arithmetic](Rationals.md) · [Reading order](README.md)
+[Fraction arithmetic](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Rationals.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

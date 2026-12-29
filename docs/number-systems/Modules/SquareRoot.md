@@ -1,6 +1,6 @@
 # SquareRoot
 
-[Taking a nonnegative square root](../Roots.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/SquareRoot.v)
+[Taking a nonnegative square root](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Roots.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.SquareRoot.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.SquareRoot.
 
 ### RealRoot.lower
 
-[Line 20](../../../Mathematics/Analysis/SquareRoot.v#L20) · definition
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L20) · definition
 
 ```text
 D → Q → HProp
@@ -18,7 +18,7 @@ D → Q → HProp
 
 ### RealRoot.intro
 
-[Line 22](../../../Mathematics/Analysis/SquareRoot.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L22) · definition
 
 ```text
 ∏ (x : D) {q a : Q}, q < a → O < a → L x (a * a) → RealRoot.lower x q
@@ -26,7 +26,7 @@ D → Q → HProp
 
 ### RealRoot.sqrt
 
-[Line 24](../../../Mathematics/Analysis/SquareRoot.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L24) · definition
 
 ```text
 D → D
@@ -34,7 +34,7 @@ D → D
 
 ### RealRoot.nonnegative
 
-[Line 43](../../../Mathematics/Analysis/SquareRoot.v#L43) · definition
+[Line 43](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L43) · definition
 
 ```text
 ∏ x : D, PositiveProduct.nonnegative (RealRoot.sqrt x)
@@ -42,7 +42,7 @@ D → D
 
 ### RealRoot.square_lower
 
-[Line 44](../../../Mathematics/Analysis/SquareRoot.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L44) · definition
 
 ```text
 ∏ (x : D) {q : Q}, O < q → L (RealRoot.sqrt x) q → L x (q * q)
@@ -50,7 +50,7 @@ D → D
 
 ### RealRoot.lower_square
 
-[Line 50](../../../Mathematics/Analysis/SquareRoot.v#L50) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L50) · definition
 
 ```text
 ∏ (x : D) {q : Q}, O < q → L x (q * q) → L (RealRoot.sqrt x) q
@@ -58,7 +58,7 @@ D → D
 
 ### RealRoot.square
 
-[Line 57](../../../Mathematics/Analysis/SquareRoot.v#L57) · theorem
+[Line 58](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L58) · theorem
 
 ```text
 ∏ x : D,
@@ -68,7 +68,7 @@ PositiveProduct.nonnegative x
 
 ### RealRoot.of_square
 
-[Line 74](../../../Mathematics/Analysis/SquareRoot.v#L74) · theorem
+[Line 76](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L76) · theorem
 
 ```text
 ∏ x : D, PositiveProduct.nonnegative x → RealRoot.sqrt (RealRing.mul x x) = x
@@ -76,7 +76,7 @@ PositiveProduct.nonnegative x
 
 ### RealRoot.product_nonnegative
 
-[Line 90](../../../Mathematics/Analysis/SquareRoot.v#L90) · definition
+[Line 92](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L92) · definition
 
 ```text
 ∏ {x y : D},
@@ -86,7 +86,7 @@ PositiveProduct.nonnegative x
 
 ### RealRoot.multiplicative
 
-[Line 92](../../../Mathematics/Analysis/SquareRoot.v#L92) · theorem
+[Line 94](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L94) · theorem
 
 ```text
 ∏ x y : D,
@@ -98,24 +98,24 @@ PositiveProduct.nonnegative x
 
 ## Notation in context
 
-[Line 8](../../../Mathematics/Analysis/SquareRoot.v#L8) · `Local Notation R := RationalScale.ring.`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L8) · `Local Notation R := RationalScale.ring.`
 
-[Line 9](../../../Mathematics/Analysis/SquareRoot.v#L9) · `Local Notation D := Dedekind.Real.Real.`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L9) · `Local Notation D := Dedekind.Real.Real.`
 
-[Line 10](../../../Mathematics/Analysis/SquareRoot.v#L10) · `Local Notation L := Dedekind.Real.lower.`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L10) · `Local Notation L := Dedekind.Real.lower.`
 
-[Line 11](../../../Mathematics/Analysis/SquareRoot.v#L11) · `Local Notation U := Dedekind.upper.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L11) · `Local Notation U := Dedekind.upper.`
 
-[Line 12](../../../Mathematics/Analysis/SquareRoot.v#L12) · `Local Notation O := Ground.zero.`
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L12) · `Local Notation O := Ground.zero.`
 
-[Line 13](../../../Mathematics/Analysis/SquareRoot.v#L13) · `Local Notation I := Ground.one.`
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L13) · `Local Notation I := Ground.one.`
 
-[Line 14](../../../Mathematics/Analysis/SquareRoot.v#L14) · `Local Notation down := Dedekind.Real.down.`
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L14) · `Local Notation down := Dedekind.Real.down.`
 
-[Line 15](../../../Mathematics/Analysis/SquareRoot.v#L15) · `Local Notation round := Dedekind.Real.round.`
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L15) · `Local Notation round := Dedekind.Real.round.`
 
-[Line 16](../../../Mathematics/Analysis/SquareRoot.v#L16) · `Local Notation incl := Dedekind.rational.`
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L16) · `Local Notation incl := Dedekind.rational.`
 
-[Line 18](../../../Mathematics/Analysis/SquareRoot.v#L18) · `Local Notation nn := PositiveProduct.nonnegative.`
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L18) · `Local Notation nn := PositiveProduct.nonnegative.`
 
-[Line 19](../../../Mathematics/Analysis/SquareRoot.v#L19) · `Local Notation M := RealRing.mul.`
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/SquareRoot.v#L19) · `Local Notation M := RealRing.mul.`

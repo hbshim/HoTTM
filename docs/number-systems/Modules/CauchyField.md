@@ -1,6 +1,6 @@
 # CauchyField
 
-[Comparing names and cuts](../Comparison.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/CauchyField.v)
+[Comparing names and cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Comparison.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.CauchyField.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.CauchyField.
 
 ### CauchyField.e
 
-[Line 11](../../../Mathematics/Analysis/CauchyField.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L11) · definition
 
 ```text
 Cauchy.Real.Real ≃ Dedekind.Real.Real
@@ -18,7 +18,7 @@ Cauchy.Real.Real ≃ Dedekind.Real.Real
 
 ### CauchyField.s
 
-[Line 15](../../../Mathematics/Analysis/CauchyField.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L15) · definition
 
 ```text
 is_set Cauchy.Real.Real
@@ -26,7 +26,7 @@ is_set Cauchy.Real.Real
 
 ### CauchyField.ring
 
-[Line 16](../../../Mathematics/Analysis/CauchyField.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L16) · definition
 
 ```text
 CommutativeRing
@@ -34,7 +34,7 @@ CommutativeRing
 
 ### CauchyField.field
 
-[Line 17](../../../Mathematics/Analysis/CauchyField.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L17) · definition
 
 ```text
 FieldStructure (Reindex.ring CauchyField.s RealRing.ring CauchyField.e)
@@ -42,7 +42,7 @@ FieldStructure (Reindex.ring CauchyField.s RealRing.ring CauchyField.e)
 
 ### CauchyField.cone
 
-[Line 18](../../../Mathematics/Analysis/CauchyField.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L18) · definition
 
 ```text
 PositiveCone (Reindex.ring CauchyField.s RealRing.ring CauchyField.e)
@@ -50,7 +50,7 @@ PositiveCone (Reindex.ring CauchyField.s RealRing.ring CauchyField.e)
 
 ### CauchyField.linear
 
-[Line 19](../../../Mathematics/Analysis/CauchyField.v#L19) · definition
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L19) · definition
 
 ```text
 LinearOrderStructure
@@ -59,7 +59,7 @@ LinearOrderStructure
 
 ### CauchyField.hom
 
-[Line 21](../../../Mathematics/Analysis/CauchyField.v#L21) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L21) · definition
 
 ```text
 RingHom (Reindex.ring CauchyField.s RealRing.ring CauchyField.e) RealRing.ring
@@ -67,7 +67,7 @@ RingHom (Reindex.ring CauchyField.s RealRing.ring CauchyField.e) RealRing.ring
 
 ### CauchyField.zero
 
-[Line 22](../../../Mathematics/Analysis/CauchyField.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L22) · definition
 
 ```text
 CauchyField.ring
@@ -75,7 +75,7 @@ CauchyField.ring
 
 ### CauchyField.one
 
-[Line 23](../../../Mathematics/Analysis/CauchyField.v#L23) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L23) · definition
 
 ```text
 CauchyField.ring
@@ -83,7 +83,7 @@ CauchyField.ring
 
 ### CauchyField.add
 
-[Line 24](../../../Mathematics/Analysis/CauchyField.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L24) · definition
 
 ```text
 CauchyField.ring → CauchyField.ring → CauchyField.ring
@@ -91,7 +91,7 @@ CauchyField.ring → CauchyField.ring → CauchyField.ring
 
 ### CauchyField.neg
 
-[Line 25](../../../Mathematics/Analysis/CauchyField.v#L25) · definition
+[Line 25](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L25) · definition
 
 ```text
 CauchyField.ring → CauchyField.ring
@@ -99,7 +99,7 @@ CauchyField.ring → CauchyField.ring
 
 ### CauchyField.mul
 
-[Line 26](../../../Mathematics/Analysis/CauchyField.v#L26) · definition
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L26) · definition
 
 ```text
 CauchyField.ring → CauchyField.ring → CauchyField.ring
@@ -107,7 +107,7 @@ CauchyField.ring → CauchyField.ring → CauchyField.ring
 
 ### CauchyField.compare_add
 
-[Line 27](../../../Mathematics/Analysis/CauchyField.v#L27) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L27) · definition
 
 ```text
 ∏ x y : Cauchy.Real.Real,
@@ -117,7 +117,7 @@ CutAddition.add (RealComparison.compare x) (RealComparison.compare y)
 
 ### CauchyField.compare_mul
 
-[Line 29](../../../Mathematics/Analysis/CauchyField.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L29) · definition
 
 ```text
 ∏ x y : Cauchy.Real.Real,
@@ -127,7 +127,7 @@ RealRing.mul (RealComparison.compare x) (RealComparison.compare y)
 
 ### CauchyField.compare_neg
 
-[Line 31](../../../Mathematics/Analysis/CauchyField.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L31) · definition
 
 ```text
 ∏ x : Cauchy.Real.Real,
@@ -137,7 +137,7 @@ CutAddition.neg (RealComparison.compare x)
 
 ### CauchyField.inverse
 
-[Line 33](../../../Mathematics/Analysis/CauchyField.v#L33) · definition
+[Line 33](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L33) · definition
 
 ```text
 ∏ x : Cauchy.Real.Real,
@@ -146,7 +146,7 @@ unequal x CauchyField.zero → Reindex.ring CauchyField.s RealRing.ring CauchyFi
 
 ### CauchyField.compare_inverse
 
-[Line 34](../../../Mathematics/Analysis/CauchyField.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L34) · definition
 
 ```text
 ∏ (x : Cauchy.Real.Real) (p : unequal x CauchyField.zero)
@@ -157,7 +157,7 @@ RealField.inverse (RealComparison.compare x) q
 
 ### CauchyField.strict
 
-[Line 39](../../../Mathematics/Analysis/CauchyField.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L39) · definition
 
 ```text
 ∏ x y : Cauchy.Real.Real, Order.lt CauchyField.cone x y = Cauchy.lt x y
@@ -165,7 +165,7 @@ RealField.inverse (RealComparison.compare x) q
 
 ### CauchyField.weak
 
-[Line 42](../../../Mathematics/Analysis/CauchyField.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L42) · definition
 
 ```text
 ∏ x y : Cauchy.Real.Real, Order.le CauchyField.cone x y = Cauchy.le x y
@@ -173,7 +173,7 @@ RealField.inverse (RealComparison.compare x) q
 
 ### CauchyField.embedding
 
-[Line 45](../../../Mathematics/Analysis/CauchyField.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L45) · definition
 
 ```text
 RingHom RationalScale.ring (Reindex.ring CauchyField.s RealRing.ring CauchyField.e)
@@ -181,7 +181,7 @@ RingHom RationalScale.ring (Reindex.ring CauchyField.s RealRing.ring CauchyField
 
 ### CauchyField.identification
 
-[Line 48](../../../Mathematics/Analysis/CauchyField.v#L48) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L48) · definition
 
 ```text
 Cauchy.Real.Real = Dedekind.Real.Real
@@ -189,7 +189,7 @@ Cauchy.Real.Real = Dedekind.Real.Real
 
 ### CauchyField.transport_add
 
-[Line 49](../../../Mathematics/Analysis/CauchyField.v#L49) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L50) · definition
 
 ```text
 transport (λ T : Type ↦ T → T → T) CauchyField.identification CauchyField.add =
@@ -198,7 +198,7 @@ CutAddition.add
 
 ### CauchyField.transport_mul
 
-[Line 51](../../../Mathematics/Analysis/CauchyField.v#L51) · definition
+[Line 53](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L53) · definition
 
 ```text
 transport (λ T : Type ↦ T → T → T) CauchyField.identification CauchyField.mul =
@@ -207,7 +207,7 @@ RealRing.mul
 
 ### CauchyField.transport_neg
 
-[Line 53](../../../Mathematics/Analysis/CauchyField.v#L53) · definition
+[Line 55](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L55) · definition
 
 ```text
 transport (λ T : Type ↦ T → T) CauchyField.identification CauchyField.neg =
@@ -216,7 +216,7 @@ CutAddition.neg
 
 ### CauchyField.transport_zero
 
-[Line 55](../../../Mathematics/Analysis/CauchyField.v#L55) · definition
+[Line 57](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L57) · definition
 
 ```text
 transport (id Type) CauchyField.identification CauchyField.zero = CutAddition.zero
@@ -224,7 +224,7 @@ transport (id Type) CauchyField.identification CauchyField.zero = CutAddition.ze
 
 ### CauchyField.transport_one
 
-[Line 57](../../../Mathematics/Analysis/CauchyField.v#L57) · definition
+[Line 59](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L59) · definition
 
 ```text
 transport (id Type) CauchyField.identification CauchyField.one = CutAddition.one
@@ -232,7 +232,7 @@ transport (id Type) CauchyField.identification CauchyField.one = CutAddition.one
 
 ### CauchyField.transport_rational
 
-[Line 59](../../../Mathematics/Analysis/CauchyField.v#L59) · definition
+[Line 62](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L62) · definition
 
 ```text
 ∏ q : RationalScale.Q,
@@ -242,7 +242,7 @@ Dedekind.rational q
 
 ### CauchyField.transport_le
 
-[Line 62](../../../Mathematics/Analysis/CauchyField.v#L62) · definition
+[Line 66](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L66) · definition
 
 ```text
 transport (λ T : Type ↦ T → T → HProp) CauchyField.identification Cauchy.le =
@@ -251,7 +251,7 @@ Dedekind.le
 
 ### CauchyField.transport_lt
 
-[Line 65](../../../Mathematics/Analysis/CauchyField.v#L65) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L70) · definition
 
 ```text
 transport (λ T : Type ↦ T → T → HProp) CauchyField.identification Cauchy.lt =
@@ -260,8 +260,8 @@ Dedekind.lt
 
 ## Notation in context
 
-[Line 12](../../../Mathematics/Analysis/CauchyField.v#L12) · `Local Notation R := RealRing.ring.`
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L12) · `Local Notation R := RealRing.ring.`
 
-[Line 13](../../../Mathematics/Analysis/CauchyField.v#L13) · `Local Notation C := Cauchy.Real.Real.`
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L13) · `Local Notation C := Cauchy.Real.Real.`
 
-[Line 14](../../../Mathematics/Analysis/CauchyField.v#L14) · `Local Notation D := Dedekind.Real.Real.`
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/CauchyField.v#L14) · `Local Notation D := Dedekind.Real.Real.`

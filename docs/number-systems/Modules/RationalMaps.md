@@ -1,6 +1,6 @@
 # RationalMaps
 
-[Rationals and extension of scalars](../Rationals.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/RationalMaps.v)
+[Rationals and extension of scalars](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Rationals.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.RationalMaps.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalMaps.
 
 ### rational_extension_extends
 
-[Line 7](../../../Mathematics/Arithmetic/RationalMaps.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L7) · definition
 
 ```text
 ∏ {R : CommutativeRing} (K : FieldStructure R) (P : PositiveCone R)
@@ -19,7 +19,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalMaps.
 
 ### preserves_strict_order
 
-[Line 12](../../../Mathematics/Arithmetic/RationalMaps.v#L12) · definition
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L12) · definition
 
 ```text
 ∏ {A B : CommutativeRing} (P : PositiveCone A) (Q : PositiveCone B)
@@ -30,7 +30,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalMaps.
 
 ### RationalMaps.reflect_multiple
 
-[Line 29](../../../Mathematics/Arithmetic/RationalMaps.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L29) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -43,7 +43,7 @@ LinearOrderStructure P
 
 ### RationalMaps.positive_integer
 
-[Line 45](../../../Mathematics/Arithmetic/RationalMaps.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L45) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R) (g : RingHom Rational.ring R)
@@ -54,7 +54,7 @@ IntegerOrder.positive z
 
 ### RationalMaps.reflect_denominator
 
-[Line 52](../../../Mathematics/Arithmetic/RationalMaps.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L52) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -69,7 +69,7 @@ LinearOrderStructure P
 
 ### RationalMaps.positive
 
-[Line 60](../../../Mathematics/Arithmetic/RationalMaps.v#L60) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L60) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -80,7 +80,7 @@ LinearOrderStructure P
 
 ### RationalMaps.preserves
 
-[Line 69](../../../Mathematics/Arithmetic/RationalMaps.v#L69) · definition
+[Line 69](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L69) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -90,7 +90,7 @@ LinearOrderStructure P
 
 ### RationalMaps.reflects
 
-[Line 71](../../../Mathematics/Arithmetic/RationalMaps.v#L71) · definition
+[Line 71](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L71) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -100,7 +100,7 @@ LinearOrderStructure P
 
 ### RationalMaps.injective
 
-[Line 79](../../../Mathematics/Arithmetic/RationalMaps.v#L79) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L79) · definition
 
 ```text
 ∏ {R : CommutativeRing} (P : PositiveCone R),
@@ -110,10 +110,10 @@ LinearOrderStructure P
 
 ## Notation in context
 
-[Line 24](../../../Mathematics/Arithmetic/RationalMaps.v#L24) · `Local Notation pos := (PositiveCone.positive P).`
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L24) · `Local Notation pos := (PositiveCone.positive P).`
 
-[Line 25](../../../Mathematics/Arithmetic/RationalMaps.v#L25) · `Local Notation mul := (CommutativeRing.mul R).`
+[Line 25](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L25) · `Local Notation mul := (CommutativeRing.mul R).`
 
-[Line 26](../../../Mathematics/Arithmetic/RationalMaps.v#L26) · `Local Notation add := (CommutativeRing.add R).`
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L26) · `Local Notation add := (CommutativeRing.add R).`
 
-[Line 27](../../../Mathematics/Arithmetic/RationalMaps.v#L27) · `Local Notation integer := (compose_hom g Rational.embedding).`
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalMaps.v#L27) · `Local Notation integer := (compose_hom g Rational.embedding).`

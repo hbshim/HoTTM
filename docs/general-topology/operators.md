@@ -1,10 +1,10 @@
 # 2. Neighborhoods, interior and closure
 
-[Previous chapter](spaces.md) · [Guide](../general-topology.md) · [Next chapter](maps.md)
+[Previous chapter](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/spaces.md) · [Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Next chapter](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/maps.md)
 
 ## Local descriptions
 
-A neighborhood $N$ of $x$ contains an open $V$ with $x\in V$. The witness is truncated. `open_neighborhood` introduces it using an open set itself. `neighborhood_point` forgets everything except membership. `neighborhood_upward` and `neighborhood_meet` make neighborhoods a [filter](convergence.md).
+A neighborhood $N$ of $x$ contains an open $V$ with $x\in V$. The witness is truncated. `open_neighborhood` introduces it using an open set itself. `neighborhood_point` forgets everything except membership. `neighborhood_upward` and `neighborhood_meet` make neighborhoods a [filter](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/convergence.md).
 
 One can start with a proposed family $N(x,U)$. Declare $U$ open when it is a neighborhood at every one of its points. The three filter laws suffice to construct a topology. To recover the proposed system one also uses membership, locality and a representative for the locus of points at which $U$ is a neighborhood. Here the locus is $U$ itself.
 
@@ -85,7 +85,7 @@ Example discrete_dual {X} (A : Subset X) (x : X) :
   (id _,id _).
 ```
 
-The last two computations locate the logical issue. The complement of the interior of the complement returns a double negation in the discrete example. `closure_as_intersection` compares that small operation with the intersection formula. `closure_negative` gives the comparison at the predicate level. `closure_neighborhood` expresses the impossibility of a disjoint neighborhood, while `closure_meets` in [Filters](../../Mathematics/Topology/Filters.v) supplies merely existing intersection points.
+The last two computations locate the logical issue. The complement of the interior of the complement returns a double negation in the discrete example. `closure_as_intersection` compares that small operation with the intersection formula. `closure_negative` gives the comparison at the predicate level. `closure_neighborhood` expresses the impossibility of a disjoint neighborhood, while `closure_meets` in [Filters](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Filters.v) supplies merely existing intersection points.
 
 ## Boundaries and operators
 
@@ -106,6 +106,6 @@ Example identity_opens {X} (U : Subset X) :
   is_open (topology_of_interior (identity_interior X)) U := subset_refl U.
 ```
 
-`topology_of_closed_family` starts instead with the empty set, closure under binary unions and the closed-family intersection property. Use `closed_family_recovered` to compare the result with the original family. The [universe tests](../../Tests/Integration/GeneralTopology.v) include an expected failure for an unrestricted small interior.
+`topology_of_closed_family` starts instead with the empty set, closure under binary unions and the closed-family intersection property. Use `closed_family_recovered` to compare the result with the original family. The [universe tests](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Tests/Integration/GeneralTopology.v) include an expected failure for an unrestricted small interior.
 
-[Interior and closure](../../Mathematics/Topology/Interior.v) · [Operators and boundary](../../Mathematics/Topology/Operators.v) · [Neighborhood systems](../../Mathematics/Topology/Neighborhoods.v)
+[Interior and closure](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Interior.v) · [Operators and boundary](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Operators.v) · [Neighborhood systems](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Neighborhoods.v)

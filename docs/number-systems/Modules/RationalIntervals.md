@@ -1,6 +1,6 @@
 # RationalIntervals
 
-[Certified bisection of the interval from 1 to 2](../Bisection.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/RationalIntervals.v)
+[Certified bisection of the interval from 1 to 2](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.halves
 
-[Line 7](../../../Mathematics/Arithmetic/RationalIntervals.v#L7) · definition
+[Line 7](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L7) · definition
 
 ```text
 (1 // 2 + 1 // 2)%Q = Rational.one
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.reflexive
 
-[Line 10](../../../Mathematics/Arithmetic/RationalIntervals.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L10) · definition
 
 ```text
 ∏ x : ℚ, (x ≤ x)%Q
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.trans
 
-[Line 11](../../../Mathematics/Arithmetic/RationalIntervals.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L11) · definition
 
 ```text
 ∏ {x y z : ℚ}, (x < y)%Q → (y < z)%Q → (x < z)%Q
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.weak
 
-[Line 13](../../../Mathematics/Arithmetic/RationalIntervals.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L13) · definition
 
 ```text
 ∏ {x y : ℚ}, (x < y)%Q → (x ≤ y)%Q
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.mixed
 
-[Line 14](../../../Mathematics/Arithmetic/RationalIntervals.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L14) · definition
 
 ```text
 ∏ {x y z : ℚ}, (x ≤ y)%Q → (y < z)%Q → (x < z)%Q
@@ -50,7 +50,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.mixed_right
 
-[Line 16](../../../Mathematics/Arithmetic/RationalIntervals.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L16) · definition
 
 ```text
 ∏ {x y z : ℚ}, (x < y)%Q → (y ≤ z)%Q → (x < z)%Q
@@ -58,7 +58,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.le_trans
 
-[Line 18](../../../Mathematics/Arithmetic/RationalIntervals.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L18) · definition
 
 ```text
 ∏ {x y z : ℚ}, (x ≤ y)%Q → (y ≤ z)%Q → (x ≤ z)%Q
@@ -66,7 +66,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.antisym
 
-[Line 20](../../../Mathematics/Arithmetic/RationalIntervals.v#L20) · definition
+[Line 20](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L20) · definition
 
 ```text
 ∏ {x y : ℚ}, (x ≤ y)%Q → (y ≤ x)%Q → x = y
@@ -74,7 +74,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.translate
 
-[Line 22](../../../Mathematics/Arithmetic/RationalIntervals.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L22) · definition
 
 ```text
 ∏ (t : ℚ) {x y : ℚ}, (x < y)%Q → (t + x < t + y)%Q
@@ -82,7 +82,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.shift
 
-[Line 24](../../../Mathematics/Arithmetic/RationalIntervals.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L24) · definition
 
 ```text
 ∏ (t : ℚ) {x y : ℚ}, (x < y)%Q → (x + t < y + t)%Q
@@ -90,7 +90,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.gap
 
-[Line 28](../../../Mathematics/Arithmetic/RationalIntervals.v#L28) · definition
+[Line 28](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L28) · definition
 
 ```text
 ℚ → ℚ → ℚ
@@ -98,7 +98,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.close
 
-[Line 29](../../../Mathematics/Arithmetic/RationalIntervals.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L29) · definition
 
 ```text
 ∏ x y : ℚ, (x + RationalInterval.gap x y)%Q = y
@@ -106,7 +106,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.extend
 
-[Line 31](../../../Mathematics/Arithmetic/RationalIntervals.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L31) · definition
 
 ```text
 ∏ x t : ℚ, RationalOrder.positive t → (x < x + t)%Q
@@ -114,7 +114,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.before
 
-[Line 34](../../../Mathematics/Arithmetic/RationalIntervals.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L34) · definition
 
 ```text
 ∏ x t : ℚ, RationalOrder.positive t → (RationalInterval.gap t x < x)%Q
@@ -122,7 +122,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.below
 
-[Line 37](../../../Mathematics/Arithmetic/RationalIntervals.v#L37) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L37) · definition
 
 ```text
 ℚ → ℚ
@@ -130,7 +130,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.above
 
-[Line 38](../../../Mathematics/Arithmetic/RationalIntervals.v#L38) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L38) · definition
 
 ```text
 ℚ → ℚ
@@ -138,7 +138,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.below_lt
 
-[Line 39](../../../Mathematics/Arithmetic/RationalIntervals.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L39) · definition
 
 ```text
 ∏ x : ℚ, (RationalInterval.below x < x)%Q
@@ -146,7 +146,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.lt_above
 
-[Line 40](../../../Mathematics/Arithmetic/RationalIntervals.v#L40) · definition
+[Line 40](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L40) · definition
 
 ```text
 ∏ x : ℚ, (x < RationalInterval.above x)%Q
@@ -154,7 +154,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.half
 
-[Line 41](../../../Mathematics/Arithmetic/RationalIntervals.v#L41) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L41) · definition
 
 ```text
 ℚ → ℚ
@@ -162,7 +162,7 @@ Require Import HoTTM.Mathematics.Arithmetic.RationalIntervals.
 
 ### RationalInterval.half_positive
 
-[Line 42](../../../Mathematics/Arithmetic/RationalIntervals.v#L42) · definition
+[Line 42](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L42) · definition
 
 ```text
 ∏ x : ℚ,
@@ -171,7 +171,7 @@ RationalOrder.positive x → RationalOrder.positive (RationalInterval.half x)
 
 ### RationalInterval.twice
 
-[Line 44](../../../Mathematics/Arithmetic/RationalIntervals.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L44) · definition
 
 ```text
 ∏ x : ℚ, (RationalInterval.half x + RationalInterval.half x)%Q = x
@@ -179,7 +179,7 @@ RationalOrder.positive x → RationalOrder.positive (RationalInterval.half x)
 
 ### RationalInterval.midpoint
 
-[Line 49](../../../Mathematics/Arithmetic/RationalIntervals.v#L49) · definition
+[Line 49](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L49) · definition
 
 ```text
 ℚ → ℚ → ℚ
@@ -187,7 +187,7 @@ RationalOrder.positive x → RationalOrder.positive (RationalInterval.half x)
 
 ### RationalInterval.midpoint_left
 
-[Line 50](../../../Mathematics/Arithmetic/RationalIntervals.v#L50) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L50) · definition
 
 ```text
 ∏ x y : ℚ, (x < y)%Q → (x < RationalInterval.midpoint x y)%Q
@@ -195,7 +195,7 @@ RationalOrder.positive x → RationalOrder.positive (RationalInterval.half x)
 
 ### RationalInterval.midpoint_right
 
-[Line 52](../../../Mathematics/Arithmetic/RationalIntervals.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L52) · definition
 
 ```text
 ∏ x y : ℚ, (x < y)%Q → (RationalInterval.midpoint x y < y)%Q
@@ -203,7 +203,7 @@ RationalOrder.positive x → RationalOrder.positive (RationalInterval.half x)
 
 ### RationalInterval.decide_lt
 
-[Line 59](../../../Mathematics/Arithmetic/RationalIntervals.v#L59) · definition
+[Line 59](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/RationalIntervals.v#L59) · definition
 
 ```text
 ∏ x y : ℚ, (x < y)%Q + (y ≤ x)%Q

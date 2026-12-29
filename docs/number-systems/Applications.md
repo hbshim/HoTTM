@@ -16,7 +16,7 @@ Two theorems about integers use very different arguments. For unique factorizati
 | Same | Residues and prime moduli | `Arithmetic.Residues`, `Arithmetic.PrimeResidues` |
 | Same | Euler, Fermat and congruence examples | `NumberTheory.FermatLittleTheorem` |
 
-For individual moves consult the [declaration migration table](../declaration-renames.tsv). Prefer the smallest import containing the result. The two final modules make useful downstream tests.
+For individual moves consult the [declaration migration table](https://github.com/hbshim/HoTTM/blob/main/docs/declaration-renames.tsv). Prefer the smallest import containing the result. The two final modules make useful downstream tests.
 
 ## What does uniqueness assert?
 
@@ -51,4 +51,4 @@ Euler's theorem starts with coprimality. The residue class is then a unit, and r
 
 The statement $a^p\equiv a\bmod p$ includes zero. The proof in `fermat_little_theorem` uses the finite-field power law, transports along preservation of powers under reduction, and applies the forward direction of `residue_effective` to recover a congruence of integers. No cancellation by $a$ is needed. When a later proof demands divisibility rather than a congruence, inspect `euler_divisibility` and its modulus hypothesis before choosing the statement.
 
-[Signed and formal integers](Integers.md) · [Reading order](README.md)
+[Signed and formal integers](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

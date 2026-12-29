@@ -52,4 +52,4 @@ Print Assumptions Dedekind.classical_location.
 
 The first projection is union introduction. The second applies the elimination rule for a union to each candidate upper bound. `Dedekind.classical_location` uses the project's excluded-middle principle `lem` to decide the proposition that $p$ belongs to the union. In the negative branch $p$ itself witnesses the strict upper side at $q$. This use of classical logic belongs to that sufficient condition. It is absent from the argument by union with an explicit location hypothesis.
 
-[Certified approximation](Bisection.md) · [Reading order](README.md)
+[Certified approximation](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

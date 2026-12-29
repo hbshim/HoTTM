@@ -1,6 +1,6 @@
 # Factorization
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Factorization.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Factorization.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Factorization.
 
 ### all_factors
 
-[Line 15](../../../Mathematics/Algebra/Factorization.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L15) · definition
 
 ```text
 ∏ {A : Type}, (A → Type) → Factors A → Type
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.Factorization.
 
 ### factor_count
 
-[Line 17](../../../Mathematics/Algebra/Factorization.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L17) · definition
 
 ```text
 ∏ {A : Type}, Factors A → N
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Algebra.Factorization.
 
 ### product
 
-[Line 19](../../../Mathematics/Algebra/Factorization.v#L19) · definition
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L19) · definition
 
 ```text
 ∏ R : CommutativeRing, Factors R → R
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Algebra.Factorization.
 
 ### append_factors
 
-[Line 22](../../../Mathematics/Algebra/Factorization.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L22) · definition
 
 ```text
 ∏ {A : Type}, Factors A → Factors A → Factors A
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Algebra.Factorization.
 
 ### all_append
 
-[Line 24](../../../Mathematics/Algebra/Factorization.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L24) · definition
 
 ```text
 ∏ {A : Type} (P : A → Type) (xs ys : Factors A),
@@ -51,7 +51,7 @@ all_factors P xs → all_factors P ys → all_factors P (append_factors xs ys)
 
 ### product_append
 
-[Line 31](../../../Mathematics/Algebra/Factorization.v#L31) · definition
+[Line 31](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L31) · definition
 
 ```text
 ∏ (R : CommutativeRing) (xs ys : Factors R),
@@ -61,7 +61,7 @@ CommutativeRing.mul R (product R xs) (product R ys)
 
 ### removal_count
 
-[Line 52](../../../Mathematics/Algebra/Factorization.v#L52) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L52) · definition
 
 ```text
 ∏ {A : Type} {x : A} {ys zs : Factors A},
@@ -70,7 +70,7 @@ Removal x ys zs → factor_count ys = Nat.succ (factor_count zs)
 
 ### matching_count
 
-[Line 56](../../../Mathematics/Algebra/Factorization.v#L56) · definition
+[Line 56](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L56) · definition
 
 ```text
 ∏ {A B : Type} {r : A → B → Type} {xs : Factors A} {ys : Factors B},
@@ -79,7 +79,7 @@ Matching r xs ys → factor_count xs = factor_count ys
 
 ### all_remove
 
-[Line 63](../../../Mathematics/Algebra/Factorization.v#L63) · definition
+[Line 63](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L63) · definition
 
 ```text
 ∏ {A : Type} (P : A → Type) {y : A} {ys zs : Factors A},
@@ -88,7 +88,7 @@ Removal y ys zs → all_factors P ys → all_factors P zs
 
 ### removal_product
 
-[Line 68](../../../Mathematics/Algebra/Factorization.v#L68) · definition
+[Line 68](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L68) · definition
 
 ```text
 ∏ (R : CommutativeRing) {y : R} {ys zs : Factors R},
@@ -97,7 +97,7 @@ Removal y ys zs → product R ys = CommutativeRing.mul R y (product R zs)
 
 ### factor_at
 
-[Line 93](../../../Mathematics/Algebra/Factorization.v#L93) · definition
+[Line 95](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L95) · definition
 
 ```text
 ∏ {A : Type} (xs : Factors A), Fin (factor_count xs) → A
@@ -105,7 +105,7 @@ Removal y ys zs → product R ys = CommutativeRing.mul R y (product R zs)
 
 ### extend_indices
 
-[Line 97](../../../Mathematics/Algebra/Factorization.v#L97) · definition
+[Line 99](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L99) · definition
 
 ```text
 ∏ {n m : N}, (Fin n → Fin m) → Fin (Nat.succ n) → Fin (Nat.succ m)
@@ -113,7 +113,7 @@ Removal y ys zs → product R ys = CommutativeRing.mul R y (product R zs)
 
 ### extend_bijection
 
-[Line 99](../../../Mathematics/Algebra/Factorization.v#L99) · definition
+[Line 101](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L101) · definition
 
 ```text
 ∏ {n m : N}, Fin n ≃ Fin m → Fin (Nat.succ n) ≃ Fin (Nat.succ m)
@@ -121,7 +121,7 @@ Removal y ys zs → product R ys = CommutativeRing.mul R y (product R zs)
 
 ### transpose_indices
 
-[Line 107](../../../Mathematics/Algebra/Factorization.v#L107) · definition
+[Line 109](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L109) · definition
 
 ```text
 ∏ {n : N}, Fin (Nat.succ (Nat.succ n)) → Fin (Nat.succ (Nat.succ n))
@@ -129,7 +129,7 @@ Removal y ys zs → product R ys = CommutativeRing.mul R y (product R zs)
 
 ### transpose_twice
 
-[Line 109](../../../Mathematics/Algebra/Factorization.v#L109) · definition
+[Line 111](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L111) · definition
 
 ```text
 ∏ {n : N} (i : Fin (Nat.succ (Nat.succ n))),
@@ -138,7 +138,7 @@ transpose_indices (transpose_indices i) = i
 
 ### transpose_bijection
 
-[Line 111](../../../Mathematics/Algebra/Factorization.v#L111) · definition
+[Line 113](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L113) · definition
 
 ```text
 ∏ n : N, Fin (Nat.succ (Nat.succ n)) ≃ Fin (Nat.succ (Nat.succ n))
@@ -146,7 +146,7 @@ transpose_indices (transpose_indices i) = i
 
 ### IndexMatching
 
-[Line 115](../../../Mathematics/Algebra/Factorization.v#L115) · definition
+[Line 117](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L117) · definition
 
 ```text
 ∏ {A B : Type}, (A → B → Type) → Factors A → Factors B → Type
@@ -154,7 +154,7 @@ transpose_indices (transpose_indices i) = i
 
 ### extend_matching
 
-[Line 119](../../../Mathematics/Algebra/Factorization.v#L119) · definition
+[Line 121](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L121) · definition
 
 ```text
 ∏ {A B : Type} {r : A → B → Type} {x : A} {y : B} {xs : Factors A}
@@ -164,7 +164,7 @@ r x y → IndexMatching r xs ys → IndexMatching r (cons x xs) (cons y ys)
 
 ### follow_matching
 
-[Line 123](../../../Mathematics/Algebra/Factorization.v#L123) · definition
+[Line 125](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L125) · definition
 
 ```text
 ∏ {A B : Type} {r : A → B → Type} {xs : Factors A} {ys zs : Factors B},
@@ -173,7 +173,7 @@ IndexMatching r xs ys → IndexMatching eq ys zs → IndexMatching r xs zs
 
 ### removal_indices
 
-[Line 128](../../../Mathematics/Algebra/Factorization.v#L128) · definition
+[Line 130](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L130) · definition
 
 ```text
 ∏ {A : Type} {y : A} {ys zs : Factors A},
@@ -182,7 +182,7 @@ Removal y ys zs → IndexMatching eq (cons y zs) ys
 
 ### matching_bijection
 
-[Line 139](../../../Mathematics/Algebra/Factorization.v#L139) · definition
+[Line 141](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L141) · definition
 
 ```text
 ∏ {A B : Type} {r : A → B → Type} {xs : Factors A} {ys : Factors B},
@@ -191,7 +191,7 @@ Matching r xs ys → IndexMatching r xs ys
 
 ### map_factors
 
-[Line 147](../../../Mathematics/Algebra/Factorization.v#L147) · definition
+[Line 149](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L149) · definition
 
 ```text
 ∏ {A B : Type}, (A → B) → Factors A → Factors B
@@ -199,7 +199,7 @@ Matching r xs ys → IndexMatching r xs ys
 
 ### all_map
 
-[Line 149](../../../Mathematics/Algebra/Factorization.v#L149) · definition
+[Line 151](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L151) · definition
 
 ```text
 ∏ {A B : Type} (f : A → B) (P : A → Type) (Q : B → Type),
@@ -209,7 +209,7 @@ Matching r xs ys → IndexMatching r xs ys
 
 ### natural_product
 
-[Line 153](../../../Mathematics/Algebra/Factorization.v#L153) · definition
+[Line 155](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L155) · definition
 
 ```text
 Factors N → N
@@ -217,7 +217,7 @@ Factors N → N
 
 ### map_removal
 
-[Line 156](../../../Mathematics/Algebra/Factorization.v#L156) · definition
+[Line 158](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L158) · definition
 
 ```text
 ∏ {A B : Type} (f : A → B) {y : A} {ys zs : Factors A},
@@ -226,7 +226,7 @@ Removal y ys zs → Removal (f y) (map_factors f ys) (map_factors f zs)
 
 ### map_matching
 
-[Line 160](../../../Mathematics/Algebra/Factorization.v#L160) · definition
+[Line 162](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L162) · definition
 
 ```text
 ∏ {A B C D : Type} (f : A → C) (g : B → D) {r : A → B → Type} {s : C → D → Type},
@@ -239,7 +239,7 @@ Removal y ys zs → Removal (f y) (map_factors f ys) (map_factors f zs)
 
 ### Factorization.Factorization
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · inductive
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · inductive
 
 ```text
 ∏ R : CommutativeRing, R → Type
@@ -247,7 +247,7 @@ Removal y ys zs → Removal (f y) (map_factors f ys) (map_factors f zs)
 
 ### Factorization.Build_Factorization
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · constructor
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · constructor
 
 ```text
 ∏ (R : CommutativeRing) (x coefficient : R),
@@ -259,7 +259,7 @@ Divisibility.unit R coefficient
 
 ### Factorization.Factorization_rect
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R) (P : Factorization R x → Type),
@@ -279,7 +279,7 @@ Divisibility.unit R coefficient
 
 ### Factorization.Factorization_ind
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R) (P : Factorization R x → Prop),
@@ -299,7 +299,7 @@ Divisibility.unit R coefficient
 
 ### Factorization.Factorization_rec
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R) (P : Factorization R x → Set),
@@ -319,7 +319,7 @@ Divisibility.unit R coefficient
 
 ### Factorization.Factorization_sind
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x : R) (P : Factorization R x → SProp),
@@ -339,7 +339,7 @@ Divisibility.unit R coefficient
 
 ### Factorization.coefficient
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ {R : CommutativeRing} {x : R}, Factorization R x → R
@@ -347,7 +347,7 @@ Divisibility.unit R coefficient
 
 ### Factorization.invertible
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ {R : CommutativeRing} {x : R} (f : Factorization R x),
@@ -356,7 +356,7 @@ Divisibility.unit R (Factorization.coefficient f)
 
 ### Factorization.factors
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ {R : CommutativeRing} {x : R}, Factorization R x → Factors R
@@ -364,7 +364,7 @@ Divisibility.unit R (Factorization.coefficient f)
 
 ### Factorization.irreducibles
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ {R : CommutativeRing} {x : R} (f : Factorization R x),
@@ -373,7 +373,7 @@ all_factors (irreducible R) (Factorization.factors f)
 
 ### Factorization.evaluates
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ {R : CommutativeRing} {x : R} (f : Factorization R x),
@@ -384,7 +384,7 @@ CommutativeRing.mul R (Factorization.coefficient f)
 
 ### Factorization.coefficient_pred
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ R : CommutativeRing, R → R → Type
@@ -392,7 +392,7 @@ CommutativeRing.mul R (Factorization.coefficient f)
 
 ### Factorization.invertible_pred
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -401,7 +401,7 @@ R → ∏ coefficient : R, Divisibility.unit R coefficient → Type
 
 ### Factorization.factors_pred
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Factors R → Type
@@ -409,7 +409,7 @@ R → ∏ coefficient : R, Divisibility.unit R coefficient → Type
 
 ### Factorization.irreducibles_pred
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -418,7 +418,7 @@ R → ∏ factors : Factors R, all_factors (irreducible R) factors → Type
 
 ### Factorization.pred
 
-[Line 78](../../../Mathematics/Algebra/Factorization.v#L78) · definition
+[Line 79](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L79) · definition
 
 ```text
 ∏ (R : CommutativeRing) (x coefficient : R) (factors : Factors R),
@@ -427,7 +427,7 @@ x = CommutativeRing.mul R coefficient (product R factors) → Type
 
 ### UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · inductive
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · inductive
 
 ```text
 CommutativeRing → Type
@@ -435,7 +435,7 @@ CommutativeRing → Type
 
 ### UniqueFactorizationDomainStructure.Build_UniqueFactorizationDomainStructure
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · constructor
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · constructor
 
 ```text
 ∏ R : CommutativeRing,
@@ -452,7 +452,7 @@ IntegralDomainStructure R
 
 ### UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_rect
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : UniqueFactorizationDomainStructure R → Type),
@@ -476,7 +476,7 @@ IntegralDomainStructure R
 
 ### UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_ind
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : UniqueFactorizationDomainStructure R → Prop),
@@ -500,7 +500,7 @@ IntegralDomainStructure R
 
 ### UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_rec
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : UniqueFactorizationDomainStructure R → Set),
@@ -524,7 +524,7 @@ IntegralDomainStructure R
 
 ### UniqueFactorizationDomainStructure.UniqueFactorizationDomainStructure_sind
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : UniqueFactorizationDomainStructure R → SProp),
@@ -548,7 +548,7 @@ IntegralDomainStructure R
 
 ### UniqueFactorizationDomainStructure.domain
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -557,7 +557,7 @@ UniqueFactorizationDomainStructure R → IntegralDomainStructure R
 
 ### UniqueFactorizationDomainStructure.existence
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -567,7 +567,7 @@ UniqueFactorizationDomainStructure R
 
 ### UniqueFactorizationDomainStructure.uniqueness
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -581,7 +581,7 @@ UniqueFactorizationDomainStructure R
 
 ### UniqueFactorizationDomainStructure.domain_pred
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ R : CommutativeRing, IntegralDomainStructure R → Type
@@ -589,7 +589,7 @@ UniqueFactorizationDomainStructure R
 
 ### UniqueFactorizationDomainStructure.existence_pred
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -598,7 +598,7 @@ UniqueFactorizationDomainStructure R
 
 ### UniqueFactorizationDomainStructure.pred
 
-[Line 85](../../../Mathematics/Algebra/Factorization.v#L85) · definition
+[Line 87](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L87) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -614,7 +614,7 @@ UniqueFactorizationDomainStructure R
 
 ### Factors
 
-[Line 9](../../../Mathematics/Algebra/Factorization.v#L9) · inductive
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L9) · inductive
 
 ```text
 Type → Type
@@ -622,7 +622,7 @@ Type → Type
 
 ### empty
 
-[Line 9](../../../Mathematics/Algebra/Factorization.v#L9) · constructor
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L9) · constructor
 
 ```text
 ∏ {A : Type}, Factors A
@@ -630,7 +630,7 @@ Type → Type
 
 ### cons
 
-[Line 9](../../../Mathematics/Algebra/Factorization.v#L9) · constructor
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L9) · constructor
 
 ```text
 ∏ {A : Type}, A → Factors A → Factors A
@@ -638,7 +638,7 @@ Type → Type
 
 ### Factors_rect
 
-[Line 9](../../../Mathematics/Algebra/Factorization.v#L9) · definition
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L9) · definition
 
 ```text
 ∏ (A : Type) (P : Factors A → Type),
@@ -647,7 +647,7 @@ P empty → (∏ (a : A) (f : Factors A), P f → P (cons a f)) → ∏ f : Fact
 
 ### Factors_ind
 
-[Line 9](../../../Mathematics/Algebra/Factorization.v#L9) · definition
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L9) · definition
 
 ```text
 ∏ (A : Type) (P : Factors A → Prop),
@@ -656,7 +656,7 @@ P empty → (∏ (a : A) (f : Factors A), P f → P (cons a f)) → ∏ f : Fact
 
 ### Factors_rec
 
-[Line 9](../../../Mathematics/Algebra/Factorization.v#L9) · definition
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L9) · definition
 
 ```text
 ∏ (A : Type) (P : Factors A → Set),
@@ -665,7 +665,7 @@ P empty → (∏ (a : A) (f : Factors A), P f → P (cons a f)) → ∏ f : Fact
 
 ### Factors_sind
 
-[Line 9](../../../Mathematics/Algebra/Factorization.v#L9) · definition
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L9) · definition
 
 ```text
 ∏ (A : Type) (P : Factors A → SProp),
@@ -674,7 +674,7 @@ P empty → (∏ (a : A) (f : Factors A), P f → P (cons a f)) → ∏ f : Fact
 
 ### Removal
 
-[Line 39](../../../Mathematics/Algebra/Factorization.v#L39) · inductive
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L39) · inductive
 
 ```text
 ∏ {A : Type}, A → Factors A → Factors A → Type
@@ -682,7 +682,7 @@ P empty → (∏ (a : A) (f : Factors A), P f → P (cons a f)) → ∏ f : Fact
 
 ### remove_head
 
-[Line 39](../../../Mathematics/Algebra/Factorization.v#L39) · constructor
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L39) · constructor
 
 ```text
 ∏ {A : Type} {x : A} (xs : Factors A), Removal x (cons x xs) xs
@@ -690,7 +690,7 @@ P empty → (∏ (a : A) (f : Factors A), P f → P (cons a f)) → ∏ f : Fact
 
 ### remove_later
 
-[Line 39](../../../Mathematics/Algebra/Factorization.v#L39) · constructor
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L39) · constructor
 
 ```text
 ∏ {A : Type} {x : A} (y : A) {xs zs : Factors A},
@@ -699,7 +699,7 @@ Removal x xs zs → Removal x (cons y xs) (cons y zs)
 
 ### Removal_rect
 
-[Line 39](../../../Mathematics/Algebra/Factorization.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L39) · definition
 
 ```text
 ∏ (A : Type) (x : A) (P : ∏ f f0 : Factors A, Removal x f f0 → Type),
@@ -711,7 +711,7 @@ Removal x xs zs → Removal x (cons y xs) (cons y zs)
 
 ### Removal_ind
 
-[Line 39](../../../Mathematics/Algebra/Factorization.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L39) · definition
 
 ```text
 ∏ (A : Type) (x : A) (P : ∏ f f0 : Factors A, Removal x f f0 → Prop),
@@ -723,7 +723,7 @@ Removal x xs zs → Removal x (cons y xs) (cons y zs)
 
 ### Removal_rec
 
-[Line 39](../../../Mathematics/Algebra/Factorization.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L39) · definition
 
 ```text
 ∏ (A : Type) (x : A) (P : ∏ f f0 : Factors A, Removal x f f0 → Set),
@@ -735,7 +735,7 @@ Removal x xs zs → Removal x (cons y xs) (cons y zs)
 
 ### Removal_sind
 
-[Line 39](../../../Mathematics/Algebra/Factorization.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L39) · definition
 
 ```text
 ∏ (A : Type) (x : A) (P : ∏ f f0 : Factors A, Removal x f f0 → SProp),
@@ -747,7 +747,7 @@ Removal x xs zs → Removal x (cons y xs) (cons y zs)
 
 ### Matching
 
-[Line 45](../../../Mathematics/Algebra/Factorization.v#L45) · inductive
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L45) · inductive
 
 ```text
 ∏ {A B : Type}, (A → B → Type) → Factors A → Factors B → Type
@@ -755,7 +755,7 @@ Removal x xs zs → Removal x (cons y xs) (cons y zs)
 
 ### match_empty
 
-[Line 45](../../../Mathematics/Algebra/Factorization.v#L45) · constructor
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L45) · constructor
 
 ```text
 ∏ {A B : Type} {related : A → B → Type}, Matching related empty empty
@@ -763,7 +763,7 @@ Removal x xs zs → Removal x (cons y xs) (cons y zs)
 
 ### match_cons
 
-[Line 45](../../../Mathematics/Algebra/Factorization.v#L45) · constructor
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L45) · constructor
 
 ```text
 ∏ {A B : Type} {related : A → B → Type} {x : A} {y : B} {xs : Factors A}
@@ -774,7 +774,7 @@ related x y
 
 ### Matching_rect
 
-[Line 45](../../../Mathematics/Algebra/Factorization.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L45) · definition
 
 ```text
 ∏ (A B : Type) (related : A → B → Type)
@@ -788,7 +788,7 @@ P empty empty match_empty
 
 ### Matching_ind
 
-[Line 45](../../../Mathematics/Algebra/Factorization.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L45) · definition
 
 ```text
 ∏ (A B : Type) (related : A → B → Type)
@@ -802,7 +802,7 @@ P empty empty match_empty
 
 ### Matching_rec
 
-[Line 45](../../../Mathematics/Algebra/Factorization.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L45) · definition
 
 ```text
 ∏ (A B : Type) (related : A → B → Type)
@@ -816,7 +816,7 @@ P empty empty match_empty
 
 ### Matching_sind
 
-[Line 45](../../../Mathematics/Algebra/Factorization.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L45) · definition
 
 ```text
 ∏ (A B : Type) (related : A → B → Type)
@@ -830,6 +830,6 @@ P empty empty match_empty
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Algebra/Factorization.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Algebra/Factorization.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Factorization.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`

@@ -1,6 +1,6 @@
 # Taking a nonnegative square root
 
-The [bisection algorithm](Bisection.md) returns rational endpoints for a particular root. The field construction asks a different question. Given an arbitrary cut $x$, which rationals belong to the lower set of $\sqrt{x}$?
+The [bisection algorithm](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) returns rational endpoints for a particular root. The field construction asks a different question. Given an arbitrary cut $x$, which rationals belong to the lower set of $\sqrt{x}$?
 
 Include every negative rational. For any other $q$ require a positive rational $a$ with $q<a$ and $a^2<x$. The strict gap supplies roundedness. For negative $x$ the second alternative is impossible, so the definition returns zero there. This convention makes the function total. Its specification still records the sign hypotheses.
 
@@ -21,11 +21,11 @@ Why do *both* equations have hypotheses? In the first, the left side is a square
 
 ## A rational step in the proof
 
-To recover the original cut after squaring, a positive rational strictly inside the cut needs room for a slightly larger rational square. Round the given rational upwards inside the cut. The [density lemma](Modules/SquareDensity.md#SquareDensity.dense) supplies a positive rational whose square lies in the resulting interval. This argument never assumes that the given rational itself has a rational square root.
+To recover the original cut after squaring, a positive rational strictly inside the cut needs room for a slightly larger rational square. Round the given rational upwards inside the cut. The [density lemma](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/SquareDensity.md#squaredensitydense) supplies a positive rational whose square lies in the resulting interval. This argument never assumes that the given rational itself has a rational square root.
 
 The proof of multiplicativity takes nonnegative $x,y$. The product $\sqrt{x}\sqrt{y}$ is nonnegative and its square is $xy$. Apply the second identity to this product and simplify the two squares by the first identity.
 
-[Field of cuts](Field.md) · [Bisection](Bisection.md) · [Reading order](README.md)
+[Field of cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Field.md) · [Bisection](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Bisection.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)
 
 ## Which real did bisection produce?
 
@@ -48,6 +48,6 @@ Print Assumptions SquareRootTwo.locator.
 Print Assumptions BisectionValue.square.
 ```
 
-The second result requires the real multiplication laws. The [branch calculation](Locators.md) can use the rational endpoints alone. This is why it is useful to inspect the two assumptions lists separately.
+The second result requires the real multiplication laws. The [branch calculation](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md) can use the rational endpoints alone. This is why it is useful to inspect the two assumptions lists separately.
 
-[Ordinary norms](Norms.md) · [Reading order](README.md)
+[Ordinary norms](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Norms.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

@@ -1,12 +1,12 @@
 # 11. Metric spaces
 
-[Guide](../general-topology.md) · [Previous](functions.md) · [Interfaces](interfaces.md) · [Index](declarations.md#Metric%20spaces)
+[Guide](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) · [Previous](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/functions.md) · [Interfaces](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/interfaces.md) · [Index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md#metric-spaces)
 
 ## Distances and radii
 
 A distance gives two useful tests. At one point $x$ it measures how much of a set around $x$ we can use. At all points simultaneously it controls pairs independently of where they lie. The first test gives a topology. The second gives a uniformity and hence a notion of completeness. We can use both tests before requiring distinct points to be distinguishable.
 
-Use [Metrics](../../Mathematics/Topology/Metrics.v) for the basic structures. [MetricConvergence](../../Mathematics/Topology/MetricConvergence.v) adds maps and limits. The next three branches are [subspaces and the discrete metric](../../Mathematics/Topology/MetricSubspaces.v), [sequences and countable bases](../../Mathematics/Topology/MetricSequences.v), and [the real line](../../Mathematics/Topology/RealMetric.v) with its [error bounds](../../Mathematics/Topology/RealMetricLimits.v). The following client uses the three branches together. It imports the analysis and arithmetic interfaces explicitly for their named operations.
+Use [Metrics](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/Metrics.v) for the basic structures. [MetricConvergence](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/MetricConvergence.v) adds maps and limits. The next three branches are [subspaces and the discrete metric](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/MetricSubspaces.v), [sequences and countable bases](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/MetricSequences.v), and [the real line](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/RealMetric.v) with its [error bounds](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/RealMetricLimits.v). The following client uses the three branches together. It imports the analysis and arithmetic interfaces explicitly for their named operations.
 
 ```rocq
 From HoTTM.Mathematics.Topology Require Import
@@ -19,7 +19,7 @@ Local Notation O := (CommutativeRing.zero RealRing.ring).
 Local Notation I := (CommutativeRing.one RealRing.ring).
 ```
 
-Open `metric_scope` locally or write `(a < b)%metric`. The operations `<`, `≤` and `+` use the ordered ring of Dedekind reals. The ring instance keeps addition at the same universes in all occurrences of the triangle inequality. `RealOrder.strict` and `RealOrder.weak` identify its order relations with the [order of cuts](../../Mathematics/Analysis/RealOrder.v). The carrier of points can live at its own universe level. A map can go to a carrier at a different level. The value type in these modules is fixed.
+Open `metric_scope` locally or write `(a < b)%metric`. The operations `<`, `≤` and `+` use the ordered ring of Dedekind reals. The ring instance keeps addition at the same universes in all occurrences of the triangle inequality. `RealOrder.strict` and `RealOrder.weak` identify its order relations with the [order of cuts](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/RealOrder.v). The carrier of points can live at its own universe level. A map can go to a carrier at a different level. The value type in these modules is fixed.
 
 A `Pseudometric X` consists of a real function $d(x,y)$, nonnegativity, $d(x,x)=0$, symmetry and the triangle inequality. `Metric X` has the same five fields and the further implication $d(x,y)=0\to x=y$. Write `distance d x y` using the inherited pseudometric view. The generated `Metric.pseudometric` coercion supplies this view. It computes by projection.
 
@@ -44,7 +44,7 @@ Definition separated_over {X} (d : Pseudometric X)
   @MetricStructure.literal X d {| separated := s |}.
 ```
 
-The first example has every distance zero. All its positive balls are the entire type. Separation would force every two points to coincide. The last example illustrates the fixed-parent interface. Use `MetricStructure.pred X d` for the condition over an existing pseudometric, or `MetricStructure.literal` for the extra structure. Use `Metric.literal` with all six named fields to specify a new metric directly. For raw distance functions the generated `Pseudometric.distance_pred` and `Metric.distance_pred` describe the data still required. The [index](declarations.md#Metrics) lists the remaining predicates and field projections.
+The first example has every distance zero. All its positive balls are the entire type. Separation would force every two points to coincide. The last example illustrates the fixed-parent interface. Use `MetricStructure.pred X d` for the condition over an existing pseudometric, or `MetricStructure.literal` for the extra structure. Use `Metric.literal` with all six named fields to specify a new metric directly. For raw distance functions the generated `Pseudometric.distance_pred` and `Metric.distance_pred` describe the data still required. The [index](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/declarations.md#metrics) lists the remaining predicates and field projections.
 
 For a metric there is an additional useful consequence. The type $d(x,y)=0$ is a proposition since the reals form a set. It is reflexive and implies $x=y$. The general criterion `set_of_reflexive_prop_relation` now gives `metric_carrier_set d`. This proves sethood from the separation law, with no extra field or truncation hypothesis on $X$.
 
@@ -70,7 +70,7 @@ End Balls.
 
 `remaining_radius` computes a real difference. In contrast, `common_radius` and `radius_for_two_steps` assert mere existence. To refine two positive radii we can take a positive rational in each interval and compare the rationals. This needs no test for which real is smaller. To control two steps inside $r$, first find $0<u<r$ and refine $u$ and $r-u$ together.
 
-`contains_ball d x U` says that some $B_d(x,r)$ lies in $U$. The topology uses the [neighborhood construction](operators.md), so the pointwise criterion `metric_open` works by reduction. `metric_ball_open` uses the residual radius, and `metric_neighborhood` identifies the actual neighborhood predicate with `contains_ball`. The family of all balls about $x$ therefore gives `metric_ball_base d x`. For a countable family take `dyadic_base d x` instead. The [bisection errors](../../Mathematics/Analysis/DyadicPrecision.v) supply the decreasing scale $2^{-n}$. The [sequence tests](convergence.md) can use `metric_first_countable d`. A theorem asking for a simultaneous choice of points from traces still needs that input.
+`contains_ball d x U` says that some $B_d(x,r)$ lies in $U$. The topology uses the [neighborhood construction](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/operators.md), so the pointwise criterion `metric_open` works by reduction. `metric_ball_open` uses the residual radius, and `metric_neighborhood` identifies the actual neighborhood predicate with `contains_ball`. The family of all balls about $x$ therefore gives `metric_ball_base d x`. For a countable family take `dyadic_base d x` instead. The [bisection errors](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/DyadicPrecision.v) supply the decreasing scale $2^{-n}$. The [sequence tests](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/convergence.md) can use `metric_first_countable d`. A theorem asking for a simultaneous choice of points from traces still needs that input.
 
 The uniformity has basic entourages $E_r=\{(x,y)\mid d(x,y)<r\}$. In `metric_uniformity` the square axiom follows from `radius_for_two_steps`. The path `metric_uniform_topology d` compares the topology from all entourages with the one defined directly from balls. A metric gives `metric_separated` and hence `metric_hausdorff`. The assertion `is_metrizable T` merely asserts the existence of a metric with topology $T$. To calculate distances, keep the metric itself.
 
@@ -99,7 +99,7 @@ Proof.
 Defined.
 ```
 
-`MetricSpace` bundles just the carrier and metric. `underlying_space` supplies the corresponding [object of the category of spaces](category.md). Keep `d : Metric X` unbundled when studying several metrics on $X$. In particular, the same topology need not determine a unique distance or even a unique uniformity.
+`MetricSpace` bundles just the carrier and metric. `underlying_space` supplies the corresponding [object of the category of spaces](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/category.md). Keep `d : Metric X` unbundled when studying several metrics on $X$. In particular, the same topology need not determine a unique distance or even a unique uniformity.
 
 ```rocq
 Section Restriction.
@@ -125,7 +125,7 @@ For $f:X\to Y$, `controls_at d e f x ε δ` is the inclusion
 $$
 B_d(x,\delta)\subseteq f^{-1}(B_e(f(x),\varepsilon)).
 $$
-At each $x$, require a suitable $\delta$ for every $\varepsilon$. The theorem `metric_continuity_at` converts this test to [continuity at a point](maps.md). In the forward direction take the inverse image of an open ball. In the reverse direction first fit a ball inside the given target neighborhood. `metric_continuity` applies this argument at all points. Uniform continuity switches the order of the quantifiers. One $\delta$ must now work at every $x$, which is exactly `metric_uniform_continuity` for the induced uniformities.
+At each $x$, require a suitable $\delta$ for every $\varepsilon$. The theorem `metric_continuity_at` converts this test to [continuity at a point](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/maps.md). In the forward direction take the inverse image of an open ball. In the reverse direction first fit a ball inside the given target neighborhood. `metric_continuity` applies this argument at all points. Uniform continuity switches the order of the quantifiers. One $\delta$ must now work at every $x$, which is exactly `metric_uniform_continuity` for the induced uniformities.
 
 A proof of the existence of the radius is truncated. A `modulus_at` gives an actual function from output tolerances to input tolerances with a proof that it works. A `uniform_modulus` supplies this function for all points. Compose the functions in the order in which a tolerance travels through the maps.
 
@@ -156,7 +156,7 @@ End Control.
 
 The rate in the last example is a threshold $N(\varepsilon)$ together with the estimate valid for all $n\geq N(\varepsilon)$. Applying a function with modulus $m$ gives the threshold $N(m(\varepsilon))$ by reduction. Use `continuous_with_modulus` or `uniform_with_modulus` to forget the explicit control once the estimate has served its purpose.
 
-An `isometry` preserves all distances. Its modulus is the identity. A distance-preserving equivalence therefore yields a [homeomorphism](maps.md), and the identity theorem for spaces then identifies the underlying topological spaces. This last path concerns the topological bundles. It does not assert equality of the chosen distances.
+An `isometry` preserves all distances. Its modulus is the identity. A distance-preserving equivalence therefore yields a [homeomorphism](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/maps.md), and the identity theorem for spaces then identifies the underlying topological spaces. This last path concerns the topological bundles. It does not assert equality of the chosen distances.
 
 ```rocq
 Example preserve_space (X Y : MetricSpace)
@@ -167,7 +167,7 @@ Example preserve_space (X Y : MetricSpace)
 
 ## Limits and completeness
 
-A filter converges to $x$ just when it contains every ball at $x$. Specializing to tail filters gives the net and sequence tests. A net is metric Cauchy if, for each radius $r$, there is a tail on which every two values have distance less than $r$. The [uniform definition](uniformity.md#Cauchy%20filters) instead asks for a member of the tail filter of small diameter. To pass from a tail to such a member, take a smaller radius for two steps and a ball at the first value of the corresponding tail. This ball contains the tail, and any two of its points lie within the original tolerance.
+A filter converges to $x$ just when it contains every ball at $x$. Specializing to tail filters gives the net and sequence tests. A net is metric Cauchy if, for each radius $r$, there is a tail on which every two values have distance less than $r$. The [uniform definition](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/uniformity.md#cauchy-filters) instead asks for a member of the tail filter of small diameter. To pass from a tail to such a member, take a smaller radius for two steps and a ball at the first value of the corresponding tail. This ball contains the tail, and any two of its points lie within the original tolerance.
 
 ```rocq
 Section Limits.
@@ -189,15 +189,15 @@ End Limits.
 
 There are three useful levels of the argument.
 
-1. `metric_complete_nets` characterizes completeness for filters by convergence of all metric Cauchy nets. For the converse use the [canonical net of a filter](convergence.md), whose indices already include the selected points. No choice function on filter members is needed.
+1. `metric_complete_nets` characterizes completeness for filters by convergence of all metric Cauchy nets. For the converse use the [canonical net of a filter](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/convergence.md), whose indices already include the selected points. No choice function on filter members is needed.
 2. `metric_complete` is the ordinary sequential assertion. `complete_metric_sequences` gives it from filter completeness. To recover every Cauchy filter from sequences, `metric_completeness` identifies the precise extra information in the example above.
 3. `metric_samples d F p` says $B_d(p_n,2^{-n})\in F$ for every $n$. Two such balls meet by properness, so `samples_cauchy` follows by the triangle inequality. A limit of the sample sequence gives a limit of $F$ by `samples_limit`. Conversely, if $F$ has a limit, the constant sequence there is a sample. Knowing separately that a center exists at each precision does not supply the entire sequence.
 
 ## The real line and closed error bounds
 
-`real_distance x y` computes the norm of the scalar $y-x$. [RealDistance](../../Mathematics/Topology/RealMetric.v) restricts the [complex norm](../../Mathematics/Analysis/Norms.v) along the scalar embedding. The equality of squares gives invariance under negation. The additive law of the embedding carries the triangle inequality to scalars. In particular $|a|\leq t$ is equivalent to the two inequalities $a\leq t$ and $-a\leq t$.
+`real_distance x y` computes the norm of the scalar $y-x$. [RealDistance](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Topology/RealMetric.v) restricts the [complex norm](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Norms.v) along the scalar embedding. The equality of squares gives invariance under negation. The additive law of the embedding carries the triangle inequality to scalars. In particular $|a|\leq t$ is equivalent to the two inequalities $a\leq t$ and $-a\leq t$.
 
-The [analysis development](../number-systems/Completeness.md) describes errors by rational tests on lower cuts. `error_size e` is the image of zero under translation by the tolerance $e$. The positive real it determines is `error_radius e`. A test `RealLimits.within e x y` moves a rational point back by $e$ from the lower cut of $x$ to that of $y$. Equivalently, $x-y\leq e$. Applying this in both directions gives `real_distance_bound`. This equivalence uses a closed bound, so it retains the threshold in the analysis estimate exactly.
+The [analysis development](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Completeness.md) describes errors by rational tests on lower cuts. `error_size e` is the image of zero under translation by the tolerance $e$. The positive real it determines is `error_radius e`. A test `RealLimits.within e x y` moves a rational point back by $e$ from the lower cut of $x$ to that of $y$. Equivalently, $x-y\leq e$. Applying this in both directions gives `real_distance_bound`. This equivalence uses a closed bound, so it retains the threshold in the analysis estimate exactly.
 
 ```rocq
 Section RealLine.

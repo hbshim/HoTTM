@@ -1,6 +1,6 @@
 # FormalDifferences
 
-[Computing with integers](../Integers.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/FormalDifferences.v)
+[Computing with integers](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.FormalDifferences.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.FormalDifferences.
 
 ### Difference
 
-[Line 10](../../../Mathematics/Arithmetic/FormalDifferences.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L10) · definition
 
 ```text
 Type
@@ -18,7 +18,7 @@ Type
 
 ### balanced
 
-[Line 11](../../../Mathematics/Arithmetic/FormalDifferences.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L11) · definition
 
 ```text
 Difference → Difference → Type
@@ -26,7 +26,7 @@ Difference → Difference → Type
 
 ### balance_relation
 
-[Line 12](../../../Mathematics/Arithmetic/FormalDifferences.v#L12) · definition
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L12) · definition
 
 ```text
 Difference → Difference → HProp
@@ -34,7 +34,7 @@ Difference → Difference → HProp
 
 ### balance_transitive
 
-[Line 15](../../../Mathematics/Arithmetic/FormalDifferences.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L15) · definition
 
 ```text
 ∏ a b c : Difference, balanced a b → balanced b c → balanced a c
@@ -42,7 +42,7 @@ Difference → Difference → HProp
 
 ### balance_equivalence
 
-[Line 24](../../../Mathematics/Arithmetic/FormalDifferences.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L24) · definition
 
 ```text
 EquivalenceRelation.relation_pred balanced
@@ -50,7 +50,7 @@ EquivalenceRelation.relation_pred balanced
 
 ### Integer
 
-[Line 27](../../../Mathematics/Arithmetic/FormalDifferences.v#L27) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L27) · definition
 
 ```text
 Set
@@ -58,7 +58,7 @@ Set
 
 ### difference
 
-[Line 28](../../../Mathematics/Arithmetic/FormalDifferences.v#L28) · definition
+[Line 28](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L28) · definition
 
 ```text
 N → N → Integer
@@ -66,7 +66,7 @@ N → N → Integer
 
 ### of_nat
 
-[Line 29](../../../Mathematics/Arithmetic/FormalDifferences.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L29) · definition
 
 ```text
 N → Integer
@@ -74,7 +74,7 @@ N → Integer
 
 ### integer_set
 
-[Line 30](../../../Mathematics/Arithmetic/FormalDifferences.v#L30) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L30) · definition
 
 ```text
 is_set Integer
@@ -82,7 +82,7 @@ is_set Integer
 
 ### difference_effective
 
-[Line 32](../../../Mathematics/Arithmetic/FormalDifferences.v#L32) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L32) · definition
 
 ```text
 ∏ a b : Difference, quot a = quot b ↔ balanced a b
@@ -90,7 +90,7 @@ is_set Integer
 
 ### of_nat_injective
 
-[Line 36](../../../Mathematics/Arithmetic/FormalDifferences.v#L36) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L36) · definition
 
 ```text
 ∏ a b : N, of_nat a = of_nat b → a = b
@@ -98,7 +98,7 @@ is_set Integer
 
 ### sum_pair
 
-[Line 39](../../../Mathematics/Arithmetic/FormalDifferences.v#L39) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L39) · definition
 
 ```text
 Difference → Difference → Difference
@@ -106,7 +106,7 @@ Difference → Difference → Difference
 
 ### neg_pair
 
-[Line 40](../../../Mathematics/Arithmetic/FormalDifferences.v#L40) · definition
+[Line 40](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L40) · definition
 
 ```text
 Difference → Difference
@@ -114,7 +114,7 @@ Difference → Difference
 
 ### product_pair
 
-[Line 41](../../../Mathematics/Arithmetic/FormalDifferences.v#L41) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L41) · definition
 
 ```text
 Difference → Difference → Difference
@@ -122,7 +122,7 @@ Difference → Difference → Difference
 
 ### sum_respects
 
-[Line 44](../../../Mathematics/Arithmetic/FormalDifferences.v#L44) · definition
+[Line 44](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L44) · definition
 
 ```text
 ∏ a b : Difference,
@@ -131,7 +131,7 @@ balanced a b → ∏ c : Difference, balanced (sum_pair a c) (sum_pair b c)
 
 ### product_respects
 
-[Line 51](../../../Mathematics/Arithmetic/FormalDifferences.v#L51) · definition
+[Line 51](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L51) · definition
 
 ```text
 ∏ a b : Difference,
@@ -140,7 +140,7 @@ balanced a b → ∏ c : Difference, balanced (product_pair a c) (product_pair b
 
 ### sum_commutes
 
-[Line 61](../../../Mathematics/Arithmetic/FormalDifferences.v#L61) · definition
+[Line 61](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L61) · definition
 
 ```text
 ∏ a b : Difference, balanced (sum_pair a b) (sum_pair b a)
@@ -148,7 +148,7 @@ balanced a b → ∏ c : Difference, balanced (product_pair a c) (product_pair b
 
 ### product_commutes
 
-[Line 63](../../../Mathematics/Arithmetic/FormalDifferences.v#L63) · definition
+[Line 63](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L63) · definition
 
 ```text
 ∏ a b : Difference, balanced (product_pair a b) (product_pair b a)
@@ -156,7 +156,7 @@ balanced a b → ∏ c : Difference, balanced (product_pair a c) (product_pair b
 
 ### integer_add
 
-[Line 66](../../../Mathematics/Arithmetic/FormalDifferences.v#L66) · definition
+[Line 66](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L66) · definition
 
 ```text
 Integer → Integer → Integer
@@ -164,7 +164,7 @@ Integer → Integer → Integer
 
 ### integer_mul
 
-[Line 70](../../../Mathematics/Arithmetic/FormalDifferences.v#L70) · definition
+[Line 70](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L70) · definition
 
 ```text
 Integer → Integer → Integer
@@ -172,7 +172,7 @@ Integer → Integer → Integer
 
 ### integer_neg
 
-[Line 74](../../../Mathematics/Arithmetic/FormalDifferences.v#L74) · definition
+[Line 74](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L74) · definition
 
 ```text
 Integer → Integer
@@ -180,7 +180,7 @@ Integer → Integer
 
 ### integer_law1
 
-[Line 85](../../../Mathematics/Arithmetic/FormalDifferences.v#L85) · definition
+[Line 85](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L85) · definition
 
 ```text
 ∏ f g : Integer → Integer,
@@ -189,7 +189,7 @@ Integer → Integer
 
 ### integer_law2
 
-[Line 88](../../../Mathematics/Arithmetic/FormalDifferences.v#L88) · definition
+[Line 88](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L88) · definition
 
 ```text
 ∏ f g : Integer → Integer → Integer,
@@ -199,7 +199,7 @@ Integer → Integer
 
 ### integer_law3
 
-[Line 91](../../../Mathematics/Arithmetic/FormalDifferences.v#L91) · definition
+[Line 91](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L91) · definition
 
 ```text
 ∏ f g : Integer → Integer → Integer → Integer,
@@ -209,7 +209,7 @@ Integer → Integer
 
 ### integer_add_comm
 
-[Line 103](../../../Mathematics/Arithmetic/FormalDifferences.v#L103) · definition
+[Line 103](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L103) · definition
 
 ```text
 ∏ x y : Integer, x ⊕ y = y ⊕ x
@@ -217,7 +217,7 @@ Integer → Integer
 
 ### integer_add_assoc
 
-[Line 105](../../../Mathematics/Arithmetic/FormalDifferences.v#L105) · definition
+[Line 105](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L105) · definition
 
 ```text
 ∏ x y z : Integer, x ⊕ y ⊕ z = x ⊕ (y ⊕ z)
@@ -225,7 +225,7 @@ Integer → Integer
 
 ### integer_add_zero
 
-[Line 107](../../../Mathematics/Arithmetic/FormalDifferences.v#L107) · definition
+[Line 107](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L107) · definition
 
 ```text
 ∏ x : Integer, x ⊕ of_nat 0 = x
@@ -233,7 +233,7 @@ Integer → Integer
 
 ### integer_add_neg
 
-[Line 109](../../../Mathematics/Arithmetic/FormalDifferences.v#L109) · definition
+[Line 109](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L109) · definition
 
 ```text
 ∏ x : Integer, x ⊕ integer_neg x = of_nat 0
@@ -241,7 +241,7 @@ Integer → Integer
 
 ### integer_mul_comm
 
-[Line 111](../../../Mathematics/Arithmetic/FormalDifferences.v#L111) · definition
+[Line 111](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L111) · definition
 
 ```text
 ∏ x y : Integer, x ⊗ y = y ⊗ x
@@ -249,7 +249,7 @@ Integer → Integer
 
 ### integer_mul_assoc
 
-[Line 113](../../../Mathematics/Arithmetic/FormalDifferences.v#L113) · definition
+[Line 113](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L113) · definition
 
 ```text
 ∏ x y z : Integer, x ⊗ y ⊗ z = x ⊗ (y ⊗ z)
@@ -257,7 +257,7 @@ Integer → Integer
 
 ### integer_mul_one
 
-[Line 115](../../../Mathematics/Arithmetic/FormalDifferences.v#L115) · definition
+[Line 115](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L115) · definition
 
 ```text
 ∏ x : Integer, x ⊗ of_nat 1 = x
@@ -265,7 +265,7 @@ Integer → Integer
 
 ### integer_distrib
 
-[Line 117](../../../Mathematics/Arithmetic/FormalDifferences.v#L117) · definition
+[Line 117](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L117) · definition
 
 ```text
 ∏ x y z : Integer, x ⊗ (y ⊕ z) = x ⊗ y ⊕ x ⊗ z
@@ -273,7 +273,7 @@ Integer → Integer
 
 ### integer_mul_zero
 
-[Line 119](../../../Mathematics/Arithmetic/FormalDifferences.v#L119) · definition
+[Line 119](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L119) · definition
 
 ```text
 ∏ x : Integer, x ⊗ of_nat 0 = of_nat 0
@@ -281,7 +281,7 @@ Integer → Integer
 
 ### neg_mul
 
-[Line 121](../../../Mathematics/Arithmetic/FormalDifferences.v#L121) · definition
+[Line 121](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L121) · definition
 
 ```text
 ∏ x y : Integer, integer_neg x ⊗ y = integer_neg (x ⊗ y)
@@ -289,7 +289,7 @@ Integer → Integer
 
 ### neg_neg
 
-[Line 123](../../../Mathematics/Arithmetic/FormalDifferences.v#L123) · definition
+[Line 123](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L123) · definition
 
 ```text
 ∏ x : Integer, integer_neg (integer_neg x) = x
@@ -297,7 +297,7 @@ Integer → Integer
 
 ### of_nat_add
 
-[Line 126](../../../Mathematics/Arithmetic/FormalDifferences.v#L126) · definition
+[Line 126](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L126) · definition
 
 ```text
 ∏ a b : N, of_nat (a + b) = of_nat a ⊕ of_nat b
@@ -305,7 +305,7 @@ Integer → Integer
 
 ### of_nat_mul
 
-[Line 127](../../../Mathematics/Arithmetic/FormalDifferences.v#L127) · definition
+[Line 127](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L127) · definition
 
 ```text
 ∏ a b : N, of_nat (a * b) = of_nat a ⊗ of_nat b
@@ -313,7 +313,7 @@ Integer → Integer
 
 ### integer_ring
 
-[Line 131](../../../Mathematics/Arithmetic/FormalDifferences.v#L131) · definition
+[Line 131](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L131) · definition
 
 ```text
 CommutativeRing
@@ -321,7 +321,7 @@ CommutativeRing
 
 ### signed_value
 
-[Line 157](../../../Mathematics/Arithmetic/FormalDifferences.v#L157) · definition
+[Line 157](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L157) · definition
 
 ```text
 SignedMagnitude → Integer
@@ -329,7 +329,7 @@ SignedMagnitude → Integer
 
 ### magnitude
 
-[Line 159](../../../Mathematics/Arithmetic/FormalDifferences.v#L159) · definition
+[Line 159](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L159) · definition
 
 ```text
 SignedMagnitude → N
@@ -337,7 +337,7 @@ SignedMagnitude → N
 
 ### signed_injective
 
-[Line 162](../../../Mathematics/Arithmetic/FormalDifferences.v#L162) · definition
+[Line 162](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L162) · definition
 
 ```text
 ∏ s t : SignedMagnitude, signed_value s = signed_value t → s = t
@@ -345,7 +345,7 @@ SignedMagnitude → N
 
 ### integer_normal_form
 
-[Line 173](../../../Mathematics/Arithmetic/FormalDifferences.v#L173) · definition
+[Line 173](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L173) · definition
 
 ```text
 ∏ z : Integer, ∑ s : SignedMagnitude, signed_value s = z
@@ -353,7 +353,7 @@ SignedMagnitude → N
 
 ### absolute
 
-[Line 187](../../../Mathematics/Arithmetic/FormalDifferences.v#L187) · definition
+[Line 187](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L187) · definition
 
 ```text
 Integer → N
@@ -361,7 +361,7 @@ Integer → N
 
 ### abs_signed
 
-[Line 188](../../../Mathematics/Arithmetic/FormalDifferences.v#L188) · definition
+[Line 188](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L188) · definition
 
 ```text
 ∏ s : SignedMagnitude, absolute (signed_value s) = magnitude s
@@ -369,7 +369,7 @@ Integer → N
 
 ### abs_nat
 
-[Line 190](../../../Mathematics/Arithmetic/FormalDifferences.v#L190) · definition
+[Line 190](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L190) · definition
 
 ```text
 ∏ n : N, absolute (of_nat n) = n
@@ -377,7 +377,7 @@ Integer → N
 
 ### abs_neg_nat
 
-[Line 191](../../../Mathematics/Arithmetic/FormalDifferences.v#L191) · definition
+[Line 191](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L191) · definition
 
 ```text
 ∏ n : N, absolute (integer_neg (of_nat n)) = n
@@ -385,7 +385,7 @@ Integer → N
 
 ### integer_sign_cases
 
-[Line 198](../../../Mathematics/Arithmetic/FormalDifferences.v#L198) · definition
+[Line 198](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L198) · definition
 
 ```text
 ∏ P : Integer → Type,
@@ -395,7 +395,7 @@ Integer → N
 
 ### abs_neg
 
-[Line 204](../../../Mathematics/Arithmetic/FormalDifferences.v#L204) · definition
+[Line 204](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L204) · definition
 
 ```text
 ∏ z : Integer, absolute (integer_neg z) = absolute z
@@ -403,7 +403,7 @@ Integer → N
 
 ### mul_neg
 
-[Line 211](../../../Mathematics/Arithmetic/FormalDifferences.v#L211) · definition
+[Line 211](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L211) · definition
 
 ```text
 ∏ x y : Integer, x ⊗ integer_neg y = integer_neg (x ⊗ y)
@@ -411,7 +411,7 @@ Integer → N
 
 ### abs_nat_product
 
-[Line 214](../../../Mathematics/Arithmetic/FormalDifferences.v#L214) · definition
+[Line 214](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L214) · definition
 
 ```text
 ∏ (a : N) (y : Integer), absolute (of_nat a ⊗ y) = a * absolute y
@@ -419,7 +419,7 @@ Integer → N
 
 ### abs_mul
 
-[Line 222](../../../Mathematics/Arithmetic/FormalDifferences.v#L222) · definition
+[Line 222](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L222) · definition
 
 ```text
 ∏ x y : Integer, absolute (x ⊗ y) = absolute x * absolute y
@@ -427,7 +427,7 @@ Integer → N
 
 ### abs_zero
 
-[Line 230](../../../Mathematics/Arithmetic/FormalDifferences.v#L230) · definition
+[Line 230](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L230) · definition
 
 ```text
 ∏ z : Integer, absolute z = 0 → z = of_nat 0
@@ -435,7 +435,7 @@ Integer → N
 
 ### integer_nontrivial
 
-[Line 236](../../../Mathematics/Arithmetic/FormalDifferences.v#L236) · definition
+[Line 236](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L236) · definition
 
 ```text
 of_nat 1 = of_nat 0 → 0
@@ -443,7 +443,7 @@ of_nat 1 = of_nat 0 → 0
 
 ### integer_zero_product
 
-[Line 238](../../../Mathematics/Arithmetic/FormalDifferences.v#L238) · definition
+[Line 238](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L238) · definition
 
 ```text
 ∏ x y : Integer, x ⊗ y = of_nat 0 → ((x = of_nat 0) + (y = of_nat 0))%type
@@ -451,7 +451,7 @@ of_nat 1 = of_nat 0 → 0
 
 ### difference_zero
 
-[Line 246](../../../Mathematics/Arithmetic/FormalDifferences.v#L246) · definition
+[Line 246](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L246) · definition
 
 ```text
 ∏ x y : Integer, x ⊕ integer_neg y = of_nat 0 → x = y
@@ -459,7 +459,7 @@ of_nat 1 = of_nat 0 → 0
 
 ### integer_cancel
 
-[Line 253](../../../Mathematics/Arithmetic/FormalDifferences.v#L253) · definition
+[Line 253](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L253) · definition
 
 ```text
 ∏ a : Integer, (a = of_nat 0 → 0) → ∏ x y : Integer, a ⊗ x = a ⊗ y → x = y
@@ -467,7 +467,7 @@ of_nat 1 = of_nat 0 → 0
 
 ### integer_domain
 
-[Line 262](../../../Mathematics/Arithmetic/FormalDifferences.v#L262) · definition
+[Line 262](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L262) · definition
 
 ```text
 IntegralDomainStructure integer_ring
@@ -475,7 +475,7 @@ IntegralDomainStructure integer_ring
 
 ### integer_unit_abs
 
-[Line 267](../../../Mathematics/Arithmetic/FormalDifferences.v#L267) · definition
+[Line 267](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L267) · definition
 
 ```text
 ∏ x : Integer, unit integer_ring x → absolute x = 1
@@ -483,7 +483,7 @@ IntegralDomainStructure integer_ring
 
 ### integer_unit_sign
 
-[Line 270](../../../Mathematics/Arithmetic/FormalDifferences.v#L270) · definition
+[Line 270](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L270) · definition
 
 ```text
 ∏ x : Integer,
@@ -492,7 +492,7 @@ absolute x = 1 → ((x = of_nat 1) + (x = integer_neg (of_nat 1)))%type
 
 ### neg_one_unit
 
-[Line 276](../../../Mathematics/Arithmetic/FormalDifferences.v#L276) · definition
+[Line 276](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L276) · definition
 
 ```text
 unit integer_ring (integer_neg (of_nat 1))
@@ -500,7 +500,7 @@ unit integer_ring (integer_neg (of_nat 1))
 
 ### units_of_integers
 
-[Line 279](../../../Mathematics/Arithmetic/FormalDifferences.v#L279) · definition
+[Line 279](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L279) · definition
 
 ```text
 ∏ x : Integer,
@@ -509,7 +509,7 @@ unit integer_ring x ↔ ((x = of_nat 1) + (x = integer_neg (of_nat 1)))%type
 
 ### unit_of_abs_one
 
-[Line 288](../../../Mathematics/Arithmetic/FormalDifferences.v#L288) · definition
+[Line 288](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L288) · definition
 
 ```text
 ∏ x : Integer, absolute x = 1 → unit integer_ring x
@@ -517,7 +517,7 @@ unit integer_ring x ↔ ((x = of_nat 1) + (x = integer_neg (of_nat 1)))%type
 
 ### integer_le
 
-[Line 294](../../../Mathematics/Arithmetic/FormalDifferences.v#L294) · definition
+[Line 294](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L294) · definition
 
 ```text
 Integer → Integer → Type
@@ -525,7 +525,7 @@ Integer → Integer → Type
 
 ### integer_lt
 
-[Line 295](../../../Mathematics/Arithmetic/FormalDifferences.v#L295) · definition
+[Line 295](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L295) · definition
 
 ```text
 Integer → Integer → Type
@@ -533,7 +533,7 @@ Integer → Integer → Type
 
 ### cancel_integer_add
 
-[Line 297](../../../Mathematics/Arithmetic/FormalDifferences.v#L297) · definition
+[Line 297](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L297) · definition
 
 ```text
 ∏ x y z : Integer, x ⊕ y = x ⊕ z → y = z
@@ -541,7 +541,7 @@ Integer → Integer → Type
 
 ### integer_le_refl
 
-[Line 306](../../../Mathematics/Arithmetic/FormalDifferences.v#L306) · definition
+[Line 306](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L306) · definition
 
 ```text
 ∏ x : Integer, integer_le x x
@@ -549,7 +549,7 @@ Integer → Integer → Type
 
 ### integer_le_trans
 
-[Line 307](../../../Mathematics/Arithmetic/FormalDifferences.v#L307) · definition
+[Line 307](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L307) · definition
 
 ```text
 ∏ x y z : Integer, integer_le x y → integer_le y z → integer_le x z
@@ -557,7 +557,7 @@ Integer → Integer → Type
 
 ### integer_le_antisym
 
-[Line 310](../../../Mathematics/Arithmetic/FormalDifferences.v#L310) · definition
+[Line 310](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L310) · definition
 
 ```text
 ∏ x y : Integer, integer_le x y → integer_le y x → x = y
@@ -565,7 +565,7 @@ Integer → Integer → Type
 
 ### of_nat_order
 
-[Line 320](../../../Mathematics/Arithmetic/FormalDifferences.v#L320) · definition
+[Line 320](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L320) · definition
 
 ```text
 ∏ m n : N, m ≤ n ↔ integer_le (of_nat m) (of_nat n)
@@ -573,7 +573,7 @@ Integer → Integer → Type
 
 ### integer_add_swap
 
-[Line 327](../../../Mathematics/Arithmetic/FormalDifferences.v#L327) · definition
+[Line 327](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L327) · definition
 
 ```text
 ∏ x y z : Integer, x ⊕ (y ⊕ z) = y ⊕ (x ⊕ z)
@@ -581,7 +581,7 @@ Integer → Integer → Type
 
 ### integer_mul_swap
 
-[Line 329](../../../Mathematics/Arithmetic/FormalDifferences.v#L329) · definition
+[Line 329](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L329) · definition
 
 ```text
 ∏ x y z : Integer, x ⊗ (y ⊗ z) = y ⊗ (x ⊗ z)
@@ -589,7 +589,7 @@ Integer → Integer → Type
 
 ### integer_distrib_right
 
-[Line 331](../../../Mathematics/Arithmetic/FormalDifferences.v#L331) · definition
+[Line 331](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L331) · definition
 
 ```text
 ∏ x y z : Integer, (x ⊕ y) ⊗ z = x ⊗ z ⊕ y ⊗ z
@@ -597,7 +597,7 @@ Integer → Integer → Type
 
 ### zero_add
 
-[Line 334](../../../Mathematics/Arithmetic/FormalDifferences.v#L334) · definition
+[Line 334](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L334) · definition
 
 ```text
 ∏ x : Integer, of_nat 0 ⊕ x = x
@@ -605,7 +605,7 @@ Integer → Integer → Type
 
 ### zero_mul
 
-[Line 335](../../../Mathematics/Arithmetic/FormalDifferences.v#L335) · definition
+[Line 335](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L335) · definition
 
 ```text
 ∏ x : Integer, of_nat 0 ⊗ x = of_nat 0
@@ -613,7 +613,7 @@ Integer → Integer → Type
 
 ### one_mul
 
-[Line 336](../../../Mathematics/Arithmetic/FormalDifferences.v#L336) · definition
+[Line 336](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L336) · definition
 
 ```text
 ∏ x : Integer, of_nat 1 ⊗ x = x
@@ -621,7 +621,7 @@ Integer → Integer → Type
 
 ### cancel_natural_mul
 
-[Line 338](../../../Mathematics/Arithmetic/FormalDifferences.v#L338) · definition
+[Line 338](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L338) · definition
 
 ```text
 ∏ a : N, (a = 0 → 0) → ∏ b c : N, a * b = a * c → b = c
@@ -631,7 +631,7 @@ Integer → Integer → Type
 
 ### SignedMagnitude
 
-[Line 153](../../../Mathematics/Arithmetic/FormalDifferences.v#L153) · inductive
+[Line 153](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L153) · inductive
 
 ```text
 Set
@@ -639,7 +639,7 @@ Set
 
 ### nonnegative
 
-[Line 153](../../../Mathematics/Arithmetic/FormalDifferences.v#L153) · constructor
+[Line 153](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L153) · constructor
 
 ```text
 N → SignedMagnitude
@@ -647,7 +647,7 @@ N → SignedMagnitude
 
 ### negative
 
-[Line 153](../../../Mathematics/Arithmetic/FormalDifferences.v#L153) · constructor
+[Line 153](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L153) · constructor
 
 ```text
 N → SignedMagnitude
@@ -655,7 +655,7 @@ N → SignedMagnitude
 
 ### SignedMagnitude_rect
 
-[Line 153](../../../Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
+[Line 153](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
 
 ```text
 ∏ P : SignedMagnitude → Type,
@@ -665,7 +665,7 @@ N → SignedMagnitude
 
 ### SignedMagnitude_ind
 
-[Line 153](../../../Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
+[Line 153](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
 
 ```text
 ∏ P : SignedMagnitude → Prop,
@@ -675,7 +675,7 @@ N → SignedMagnitude
 
 ### SignedMagnitude_rec
 
-[Line 153](../../../Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
+[Line 153](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
 
 ```text
 ∏ P : SignedMagnitude → Set,
@@ -685,7 +685,7 @@ N → SignedMagnitude
 
 ### SignedMagnitude_sind
 
-[Line 153](../../../Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
+[Line 153](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L153) · definition
 
 ```text
 ∏ P : SignedMagnitude → SProp,
@@ -695,10 +695,10 @@ N → SignedMagnitude
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Arithmetic/FormalDifferences.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Arithmetic/FormalDifferences.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
 
-[Line 81](../../../Mathematics/Arithmetic/FormalDifferences.v#L81) · `Infix "⊕" := integer_add (at level 50, left associativity) : formal_difference_scope.`
+[Line 81](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L81) · `Infix "⊕" := integer_add (at level 50, left associativity) : formal_difference_scope.`
 
-[Line 82](../../../Mathematics/Arithmetic/FormalDifferences.v#L82) · `Infix "⊗" := integer_mul (at level 40, left associativity) : formal_difference_scope.`
+[Line 82](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/FormalDifferences.v#L82) · `Infix "⊗" := integer_mul (at level 40, left associativity) : formal_difference_scope.`

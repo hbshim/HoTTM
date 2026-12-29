@@ -1,6 +1,6 @@
 # FiniteFields
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/FiniteFields.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.FiniteFields.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.FiniteFields.
 
 ### decide_unit
 
-[Line 11](../../../Mathematics/Algebra/FiniteFields.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L11) · definition
 
 ```text
 ∏ R : CommutativeRing, is_finite R → ∏ a : R, decidable (Divisibility.unit R a)
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.FiniteFields.
 
 ### finite_units
 
-[Line 14](../../../Mathematics/Algebra/FiniteFields.v#L14) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L14) · definition
 
 ```text
 ∏ R : CommutativeRing, is_finite R → group_is_finite (units_group R)
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Algebra.FiniteFields.
 
 ### unit_power_cardinal
 
-[Line 16](../../../Mathematics/Algebra/FiniteFields.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L16) · definition
 
 ```text
 ∏ (R : CommutativeRing) (f : is_finite R) (a : R),
@@ -36,7 +36,7 @@ Divisibility.unit R a
 
 ### unit_nonzero
 
-[Line 23](../../../Mathematics/Algebra/FiniteFields.v#L23) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L23) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -46,7 +46,7 @@ FieldStructure R
 
 ### field_units_nonzero
 
-[Line 26](../../../Mathematics/Algebra/FiniteFields.v#L26) · definition
+[Line 26](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L26) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -55,7 +55,7 @@ FieldStructure R → Units R ≃ punctured (CommutativeRing.zero R)
 
 ### field_cardinal_units
 
-[Line 34](../../../Mathematics/Algebra/FiniteFields.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L34) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -65,7 +65,7 @@ FieldStructure R
 
 ### finite_field_power
 
-[Line 39](../../../Mathematics/Algebra/FiniteFields.v#L39) · definition
+[Line 40](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L40) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -74,10 +74,10 @@ FieldStructure R → ∏ (f : is_finite R) (x : R), ring_power R x (cardinal f) 
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Algebra/FiniteFields.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Algebra/FiniteFields.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
 
-[Line 8](../../../Mathematics/Algebra/FiniteFields.v#L8) · `Local Notation "1" := (CommutativeRing.one R) : fermat_ring_scope.`
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L8) · `Local Notation "1" := (CommutativeRing.one R) : fermat_ring_scope.`
 
-[Line 9](../../../Mathematics/Algebra/FiniteFields.v#L9) · `Local Infix "⊠" := (CommutativeRing.mul R) (at level 40, left associativity) : fermat_ring_scope.`
+[Line 9](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteFields.v#L9) · `Local Infix "⊠" := (CommutativeRing.mul R) (at level 40, left associativity) : fermat_ring_scope.`

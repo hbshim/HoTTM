@@ -1,6 +1,6 @@
 # Divisibility
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Divisibility.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Divisibility.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### divides
 
-[Line 6](../../../Mathematics/Algebra/Divisibility.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L6) · definition
 
 ```text
 ∏ R : CommutativeRing, R → R → Type
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### unit
 
-[Line 8](../../../Mathematics/Algebra/Divisibility.v#L8) · definition
+[Line 8](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L8) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Type
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### associated
 
-[Line 10](../../../Mathematics/Algebra/Divisibility.v#L10) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L11) · definition
 
 ```text
 ∏ R : CommutativeRing, R → R → Type
@@ -34,7 +34,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### irreducible
 
-[Line 12](../../../Mathematics/Algebra/Divisibility.v#L12) · definition
+[Line 14](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L14) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Type
@@ -42,7 +42,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### prime
 
-[Line 15](../../../Mathematics/Algebra/Divisibility.v#L15) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L17) · definition
 
 ```text
 ∏ R : CommutativeRing, R → Type
@@ -50,7 +50,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### divides_refl
 
-[Line 19](../../../Mathematics/Algebra/Divisibility.v#L19) · definition
+[Line 21](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L21) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a : R), divides R a a
@@ -58,7 +58,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### divides_trans
 
-[Line 21](../../../Mathematics/Algebra/Divisibility.v#L21) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L23) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b c : R), divides R a b → divides R b c → divides R a c
@@ -66,7 +66,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### one_unit
 
-[Line 25](../../../Mathematics/Algebra/Divisibility.v#L25) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L27) · definition
 
 ```text
 ∏ R : CommutativeRing, unit R (CommutativeRing.one R)
@@ -74,7 +74,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### associate_symmetric
 
-[Line 42](../../../Mathematics/Algebra/Divisibility.v#L42) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L45) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b : R), associated R a b → associated R b a
@@ -84,7 +84,7 @@ Require Import HoTTM.Mathematics.Algebra.Divisibility.
 
 ### IntegralDomainStructure.IntegralDomainStructure
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · inductive
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · inductive
 
 ```text
 CommutativeRing → Type
@@ -92,7 +92,7 @@ CommutativeRing → Type
 
 ### IntegralDomainStructure.Build_IntegralDomainStructure
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · constructor
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · constructor
 
 ```text
 ∏ R : CommutativeRing,
@@ -105,7 +105,7 @@ CommutativeRing → Type
 
 ### IntegralDomainStructure.IntegralDomainStructure_rect
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : IntegralDomainStructure R → Type),
@@ -124,7 +124,7 @@ CommutativeRing → Type
 
 ### IntegralDomainStructure.IntegralDomainStructure_ind
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : IntegralDomainStructure R → Prop),
@@ -143,7 +143,7 @@ CommutativeRing → Type
 
 ### IntegralDomainStructure.IntegralDomainStructure_rec
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : IntegralDomainStructure R → Set),
@@ -162,7 +162,7 @@ CommutativeRing → Type
 
 ### IntegralDomainStructure.IntegralDomainStructure_sind
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ (R : CommutativeRing) (P : IntegralDomainStructure R → SProp),
@@ -181,7 +181,7 @@ CommutativeRing → Type
 
 ### IntegralDomainStructure.nontrivial
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -190,7 +190,7 @@ IntegralDomainStructure R → CommutativeRing.one R = CommutativeRing.zero R →
 
 ### IntegralDomainStructure.cancel
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ {R : CommutativeRing},
@@ -202,7 +202,7 @@ IntegralDomainStructure R
 
 ### IntegralDomainStructure.nontrivial_pred
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ R : CommutativeRing, (CommutativeRing.one R = CommutativeRing.zero R → 0) → Type
@@ -210,7 +210,7 @@ IntegralDomainStructure R
 
 ### IntegralDomainStructure.pred
 
-[Line 28](../../../Mathematics/Algebra/Divisibility.v#L28) · definition
+[Line 30](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L30) · definition
 
 ```text
 ∏ R : CommutativeRing,
@@ -222,7 +222,7 @@ IntegralDomainStructure R
 
 ### BezoutGCD.BezoutGCD
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · inductive
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · inductive
 
 ```text
 ∏ R : CommutativeRing, R → R → Type
@@ -230,7 +230,7 @@ IntegralDomainStructure R
 
 ### BezoutGCD.Build_BezoutGCD
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · constructor
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · constructor
 
 ```text
 ∏ (R : CommutativeRing) (a b gcd : R),
@@ -245,7 +245,7 @@ divides R gcd a
 
 ### BezoutGCD.BezoutGCD_rect
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b : R) (P : BezoutGCD R a b → Type),
@@ -268,7 +268,7 @@ divides R gcd a
 
 ### BezoutGCD.BezoutGCD_ind
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b : R) (P : BezoutGCD R a b → Prop),
@@ -291,7 +291,7 @@ divides R gcd a
 
 ### BezoutGCD.BezoutGCD_rec
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b : R) (P : BezoutGCD R a b → Set),
@@ -314,7 +314,7 @@ divides R gcd a
 
 ### BezoutGCD.BezoutGCD_sind
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b : R) (P : BezoutGCD R a b → SProp),
@@ -337,7 +337,7 @@ divides R gcd a
 
 ### BezoutGCD.gcd
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ {R : CommutativeRing} {a b : R}, BezoutGCD R a b → R
@@ -345,7 +345,7 @@ divides R gcd a
 
 ### BezoutGCD.divides_left
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ {R : CommutativeRing} {a b : R} (b0 : BezoutGCD R a b),
@@ -354,7 +354,7 @@ divides R (BezoutGCD.gcd b0) a
 
 ### BezoutGCD.divides_right
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ {R : CommutativeRing} {a b : R} (b0 : BezoutGCD R a b),
@@ -363,7 +363,7 @@ divides R (BezoutGCD.gcd b0) b
 
 ### BezoutGCD.left_coefficient
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ {R : CommutativeRing} {a b : R}, BezoutGCD R a b → R
@@ -371,7 +371,7 @@ divides R (BezoutGCD.gcd b0) b
 
 ### BezoutGCD.right_coefficient
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ {R : CommutativeRing} {a b : R}, BezoutGCD R a b → R
@@ -379,7 +379,7 @@ divides R (BezoutGCD.gcd b0) b
 
 ### BezoutGCD.identity
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ {R : CommutativeRing} {a b : R} (b0 : BezoutGCD R a b),
@@ -390,7 +390,7 @@ CommutativeRing.add R (CommutativeRing.mul R a (BezoutGCD.left_coefficient b0))
 
 ### BezoutGCD.gcd_pred
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ R : CommutativeRing, R → R → R → Type
@@ -398,7 +398,7 @@ CommutativeRing.add R (CommutativeRing.mul R a (BezoutGCD.left_coefficient b0))
 
 ### BezoutGCD.divides_left_pred
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a : R), R → ∏ gcd : R, divides R gcd a → Type
@@ -406,7 +406,7 @@ CommutativeRing.add R (CommutativeRing.mul R a (BezoutGCD.left_coefficient b0))
 
 ### BezoutGCD.divides_right_pred
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ R : CommutativeRing, R → ∏ b gcd : R, divides R gcd b → Type
@@ -414,7 +414,7 @@ CommutativeRing.add R (CommutativeRing.mul R a (BezoutGCD.left_coefficient b0))
 
 ### BezoutGCD.left_coefficient_pred
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ R : CommutativeRing, R → R → R → Type
@@ -422,7 +422,7 @@ CommutativeRing.add R (CommutativeRing.mul R a (BezoutGCD.left_coefficient b0))
 
 ### BezoutGCD.right_coefficient_pred
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ R : CommutativeRing, R → R → R → Type
@@ -430,7 +430,7 @@ CommutativeRing.add R (CommutativeRing.mul R a (BezoutGCD.left_coefficient b0))
 
 ### BezoutGCD.pred
 
-[Line 33](../../../Mathematics/Algebra/Divisibility.v#L33) · definition
+[Line 36](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Divisibility.v#L36) · definition
 
 ```text
 ∏ (R : CommutativeRing) (a b gcd left_coefficient right_coefficient : R),

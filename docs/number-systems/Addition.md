@@ -29,4 +29,4 @@ Negation is defined by $L_{-x}(p)=U_x(-p)$. A rational belonging to the sum of $
 
 The comparisons `rational_add` and `rational_neg` let a client compute in the rationals and then map into the real line. These equalities are proved laws. In this construction `CutAddition.cut` uses excluded middle to provide locatedness. The formula for the lower set remains explicit.
 
-[Dedekind cuts](Cuts.md) · [Sequential limits](Completeness.md) · [Reading order](README.md)
+[Dedekind cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cuts.md) · [Sequential limits](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Completeness.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

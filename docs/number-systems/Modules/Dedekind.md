@@ -1,6 +1,6 @@
 # Dedekind
 
-[A real number from its lower rationals](../Cuts.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Analysis/Dedekind.v)
+[A real number from its lower rationals](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cuts.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v)
 
 ```text
 Require Import HoTTM.Mathematics.Analysis.Dedekind.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Analysis.Dedekind.
 
 ### Dedekind.upper_side
 
-[Line 15](../../../Mathematics/Analysis/Dedekind.v#L15) · definition
+[Line 15](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L15) · definition
 
 ```text
 Subset RationalScale.Q → RationalScale.Q → HProp
@@ -18,7 +18,7 @@ Subset RationalScale.Q → RationalScale.Q → HProp
 
 ### Dedekind.inhabited
 
-[Line 17](../../../Mathematics/Analysis/Dedekind.v#L17) · definition
+[Line 17](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L17) · definition
 
 ```text
 Subset RationalScale.Q → HProp
@@ -26,7 +26,7 @@ Subset RationalScale.Q → HProp
 
 ### Dedekind.bounded
 
-[Line 18](../../../Mathematics/Analysis/Dedekind.v#L18) · definition
+[Line 18](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L18) · definition
 
 ```text
 Subset RationalScale.Q → HProp
@@ -34,7 +34,7 @@ Subset RationalScale.Q → HProp
 
 ### Dedekind.downward
 
-[Line 19](../../../Mathematics/Analysis/Dedekind.v#L19) · definition
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L19) · definition
 
 ```text
 Subset RationalScale.Q → HProp
@@ -42,7 +42,7 @@ Subset RationalScale.Q → HProp
 
 ### Dedekind.rounded
 
-[Line 22](../../../Mathematics/Analysis/Dedekind.v#L22) · definition
+[Line 22](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L22) · definition
 
 ```text
 Subset RationalScale.Q → HProp
@@ -50,7 +50,7 @@ Subset RationalScale.Q → HProp
 
 ### Dedekind.located
 
-[Line 24](../../../Mathematics/Analysis/Dedekind.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L24) · definition
 
 ```text
 Subset RationalScale.Q → HProp
@@ -58,7 +58,7 @@ Subset RationalScale.Q → HProp
 
 ### Dedekind.upper
 
-[Line 36](../../../Mathematics/Analysis/Dedekind.v#L36) · definition
+[Line 37](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L37) · definition
 
 ```text
 Dedekind.Real.Real → RationalScale.Q → HProp
@@ -66,7 +66,7 @@ Dedekind.Real.Real → RationalScale.Q → HProp
 
 ### Dedekind.le
 
-[Line 37](../../../Mathematics/Analysis/Dedekind.v#L37) · definition
+[Line 38](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L38) · definition
 
 ```text
 Dedekind.Real.Real → Dedekind.Real.Real → HProp
@@ -74,7 +74,7 @@ Dedekind.Real.Real → Dedekind.Real.Real → HProp
 
 ### Dedekind.lt
 
-[Line 38](../../../Mathematics/Analysis/Dedekind.v#L38) · definition
+[Line 39](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L39) · definition
 
 ```text
 Dedekind.Real.Real → Dedekind.Real.Real → HProp
@@ -82,7 +82,7 @@ Dedekind.Real.Real → Dedekind.Real.Real → HProp
 
 ### Dedekind.ext
 
-[Line 39](../../../Mathematics/Analysis/Dedekind.v#L39) · definition
+[Line 41](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L41) · definition
 
 ```text
 ∏ x y : Dedekind.Real.Real, Dedekind.le x y → Dedekind.le y x → x = y
@@ -90,7 +90,7 @@ Dedekind.Real.Real → Dedekind.Real.Real → HProp
 
 ### Dedekind.carrier_set
 
-[Line 50](../../../Mathematics/Analysis/Dedekind.v#L50) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L52) · definition
 
 ```text
 is_set Dedekind.Real.Real
@@ -98,7 +98,7 @@ is_set Dedekind.Real.Real
 
 ### Dedekind.upper_intro
 
-[Line 56](../../../Mathematics/Analysis/Dedekind.v#L56) · definition
+[Line 58](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L58) · definition
 
 ```text
 ∏ {L : Subset RationalScale.Q} {q r : RationalScale.Q},
@@ -107,7 +107,7 @@ RationalScale.lt r q → (L r → 0) → Dedekind.upper_side L q
 
 ### Dedekind.upper_inhabited
 
-[Line 58](../../../Mathematics/Analysis/Dedekind.v#L58) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L60) · definition
 
 ```text
 ∏ x : Dedekind.Real.Real, Dedekind.inhabited (Dedekind.upper x)
@@ -115,7 +115,7 @@ RationalScale.lt r q → (L r → 0) → Dedekind.upper_side L q
 
 ### Dedekind.upper_rounded
 
-[Line 64](../../../Mathematics/Analysis/Dedekind.v#L64) · definition
+[Line 66](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L66) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (q : RationalScale.Q),
@@ -127,7 +127,7 @@ Dedekind.upper x q
 
 ### Dedekind.separated
 
-[Line 71](../../../Mathematics/Analysis/Dedekind.v#L71) · definition
+[Line 73](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L73) · definition
 
 ```text
 ∏ (x : Dedekind.Real.Real) (p q : RationalScale.Q),
@@ -136,7 +136,7 @@ Dedekind.Real.lower x p → Dedekind.upper x q → RationalScale.lt p q
 
 ### Dedekind.rational
 
-[Line 76](../../../Mathematics/Analysis/Dedekind.v#L76) · definition
+[Line 78](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L78) · definition
 
 ```text
 RationalScale.Q → Dedekind.Real.Real
@@ -144,7 +144,7 @@ RationalScale.Q → Dedekind.Real.Real
 
 ### Dedekind.rational_order
 
-[Line 89](../../../Mathematics/Analysis/Dedekind.v#L89) · definition
+[Line 91](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L91) · definition
 
 ```text
 ∏ a b : RationalScale.Q,
@@ -153,7 +153,7 @@ Dedekind.le (Dedekind.rational a) (Dedekind.rational b) ↔ RationalScale.le a b
 
 ### Dedekind.rational_injective
 
-[Line 95](../../../Mathematics/Analysis/Dedekind.v#L95) · definition
+[Line 97](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L97) · definition
 
 ```text
 ∏ a b : RationalScale.Q, Dedekind.rational a = Dedekind.rational b → a = b
@@ -161,7 +161,7 @@ Dedekind.le (Dedekind.rational a) (Dedekind.rational b) ↔ RationalScale.le a b
 
 ### Dedekind.union
 
-[Line 104](../../../Mathematics/Analysis/Dedekind.v#L104) · definition
+[Line 106](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L106) · definition
 
 ```text
 ∏ {I : Type}, (I → Dedekind.Real.Real) → Subset RationalScale.Q
@@ -169,7 +169,7 @@ Dedekind.le (Dedekind.rational a) (Dedekind.rational b) ↔ RationalScale.le a b
 
 ### Dedekind.upper_bound
 
-[Line 105](../../../Mathematics/Analysis/Dedekind.v#L105) · definition
+[Line 107](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L107) · definition
 
 ```text
 ∏ {I : Type}, (I → Dedekind.Real.Real) → Dedekind.Real.Real → Type
@@ -177,7 +177,7 @@ Dedekind.le (Dedekind.rational a) (Dedekind.rational b) ↔ RationalScale.le a b
 
 ### Dedekind.supremum
 
-[Line 106](../../../Mathematics/Analysis/Dedekind.v#L106) · definition
+[Line 109](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L109) · definition
 
 ```text
 ∏ {I : Type} (x : I → Dedekind.Real.Real),
@@ -189,7 +189,7 @@ PropTrunc I
 
 ### Dedekind.least
 
-[Line 125](../../../Mathematics/Analysis/Dedekind.v#L125) · definition
+[Line 128](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L128) · definition
 
 ```text
 ∏ {I : Type} (x : I → Dedekind.Real.Real) (nonempty : PropTrunc I)
@@ -202,7 +202,7 @@ Dedekind.upper_bound x s
 
 ### Dedekind.classical_location
 
-[Line 131](../../../Mathematics/Analysis/Dedekind.v#L131) · definition
+[Line 135](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L135) · definition
 
 ```text
 ∏ {I : Type} (x : I → Dedekind.Real.Real), Dedekind.located (Dedekind.union x)
@@ -212,7 +212,7 @@ Dedekind.upper_bound x s
 
 ### Dedekind.Real.Real
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · inductive
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · inductive
 
 ```text
 Type
@@ -220,7 +220,7 @@ Type
 
 ### Dedekind.Real.Build_Real
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · constructor
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · constructor
 
 ```text
 ∏ lower : Subset RationalScale.Q,
@@ -232,7 +232,7 @@ Dedekind.inhabited lower
 
 ### Dedekind.Real.Real_rect
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ P : Dedekind.Real.Real → Type,
@@ -253,7 +253,7 @@ Dedekind.inhabited lower
 
 ### Dedekind.Real.Real_ind
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ P : Dedekind.Real.Real → Prop,
@@ -274,7 +274,7 @@ Dedekind.inhabited lower
 
 ### Dedekind.Real.Real_rec
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ P : Dedekind.Real.Real → Set,
@@ -295,7 +295,7 @@ Dedekind.inhabited lower
 
 ### Dedekind.Real.Real_sind
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ P : Dedekind.Real.Real → SProp,
@@ -316,7 +316,7 @@ Dedekind.inhabited lower
 
 ### Dedekind.Real.lower
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 Dedekind.Real.Real → Subset RationalScale.Q
@@ -324,7 +324,7 @@ Dedekind.Real.Real → Subset RationalScale.Q
 
 ### Dedekind.Real.has_lower
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ r : Dedekind.Real.Real, Dedekind.inhabited (Dedekind.Real.lower r)
@@ -332,7 +332,7 @@ Dedekind.Real.Real → Subset RationalScale.Q
 
 ### Dedekind.Real.has_bound
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ r : Dedekind.Real.Real, Dedekind.bounded (Dedekind.Real.lower r)
@@ -340,7 +340,7 @@ Dedekind.Real.Real → Subset RationalScale.Q
 
 ### Dedekind.Real.down
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ r : Dedekind.Real.Real, Dedekind.downward (Dedekind.Real.lower r)
@@ -348,7 +348,7 @@ Dedekind.Real.Real → Subset RationalScale.Q
 
 ### Dedekind.Real.round
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ r : Dedekind.Real.Real, Dedekind.rounded (Dedekind.Real.lower r)
@@ -356,7 +356,7 @@ Dedekind.Real.Real → Subset RationalScale.Q
 
 ### Dedekind.Real.locate
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ r : Dedekind.Real.Real, Dedekind.located (Dedekind.Real.lower r)
@@ -364,7 +364,7 @@ Dedekind.Real.Real → Subset RationalScale.Q
 
 ### Dedekind.Real.lower_pred
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 Subset RationalScale.Q → Type
@@ -372,7 +372,7 @@ Subset RationalScale.Q → Type
 
 ### Dedekind.Real.has_lower_pred
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ lower : Subset RationalScale.Q, Dedekind.inhabited lower → Type
@@ -380,7 +380,7 @@ Subset RationalScale.Q → Type
 
 ### Dedekind.Real.has_bound_pred
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ lower : Subset RationalScale.Q, Dedekind.bounded lower → Type
@@ -388,7 +388,7 @@ Subset RationalScale.Q → Type
 
 ### Dedekind.Real.down_pred
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ lower : Subset RationalScale.Q, Dedekind.downward lower → Type
@@ -396,7 +396,7 @@ Subset RationalScale.Q → Type
 
 ### Dedekind.Real.round_pred
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ lower : Subset RationalScale.Q, Dedekind.rounded lower → Type
@@ -404,7 +404,7 @@ Subset RationalScale.Q → Type
 
 ### Dedekind.Real.pred
 
-[Line 28](../../../Mathematics/Analysis/Dedekind.v#L28) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Analysis/Dedekind.v#L29) · definition
 
 ```text
 ∏ lower : Subset RationalScale.Q, Dedekind.located lower → Type

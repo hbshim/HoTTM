@@ -1,6 +1,6 @@
 # Working across number systems
 
-For a calculation with more than one carrier, specify the conversions and place the scope on the whole expression. The following import packages the real field and its concrete complex and quaternion algebras. For a calculation using only integers or rationals, the [smaller imports](Integers.md) suffice.
+For a calculation with more than one carrier, specify the conversions and place the scope on the whole expression. The following import packages the real field and its concrete complex and quaternion algebras. For a calculation using only integers or rationals, the [smaller imports](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Integers.md) suffice.
 
 ```rocq
 From HoTTM.Mathematics Require Import NumberSystems.
@@ -51,6 +51,6 @@ Example with_the_same_tail (p : ℕ → ℝ) (c : RealLimits.cauchy p)
   real_metric_error p c t i h.
 ```
 
-Notice that the conclusion uses the original $i \ge n$ and the same $e$. For a strict ball, first choose a smaller error. See [closed error bounds](../general-topology/metrics.md#The%20real%20line%20and%20closed%20error%20bounds) for the distinction.
+Notice that the conclusion uses the original $i \ge n$ and the same $e$. For a strict ball, first choose a smaller error. See [closed error bounds](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology/metrics.md#the-real-line-and-closed-error-bounds) for the distinction.
 
-[Embedding declarations](Modules/NumberSystems.md) · [Ordinary norms](Norms.md) · [Reading order](README.md)
+[Embedding declarations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/NumberSystems.md) · [Ordinary norms](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Norms.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)

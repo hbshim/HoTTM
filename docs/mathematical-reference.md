@@ -1,9 +1,69 @@
-# Reading HoTTM in Obsidian
+# The mathematical reference
 
-From a HoTTM checkout, point the generator at an existing vault. The first run builds the project and reads the tracked mathematical sources with the pinned Rocq compiler.
+[Browse the eight topics](https://github.com/hbshim/HoTTM/blob/main/docs/mathematical-reference/00_outline.md) or open `docs/mathematical-reference/00_outline.md` in a checkout. The index and the two views of each topic are ordinary Markdown. Reading them requires no build or editor extension.
+
+For example, start with [limits of real sequences](https://github.com/hbshim/HoTTM/blob/main/docs/mathematical-reference/analysis.md#65-limits-of-real-sequences). Choose **Checked types** beside the section to see the hypotheses on the tail estimate. Follow a name to the source, or compare [the metric statement](https://github.com/hbshim/HoTTM/blob/main/docs/mathematical-reference/types-metrics.md#84-the-real-line). **Brief outline** returns to the same section. **All fields** returns to the index.
+
+The two views use the same `@math` comments. Rocq supplies the exported names and types after section discharge. The types retain Rocq’s notation and line breaks, with universe instances hidden. A name includes its enclosing modules and gains its full qualification when a shorter name would be ambiguous. The link leads to the first line of the declaring command, including commands that generate several declarations.
+
+## Maintaining the selection
+
+Put one cue immediately above a declaration and its attributes.
+
+```rocq
+(** @math [1.1.10] Follow $p$ by $q$. *)
+```
+
+Here `1.1` identifies a section in the [topic templates](https://github.com/hbshim/HoTTM/tree/main/tools/mathematical-reference/fields) and `10` gives the position within that section. Only the first token of an outer comment opts in. A single initial asterisk works too. For a command with several exports, identify one explicitly with `(* @math [1.1.10] =Module.name Cue. *)`. A single `Prod Inductive` selects its named structure by default.
+
+Keep the explanation in the comment. The templates supply the reading order, section headings, cross-references and slots such as `@@ 1.1`. Use ordinary inline links to a topic file, with the exact percent-encoded heading when needed. The generator checks these headings and converts them to GitHub anchors for the web. It accepts only the listed topics, guides and mathematical source files. Update the lists in [selected.py](https://github.com/hbshim/HoTTM/blob/main/tools/mathematical-reference/selected.py) when adding a topic or guide. Every public entry needs a section and every section needs an entry.
+
+## Regenerating the repository pages
+
+Commit the mathematical sources first, including any moved declarations and their cues. Start in a clean checkout at that source commit with the current generator and templates. Run the following from the repository root. Keep the same full source commit ID for both runs and for subsequent verification of the documentation commit.
 
 ```sh
-nix develop --command python3 tools/mathematical-reference/generate.py --vault "/path/to/vault" --install-css
+export SOURCE_REV=$(git rev-parse --verify HEAD)
+export STAGE=$(mktemp -d)
+nix develop --command bash -ec '
+  make -j4 all
+  python3 -B tools/mathematical-reference/test_reference.py
+  python3 -B tools/mathematical-reference/test_selected.py
+  for run in first second; do
+    python3 -B tools/mathematical-reference/selected.py --public "$SOURCE_REV" -j 3 "$STAGE/$run"
+  done
+  diff -ru "$STAGE/first" "$STAGE/second"
+'
+```
+
+The commit must be reachable from `HEAD`. Before extraction and again before writing, the generator compares the mathematical source inventory, the index and the working file bytes with that commit. It checks the build’s source copies, rechecks the annotated modules in temporary directories and associates each cue with the following Rocq command by byte offset. Missing or ambiguous targets stop generation. Each output directory must be new.
+
+Review the staged pages against `docs/mathematical-reference/`. Check the reminders, changed signatures and removed entries before copying the reviewed pages into that directory. Use `diff -ru "$STAGE/first" docs/mathematical-reference` to verify the copy. Commit the pages after their source commit. Regenerate after changing the source, toolchain, reader or templates. Never edit a generated type by hand.
+
+Topic and guide links open the repository on `main` over HTTPS, including from Markdown opened outside an Obsidian vault. Source links use the full source commit ID so later edits cannot shift their line numbers. Local Git checks cannot establish public reachability. Check the rendered README, index, section switches, formulas, long signatures, guide links and return navigation in GitHub and in Obsidian Reading view. Follow the example above in both directions. Check the source lines in a signed-out browser, including a structure generated by `Prod Inductive` and names that require qualification.
+
+### Keeping the guides in step
+
+If a declaration moves, check its chapter and the source line in each guide index. Even a comment above a declaration can change its line number. For example, find `RealLimits.error` in the chapter on real sequences and follow its source link. The command at that line must still define the result with the stated hypotheses.
+
+To rebuild the number systems index, run `nix develop --command python3 -B docs/number-systems/index.py --public "$SOURCE_REV"` in the clean review checkout after the build. This rewrites the module pages, subject index and migration table there. Compare them with the previous edition. Check repeated heading names against their rendered anchors, including numeric suffixes. Recheck the topology declaration index and the links in the chapters separately. Follow each changed source link to the declaration or the command that generated it before publishing.
+
+## Generating a local outline
+
+With the project built, omit `--public` to retain local source links, relative topic links and exact Obsidian heading fragments. Unnumbered cues appear on an additional page in this mode.
+
+```sh
+nix develop --command python3 -B tools/mathematical-reference/selected.py -j 3 outline-review
+```
+
+Choose a fresh destination and compare before replacing any edited files. Use `--source-root` to link to a matching checkout. Local source links use home-relative addresses where possible and need a handler that understands file and line targets. To reuse other local destinations, pass `--local-links` a JSON file outside the checkout. Its optional `targets` object maps literal template destinations to replacement Markdown destinations. Its optional `footer` string appends Markdown to the local index. Public generation rejects both local options.
+
+## The full Obsidian reference
+
+Set `VAULT` to an existing vault directory and run the generator from a HoTTM checkout. The first run builds the project and reads the tracked mathematical sources with the pinned Rocq compiler.
+
+```sh
+nix develop --command python3 tools/mathematical-reference/generate.py --vault "$VAULT" --install-css
 ```
 
 Open **HoTTM Reference/Index** in Reading view. The index starts with the sequence in [Foundation/Dependencies.md](../Foundation/Dependencies.md). Arithmetic and algebra, general topology, other mathematics, Trocq, examples and test libraries follow. The four historical Mathematical Components examples have source links. Their external libraries are outside the project toolchain.
@@ -14,10 +74,10 @@ Open **HoTTM Reference/Index** in Reading view. The index starts with the sequen
 
 **Review and annotation.** Follow **Annotate** to create an ordinary Markdown note. Use Obsidian's backlinks to return to its declaration. The optional diagrams contain editable `tikz` blocks for TikZJax. A personal copy can live in an annotation. Selected declarations also link to conventional mathematical literature. Mathematical links use the theme’s link color and a visible keyboard focus ring. The stylesheet is scoped to reference notes.
 
-**Updating.** Repeat the command after a mathematical revision has been committed. **Changes** lists new declarations, changed exported signatures, moves and unresolved associations. The comparison uses the printed exported type and universe context, so a change of notation can also appear here. Qualified names retain their annotation addresses. The **Renamed declarations** index links former names to their current entries. Recorded changes in the [declaration migration table](declaration-renames.tsv) carry those addresses forward, including moves between source files. Retired module aliases and parsing abbreviations keep their own annotation links beside their canonical declarations. A unique matching signature and definition can recover an association after a rename in the same file or a move with the same name. Review uncertain matches explicitly:
+**Updating.** Repeat the command after a mathematical revision has been committed. **Changes** lists new declarations, changed exported signatures, moves and unresolved associations. The comparison uses the printed exported type and universe context, so a change of notation can also appear here. Qualified names retain their annotation addresses. The **Renamed declarations** index links former names to their current entries. Recorded changes in the [declaration migration table](declaration-renames.tsv) carry those addresses forward, including moves between source files. Retired module aliases and parsing abbreviations keep their own annotation links beside their canonical declarations. A unique matching signature and definition can recover an association after a rename in the same file or a move with the same name. Review uncertain matches explicitly.
 
 ```sh
-nix develop --command python3 tools/mathematical-reference/generate.py --vault "/path/to/vault" \
+nix develop --command python3 tools/mathematical-reference/generate.py --vault "$VAULT" \
   --rename 'HoTTM.OldModule.old_name=HoTTM.NewModule.new_name'
 ```
 

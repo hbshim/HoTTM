@@ -45,7 +45,7 @@ The equivalence gives explicit maps and inverse laws. Univalence then identifies
 
 ## Obtaining the whole family
 
-Suppose first that a locator is supplied. The cut merely has a lower member $a$. Work inside the target proposition $\|\prod_e I(x,e)\|$ and fix such an $a$ once. For each $e$, use the [grid search](Locators.md#Turn%20a%20locator%20into%20an%20error%20certificate) starting from that same $a$. The test “the returned tag equals one” is decidable, even if there is no decision procedure for $x<r$. Beyond any upper bound a left answer is impossible. This proves mere termination.
+Suppose first that a locator is supplied. The cut merely has a lower member $a$. Work inside the target proposition $\|\prod_e I(x,e)\|$ and fix such an $a$ once. For each $e$, use the [grid search](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md#turn-a-locator-into-an-error-certificate) starting from that same $a$. The test “the returned tag equals one” is decidable, even if there is no decision procedure for $x<r$. Beyond any upper bound a left answer is impossible. This proves mere termination.
 
 The least successful index is unique. A least-witness operation for a decidable predicate on the naturals can therefore use the truncated termination proof. Its output and the preceding tag give an interval for each $e$. Intervals at unrelated precisions are compatible because each lower endpoint lies below $x$ and each upper endpoint lies above it. The whole function is constructed before its existence is truncated. No choice of a witness from each of countably many arbitrary inhabited types occurs.
 
@@ -67,7 +67,7 @@ Print Assumptions LocatorSearch.transported_lower.
 
 `LocatorSearch.brackets` takes the locator as a parameter. `classical_brackets` supplies one using `Logic.lem`. Thus the general equivalence here is classical, whereas passing a particular executable locator to the search can give actual reductions. Neither line has to be assumed complete for this argument. Its conclusion is about these two definitions of real number. It does not show that excluded middle is necessary.
 
-[Cauchy names](Cauchy.md) · [Locators](Locators.md) · [Reading order](README.md)
+[Cauchy names](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Cauchy.md) · [Locators](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md) · [Reading order](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md)
 ## Comparing the field operations
 
 There are two ways to multiply Cauchy values in a proof. One can multiply them on their own line and compare the result, or compare the operands first and multiply the cuts. Let $e$ be the explicit equivalence and $g$ its inverse. For the Cauchy field the definition is
@@ -102,4 +102,4 @@ For rational operands the square also commutes with the two rational embeddings.
 
 Finally compare `compare_mul` with `transport_mul`. The first is a pointwise statement with the explicit comparison map. The second identifies the whole binary operation after transporting it along the path of carriers. `OperationTransport.binary` uses path induction and the univalence computation law. Constants, unary operations, rational points and relations require their own families. This is stronger than simply identifying the two types, and is stated component by component.
 
-[Field of cuts](Field.md) · [Transport lemmas](Modules/Reindex.md) · [Locator search](Locators.md)
+[Field of cuts](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Field.md) · [Transport lemmas](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Modules/Reindex.md) · [Locator search](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Locators.md)

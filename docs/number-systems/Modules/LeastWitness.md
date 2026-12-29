@@ -1,6 +1,6 @@
 # LeastWitness
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/LeastWitness.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.LeastWitness.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.LeastWitness.
 
 ### nat_le_prop
 
-[Line 6](../../../Mathematics/Arithmetic/LeastWitness.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v#L6) · definition
 
 ```text
 ∏ a b : N, is_prop (a ≤ b)
@@ -18,7 +18,7 @@ Require Import HoTTM.Mathematics.Arithmetic.LeastWitness.
 
 ### first_witness
 
-[Line 11](../../../Mathematics/Arithmetic/LeastWitness.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v#L11) · definition
 
 ```text
 (N → Type) → N → Type
@@ -26,7 +26,7 @@ Require Import HoTTM.Mathematics.Arithmetic.LeastWitness.
 
 ### first_below
 
-[Line 12](../../../Mathematics/Arithmetic/LeastWitness.v#L12) · definition
+[Line 12](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v#L12) · definition
 
 ```text
 ∏ P : N → Type,
@@ -38,7 +38,7 @@ Require Import HoTTM.Mathematics.Arithmetic.LeastWitness.
 
 ### le_transitive
 
-[Line 27](../../../Mathematics/Arithmetic/LeastWitness.v#L27) · definition
+[Line 27](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v#L27) · definition
 
 ```text
 ∏ {a b c : N}, a ≤ b → b ≤ c → a ≤ c
@@ -46,7 +46,7 @@ Require Import HoTTM.Mathematics.Arithmetic.LeastWitness.
 
 ### first_unique
 
-[Line 29](../../../Mathematics/Arithmetic/LeastWitness.v#L29) · definition
+[Line 29](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v#L29) · definition
 
 ```text
 ∏ P : N → HProp, is_prop (∑ n : N, first_witness (HProp.carrier ∘ P) n)
@@ -54,6 +54,6 @@ Require Import HoTTM.Mathematics.Arithmetic.LeastWitness.
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Arithmetic/LeastWitness.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Arithmetic/LeastWitness.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/LeastWitness.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`

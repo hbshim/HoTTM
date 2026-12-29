@@ -1,6 +1,6 @@
 # FiniteGroups
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/FiniteGroups.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.FiniteGroups.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.FiniteGroups.
 
 ### group_is_finite
 
-[Line 6](../../../Mathematics/Algebra/FiniteGroups.v#L6) · definition
+[Line 6](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L6) · definition
 
 ```text
 Group → Type
@@ -18,7 +18,7 @@ Group → Type
 
 ### coset_relation
 
-[Line 13](../../../Mathematics/Algebra/FiniteGroups.v#L13) · definition
+[Line 13](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L13) · definition
 
 ```text
 ∏ {G : Group}, Subgroup G → G → G → HProp
@@ -26,7 +26,7 @@ Group → Type
 
 ### coset_laws
 
-[Line 19](../../../Mathematics/Algebra/FiniteGroups.v#L19) · definition
+[Line 19](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L19) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G),
@@ -35,7 +35,7 @@ EquivalenceRelation.relation_pred (λ x y : G ↦ coset_relation H x y)
 
 ### Cosets
 
-[Line 32](../../../Mathematics/Algebra/FiniteGroups.v#L32) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L32) · definition
 
 ```text
 ∏ {G : Group}, Subgroup G → Type
@@ -43,7 +43,7 @@ EquivalenceRelation.relation_pred (λ x y : G ↦ coset_relation H x y)
 
 ### coset
 
-[Line 33](../../../Mathematics/Algebra/FiniteGroups.v#L33) · definition
+[Line 33](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L33) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G), G → Cosets H
@@ -51,7 +51,7 @@ EquivalenceRelation.relation_pred (λ x y : G ↦ coset_relation H x y)
 
 ### coset_fiber
 
-[Line 34](../../../Mathematics/Algebra/FiniteGroups.v#L34) · definition
+[Line 34](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L34) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G), Cosets H → Type
@@ -59,7 +59,7 @@ EquivalenceRelation.relation_pred (λ x y : G ↦ coset_relation H x y)
 
 ### coset_at
 
-[Line 35](../../../Mathematics/Algebra/FiniteGroups.v#L35) · definition
+[Line 35](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L35) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G) (x : G),
@@ -68,7 +68,7 @@ subgroup_carrier H ≃ coset_fiber H (coset H x)
 
 ### cosets_equivalent
 
-[Line 45](../../../Mathematics/Algebra/FiniteGroups.v#L45) · definition
+[Line 45](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L45) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G) (q : Cosets H),
@@ -77,7 +77,7 @@ PropTrunc (subgroup_carrier H ≃ coset_fiber H q)
 
 ### coset_decision
 
-[Line 47](../../../Mathematics/Algebra/FiniteGroups.v#L47) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L47) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G),
@@ -87,7 +87,7 @@ PropTrunc (subgroup_carrier H ≃ coset_fiber H q)
 
 ### coset_equivalence_from_representative
 
-[Line 55](../../../Mathematics/Algebra/FiniteGroups.v#L55) · definition
+[Line 55](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L55) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G) (q : Cosets H),
@@ -96,7 +96,7 @@ PropTrunc (subgroup_carrier H ≃ coset_fiber H q)
 
 ### enumerated_coset_equivalence
 
-[Line 57](../../../Mathematics/Algebra/FiniteGroups.v#L57) · definition
+[Line 57](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L57) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G),
@@ -107,7 +107,7 @@ Enumeration G
 
 ### coset_decomposition
 
-[Line 60](../../../Mathematics/Algebra/FiniteGroups.v#L60) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L60) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G),
@@ -116,7 +116,7 @@ Enumeration G
 
 ### subgroup_decidable
 
-[Line 72](../../../Mathematics/Algebra/FiniteGroups.v#L72) · definition
+[Line 72](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L72) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G),
@@ -126,7 +126,7 @@ group_is_finite G
 
 ### finite_cosets
 
-[Line 81](../../../Mathematics/Algebra/FiniteGroups.v#L81) · definition
+[Line 81](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L81) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G),
@@ -137,7 +137,7 @@ group_is_finite G
 
 ### lagrange
 
-[Line 83](../../../Mathematics/Algebra/FiniteGroups.v#L83) · definition
+[Line 84](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L84) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G) (g : group_is_finite G)
@@ -147,7 +147,7 @@ cardinal g = cardinal (finite_cosets H g h) * cardinal h
 
 ### lagrange_divides
 
-[Line 91](../../../Mathematics/Algebra/FiniteGroups.v#L91) · definition
+[Line 92](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L92) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G) (g : group_is_finite G)
@@ -156,7 +156,7 @@ cardinal g = cardinal (finite_cosets H g h) * cardinal h
 
 ### lagrange_decidable_subgroup
 
-[Line 95](../../../Mathematics/Algebra/FiniteGroups.v#L95) · definition
+[Line 96](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L96) · definition
 
 ```text
 ∏ {G : Group} (H : Subgroup G) (g : group_is_finite G)
@@ -167,7 +167,7 @@ cardinal g = cardinal (finite_cosets H g h) * cardinal h
 
 ### returns
 
-[Line 105](../../../Mathematics/Algebra/FiniteGroups.v#L105) · definition
+[Line 106](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L106) · definition
 
 ```text
 ∏ G : Group, G → N → Type
@@ -175,7 +175,7 @@ cardinal g = cardinal (finite_cosets H g h) * cardinal h
 
 ### power_gap
 
-[Line 106](../../../Mathematics/Algebra/FiniteGroups.v#L106) · definition
+[Line 107](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L107) · definition
 
 ```text
 ∏ (G : Group) (x : G) {a b : N} (h : (b > a)%nat_compare),
@@ -184,7 +184,7 @@ group_power G x a = group_power G x b → returns G x h.1
 
 ### distinct_powers
 
-[Line 110](../../../Mathematics/Algebra/FiniteGroups.v#L110) · definition
+[Line 111](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L111) · definition
 
 ```text
 ∏ (G : Group) (x : G) (n : N),
@@ -194,7 +194,7 @@ group_power G x a = group_power G x b → returns G x h.1
 
 ### least_return
 
-[Line 123](../../../Mathematics/Algebra/FiniteGroups.v#L123) · definition
+[Line 124](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L124) · definition
 
 ```text
 ∏ (G : Group) (x : G), group_is_finite G → ∑ k : N, first_witness (returns G x) k
@@ -202,7 +202,7 @@ group_power G x a = group_power G x b → returns G x h.1
 
 ### element_order
 
-[Line 132](../../../Mathematics/Algebra/FiniteGroups.v#L132) · definition
+[Line 133](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L133) · definition
 
 ```text
 ∏ G : Group, G → group_is_finite G → N
@@ -210,7 +210,7 @@ group_power G x a = group_power G x b → returns G x h.1
 
 ### power_order
 
-[Line 133](../../../Mathematics/Algebra/FiniteGroups.v#L133) · definition
+[Line 134](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L134) · definition
 
 ```text
 ∏ (G : Group) (x : G) (g : group_is_finite G),
@@ -219,7 +219,7 @@ group_power G x (element_order G x g) = Group.identity G
 
 ### power_remainder
 
-[Line 134](../../../Mathematics/Algebra/FiniteGroups.v#L134) · definition
+[Line 135](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L135) · definition
 
 ```text
 ∏ (G : Group) (x : G) (g : group_is_finite G) (n : N),
@@ -229,7 +229,7 @@ group_power G x (element_order G x g) = Group.identity G
 
 ### element_order_divides_iff
 
-[Line 144](../../../Mathematics/Algebra/FiniteGroups.v#L144) · definition
+[Line 145](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L145) · definition
 
 ```text
 ∏ (G : Group) (x : G) (g : group_is_finite G) (n : N),
@@ -238,7 +238,7 @@ natural_divides (element_order G x g) n ↔ group_power G x n = Group.identity G
 
 ### inverse_power
 
-[Line 167](../../../Mathematics/Algebra/FiniteGroups.v#L167) · definition
+[Line 168](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L168) · definition
 
 ```text
 ∏ (G : Group) (x : G),
@@ -248,7 +248,7 @@ group_is_finite G
 
 ### word_exponent
 
-[Line 174](../../../Mathematics/Algebra/FiniteGroups.v#L174) · definition
+[Line 175](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L175) · definition
 
 ```text
 ∏ (G : Group) (x : G),
@@ -257,7 +257,7 @@ group_is_finite G → ∏ {z : G}, GeneratedBy x z → ∑ n : N, group_power G 
 
 ### cyclic_index
 
-[Line 182](../../../Mathematics/Algebra/FiniteGroups.v#L182) · definition
+[Line 183](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L183) · definition
 
 ```text
 ∏ (G : Group) (x : G) (g : group_is_finite G)
@@ -267,7 +267,7 @@ group_is_finite G → ∏ {z : G}, GeneratedBy x z → ∑ n : N, group_power G 
 
 ### enumerate_cyclic
 
-[Line 191](../../../Mathematics/Algebra/FiniteGroups.v#L191) · definition
+[Line 192](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L192) · definition
 
 ```text
 ∏ (G : Group) (x : G) (g : group_is_finite G),
@@ -276,7 +276,7 @@ Fin (element_order G x g) ≃ subgroup_carrier (cyclic_subgroup x)
 
 ### cyclic_finite
 
-[Line 199](../../../Mathematics/Algebra/FiniteGroups.v#L199) · definition
+[Line 200](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L200) · definition
 
 ```text
 ∏ (G : Group) (x : G),
@@ -285,7 +285,7 @@ group_is_finite G → is_finite (subgroup_carrier (cyclic_subgroup x))
 
 ### order_is_cyclic_cardinal
 
-[Line 200](../../../Mathematics/Algebra/FiniteGroups.v#L200) · definition
+[Line 201](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L201) · definition
 
 ```text
 ∏ (G : Group) (x : G) (g : group_is_finite G),
@@ -294,7 +294,7 @@ element_order G x g = cardinal (cyclic_finite G x g)
 
 ### finite_group_power
 
-[Line 201](../../../Mathematics/Algebra/FiniteGroups.v#L201) · definition
+[Line 202](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L202) · definition
 
 ```text
 ∏ (G : Group) (x : G) (g : group_is_finite G),
@@ -303,16 +303,16 @@ group_power G x (cardinal g) = Group.identity G
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Algebra/FiniteGroups.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Algebra/FiniteGroups.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
 
-[Line 10](../../../Mathematics/Algebra/FiniteGroups.v#L10) · `Local Notation Hs := (subgroup_carrier H).`
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L10) · `Local Notation Hs := (subgroup_carrier H).`
 
-[Line 11](../../../Mathematics/Algebra/FiniteGroups.v#L11) · `Local Infix "⋆" := (Group.multiply G) : fermat_group_scope.`
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L11) · `Local Infix "⋆" := (Group.multiply G) : fermat_group_scope.`
 
-[Line 103](../../../Mathematics/Algebra/FiniteGroups.v#L103) · `Local Notation power := (group_power G x).`
+[Line 104](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L104) · `Local Notation power := (group_power G x).`
 
-[Line 104](../../../Mathematics/Algebra/FiniteGroups.v#L104) · `Local Notation e := (Group.identity G).`
+[Line 105](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L105) · `Local Notation e := (Group.identity G).`
 
-[Line 164](../../../Mathematics/Algebra/FiniteGroups.v#L164) · `Local Notation power := (group_power G x).`
+[Line 165](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/FiniteGroups.v#L165) · `Local Notation power := (group_power G x).`

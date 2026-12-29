@@ -1,6 +1,6 @@
 # PrimeResidues
 
-[Prime factors and finite fields](../Applications.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Arithmetic/PrimeResidues.v)
+[Prime factors and finite fields](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Applications.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v)
 
 ```text
 Require Import HoTTM.Mathematics.Arithmetic.PrimeResidues.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Arithmetic.PrimeResidues.
 
 ### coprime
 
-[Line 10](../../../Mathematics/Arithmetic/PrimeResidues.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L10) · definition
 
 ```text
 Integer → Integer → Type
@@ -18,7 +18,7 @@ Integer → Integer → Type
 
 ### coprime_gcd_unit
 
-[Line 11](../../../Mathematics/Arithmetic/PrimeResidues.v#L11) · definition
+[Line 11](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L11) · definition
 
 ```text
 ∏ (a b : Integer) (d : BezoutGCD integer_ring a b),
@@ -27,7 +27,7 @@ coprime a b ↔ Divisibility.unit integer_ring (BezoutGCD.gcd d)
 
 ### coprime_normalized_gcd
 
-[Line 24](../../../Mathematics/Arithmetic/PrimeResidues.v#L24) · definition
+[Line 24](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L24) · definition
 
 ```text
 ∏ a b : Integer, coprime a b ↔ absolute (BezoutGCD.gcd (integer_bezout a b)) = 1
@@ -35,7 +35,7 @@ coprime a b ↔ Divisibility.unit integer_ring (BezoutGCD.gcd d)
 
 ### residue_unit_coprime
 
-[Line 31](../../../Mathematics/Arithmetic/PrimeResidues.v#L31) · definition
+[Line 32](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L32) · definition
 
 ```text
 ∏ m : N,
@@ -46,7 +46,7 @@ unequal m 0
 
 ### totient
 
-[Line 46](../../../Mathematics/Arithmetic/PrimeResidues.v#L46) · definition
+[Line 47](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L47) · definition
 
 ```text
 ∏ m : N, unequal m 0 → N
@@ -54,7 +54,7 @@ unequal m 0
 
 ### prime_coprime
 
-[Line 49](../../../Mathematics/Arithmetic/PrimeResidues.v#L49) · definition
+[Line 50](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L50) · definition
 
 ```text
 ∏ p : N,
@@ -64,7 +64,7 @@ natural_prime p
 
 ### prime_residue_field
 
-[Line 62](../../../Mathematics/Arithmetic/PrimeResidues.v#L62) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L64) · definition
 
 ```text
 ∏ p : N, natural_prime p → FieldStructure (residue_ring p)
@@ -72,6 +72,6 @@ natural_prime p
 
 ## Notation in context
 
-[Line 2](../../../Mathematics/Arithmetic/PrimeResidues.v#L2) · `Local Notation N := Nat.`
+[Line 2](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L2) · `Local Notation N := Nat.`
 
-[Line 4](../../../Mathematics/Arithmetic/PrimeResidues.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Arithmetic/PrimeResidues.v#L4) · `Local Infix "*" := nat_mul : nat_scope.`

@@ -1,6 +1,6 @@
 # Rings
 
-[One set with two operations](../Algebra.md) · [Subject index](../Index.md) · [Source](../../../Mathematics/Algebra/Rings.v)
+[One set with two operations](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Algebra.md) · [Subject index](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/Index.md) · [Source](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v)
 
 ```text
 Require Import HoTTM.Mathematics.Algebra.Rings.
@@ -10,7 +10,7 @@ Require Import HoTTM.Mathematics.Algebra.Rings.
 
 ### underlying_ring
 
-[Line 32](../../../Mathematics/Algebra/Rings.v#L32) · definition
+[Line 33](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L33) · definition
 
 ```text
 CommutativeRing → Ring
@@ -18,7 +18,7 @@ CommutativeRing → Ring
 
 ### identity_hom
 
-[Line 47](../../../Mathematics/Algebra/Rings.v#L47) · definition
+[Line 48](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L48) · definition
 
 ```text
 ∏ R : CommutativeRing, RingHom R R
@@ -26,7 +26,7 @@ CommutativeRing → Ring
 
 ### compose_hom
 
-[Line 51](../../../Mathematics/Algebra/Rings.v#L51) · definition
+[Line 52](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L52) · definition
 
 ```text
 ∏ {R S T : CommutativeRing}, RingHom S T → RingHom R S → RingHom R T
@@ -34,7 +34,7 @@ CommutativeRing → Ring
 
 ### group_identity_hom
 
-[Line 59](../../../Mathematics/Algebra/Rings.v#L59) · definition
+[Line 60](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L60) · definition
 
 ```text
 ∏ G : Group, GroupHom G G
@@ -42,7 +42,7 @@ CommutativeRing → Ring
 
 ### group_compose_hom
 
-[Line 63](../../../Mathematics/Algebra/Rings.v#L63) · definition
+[Line 64](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L64) · definition
 
 ```text
 ∏ {G H K : Group}, GroupHom H K → GroupHom G H → GroupHom G K
@@ -52,7 +52,7 @@ CommutativeRing → Ring
 
 ### Semigroup.Semigroup
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · inductive
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · inductive
 
 ```text
 Type
@@ -60,7 +60,7 @@ Type
 
 ### Semigroup.Build_Semigroup
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · constructor
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · constructor
 
 ```text
 ∏ carrier : Type,
@@ -72,7 +72,7 @@ is_set carrier
 
 ### Semigroup.Semigroup_rect
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ P : Semigroup → Type,
@@ -92,7 +92,7 @@ is_set carrier
 
 ### Semigroup.Semigroup_ind
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ P : Semigroup → Prop,
@@ -112,7 +112,7 @@ is_set carrier
 
 ### Semigroup.Semigroup_rec
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ P : Semigroup → Set,
@@ -132,7 +132,7 @@ is_set carrier
 
 ### Semigroup.Semigroup_sind
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ P : Semigroup → SProp,
@@ -152,7 +152,7 @@ is_set carrier
 
 ### Semigroup.carrier
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 Semigroup → Type
@@ -160,7 +160,7 @@ Semigroup → Type
 
 ### Semigroup.carrier_set
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ s : Semigroup, is_set s
@@ -168,7 +168,7 @@ Semigroup → Type
 
 ### Semigroup.multiply
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ s : Semigroup, s → s → s
@@ -176,7 +176,7 @@ Semigroup → Type
 
 ### Semigroup.associative
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ (s : Semigroup) (a b c : s),
@@ -186,7 +186,7 @@ Semigroup.multiply s a (Semigroup.multiply s b c)
 
 ### Semigroup.carrier_pred
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 Type → Type
@@ -194,7 +194,7 @@ Type → Type
 
 ### Semigroup.carrier_set_pred
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ carrier : Type, is_set carrier → Type
@@ -202,7 +202,7 @@ Type → Type
 
 ### Semigroup.multiply_pred
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -210,7 +210,7 @@ Type → Type
 
 ### Semigroup.pred
 
-[Line 4](../../../Mathematics/Algebra/Rings.v#L4) · definition
+[Line 4](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L4) · definition
 
 ```text
 ∏ (carrier : Type) (multiply : carrier → carrier → carrier),
@@ -219,7 +219,7 @@ Type → Type
 
 ### Monoid.Monoid
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · inductive
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · inductive
 
 ```text
 Type
@@ -227,7 +227,7 @@ Type
 
 ### Monoid.Build_Monoid
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · constructor
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · constructor
 
 ```text
 ∏ carrier : Type,
@@ -241,7 +241,7 @@ is_set carrier
 
 ### Monoid.Monoid_rect
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ P : Monoid → Type,
@@ -266,7 +266,7 @@ is_set carrier
 
 ### Monoid.Monoid_ind
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ P : Monoid → Prop,
@@ -291,7 +291,7 @@ is_set carrier
 
 ### Monoid.Monoid_rec
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ P : Monoid → Set,
@@ -316,7 +316,7 @@ is_set carrier
 
 ### Monoid.Monoid_sind
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ P : Monoid → SProp,
@@ -341,7 +341,7 @@ is_set carrier
 
 ### Monoid.carrier
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 Monoid → Type
@@ -349,7 +349,7 @@ Monoid → Type
 
 ### Monoid.carrier_set
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ m : Monoid, is_set m
@@ -357,7 +357,7 @@ Monoid → Type
 
 ### Monoid.multiply
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ m : Monoid, m → m → m
@@ -365,7 +365,7 @@ Monoid → Type
 
 ### Monoid.associative
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (m : Monoid) (a b c : m),
@@ -375,7 +375,7 @@ Monoid.multiply m a (Monoid.multiply m b c)
 
 ### Monoid.identity
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ m : Monoid, m
@@ -383,7 +383,7 @@ Monoid.multiply m a (Monoid.multiply m b c)
 
 ### Monoid.identity_left
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (m : Monoid) (a : m), Monoid.multiply m (Monoid.identity m) a = a
@@ -391,7 +391,7 @@ Monoid.multiply m a (Monoid.multiply m b c)
 
 ### Monoid.identity_right
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (m : Monoid) (a : m), Monoid.multiply m a (Monoid.identity m) = a
@@ -399,7 +399,7 @@ Monoid.multiply m a (Monoid.multiply m b c)
 
 ### Monoid.semigroup
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 Monoid → Semigroup
@@ -407,7 +407,7 @@ Monoid → Semigroup
 
 ### Monoid.carrier_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 Type → Type
@@ -415,7 +415,7 @@ Type → Type
 
 ### Monoid.carrier_set_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ carrier : Type, is_set carrier → Type
@@ -423,7 +423,7 @@ Type → Type
 
 ### Monoid.multiply_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -431,7 +431,7 @@ Type → Type
 
 ### Monoid.associative_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (carrier : Type) (multiply : carrier → carrier → carrier),
@@ -440,7 +440,7 @@ Type → Type
 
 ### Monoid.identity_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ carrier : Type, carrier → Type
@@ -448,7 +448,7 @@ Type → Type
 
 ### Monoid.identity_left_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (carrier : Type) (multiply : carrier → carrier → carrier) (identity : carrier),
@@ -457,7 +457,7 @@ Type → Type
 
 ### Monoid.pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (carrier : Type) (multiply : carrier → carrier → carrier) (identity : carrier),
@@ -466,7 +466,7 @@ Type → Type
 
 ### MonoidStructure.MonoidStructure
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · inductive
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · inductive
 
 ```text
 Semigroup → Type
@@ -474,7 +474,7 @@ Semigroup → Type
 
 ### MonoidStructure.Build_MonoidStructure
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · constructor
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · constructor
 
 ```text
 ∏ (semigroup : Semigroup) (identity : semigroup),
@@ -485,7 +485,7 @@ Semigroup → Type
 
 ### MonoidStructure.MonoidStructure_rect
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (semigroup : Semigroup) (P : MonoidStructure semigroup → Type),
@@ -503,7 +503,7 @@ Semigroup → Type
 
 ### MonoidStructure.MonoidStructure_ind
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (semigroup : Semigroup) (P : MonoidStructure semigroup → Prop),
@@ -521,7 +521,7 @@ Semigroup → Type
 
 ### MonoidStructure.MonoidStructure_rec
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (semigroup : Semigroup) (P : MonoidStructure semigroup → Set),
@@ -539,7 +539,7 @@ Semigroup → Type
 
 ### MonoidStructure.MonoidStructure_sind
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (semigroup : Semigroup) (P : MonoidStructure semigroup → SProp),
@@ -557,7 +557,7 @@ Semigroup → Type
 
 ### MonoidStructure.identity
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ {semigroup : Semigroup}, MonoidStructure semigroup → semigroup
@@ -565,7 +565,7 @@ Semigroup → Type
 
 ### MonoidStructure.identity_left
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ {semigroup : Semigroup} (m : MonoidStructure semigroup) (a : semigroup),
@@ -574,7 +574,7 @@ Semigroup.multiply semigroup (MonoidStructure.identity m) a = a
 
 ### MonoidStructure.identity_right
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ {semigroup : Semigroup} (m : MonoidStructure semigroup) (a : semigroup),
@@ -583,7 +583,7 @@ Semigroup.multiply semigroup a (MonoidStructure.identity m) = a
 
 ### MonoidStructure.identity_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ semigroup : Semigroup, semigroup → Type
@@ -591,7 +591,7 @@ Semigroup.multiply semigroup a (MonoidStructure.identity m) = a
 
 ### MonoidStructure.identity_left_pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (semigroup : Semigroup) (identity : semigroup),
@@ -600,7 +600,7 @@ Semigroup.multiply semigroup a (MonoidStructure.identity m) = a
 
 ### MonoidStructure.pred
 
-[Line 10](../../../Mathematics/Algebra/Rings.v#L10) · definition
+[Line 10](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L10) · definition
 
 ```text
 ∏ (semigroup : Semigroup) (identity : semigroup),
@@ -609,7 +609,7 @@ Semigroup.multiply semigroup a (MonoidStructure.identity m) = a
 
 ### AbelianGroup.AbelianGroup
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · inductive
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · inductive
 
 ```text
 Type
@@ -617,7 +617,7 @@ Type
 
 ### AbelianGroup.Build_AbelianGroup
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · constructor
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · constructor
 
 ```text
 ∏ carrier : Type,
@@ -634,7 +634,7 @@ is_set carrier
 
 ### AbelianGroup.AbelianGroup_rect
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ P : AbelianGroup → Type,
@@ -666,7 +666,7 @@ is_set carrier
 
 ### AbelianGroup.AbelianGroup_ind
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ P : AbelianGroup → Prop,
@@ -698,7 +698,7 @@ is_set carrier
 
 ### AbelianGroup.AbelianGroup_rec
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ P : AbelianGroup → Set,
@@ -730,7 +730,7 @@ is_set carrier
 
 ### AbelianGroup.AbelianGroup_sind
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ P : AbelianGroup → SProp,
@@ -762,7 +762,7 @@ is_set carrier
 
 ### AbelianGroup.carrier
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 AbelianGroup → Type
@@ -770,7 +770,7 @@ AbelianGroup → Type
 
 ### AbelianGroup.carrier_set
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ a : AbelianGroup, is_set a
@@ -778,7 +778,7 @@ AbelianGroup → Type
 
 ### AbelianGroup.identity
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ a : AbelianGroup, a
@@ -786,7 +786,7 @@ AbelianGroup → Type
 
 ### AbelianGroup.multiply
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ a : AbelianGroup, a → a → a
@@ -794,7 +794,7 @@ AbelianGroup → Type
 
 ### AbelianGroup.inverse
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ a : AbelianGroup, a → a
@@ -802,7 +802,7 @@ AbelianGroup → Type
 
 ### AbelianGroup.associative
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (a : AbelianGroup) (x y z : a),
@@ -812,7 +812,7 @@ AbelianGroup.multiply a x (AbelianGroup.multiply a y z)
 
 ### AbelianGroup.identity_left
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (a : AbelianGroup) (x : a),
@@ -821,7 +821,7 @@ AbelianGroup.multiply a (AbelianGroup.identity a) x = x
 
 ### AbelianGroup.identity_right
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (a : AbelianGroup) (x : a),
@@ -830,7 +830,7 @@ AbelianGroup.multiply a x (AbelianGroup.identity a) = x
 
 ### AbelianGroup.inverse_left
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (a : AbelianGroup) (x : a),
@@ -839,7 +839,7 @@ AbelianGroup.multiply a (AbelianGroup.inverse a x) x = AbelianGroup.identity a
 
 ### AbelianGroup.inverse_right
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (a : AbelianGroup) (x : a),
@@ -848,7 +848,7 @@ AbelianGroup.multiply a x (AbelianGroup.inverse a x) = AbelianGroup.identity a
 
 ### AbelianGroup.commutative
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (a : AbelianGroup) (x y : a),
@@ -857,7 +857,7 @@ AbelianGroup.multiply a x y = AbelianGroup.multiply a y x
 
 ### AbelianGroup.group
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 AbelianGroup → Group
@@ -865,7 +865,7 @@ AbelianGroup → Group
 
 ### AbelianGroup.carrier_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 Type → Type
@@ -873,7 +873,7 @@ Type → Type
 
 ### AbelianGroup.carrier_set_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ carrier : Type, is_set carrier → Type
@@ -881,7 +881,7 @@ Type → Type
 
 ### AbelianGroup.identity_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ carrier : Type, carrier → Type
@@ -889,7 +889,7 @@ Type → Type
 
 ### AbelianGroup.multiply_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -897,7 +897,7 @@ Type → Type
 
 ### AbelianGroup.inverse_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier) → Type
@@ -905,7 +905,7 @@ Type → Type
 
 ### AbelianGroup.associative_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (carrier : Type) (multiply : carrier → carrier → carrier),
@@ -914,7 +914,7 @@ Type → Type
 
 ### AbelianGroup.identity_left_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier),
@@ -923,7 +923,7 @@ Type → Type
 
 ### AbelianGroup.identity_right_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier),
@@ -932,7 +932,7 @@ Type → Type
 
 ### AbelianGroup.inverse_left_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier)
@@ -942,7 +942,7 @@ Type → Type
 
 ### AbelianGroup.inverse_right_pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (carrier : Type) (identity : carrier) (multiply : carrier → carrier → carrier)
@@ -952,7 +952,7 @@ Type → Type
 
 ### AbelianGroup.pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (carrier : Type) (multiply : carrier → carrier → carrier),
@@ -961,7 +961,7 @@ Type → Type
 
 ### AbelianGroupStructure.AbelianGroupStructure
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · inductive
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · inductive
 
 ```text
 Group → Type
@@ -969,7 +969,7 @@ Group → Type
 
 ### AbelianGroupStructure.Build_AbelianGroupStructure
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · constructor
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · constructor
 
 ```text
 ∏ group : Group,
@@ -979,7 +979,7 @@ Group → Type
 
 ### AbelianGroupStructure.AbelianGroupStructure_rect
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (group : Group) (P : AbelianGroupStructure group → Type),
@@ -991,7 +991,7 @@ Group → Type
 
 ### AbelianGroupStructure.AbelianGroupStructure_ind
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (group : Group) (P : AbelianGroupStructure group → Prop),
@@ -1003,7 +1003,7 @@ Group → Type
 
 ### AbelianGroupStructure.AbelianGroupStructure_rec
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (group : Group) (P : AbelianGroupStructure group → Set),
@@ -1015,7 +1015,7 @@ Group → Type
 
 ### AbelianGroupStructure.AbelianGroupStructure_sind
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ (group : Group) (P : AbelianGroupStructure group → SProp),
@@ -1027,7 +1027,7 @@ Group → Type
 
 ### AbelianGroupStructure.commutative
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 ∏ {group : Group},
@@ -1037,7 +1037,7 @@ AbelianGroupStructure group
 
 ### AbelianGroupStructure.pred
 
-[Line 16](../../../Mathematics/Algebra/Rings.v#L16) · definition
+[Line 16](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L16) · definition
 
 ```text
 Group → Type
@@ -1045,7 +1045,7 @@ Group → Type
 
 ### Ring.Ring
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · inductive
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · inductive
 
 ```text
 Type
@@ -1053,7 +1053,7 @@ Type
 
 ### Ring.Build_Ring
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · constructor
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · constructor
 
 ```text
 ∏ carrier : Type,
@@ -1077,7 +1077,7 @@ is_set carrier
 
 ### Ring.Ring_rect
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ P : Ring → Type,
@@ -1120,7 +1120,7 @@ is_set carrier
 
 ### Ring.Ring_ind
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ P : Ring → Prop,
@@ -1163,7 +1163,7 @@ is_set carrier
 
 ### Ring.Ring_rec
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ P : Ring → Set,
@@ -1206,7 +1206,7 @@ is_set carrier
 
 ### Ring.Ring_sind
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ P : Ring → SProp,
@@ -1249,7 +1249,7 @@ is_set carrier
 
 ### Ring.carrier
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 Ring → Type
@@ -1257,7 +1257,7 @@ Ring → Type
 
 ### Ring.carrier_set
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ r : Ring, is_set r
@@ -1265,7 +1265,7 @@ Ring → Type
 
 ### Ring.zero
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ r : Ring, r
@@ -1273,7 +1273,7 @@ Ring → Type
 
 ### Ring.add
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ r : Ring, r → r → r
@@ -1281,7 +1281,7 @@ Ring → Type
 
 ### Ring.neg
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ r : Ring, r → r
@@ -1289,7 +1289,7 @@ Ring → Type
 
 ### Ring.add_assoc
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x y z : r),
@@ -1298,7 +1298,7 @@ Ring.add r (Ring.add r x y) z = Ring.add r x (Ring.add r y z)
 
 ### Ring.zero_add
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x : r), Ring.add r (Ring.zero r) x = x
@@ -1306,7 +1306,7 @@ Ring.add r (Ring.add r x y) z = Ring.add r x (Ring.add r y z)
 
 ### Ring.add_zero
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x : r), Ring.add r x (Ring.zero r) = x
@@ -1314,7 +1314,7 @@ Ring.add r (Ring.add r x y) z = Ring.add r x (Ring.add r y z)
 
 ### Ring.neg_add
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x : r), Ring.add r (Ring.neg r x) x = Ring.zero r
@@ -1322,7 +1322,7 @@ Ring.add r (Ring.add r x y) z = Ring.add r x (Ring.add r y z)
 
 ### Ring.add_neg
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x : r), Ring.add r x (Ring.neg r x) = Ring.zero r
@@ -1330,7 +1330,7 @@ Ring.add r (Ring.add r x y) z = Ring.add r x (Ring.add r y z)
 
 ### Ring.add_comm
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x y : r), Ring.add r x y = Ring.add r y x
@@ -1338,7 +1338,7 @@ Ring.add r (Ring.add r x y) z = Ring.add r x (Ring.add r y z)
 
 ### Ring.mul
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ r : Ring, r → r → r
@@ -1346,7 +1346,7 @@ Ring.add r (Ring.add r x y) z = Ring.add r x (Ring.add r y z)
 
 ### Ring.mul_assoc
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (a b c : r),
@@ -1355,7 +1355,7 @@ Ring.mul r (Ring.mul r a b) c = Ring.mul r a (Ring.mul r b c)
 
 ### Ring.one
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ r : Ring, r
@@ -1363,7 +1363,7 @@ Ring.mul r (Ring.mul r a b) c = Ring.mul r a (Ring.mul r b c)
 
 ### Ring.one_mul
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (a : r), Ring.mul r (Ring.one r) a = a
@@ -1371,7 +1371,7 @@ Ring.mul r (Ring.mul r a b) c = Ring.mul r a (Ring.mul r b c)
 
 ### Ring.mul_one
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (a : r), Ring.mul r a (Ring.one r) = a
@@ -1379,7 +1379,7 @@ Ring.mul r (Ring.mul r a b) c = Ring.mul r a (Ring.mul r b c)
 
 ### Ring.distrib_left
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x y z : r),
@@ -1388,7 +1388,7 @@ Ring.mul r x (Ring.add r y z) = Ring.add r (Ring.mul r x y) (Ring.mul r x z)
 
 ### Ring.distrib_right
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (r : Ring) (x y z : r),
@@ -1397,7 +1397,7 @@ Ring.mul r (Ring.add r x y) z = Ring.add r (Ring.mul r x z) (Ring.mul r y z)
 
 ### Ring.additive
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 Ring → AbelianGroup
@@ -1405,7 +1405,7 @@ Ring → AbelianGroup
 
 ### Ring.multiplicative
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 Ring → Monoid
@@ -1413,7 +1413,7 @@ Ring → Monoid
 
 ### Ring.carrier_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 Type → Type
@@ -1421,7 +1421,7 @@ Type → Type
 
 ### Ring.carrier_set_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ carrier : Type, is_set carrier → Type
@@ -1429,7 +1429,7 @@ Type → Type
 
 ### Ring.zero_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ carrier : Type, carrier → Type
@@ -1437,7 +1437,7 @@ Type → Type
 
 ### Ring.add_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -1445,7 +1445,7 @@ Type → Type
 
 ### Ring.neg_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier) → Type
@@ -1453,7 +1453,7 @@ Type → Type
 
 ### Ring.add_assoc_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (add : carrier → carrier → carrier),
@@ -1462,7 +1462,7 @@ Type → Type
 
 ### Ring.zero_add_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (zero : carrier) (add : carrier → carrier → carrier),
@@ -1471,7 +1471,7 @@ Type → Type
 
 ### Ring.add_zero_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (zero : carrier) (add : carrier → carrier → carrier),
@@ -1480,7 +1480,7 @@ Type → Type
 
 ### Ring.neg_add_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (zero : carrier) (add : carrier → carrier → carrier)
@@ -1489,7 +1489,7 @@ Type → Type
 
 ### Ring.add_neg_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (zero : carrier) (add : carrier → carrier → carrier)
@@ -1498,7 +1498,7 @@ Type → Type
 
 ### Ring.add_comm_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (add : carrier → carrier → carrier),
@@ -1507,7 +1507,7 @@ Type → Type
 
 ### Ring.mul_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ carrier : Type, (carrier → carrier → carrier) → Type
@@ -1515,7 +1515,7 @@ Type → Type
 
 ### Ring.mul_assoc_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (mul : carrier → carrier → carrier),
@@ -1524,7 +1524,7 @@ Type → Type
 
 ### Ring.one_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ carrier : Type, carrier → Type
@@ -1532,7 +1532,7 @@ Type → Type
 
 ### Ring.one_mul_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (mul : carrier → carrier → carrier) (one : carrier),
@@ -1541,7 +1541,7 @@ Type → Type
 
 ### Ring.mul_one_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (mul : carrier → carrier → carrier) (one : carrier),
@@ -1550,7 +1550,7 @@ Type → Type
 
 ### Ring.distrib_left_pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (add mul : carrier → carrier → carrier),
@@ -1559,7 +1559,7 @@ Type → Type
 
 ### Ring.pred
 
-[Line 22](../../../Mathematics/Algebra/Rings.v#L22) · definition
+[Line 23](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/Rings.v#L23) · definition
 
 ```text
 ∏ (carrier : Type) (add mul : carrier → carrier → carrier),
