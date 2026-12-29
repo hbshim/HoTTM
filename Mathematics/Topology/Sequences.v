@@ -56,6 +56,7 @@ Definition samples_traces {X} (A : Subset X) :=
     (∏ i, inhabited (prefix_meet B i ∩ A)) →
     PropTrunc (∏ i, ∑ y, (prefix_meet B i ∩ A) y).
 
+(** @math [7.3.30] Recover closure by sequences with a countable local base and samples. *)
 Definition first_countable_closure {X} {T : Topology X} (base : first_countable T)
   (A : Subset X) (samples : samples_traces A) : closure T A ⊆ sequential_closure T A.
 Proof.

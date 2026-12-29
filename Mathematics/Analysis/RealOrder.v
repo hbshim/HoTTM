@@ -45,6 +45,7 @@ Module RealOrder.
   (** For cut inclusion, round the given lower point before asking the
       second cut to locate the gap. Both eliminations target a proposition.
       This implication does not need a sign decision or the ring. *)
+  (** @math [6.1.30] If $y<x$ is impossible, the lower cut of $x$ lies inside that of $y$. Round first, then use locatedness. *)
   Definition lower_inclusion (x y : D) (h : Dedekind.lt y x → Zero) :
       Dedekind.le x y.
   Proof.

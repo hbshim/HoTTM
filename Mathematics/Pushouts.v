@@ -20,6 +20,7 @@ Proof.
   exact (Eq.unit _ · (Pushout.rec_beta_cocone P _ _ _ c)⁻¹ · Eq.counit _)%_eq.
 Defined.
 
+(** @math [1.3.40] Glue two maps with a chosen homotopy along the span. *)
 Definition maps_equiv {A B C} (f : C → A) (g : C → B) (P : Type) :
   (∑ d : (A → P) × (B → P), ∏ c, d.1 (f c)=d.2 (g c)) ≃ (Pushout A B C f g → P).
 Proof.

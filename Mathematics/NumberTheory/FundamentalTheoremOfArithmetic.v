@@ -35,6 +35,7 @@ Proof.
     exact (ptr (matching_count v,matching_bijection v)).
 Defined.
 
+(** @math [4.2.40] For $n>1$, mere existence of a prime factorization and uniqueness up to permutation. *)
 Theorem fundamental_theorem_of_arithmetic (n : N) (gt : nat_lt 1 n) :
   PropTrunc (NumericalFactorization n) × NumericalUniqueness n.
 Proof. exact (numerical_factorization_from_ufd integers_are_a_unique_factorization_domain n gt). Defined.

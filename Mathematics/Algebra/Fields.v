@@ -46,6 +46,7 @@ Section RingLaws.
       ap (λ t ↦ t ⊠ 1) u.2 · ap (CommutativeRing.mul R (x ⊠ u.1)) v.2 · ring_interchange x u.1 y v.1)%_eq).
   Definition Units := ∑ x : R, Divisibility.unit R x.
   Definition unit_value (u : Units) : R := u.1.
+  (** @math [3.2.30] Invertible elements under multiplication. *)
   Definition units_group : Group.
   Proof.
     refine '(Group.literal
@@ -72,6 +73,7 @@ Section RingLaws.
   Defined.
 End RingLaws.
 
+(** @math [3.2.40] Nontrivial, with an inverse for each nonzero element. *)
 Prod Inductive FieldStructure (R : CommutativeRing) :=
   nontrivial : unequal (CommutativeRing.one R) (CommutativeRing.zero R);
   invert_nonzero : ∏ x : R, unequal x (CommutativeRing.zero R) → Divisibility.unit R x.

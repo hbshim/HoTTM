@@ -128,6 +128,7 @@ Proof.
   exact h.2.
 Defined.
 
+(** @math [4.2.10] Factor a nonzero integer into a unit and irreducibles. *)
 Definition integer_factorization : ∏ z : Integer, ((z=of_nat 0) → Zero) → Factorization integer_ring z.
 Proof.
   refine '(integer_sign_cases (λ z ↦ ((z=of_nat 0) → Zero) → Factorization integer_ring z) _ _).
@@ -197,6 +198,7 @@ Definition integer_factorization_unique (x : Integer) (f g : Factorization integ
     _ _ (Factorization.invertible f) (Factorization.invertible g)
     ((Factorization.evaluates f)⁻¹ · Factorization.evaluates g)%_eq.
 
+(** @math [4.2.20] Match the factor indices, allowing associates. *)
 Theorem integer_factorization_permutation (z : Integer) (f g : Factorization integer_ring z) :
   (factor_count (Factorization.factors f) = factor_count (Factorization.factors g)) ×
   IndexMatching (associated integer_ring) (Factorization.factors f) (Factorization.factors g).
@@ -214,6 +216,7 @@ Proof. elim xs using (Factors_rect N). exact (refl _).
 Definition NumericalFactorization (n : N) :=
   ∑ xs : Factors N, all_factors natural_prime xs × (n=natural_product xs).
 
+(** @math [4.2.30] Pass to positive factors by absolute value. *)
 Definition normalize_factorization (n : N) (f : Factorization integer_ring (of_nat n)) : NumericalFactorization n.
 Proof.
   pose (xs := Factorization.factors f). pose (u := Factorization.coefficient f).

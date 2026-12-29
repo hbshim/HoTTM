@@ -42,6 +42,7 @@ Module Division.
   Definition signed_nonzero (b : Integer.Nonzero) : Integer.signed b = 0 → Zero :=
     λ p ↦ transport (Integer.Integer_rect (λ _ ↦ Type) Zero (λ _ ↦ One)) p One.pt.
 
+  (** @math [4.1.10] Signed quotient, natural remainder. The divisor must be nonzero. *)
   Definition divmod (a b : ℤ) (nz : b = 0 → Zero) : ℤ × ℕ.
   Proof.
     destruct b as [|[d|d]].

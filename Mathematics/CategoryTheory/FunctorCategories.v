@@ -60,6 +60,7 @@ Section FunctorUnivalence.
     Isomorphism.map (@eq_to_iso D _ _ (happly (ap objects e) x)).
   Proof. elim e using eq_rect. intro K. exact (refl _). Defined.
 
+  (** @math [2.2.30] Univalence passes from the target with hom-sets to the functor category. *)
   Theorem functor_category_univalent (u : categorically_univalent D) :
     categorically_univalent (functor_category C D sets).
   Proof.
@@ -115,6 +116,7 @@ Proof.
   - intro i. apply (isomorphism_ext set_category_has_hom_sets). exact (refl _).
 Defined.
 
+(** @math [2.2.40] Bijections identify sets. *)
 Theorem set_category_univalent : categorically_univalent set_category.
 Proof.
   intros A B.

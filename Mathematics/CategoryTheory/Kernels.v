@@ -41,6 +41,7 @@ Prod Inductive Equalizer {C : Category} {x y : C} (f g : QuiverH.Hom C x y) :=
   universal : ∏ (w : C) (h : QuiverH.Hom C w x), Category.compose C f h = Category.compose C g h →
     is_contractible (∑ u : QuiverH.Hom C w obj, Category.compose C arrow u = h).
 
+(** @math [2.4.40] The equalizer arrow is monic. *)
 Theorem equalizer_monic {C : Category} {x y : C} {f g : QuiverH.Hom C x y} (e : Equalizer f g) :
   is_monomorphism (Equalizer.arrow e).
 Proof.
@@ -58,6 +59,7 @@ Definition Cokernel {C : Category} (z : ZeroObject C) {x y : C} (f : QuiverH.Hom
 Definition cokernel_epic {C : Category} {z : ZeroObject C} {x y : C} {f : QuiverH.Hom C x y}
   (e : Cokernel z f) : @is_epimorphism C y (Equalizer.obj e) (Equalizer.arrow e) := equalizer_monic e.
 
+(** @math [2.4.50] The zero object supplies a kernel of a mono. *)
 Theorem kernel_of_monomorphism {C : Category} (sets : has_hom_sets C) (z : ZeroObject C)
   {x y : C} (f : QuiverH.Hom C x y) (mono : is_monomorphism f) : Kernel z f.
 Proof.

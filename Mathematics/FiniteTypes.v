@@ -6,6 +6,7 @@ Local Infix "*" := nat_mul : nat_scope.
 (** Finite types. An enumeration is data. Finiteness remembers only its mere existence. *)
 Definition Enumeration@{u |} (A : Type@{u}) : Type@{u} :=
   ∑ n : Nat@{u}, Equiv A (Fin@{u} n).
+(** @math [1.2.50] A finite enumeration exists, without fixing one. *)
 Definition is_finite@{u |} (A : Type@{u}) : Type@{u} :=
   PropTrunc@{_ _ u _ _ u} (Enumeration A).
 
@@ -125,6 +126,7 @@ Definition finite_cardinal_description {A : Type} : is_finite A → cardinal_des
 Definition cardinal {A : Type} (f : is_finite A) : ℕ := (finite_cardinal_description f).1.
 Definition cardinal_of_enumeration {A : Type} (f : is_finite A) (n : ℕ) (e : A ≃ Fin n) : cardinal f = n :=
   ap Sig.pr1 (cardinal_description_is_prop A (finite_cardinal_description f) (n,ptr e)).
+(** @math [1.2.60] The number of elements survives a change of presentation. *)
 Definition cardinal_eq_of_equiv {A : Type} {B : Type} (f : is_finite A) (g : is_finite B) (e : A ≃ B) : cardinal f = cardinal g :=
   PropTrunc_rec (nat_is_set _ _) (λ k ↦ cardinal_of_enumeration f _ (reindex_enumeration e k))
     (finite_cardinal_description g).2.
@@ -251,6 +253,7 @@ Proof.
     (sum_equivalence (w Nat.first).2 (ih (λ i ↦ P (Nat.next i)) (λ i ↦ w (Nat.next i)))) (fin_sum _ _))).
 Defined.
 
+(** @math [1.2.70] Finitely many mere inhabitants give a merely inhabited product. *)
 Definition finite_choice_fin : ∏ n (P : Fin n → Type),
   (∏ i, PropTrunc (P i)) → PropTrunc (∏ i, P i).
 Proof.
@@ -327,6 +330,7 @@ Definition sum_constant (n m : ℕ) : finite_sum n (λ _ ↦ m) = n*m.
 Proof. elim n using Nat.Nat_rect. exact (refl _). intros k ih. exact (ap (nat_add m) ih). Defined.
 Definition finite_product {A : Type} {B : Type} (f : is_finite A) (g : is_finite B) : is_finite (A × B) :=
   finite_sigma f (λ _ ↦ B) (λ _ ↦ g).
+(** @math [1.2.80] Count pairs by multiplying. *)
 Definition cardinal_product {A : Type} {B : Type} (f : is_finite A) (g : is_finite B) :
   cardinal (finite_product f g) = cardinal f * cardinal g.
 Proof.

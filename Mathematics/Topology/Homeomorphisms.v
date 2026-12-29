@@ -46,6 +46,7 @@ Proof.
         Fiber.eq := Equiv.counit e y |}).
 Defined.
 
+(** @math [7.2.70] A carrier equivalence is a homeomorphism exactly when inverse image preserves and reflects openness. *)
 Definition homeomorphism_iff_opens {X Y} (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
   (continuous T S e × continuous S T (Equiv.inverse e)) ↔
     (∏ U, is_open T U ↔ is_open S (direct_image e U)).
@@ -104,6 +105,7 @@ Proof.
     exact (transport (λ z ↦ HProp.carrier (V z)) (Equiv.unit e x) (s x a)).
 Defined.
 
+(** @math [7.2.80] Equivalently, transport commutes with closure. *)
 Definition homeomorphism_iff_closure {X Y} (T : Topology X) (S : Topology Y) (e : X ≃ Y) :
   (continuous T S e × continuous S T (Equiv.inverse e)) ↔
   (∏ A, direct_image e (closure T A) = closure S (direct_image e A)).

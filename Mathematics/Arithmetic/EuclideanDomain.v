@@ -114,6 +114,7 @@ Module Euclidean.
     Integer.of_nat (Nat.succ d) * q = -Integer.of_nat (Nat.succ d) * (-q).
   Proof. destruct q as [|[n|n]]. all: exact (refl _). Defined.
 
+  (** @math [4.1.20] $a=bq+r$ with $0\le r<|b|$, even when $a<0$. *)
   Theorem divmod_valid (a b : ℤ) (nz : b = 0 → Zero) : valid a b (divmod a b nz).
   Proof.
     destruct b as [|[d|d]].
@@ -140,6 +141,7 @@ Prod Inductive EuclideanDomainStructure (R : CommutativeRing) :=
     ∑ q r, (a = CommutativeRing.add R (CommutativeRing.mul R b q) r) ×
            nat_lt (measure r) (measure b).
 
+(** @math [4.1.30] Magnitude is the Euclidean size. *)
 Definition integer_euclidean_domain : EuclideanDomainStructure SignedRing.ring.
 Proof.
   refine '(@EuclideanDomainStructure.literal SignedRing.ring

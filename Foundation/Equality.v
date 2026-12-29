@@ -30,6 +30,7 @@ Notation eq_unbased_rect := eq_rect (only parsing).
 
 Module Eq.
 
+  (** @math [1.1.10] Follow $p$ by $q$. *)
   Definition concat@{u} {A:Type@{u}} {x y z:A} :
     (eq@{u} x y) → ((eq@{u} y z) → (eq@{u} x z)).
   Proof.
@@ -155,6 +156,7 @@ Export EqNotations.
 (* Non-dependent ap *)
 (********************)
 
+(** @math [1.1.20] Carry a path through a map. *)
 Definition ap@{u} {A:Type@{u}} {B:Type@{u}}(f: A → B) {x y: A}:
   (eq@{u} x y) → (eq@{u} (f x) (f y)).
 Proof.
@@ -245,6 +247,7 @@ Defined.
 (* Transport *)
 (*************)
 
+(** @math [1.1.30] Move a point of a fiber along a path in the base. *)
 Definition transport@{u} {A:Type@{u}} (B: A → Type@{u}) {x y:A} :
   (eq@{u} x y) → (B x → B y).
 Proof.

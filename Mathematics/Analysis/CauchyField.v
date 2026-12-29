@@ -46,8 +46,10 @@ Module CauchyField.
     @Reindex.lift C s R e RationalScale.ring RealEmbedding.embedding Cauchy.rational rational.
 
   Monomorphic Definition identification := ua e.
+  (** @math [6.3.70] Addition transports along the identification of the two real lines. *)
   Definition transport_add : transport (λ T : Type ↦ T → T → T) identification add = CutAddition.add :=
     OperationTransport.binary e (CommutativeRing.add R).
+  (** @math [6.3.60] Multiplication travels across the identification. *)
   Definition transport_mul : transport (λ T : Type ↦ T → T → T) identification mul = RealRing.mul :=
     OperationTransport.binary e (CommutativeRing.mul R).
   Definition transport_neg : transport (λ T : Type ↦ T → T) identification neg = CutAddition.neg :=
@@ -56,12 +58,15 @@ Module CauchyField.
     (transport_ua e zero · RingHom.preserves_zero hom)%_eq.
   Definition transport_one : transport (λ T : Type ↦ T) identification one = CutAddition.one :=
     (transport_ua e one · RingHom.preserves_one hom)%_eq.
+  (** @math [6.3.80] The two rational embeddings agree after transport. *)
   Definition transport_rational (q : RationalScale.Q) :
     transport (λ T : Type ↦ T) identification (Cauchy.rational q) = Dedekind.rational q :=
     (transport_ua e _ · rational q)%_eq.
+  (** @math [6.3.90] Transporting the weak order gives the cut order. *)
   Definition transport_le :
     transport (λ T : Type ↦ T → T → HProp) identification Cauchy.le = Dedekind.le :=
     OperationTransport.relation e Dedekind.le.
+  (** @math [6.3.100] The strict orders agree under the same identification. *)
   Definition transport_lt :
     transport (λ T : Type ↦ T → T → HProp) identification Cauchy.lt = Dedekind.lt.
   Proof.

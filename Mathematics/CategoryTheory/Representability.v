@@ -33,6 +33,7 @@ Section Yoneda.
   Defined.
 
   (** Naturality at k : r → x recovers the value on k from the value on 1_r. *)
+  (** @math [2.3.10] $\mathrm{Nat}(C(r,-),F)\simeq F(r)$. Evaluate at the identity. *)
   Theorem yoneda : NaturalTransformation (covariant_hom r) F ≃ Fr.
   Proof.
     equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := λ a : NaturalTransformation (covariant_hom r) F ↦
@@ -106,6 +107,7 @@ Proof.
        preserves_composition := λ a b c g f ↦ Functor.preserves_composition Y g f |}).
 Defined.
 
+(** @math [2.3.20] Recover the arrows between objects from the arrows between their presheaves. *)
 Definition yoneda_fully_faithful (C : Category) (sets : has_hom_sets C) : fully_faithful (yoneda_embedding C sets) :=
   covariant_yoneda_fully_faithful (opposite_category C) (λ x y ↦ sets y x).
 
@@ -116,6 +118,7 @@ Prod Inductive UniversalElement {C : Category} (F : Functor C set_category) :=
   element : TruncatedType.carrier (QuiverMorphism.map0 F obj);
   witness : ∏ x : C, is_equiv (λ f : QuiverH.Hom C obj x ↦ QuiverMorphism.map1 F f element).
 
+(** @math [2.3.30] A universal element exhibits a representing object. *)
 Definition representation_of_universal_element {C : Category} (sets : has_hom_sets C)
   (F : Functor C set_category) (u : UniversalElement F) :
   NaturalIsomorphism set_category_has_hom_sets (covariant_hom C sets (UniversalElement.obj u)) F.

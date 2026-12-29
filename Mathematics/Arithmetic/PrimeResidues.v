@@ -28,6 +28,7 @@ Proof.
   exact ((λ c ↦ integer_unit_abs _ (v.1 c)),(λ p ↦ v.2 (unit_of_abs_one _ p))).
 Defined.
 
+(** @math [4.3.20] A residue is invertible exactly when its representative is coprime to the modulus. *)
 Definition residue_unit_coprime (m : ℕ) (nz : unequal m 0) (a : Integer) :
   Divisibility.unit (residue_ring m) (residue m a) ↔ coprime a (of_nat m).
 Proof.
@@ -59,6 +60,7 @@ Proof.
       ap (λ z ↦ z ⊗ v) c.2⁻¹%_eq)%_eq.
 Defined.
 
+(** @math [4.3.30] Modulo a prime, every nonzero class is a unit. *)
 Definition prime_residue_field (p : ℕ) (pr : natural_prime p) : FieldStructure (residue_ring p).
 Proof.
   pose (nz := NaturalArithmetic.greater_one_nonzero pr.1).

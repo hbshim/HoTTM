@@ -7,8 +7,10 @@ Definition divides (R : CommutativeRing) (a b : CommutativeRing.carrier R) :=
   ∑ c, b = CommutativeRing.mul R a c.
 Definition unit (R : CommutativeRing) (a : CommutativeRing.carrier R) :=
   divides R a (CommutativeRing.one R).
+(** @math [3.3.10] Differ by a specified unit factor. *)
 Definition associated (R : CommutativeRing) (a b : CommutativeRing.carrier R) :=
   ∑ u, unit R u × (a = CommutativeRing.mul R u b).
+(** @math [3.3.20] A nonzero nonunit whose factorizations have a unit factor. *)
 Definition irreducible (R : CommutativeRing) (p : CommutativeRing.carrier R) :=
   ((p = CommutativeRing.zero R) → Zero) × ((unit R p → Zero) ×
   (∏ a b, p = CommutativeRing.mul R a b → Sum (unit R a) (unit R b))).
@@ -30,6 +32,7 @@ Prod Inductive IntegralDomainStructure (R : CommutativeRing) :=
   cancel : ∏ a, ((a = CommutativeRing.zero R) → Zero) →
     ∏ x y, CommutativeRing.mul R a x = CommutativeRing.mul R a y → x=y.
 
+(** @math [3.3.30] A common divisor expressed as a linear combination. *)
 Prod Inductive BezoutGCD (R : CommutativeRing) (a b : CommutativeRing.carrier R) :=
   gcd : CommutativeRing.carrier R;
   divides_left : divides R gcd a;

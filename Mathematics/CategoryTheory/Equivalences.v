@@ -43,6 +43,7 @@ Section FullyFaithful.
       Category.right_unit D _)%_eq.
   Defined.
 
+  (** @math [2.2.20] Full faithfulness and essential surjectivity suffice with univalent source and hom-sets in the target. *)
   Definition equivalence_of_essential_surjectivity (sets : has_hom_sets D) (u : categorically_univalent C)
     (onto : essentially_surjective F) : CategoryEquivalence C D :=
     @CategoryEquivalence.literal C D

@@ -75,6 +75,7 @@ Proof.
     CommutativeRing.mul_assoc R y x _)%_eq.
 Defined.
 
+(** @math [3.3.40] A unit times a product of irreducibles. *)
 Prod Inductive Factorization (R : CommutativeRing) (x : CommutativeRing.carrier R) :=
   coefficient : CommutativeRing.carrier R;
   invertible : Divisibility.unit R coefficient;
@@ -82,6 +83,7 @@ Prod Inductive Factorization (R : CommutativeRing) (x : CommutativeRing.carrier 
   irreducibles : all_factors (irreducible R) factors;
   evaluates : x = CommutativeRing.mul R coefficient (product R factors).
 
+(** @math [3.3.50] Match the factors up to associates and order. *)
 Prod Inductive UniqueFactorizationDomainStructure (R : CommutativeRing) :=
   domain : IntegralDomainStructure R;
   existence : ∏ x, ((x=CommutativeRing.zero R) → Zero) → PropTrunc (Factorization R x);

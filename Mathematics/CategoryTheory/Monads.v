@@ -32,6 +32,7 @@ Section MonadOfAnAdjunction.
       Functor.preserves_composition G _ _)%_eq.
   Defined.
 
+  (** @math [2.5.50] Compose the right adjoint after the left. *)
   Definition monad_of_adjunction : Monad C.
   Proof.
     refine 'Monad.literal
@@ -172,6 +173,7 @@ Section Algebras.
     - intros a b c d h g f. apply algebra_morphism_eq. exact (Category.assoc C h.1 g.1 f.1).
   Defined.
 
+  (** @math [2.5.60] The free algebra represents maps from its generators. *)
   Theorem free_algebra_universal (x : C) (a : MonadAlgebra M) :
     algebra_morphisms (free_algebra x) a ≃ QuiverH.Hom C x (MonadAlgebra.carrier a).
   Proof.

@@ -53,6 +53,7 @@ Module SignedLaws.
     end.
 End SignedLaws.
 
+(** @math [5.2.10] Integer numerator, positive denominator. *)
 Prod Inductive Fraction :=
   numerator : ℤ;
   denominator : ℤ;
@@ -72,6 +73,7 @@ Module Fractions.
     positive := IntegerOrder.product _ _ (Fraction.positive a) (Fraction.positive b) |}.
   Definition neg (a : Fraction) := Fraction.literal {|
     numerator := -n a; denominator := d a; positive := Fraction.positive a |}.
+  (** @math [5.2.20] Cross multiplication forgets the presentation. *)
   Definition same (a b : Fraction) := n a * d b = n b * d a.
   Definition same_prop (a b : Fraction) : HProp :=
     HProp.literal {| carrier := same a b; witness := Comparison.carrier_set _ _ |}.

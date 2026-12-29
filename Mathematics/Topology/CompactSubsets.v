@@ -46,6 +46,7 @@ Proof.
   exact ((u,t x (ptr (refl _))),(v,λ y (w : (U ∩ V) y) ↦ d y (w.2,w.1))).
 Defined.
 
+(** @math [7.4.20] A compact subset of a Hausdorff space is closed. *)
 Definition compact_closed {X} {T : Topology X} (h : hausdorff T) {A : Subset X}
   (k : compact T A) : closed T A.
 Proof.
@@ -65,6 +66,7 @@ Definition compact_closed_map {X Y} {T : Topology X} {S : Topology Y} (k : compa
   (h : hausdorff S) {f : X → Y} (c : continuous T S f) : closed_map T S f :=
   λ V v ↦ compact_closed h (compact_image c (closed_compact k v)).
 
+(** @math [7.4.70] A continuous equivalence from compact to Hausdorff has continuous inverse. *)
 Definition compact_homeomorphism {X Y} {T : Topology X} {S : Topology Y} (k : compact_space T)
   (h : hausdorff S) (e : X ≃ Y) (c : continuous T S e) : Homeomorphism T S :=
   Homeomorphism.literal {| homeo_equiv := e; homeo_continuous := c;

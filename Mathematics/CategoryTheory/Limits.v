@@ -49,12 +49,14 @@ Section Cones.
     - intro f. apply prop_is_set. exact (prop_valued_pi_is_prop (λ j ↦ sets _ _ _ _)).
   Defined.
 
+  (** @math [2.4.10] A limit cone is terminal among cones on the diagram. *)
   Definition is_limit (l : cones) := is_terminal cone_category l.
   Definition limits := TerminalObject cone_category.
 
   Definition limit_factorization {l : cones} (h : is_limit l) (a : cones) :
     is_contractible (∑ f : QuiverH.Hom C a.1 l.1, ∏ j : J, leg l j ∘ f = leg a j) := h a.
 
+  (** @math [2.4.20] Apply `terminal_isomorphism` to limiting cones. *)
   Definition limit_isomorphism {a b : cones} (s : is_limit a) (t : is_limit b) :
     Isomorphism cone_category a b := terminal_isomorphism s t.
 
@@ -118,6 +120,7 @@ Section Preservation.
       (Equiv.counit (T a.1 _) (leg a k))⁻¹ · (ap (T a.1 _) (Category.right_unit D _))⁻¹)%_eq.
   Defined.
 
+  (** @math [2.5.30] Transpose the cone, factor, transpose back. *)
   Theorem right_adjoint_preserves_limits (sc : has_hom_sets C) (sd : has_hom_sets D)
     (l : cones F) (lim : is_limit F sd l) : is_limit (Functoriality.compose G F) sc (map_cone G l).
   Proof.
@@ -171,6 +174,7 @@ Section LimitsOfSets.
     intros j k f. exact (funext_equiv _ _ (λ s : TruncatedType.carrier compatible_tuples ↦ s.2 j k f)).
   Defined.
 
+  (** @math [2.4.30] Compatible tuples with coordinate projections. *)
   Theorem set_limit : is_limit F set_category_has_hom_sets projection_cone.
   Proof.
     intros [X c].

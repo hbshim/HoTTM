@@ -8,6 +8,7 @@ Definition is_quotient_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y)
 Definition quotient_space {X Y} (T : Topology X) (f : X → Y) (onto : surjective f) :
   is_quotient_map T (final_topology T f) f := (onto,λ V ↦ (id _,id _)).
 
+(** @math [7.2.30] Test a map out of a quotient before passage to the quotient. *)
 Definition quotient_universal {X Y Z} {T : Topology X} {S : Topology Y} {R : Topology Z}
   {f : X → Y} (q : is_quotient_map T S f) (g : Y → Z) :
   continuous S R g ↔ continuous T R (g ∘ f) :=

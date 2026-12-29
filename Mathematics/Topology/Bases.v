@@ -48,6 +48,7 @@ Section Generate.
   Context (cover : ∏ x, exists_merely (λ i ↦ B i x))
     (refine_meet : ∏ i j x, B i x → B j x → basic_neighborhood B x (B i ∩ B j)).
 
+  (** @math [7.1.10] Declare unions of basic opens to be open under the basis laws. *)
   Definition basis_topology : Topology X.
   Proof.
     refine 'Topology.literal {| is_open := basic_open B; open_full := _; open_meet := _; open_local := _ |}.

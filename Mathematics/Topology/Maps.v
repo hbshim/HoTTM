@@ -9,6 +9,7 @@ Definition continuous {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
 Definition continuous_at {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) (x : X) :=
   ∏ V, neighborhood S (f x) V → neighborhood T x (preimage f V).
 
+(** @math [7.2.10] Continuity can be checked pointwise. *)
 Definition continuity_at_points {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :
   continuous T S f ↔ (∏ x, continuous_at T S f x).
 Proof.
@@ -92,6 +93,7 @@ Definition closed_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
   ∏ V, closed T V → closed S (direct_image f V).
 
 Local Unset Polymorphic Inductive Cumulativity.
+(** @math [7.2.60] An equivalence of carriers continuous in both directions. *)
 Prod Inductive Homeomorphism {X Y : Type} (T : Topology X) (S : Topology Y) :=
   homeo_equiv : X ≃ Y;
   homeo_continuous : continuous T S (Equiv.map homeo_equiv);

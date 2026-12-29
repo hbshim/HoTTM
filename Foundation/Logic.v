@@ -189,6 +189,7 @@ Proof.
 Defined.
 
 Definition LEM := ∏ (P:HProp), decidability_prop P.
+(** @math [1.2.30] Decide a proposition classically. *)
 Axiom lem@{p d s z hd n hn hz} : LEM@{p d s z hd n hn hz}.
 
 Definition has_decidable_equality (A:Type) (p:∏ (x y:A), is_prop (x=y)) :=

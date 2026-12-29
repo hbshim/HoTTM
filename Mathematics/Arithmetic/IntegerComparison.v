@@ -28,6 +28,7 @@ Module Comparison.
   Definition encode_decode (s : SignedMagnitude) : encode (decode s) = s.
   Proof. destruct s as [[|n]|n]. all: exact (refl _). Defined.
 
+  (** @math [5.1.20] Read a signed integer as a formal difference. *)
   Definition value (x : ℤ) := signed_value (encode x).
   Definition normalize (z : FormalDifferences.Integer) := decode (integer_normal_form z).1.
 
@@ -38,6 +39,7 @@ Module Comparison.
     (ap signed_value (encode_decode (integer_normal_form z).1) ·
       (integer_normal_form z).2)%_eq.
 
+  (** @math [5.1.30] Normalization gives the inverse map. *)
   Definition equivalence : ℤ ≃ FormalDifferences.Integer.
   Proof.
     equiv_from_qinv.
@@ -116,6 +118,7 @@ Module Comparison.
     value (Integer.of_nat (RocqNumberBridge.tail_mul m n)) = of_nat m ⊗ of_nat n :=
     (value_of_nat _ · ap of_nat (tail_mul m n) · of_nat_mul m n)%_eq.
 
+  (** @math [5.1.40] Normalization and multiplication agree across the two presentations. *)
   Definition value_mul (x y : ℤ) : value (x * y) = value x ⊗ value y.
   Proof.
     destruct x as [|a].

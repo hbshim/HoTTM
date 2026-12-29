@@ -10,6 +10,7 @@ Definition cauchy_net {X J} (D : Uniformity X) (L : Direction J) (p : J → X) :
   cauchy D (tail_filter L p).
 Definition complete {X} (D : Uniformity X) :=
   ∏ F, cauchy D F → exists_merely (λ x ↦ filter_limit (uniform_topology D) F x).
+(** @math [7.5.60] At each entourage scale finitely many balls cover the space. *)
 Definition totally_bounded {X} (D : Uniformity X) :=
   ∏ E, entourage D E → finite_subcover full (ball E).
 
@@ -46,12 +47,14 @@ Proof.
   exact (Filter.upward F (V := ball E x) (λ z u ↦ r x y z b (t y z w u)) a).
 Defined.
 
+(** @math [7.5.30] Compactness gives every Cauchy filter a limit. *)
 Definition compact_complete {X} {D : Uniformity X} (k : compact_space (uniform_topology D)) : complete D.
 Proof.
   intros F c. refine '(PropTrunc_rec prop_trunc_is_prop _ (compact_filter k F)). intros [x h].
   apply ptr. exact (@Sig.pair _ _ x (cauchy_cluster_limit c h)).
 Defined.
 
+(** @math [7.5.70] Compactness gives finite ball covers at every scale. *)
 Definition compact_totally_bounded {X} {D : Uniformity X} (k : compact_space (uniform_topology D)) :
   totally_bounded D.
 Proof.
@@ -79,6 +82,7 @@ Proof.
       * exact b.
 Defined.
 
+(** @math [7.5.80] On a totally bounded space every ultrafilter is Cauchy. *)
 Definition totally_bounded_cauchy {X} {D : Uniformity X} (b : totally_bounded D)
   {F : Filter X} (u : ultrafilter F) : cauchy D F.
 Proof.
@@ -90,6 +94,7 @@ Proof.
   exact (r _ x _ (t _ _ p) q).
 Defined.
 
+(** @math [7.5.90] Completeness and total boundedness give compactness assuming ultrafilter refinements. *)
 Definition complete_totally_bounded_compact {X} {D : Uniformity X} (c : complete D)
   (b : totally_bounded D) (z : ∏ F : Filter X, exists_merely (λ G ↦ finer F G × ultrafilter G)) :
   compact_space (uniform_topology D) :=
@@ -130,6 +135,7 @@ Proof.
     apply ptr. refine '(@Sig.pair _ _ U _). exact (u,λ x y p q ↦ s _ (t x y p q)).
 Defined.
 
+(** @math [7.5.100] A product of complete separated uniform spaces with set carriers is complete. *)
 Definition complete_product {J} {Y : J → Type} (D : ∏ j, Uniformity (Y j)) (c : ∏ j, complete (D j))
   (s : ∏ j, is_set (Y j)) (sep : ∏ j, uniform_separated (D j)) :
   complete (product_uniformity D).

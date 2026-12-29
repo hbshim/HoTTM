@@ -95,6 +95,7 @@ Proof.
   - exact (filter_unique s h F).
 Defined.
 
+(** @math [7.3.40] A Hausdorff space separates distinct candidates for a limit. *)
 Definition net_unique {X} (s : is_set X) {T : Topology X} (h : hausdorff T)
   {J} (D : Direction J) (p : J → X) (x y : X) :
   net_limit T D p x → net_limit T D p y → x = y := filter_unique s h (tail_filter D p) x y.
@@ -135,6 +136,7 @@ Defined.
 
 Definition dense {X} (T : Topology X) (A : Subset X) := ∏ x, closure T A x.
 
+(** @math [7.3.50] Continuous maps into a Hausdorff space agree everywhere if they agree on a dense subset. *)
 Definition dense_agreement {X Y} (s : is_set Y) {T : Topology X} {S : Topology Y}
   (h : hausdorff S) {f g : X → Y} (c : continuous T S f) (d : continuous T S g)
   {A : Subset X} (a : dense T A) (agree : ∏ x, A x → f x = g x) : f = g :=

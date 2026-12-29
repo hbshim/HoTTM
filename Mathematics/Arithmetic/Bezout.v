@@ -43,6 +43,7 @@ Module SignedBezout.
         * refine '(mul_graph _ _ (refl _) _ _ _). exact (value_normalize t).
   Defined.
 
+  (** @math [4.1.40] A gcd with coefficients $u,v$ for $ua+vb$. *)
   Definition bezout (a b : ℤ) : BezoutGCD ring a b :=
     pullback a b (integer_bezout (value a) (value b)).
 

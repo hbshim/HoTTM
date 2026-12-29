@@ -22,6 +22,7 @@ Module Polynomial.
   Bind Scope polynomial_scope with Polynomial.
 
   (** [cons a p] is a + X p. Only zero at the high end disappears. *)
+  (** @math [3.4.10] Write $a+Xp$. Constant term first. *)
   Definition cons (a : ℤ) (p : ℤ[X]) : ℤ[X].
   Proof.
     destruct p as [|t].
@@ -191,6 +192,7 @@ Module Polynomial.
       exact (ap (λ c ↦ cons c r) e · ap (cons (head q)) u · cons_head_tail q)%_eq.
   Defined.
 
+  (** @math [3.4.20] Compare the coefficients, including the implicit trailing zeros. *)
   Definition eq_iff_coeff (p q : ℤ[X]) :
     (p = q) ↔ (∏ n, coeff p n = coeff q n) :=
     ((λ e n ↦ ap (λ r ↦ coeff r n) e), ext p q).
@@ -211,6 +213,7 @@ Module Polynomial.
     - exact (refl _).
   Defined.
 
+  (** @math [3.4.30] Horner’s step, $a+x p(x)$. *)
   Definition eval_cons (a : ℤ) (p : ℤ[X]) (x : ℤ) :
     eval (cons a p) x = (a + x * eval p x)%Z :=
     fold_cons 0%Z (λ b y ↦ (b + x * y)%Z) (Integer.mul_zero x) a p.
@@ -293,6 +296,7 @@ Module Polynomial.
     rewrite (scale_zero_left q). exact (refl _).
   Defined.
 
+  (** @math [3.4.40] Split one factor at its constant term to compute a product. *)
   Definition mul_head_tail (p q : ℤ[X]) :
     p * q = scale (head p) q + cons 0 (tail p * q) :=
     (ap (λ r ↦ r * q) (cons_head_tail p)⁻¹%_eq · mul_cons (head p) (tail p) q)%_eq.
@@ -307,6 +311,7 @@ Module Polynomial.
     rewrite (head_cons 0 (tail p * q)). exact (Integer.add_zero _).
   Defined.
 
+  (** @math [3.4.50] Split the next coefficient into the constant-term contribution and the tail. *)
   Theorem coeff_mul_succ (p q : ℤ[X]) (n : ℕ) :
     coeff (p * q) (Nat.succ n) =
     (coeff p 0 * coeff q (Nat.succ n) + coeff (tail p * q)%poly n)%Z.

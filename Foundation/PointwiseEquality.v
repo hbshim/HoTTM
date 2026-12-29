@@ -498,6 +498,7 @@ Proof.
   exact ((ap_inv f (η x))⁻¹ · Hcorrected⁻¹)%_eq.
 Defined.
 
+(** @math [1.1.50] A path between functions gives pointwise paths. *)
 Definition happly {A:Type} {B:A→Type} {f g:(∏ (x:A), B x)} : (f=g) → (f∼g).
   intro p; elim p. intro section.
   intro x. refl (section x).

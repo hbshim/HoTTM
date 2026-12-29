@@ -5,12 +5,14 @@ Local Open Scope subset_scope.
 
 (** The interior is the union of the small open subsets of A. Only the
     witnesses for openness have a fixed membership universe. *)
+(** @math [7.1.20] All open parts of a set together. The predicate can live one universe higher. *)
 Definition interior {X} (T : Topology X) (A : Subset X) : Subset X :=
   λ x ↦ neighborhood T x A.
 
 Definition interior_below {X} (T : Topology X) (A : Subset X) :
   interior T A ⊆ A := λ _ ↦ neighborhood_point.
 
+(** @math [7.1.30] Every open part lies inside the interior. *)
 Definition interior_greatest {X} (T : Topology X) {U A : Subset X}
   (u : is_open T U) (s : U ⊆ A) : U ⊆ interior T A :=
   λ _ a ↦ local_intro u a s.
@@ -22,6 +24,7 @@ Definition interior_monotone {X} (T : Topology X) {A B : Subset X}
 Definition interior_fixed {X} (T : Topology X) (U : Subset X) :
   is_open T U ↔ (U ⊆ interior T U) := open_iff_neighborhood T U.
 
+(** @math [7.1.40] Taking the interior again adds nothing. *)
 Definition interior_idempotent {X} (T : Topology X) (A : Subset X) :
   interior T (interior T A) = interior T A.
 Proof.
@@ -201,6 +204,7 @@ Definition negative_closure_empty {X} {T : Topology X} (I : InteriorOn T) : nega
   subset_ext (negative_closure I empty) empty (λ x c ↦ c (small_interior_greatest I (closed_empty T) (subset_refl _) x (id _)))
     (negative_closure_above I empty).
 
+(** @math [7.1.50] Intersect all closed supersets. *)
 Definition closure {X} (T : Topology X) (A : Subset X) : Subset X := in_closure T A.
 
 Definition closure_above {X} (T : Topology X) (A : Subset X) :

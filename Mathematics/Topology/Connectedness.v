@@ -16,6 +16,7 @@ Definition connected_singleton {X} (s : is_set X) (T : Topology X) (x : X) :
   λ U V _ _ _ d y z e p a b ↦ d x (refl x,
     (transport (λ t ↦ HProp.carrier (U t)) e a,transport (λ t ↦ HProp.carrier (V t)) p b)).
 
+(** @math [7.4.50] A continuous map preserves connectedness. *)
 Definition connected_image {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
   (c : continuous T S f) {A : Subset X} (a : connected T A) : connected S (direct_image f A).
 Proof.
@@ -57,6 +58,7 @@ Proof.
   exact (c U V u v (λ z w ↦ h z (s z w)) (λ z w ↦ d z (s z w.1,w.2)) i j f g p q).
 Defined.
 
+(** @math [7.4.60] Passing to the closure preserves connectedness. *)
 Definition connected_closure {X} {T : Topology X} {A : Subset X} (c : connected T A) :
   connected T (closure T A) := connected_between c (closure_above T _) (subset_refl _).
 

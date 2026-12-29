@@ -34,6 +34,7 @@ Section InverseLimits.
     intros j k f. apply continuous_map_eq. exact (cone_commutes L f).
   Defined.
 
+  (** @math [7.2.40] Compatible continuous coordinates give a map to the inverse limit. *)
   Definition inverse_limit_universal :
     is_limit F topological_spaces_have_hom_sets inverse_limit_cone.
   Proof.
@@ -53,6 +54,7 @@ Section InverseLimits.
       exact (ap Sig.pr1 (c.2 (underlying g,λ j ↦ ap underlying (h j)))).
   Defined.
 
+  (** @math [7.2.50] The forgetful functor to sets preserves limits of spaces. *)
   Definition forget_limit (l : cones F) (h : is_limit F topological_spaces_have_hom_sets l) :
     is_limit G set_category_has_hom_sets (map_cone underlying_set_functor l) :=
     @right_adjoint_preserves_limits J set_category Top discrete_space_functor underlying_set_functor
@@ -61,6 +63,7 @@ End InverseLimits.
 
 Definition hausdorff_spaces := induce_category Top HausdorffSpace.space.
 
+(** @math [7.3.60] Dense image implies epimorphism among Hausdorff spaces. *)
 Definition dense_epimorphism {X Y : hausdorff_spaces}
   (f : continuous_maps (HausdorffSpace.space X) (HausdorffSpace.space Y))
   (d : dense_range (HausdorffSpace.topology Y) (underlying f)) :
@@ -75,9 +78,11 @@ Definition compact_hausdorff_inclusion := induce_functor Top forget_compact.
 
 Section Extensions.
   Context {X : TopologicalSpace} {K : CompactHausdorffSpace} (i : continuous_maps X (forget_compact K)).
+  (** @math [7.4.130] A universal arrow to the inclusion of compact Hausdorff spaces. No existence assertion. *)
   Definition universal_compactification :=
     @is_universal_arrow Top _ compact_hausdorff_inclusion X K i.
 
+  (** @math [7.4.140] A map into a compact Hausdorff space extends uniquely across the universal arrow. *)
   Definition unique_extension (u : universal_compactification) (Y : CompactHausdorffSpace)
     (f : continuous_maps X (forget_compact Y)) :
     is_contractible (∑ g : continuous_maps (forget_compact K) (forget_compact Y), Category.compose Top g i = f) :=
@@ -85,6 +90,7 @@ Section Extensions.
 
   (** A merely existing extension already gives a universal arrow.
       Density makes the fiber a proposition, so no choice principle enters. *)
+  (** @math [7.4.150] For a dense map into a compact Hausdorff space, mere extension into every such target suffices for universality. *)
   Definition universal_of_extensions (d : dense_range (topology (forget_compact K)) (underlying i))
     (ext : ∏ (Y : CompactHausdorffSpace) (f : continuous_maps X (forget_compact Y)),
       exists_merely (λ g : continuous_maps (forget_compact K) (forget_compact Y) ↦ underlying g ∘ underlying i ∼ underlying f)) :

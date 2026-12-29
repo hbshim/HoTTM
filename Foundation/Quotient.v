@@ -64,6 +64,7 @@ Proof.
   exact (left a b r).
 Defined.
 
+(** @math [1.2.40] Maps out of a set quotient into a set. Respect the generating relation. *)
 Definition maps_equiv {A B : Type} {R : EndoRelation A} (h : is_set B) :
   (SetQuotient R → B) ≃ (∑ f : A → B, ∏ a b, R a b → f a = f b).
 Proof.

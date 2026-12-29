@@ -66,6 +66,7 @@ Section UniformTopology.
   Defined.
   Local Definition all_pairs (x : X) : PropTrunc entourages := ptr (full,Uniformity.whole D).
 
+  (** @math [7.5.10] Take sections of entourages as neighborhoods. *)
   Definition uniform_topology := topology_of_local_base balls all_pairs center cap.
 
   Definition ball_base (x : X) : is_neighborhood_base uniform_topology x (balls x) :=
@@ -141,6 +142,7 @@ Defined.
 
 (** Compactness makes a local entourage bound uniform. The index of a
     cover records both the open neighborhood and its working entourage. *)
+(** @math [7.5.20] Compactness upgrades continuity to uniform continuity. *)
 Definition compact_uniform_continuity {X Y} {D : Uniformity X} {E : Uniformity Y}
   (k : compact_space (uniform_topology D)) {f : X → Y}
   (c : continuous (uniform_topology D) (uniform_topology E) f) :

@@ -42,6 +42,7 @@ Section Laws.
       HProp.literal {| carrier := a x = a y; witness := CommutativeRing.carrier_set C _ _ |}
       HProp.literal {| carrier := b x = b y; witness := CommutativeRing.carrier_set C _ _ |})).
   Defined.
+  (** @math [5.4.10] Embed a complex number in the first coordinate of a complex pair. *)
   Definition of_complex (z : C) := mk z O.
   Definition scalar (x : R) := of_complex (inc x).
   Definition zero := of_complex O.
@@ -111,8 +112,10 @@ Section Laws.
   Proof. components. ring_identity C. ring_identity C. Defined.
   Definition embedding_mul (x y : C) : of_complex (times x y) = mul (of_complex x) (of_complex y).
   Proof. components. expand_bar. ring_identity C. ring_identity C. Defined.
+  (** @math [5.4.20] $ij=k$. *)
   Definition ij : mul i j = k.
   Proof. components. expand_bar. ring_identity C. expand_bar. ring_identity C. Defined.
+  (** @math [5.4.30] $ji=-k$. Order matters. *)
   Definition ji : mul j i = neg k.
   Proof. components. expand_bar. ring_identity C. expand_bar. ring_identity C. Defined.
   Definition i_squared : mul i i = neg one :=
@@ -121,6 +124,7 @@ Section Laws.
   Proof. components. expand_bar. ring_identity C. ring_identity C. Defined.
   Definition conjugate_add (x y : H) : conjugate (add x y) = add (conjugate x) (conjugate y).
   Proof. components. expand_bar. ring_identity C. ring_identity C. Defined.
+  (** @math [5.4.40] $\overline{pq}=\bar q\bar p$. *)
   Definition conjugate_mul (x y : H) : conjugate (mul x y) = mul (conjugate y) (conjugate x).
   Proof. components. expand_bar. ring_identity C. expand_bar. ring_identity C. Defined.
   Definition central (x : R) (y : H) : mul (scalar x) y = mul y (scalar x).
@@ -139,6 +143,7 @@ Section Laws.
     - refine '(_ · CommutativeRing.add_neg C (times (b x) (a x)))%_eq.
       expand_bar. ring_identity C.
   Defined.
+  (** @math [5.4.50] $\bar q q$ is scalar, the squared norm. *)
   Definition product_norm (x : H) : mul (conjugate x) x = scalar (norm_squared x).
   Proof.
     unfold scalar. components.
@@ -186,9 +191,11 @@ Section Laws.
     FieldStructure.invert_nonzero K (norm_squared x) (λ e ↦ h (definite x e)).
   Definition inverse (x : H) (h : unequal x zero) :=
     mul (conjugate x) (scalar (reciprocal x h).1).
+  (** @math [5.4.70] $qq^{-1}=1$ for $q\ne 0$. *)
   Definition inverse_right (x : H) (h : unequal x zero) : mul x (inverse x h) = one :=
     ((mul_assoc _ _ _)⁻¹ · ap (λ t ↦ mul t (scalar (reciprocal x h).1)) (norm_product x) ·
       (scalar_mul _ _)⁻¹ · ap scalar (reciprocal x h).2⁻¹%_eq)%_eq.
+  (** @math [5.4.60] $q^{-1}q=1$ for $q\ne0$. *)
   Definition inverse_left (x : H) (h : unequal x zero) : mul (inverse x h) x = one.
   Proof.
     pose (u := reciprocal x h).

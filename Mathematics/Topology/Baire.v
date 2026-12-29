@@ -153,6 +153,7 @@ Defined.
 
 (** Local compactness supplies the initial compact member. Thereafter
     only closed neighborhoods have to be selected simultaneously. *)
+(** @math [7.5.50] Locally compact Hausdorff case, with the closed-stage selector. *)
 Definition locally_compact_baire {X} {T : Topology X} (l : locally_compact T) (h : hausdorff T)
   (choose : ∏ V : Subset X, exists_merely (λ q : closed_stage T full ↦ q.1 ⊆ V) →
     ∑ q : closed_stage T full, q.1 ⊆ V) : baire T.

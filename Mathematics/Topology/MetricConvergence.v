@@ -30,6 +30,7 @@ Section Continuity.
       exact (local_intro (metric_ball_open d x δ) (ball_center d x δ) (λ y b ↦ s (f y) (t y b))).
   Defined.
 
+  (** @math [8.2.10] The pointwise $\varepsilon,\delta$ condition is topological continuity. *)
   Definition metric_continuity : continuous T S f ↔ (∏ x, metric_continuous_at x) :=
     (λ c x ↦ (metric_continuity_at x).1 ((continuity_at_points T S f).1 c x),
      λ c ↦ (continuity_at_points T S f).2 (λ x ↦ (metric_continuity_at x).2 (c x))).
@@ -50,6 +51,7 @@ Section Continuity.
 
   (** A supplied modulus gives a radius without eliminating a truncation. *)
   Definition modulus_at (x : X) := ∑ m : Radius → Radius, ∏ ε, controls_at x ε (m ε).
+  (** @math [8.2.20] Choose an input radius for every output radius, uniformly in the point. *)
   Definition uniform_modulus := ∑ m : Radius → Radius, ∏ ε x, controls_at x ε (m ε).
 
   Definition continuous_with_modulus (m : ∏ x, modulus_at x) : continuous T S f.
@@ -72,6 +74,7 @@ Section Composition.
   Context {X Y Z : Type} {d : Pseudometric X} {e : Pseudometric Y} {h : Pseudometric Z}
     {f : X → Y} {g : Y → Z}.
 
+  (** @math [8.2.30] For a composite, feed the tolerance through the second modulus and then the first. *)
   Definition compose_moduli (a : uniform_modulus d e f) (b : uniform_modulus e h g) :
     uniform_modulus d h (g ∘ f).
   Proof.
@@ -123,9 +126,11 @@ Section Convergence.
         exact (Order.mixed P L (Pseudometric.triangle d x (p i) y) (w _ _ (ball_symmetry d b) v)).
   Defined.
 
+  (** @math [8.3.10] Every Cauchy sequence has a limit, expressed by mere existence. *)
   Definition metric_complete :=
     ∏ p : ℕ → X, metric_cauchy sequence_direction p → exists_merely (metric_limit sequence_direction p).
 
+  (** @math [8.3.30] Filter completeness implies sequential completeness via nets indexed by the naturals. *)
   Definition complete_metric_sequences (c : complete (metric_uniformity d)) : metric_complete.
   Proof.
     intros p a. pose (k := (metric_cauchy_iff sequence_direction p).2 a).
@@ -137,6 +142,7 @@ End Convergence.
 
 (** The converse for arbitrary nets uses the canonical net of a filter.
     There is no selection of a point from each member. *)
+(** @math [8.3.20] Uniform filter completeness is equivalent to convergence of all Cauchy nets. *)
 Definition metric_complete_nets {X} (d : Pseudometric X) :
   complete (metric_uniformity d) ↔
     (∏ J (I : Direction J) (p : J → X), metric_cauchy d I p → exists_merely (metric_limit d I p)).
@@ -158,6 +164,7 @@ Defined.
 
 (** A rate gives an actual index. A convergence proof only promises a
     sufficiently late index for each tolerance. *)
+(** @math [8.2.40] Keep a tail threshold for each requested accuracy. *)
 Definition metric_rate {X} (d : Pseudometric X) (p : ℕ → X) (x : X) :=
   ∑ N : Radius → ℕ, ∏ r n, nat_le (N r) n → distance d x (p n) < r.1.
 
@@ -194,6 +201,7 @@ Definition isometry_continuous {X Y} {d : Pseudometric X} {e : Pseudometric Y}
   {f : X → Y} (h : isometry d e f) : continuous (metric_topology d) (metric_topology e) f :=
   continuous_with_modulus d e f (specialize_modulus d e f (isometry_modulus h)).
 
+(** @math [8.2.50] A distance-preserving equivalence of pseudometric spaces is a homeomorphism. *)
 Definition isometry_homeomorphism {X Y} {d : Pseudometric X} {e : Pseudometric Y}
   (f : X ≃ Y) (h : isometry d e f) : Homeomorphism (metric_topology d) (metric_topology e).
 Proof.
@@ -204,6 +212,7 @@ Proof.
   rewrite (Equiv.counit f x). rewrite (Equiv.counit f y). exact (refl _).
 Defined.
 
+(** @math [8.2.60] An isometric equivalence identifies the bundled metric spaces. *)
 Definition isometry_space_eq (X Y : MetricSpace)
   (f : MetricSpace.carrier X ≃ MetricSpace.carrier Y)
   (h : isometry (MetricSpace.metric X) (MetricSpace.metric Y) f) :

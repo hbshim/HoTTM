@@ -40,6 +40,7 @@ Module BisectionValue.
   Qed.
   Definition positive_root : PositiveProduct.positive dedekind.
   Proof. apply ptr. exists 0%nat. exact positive. Defined.
+  (** @math [6.4.50] The real determined by the nested bisection intervals squares to $2$. *)
   Definition square : RealRing.mul dedekind dedekind = incl two :=
     (ap (λ t ↦ RealRing.mul t t) identifies · RealRoot.square _ (PositiveProduct.weak (incl two) two_positive))%_eq.
 End BisectionValue.

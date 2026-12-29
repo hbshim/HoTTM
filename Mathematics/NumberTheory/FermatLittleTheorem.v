@@ -6,6 +6,7 @@ Local Open Scope formal_difference_scope.
 
 Local Opaque integer_add integer_neg integer_mul absolute.
 
+(** @math [4.3.40] $a^{\varphi(m)}\equiv1\pmod m$ for $m>0$ and $(a,m)=1$. *)
 Theorem euler_theorem (m : ℕ) (nz : unequal m 0) (a : Integer) (h : coprime a (of_nat m)) :
   modular_congruence m (ring_power integer_ring a (totient m nz)) (of_nat 1).
 Proof.
@@ -24,11 +25,13 @@ Section Fermat.
   Definition prime_units_nonzero := field_units_nonzero (prime_residue_field p pr).
   Theorem totient_prime : totient p nz=nat_pred p.
   Proof. exact (ap nat_pred (field_cardinal_units (prime_residue_field p pr) (finite_residues p nz)))⁻¹%_eq. Defined.
+  (** @math [4.4.10] $p\nmid a$ gives $a^{p-1}\equiv1\pmod p$ for prime $p$. *)
   Theorem fermat_little_nondivisible (a : Integer) (h : divides integer_ring (of_nat p) a → Zero) :
     modular_congruence p (ring_power integer_ring a (nat_pred p)) (of_nat 1).
   Proof.
     rewrite <- totient_prime. exact (euler_theorem p nz a (prime_coprime p pr a h)).
   Defined.
+  (** @math [4.4.20] $a^p\equiv a\pmod p$ for every integer $a$, including multiples of $p$. *)
   Theorem fermat_little_theorem (a : Integer) : modular_congruence p (ring_power integer_ring a p) a.
   Proof.
     exact ((residue_effective p nz _ _).1
@@ -144,6 +147,7 @@ Proof.
       constr:(((sum_remainder 9 8 8 1 7 (refl _))⁻¹ · k)%_eq) constr:(1) constr:(0).
 Defined.
 
+(** @math [4.4.30] $a^3+b^3=c^3$ is impossible when $3\nmid abc$. *)
 Theorem fermat_cube_obstruction (a b c : Integer)
   (nonzero : unequal (residue 3 ((a ⊗ b) ⊗ c)) (residue_natural 3 0)) :
   unequal (((a ⊗ a) ⊗ a) ⊕ ((b ⊗ b) ⊗ b)) ((c ⊗ c) ⊗ c).

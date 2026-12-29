@@ -66,6 +66,7 @@ Proof.
   apply ptr. exact (@Sig.pair _ _ (f x) a).
 Defined.
 
+(** @math [7.3.10] Test continuity at a point with convergent filters. *)
 Definition filter_continuity {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) (x : X) :
   continuous_at T S f x ↔ (∏ F, filter_limit T F x → filter_limit S (map_filter f F) (f x)).
 Proof.
@@ -185,6 +186,7 @@ Definition filter_product_limit {J} {Y : J → Type} (S : ∏ j, Topology (Y j))
   filter_initial_limit S (λ j y ↦ y j) F x.
 
 (** The alternatives are disjoint since the filter is proper. *)
+(** @math [7.4.90] For every subset choose membership of it or its complement. *)
 Definition ultrafilter {X} (F : Filter X) := ∏ U, belongs F U + belongs F (complement U).
 
 Definition ultra_maximal {X} {F : Filter X} (ultra : ultrafilter F) (G : Filter X)
@@ -219,6 +221,7 @@ Defined.
 Definition map_ultra {X Y} (f : X → Y) {F : Filter X} (u : ultrafilter F) :
   ultrafilter (map_filter f F) := λ V ↦ u (preimage f V).
 
+(** @math [7.4.100] A cluster point of an ultrafilter is a limit. *)
 Definition ultra_cluster_limit {X} {T : Topology X} {F : Filter X} (u : ultrafilter F)
   {x} (c : filter_cluster T F x) : filter_limit T F x.
 Proof.

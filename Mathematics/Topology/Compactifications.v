@@ -9,6 +9,7 @@ Definition compactification {X Y} (T : Topology X) (S : Topology Y) (f : X → Y
 Definition dominates {X Y Z} (S : Topology Y) (R : Topology Z) (f : X → Y) (g : X → Z) :=
   exists_merely (λ q : Y → Z ↦ continuous S R q × (q ∘ f ∼ g)).
 
+(** @math [7.3.70] Continuous extensions from dense image into a Hausdorff set agree. *)
 Definition extension_unique {X Y Z} {S : Topology Y} {R : Topology Z} {f : X → Y}
   (s : is_set Z) (d : dense_range S f) (h : hausdorff R)
   {p q : Y → Z} (a : continuous S R p) (b : continuous S R q) (e : p ∘ f ∼ q ∘ f) : p = q.
@@ -122,6 +123,7 @@ Section Infinity.
     - exact (initial_to _ (n (refl _))).
   Defined.
 
+  (** @math [7.4.40] Add the point at infinity to a noncompact locally compact Hausdorff space. *)
   Definition one_point_compactification (h : hausdorff T) (l : locally_compact T) (n : compact_space T → 0) :
     compactification T one_point i :=
     (one_point_compact,(one_point_hausdorff h l,(one_point_embedding,one_point_dense n))).

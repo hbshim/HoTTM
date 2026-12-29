@@ -36,6 +36,7 @@ Section FiniteFields.
     pose (c := finite_under_equiv field_units_nonzero (finite_units R f)).
     exact (cardinal_punctured f _ c · ap Nat.succ (cardinal_eq_of_equiv c _ (equiv_inverse field_units_nonzero)))%_eq.
   Defined.
+  (** @math [3.2.50] In a field of $q$ elements, $x^q=x$. *)
   Theorem finite_field_power (x : R) : ring_power R x (cardinal f)=x.
   Proof.
     refine '(map_small_eq (ring_power R x) field_cardinal_units · _)%_eq.

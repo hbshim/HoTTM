@@ -33,6 +33,7 @@ Section Completion.
   Local Notation Y := (yoneda_embedding C sets).
   Local Notation presheaves := (presheaf_category C).
 
+  (** @math [2.3.40] Take the full image of Yoneda in presheaves. *)
   Definition rezk_completion : Category := full_subcategory presheaves (image_pred (QuiverMorphism.map0 Y)).
 
   Definition completion_inclusion : Functor C rezk_completion :=
@@ -45,6 +46,7 @@ Section Completion.
   Definition completion_has_hom_sets : has_hom_sets rezk_completion :=
     λ s t ↦ functor_category_has_hom_sets _ _ set_category_has_hom_sets s.1 t.1.
 
+  (** @math [2.3.50] The Rezk completion identifies isomorphic objects by equality. *)
   Theorem completion_univalent : categorically_univalent rezk_completion.
   Proof.
     apply full_subcategory_univalent.

@@ -27,6 +27,7 @@ Section BinaryProduct.
 
 End BinaryProduct.
 
+(** @math [7.2.20] Maps into a product are continuous exactly when both coordinates are. *)
 Definition binary_product_universal {X Y W} (T : Topology X) (S : Topology Y) (R : Topology W) (f : W → X × Y) :
   continuous R (binary_product T S) f ↔ (continuous R T (Sig.pr1 ∘ f) × continuous R S (Sig.pr2 ∘ f)).
 Proof.

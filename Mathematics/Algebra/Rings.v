@@ -19,6 +19,7 @@ Prod Inductive AbelianGroup :=
   commutative : ∏ x y, multiply x y = multiply y x.
 
 (** Only the carrier and its sethood proof are shared. *)
+(** @math [3.2.10] An additive abelian group and a multiplicative monoid on one carrier, linked by both distributive laws. *)
 Prod Inductive Ring :=
   additive (carrier; carrier_set; zero ::= identity; add ::= multiply; neg ::= inverse;
             add_assoc ::= associative; zero_add ::= identity_left; add_zero ::= identity_right;

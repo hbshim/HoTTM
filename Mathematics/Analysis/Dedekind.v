@@ -25,6 +25,7 @@ Module Dedekind.
     forall_hprop (λ x ↦ forall_hprop (λ y ↦ forall_hprop (λ _ : x < y ↦
       merely (Sum (L x) (upper_side L y))))).
 
+  (** @math [6.1.10] A rounded, inhabited, bounded lower set with locatedness. *)
   Prod Inductive Real :=
     lower : Subset Q;
     has_lower : inhabited lower;
@@ -36,6 +37,7 @@ Module Dedekind.
   Definition upper (x : Real) := upper_side (Real.lower x).
   Definition le (x y : Real) := Real.lower x ⊆ Real.lower y.
   Definition lt (x y : Real) := exists_merely (λ q ↦ upper x q × Real.lower y q).
+  (** @math [6.1.20] The lower set determines the real. *)
   Definition ext (x y : Real) (p : le x y) (q : le y x) : x = y.
   Proof.
     destruct x as [L a b c d e], y as [M f g h i j].
@@ -103,6 +105,7 @@ Module Dedekind.
     Context {I : Type} (x : I → Real).
     Definition union := indexed_union (λ i ↦ Real.lower (x i)).
     Definition upper_bound (b : Real) := ∏ i, le (x i) b.
+    (** @math [6.1.40] Union of lower sets for an inhabited bounded family, given locatedness of the union. *)
     Definition supremum (nonempty : PropTrunc I) (b : Real) (bound : upper_bound b)
       (loc : located union) : Real.
     Proof.
@@ -128,6 +131,7 @@ Module Dedekind.
       upper_bound s × (∏ z, upper_bound z → le s z) :=
       (union_intro (λ i ↦ Real.lower (x i)),
        λ z ↦ union_least (λ i ↦ Real.lower (x i)) (Real.lower z)).
+    (** @math [6.1.50] Excluded middle supplies locatedness for a cut. *)
     Definition classical_location : located union.
     Proof.
       intros p q h. apply ptr. destruct (lem (union p)) as [a|a].

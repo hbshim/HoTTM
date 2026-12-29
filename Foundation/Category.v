@@ -9,6 +9,7 @@ Delimit Scope category_scope with cat.
 (** Objects live in o and hom-types in h. The unit and associativity laws
     are specified equalities. Sethood of hom-types and further coherence
     can be required separately when a construction uses them. *)
+(** @math [2.1.10] Objects, arrows, identities and composition. *)
 Prod Inductive Category :=
       quiver ( Obj; Hom ) :> Quiver;
     identity : ∏ (x:Obj), (Hom x x);
@@ -47,6 +48,7 @@ Prod Inductive CategoryCoherence (C : Category) :=
 Local Notation map0 := QuiverMorphism.map0.
 Local Notation map1 := QuiverMorphism.map1.
 
+(** @math [2.1.20] Object and arrow maps preserving the two operations. *)
 Prod Inductive Functor (C D : Category) :=
   quiver_morphism ( map0; map1 ) :> QuiverMorphism C D;
   preserves_identity : ∏ (x : C),
@@ -249,6 +251,7 @@ Section Isomorphisms.
       exact (Isomorphism.right_inverse j).
   Defined.
 
+  (** @math [2.1.40] Equality of objects gives an isomorphism. *)
   Definition eq_to_iso {x y : C} (p : x = y) : Isomorphism C x y :=
     eq_dom_rect x (λ y _ ↦ Isomorphism C x y) (identity_isomorphism x) y p.
 End Isomorphisms.
@@ -289,6 +292,7 @@ Prod Inductive TerminalObject (C : Category) :=
   obj : C;
   witness : is_terminal C obj.
 
+(** @math [2.1.50] Two terminal objects are canonically isomorphic. *)
 Definition terminal_isomorphism {C : Category} {s t : C} (hs : is_terminal C s) (ht : is_terminal C t) :
   Isomorphism C s t :=
   Isomorphism.literal {| map := (ht s).1; inverse := (hs t).1;
@@ -301,6 +305,7 @@ Definition terminal_isomorphism {C : Category} {s t : C} (hs : is_terminal C s) 
     Bundling the canonical map with its evidence comes later. *)
 
 (** The comparison must be the canonical one. Object sethood is a separate condition. *)
+(** @math [2.2.10] Recover equality from isomorphism via the inverse of `eq_to_iso`. *)
 Definition categorically_univalent (C : Category) := ∏ x y : C, HalfAdjointEquivalence (@eq_to_iso C x y).
 
 (** Lifting each isomorphism to an equality, with its prescribed image,
@@ -557,6 +562,7 @@ End CubeImage.
 
 (** * Natural transformations *)
 
+(** @math [2.1.30] A component at each object. Every naturality square commutes. *)
 Prod Inductive NaturalTransformation {C D : Category} (F G : Functor C D) :=
   component : ∏ x : C, QuiverH.Hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x);
   naturality {x y : C} (f : QuiverH.Hom C x y) :

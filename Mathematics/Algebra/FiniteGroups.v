@@ -80,6 +80,7 @@ Proof.
 Defined.
 Definition finite_cosets {G : Group} (H : Subgroup G) (g : group_is_finite G) (h : is_finite (subgroup_carrier H)) :=
   finite_quotient (coset_relation H) (coset_laws H) (coset_decision H (subgroup_decidable H g h)) g.
+(** @math [3.1.50] For a finite group and finite subgroup, $|G|=[G:H]\,|H|$. *)
 Theorem lagrange {G : Group} (H : Subgroup G) (g : group_is_finite G) (h : is_finite (subgroup_carrier H)) :
   cardinal g = cardinal (finite_cosets H g h) * cardinal h.
 Proof.

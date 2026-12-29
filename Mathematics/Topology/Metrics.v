@@ -77,6 +77,7 @@ Defined.
     triangle does not require expanding the construction of the reals. *)
 Local Opaque Order.lt RealRing.mul CutAddition.neg CutAddition.add.
 Local Unset Polymorphic Inductive Cumulativity.
+(** @math [8.1.10] Distinct points can have distance zero. *)
 Prod Inductive Pseudometric (X : Type) :=
   distance : X → X → R;
   nonnegative : ∏ x y, O ≤ distance x y;
@@ -91,6 +92,7 @@ Arguments Pseudometric.symmetric {X} _ _ _.
 Arguments Pseudometric.triangle {X} _ _ _ _.
 Notation distance := Pseudometric.distance (only parsing).
 
+(** @math [8.1.20] A pseudometric in which zero distance implies equality. *)
 Prod Inductive Metric (X : Type) :=
   pseudometric ( distance; nonnegative; diagonal; symmetric; triangle ) :> Pseudometric X;
   separated : ∏ x y, distance x y = O → x = y.
@@ -148,6 +150,7 @@ Section MetricTopology.
   Definition metric_open (U : Subset X) :
     is_open metric_topology U ↔ (∏ x, U x → contains_ball x U) := (id _,id _).
 
+  (** @math [8.1.30] Leave enough radius for a ball around each interior point. *)
   Definition metric_ball_open (x : X) (r : Radius) : is_open metric_topology (metric_ball d x r).
   Proof.
     intros y p. apply ptr. exact (@Sig.pair _ _ (remaining_radius p) (ball_inside d p)).
@@ -206,6 +209,7 @@ Section MetricUniformity.
   Definition metric_entourage (r : Radius) : entourage metric_uniformity (metric_relation d r).
   Proof. apply ptr. exact (@Sig.pair _ _ r (subset_refl _)). Defined.
 
+  (** @math [8.1.40] Entourages of small distance give the same topology as balls. *)
   Definition metric_uniform_topology : metric_topology d = uniform_topology metric_uniformity.
   Proof.
     apply topology_ext.

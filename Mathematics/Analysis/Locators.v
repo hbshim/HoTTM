@@ -12,6 +12,7 @@ Import RationalScale.
 Local Open Scope enclosure_scope.
 Local Opaque RationalScale.line.
 
+(** @math [6.3.10] For $p<q$, choose $p<x$ or $x<q$. Both can hold. *)
 Definition Locator (x : Dedekind.Real.Real) :=
   ∏ q r : Q, q < r → Sum (Dedekind.lt (Dedekind.rational q) x)
                           (Dedekind.lt x (Dedekind.rational r)).
@@ -48,6 +49,7 @@ Module Locators.
     - exact (Sum.inl (from_lower (rational a) q p)).
     - exact (Sum.inr (from_upper (rational a) r (upper_intro (L := Real.lower (rational a)) h p))).
   Defined.
+  (** @math [6.3.30] Excluded middle chooses branches for an arbitrary cut. *)
   Definition classical (x : Real) : Locator x.
   Proof.
     intros q r h. destruct (lem (Dedekind.lt (rational q) x)) as [p|p].

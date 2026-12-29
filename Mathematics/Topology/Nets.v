@@ -175,6 +175,7 @@ Section Based.
   Defined.
 End Based.
 
+(** @math [7.3.20] Continuity at a point amounts to preserving convergence of nets to it. *)
 Definition net_continuity {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) (x : X) :
   continuous_at T S f x ↔ (∏ J (D : Direction J) p, net_limit T D p x → net_limit S D (f ∘ p) (f x)).
 Proof.

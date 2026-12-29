@@ -14,6 +14,7 @@ Definition universal_factorization {C D : Category} (G : Functor D C) {x : C} {r
   is_contractible (∑ f : QuiverH.Hom D r d, Category.compose C (QuiverMorphism.map1 G f) u = v) :=
   contractible_fiber (equiv_sigma_isequiv _ _ (_, h d)) v.
 
+(** @math [2.5.10] Transpose across a natural equivalence of hom-sets. *)
 Prod Inductive Adjunction {C D : Category} (F : Functor C D) (G : Functor D C) :=
   transpose : ∏ (x : C) (y : D), QuiverH.Hom D (QuiverMorphism.map0 F x) y ≃ QuiverH.Hom C x (QuiverMorphism.map0 G y);
   natural_in_source {w x : C} {y : D} (f : QuiverH.Hom C w x) (g : QuiverH.Hom D (QuiverMorphism.map0 F x) y) :
@@ -79,6 +80,7 @@ Section UnitAndCounit.
     exact ((transpose_by_unit (adjunction_counit_component y))⁻¹ · Equiv.counit (T _ y) _)%_eq.
   Defined.
 
+  (** @math [2.5.20] The unit component gives a universal arrow. *)
   Theorem unit_is_universal (x : C) : is_universal_arrow G (adjunction_unit_component x).
   Proof.
     intro y. apply (quasi_inverse_to_half_adjoint _).

@@ -6,6 +6,7 @@ From HoTTM.Mathematics Require Import IdentityFamilies.
 
 (** ** The interval *)
 
+(** @math [1.3.10] The segment contracts the interval. *)
 Definition interval_contraction : is_contractible Interval :=
   (i0, Interval_rect (λ z ↦ i0 = z) (refl i0) seg
     (Equiv.map (lift_eq_right_equiv seg (refl i0) seg) (Eq.unit seg))).
@@ -14,6 +15,7 @@ Definition interval_contraction : is_contractible Interval :=
 
 Definition circle_map_of_loop (P : Type) (s : ∑ b : P, b=b) : Circle → P := Circle_rec P s.1 s.2.
 
+(** @math [1.3.20] A map out of the circle amounts to a point with a loop. *)
 Definition circle_maps_equiv (P : Type) : (∑ b : P, b=b) ≃ (Circle → P).
 Proof.
   equiv_from_qinv. refine 'QuasiInvertibleMap.literal {| map := circle_map_of_loop P;
@@ -61,6 +63,7 @@ Definition suspension_map_id {A} : suspension_map (id A) ∼ id (Suspension A) :
 Definition suspension_map_pt_eq {A B} {f g : A → B} (h : f ∼ g) : suspension_map f ∼ suspension_map g :=
   suspension_rec_pt_eq _ _ (refl _) (refl _) (λ a ↦ ((Eq.counit _)⁻¹ · ap (@merid B) (h a) · (Eq.unit _)⁻¹)%_eq).
 
+(** @math [1.3.30] Two poles and a path between their images for each point of the equator. *)
 Definition suspension_maps_equiv (A B : Type) : (Suspension A → B) ≃ (∑ s : B × B, A → s.1=s.2).
 Proof.
   equiv_from_qinv.

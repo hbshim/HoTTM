@@ -169,10 +169,12 @@ Definition real_sequence_limit (p : ℕ → D) (x : D) :
   sequence_limit (metric_topology real_metric) p x ↔ RealLimits.converges p x :=
   sequence_test real_metric real_distance_bound p x.
 
+(** @math [8.4.30] The real metric is sequentially complete. *)
 Definition real_metric_complete : metric_complete real_metric :=
   completeness real_metric real_distance_bound.
 
 (** No change of threshold or loss of the non-strict error bound. *)
+(** @math [8.4.40] A closed tail estimate from $N$ gives $d(x_i,x)\le\varepsilon$ for every $i\ge N$. Use a smaller tolerance for an open ball. *)
 Definition real_metric_error (p : ℕ → D) (c : RealLimits.cauchy p)
   {e : E} {n : ℕ} (t : RealLimits.tail p e n) (i : ℕ) (h : nat_le n i) :
   real_distance (p i) (RealLimits.limit p c) ≤ (error_radius e).1 :=

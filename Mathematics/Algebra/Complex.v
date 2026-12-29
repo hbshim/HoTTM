@@ -43,6 +43,7 @@ Section Laws.
   Definition mul (x y : C) :=
     mk (plus (times (re x) (re y)) (opp (times (im x) (im y))))
        (plus (times (re x) (im y)) (times (im x) (re y))).
+  (** @math [5.3.20] $(x,y)\mapsto(x,-y)$. *)
   Definition conjugate (x : C) := mk (re x) (opp (im x)).
   Definition norm_squared (x : C) := plus (times (re x) (re x)) (times (im x) (im x)).
   Definition injective (x y : R) (h : scalar x = scalar y) : x = y := ap re h.
@@ -81,6 +82,7 @@ Section Laws.
       components. ring_identity R. ring_identity R.
     - intro x. change (scalar (opp x) = neg (scalar x)). components. ring_identity R. ring_identity R.
   Defined.
+  (** @math [5.3.10] $i^2=-1$. *)
   Definition i_squared : mul i i = neg one.
   Proof. components. ring_identity R. ring_identity R. Defined.
   Definition involution (x : C) : conjugate (conjugate x) = x.
@@ -101,6 +103,7 @@ Section Laws.
     rewrite (mul_neg R _ _). rewrite (CommutativeRing.mul_comm R (im x) (re x)).
     exact (Group.inverse_left (additive_group R) _).
   Defined.
+  (** @math [5.3.30] The squared norm $x^2+y^2$ is multiplicative. *)
   Definition norm_mul (x y : C) : norm_squared (mul x y) = times (norm_squared x) (norm_squared y).
   Proof.
     apply injective.
@@ -123,6 +126,7 @@ Section Laws.
     exact (ap scalar u.2 · scalar_mul _ _ ·
       ap (λ t ↦ mul t (scalar u.1)) (norm_product x)⁻¹%_eq · mul_assoc _ _ _)%_eq.
   Defined.
+  (** @math [5.3.40] Conjugation and the squared norm give division over the ordered field. *)
   Definition field : FieldStructure ring :=
     @FieldStructure.literal ring {| nontrivial := λ e ↦ FieldStructure.nontrivial K (ap re e);
       invert_nonzero := invert |}.

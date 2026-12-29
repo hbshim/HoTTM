@@ -50,6 +50,7 @@ Definition congruence_laws m : EquivalenceRelation.relation_pred (modular_congru
   (modular_refl m, (modular_sym m, modular_trans m)).
 Definition Residue (m : ℕ) : Set := SetQuotient (modular_congruence m).
 Definition residue (m : ℕ) (a : Integer) : Residue m := quot a.
+(** @math [4.3.10] For nonzero modulus, residue equality is congruence. *)
 Definition residue_effective m (nz : unequal m 0) a b :
   (residue m a=residue m b) ↔ modular_congruence m a b :=
   quotient_effective (congruence_prop m nz) (congruence_laws m) a b.

@@ -17,6 +17,7 @@ Prod Inductive CommutativeRing :=
   mul_one : ∏ x, mul x one = x;
   distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z).
 
+(** @math [3.2.20] Preserve the two operations and their units. *)
 Prod Inductive RingHom (R S : CommutativeRing) :=
   map :> R → S; preserves_zero : map (CommutativeRing.zero R)=CommutativeRing.zero S;
   preserves_one : map (CommutativeRing.one R)=CommutativeRing.one S;

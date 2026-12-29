@@ -18,6 +18,7 @@ Section Construction.
   Local Definition step n : approximation n → approximation (S n) :=
     @FreeEqualityGroupoidRel.obj _ _.
 
+  (** @math [1.2.10] Remember that a witness exists. *)
   Definition PropTrunc : Type :=
     TypeSequence.colimit approximation step.
 
@@ -66,6 +67,7 @@ Arguments PropTrunc_rect {A} P h f z.
 Arguments prop_trunc_is_prop {A} x y.
 
 (** The truncation may be formed above the universe of its generators. *)
+(** @math [1.2.20] Use that witness for a proposition. *)
 Definition PropTrunc_rec {A: Type} {B: Type}
   (h: ∏ (x y: B), x = y) (f : A → B): (PropTrunc A → B) :=
     PropTrunc_rect (λ _ ↦ B) (λ _ ↦ h) f.

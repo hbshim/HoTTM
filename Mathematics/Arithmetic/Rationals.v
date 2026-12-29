@@ -16,6 +16,7 @@ Module Rational.
   Definition zero := of_integer 0.
   Definition one := of_integer 1.
   Definition carrier_set : is_set ℚ := quotient_is_set same.
+  (** @math [5.2.30] Equality in the quotient recovers the fraction relation. *)
   Definition eq_fraction (a b : Fraction) : value a = value b ↔ same a b :=
     quotient_effective same_prop laws a b.
   Definition equal {a b : Fraction} (p : same a b) : value a = value b := Quotient.cocone p.
@@ -107,6 +108,7 @@ Module Rational.
   Definition field : FieldStructure ring :=
     @FieldStructure.literal ring {| nontrivial := λ p ↦ IntegralDomainStructure.nontrivial SignedRing.domain
       (injective _ _ p); invert_nonzero := invert |}.
+  (** @math [5.2.50] Invert a nonzero rational. *)
   Definition inverse (x : ℚ) (h : x = zero → Zero) := (invert x h).1.
   Definition divide (x y : ℚ) (h : y = zero → Zero) := mul x (inverse y h).
 

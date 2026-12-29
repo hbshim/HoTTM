@@ -73,6 +73,7 @@ Module RationalOrder.
   Definition linear := Order.linear_of_sign cone sign.
   Definition lt (x y : ℚ) := Order.lt cone x y.
   Definition le (x y : ℚ) := Order.le cone x y.
+  (** @math [5.2.40] Compare rationals by the sign of the difference. *)
   Definition compare (x y : ℚ) : Sum (x = y) (Sum (lt x y) (lt y x)).
   Proof.
     destruct (sign (@Order.difference ring y x)) as [e|[p|q]].

@@ -40,6 +40,7 @@ Section Restriction.
     exact (b.2 ∘ a.1,a.2 ∘ b.1).
   Defined.
 
+  (** @math [8.3.70] Closed subspaces inherit sequential completeness. *)
   Definition closed_metric_complete (c : metric_complete d)
     (a : closed (metric_topology d) A) : metric_complete subspace_metric.
   Proof.

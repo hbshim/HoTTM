@@ -57,6 +57,7 @@ Proof.
   - intros X Y Z g f. apply continuous_map_eq. exact (refl _).
 Defined.
 
+(** @math [7.2.110] Discrete is left adjoint to forgetting topology. Every map out of a discrete space is continuous. *)
 Definition discrete_space_adjunction : Adjunction discrete_space_functor underlying_set_functor.
 Proof.
   refine '(@Adjunction.literal _ _ discrete_space_functor underlying_set_functor
@@ -86,6 +87,7 @@ Proof.
   - intros X Y Z g f. apply continuous_map_eq. exact (refl _).
 Defined.
 
+(** @math [7.2.120] Indiscrete is right adjoint. Every map into an indiscrete space is continuous. *)
 Definition indiscrete_space_adjunction : Adjunction underlying_set_functor indiscrete_space_functor.
 Proof.
   refine '(@Adjunction.literal _ _ underlying_set_functor indiscrete_space_functor

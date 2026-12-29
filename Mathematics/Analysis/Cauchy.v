@@ -14,6 +14,7 @@ Module Cauchy.
   Import RationalScale.
   Local Open Scope enclosure_scope.
   Definition narrow (l u : Q) (e : E) := u < shift l e.
+  (** @math [6.2.10] Rational bounds at every precision. *)
   Prod Inductive Approximation :=
     lower : E → Q;
     upper : E → Q;
@@ -27,6 +28,7 @@ Module Cauchy.
     lower : Subset Q;
     witness : realized lower.
 
+  (** @math [6.2.20] Forget the particular name and keep its real value. *)
   Definition limit (a : Approximation) : Real :=
     Real.literal {| lower := bounds a;
       witness := ptr (@Sig.pair _ (λ b ↦ bounds b = bounds a) a (refl _)) |}.

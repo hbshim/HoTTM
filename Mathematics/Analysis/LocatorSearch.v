@@ -82,6 +82,7 @@ Module LocatorSearch.
     Definition refine_before (h : L a) (n : ℕ) (p : success n) :=
       refine_with h (ptr (@Sig.pair _ (λ i ↦ HProp.carrier (success i)) n p)).
   End Search.
+  (** @math [6.3.20] From a lower witness, search for the first successful grid point at each precision. The family exists merely. *)
   Definition brackets (x : Dedekind.Real.Real) (loc : Locator x) :
     PropTrunc (supplies x).
   Proof.
@@ -90,7 +91,9 @@ Module LocatorSearch.
   Defined.
   Definition classical_brackets (x : Dedekind.Real.Real) := brackets x (Locators.classical x).
   Definition to_cauchy (x : Dedekind.Real.Real) := inverse x (classical_brackets x).
+  (** @math [6.3.40] The two real lines are equivalent, with no additional countable choice axiom. *)
   Definition comparison := equivalence classical_brackets.
+  (** @math [6.3.50] Univalence turns this equivalence into equality. *)
   Definition real_lines_equal := carrier_eq classical_brackets.
   Definition transported_lower := lower_transport classical_brackets.
 End LocatorSearch.

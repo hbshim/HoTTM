@@ -7,6 +7,7 @@ From HoTTM.Mathematics Require Import IdentityFamilies.
 (** A cocone consists of a map from each stage and a chosen equality for
     each transition. The pair of [TypeSequence.incl] and [TypeSequence.cocone] gives the canonical
     cocone. Restricting a map along it recovers both components. *)
+(** @math [1.3.50] A map from each stage and a homotopy across each transition. *)
 Definition maps_equiv {X : Nat → Type} (f : ∏ n, X n → X (Nat.succ n))
   (B : Type) :
   (∑ φ : ∏ n, X n → B, ∏ n x, φ n x = φ (Nat.succ n) (f n x)) ≃ (TypeSequence.colimit X f → B).

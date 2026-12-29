@@ -182,6 +182,7 @@ Proof.
   - intros u x a. exact (mem_eq p⁻¹%_eq x ((interior_topology_recovered I U).2 u x a)).
 Defined.
 
+(** @math [7.1.60] No neighborhood of a closure point is disjoint from the set. *)
 Definition closure_neighborhood {X} (T : Topology X) (A : Subset X) (x : X) :
   closure T A x ↔ (∏ N : Subset X, neighborhood T x N → ((N ∩ A) ⊆ empty) → 0).
 Proof.

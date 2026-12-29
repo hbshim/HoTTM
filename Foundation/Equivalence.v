@@ -21,6 +21,7 @@ Definition equiv_left_coherence
   : ∏ (y:B), ap (Equiv.inverse e) (Equiv.counit e y) = (Equiv.unit e (Equiv.inverse e y))⁻¹%_eq :=
   (coherence_reciprocity (Equiv.unit e) (Equiv.counit e)).2 (Equiv.right_coherence e).
 
+(** @math [1.1.70] An equality of types acts as an equivalence. *)
 Definition idtoequiv {A B: Type} : (A = B) → (A ≃ B).
 Proof.
   intros p. elim p. intro A0.
@@ -38,6 +39,7 @@ Defined.
 (* Univalence Axiom *)
 (********************)
 
+(** @math [1.1.80] Univalence goes back. Keep the equivalence for calculation. *)
 Axiom ua     : ∏ {A B:Type}, (A≃B) → (A=B).
 Axiom ua_unit : ∏ {A B:Type}, (id (A=B)) ∼ ((@ua A B)∘(@idtoequiv A B)).
 Axiom ua_counit : ∏ {A B:Type}, ((@idtoequiv A B) ∘ (@ua A B)) ∼ (id (A≃B)).
@@ -393,6 +395,7 @@ Section SigmaIdentity.
     refl (a,u).
   Defined.
 
+  (** @math [1.1.40] Equality of pairs. A path downstairs and equality upstairs after transport. *)
   Theorem sigma_eq_equiv (w w' : ∑ x : A, B x) :
     (w = w') ≃ (∑ p : w.1 = w'.1, Sig.lift B p w.2 w'.2).
   Proof.
@@ -705,6 +708,7 @@ Definition funext_equiv
   {A : Type} {B : A → Type} (f g : ∏ x, B x) : (f ∼ g) ≃ (@eq _ f g) :=
   equiv_inverse (happly_equivalence f g).
 
+(** @math [1.1.60] Go back from pointwise paths to equality. *)
 Definition funext
   {A : Type} {B : A → Type} (f g : ∏ x, B x) : (f ∼ g) = (@eq _ f g) :> Type :=
   ua (funext_equiv f g).

@@ -84,6 +84,7 @@ Proof.
   exact (ap (λ a ↦ space_at a T) e · ap (space_at t) q)%_eq.
 Defined.
 
+(** @math [7.2.90] A homeomorphism identifies the bundled spaces by equality. *)
 Definition homeomorphism_space_eq {X Y : TopologicalSpace} (h : Homeomorphism (topology X) (topology Y)) :
   X = Y.
 Proof.
@@ -93,6 +94,7 @@ Proof.
     (transport_topology T S (homeo_equiv h) (homeo_continuous h) (homeo_inverse_continuous h))).
 Defined.
 
+(** @math [7.2.100] Transport along an equality of spaces supplies a homeomorphism. *)
 Definition space_eq_homeomorphism {X Y : TopologicalSpace} (e : X = Y) :
   Homeomorphism (topology X) (topology Y).
 Proof. elim e using eq_rect. intro Z. exact (homeomorphism_id (topology Z)). Defined.

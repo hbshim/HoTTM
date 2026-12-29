@@ -7,6 +7,7 @@ Definition compact_sets {X} (T : Topology X) := ∑ K, compact T K.
 Definition compact_open_generator {X Y I} (T : Topology X) (S : Topology Y) (f : I → X → Y)
   (b : compact_sets T × (∑ V, is_open S V)) : Subset I :=
   λ i ↦ b.1.1 ⊆ preimage (f i) b.2.1.
+(** @math [7.5.40] Use compact tests in the source and open sets in the target. *)
 Definition compact_open {X Y I} (T : Topology X) (S : Topology Y) (f : I → X → Y) :=
   generated_topology (compact_open_generator T S f).
 Definition compact_convergence {X Y I} (T : Topology X) (D : Uniformity Y) (f : I → X → Y) :=

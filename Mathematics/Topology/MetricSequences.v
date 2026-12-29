@@ -65,6 +65,7 @@ Proof.
     exact (local_intro (metric_ball_open d x _) a s).
 Defined.
 
+(** @math [8.1.50] Dyadic radii give a countable local base. *)
 Definition metric_first_countable {X} (d : Pseudometric X) : first_countable (metric_topology d) :=
   λ x ↦ ptr (@Sig.pair _ _ (λ n ↦ metric_ball d x (dyadic_radius n)) (dyadic_base d x)).
 
@@ -89,9 +90,11 @@ Defined.
 Section Samples.
   Context {X : Type} (d : Pseudometric X).
 
+  (** @math [8.3.40] Choose centers $p_n$ so the ball of dyadic radius about $p_n$ belongs to the filter. *)
   Definition metric_samples (F : Filter X) (p : ℕ → X) :=
     ∏ n, belongs F (metric_ball d (p n) (dyadic_radius n)).
 
+  (** @math [8.3.50] These centers form a Cauchy sequence. *)
   Definition samples_cauchy {F : Filter X} {p : ℕ → X} (s : metric_samples F p) :
     metric_cauchy d sequence_direction p.
   Proof.
@@ -118,6 +121,7 @@ Section Samples.
       (b _ _ (v k a) (Order.transitive P c (u k h)))).
   Defined.
 
+  (** @math [8.3.60] For the converse, add mere existence of such a sequence of centers for each Cauchy filter. *)
   Definition metric_completeness :
     complete (metric_uniformity d) ↔
       (metric_complete d × (∏ F, cauchy (metric_uniformity d) F → exists_merely (metric_samples F))).

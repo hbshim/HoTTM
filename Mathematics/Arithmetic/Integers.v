@@ -44,6 +44,7 @@ Module Integer.
   Defined.
 
   (** Cancel a successor on each side until one magnitude is exhausted. *)
+  (** @math [5.1.10] Turn a pair of naturals into a signed value. *)
   Fixpoint difference (m n : ℕ) {struct m} : ℤ.
   Proof.
     destruct m as [|m].

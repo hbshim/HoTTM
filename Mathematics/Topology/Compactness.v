@@ -35,6 +35,7 @@ Proof.
   - exact (ptr (Sum.inr (t x v))).
 Defined.
 
+(** @math [7.4.10] A continuous image of a compact subset is compact. *)
 Definition compact_image {X Y} {T : Topology X} {S : Topology Y} {f : X → Y}
   (c : continuous T S f) {A : Subset X} (a : compact T A) : compact S (direct_image f A).
 Proof.
@@ -97,6 +98,7 @@ Definition compact_closure_in {X} {T : Topology X} {A K : Subset X}
 Definition closed_compact {X} {T : Topology X} (k : compact_space T) {B : Subset X}
   (b : closed T B) : compact T B := compact_closed_subset k b (λ _ _ ↦ One.pt).
 
+(** @math [7.4.80] On a compact space every filter has a cluster point, merely. *)
 Definition compact_filter {X} {T : Topology X} (k : compact_space T) : filter_compact T.
 Proof.
   intro F. apply (dne (exists_merely (λ x ↦ filter_cluster T F x))). intro n.
@@ -155,12 +157,14 @@ Defined.
 Definition filter_to_compact {X} {T : Topology X} (k : filter_compact T) : compact_space T :=
   fip_compact (λ _ ↦ filter_fip k).
 
+(** @math [7.4.110] Every ultrafilter on a compact space converges, with mere existence of a limit. *)
 Definition compact_ultra {X} {T : Topology X} (k : compact_space T) : ultra_compact T.
 Proof.
   intros F u. refine '(PropTrunc_rec prop_trunc_is_prop _ (compact_filter k F)). intros [x h].
   apply ptr. exact (@Sig.pair _ _ x (ultra_cluster_limit u h)).
 Defined.
 
+(** @math [7.4.120] Conversely, assume every filter admits an ultrafilter refinement. *)
 Definition ultra_to_compact {X} {T : Topology X} (k : ultra_compact T)
   (z : ∏ F : Filter X, exists_merely (λ G ↦ finer F G × ultrafilter G)) : compact_space T.
 Proof.
@@ -198,6 +202,7 @@ Proof.
   exact ((filter_product_limit S F _).2 (λ j ↦ (l j).2)).
 Defined.
 
+(** @math [7.4.30] Compact Hausdorff factors with set carriers. Supply ultrafilter extensions on the product. *)
 Definition compact_product {J} {Y : J → Type} (S : ∏ j, Topology (Y j))
   (s : ∏ j, is_set (Y j)) (h : ∏ j, hausdorff (S j))
   (k : ∏ j, compact_space (S j))

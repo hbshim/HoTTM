@@ -16,8 +16,10 @@ Module RealLimits.
   Definition right (n m : ℕ) : nat_le m (n + m)%nat := (n,NaturalArithmetic.add_comm m n).
   Definition within (e : E) (x y : D) := ∏ p, L x (shift p e) → L y p.
   Definition close_at (e : E) (x y : D) := within e x y × within e y x.
+  (** @math [6.5.10] Pairwise $\varepsilon$-bound from $N$ onward. *)
   Definition tail (f : ℕ → D) (e : E) (n : ℕ) :=
     ∏ i j, nat_le n i → nat_le n j → within e (f i) (f j).
+  (** @math [6.5.20] A tail exists for every $\varepsilon$, with no chosen rate. *)
   Definition cauchy (f : ℕ → D) := ∏ e, PropTrunc (∑ n, tail f e n).
   Definition converges (f : ℕ → D) (x : D) :=
     ∏ e, PropTrunc (∑ n, ∏ i, nat_le n i → close_at e (f i) x).
@@ -51,6 +53,7 @@ Module RealLimits.
       exact (Dedekind.Real.down _ _ _ u (w _ (right n m))).
     Defined.
     Context (c : cauchy f).
+    (** @math [6.5.30] Eventual lower bounds with room to spare form the cut. *)
     Definition limit : D.
     Proof.
       refine 'Dedekind.Real.literal {| lower := lower; has_lower := _; has_bound := _;
@@ -79,8 +82,10 @@ Module RealLimits.
           * exact (transport (λ z ↦ HProp.carrier (shift r e < z)) (restore q e) (shift_lt e _ _ v)).
           * intro k. exact (w (to_tail t (self n) r k)).
     Defined.
+    (** @math [6.5.40] The same $N$ and $\varepsilon$ work against the limit. *)
     Definition error {e : E} {n : ℕ} (t : tail f e n) (i : ℕ) (s : nat_le n i) :
       close_at e (f i) limit := (from_tail t s,to_tail t s).
+    (** @math [6.5.50] Every Cauchy sequence converges to its limit cut. *)
     Definition complete : converges f limit.
     Proof.
       intro e. refine '(PropTrunc_rec prop_trunc_is_prop _ (c e)). intros [n t].
@@ -98,6 +103,7 @@ Module RealLimits.
     apply (b _ (right n m)).1. apply (a _ (left n m)).2.
     exact (Dedekind.Real.down x _ _ (separate p q s) v).
   Defined.
+  (** @math [6.5.60] Two limits of a real sequence coincide. *)
   Definition unique (f : ℕ → D) (x y : D) (h : converges f x) (k : converges f y) : x = y :=
     Dedekind.ext x y (limits_le f x y h k) (limits_le f y x k h).
 

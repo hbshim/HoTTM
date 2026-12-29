@@ -69,6 +69,7 @@ End AlongALeftAdjoint.
 
 (** If K ⊣ R, the left Kan extension of every F along K is FR. The
     formula applies after any postcomposition as well. *)
+(** @math [2.5.40] For $K\dashv R$, extend $F$ along $K$ by $F R$. *)
 Theorem left_kan_along_left_adjoint {A B D : Category} {K : Functor A B} {R : Functor B A}
   (a : Adjunction K R) (F : Functor A D) (sets : has_hom_sets D) :
   is_left_kan_extension K F (Functoriality.compose F R) (kan_unit_of_adjunction a F).

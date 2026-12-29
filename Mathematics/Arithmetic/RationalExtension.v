@@ -139,8 +139,10 @@ Section OrderedField.
     - exact (disprove s).
   Defined.
 
+  (** @math [5.2.60] Extend the integer map to fractions by inverting denominators. *)
   Definition rational_extension : RingHom Rational.ring R :=
     RationalExtension.hom f denominator_unit.
+  (** @math [5.2.70] The integer values force the extension. *)
   Theorem rational_extension_unique (g : RingHom Rational.ring R)
     (e : ∏ z, g (Rational.of_integer z) = f z) :
     RingHom.map rational_extension = RingHom.map g.

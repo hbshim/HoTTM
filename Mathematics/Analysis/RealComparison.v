@@ -35,6 +35,7 @@ Module RealComparison.
     intros [a e]. exact (transport (λ t ↦ HProp.carrier (P t)) e (h a)).
   Defined.
 
+  (** @math [6.2.30] Read a Cauchy real as a Dedekind cut. *)
   Definition compare (x : C) : D.
   Proof.
     refine 'Dedekind.Real.literal {| lower := L x;
@@ -60,6 +61,7 @@ Module RealComparison.
     - exact (Sum.inl (Locators.from_lower (compare (Cauchy.limit a)) p h)).
     - exact (Sum.inr (Locators.from_upper (compare (Cauchy.limit a)) q h)).
   Defined.
+  (** @math [6.2.40] Equality of cuts detects equality of Cauchy reals. *)
   Definition injective (x y : C) (h : compare x = compare y) : x = y :=
     Cauchy.ext x y (ap M h).
   Definition embedding := injective_embedding_set compare injective Dedekind.carrier_set.
@@ -110,6 +112,7 @@ Module RealComparison.
       exact (transport (λ t ↦ HProp.carrier (t < Interval.upper (b e)))
         (close p q s)⁻¹%_eq (Dedekind.separated x _ _ h (Interval.right (b e)))).
   Defined.
+  (** @math [6.2.50] Mere existence of a family of brackets suffices to return a Cauchy real. *)
   Definition inverse (x : D) (h : PropTrunc (supplies x)) : C.
   Proof.
     refine 'Cauchy.Real.literal {| lower := M x; witness := _ |}.

@@ -54,6 +54,7 @@ Module RealRoot.
       (SquareDensity.dense _ _ (GroundProduct.positive p p) u)). intros [a [[i h] j]].
     exact (intro x (SquareDensity.reflect_square i h) i (down x _ _ j v)).
   Defined.
+  (** @math [6.4.10] For $x\ge0$, $(\sqrt x)^2=x$. *)
   Definition square (x : D) (s : nn x) : M (sqrt x) (sqrt x) = x.
   Proof.
     refine '(RealRing.mul_nn _ _ (nonnegative x) (nonnegative x) · _)%_eq.
@@ -71,6 +72,7 @@ Module RealRoot.
       intros [c [[i j] m]]. pose (r := lower_square x i (down x _ _ m l)).
       exact (PositiveProduct.include (sqrt x) (sqrt x) i r i r (Ground.weak (mixed h j))).
   Qed.
+  (** @math [6.4.20] For $x\ge 0$, $\sqrt{x^2}=x$. *)
   Definition of_square (x : D) (s : nn x) : sqrt (M x x) = x.
   Proof.
     refine '(ap sqrt (RealRing.mul_nn x x s s) · _)%_eq. apply Dedekind.ext.

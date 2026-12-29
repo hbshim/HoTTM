@@ -60,6 +60,7 @@ Module SquareRootTwo.
     - exact (transport (λ L ↦ HProp.carrier (Dedekind.rounded L)) agreement (Dedekind.Real.round x)).
     - exact (transport (λ L ↦ HProp.carrier (Dedekind.located L)) agreement (Dedekind.Real.locate x)).
   Defined.
+  (** @math [6.4.40] The Cauchy name and the cut specify the same real. *)
   Definition comparison : RealComparison.compare cauchy = dedekind.
   Proof.
     apply Dedekind.ext.
@@ -68,6 +69,7 @@ Module SquareRootTwo.
   Defined.
   (** Map the two proofs separately, so transporting along [comparison]
       cannot obstruct computation of the outer sum constructor. *)
+  (** @math [6.4.30] The executable choice for $\sqrt2$. On the gap $(1,2)$ it picks $\sqrt2<2$. *)
   Definition locator : Locator dedekind.
   Proof.
     intros q r p. destruct (RealComparison.locator approximation q r p) as [h|h].

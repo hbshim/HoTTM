@@ -16,6 +16,7 @@ Local Notation scalar := (ComplexNumbers.scalar R).
 (** Restrict the norm along the scalar embedding. This way the same
     triangle inequality serves the real and complex lines. *)
 Module RealDistance.
+  (** @math [8.4.10] Restrict the complex norm to real scalars. *)
   Definition absolute (x : D) := ComplexNorm.norm (scalar x).
 
   Local Definition square (x : D) :
@@ -86,4 +87,5 @@ Defined.
 (** This is one fixed real line. Keep the universes of the norm
     calculation internal when using it as an instance of [Metric]. *)
 Monomorphic Definition real_metric := scalar_metric.
+(** @math [8.4.20] Apply that absolute value to the difference. *)
 Definition real_distance := Metric.distance real_metric.
