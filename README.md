@@ -4,6 +4,8 @@
 
 Start with the **[mathematical reference](https://github.com/hbshim/HoTTM/blob/main/docs/mathematical-reference/00_outline.md)**. Eight topics run from homotopy type theory to metric spaces. Each entry gives a short reminder. Choose **Checked types** for the precise statement with its hypotheses, or follow the Rocq name to the source.
 
+**[Ordinary mathematics with and without HoTT](https://github.com/hbshim/HoTTM/blob/main/docs/ordinary-mathematics.md)** asks when we can use a limit without choosing a representative, why a square root cannot be chosen continuously around a circle, and which calculations survive a change of representation. The essay includes the Rocq examples.
+
 For example, see [limits of real sequences](https://github.com/hbshim/HoTTM/blob/main/docs/mathematical-reference/analysis.md#65-limits-of-real-sequences) for why a bound on a Cauchy tail still holds at the limit. [The real line](https://github.com/hbshim/HoTTM/blob/main/docs/mathematical-reference/metrics.md#84-the-real-line) gives the same estimate in terms of distance.
 
 The experimental guides to [number systems](https://github.com/hbshim/HoTTM/blob/main/docs/number-systems/README.md) and [general topology](https://github.com/hbshim/HoTTM/blob/main/docs/general-topology.md) develop the mathematics through worked examples and link to the full declaration indexes.
