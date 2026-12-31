@@ -205,7 +205,7 @@ let run ~preview ~qualified input =
   let universe=match sort with
     | Some (Ref v) when String.starts_with ~prefix:"Type@{" v ->
       let u=String.sub v 6 (String.length v-7) in
-      if not (List.mem u levels) then fail ("Undeclared carrier universe " ^ u ^ " on " ^ h);
+      if u <> "0" && not (List.mem u levels) then fail ("Undeclared carrier universe " ^ u ^ " on " ^ h);
       Some u
     | _ -> None in
   let index=match sort with
@@ -232,12 +232,15 @@ let run ~preview ~qualified input =
     if not qualified then
       Lib.add_leaf (entry (constant (s.h ^ "_HIT." ^ s.h),(s,custom,index<>None))) in
   let recurs=List.exists (fun o -> List.exists (fun (_,t) -> occurs h t) o.bs) graph_ops in
-  if graph && not recurs && index=None && rest<>[] then
+  if graph && not recurs && index=None && rest<>[] then begin
+    (try ignore (Nametab.locate (Libnames.qualid_of_string
+      "HoTTM.Foundation.FreeEqualityGroupoid.FreeEqualityGroupoid.FreeEqualityGroupoid"))
+     with Not_found -> fail "Generating paths requires HoTTM.Foundation.FreeEqualityGroupoid.");
     Hit_declare.run ~preview ~qualified ~levels ~universe
       ~after:(save {h;params;ops=graph_ops})
       (CAst.map (fun _ -> make_signature h ps pts rest) input)
-  else perform ~loc:(loc input) ~preview (fun () ->
-    if levels<>[] then fail "Explicit declaration levels are available on graph signatures.";
+  end else perform ~loc:(loc input) ~preview (fun () ->
+    if levels<>[] || Option.has_some universe then fail "Explicit declaration levels are available on graph signatures.";
     if qualified then fail "The qualified attribute requires a graph signature.";
     if Lib.sections_are_opened () then fail "Bind HIT parameters on the declaration, outside a section.";
     List.iter (fun (n,t,a) ->
@@ -259,7 +262,10 @@ let run ~preview ~qualified input =
       if not (List.for_all ((=) (List.hd dims)) dims) then
         fail "Alternatives in one group must have the same dimension. Separate groups with ;.") groups;
     match index with
-    | _ when rest=[] -> Hit_indexed.polynomial index s,save ~custom:true s
+    | _ when rest=[] ->
+      (try ignore (Nametab.locate (Libnames.qualid_of_string "HoTTM.Foundation.Equality.refl"))
+       with Not_found -> fail "Point computation laws require HoTTM.Foundation.Equality. Give an explicit arity for an ordinary family.");
+      Hit_indexed.polynomial index s,save ~custom:true s
     | Some i when recurs -> Hit_indexed.recursive i s,save ~custom:true s
     | Some i -> Hit_indexed.faces i s,save ~custom:true s
     | None when recurs -> Hit_recursive.derive s,save ~custom:true s

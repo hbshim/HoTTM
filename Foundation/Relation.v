@@ -2,7 +2,7 @@ From HoTTM.Foundation Require Export NaturalNumber.
 
 Import Sig.
 
-Prod Inductive ReflexiveRelation {A:Type} :=
+Structure ReflexiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x:A), relation x x).
 
@@ -12,7 +12,7 @@ Proof.
   apply prop_valued_pi_is_prop. intro x. exact (HProp.witness (R x x)).
 Defined.
 
-Prod Inductive IrreflexiveRelation {A:Type} :=
+Structure IrreflexiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (¬ (∑ (x:A), relation x x)).
 
@@ -20,7 +20,7 @@ Lemma irreflexivity_is_prop {A:Type} (R: EndoRelation A):
   is_prop (IrreflexiveRelation.pred R).
 Proof. exact (HProp.witness (¬ (∑ x:A, R x x))). Defined.
 
-Prod Inductive LeftQuasiReflexiveRelation {A:Type} :=
+Structure LeftQuasiReflexiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x:A), (∑ (y:A), relation x y) → relation x x).
 
@@ -33,7 +33,7 @@ Proof.
   exact (HProp.witness (R x x)).
 Defined.
 
-Prod Inductive RightQuasiReflexiveRelation {A:Type} :=
+Structure RightQuasiReflexiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (y:A), (∑ (x:A), relation x y) → relation y y).
 
@@ -47,7 +47,7 @@ Proof.
   exact (HProp.witness (R y y)).
 Defined.
 
-Prod Inductive QuasiReflexiveRelation {A:Type} :=
+Structure QuasiReflexiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x y:A), (relation x y) → (relation x x) × (relation y y)).
 
@@ -63,7 +63,7 @@ Proof.
   exact (HProp.witness (sigma_prop (R x x) (λ _ ↦ R y y))).
 Defined.
 
-Prod Inductive CoreflexiveRelation {A:Type} :=
+Structure CoreflexiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x y:A), (relation x y) → (x = y)).
 
@@ -90,7 +90,7 @@ Proof.
     (λ y ↦ prop_valued_pi_is_prop (coreflexive_eq_is_prop R c x y))) c d).
 Defined.
 
-Prod Inductive BireflexiveRelation {A:Type} :=
+Structure BireflexiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x y:A), (x = y) ↔ (relation x y)).
 
@@ -111,7 +111,7 @@ Proof.
   elim (g x y) using Sig.Sig_rect. intros a' b' [p q]. exact (Sig.eq_of_lift p q).
 Defined.
 
-Prod Inductive SymmetricRelation {A:Type} :=
+Structure SymmetricRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x y:A),
              (relation x y) → (relation y x)).
@@ -123,7 +123,7 @@ Proof.
   apply prop_valued_pi_is_prop. intro r. exact (HProp.witness (R y x)).
 Defined.
 
-Prod Inductive AsymmetricRelation {A:Type} :=
+Structure AsymmetricRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x y:A),
              (relation x y) → ¬ (relation y x)).
@@ -138,7 +138,7 @@ Proof.
   exact (HProp.witness (¬ (R y x))).
 Defined.
 
-Prod Inductive AntisymmetricRelation {A:Type} :=
+Structure AntisymmetricRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x y:A),
              (relation x y) × (relation y x) → (x = y)).
@@ -149,7 +149,7 @@ Proof.
   exact (coreflexivity_is_prop (λ x y ↦ sigma_prop (R x y) (λ _ ↦ R y x))).
 Defined.
 
-Prod Inductive TransitiveRelation {A:Type} :=
+Structure TransitiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x y z:A),
              (relation x y) → (relation y z) → (relation x z)).
@@ -162,7 +162,7 @@ Proof.
   apply prop_valued_pi_is_prop. intro s. exact (HProp.witness (R x z)).
 Defined.
 
-Prod Inductive AntitransitiveRelation {A:Type} :=
+Structure AntitransitiveRelation {A:Type} :=
   relation: EndoRelation A;
   witness: (∏ (x z:A),
              (∑ (y:A), (relation x y) × (relation y z)) →
@@ -177,7 +177,7 @@ Proof.
   exact (HProp.witness (¬ (R x z))).
 Defined.
 
-Prod Inductive DenseRelation {A:Type} :=
+Structure DenseRelation {A:Type} :=
   relation: EndoRelation A;
   witness: ((∏ (x z:A), (relation x z) →
                            ∑ (y:A), (relation x y) × (relation y z))).
@@ -197,7 +197,7 @@ Proof.
   apply prop_valued_pi_is_prop. intro r. apply truncated_is_prop.
 Defined.
 
-Prod Inductive EquivalenceRelation {A:Type} :=
+Structure EquivalenceRelation {A:Type} :=
   relation: EndoRelation A;
   reflexivity: (ReflexiveRelation.pred relation);
   symmetry: (SymmetricRelation.pred relation);
@@ -413,7 +413,7 @@ Section IncomparablePairs.
   Defined.
 End IncomparablePairs.
 
-Prod Inductive TransitiveIncomparabilityRelation
+Structure TransitiveIncomparabilityRelation
   {A : Type} :=
   relation : EndoRelation A;
   witness : TransitiveRelation.pred (incomparable relation).

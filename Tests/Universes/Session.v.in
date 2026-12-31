@@ -1,0 +1,26 @@
+From HoTTM.Foundation Require Import Equality.
+Set HoTTM Universe Diagnostics.
+Definition divert@{a u |} (A : Type@{a}) (x : A) (p : x = x) : x = x :=
+  One.One_rect@{u a} (λ _ ↦ x = x) p One.pt@{u}.
+Local Set HoTTM Minimize Universes.
+Definition chosen (A : Type) (x : A) : x = x := divert A x (refl x).
+Back.
+Fail Check chosen.
+Definition chosen (A : Type) (x : A) : x = x := divert A x (refl x).
+Check @chosen@{0}.
+Local Unset HoTTM Minimize Universes.
+Definition control (A : Type) (x : A) : x = x := divert A x (refl x).
+Check @control@{0 0}.
+Back 3.
+Fail Check control.
+Definition control (A : Type) (x : A) : x = x := divert A x (refl x).
+Check @control@{0}.
+Definition interactive (A : Type) (x : A) : x = x.
+Proof.
+  exact (divert A x (refl x)).
+  Specialize Proof Universes 1.
+  Back.
+  Specialize Proof Universes 1.
+Defined.
+Check @interactive@{0}.
+Quit.

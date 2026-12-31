@@ -42,7 +42,7 @@ Module Pick.
 End Pick.
 
 Example predecessor (k : Nat) : Walk.step.k_completion k = Walk k := refl _.
-Example terminal (k : Nat) (w : Walk k) : Walk.step.prev_completion k w = One@{Set} := refl _.
+Example terminal (k : Nat) (w : Walk k) : Walk.step.prev_completion k w = One@{0} := refl _.
 Example constrain (k i : Nat) (w : Walk k) :
   Walk.step.prev_completion_at i k w = (Nat.succ k = i) := refl _.
 Example base (t : Two) : Walk.seed.tag_admissible = Two := refl _.
@@ -138,7 +138,7 @@ End Functional.
 
 Module Additional.
   Module DependentTuple.
-    Prod Inductive Three {I : Type} (J : I → Type) (K : ∏ i, J i → Type)
+    Structure Three {I : Type} (J : I → Type) (K : ∏ i, J i → Type)
         : ∏ i j, K i j → Type :=
       | value (i : I) (j : J i) (k : K i j) : Three J K i j k
       | other (x : I) (y : J x) (k : K x y) : Three J K x y k.
@@ -148,25 +148,25 @@ Module Additional.
     Print Assumptions open_tuple.
   End DependentTuple.
   Module Coercions.
-    Prod Inductive A := a x : Two.
-    Prod Inductive B := b x : Two.
-    Prod Inductive Both :=
+    Structure A := a x : Two.
+    Structure B := b x : Two.
+    Structure Both :=
      | left l (x;) :> A; r (x;) :> B; law : x = x
      | right r (x;) :> B; l (x;) :> A; law : x = x.
     Example left (b : Both.left.Data) : A.x b = B.x b := refl _.
     Example right (b : Both.right.Data) : A.x b = B.x b := refl _.
     Fail Check (λ v : Both ↦ A.x v).
-    Fail Prod Inductive N := | nil :> N | other.
+    Fail Structure N := | nil :> N | other.
     (* Both routes from each Data record would lead to Inject. *)
-    Fail Prod Inductive Inject := | on_a (a : A) :> Inject | on_b (b : B) :> Inject.
-    Prod Inductive Inject := | on_a (a : A) :> Inject | on_b (b : B) : Inject.
+    Fail Structure Inject := | on_a (a : A) :> Inject | on_b (b : B) :> Inject.
+    Structure Inject := | on_a (a : A) :> Inject | on_b (b : B) : Inject.
     Example a (x : A) : (x : Inject) = Inject.on_a x := refl _.
     Fail Definition ambiguous (x : B) : Inject := x.
     Definition explicit (x : B) : Inject := Inject.on_b x.
     Print Assumptions right.
   End Coercions.
   Module Former.
-    Prod Inductive Term := | one (x : Two) | two (x : One).
+    Structure Term := | one (x : Two) | two (x : One).
     Module Alias := Term.two.
     Example check : Alias.literal {| x := One.pt |} = Term.two One.pt := refl _.
   End Former.
@@ -174,16 +174,16 @@ Module Additional.
   Example qualified : Other.Term.two.literal {| x := One.pt |} = Former.Term.two One.pt := refl _.
   Module General.
     Reserved Notation "'family_of' x" (at level 10).
-    Prod Inductive Family (X : Type) := | choose (x : Two) | none
+    Structure Family (X : Type) := | choose (x : Two) | none
       where "'family_of' x" := (Family x) : type_scope.
     Import Family.
     Example chosen (X : Type) : family_of X = Family X := refl _.
   End General.
   Module JointCoercions.
-    Prod Inductive Multi :=
+    Structure Multi :=
       | giving field : Two; :> Multi
       | other field : One; :> Multi.
-    Prod Inductive Reverse :=
+    Structure Reverse :=
       | other field : One; :> Reverse
       | giving field : Two; :> Reverse.
     Example one (p : One) : (p : Multi) = Multi.other p := refl _.

@@ -11,7 +11,7 @@ Section Fibers.
     @Tab.tab.literal X I f B {| payload := b; x := x |} = @Tab.tab X I f B x b := refl _.
   Example open_unpack x (b : B x) :
     unpack (f x) (@Tab.tab X I f B x b) = (x,(b,refl (f x))) := refl _.
-  Example free x (b : B x) : Tab.tab.payload_completion B x b = One@{Set} := refl _.
+  Example free x (b : B x) : Tab.tab.payload_completion B x b = One@{0} := refl _.
   Example after_x i x : Tab.tab.x_completion_at f B i x = (∑ _ : B x, f x = i) := refl _.
   Example after_payload i x (b : B x) :
     Tab.tab.payload_completion_at f B i x b = (f x = i) := refl _.

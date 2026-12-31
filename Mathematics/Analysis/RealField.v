@@ -19,10 +19,11 @@ Module RealField.
         · Reciprocal.product x p)⁻¹%_eq).
   Definition invert (x : D) (h : unequal x zero) : Divisibility.unit R x.
   Proof.
+    pose (invert_positive := positive_inverse).
     destruct (RealOrder.sign x) as [e|[p|p]].
     - exact (disprove (h e)).
-    - exact (positive_inverse x p).
-    - destruct (positive_inverse (neg x) p) as [y k].
+    - exact (invert_positive x p).
+    - destruct (invert_positive (neg x) p) as [y k].
       exact (neg y,(k · RingIdentities.neg_mul R x y · (RingIdentities.mul_neg R x y)⁻¹)%_eq).
   Defined.
   Definition nontrivial : unequal one zero :=

@@ -54,7 +54,7 @@ Module UnitQuiver1758.
   Definition same_on_objects (v : One) : identity_like (i v) = constant_like (i v) := refl _.
 End UnitQuiver1758.
 
-Higher Inductive Bouquet :=
+Inductive Bouquet :=
   star : Bouquet;
   alpha : star = star :> Bouquet;
   omega : star = star :> Bouquet.
@@ -71,7 +71,7 @@ End BothMethods.
 
 (* The dependent object labels and reindexed endpoints reproduce the Wtil
    regression from Coq-HoTT test/bugs/github1758.v. *)
-Higher Inductive Wtil (A B : Type) (f g : B → A) (C : A → Type)
+Inductive Wtil (A B : Type) (f g : B → A) (C : A → Type)
   (D : ∀ b : B, C (f b) → C (g b)) :=
   cct : ∀ a : A, C a → Wtil A B f g C D;
   ppt : ∀ b : B, ∀ y : C (f b), cct (f b) y = cct (g b) (D b y) :> Wtil A B f g C D.

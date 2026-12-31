@@ -50,7 +50,7 @@ Proof.
 Defined.
 
 (* (04, 2a0) -> 2a0 *)
-Definition Map2a_forall@{i j k +}
+Definition Map2a_forall@{i j k | i <= k, j <= k}
   {A A' : Type@{i}} (PA : Param04.Rel@{i} A A')
   {B : A -> Type@{j}} {B' : A' -> Type@{j}}
   (PB : forall (a : A) (a' : A'), PA a a' -> Param2a0.Rel@{j} (B a) (B' a')) :
@@ -58,7 +58,8 @@ Definition Map2a_forall@{i j k +}
 Proof.
   exists (Map1.map@{k} _ (Map1_forall@{i j k} PA PB)).
   intros f f' e a a' aR. apply (map_in_R@{j} (PB _ _ _)).
-  revert a aR. apply (weak_ind_comap PA a').
+  (* The result level already bounds both the index and its fibre. *)
+  revert a aR. apply (weak_ind_comap@{i j k} PA a').
   exact (Homotopy.happly e a').
 Defined.
 

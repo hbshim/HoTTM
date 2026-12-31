@@ -3,7 +3,7 @@ From HoTTM.Foundation Require Export Relation.
 Module FreeEqualityGroupoid.
   (* This module provides a primitive HIT freely realizing a quiver
      as a higher groupoid with identity paths as morphisms.
-     The `Higher Inductive` vernacular will use this to construct
+     The `Inductive` vernacular will use this to construct
      other HITs and derive their elimination and computation rules.
      See HoTTB §6.2, Induction principles and dependent paths. *)
 
@@ -26,7 +26,7 @@ Module FreeEqualityGroupoid.
   Local Unset Polymorphic Inductive Cumulativity.
 
   (* `FreeEqualityGroupoid` is defined using only the "naked" implementation of
-     `Higher Inductive`—the vernacular itself depends on `FreeEqualityGroupoid`. *)
+     `Inductive`—the vernacular itself depends on `FreeEqualityGroupoid`. *)
   #[private(matching)]
     Inductive FreeEqualityGroupoid@{o a h | o <= h, a <= h}
     (* The point constructor implies o <= h. The explicit a <= h

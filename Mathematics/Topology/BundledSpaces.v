@@ -2,13 +2,13 @@
 From HoTTM.Mathematics.Topology Require Export SpaceIdentity CompactSubsets.
 
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive HausdorffSpace :=
+Structure HausdorffSpace :=
     space ( carrier; carrier_set; topology ) :> TopologicalSpace;
   separation : hausdorff topology.
 
 (** As for [Topology], the cover tests have fixed universe levels.
     Keep polymorphism without inferring cumulative variance through them. *)
-Prod Inductive CompactHausdorffSpace :=
+Structure CompactHausdorffSpace :=
   hausdorff_space ( carrier; carrier_set; topology; separation ) :> HausdorffSpace;
           witness : compact_space topology.
 Local Set Polymorphic Inductive Cumulativity.
@@ -20,11 +20,11 @@ Definition forget_compact (K : CompactHausdorffSpace) : TopologicalSpace :=
 
 (** A pair carries a distinguished subset. A pointed space instead
     carries a term of the carrier, so no choice of a point is implicit. *)
-Prod Inductive TopologicalPair :=
+Structure TopologicalPair :=
    space ( carrier; carrier_set; topology ) :> TopologicalSpace;
   subset : Subset carrier.
 
-Prod Inductive PointedSpace :=
+Structure PointedSpace :=
   space ( carrier; carrier_set; topology ) :> TopologicalSpace;
   point : carrier.
 

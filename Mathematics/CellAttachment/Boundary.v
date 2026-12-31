@@ -1,6 +1,6 @@
 From HoTTM.Mathematics.CellAttachment Require Export Cone.
 
-Higher Inductive Rim :=
+Inductive Rim :=
   | west : Rim
   | east : Rim;
   upper : west = east;

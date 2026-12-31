@@ -1,0 +1,9 @@
+(** Factor a repeated, fully elaborated argument only when the let saves
+    universe entries. The Ltac2 function also accepts generated terms. *)
+From HoTTM.Infra.Tactics Require Import All.
+Declare ML Module "hottm-share.plugin".
+Ltac2 @ external share_arguments : constr -> constr := "hottm-share.plugin" "share_arguments".
+Ltac2 Notation "share_exact" t(constr) :=
+  let result := share_arguments t in exact $result.
+Ltac2 @ external explain_sharing : constr -> unit := "hottm-share.plugin" "explain_sharing".
+Ltac2 Notation "share_exact" "?" t(constr) := explain_sharing t.

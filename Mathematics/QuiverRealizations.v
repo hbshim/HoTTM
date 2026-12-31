@@ -5,7 +5,7 @@
 From HoTTM.Mathematics Require Import IdentityFamilies.
 From HoTTM.Mathematics Require UnivalentFamilies.
 
-Prod Inductive QuiverDescent {A : Type} {R : EndoRelation A} :=
+Structure QuiverDescent {A : Type} {R : EndoRelation A} :=
   vertex_family : A → Type;
   edge_equiv : ∏ a b (r : R a b), vertex_family a ≃ vertex_family b.
 Export QuiverDescent (QuiverDescent(..), vertex_family_pred).
@@ -31,7 +31,7 @@ Definition transport_edge@{o a f h +} {A : Type@{o}} {R : EndoRelation@{o a} A}
        (λ w ↦ ua (edge_equiv d (EndoRelatedPair.dom w) (EndoRelatedPair.cod w) (EndoRelatedPair.witness w))) r) ·
    UnivalentFamilies.transport_ua (edge_equiv d (EndoRelatedPair.dom r) (EndoRelatedPair.cod r) (EndoRelatedPair.witness r)) v)%_eq.
 
-Prod Inductive QuiverDescentSection {A : Type} {R : EndoRelation A} (d : @QuiverDescent A R) :=
+Structure QuiverDescentSection {A : Type} {R : EndoRelation A} (d : @QuiverDescent A R) :=
   vertex_section : ∏ x, vertex_family d x;
   section_edge : ∏ a b (r : R a b), edge_equiv d a b r (vertex_section a) = vertex_section b.
 Export QuiverDescentSection (QuiverDescentSection(..), vertex_section_pred).

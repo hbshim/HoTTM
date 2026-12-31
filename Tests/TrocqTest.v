@@ -58,3 +58,21 @@ Section DeMorgan.
     exact (λ h ↦ h.2 h.1).
   Defined.
 End DeMorgan.
+
+Section FixedCarriers.
+  Context (I : Type) (X Y : I → Type) (i j : I) (e : X i ≃ Y j).
+  Local Definition fixed_graph := equiv_to_param e.
+  Trocq Use fixed_graph.
+
+  Definition fixed_goal (p : ∏ y : Y j, y = y) : ∏ x : X i, x = x.
+  Proof. trocq to (∏ y : Y j, y = y). exact p. Defined.
+
+  Definition fixed_inverse (y : Y j) : X i.
+  Proof.
+    Fail trocq to (Y i).
+    trocq to (Y j). exact y.
+  Defined.
+  Example fixed_inverse_computes (y : Y j) : fixed_inverse y = Equiv.inverse e y := refl _.
+  Goal X j. Fail trocq to (Y j). Abort.
+End FixedCarriers.
+Trocq Audit fixed_goal Param01_forall Param01_paths fixed_graph.

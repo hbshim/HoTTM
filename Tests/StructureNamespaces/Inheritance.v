@@ -1,16 +1,16 @@
 From HoTTM.Foundation Require Import Groupoid.
 Module Inheritance.
-  Prod Inductive PointedCategory :=
+  Structure PointedCategory :=
     category :> Category;
     point : Obj;
     loop : Category.Hom category point point.
-  Prod Inductive Nested :=
+  Structure Nested :=
     #[unflatten] category :> Category;
     point : category.
-  Fail Prod Inductive Conflict := q :> Quiver; Hom : Type.
-  Fail Prod Inductive BadOptOut := #[unflatten] A :> Type.
-  Inductive Ordinary := { ordinary_category :> Category; base : ordinary_category }.
-  Example ordinary (C : Category) (x : C) : ordinary_category (Build_Ordinary C x) = C := refl _.
+  Fail Structure Conflict := q :> Quiver; Hom : Type.
+  Fail Structure BadOptOut := #[unflatten] A :> Type.
+  Structure Ordinary := #[unflatten] ordinary_category :> Category; base : ordinary_category.
+  Example ordinary (C : Category) (x : C) : Ordinary.ordinary_category (Ordinary.Build_Ordinary C x) = C := refl _.
   Example nested (C : Category) (x : C) : Nested.category (Nested.Build_Nested C x) = C := refl _.
   Section Variables.
     Context (C : Category) (x y : C) (f : Category.Hom C x y).
@@ -66,16 +66,16 @@ End Inheritance.
 (* The argument i must remain free in the presence of the parent's own
    implicit index i. Exercise inferred, named and explicit parameters. *)
 Module Parents.
-  Prod Inductive Family {A : Type} (B : A → Type) :=
+  Structure Family {A : Type} (B : A → Type) :=
     pick {i : A} (x : B i) : B i;
     fixes : ∏ (i : A) (x : B i), pick x = x.
-  Prod Inductive Child (i : Type) (B : i → Type) :=
+  Structure Child (i : Type) (B : i → Type) :=
     parent :> Family B;
     fixed : ∏ (j : i) (x : B j), Family.pick parent x = pick x.
-  Prod Inductive Named (A : Type) (B : A → Type) :=
+  Structure Named (A : Type) (B : A → Type) :=
     parent :> Family (A:=A) B;
     extra : A.
-  Prod Inductive Explicit (A : Type) (B : A → Type) :=
+  Structure Explicit (A : Type) (B : A → Type) :=
     parent :> @Family A B;
     extra : A.
   Example preserved (A : Type) (B : A → Type) (c : Child A B) (i : A) (x : B i) :
@@ -101,7 +101,7 @@ Module FixedParent.
     @Category.assoc (total C (fixed C)) = @Category.assoc C := refl _.
   Example compose (C : Category) {x y z : C} (g : Category.Hom C y z) (f : Category.Hom C x y) :
     CategoryStructure.compose (fixed C) g f = Category.compose C g f := refl _.
-  Prod Inductive Marked@{o h +} := pack
+  Structure Marked@{o h +} := pack
     graph :> QuiverH@{o h}; point : Obj; arrow : Hom point point.
   Section Levels.
     Universes i j. Constraint i < j.
@@ -113,7 +113,7 @@ Module FixedParent.
   Print Assumptions law.
   Fail Check Inheritance.NestedStructure.
   Fail Check CategoryStructureStructure.
-  Prod Inductive Extended {A : Type} (B : A → Type) :=
+  Structure Extended {A : Type} (B : A → Type) :=
     tag : A;
     family :> Parents.Family.Family B;
     agrees : ∏ x : B tag, Parents.Family.pick family x = pick x.
@@ -122,19 +122,19 @@ Module FixedParent.
       (λ x ↦ refl (Parents.Family.pick P x))) = a := refl _.
 
   Definition TakenStructure := One.
-  Prod Inductive Taken := q :> Quiver; point : Obj.
+  Structure Taken := q :> Quiver; point : Obj.
   Check Taken.point.
   Example intact : TakenStructure = One := refl _.
   Module ReservedStructure. Definition saved := One. End ReservedStructure.
-  Prod Inductive Reserved := q :> Quiver; point : Obj.
+  Structure Reserved := q :> Quiver; point : Obj.
   Check Reserved.point.
   Check ReservedStructure.saved.
-  Prod Inductive Shadow := q :> Quiver; ShadowStructure : Obj.
+  Structure Shadow := q :> Quiver; ShadowStructure : Obj.
   Check Shadow.ShadowStructure.
   Fail Check ShadowStructure.
-  Prod Inductive Wrapper := q :> Quiver.
+  Structure Wrapper := q :> Quiver.
   Fail Check WrapperStructure.
-  Prod Inductive DependentParent :=
+  Structure DependentParent :=
     A : Type; B : A → Type; family :> Parents.Family.Family B; tag : A.
   Fail Check DependentParentStructure.
 End FixedParent.

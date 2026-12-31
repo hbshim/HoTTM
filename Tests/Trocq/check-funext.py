@@ -2,8 +2,6 @@
 
 from pathlib import Path
 import re
-import subprocess
-import tempfile
 
 FIXTURE = Path(__file__).with_name("FunextCoverage.v")
 CLASSES = ("0", "1", "2a", "2b", "3", "4")
@@ -20,10 +18,11 @@ CASES = [
 def exhaustive_source():
     fixture = FIXTURE.read_text()
     preamble = (
+        "Monomorphic Universe FunextExhaustive_lower_bound.\n"
         "From HoTTM.Tests.Trocq Require Import EqualityAudit NativePathTest.\n"
-        'Elpi audit_paths "refute_denial" "Trocq.Param_arrow.Param01_arrow".\n'
-        'Elpi audit_paths "native_path_transfer" "Trocq.generic.Param_paths.Param10_paths" '
-        '"Trocq.generic.Param_paths.Param01_paths".\n'
+        'Trocq Audit refute_denial Trocq.Param_arrow.Param01_arrow.\n'
+        'Trocq Audit native_path_transfer Trocq.generic.Param_paths.Param10_paths '
+        'Trocq.generic.Param_paths.Param01_paths.\n'
         + fixture.split("  Section Check_", 1)[0]
     )
     sections = []
@@ -40,22 +39,22 @@ def exhaustive_source():
     # lower bound on all three levels. The ordinary matrix stays unconstrained.
     context = fixture[fixture.index("Section Coverage."):fixture.index("  Section Check_")]
     high = "Module HighFunctions.\n" + context.replace(
-        "Constraint i < j, j < k.", "Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, i < j, j < k.")
+        "Constraint i < j, j < k.", "Constraint FunextExhaustive_lower_bound < i, i < j, j < k.")
     for (kind, relation), section in zip(CASES, sections):
         if relation == "44":
             high += section + "\n"
     high += "End Coverage.\nEnd HighFunctions.\n"
     for kind in ("arrow", "forall"):
         name = f"HighFunctions.transfer_{kind}_44"
-        high += (f'Elpi audit_paths "{name}" "Param44_{kind}_ext".\n'
+        high += (f'Trocq Audit {name} Param44_{kind}_ext.\n'
                  f'Redirect "high-{kind}" Print Assumptions {name}.\n')
     checks = []
     for (kind, relation), name in zip(CASES, names):
-        refs = f'"Param{relation}_{kind}_ext" "HoTTM.Foundation.Equivalence.eq_of_pt_eq"'
+        refs = f'Param{relation}_{kind}_ext HoTTM.Foundation.Equivalence.eq_of_pt_eq'
         if "4" in relation:
-            refs += ' "HoTTM.Foundation.Equivalence.happly_funext"'
+            refs += ' HoTTM.Foundation.Equivalence.happly_funext'
         checks.append(
-            f'Elpi audit_paths "{name}" {refs}.\nPrint Assumptions {name}.\n'
+            f'Trocq Audit {name} {refs}.\nPrint {name}. Print Assumptions {name}.\n'
             f'Set Printing Universes. About {name}. Unset Printing Universes.'
         )
     return (
@@ -97,41 +96,3 @@ def verify(log):
             log,
         ):
             raise RuntimeError(f"Missing independent universes for Param44_{kind}_ext")
-
-
-def main():
-    from audit_contexts import HOTTM_LOAD_PATH, REPORTS, ROOT, audit_contexts
-    log_path = REPORTS / "trocq-funext.log"
-    with tempfile.TemporaryDirectory(prefix="hottm-trocq-") as temp:
-        source = Path(temp) / "FunextExhaustive.v"
-        source.write_text(exhaustive_source())
-        with log_path.open("w") as log:
-            result = subprocess.run(
-                [
-                    "rocq", "compile", "-q", "-noinit", *HOTTM_LOAD_PATH, str(source),
-                ],
-                cwd=temp,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-            )
-            if result.returncode:
-                raise SystemExit(f"Rocq failed. See {log_path}")
-            subprocess.run(["sh", "Tests/Trocq/check-kernel.sh", temp, "FunextExhaustive",
-                            "HoTTM.Tests.Trocq.NativePathTest",
-                            "HoTTM.Tests.Trocq.FunextTest", "HoTTM.Tests.Trocq.FunextCoverage"],
-                           cwd=ROOT, check=True, stdout=log, stderr=subprocess.STDOUT)
-        high = [f"HighFunctions.transfer_{kind}_44" for kind in ("arrow", "forall")]
-        for kind in ("arrow", "forall"):
-            assumptions = (Path(temp) / f"high-{kind}.out").read_text()
-            if set(re.findall(r"^(?:[\w.]+\.)?(ua[\w]*)\s*:", assumptions, re.M)) != {"ua", "ua_counit"}:
-                raise RuntimeError(assumptions)
-        directions = [f"Map{m}_{k}_ext" for k in ("arrow", "forall") for m in ("2b", "3", "4")]
-        audit_contexts(temp, "FunextExhaustive",
-                       directions + [f"Param{c}_{k}_ext" for k, c in CASES]
-                       + [f"transfer_{k}_{c}" for k, c in CASES] + high, above=high)
-    verify(log_path.read_text())
-    print(f"Verified all {len(CASES)} strong rules. Rocq output: {log_path}")
-
-
-if __name__ == "__main__":
-    main()

@@ -94,7 +94,7 @@ Defined.
 
 (** Finite intersections include the empty intersection. The three constructors
     present exactly the expressions built from generators, the whole set and meet. *)
-Inductive FiniteMeet (J : Type) :=
+Inductive FiniteMeet (J : Type) : Type :=
 | meet_unit : FiniteMeet J
 | meet_generator : J → FiniteMeet J
 | meet_pair : FiniteMeet J → FiniteMeet J → FiniteMeet J.

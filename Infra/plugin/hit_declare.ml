@@ -36,7 +36,8 @@ let run ~preview ~qualified ~levels ~universe ~after input =
       let setup = ["Module " ^ owner; "Local Set Universe Polymorphism";
         "Local Set Universe Minimization ToSet"; "Local Unset Elimination Schemes";
         "Local Unset Case Analysis Schemes"; "Local Unset Implicit Arguments";
-        "Section hit__universes"; "Universe " ^ String.concat " " levels] in
+        "Section hit__universes"] @
+        (match levels with [] -> [] | _ -> ["Universe " ^ String.concat " " levels]) in
       let commands=commands @
         ["End hit__universes"; "End " ^ owner; export] in
       let state = { prog = NeList.singleton st.prog; proof = None; opaque_access = () } in

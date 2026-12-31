@@ -388,7 +388,7 @@ Example transitive_incomparability_at_levels@{a r p l n h b m q s t out top |
     @refl@{top} Type@{out} _.
 
 Module IncomparabilityExamples.
-  Inductive point := first | middle | last.
+  Inductive point : Type := | first : point | middle : point | last : point.
 
   (* A single arrow beside an isolated point is a strict partial order. *)
   Local Definition single_arrow (x y : point) : Type :=
@@ -526,7 +526,7 @@ Module RelationComparisons.
 End RelationComparisons.
 
 Section FunctionGraphs.
-  Universes i j k. Constraint Set < i, Set < j, i <= k, j <= k.
+  Universes i j k. Constraint 0 < i, 0 < j, i <= k, j <= k.
   Context {A : Type@{i}} {B : Type@{j}} (f : A → B) (x : A) (y : B) (h : f x = y).
   Example function_relation_computes :
     function_relation f = (λ (a : A) (b : B) ↦ f a = b) := refl _.

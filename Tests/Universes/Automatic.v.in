@@ -1,0 +1,67 @@
+From HoTTM.Foundation Require Import Equivalence.
+Set HoTTM Universe Diagnostics.
+
+Definition divert@{a u |} (A : Type@{a}) (x : A) (p : x = x) : x = x :=
+  One.One_rect@{u a} (λ _ ↦ x = x) p One.pt@{u}.
+Definition carry@{a h | a < h} (A : Type@{a}) (x : A) (p : x = x) : x = x :=
+  @transport@{h} Type@{a} (λ _ ↦ x = x) A A (refl A) p.
+Definition default_marker (A : Type) (x : A) : x = x := divert A x (refl x).
+Definition independently (A B : Type) (x : A) (y : B) : x = x → y = y :=
+  λ _ ↦ divert B y (refl y).
+Definition implicit {A : Type} (x : A) : x = x := divert A x (refl x).
+Definition lambda_form : ∏ (A : Type) (x : A), x = x :=
+  λ A x ↦ divert A x (refl x).
+Definition named@{a u |} (A : Type@{a}) (x : A) : x = x :=
+  divert@{a u} A x (refl x).
+Definition redundant@{a h | a < h} (A : Type@{a}) (x : A) : x = x := refl x.
+Definition tower@{a h k | a < h, h < k} (A : Type@{a}) (x : A) : x = x :=
+  carry@{a h} A x (carry@{a k} A x (refl x)).
+Monomorphic Universe fixed.
+Definition explicit (A : Type) (x : A) : x = x := divert@{_ fixed} A x (refl x).
+Definition inferred (A : Type) (x : A) := divert A x (refl x).
+Section Unchanged.
+  Definition in_section (A : Type) (x : A) : x = x := divert A x (refl x).
+End Unchanged.
+Definition scripted (A : Type) (x : A) : x = x.
+Proof. exact (divert A x (refl x)). Defined.
+Definition reviewed (A : Type) (x : A) : x = x.
+Proof.
+  Fail Specialize Proof Universes 1.
+  exact (divert A x (refl x)).
+  Fail Specialize Proof Universes 0.
+  Specialize Proof Universes 1.
+Defined.
+Fail Definition malformed : One := Two.zero.
+Fail Check malformed.
+Fail Definition missing : ∏ A : Type, A := λ _ ↦ _.
+Fail Check missing.
+Fail Definition named : One := One.pt.
+Fail Definition inconsistent@{u | u < u} : One := One.pt.
+
+(* With a variable scrutinee the unused argument remains in the motive. *)
+Definition Bit := Two@{0}.
+Definition flip@{i h | i < h} (b : Bit) : Bit :=
+  Two.Two_rect@{0 h} (λ _ ↦ Type@{i} → Bit)
+    (λ _ ↦ Two.one@{0}) (λ _ ↦ Two.zero@{0}) b One@{0}.
+Definition hidden (b : Bit) : Bit := flip b.
+Definition small@{h | 0 < h} (b : Bit) : Bit := flip@{0 h} b.
+Definition plain_flip@{u |} (b : Bit) : Bit :=
+  Two.Two_rect@{0 u} (λ _ ↦ Bit) Two.one@{0} Two.zero@{0} b.
+Definition plain (b : Bit) : Bit := plain_flip b.
+Local Unset Polymorphic Inductive Cumulativity.
+Inductive Token@{u} : Type@{u} := token : Token.
+Definition reveal : Type := Token.
+(* The invariant motive also exposes an unconstrained auxiliary level. *)
+Definition blocked_flip@{i |} (b : Bit) : Bit :=
+  Two.Two_rect@{0 i} (λ _ ↦ Token@{i} → Bit)
+    (λ _ ↦ Two.one@{0}) (λ _ ↦ Two.zero@{0}) b token@{i}.
+Definition blocked (b : Bit) : Bit := blocked_flip b.
+
+(* These ordinary definitions run under the build default. *)
+$GROWTH
+
+Local Set HoTTM Universe Trials 1.
+Definition exhausted (A : Type) (x : A) : x = x := divert A x (divert A x (refl x)).
+Local Unset HoTTM Universe Trials.
+Local Unset HoTTM Minimize Universes.
+$CONTROLS

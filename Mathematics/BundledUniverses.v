@@ -3,10 +3,6 @@
 From HoTTM.Mathematics Require Export TruncatedTypes.
 From HoTTM.Mathematics Require Import Subsets.
 
-Prod Inductive HSet :=
-  carrier :> Type;
-  witness : is_set carrier.
-
 Definition set_of_prop (P : HProp) : HSet :=
   HSet.literal {| carrier := P; witness := prop_is_set (HProp.witness P) |}.
 Definition set_of_prop_carrier (P : HProp) :

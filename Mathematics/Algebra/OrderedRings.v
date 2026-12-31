@@ -4,14 +4,14 @@
     decisions nor a procedure for comparing arbitrary reals is required. *)
 From HoTTM.Mathematics.Algebra Require Export Rings.
 
-Prod Inductive PositiveCone (R : CommutativeRing) :=
+Structure PositiveCone (R : CommutativeRing) :=
   positive : R → HProp;
   excludes_zero : positive (CommutativeRing.zero R) → Zero;
   contains_one : positive (CommutativeRing.one R);
   sum : ∏ x y, positive x → positive y → positive (CommutativeRing.add R x y);
   product : ∏ x y, positive x → positive y → positive (CommutativeRing.mul R x y).
 
-Prod Inductive LinearOrderStructure {R : CommutativeRing} (P : PositiveCone R) :=
+Structure LinearOrderStructure {R : CommutativeRing} (P : PositiveCone R) :=
   tight : ∏ x, (PositiveCone.positive P x → Zero) →
     (PositiveCone.positive P (CommutativeRing.neg R x) → Zero) → x = CommutativeRing.zero R;
   split_sum : ∏ x y, PositiveCone.positive P (CommutativeRing.add R x y) →
@@ -77,6 +77,30 @@ Section Laws.
       exact ((CommutativeRing.distrib R t x _)⁻¹ · ap (times t) (cancel x y) ·
              (cancel _ _)⁻¹)%_eq. }
     exact (transport (λ u ↦ HProp.carrier (pos u)) e (PositiveCone.product P _ _ h p)).
+  Defined.
+
+  (** A sign, when given, is unique. This uses only the cone axioms
+      and the set of elements of the ring. No sign decision is needed. *)
+  Definition sign_is_prop (x : R) : is_prop (sign x).
+  Proof.
+    assert (nz : ∏ y, pos y → y = zero → Zero).
+    { intros y p e. revert p. elim e using eq_cod_rect. exact (PositiveCone.excludes_zero P). }
+    assert (negative : pos (opp x) → x = zero → Zero).
+    { intros q e. apply (nz (opp x) q).
+      exact ((CommutativeRing.add_zero R _)⁻¹ · ap (plus (opp x)) e⁻¹%_eq ·
+        Group.inverse_left (additive_group R) x)%_eq. }
+    assert (both : pos x → pos (opp x) → Zero).
+    { intros p q. exact (nz _ (PositiveCone.sum P _ _ p q) (CommutativeRing.add_neg R x)). }
+    intros [e|[p|q]] [f|[r|s]].
+    - exact (ap Sum.inl (CommutativeRing.carrier_set R x zero e f)).
+    - exact (disprove (nz x r e)).
+    - exact (disprove (negative s e)).
+    - exact (disprove (nz x p f)).
+    - exact (ap Sum.inr (ap Sum.inl (HProp.witness (pos x) p r))).
+    - exact (disprove (both p s)).
+    - exact (disprove (negative q f)).
+    - exact (disprove (both r q)).
+    - exact (ap Sum.inr (ap Sum.inr (HProp.witness (pos (opp x)) q s))).
   Defined.
 
   Definition linear_of_sign (dec : ∏ x, sign x) : LinearOrderStructure P.

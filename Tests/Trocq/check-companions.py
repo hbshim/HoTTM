@@ -1,10 +1,7 @@
 """Exercise Rocq's interactive undo and reload companions from newly compiled libraries."""
 
-from pathlib import Path
-import subprocess
 import tempfile
-
-from audit_contexts import HOTTM_LOAD_PATH, REPORTS, ROOT
+from pathlib import Path
 
 IMPORTS = """From HoTTM.Infra Require Import TrocqBridge.
 From HoTTM.Foundation Require Import Equivalence.
@@ -28,19 +25,16 @@ Quit.
 """
 
 
-def main():
-    report = REPORTS / "trocq-companions.log"
-    with tempfile.TemporaryDirectory(prefix="hottm-companions-") as tmp, report.open("w") as log:
+def check(run, load):
+    # The REPL reports individual vernacular errors without exiting nonzero.
+    output = run("rocq", "repl", "-q", "-noinit", *load, stdin=IMPORTS + UNDO, capture=True)
+    if ("Error:" in output or "Anomaly" in output
+            or output.count("was not found in the current environment") != 2
+            or "undo_uses_path is defined" not in output):
+        raise ValueError(f"Companion undo failed.\n{output}")
+    with tempfile.TemporaryDirectory(prefix="hottm-companions-") as tmp:
         work = Path(tmp)
-        result = subprocess.run(["rocq", "repl", "-q", "-noinit", *HOTTM_LOAD_PATH],
-                                input=IMPORTS + UNDO, cwd=work, text=True, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, check=True)
-        log.write(result.stdout)
-        # rocq repl reports individual vernacular errors without exiting nonzero.
-        if ("Error:" in result.stdout or "Anomaly" in result.stdout
-                or result.stdout.count("was not found in the current environment") != 2
-                or "undo_uses_path is defined" not in result.stdout):
-            raise ValueError(f"Companion undo failed. See {report}")
+        flags = [*load, "-Q", work, ""]
         for witness in ("first", "second"):
             (work / "Producer.v").write_text(IMPORTS + f"""
 Univalence Theorem selected {{A B : Type}} (first second : A ≃ B) : A = B.
@@ -55,14 +49,7 @@ Example imported_body {{A B : Type}} (first second : A ≃ B) :
 Example imported_computes {{A B : Type}} (first second : A ≃ B) (x : A) :
   imported first second x = Equiv.map {witness} x := refl _.
 """)
-            print(f"Recompiling Producer and Consumer with the {witness} equivalence.", file=log, flush=True)
             for source in ("Producer.v", "Consumer.v"):
-                subprocess.run(["rocq", "compile", "-q", "-noinit", *HOTTM_LOAD_PATH, source],
-                               cwd=work, stdout=log, stderr=subprocess.STDOUT, check=True)
-            subprocess.run(["sh", "Tests/Trocq/check-kernel.sh", str(work), "Consumer"],
-                           cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
-    print(f"Verified interactive undo and two compiled companion imports. Rocq output: {report}")
-
-
-if __name__ == "__main__":
-    main()
+                run("rocq", "compile", "-q", "-noinit", *flags, work / source)
+            run("rocq", "check", "-silent", *flags, "Consumer")
+    print("Verified interactive undo and two compiled companion imports.", flush=True)

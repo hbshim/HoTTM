@@ -69,10 +69,23 @@ with tempfile.TemporaryDirectory(prefix="hottm-file-") as tmp:
                     "--", "-batch", "-l", probe], check=True, cwd=root,
                    env=env | session["environment"])
     early.write_text(original_early)
+    # Fail early so this test also covers cleanup of the first-install link.
+    early.write_text(original_early + "\nCheck missing_bootstrap_name.\n")
+    prefix = cache / ".trocq-dev"
+    log = build("failed first bootstrap", "GuardTests/Leaf.v", success=False)
+    assert "missing_bootstrap_name" in log
+    assert not prefix.exists() and not prefix.is_symlink()
+    early.write_text(original_early)
     later_source.write_text(original_later)
     build("first downstream target fails after bootstrap", "GuardTests/Broken.v", success=False)
-    assert state.is_file() and (cache / ".trocq-dev/.hottm-backend.json").is_file()
+    assert state.is_file() and (prefix / ".hottm-backend.json").is_file()
+    assert not prefix.is_symlink()
+    # A second compilation after publishing Trocq would postdate its objects.
+    foundation = cache / "_build-local/default/Foundation/Equivalence.vo"
+    assert foundation.stat().st_mtime_ns < (prefix / "Trocq/Trocq.vo").stat().st_mtime_ns
+    assert (cache / "_build-local/default/Infra/Tactics/elim.vo").is_file()
     log = build("recover and compile only the leaf closure", "GuardTests/Leaf.v")
+    assert "Building Trocq from source" not in log
     assert "Refreshing Dune build directory (toolchain or checkout changed)" not in log
     assert (objects / "Base.vo").is_file() and not (objects / "Later.vo").exists()
     build("prepare a script whose last command fails", "GuardTests/Broken.v", target="rocq-deps")

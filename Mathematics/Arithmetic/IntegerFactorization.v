@@ -76,14 +76,15 @@ Defined.
 Local Definition irreducible_without_splitting (n : N) (nz : (n=0) → Zero)
   (nu : (n=1) → Zero) (none : proper_splitting n → Zero) : irreducible integer_ring (of_nat n).
 Proof.
+  pose (unit_at_one := unit_of_abs_one).
   apply Sig.pair.
   - intro h. exact (nz (of_nat_injective n 0 h)).
   - apply Sig.pair.
     + intro h. exact (nu ((abs_nat n)⁻¹ · integer_unit_abs _ h)%_eq).
     + intros a b e. elim (nat_eq_dec (absolute a) 1) using Sum.Sum_rect.
-      * intro p. exact (Sum.inl (unit_of_abs_one a p)).
+      * intro p. exact (Sum.inl (unit_at_one a p)).
       * intro ha. elim (nat_eq_dec (absolute b) 1) using Sum.Sum_rect.
-        -- intro p. exact (Sum.inr (unit_of_abs_one b p)).
+        -- intro p. exact (Sum.inr (unit_at_one b p)).
         -- intro hb. pose (p := ((abs_nat n)⁻¹ · ap absolute e · abs_mul a b)%_eq).
            pose (q := (p · mul_comm (absolute a) (absolute b))%_eq).
            apply (initial_to _). apply none. exists (absolute a). apply Sig.pair.
@@ -131,12 +132,13 @@ Defined.
 (** @math [4.2.10] Factor a nonzero integer into a unit and irreducibles. *)
 Definition integer_factorization : ∏ z : Integer, ((z=of_nat 0) → Zero) → Factorization integer_ring z.
 Proof.
+  pose (factor := factorize_natural).
   refine '(integer_sign_cases (λ z ↦ ((z=of_nat 0) → Zero) → Factorization integer_ring z) _ _).
-  - intros n nz. exact (factorize_natural n (λ p ↦ nz (ap of_nat p))).
+  - intros n nz. exact (factor n (λ p ↦ nz (ap of_nat p))).
   - intros n nz.
     assert (neg_zero : integer_neg (of_nat 0)=of_nat 0).
     { exact ((zero_add _)⁻¹ · integer_add_neg (of_nat 0))%_eq. }
-    pose (h := factorize_natural n (λ p ↦ nz (ap (λ k ↦ integer_neg (of_nat k)) p · neg_zero)%_eq)).
+    pose (h := factor n (λ p ↦ nz (ap (λ k ↦ integer_neg (of_nat k)) p · neg_zero)%_eq)).
     exact (negate_factorization (of_nat n) h).
 Defined.
 
@@ -207,7 +209,9 @@ Proof. pose (m := integer_factorization_unique z f g). exact (matching_count m,m
 Definition abs_product (xs : Factors Integer) :
   absolute (Algebra.Factorization.product integer_ring xs) = natural_product (map_factors absolute xs).
 Proof. elim xs using (Factors_rect Integer). exact (abs_nat 1).
-  intros a ts ih. exact (abs_mul a (Algebra.Factorization.product integer_ring ts) · ap (nat_mul (absolute a)) ih)%_eq. Defined.
+  intros a ts ih. exact (abs_mul a (Algebra.Factorization.product integer_ring ts) · ap (nat_mul (absolute a)) ih)%_eq.
+  Specialize Proof Universes 2000000.
+Defined.
 Definition of_nat_product (xs : Factors N) :
   of_nat (natural_product xs) = Algebra.Factorization.product integer_ring (map_factors of_nat xs).
 Proof. elim xs using (Factors_rect N). exact (refl _).
@@ -225,6 +229,7 @@ Proof.
   - exact ((abs_nat n)⁻¹ · ap absolute (Factorization.evaluates f) · abs_mul u (Algebra.Factorization.product integer_ring xs) ·
       ap (λ t ↦ t * absolute (Algebra.Factorization.product integer_ring xs)) (integer_unit_abs u (Factorization.invertible f)) ·
       add_zero _ · abs_product xs)%_eq.
+  Specialize Proof Universes 2000000.
 Defined.
 Definition embed_factorization (n : N) (f : NumericalFactorization n) : Factorization integer_ring (of_nat n) :=
   @Factorization.literal integer_ring (of_nat n)

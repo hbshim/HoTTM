@@ -48,7 +48,11 @@ HoTTM is a research project under continuous development, including its Foundati
 
 A proposition is a type in which any two witnesses are equal. HoTTM accepts excluded middle for every such proposition $P$. Either $P$ holds or assuming it yields a contradiction. Consequently a proof of $\neg\neg P$ suffices to prove $P$. An arbitrary type can carry data and distinct equalities between its elements. Its mere inhabitation can be decided as a proposition, but that decision supplies no chosen element of the original type. Excluded middle is assumed for propositions, and double-negation elimination for propositions is derived from it. The axiom of choice remains a separate foundational decision. This use of classical logic is the propositional formulation in the HoTT Book. [Logic](Foundation/Logic.v) · [HoTT Book, §§3.2, 3.4, 3.8](https://homotopytypetheory.org/book/)
 
+[Propositional resizing](docs/propositional-resizing.md) uses this decision to represent each proposition by the unit or empty type at level 0. Import `HoTTM.Mathematics.PropositionalResizing` for the equivalence of proposition universes and the two-valued classifier of predicates.
+
 The distinction is visible in theorems about relations. Cotransitivity says that from $xRz$ one may infer $xRy$ or $yRz$. It implies negative transitivity by applying that disjunction to a pair of refutations. The converse uses double-negation elimination on the proposition expressing the disjunction. Both results are available in the same environment. `Print Assumptions` singles out the converse as using `lem`. [Relation laws](Foundation/RelationalComposition.v)
+
+The [mathematical language](docs/declaration-language.md) loads automatically. Write `Structure` for flat data, `Inductive` for ordinary constructors and generating paths, and `Prop` or `Set` for the predicative universes of propositions and sets. `Prop@{u}`, `Set@{u}` and `Type@{u}` make the level explicit. [Foundational order](Foundation/Dependencies.md) · [Transfer universe matrix](docs/trocq-universes.tsv)
 
 ### Familiar mathematics in a dependent language
 

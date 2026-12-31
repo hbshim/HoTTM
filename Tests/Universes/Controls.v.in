@@ -1,0 +1,94 @@
+From HoTTM.Foundation Require Import Equality.
+Require Import Share.
+
+(* Two different types can occupy the two positions. Sharing these heads
+   by spelling, or using conversion to unify their levels, would be wrong. *)
+Definition selected@{u |} := Type@{u}.
+Definition arrow@{k |} (A B : Type@{k}) := A → B.
+Definition independent@{i j k | i < k, j < k} : Type@{k}.
+Proof.
+  share_exact? (arrow@{k} selected@{i} selected@{j}).
+  share_exact (arrow@{k} selected@{i} selected@{j}).
+Defined.
+Definition up@{i j k | i < j, j < k} := independent@{i j k}.
+Definition down@{i j k | j < i, i < k} := independent@{i j k}.
+Example up_open@{i j k | i < j, j < k} (f : up@{i j k}) (X : Type@{i}) : Type@{j} := f X.
+Example down_open@{i j k | j < i, i < k} (f : down@{i j k}) (X : Type@{i}) : Type@{j} := f X.
+Example domains@{i j k t | i < j, j < k, k < t} :
+  @eq@{t} Type@{k} up@{i j k} (Type@{i} → Type@{j}) := refl _.
+Fail Definition collapse@{i j k t | i < j, j < k, k < t} :
+  @eq@{t} Type@{k} up@{i j k} (Type@{i} → Type@{i}) := refl _.
+
+(* A fresh generator and a proof-relevant second equality. The deliberately
+   wide witness has one inferred type argument and many auxiliary levels.
+   Only the application is duplicated. Its type is small. *)
+Prod Inductive Two (A : Type) := first : A; second : A.
+Derive Completions Two.
+Definition wide@{i $LEVELS |} {A : Type@{i}} (a : A) := a.
+Definition gather@{i |} {A : Type@{i}} ($NAMES : A) : Two.Two@{i} A :=
+  @Two.literal@{i} A {| first := x0; second := $LAST |}.
+Definition inflated@{i |} {A : Type@{i}} (a : A) : Two.Two@{i} A :=
+  gather@{i} $ARGS.
+Definition repaired@{i |} {A : Type@{i}} (a : A) : Two.Two@{i} A.
+Proof.
+  share_exact? (gather@{i} $ARGS).
+  share_exact (gather@{i} $ARGS).
+Defined.
+
+Definition duplicate@{i |} {A : Type@{i}} (a : A) : Two.Two@{i} A.
+Proof.
+  share_exact (@Two.literal@{i} A {| first := $ARG; second := $ARG |}).
+Defined.
+Example open_duplicate@{i |} {A : Type@{i}} (a : A) :
+  Two.second (duplicate a) = a := refl _.
+Example same_open@{i |} {A : Type@{i}} (a : A) :
+  repaired a = inflated a := refl _.
+Example recover@{i |} {A : Type@{i}} (x y : A) (p q : x = y) (r : p = q) :
+  Two.second (repaired r) = r := refl _.
+Example first_computes@{i |} {A : Type@{i}} (x : A) :
+  Two.first (repaired x) = x := refl _.
+Definition opaque_control (A : Type) (a : A) : A.
+Proof. exact a. Qed.
+Definition constraint_only@{i j | i < j} (A : Type@{i}) := A.
+Print Assumptions recover.
+Print Assumptions same_open.
+Print Assumptions independent.
+
+(* Here each implicit use really does instantiate a new vector. *)
+Definition fresh {A : Type} (a : A) : Two.Two A.
+Proof. share_exact (@Two.literal A {| first := wide a; second := wide a |}). Defined.
+Definition one_choice {A : Type} (a : A) : Two.Two A :=
+  let w := wide a in @Two.literal A {| first := w; second := w |}.
+
+(* No artificial width. The three fields store the very same open inverse.
+   Two different arguments at a common instance must stay separate. *)
+Prod Inductive Three (A : Type) := left : A; middle : A; right : A.
+Section Open.
+  Universe i.
+  Context {A : Type@{i}} (x y : A) (p q : x = y).
+  Definition plain := @Three.literal@{i} (y = x)
+    {| left := p⁻¹%_eq; middle := p⁻¹%_eq; right := p⁻¹%_eq |}.
+  Definition automatic : Three.Three (y = x).
+  Proof.
+    let w := constr:(p⁻¹%_eq) in
+    share_exact (@Three.literal@{i} (y = x)
+      {| left := $$w; middle := $$w; right := $$w |}).
+  Defined.
+  Example same_inverse : automatic = plain := refl _.
+  Definition separate : Two.Two (y = x).
+  Proof.
+    share_exact (@Two.literal@{i} (y = x)
+      {| first := Eq.inv@{i} p; second := Eq.inv@{i} q |}).
+  Defined.
+  (* Saving one entry would cost one entry in the let annotation. *)
+  Definition equal_cost : Two.Two (y = x).
+  Proof.
+    share_exact? (@Two.literal@{i} (y = x)
+      {| first := Eq.inv@{i} p; second := Eq.inv@{i} p |}).
+    share_exact (@Two.literal@{i} (y = x)
+      {| first := Eq.inv@{i} p; second := Eq.inv@{i} p |}).
+  Defined.
+  Example second_open : Two.second separate = q⁻¹%_eq := refl _.
+  Example first_open : Two.first separate = p⁻¹%_eq := refl _.
+End Open.
+Print Assumptions same_inverse.

@@ -1,6 +1,6 @@
 From HoTTM Require Export Foundation.
 
-Prod Inductive CommutativeRing :=
+Structure CommutativeRing :=
   carrier :> Type;
   carrier_set : is_set carrier;
   zero : carrier;
@@ -18,7 +18,7 @@ Prod Inductive CommutativeRing :=
   distrib : ∏ x y z, mul x (add y z) = add (mul x y) (mul x z).
 
 (** @math [3.2.20] Preserve the two operations and their units. *)
-Prod Inductive RingHom (R S : CommutativeRing) :=
+Structure RingHom (R S : CommutativeRing) :=
   map :> R → S; preserves_zero : map (CommutativeRing.zero R)=CommutativeRing.zero S;
   preserves_one : map (CommutativeRing.one R)=CommutativeRing.one S;
   preserves_add : ∏ x y, map (CommutativeRing.add R x y)=CommutativeRing.add S (map x) (map y);

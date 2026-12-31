@@ -7,10 +7,12 @@ From HoTTM.Foundation Require Export Notations.
 #[export] Unset Universe Minimization ToSet.
 
 Declare ML Module "HoTTM.predicates".
+Declare ML Module "HoTTM.hits".
+Declare ML Module "HoTTM.language".
 
 Module Sig.
   (* Each field predicate reduces to B pr1. Neither needs a prior sum or unit. *)
-  Prod Inductive Sig@{u} (A : Type@{u}) (B : A → Type@{u}) : Type@{u} := pair
+  Structure Sig@{u} (A : Type@{u}) (B : A → Type@{u}) : Type@{u} := pair
     pr1 : A;
     pr2 : B pr1.
 

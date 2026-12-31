@@ -34,7 +34,7 @@ Definition pull_property {A B : Type} (e : A ≃ B) (P : Type → Type) : P A �
   transport P (ua e).
 
 Module FixedPoints.
-Prod Inductive FixedMap (A : Type) := pack
+Structure FixedMap (A : Type) := pack
   point : A;
   step : A → A;
   fixed : step point = point.
@@ -71,9 +71,9 @@ Check step_admissible.
 End FixedPoints.
 
 Module Branching.
-  Prod Inductive Tree := node A : Type; children : A → Tree.
-  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
-  Definition parent : Tree@{Set} :=
+  Structure Tree := node A : Type; children : A → Tree.
+  Definition leaf : Tree@{0} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{0} :=
     Tree.literal {| A := One; children := λ _ ↦ leaf |}.
   Example descend : Tree.children parent One.pt = leaf := refl _.
   Example branches (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
@@ -258,12 +258,12 @@ Example answer_point (n m : ℕ) (p : parity n = parity m) :
 End ModTwo.
 
 Module Presentations.
-Higher Inductive? Line :=
+Inductive? Line :=
   | left_end : Line
   | right_end : Line;
   along : left_end = right_end :> Line.
 Fail Check Line.
-Higher Inductive Line :=
+Inductive Line :=
   | left_end : Line
   | right_end : Line;
   along : left_end = right_end :> Line.
@@ -281,7 +281,7 @@ Example interpolate_edge (P : Line → Type) (l : P left_end) (r : P right_end)
 Definition logic_section (P : Line → Prop) (l : P left_end) (r : P right_end)
   (s : Sig.lift P along l r) : ∏ z, P z := Line_HIT.Line_ind P l r s.
 
-Higher Inductive Ring :=
+Inductive Ring :=
   mark : Ring;
   turn : mark = mark :> Ring.
 Definition twice_around : Ring → Ring := Ring_rec Ring mark (turn · turn)%_eq.
@@ -290,7 +290,7 @@ Example winding : ap twice_around turn = (turn · turn)%_eq :=
   Ring_rec_beta_turn Ring mark (turn · turn)%_eq.
 Fail Definition winding_by_conversion : ap twice_around turn = (turn · turn)%_eq := refl _.
 
-Higher Inductive Poles (A : Type) :=
+Inductive Poles (A : Type) :=
   | upper : Poles A
   | lower : Poles A;
   cross : A → (upper = lower) :> Poles A.
@@ -302,7 +302,7 @@ Example labelled_crossing {A : Type} (label : A → (mark = mark)) (a : A) :
   ap (label_arcs label) (cross a) = label a :=
   @Poles_rec_beta_cross A Ring mark mark label a.
 
-Higher Inductive Coeq (A B : Type) (f g : A → B) :=
+Inductive Coeq (A B : Type) (f g : A → B) :=
   image : B → Coeq A B f g;
   identify : ∏ a : A, image (f a) = image (g a) :> Coeq A B f g.
 Definition plus_two (n : ℕ) := Nat.succ (Nat.succ n).
@@ -319,7 +319,7 @@ Example color_point (n : ℕ) : color (image n) = ModTwo.parity n := refl _.
 Example color_edge (n : ℕ) : ap color (identify n) = periodic n :=
   @Coeq_rec_beta_identify ℕ ℕ (id ℕ) plus_two Two ModTwo.parity periodic n.
 
-Higher Inductive JoinSpan (A B C : Type) (f : C → A) (g : C → B) :=
+Inductive JoinSpan (A B C : Type) (f : C → A) (g : C → B) :=
   | incl_l : A → JoinSpan A B C f g
   | incl_r : B → JoinSpan A B C f g;
   seam : ∏ c : C, incl_l (f c) = incl_r (g c) :> JoinSpan A B C f g.
@@ -352,7 +352,7 @@ Section EqualityStructures.
 End EqualityStructures.
 
 Module OrdinaryMaps.
-Prod Inductive SetObject := pack carrier :> Type; sethood : is_set carrier.
+Structure SetObject := pack carrier :> Type; sethood : is_set carrier.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
   Category.literal
@@ -441,12 +441,12 @@ Definition extensionality_levels@{i j k h | i <= k, j <= k, k < h} :=
 Definition large_target@{h m | h < m} := @Interval_rec@{h m m}.
 Definition small_target@{h m | m < h} := @Interval_rec@{h m h}.
 Fail Definition oversized_edge@{v e | v < e} := @FreeEqualityGroupoid@{v e v}.
-Prod Inductive Marked@{u |} (A : Type@{u}) := at_point : A.
+Structure Marked@{u |} (A : Type@{u}) := at_point : A.
 Definition marked_level@{u |} (A : Type@{u}) : Type@{u} := Marked@{u} A.
 
 Module TypeLabels.
   Monomorphic Universe label_level.
-  Higher Inductive Tagged :=
+  Inductive Tagged :=
     tag : Type@{label_level} → Tagged;
     turn_tag : ∏ X : Type@{label_level}, tag X = tag X :> Tagged.
   Fail Definition too_small := Tagged@{label_level}.
@@ -456,7 +456,7 @@ End Levels.
 Module ResidueAlgebra.
 Import ModTwo.
 
-Prod Inductive Monoid (A : Type) := make
+Structure Monoid (A : Type) := make
   carrier_set : is_set A;
   zero : A;
   op : A → A → A;
@@ -645,7 +645,7 @@ End ChangeGoal.
 End TransferChoices.
 
 Module TransferTools.
-Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A).
+Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A) : Packet A.
 Trocq Derive Packet.
 Check Packet_R.
 Check Packet_rel44.
@@ -664,16 +664,16 @@ End TransferTools.
 Module Boundaries.
 Section DeclaringInsideASection.
   Context (A : Type).
-  Fail Prod Inductive Pointed := point : A.
-  Inductive Plain : Type := mkPlain (point : A).
+  Fail Structure Pointed := point : A.
+  Inductive Plain : Type := mkPlain (point : A) : Plain.
   Derive Predicates Plain.
   Check point_pred.
 End DeclaringInsideASection.
 
-Fail Higher Inductive RecursiveTree :=
+Fail Inductive RecursiveTree :=
   fork : RecursiveTree → RecursiveTree;
   twist : ∏ t : RecursiveTree, fork t = fork t :> RecursiveTree.
-Fail Higher Inductive Filled :=
+Fail Inductive Filled :=
   vertex : Filled;
   edge : vertex = vertex :> Filled;
   face : edge = edge.

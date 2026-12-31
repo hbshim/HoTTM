@@ -15,7 +15,7 @@ Proof.
       ((residue_unit_coprime m nz a).2 h))%_eq).
 Defined.
 Definition euler_divisibility (m : ℕ) (h : nat_lt 1 m) (a : Integer) (cop : coprime a (of_nat m)) :
-  divides integer_ring (of_nat m) (integer_subtract
+  divides integer_ring (of_nat@{_ 0} m) (integer_subtract@{_ 0}
     (ring_power integer_ring a (totient m (NaturalArithmetic.greater_one_nonzero h))) (of_nat 1)) :=
   euler_theorem m _ a cop.
 
@@ -36,6 +36,7 @@ Section Fermat.
   Proof.
     exact ((residue_effective p nz _ _).1
       (residue_power p a p · finite_field_power (prime_residue_field p pr) (finite_residues p nz) (residue p a))%_eq).
+    Specialize Proof Universes 2000000.
   Defined.
 End Fermat.
 
@@ -77,10 +78,13 @@ Proof.
 Defined.
 
 (* Distinct bounded numerals determine distinct residue classes. *)
-Local Ltac2 distinct_residues m r s p dr ds :=
-  let h := open_constr:(@bounded_residue_injective $m succ_ne_zero $r $s ($dr, refl _) ($ds, refl _) $p) in
+Local Ltac2 separate_with inj r s p dr ds :=
+  let h := open_constr:($inj $r $s ($dr, refl _) ($ds, refl _) $p) in
   let rec cancel h := first [ exact (disprove (succ_ne_zero $h)) |
     exact (disprove (succ_ne_zero (Eq.inv $h))) | cancel constr:(ap nat_pred $h) ] in cancel h.
+
+Local Ltac2 distinct_residues m r s p dr ds :=
+  separate_with constr:(@bounded_residue_injective $m succ_ne_zero) r s p dr ds.
 
 Theorem square_and_cube_mod_seven (m n p : Integer) (s : m = n ⊗ n) (c : m = (p ⊗ p) ⊗ p) :
   Sum (residue 7 m = residue_natural 7 0) (residue 7 m = residue_natural 7 1).
@@ -120,30 +124,34 @@ Definition unit_cube_mod_nine (a : Integer) (nonzero_class : unequal (residue 3 
   Sum (residue_cube 9 (residue 9 a) = residue_natural 9 1) (residue_cube 9 (residue 9 a) = residue_natural 9 8).
 Proof. destruct (cube_residues_nine (residue 9 a)) as [zero|h] > [exact (disprove (nonzero_class zero)) | exact h]. Defined.
 
-Local Lemma sum_of_unit_cubes (u v w : Residue 9)
+Local Lemma sum_of_unit_cubes@{i j +} (u v w : Residue 9)
   (a : Sum (u = residue_natural 9 1) (u = residue_natural 9 8))
   (b : Sum (v = residue_natural 9 1) (v = residue_natural 9 8))
   (c : Sum (w = residue_natural 9 1) (w = residue_natural 9 8)) :
   unequal (residue_add 9 u v) w.
 Proof.
+  (* Preserve the independent of_nat instances of the two alternatives
+     for w before sharing the injection across all eight cases. *)
+  change (Sum (w = residue 9 (of_nat@{0 i} 1)) (w = residue 9 (of_nat@{0 j} 8))) in c.
+  pose (inj := @bounded_residue_injective 9 succ_ne_zero).
   destruct a as [a|a]; destruct b as [b|b]; destruct c as [c|c].
   all: intro h.
   all: pose (k := ((ap (λ z ↦ residue_add 9 z v) a · ap (residue_add 9 _) b)⁻¹ · h · c)%_eq).
-  - distinct_residues constr:(9) constr:(2) constr:(1)
+  - separate_with constr:(inj) constr:(2) constr:(1)
       constr:(((sum_remainder 9 1 1 0 2 (refl _))⁻¹ · k)%_eq) constr:(6) constr:(7).
-  - distinct_residues constr:(9) constr:(2) constr:(8)
+  - separate_with constr:(inj) constr:(2) constr:(8)
       constr:(((sum_remainder 9 1 1 0 2 (refl _))⁻¹ · k)%_eq) constr:(6) constr:(0).
-  - distinct_residues constr:(9) constr:(0) constr:(1)
+  - separate_with constr:(inj) constr:(0) constr:(1)
       constr:(((sum_remainder 9 1 8 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(7).
-  - distinct_residues constr:(9) constr:(0) constr:(8)
+  - separate_with constr:(inj) constr:(0) constr:(8)
       constr:(((sum_remainder 9 1 8 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(0).
-  - distinct_residues constr:(9) constr:(0) constr:(1)
+  - separate_with constr:(inj) constr:(0) constr:(1)
       constr:(((sum_remainder 9 8 1 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(7).
-  - distinct_residues constr:(9) constr:(0) constr:(8)
+  - separate_with constr:(inj) constr:(0) constr:(8)
       constr:(((sum_remainder 9 8 1 1 0 (refl _))⁻¹ · k)%_eq) constr:(8) constr:(0).
-  - distinct_residues constr:(9) constr:(7) constr:(1)
+  - separate_with constr:(inj) constr:(7) constr:(1)
       constr:(((sum_remainder 9 8 8 1 7 (refl _))⁻¹ · k)%_eq) constr:(1) constr:(7).
-  - distinct_residues constr:(9) constr:(7) constr:(8)
+  - separate_with constr:(inj) constr:(7) constr:(8)
       constr:(((sum_remainder 9 8 8 1 7 (refl _))⁻¹ · k)%_eq) constr:(1) constr:(0).
 Defined.
 

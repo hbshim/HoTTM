@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(prefix="number-systems-") as raw:
         client = Path(raw) / ("Reader" + path.stem.replace("-", "") + ".v")
         client.write_text("\n".join(blocks))
         print(path.name, len(blocks), hashlib.sha256(client.read_bytes()).hexdigest(), flush=True)
-        subprocess.run(["rocq", "compile", "-q", "-noinit", "-R", str(build), "HoTTM",
+        subprocess.run(["rocq", "compile", "-q", "-boot", "-noinit", "-R", str(build), "HoTTM",
+                        "-R", str(prefix / "Ltac2"), "Ltac2",
                         "-R", str(prefix / "Trocq"), "Trocq", str(client)],
                        check=True, cwd=ROOT)

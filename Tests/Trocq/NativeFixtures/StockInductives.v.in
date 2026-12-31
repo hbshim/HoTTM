@@ -1,0 +1,144 @@
+(* Exercise both manual and automatic binary registration, then inspect the
+   generated strong rules after importing them from compiled libraries. *)
+From HoTTM.Infra Require Import TrocqBridge.
+Require Corelib.Init.Datatypes Corelib.Init.Logic.
+(* Stock Rocq inputs explicitly exercise interoperability. The binary relations
+   below are adapted from Trocq (LGPL-3.0, see ../../../Infra/Transfer/LICENSE). *)
+Set Universe Polymorphism.
+Unset Universe Minimization ToSet.
+Import Corelib.Init.Datatypes (prod(..), sum(..), list(..), option(..), nat(..), bool(..)).
+
+Inductive prod_R (A1 A2 : Type) (A_R : A1 -> A2 -> Type) (B1 B2 : Type) (B_R : B1 -> B2 -> Type)
+: prod A1 B1 -> prod A2 B2 -> Type :=
+  pair_R : forall (a1 : A1) (a2 : A2),
+A_R a1 a2 -> forall (b3 : B1) (b4 : B2),
+B_R b3 b4 -> prod_R A1 A2 A_R B1 B2 B_R (@pair A1 B1 a1 b3) (@pair A2 B2 a2 b4).
+
+Trocq Derive Corelib.Init.Datatypes.prod using prod_R.
+
+Inductive sum_R (A A' : Type) (R : A -> A' -> Type) (B B' : Type) (S : B -> B' -> Type)
+    : sum A B -> sum A' B' -> Type :=
+| inl_R x x' (r : R x x') : sum_R A A' R B B' S (inl x) (inl x')
+| inr_R y y' (s : S y y') : sum_R A A' R B B' S (inr y) (inr y').
+
+Trocq Derive Corelib.Init.Datatypes.sum using sum_R.
+
+Inductive list_R (A A' : Type) (R : A -> A' -> Type) : list A -> list A' -> Type :=
+| nil_R : list_R A A' R nil nil
+| cons_R x x' (rx : R x x') xs xs' (rs : list_R A A' R xs xs') :
+    list_R A A' R (cons x xs) (cons x' xs').
+
+Trocq Derive Corelib.Init.Datatypes.list using list_R.
+
+Inductive option_R (A A' : Type) (R : A -> A' -> Type) : option A -> option A' -> Type :=
+| Some_R x x' (r : R x x') : option_R A A' R (Some x) (Some x')
+| None_R : option_R A A' R None None.
+
+Trocq Derive Corelib.Init.Datatypes.option using option_R.
+
+Trocq Derive Corelib.Init.Datatypes.nat.
+Trocq Derive Corelib.Init.Datatypes.bool as Bool.
+Inductive EmptyR : Corelib.Init.Logic.False -> Corelib.Init.Logic.False -> Type := .
+Trocq Derive Corelib.Init.Logic.False as Empty using EmptyR.
+From HoTTM.Foundation Require Import Equality.
+
+Set Universe Polymorphism.
+Inductive Box@{u} (A : Type@{u}) : Type@{u} := box (x : A) : Box A.
+Trocq Derive Box.
+
+Inductive Tree@{u} (A : Type@{u}) : Type@{u} :=
+| leaf (x : A) : Tree A
+| branch (l r : Tree A) : Tree A.
+Trocq Derive Tree.
+
+(* A second request must find the polymorphic result in the registry. *)
+Trocq Derive Tree.
+
+(* No binary relation or constructors are supplied for this recursive template. *)
+Section TemplateInput.
+  Local Unset Universe Polymorphism.
+  #[universes(template)] Inductive RawTemplate (A : Type) : Type :=
+  | raw_nil : RawTemplate A | raw (x : A) (xs : RawTemplate A) : RawTemplate A.
+  #[universes(template)] Inductive TemplatePair (A B : Type) : Type := template_pair (x : A) (y : B) : TemplatePair A B.
+End TemplateInput.
+Trocq Derive RawTemplate.
+Trocq Derive TemplatePair.
+
+Section TwoTemplateParameters.
+  Universe i j k. Constraint i < j, j < k.
+  Context (A : Type@{i}) (B : Type@{j}).
+  Definition binary_at_two_levels := TemplatePair_R@{i j k} A A (@Equality.eq A) B B (@Equality.eq B).
+  Definition strong_at_two_levels := TemplatePair_rel44 A A (id_Param44 A) B B (id_Param44 B).
+End TwoTemplateParameters.
+
+(* A template may also have an explicitly fixed argument. Do not erase it. *)
+Monomorphic Universe rigid_carrier.
+Section MixedInput.
+  Local Unset Universe Polymorphism.
+  #[universes(template)] Inductive Mixed (A : Type) (B : Type@{rigid_carrier}) : Type :=
+    mixed (x : A) (y : B) : Mixed A B.
+End MixedInput.
+Fail Trocq Derive Mixed.
+Fail Check Mixed_R.
+Section MixedBounds.
+  Universe i. Constraint Mixed.u0 < i, rigid_carrier < i.
+  Definition mixed_high_first (A : Type@{i}) (B : Type@{rigid_carrier}) := Mixed A B.
+  Fail Definition mixed_high_second (A B : Type@{i}) := Mixed A B.
+End MixedBounds.
+
+
+Section Independent.
+  Universe i j.
+  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, i < j.
+  Context (A A' : Type@{i}) (B B' : Type@{j}).
+  Context (RA : Param44.Rel@{i} A A') (RB : Param44.Rel@{j} B B').
+
+  Definition product_twice :=
+    @Datatypes.pair _ _ (prod_rel44 A A' RA A A' RA) (prod_rel44 B B' RB B B' RB).
+  Definition list_twice :=
+    @Datatypes.pair _ _ (list_rel44 A A' RA) (list_rel44 B B' RB).
+  Definition box_twice :=
+    @Datatypes.pair _ _ (Box_rel44 A A' RA) (Box_rel44 B B' RB).
+
+  Definition tree_twice :=
+    @Datatypes.pair _ _ (Tree_rel44 A A' RA) (Tree_rel44 B B' RB).
+
+  Context (a : A) (a' : A') (ar : RA a a') (b : B) (b' : B') (br : RB b b').
+  Definition pair_witness_twice :=
+    @Datatypes.pair _ _ (@pair_R A A' RA A A' RA a a' ar a a' ar)
+                         (@pair_R B B' RB B B' RB b b' br b b' br).
+  Definition box_witness_twice :=
+    @Datatypes.pair _ _ (@box_R A A' RA a a' ar) (@box_R B B' RB b b' br).
+End Independent.
+
+Section AboveTemplateDefault.
+  Universe i j.
+  Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i, RawTemplate.u0 < i, i < j.
+  Context (A A' : Type@{i}) (B B' : Type@{j}).
+  Context (RA : Param44.Rel@{i} A A') (RB : Param44.Rel@{j} B B').
+  Definition template_twice :=
+    @Datatypes.pair _ _ (RawTemplate_rel44 A A' RA) (RawTemplate_rel44 B B' RB).
+  Context (a : A) (a' : A') (ar : RA a a') (b : B) (b' : B') (br : RB b b').
+  Definition template_cons_twice :=
+    @Datatypes.pair _ _
+      (@raw_R A A' RA a a' ar _ _ (@raw_nil_R A A' RA))
+      (@raw_R B B' RB b b' br _ _ (@raw_nil_R B B' RB)).
+End AboveTemplateDefault.
+
+
+(* Force translation to supply the generated Map4 in both directions. *)
+Trocq Use Tree_rel44.
+Section Transfer.
+  Universe i.
+  Context (A A' : Type@{i}) (RA : Param44.Rel@{i} A A').
+  Context (P P' : Type@{i} -> Type)
+          (consume : forall X Y : Type@{i}, Param44.Rel@{i} X Y -> P' Y -> P X).
+  Local Definition observe X Y (R : Param44.Rel@{i} X Y) : Param01.Rel (P X) (P' Y) :=
+    mkParam01 (consume X Y R).
+  Trocq Use RA observe.
+  Definition tree_transfer (target : P' (Tree A')) : P (Tree A).
+  Proof. trocq to (P' (Tree A')). exact target. Defined.
+End Transfer.
+
+
+Trocq Audit tree_transfer Tree_rel44.

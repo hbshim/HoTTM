@@ -11,6 +11,7 @@ For an existing Emacs, add the absolute path of `Infra/emacs` to `load-path` in 
 | In a Rocq script | Use |
 | --- | --- |
 | Explore and insert | `M-x hottm-pg-insert-name`, `M-x hottm-pg-insert-tactic` and `M-x hottm-pg-insert-command` read the active environment. [Examples and bindings](#discovery-and-insertion) |
+| Read an explicit proof | Run `M-x hottm-pg-insert-readable-proof` on an unprocessed proof or its declaration. [Reading copies](#reading-copies) |
 | Inspect a type | Process the declaration or import and pause on its name. ElDoc asks the active prover, including for hypotheses, constructors, eliminators, generated predicates and projections. `M-x eldoc-doc-buffer` shows the complete type. |
 | Construct a structure | `M-x hottm-pg-insert-structure` offers the structures with assignable fields in the live environment. For a supported structure it inserts `Owner.literal` followed by short field labels and ordinary holes. For an ordinary Rocq record it uses the native qualified labels. |
 | Inspect a declaration or visit its source | `M-x hottm-pg-describe` selects a Help window with the type, definition, source link and project references. `M-x hottm-pg-edit-documentation` edits the declaring project's entry in `.rocq-documentation.el`. |
@@ -26,6 +27,14 @@ In a literal such as `S.literal {| type := A; relation := R; witness := _ |}`, t
 Proof General sends `rewrite p.` as an ordinary Rocq command. In HoTTM, process the foundational import to select synthetic equality substitution. The goal buffer then shows the rewritten goal or hypotheses. The same editor also serves ordinary Rocq projects with their own proof environment. [Substitution and transfer](../../docs/trocq-tutorial.md)
 
 Dune projects use `dune rocq top` with the visited file's flags and plugins. Standalone scripts use the Rocq selected by Proof General. `hottm-pg-syntax` defaults to enabling HoTTM vernacular highlighting and constructor indentation inside HoTTM checkouts. Use `M-x hottm-pg-setup-syntax` in an external client, or customize the group `hottm-pg` to change syntax roles, declaration weight, and the directories ignored during renaming. [Higher inductive declarations](../../docs/higher-inductives.md) · [Trocq tutorial](../../docs/trocq-tutorial.md)
+
+### Reading copies
+
+Put point in a named definition or theorem and run `M-x hottm-pg-insert-readable-proof`. The command reads the current buffer, including unsaved edits. It inserts an ordinary comment above `Proof.` or the first tactic. For a direct definition the copy includes the binders and body and goes before the attached documentation and attributes. For example, `exact (@refl@{u} A x).` appears as `exact (@refl A x).` in the comment. Keep the original for checking. Fresh universe instances can change whether a term checks.
+
+Run the command again to refresh. The short checksum in the comment protects manual edits. If it reports a change, move your version away or remove it before regenerating. An unchanged copy costs no undo step. Undo once to reverse an insertion or replacement, and save when ready. The command adds no binding and uses no running prover or reference build.
+
+The local scanner recognizes ordinary single declarations, attached `name@{…}` annotations and scripts ending in `Qed.` or `Defined.`. It does not typecheck proofs. Use a widened, writable buffer and wait for the proof queue. Retract the whole declaration yourself or use a copy if it is protected. Incomplete boundaries, ambiguous syntax, unsafe comment delimiters and unsupported commands can prevent insertion.
 
 ### Continuing a HoTTM proof
 
@@ -60,7 +69,7 @@ The finder recognizes balanced parentheses and the whole argument of a small set
 
 For alternatives, `M-x hottm-pg-insert-structure` reads the active prover’s `Print Prod Constructors.` inventory. Choose `Walk.step` to insert the constructor literal, or `Walk.step.Data` to construct its record of arguments with qualified field names. A nullary choice inserts `Ticket.none.literal` without a field block. `Print Structure Walk.step.` describes its stored arguments and reconstructed parents. Name completion exposes the checked projections, predicates, completions, admissibilities and transport functions. [Constructor examples](../../docs/ProdInductive.md#alternatives-and-indexed-families)
 
-Use `C-u M-x hottm-pg-insert-structure` in the unprocessed part of a `Prod Inductive`. After a parent field name such as `quiver`, select a registered record and the command inserts `(Obj; Hom) :> QuiverH`. Add any required parameters. If you already have `:> QuiverH`, put point immediately before it to insert just the list. Without a prefix the command still constructs a literal.
+Use `C-u M-x hottm-pg-insert-structure` in the unprocessed part of a `Structure`. After a parent field name such as `quiver`, select a registered record and the command inserts `(Obj; Hom) :> QuiverH`. Add any required parameters. If you already have `:> QuiverH`, put point immediately before it to insert just the list. Without a prefix the command still constructs a literal.
 
 Inside `quiver (Vertex ::= Obj;) :> QuiverH`, the same prefix command appends `Hom`. It keeps existing entries, comments and renames in place. A complete list is left alone. An unknown or repeated source stops insertion. Use a closed list and a named parent already known to the running prover. The editor reads the public labels of the parent and leaves the application and any field-level `where` clause to Rocq.
 
@@ -86,8 +95,8 @@ The tactic command offers, for example, `trocq_path` with an argument hint. It i
 
 ```elisp
 (setq hottm-pg-command-entries
-      '(("Prod Inductive" :annotation "Structure with generated predicates"
-                         :insert "Prod Inductive ")
+      '(("Structure" :annotation "Structure with generated predicates"
+                         :insert "Structure ")
         ("Private definition" :insert "Local Definition ")))
 ```
 
@@ -129,7 +138,7 @@ In the name minibuffer, `C-c ?` previews the full declaration using the same que
 - In a built HoTTM checkout, PG requests the read-only `HoTTM.discovery` plugin after the first Rocq prompt using the normal invisible command queue. `HoTTMInventory` and the diagnostic `Print HoTTM Names` use Rocq's `Search.generic_search` before blacklist filtering. It visits the named context of the focused goal, section variables, constants, inductives and constructors, including generated fields, predicates and elimination schemes. Rocq's name table supplies the shortest unambiguous spelling and the full path. The inventory also offers `EqQvr`, `EqCat` and `EqGrpd` when they resolve to `EqualityQuiver`, `EqualityCategory` and `EqualityGroupoid`, respectively. A local binding takes precedence. `HoTTMTypes` reads types by declaration identity. Optional declaration previews use `HoTTMVerify` to identify the intended reference in context. Notations, aliases, anonymous binders and inaccessible kernel objects may be absent.
 - Ordinary Rocq and sessions started without the plugin use `Search _`. The current search blacklist and printing settings apply. A repeated spelling triggers a targeted `Locate` to recover qualified alternatives. A qualified prefix can trigger one additional module search. Optional previews use `About` and a read-only `Check` with stock term quotation and comparison. Missing types, hidden names, disabled syntax and unresolved implicits can limit the information displayed. Discovery never changes search options or starts a second prover.
 - `Print Ltac Signatures`, `Print Ltac2 Signatures` and the active tactic grammars supply definitions and literal notation heads. The default view hides most non-tactic Ltac2 functions and some numbered helpers. A `PG hint` pairs a Proof General spelling with a matching live primitive. Identifier aliases can be absent from both signatures and grammar. Availability also depends on proof mode and local syntax.
-- The vernacular grammar, printable forms, declaration tokens and boolean options supply command heads. A few composite forms such as `Local Notation`, `Prod Inductive` and `Univalence Definition` need additional rules. Proof General templates serve as a fallback for missing declaration grammar. Nested alternatives, punctuation-led syntax and arbitrary plugin parsers cannot be enumerated exhaustively. Argument hints summarize a production and do not enforce its grammar.
+- The vernacular grammar, printable forms, declaration tokens and boolean options supply command heads. A few composite forms such as `Local Notation`, `Structure` and `Univalence Definition` need additional rules. Proof General templates serve as a fallback for missing declaration grammar. Nested alternatives, punctuation-led syntax and arbitrary plugin parsers cannot be enumerated exhaustively. Argument hints summarize a production and do not enforce its grammar.
 
 Inspection and completion refuse a busy or inactive Proof General session. They never insert a query into the script. The three plugin queries run in the same proof process and check the request identifier, row count and payload digest on return.
 
@@ -139,7 +148,7 @@ The editor regressions use real Proof General processes and a built foundation. 
 
 ```sh
 nix develop --command emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
-  -l hottm-pg -l Tests/Emacs/hottm-pg-syntax-tests.el \
+  -l hottm-pg -l Tests/Emacs/hottm-pg-syntax-tests.el -l Tests/Emacs/hottm-pg-readable-tests.el \
   -l Tests/Emacs/hottm-pg-documentation-tests.el -l Tests/Emacs/hottm-pg-session-tests.el \
   -l Tests/Emacs/hottm-pg-structure-tests.el -l Tests/Emacs/hottm-pg-eldoc-tests.el \
   -L Tests/Emacs -l hottm-pg-discovery-tests -l hottm-pg-completion-tests \
@@ -177,7 +186,7 @@ This starts a separate batch session. It never connects to a running Emacs serve
 
 [Language](../../Mathematics/Language.v) enables the short declaration commands
 in the prover. The editor recognizes `Structure`, `Inductive?`, grouped
-alternatives and named predicative bundle levels. Fontification does not
+alternatives and predicative bundle levels including `0`. Fontification does not
 activate an import. The [batch replay](../../Tests/Emacs/hottm-pg-native-tests.el)
 checks an equality field, a generated equality and an inferred proposition
 in the same script as native transfer and higher cells. It checks the accepted

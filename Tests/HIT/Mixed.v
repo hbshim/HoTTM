@@ -1,5 +1,5 @@
 From HoTTM.Mathematics Require Import HigherCells.
-Higher Inductive Shift (I : Type) (L : I → Type) (child : ∏ i : I, L i → I) : I → Type :=
+Inductive Shift (I : Type) (L : I → Type) (child : ∏ i : I, L i → I) : I → Type :=
   root : ∏ i : I, Shift I L child i;
   loop : ∏ (i : I) (l : L i), Shift I L child (child i l) → root i = root i.
 Check Shift_rect_beta_loop.
@@ -37,7 +37,7 @@ Print Assumptions substitute.
 
 (** Two unrelated telescopes at one center. One changes color, one
     changes the index by a function of two dependent labels. *)
-Higher Inductive Loom (I : Type) (f : I → I) (A : I → Type) (B : ∏ i : I, A i → Type)
+Inductive Loom (I : Type) (f : I → I) (A : I → Type) (B : ∏ i : I, A i → Type)
   (g : ∏ (i : I) (a : A i), B i a → I) : I → Type :=
   seed : ∏ i : I, Loom I f A B g i;
   | jump : ∏ i : I, Loom I f A B g (f i) → seed i = seed i
@@ -72,10 +72,10 @@ End Patterns.
 Print Assumptions first.
 Print Assumptions second.
 Print Assumptions chosen.
-Fail Higher Inductive Nonpositive (I : Type) : I → Type :=
+Fail Inductive Nonpositive (I : Type) : I → Type :=
   nil : ∏ i : I, Nonpositive I i;
   twist : ∏ i : I, (Nonpositive I i → I) → Nonpositive I i → nil i = nil i.
-Fail Higher Inductive Mismatch (I : Type) (f : I → I) : I → Type :=
+Fail Inductive Mismatch (I : Type) (f : I → I) : I → Type :=
   nil : ∏ i : I, Mismatch I f i;
   twist : ∏ i : I, Mismatch I f (f i) → nil i = nil (f i).
 Fail Check Mismatch_HIT.nil.

@@ -5,7 +5,7 @@ Local Open Scope subset_scope.
 (** As in [Filter], inclusion of cumulative instances would require
     rechecking the variance of the truncated directedness witness. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Direction (J : Type) :=
+Structure Direction (J : Type) :=
   le : J → J → HProp;
   reflexive : ∏ i, le i i;
   transitive : ∏ i j k, le i j → le j k → le i k;

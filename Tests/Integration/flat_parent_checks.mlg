@@ -32,3 +32,17 @@ VERNAC COMMAND EXTEND RegisterLegacyLiteral CLASSIFIED AS SIDEFF
 | [ "RegisterLegacyLiteral" global(q) ] ->
   { Hottm_predicates.Structure_literal.register Explicit (record q).name }
 END
+
+(* The obsolete let-field layout is constructed only in this private test
+   plugin. There is no general-purpose escape to arbitrary native input. *)
+VERNAC COMMAND EXTEND GenerateLegacyFixture STATE CUSTOM
+| [ "GenerateLegacyFixture" ] => { Vernacextend.VtSideff ([],Vernacextend.VtNow) }
+  -> {
+    let source = "Inductive Legacy := pack {
+      Obj : Type; Hom : EndoRelation Obj;
+      graph := QuiverH.Build_QuiverH Obj Hom; other := Obj; point : Obj }." in
+    let raw = Procq.parse_string (Procq.eoi_entry Pvernac.Vernac_.vernac_control) source in
+    let v = (Synterp.synterp_control ~intern:Vernacinterp.fs_intern raw).CAst.v in
+    Vernacentries.translate_vernac ~atts:v.attrs v.expr
+  }
+END

@@ -10,11 +10,11 @@ Module Polynomial.
 
   (** A nonempty sequence ends in a nonzero coefficient. All earlier
       coefficients, including the constant term, may vanish. *)
-  Inductive Terms :=
+  Inductive Terms : Type :=
   | last : Nonzero → Terms
   | lower : ℤ → Terms → Terms.
 
-  Inductive Polynomial :=
+  Inductive Polynomial : Type :=
   | zero : Polynomial
   | terms : Terms → Polynomial.
 

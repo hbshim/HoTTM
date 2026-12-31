@@ -1,15 +1,11 @@
 """Check the actual universe-rule applications and their kernel assumptions."""
 
 from itertools import product
-from pathlib import Path
 import csv
 import gzip
 import re
-import subprocess
-import tempfile
 
 from native_clients import sort_case as case
-from audit_contexts import HOTTM_LOAD_PATH, REPORTS, ROOT, audit_contexts
 
 CLASSES = ("0", "1", "2a", "2b", "3", "4")
 CASES = tuple(product(CLASSES, repeat=2))
@@ -34,7 +30,7 @@ PRINT_TRANSFERS = {
     "choose_at", "choose_at_equiv",
     *EXPLICIT_GRAPHS,
 }
-ABOVE_CORE_EQUALITY = {
+HIGH_INSTANCES = {
     "above_core_equality", "high_universe_path", "high_universe_hypothesis", "high_computational_map",
     "high_named", "high_named_equiv", "high_auto",
 }
@@ -89,7 +85,7 @@ def report_file(work, name, command):
     return (work / f"{name}-{command}.out").read_text()
 
 
-def verify_companion_contexts(directory=REPORTS, library="UniverseCoverage"):
+def verify_companion_contexts(directory, library):
     with (directory / f"{library}-contexts.tsv").open() as contexts:
         levels = {r["name"]: r["levels"] for r in csv.DictReader(contexts, delimiter="\t")}
     edges = {}
@@ -109,7 +105,7 @@ def verify(work, names, log):
         assumptions = report_file(work, name, "assumptions")
         term = report_file(work, name, "term") if name.startswith("type_") or name in PRINT_TRANSFERS else ""
         log.write(f"\n{name}\n{term}{about}{assumptions}")
-        if name not in ABOVE_CORE_EQUALITY and "Logic_lemmas.equality." in about:
+        if "Logic_lemmas.equality." in about:
             raise ValueError(f"{name} inherited a Corelib equality universe")
         if f"{name} is universe polymorphic" not in about:
             raise ValueError(f"{name} lost universe polymorphism")
@@ -167,7 +163,7 @@ def verify(work, names, log):
         raise ValueError("Missing strict universe constraints in the checked declaration")
 
 
-def coverage_source(*, native=False):
+def coverage_source():
     names = {f"type_{m}{n}": expected_assumptions(m, n) for m, n in CASES}
     names.update(EXAMPLES)
     source = """From Trocq Require Import Trocq.
@@ -178,21 +174,14 @@ From HoTTM.Tests.Trocq Require Import Frozen.DeMorgan Frozen.LowBit NativePathTe
     for m, n in CASES:
         if expected_assumptions(m, n):
             rule = f'Param{m}{n}_Type44'
-            refs = f'"{rule}" "relation_path"'
+            refs = f"{rule} relation_path"
             if "4" in (m, n):
-                refs += ' "path_relation_section"'
+                refs += " path_relation_section"
             source += f'Unset Printing Notations. Redirect "type_{m}{n}-rule" Print {rule}. Set Printing Notations.\n'
         else:
-            refs = f'"PParam{m}{n}_Type"'
-        if native:
-            source += f'Trocq Audit type_{m}{n} ' + refs.replace('"', '') + '.\n'
-        else:
-            source += f'Elpi audit_paths "type_{m}{n}" {refs}.\n'
-    if native:
-        source += "Trocq Check Isolation.\n"
-    else:
-        for name in EXAMPLES:
-            source += f'Elpi audit_paths "{name}".\n'
+            refs = f"PParam{m}{n}_Type"
+        source += f"Trocq Audit type_{m}{n} {refs}.\n"
+    source += "Trocq Check Isolation.\n"
     for name in names:
         source += f'Set Printing Universes. Redirect "{name}-about" About {name}. Unset Printing Universes.\n'
         source += f'Redirect "{name}-assumptions" Print Assumptions {name}.\n'
@@ -200,31 +189,3 @@ From HoTTM.Tests.Trocq Require Import Frozen.DeMorgan Frozen.LowBit NativePathTe
             source += f'Redirect "{name}-term" Print {name}.\n'
     source += 'Set Printing Universes.\nRedirect "nested_universes-universes" Print nested_universes.\n'
     return names, source
-
-
-def main():
-    names, source = coverage_source()
-    log_path = REPORTS / "trocq-univalence.log"
-    with tempfile.TemporaryDirectory(prefix="hottm-universe-") as temp, log_path.open("w") as log:
-        work = Path(temp)
-        test = work / "UniverseCoverage.v"
-        test.write_text(source)
-        subprocess.run(["rocq", "compile", "-q", "-noinit", *HOTTM_LOAD_PATH, str(test)],
-                       cwd=work, stdout=log, stderr=subprocess.STDOUT, check=True)
-        verify(work, names, log)
-        subprocess.run(["sh", "Tests/Trocq/check-kernel.sh", str(work), "UniverseCoverage"],
-                       cwd=ROOT, check=True, stdout=log, stderr=subprocess.STDOUT)
-        rules = [f"Param{m}{n}_Type44" if expected_assumptions(m, n) else f"PParam{m}{n}_Type"
-                 for m, n in CASES]
-        directions = [f"Map{m}_Type{suffix}" for m in CLASSES for suffix in ("44", "_sym44")]
-        audit_contexts(work, "UniverseCoverage", [*directions, *rules, *names], above=ABOVE_CORE_EQUALITY,
-                       imports="Require Import HoTTM.Infra.TrocqBridge HoTTM.Tests.Trocq.UniverseTest "
-                               "HoTTM.Tests.Trocq.Frozen.DeMorgan HoTTM.Tests.Trocq.Frozen.LowBit "
-                               "HoTTM.Tests.Trocq.NativePathTest HoTTM.Tests.Trocq.PathTactic "
-                               "HoTTM.Tests.Trocq.ComputationalTransfer HoTTM.Tests.Trocq.CompanionTransfer.")
-        verify_companion_contexts()
-    print(f"Verified 27 strong and 9 weak Type rules, both sections and nested universes. Rocq output: {log_path}")
-
-
-if __name__ == "__main__":
-    main()

@@ -7,13 +7,18 @@ Definition prop_truncation_levels@{u i | u < i} := @prop_trunc_is_prop@{u u u u 
 Definition prop_rec_above@{a b t | a < t, b <= t}
   {A : Type@{a}} {B : Type@{b}} (p : is_prop B) (f : A → B) :
   PropTrunc@{t t t t t t} A → B := PropTrunc_rec p f.
-Definition merely_above@{i j k | i < j, j < k} (A : Type@{i}) : HProp@{j} := merely@{i j j j j k} A.
+Definition merely_above@{i j k | i < j, j < k} (A : Type@{i}) : HProp@{j} := merely@{i j j k} A.
+Definition merely_below@{i j k | i < j, j < k} (A : Type@{i}) : HProp@{j} :=
+  merely@{i i j k} A.
+Fail Definition collapse_truncation@{i h + | 0 < i, i < h +}
+  (A : Type@{0}) (P : A → Type@{0}) :
+  exists_merely@{0 0 0 i h} P = exists_merely@{0 0 i i h} P := refl _.
 Definition set_rec_above@{a b t i j | a < t, b <= t, t < i, i < j}
   {A : Type@{a}} {B : Type@{b}} (s : is_set B) (f : A → B) :
-  SetTrunc@{t t t t t t t t i j} A → B :=
+  SetTrunc@{t t t t i j} A → B :=
   (* The type determines the truncation itself. Supply the internal upper
      bounds so the closed client accepts no hidden resizing hypothesis. *)
-  SetTrunc_rec@{_ _ _ _ _ _ _ _ _ _  t t t t t t t t t t t t t  i i i i} s f.
+  SetTrunc_rec@{_ _ _ _ _ _  t t t t t t t t t t t t  i i i i} s f.
 Definition truncation_ump_above@{a b t h | a < t, b <= t, t < h} :=
   @PropTrunc_ump@{a b t t t t t t t t h}.
 
@@ -61,7 +66,7 @@ Section QuotientProjection.
   Definition every_class_has_a_representative : surjective (@quot _ same_first) := quotient_surjective _.
 End QuotientProjection.
 
-Higher Inductive ParallelArcs (A : Type) :=
+Inductive ParallelArcs (A : Type) :=
   | start : ParallelArcs A
   | finish : ParallelArcs A;
   arc : A → start = finish :> ParallelArcs A.
@@ -73,9 +78,9 @@ Section Curves.
 End Curves.
 
 Definition small_prop_trunc@{u |} (A : Type@{u}) : Type@{u} := PropTrunc@{u u u u u u} A.
-Definition small_set_trunc@{u i j | u < i, i < j} (A : Type@{u}) : Type@{u} := SetTrunc@{u u u u u u u u i j} A.
+Definition small_set_trunc@{u i j | u < i, i < j} (A : Type@{u}) : Type@{u} := SetTrunc@{u u u u i j} A.
 Definition small_quotient@{u i j | u < i, i < j} {A : Type@{u}} (R : EndoRelation@{u u} A) : Type@{u} :=
-  SetQuotient@{u u u u u u u u u i j u} R.
+  SetQuotient@{u u u u u i j u} R.
 Example prop_trunc_rect_beta {A} (P : PropTrunc A → Type)
   (h : ∏ z, is_prop (P z)) (f : ∏ a, P (ptr a)) (a : A) :
   PropTrunc_rect P h f (ptr a) = f a := refl _.

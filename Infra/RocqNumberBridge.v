@@ -72,27 +72,27 @@ Definition tail_mul n m := tail_addmul O n m.
 
 
 (* unsigned integers *)
-Inductive uint :=
+Inductive uint : Type :=
 | DNil: uint  (* the number terminator *)
-| D0 (_:uint) | D1 (_:uint) | D2 (_:uint) | D3 (_:uint)
-| D4 (_:uint) | D5 (_:uint) | D6 (_:uint) | D7 (_:uint)
-| D8 (_:uint) | D9 (_:uint).
+| D0 : uint → uint | D1 : uint → uint | D2 : uint → uint | D3 : uint → uint
+| D4 : uint → uint | D5 : uint → uint | D6 : uint → uint | D7 : uint → uint
+| D8 : uint → uint | D9 : uint → uint.
 
 Declare Scope uint_scope.
 Delimit Scope uint_scope with uint.
 Bind Scope uint_scope with uint.
 Register uint as num.uint.type.
 
-Inductive hexadecimal_uint :=
+Inductive hexadecimal_uint : Type :=
 | xNil: hexadecimal_uint  (* the number terminator *)
-| x0 (_:hexadecimal_uint) | x1 (_:hexadecimal_uint)
-| x2 (_:hexadecimal_uint) | x3 (_:hexadecimal_uint)
-| x4 (_:hexadecimal_uint) | x5 (_:hexadecimal_uint)
-| x6 (_:hexadecimal_uint) | x7 (_:hexadecimal_uint)
-| x8 (_:hexadecimal_uint) | x9 (_:hexadecimal_uint)
-| xa (_:hexadecimal_uint) | xb (_:hexadecimal_uint)
-| xc (_:hexadecimal_uint) | xd (_:hexadecimal_uint)
-| xe (_:hexadecimal_uint) | xf (_:hexadecimal_uint).
+| x0 : hexadecimal_uint → hexadecimal_uint | x1 : hexadecimal_uint → hexadecimal_uint
+| x2 : hexadecimal_uint → hexadecimal_uint | x3 : hexadecimal_uint → hexadecimal_uint
+| x4 : hexadecimal_uint → hexadecimal_uint | x5 : hexadecimal_uint → hexadecimal_uint
+| x6 : hexadecimal_uint → hexadecimal_uint | x7 : hexadecimal_uint → hexadecimal_uint
+| x8 : hexadecimal_uint → hexadecimal_uint | x9 : hexadecimal_uint → hexadecimal_uint
+| xa : hexadecimal_uint → hexadecimal_uint | xb : hexadecimal_uint → hexadecimal_uint
+| xc : hexadecimal_uint → hexadecimal_uint | xd : hexadecimal_uint → hexadecimal_uint
+| xe : hexadecimal_uint → hexadecimal_uint | xf : hexadecimal_uint → hexadecimal_uint.
 
 Declare Scope hexadecimal_uint_scope.
 Delimit Scope hexadecimal_uint_scope with hexadecimal_uint.
@@ -100,7 +100,7 @@ Bind Scope hexadecimal_uint_scope with hexadecimal_uint.
 Register hexadecimal_uint as num.hexadecimal_uint.type.
 
 (* signed integers *)
-Variant int :=
+Inductive int : Type :=
   | dPos : uint → int
   | dNeg : uint → int.
 
@@ -109,7 +109,7 @@ Delimit Scope int_scope with int.
 Bind Scope int_scope with int.
 Register int as num.int.type.
 
-Variant hexadecimal_int :=
+Inductive hexadecimal_int : Type :=
   | xPos : hexadecimal_uint → hexadecimal_int
   | xNeg : hexadecimal_uint → hexadecimal_int.
 
@@ -118,31 +118,31 @@ Delimit Scope hexadecimal_int_scope with hexadecimal_int.
 Bind Scope hexadecimal_int_scope with hexadecimal_int.
 Register hexadecimal_int as num.hexadecimal_int.type.
 
-Variant decimal :=
+Inductive decimal : Type :=
  | Dec   : int → uint       → decimal
  | DecExp: int → uint → int → decimal.
 
 Register decimal as num.decimal.type.
 
-Variant hexadecimal :=
+Inductive hexadecimal : Type :=
  | Hex   : hexadecimal_int → hexadecimal_uint       → hexadecimal
  | HexExp: hexadecimal_int → hexadecimal_uint → int → hexadecimal.
 
 Register hexadecimal as num.hexadecimal.type.
 
-Variant num_uint :=
+Inductive num_uint : Type :=
   |     UIntDecimal: uint → num_uint
   | UIntHexadecimal: hexadecimal_uint → num_uint.
 
 Register num_uint   as num.num_uint.type.
 
-Variant num_int :=
+Inductive num_int : Type :=
   | IntDecimal    : int → num_int
   | IntHexadecimal: hexadecimal_int → num_int.
 
 Register num_int    as num.num_int.type.
 
-Variant number :=
+Inductive number : Type :=
   |     Decimal: decimal → number
   | Hexadecimal: hexadecimal → number.
 

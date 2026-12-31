@@ -2,7 +2,7 @@
    unchanged, including Group's two-sided identity and inverse laws. *)
 From HoTTM.Mathematics Require Import Arithmetic.FormalDifferences Algebra.Groups.
 
-Prod Inductive CommutativeMonoid :=
+Structure CommutativeMonoid :=
   carrier :> Type;
   carrier_set : is_set carrier;
   identity : carrier;
@@ -11,7 +11,7 @@ Prod Inductive CommutativeMonoid :=
   identity_right : ∏ x, multiply x identity = x;
   commutative : ∏ x y, multiply x y = multiply y x.
 
-Prod Inductive Ring :=
+Structure Ring :=
   additive ( carrier; carrier_set; zero ::= identity; add ::= multiply; neg ::= inverse;
               add_assoc ::= associative; zero_add ::= identity_left; add_zero ::= identity_right;
               neg_add ::= inverse_left; add_neg ::= inverse_right ) :> Group;

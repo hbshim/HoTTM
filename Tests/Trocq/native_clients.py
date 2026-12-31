@@ -1,9 +1,4 @@
-"""Adapt only the backend-specific commands of the existing parity clients.
-
-The legacy suite still checks the historical Corelib universe by name. A client
-without that library instead uses a fresh rigid lower bound and also checks the
-library cannot be imported. The mathematical declarations are shared.
-"""
+"""Assemble the source-only native transfer clients and generated tests."""
 from itertools import product
 from pathlib import Path
 import re
@@ -18,32 +13,15 @@ def checks(head, prefix):
         yield f"Trocq Check Lift {head} {prefix}_rel{m}{n}."
 
 
-def adapt(name):
-    if name == "FunextExhaustive":
-        s = runpy.run_path(str(HERE / "check-funext.py"))["exhaustive_source"]()
-    else:
-        s = (HERE / f"{name}.v").read_text()
-    old = "Constraint Corelib.Init.Logic.Logic_lemmas.equality.u0 < i,"
-    if old in s:
-        s = ("Monomorphic Universe native_lower_bound.\n" +
-             s.replace(old, "Constraint native_lower_bound < i,"))
-        # A later import can otherwise capture the freshly declared level.
-        s = s.replace("native_lower_bound", name + "_lower_bound")
-    s = re.sub(r'Elpi audit_paths ((?:"[\w.\x27]+"\s*)+)\.',
-               lambda m: "Trocq Audit " + m[1].replace('"', "") + ".", s)
-    if name == "FunextExhaustive":
-        s = re.sub(r"Print Assumptions (transfer_(?:arrow|forall)_\w+)\.",
-                   r"Print \1. Print Assumptions \1.", s)
-    if "Elpi " in s:
-        raise ValueError(f"Unmigrated command in {name}")
-    return s
-
-
 def cases():
     for name in ("EqualityAudit", "Frozen/DeMorgan", "Frozen/LowBit", "PathTactic",
                  "CompanionTransfer", "ComputationalTransfer", "UniverseTest", "NativeBackend",
                  "NativePathTest", "FunextExhaustive"):
-        yield f"HoTTM/Tests/Trocq/{name}.v", adapt(name)
+        if name == "FunextExhaustive":
+            text = runpy.run_path(str(HERE / "check-funext.py"))["exhaustive_source"]()
+        else:
+            text = (HERE / f"{name}.v").read_text()
+        yield f"HoTTM/Tests/Trocq/{name}.v", text
     journal = ["From HoTTM.Infra Require Import TrocqBridge."]
     for m, n in product(LEVELS, repeat=2):
         journal.append(sort_case(m, n))

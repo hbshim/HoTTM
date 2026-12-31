@@ -45,7 +45,7 @@ Definition counit {A B: Type} (f: A → B) (g: B → A) := ((f∘g) ∼ (id B)).
    The three original predicate APIs take A and B explicitly. Their
    final field names remain transparent aliases of the generated pred. *)
 Module LeftInverse.
-  Prod Inductive LeftInverse {A B : Type} (f : A → B) :=
+  Structure LeftInverse {A B : Type} (f : A → B) :=
     inverse :> B → A;
     unit : @PointwiseEquality.unit A B f inverse.
   Arguments Build_LeftInverse : clear implicits.
@@ -58,7 +58,7 @@ Export LeftInverse (LeftInverse(..), LeftInverse_rect, LeftInverse_rec, LeftInve
 Export (coercions) LeftInverse.
 
 Module RightInverse.
-  Prod Inductive RightInverse {A B : Type} (f : A → B) :=
+  Structure RightInverse {A B : Type} (f : A → B) :=
     inverse :> B → A;
     counit : @PointwiseEquality.counit A B f inverse.
   Arguments Build_RightInverse : clear implicits.
@@ -71,7 +71,7 @@ Export RightInverse (RightInverse(..), RightInverse_rect, RightInverse_rec, Righ
 Export (coercions) RightInverse.
 
 Module QuasiInverse.
-  Prod Inductive QuasiInverse {A B : Type} (f : A → B) :=
+  Structure QuasiInverse {A B : Type} (f : A → B) :=
     inverse :> B → A;
     unit : @PointwiseEquality.unit A B f inverse;
     counit : @PointwiseEquality.counit A B f inverse.
@@ -86,19 +86,19 @@ End QuasiInverse.
 Export QuasiInverse (QuasiInverse(..), QuasiInverse_rect, QuasiInverse_rec, QuasiInverse_ind, QuasiInverse_sind).
 Export (coercions) QuasiInverse.
 
-Prod Inductive QuasiInvertibleMap (A B : Type) :=
+Structure QuasiInvertibleMap (A B : Type) :=
   map : A → B;
   inverse : B → A;
   unit : PointwiseEquality.unit map inverse;
   counit : PointwiseEquality.counit map inverse.
 
-Prod Inductive SplitMono (A B : Type) :=
+Structure SplitMono (A B : Type) :=
   map : A → B;
   inverse : B → A;
   unit : PointwiseEquality.unit map inverse.
 Export SplitMono (Build_SplitMono, SplitMono_rect, SplitMono_rec, SplitMono_ind, SplitMono_sind).
 
-Prod Inductive SplitEpi (A B : Type) :=
+Structure SplitEpi (A B : Type) :=
   map : A → B;
   inverse : B → A;
   counit : PointwiseEquality.counit map inverse.
@@ -160,7 +160,7 @@ End InverseBundles.
 Module Fiber.
   Local Open Scope eq_scope.
 
-  Prod Inductive Fiber {A B : Type} (f : A → B) (y : B) :=
+  Structure Fiber {A B : Type} (f : A → B) (y : B) :=
     point : A;
     eq : f point = y.
   Arguments Build_Fiber : clear implicits.
@@ -269,7 +269,7 @@ Definition quasi_inverse_to_right_inverse {A B: Type} (f: A → B) (g: QuasiInve
   {| RightInverse.inverse := g; RightInverse.counit := QuasiInverse.counit f g |} : (RightInverse f).
 
 Module BiInverse.
-  Prod Inductive BiInverse {A B : Type} (f : A → B) :=
+  Structure BiInverse {A B : Type} (f : A → B) :=
     left : LeftInverse f;
     right : RightInverse f.
   Arguments Build_BiInverse : clear implicits.
@@ -310,7 +310,7 @@ Defined.
 Module RightCoherence.
 Section Law.
   Context {A B: Type} {f:A→B} {g:B→A}.
-  Prod Inductive RightCoherence (ϵ : (f∘g) ∼ (id B)) :=
+  Structure RightCoherence (ϵ : (f∘g) ∼ (id B)) :=
     (* mnemonic: involves the function f on the right of (g∘f) *)
     unit : (id A) ∼ (g∘f);
     witness : ∏ (x:A), ap f (unit x) = (ϵ (f x))⁻¹%_eq.
@@ -323,7 +323,7 @@ Export RightCoherence (RightCoherence(..), RightCoherence_rect, RightCoherence_r
 Module LeftCoherence.
 Section Law.
   Context {A B: Type} {f:A→B} {g:B→A}.
-  Prod Inductive LeftCoherence (η : (id A) ∼ (g∘f)) :=
+  Structure LeftCoherence (η : (id A) ∼ (g∘f)) :=
     (* mnemonic: involves the function g on the left of (g∘f) *)
     counit : (f∘g) ∼ (id B);
     witness : ∏ (y:B), ap g (counit y) = (η (g y))⁻¹%_eq.
@@ -424,7 +424,7 @@ Definition right_to_left_coherence {A B:Type} {f:A→B} {g:B→A}
   (*     (RightCoherence.witness η ϵ). *)
 
 Module HalfAdjointEquivalence.
-  Prod Inductive HalfAdjointEquivalence {A B : Type} (f : A → B) :=
+  Structure HalfAdjointEquivalence {A B : Type} (f : A → B) :=
     inverse :> B → A;
     counit : (f∘inverse) ∼ (id B);
     right_coherence : RightCoherence counit.
@@ -506,7 +506,7 @@ Defined.
 
 (* Axiom funext : ∏ {A : Type} {B : A → Type} {f g : ∏ x : A, B x}, (f ∼ g) → (f = g). *)
 
-Prod Inductive ContractibleType :=
+Structure ContractibleType :=
   carrier: Type;
   center: carrier;
   contraction: ∏ (x : carrier), center = x.

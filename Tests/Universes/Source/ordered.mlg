@@ -1,0 +1,54 @@
+DECLARE PLUGIN "hottm-ordered.plugin"
+
+{
+(* Read only the discharged declarations. Compare abstract positions, so
+   two fresh instantiations cannot unify away differences between them. *)
+open Declarations
+module A = UVars.AbstractContext
+module U = UVars.UContext
+
+let get name =
+  let fail () = CErrors.user_err (Pp.str "Expected a transparent polymorphic constant.") in
+  match Nametab.locate name with
+  | Names.GlobRef.ConstRef c ->
+    let d = Environ.lookup_constant c (Global.env ()) in
+    (match d.const_universes,d.const_body with
+     | Polymorphic ctx,Def body -> A.repr ctx,d.const_type,body
+     | _ -> fail ())
+  | _ -> fail ()
+
+let compare left right =
+  let u,t,b = get left and v,s,c = get right in
+  let check ok why =
+    if not ok then CErrors.user_err Pp.(str "Different " ++ str why ++ str " for " ++
+      Libnames.pr_qualid left ++ str " and " ++ Libnames.pr_qualid right) in
+  check (U.size u = U.size v && U.names u = U.names v) "ordered binders";
+  check (Univ.Constraints.equal (U.constraints u) (U.constraints v)) "bounds";
+  check (Constr.equal t s) "types";
+  check (Constr.equal b c) "bodies"
+
+(* A permutation of even two otherwise unconstrained positions changes
+   their order of first use. Traverse the type and then the proof. *)
+let positions name =
+  let u,t,b = get name in
+  let seen = Array.make (snd (U.size u)) false and order = ref [] in
+  let visit l = match Univ.Level.var_index l with
+    | Some i when not seen.(i) -> seen.(i) <- true; order := (i+1) :: !order
+    | _ -> () in
+  let visitor = Vars.{
+    visit_sort = (fun () s -> Univ.Level.Set.iter visit (Sorts.levels s));
+    visit_instance = (fun () i -> Array.iter visit (snd (UVars.Instance.to_array i)));
+    visit_relevance = (fun () _ -> ()) } in
+  let rec walk x =
+    Vars.visit_kind_univs visitor () (Constr.kind x);
+    Constr.iter walk x in
+  walk t; walk b;
+  let slots = String.concat "," (List.rev_map string_of_int !order) in
+  Feedback.msg_notice (Pp.str ("Positions " ^ Libnames.string_of_qualid name ^ " " ^ slots))
+}
+
+{ open Stdarg }
+VERNAC COMMAND EXTEND CheckSourceInstances CLASSIFIED AS QUERY
+| [ "Compare" "Ordered" "Definitions" global(a) global(b) ] -> { compare a b }
+| [ "Inspect" "Universe" "Positions" global(a) ] -> { positions a }
+END

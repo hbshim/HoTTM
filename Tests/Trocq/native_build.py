@@ -1,8 +1,4 @@
-"""Source-only native Trocq build for the isolated -boot check.
-
-The legacy build and its audits stay available for parity comparisons. The native
-compiler reads only HoTTM sources. Legacy inputs are used for tests.
-"""
+"""Source-only native Trocq build for the isolated -boot check."""
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from graphlib import TopologicalSorter
 from pathlib import Path
@@ -12,6 +8,7 @@ import shutil
 
 from native_clients import cases, derivation, inductive_clients, unit_clients
 from native_editor import discovery
+from native_signatures import check_clients
 
 ROOT = Path(__file__).resolve().parents[2]
 theory = runpy.run_path(str(ROOT / "tools/native-transfer.py"))
@@ -126,7 +123,7 @@ def build(work, run, load, mathematics):
     if matrix.count("Closed under the global context") != 13 or "Axioms:" in matrix:
         raise ValueError(matrix)
     univalence = runpy.run_path(str(ROOT / "Tests/Trocq/check-univalence.py"))
-    names, coverage = univalence["coverage_source"](native=True)
+    names, coverage = univalence["coverage_source"]()
     (work / "Demo/UniverseCoverage.v").write_text(coverage)
     compile_one("Demo/UniverseCoverage.v")
     with (work / "univalence.log").open("w") as log:
@@ -151,7 +148,10 @@ def build(work, run, load, mathematics):
     if "Error:" in undo or "Anomaly" in undo or not all(
             name + " is defined" in undo for name in ("replacement_computes", "after_undo")):
         raise ValueError(undo)
-    matrix = runpy.run_path(str(ROOT / "Tests/Trocq/check-native-rules.py"))["matrix"]
+    runpy.run_path(str(ROOT / "Tests/Trocq/check-companions.py"))["check"](run, load)
+    rules = runpy.run_path(str(ROOT / "Tests/Trocq/check-native-rules.py"))
+    rules["check_signatures"](work / "Demo", lambda name: compile_one("Demo/" + name))
+    matrix = rules["matrix"]
     (work / "Demo/NativeRules.v").write_text("\n".join(matrix()) + "\n")
     output = compile_one("Demo/NativeRules.v")
     if output.count("Closed under the global context") != 18 or output.count("Axioms:") != 54:
@@ -167,11 +167,13 @@ def build(work, run, load, mathematics):
             if not (work / dst).exists():
                 todo.append(copy(rel, dst))
         compile_group(todo)
+        check_clients(work, compile_one)
         run("python3", "-B", ROOT / "Tests/Integration/check-foundation-chain.py", "--native-root", work)
         compile_one(copy("Tests/TrocqTest.v", "HoTTM/Tests/TrocqTest.v"))
         fixtures = list(integration_sources(work, run))
         load.extend(["-R", "HoTTMNamespaceTests", "HoTTMNamespaceTests"])
         compile_group(fixtures)
+        runpy.run_path(str(ROOT / "Tests/Integration/check-predicate-state.py"))["check"](run, load)
         run("python3", "-B", ROOT / "Tests/HIT/audit.py", "--native-root", work)
     discovery(compile_one, work, mathematics)
     imports = "From HoTTM.Infra Require Import TrocqBridge.\n"

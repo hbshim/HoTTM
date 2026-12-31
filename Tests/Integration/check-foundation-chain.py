@@ -19,14 +19,26 @@ PREDICATES = """Section EarlySigma.
   Definition early_second : B x := s.2.
   Definition early_fiber : Sig.pred A B s.1 := y.
 End EarlySigma.
-Prod Inductive Triple (A B C : Type) := seed : A; tag : B; value : C.
+Structure Triple (A B C : Type) := seed : A; tag : B; value : C.
 Definition extras (A B C : Type) (x : A) (y : B) (z : C) : Triple.seed_pred A B C x := (y,z).
 Definition earlier_fields (A B C : Type) (x : A) (y : B) (z : C) : Triple.pred A B C z := (x,y).
-Prod Inductive Single (A : Type) := entry : A.
+Structure Single (A : Type) := entry : A.
 Derive Completions Single.
 Definition empty_completion (A : Type) (x : A) : entry_completion A x := One.pt.
 """
 EQUALITY = """Check @transport.
+Set Printing Universes. Unset Printing Universes.
+Definition bundled_path (A : Set) (x y : A) : Prop := x = y.
+Definition raw_witness (A : HSet) (x y : A) : is_prop (x = y) := HSet.witness A x y.
+Definition proposition@{u} (P : Prop@{u}) : HProp@{u} := P.
+Definition small_set@{u} (A : Set@{u}) : HSet@{u} := A.
+Structure EarlyStructure := carrier : Set; point : carrier.
+Inductive EarlyFamily (A : Type) : Type := | stored : A → EarlyFamily A.
+Example early_projection (A : Set) (x : A) :
+  EarlyStructure.point (EarlyStructure.Build_EarlyStructure A x) = x := refl _.
+Example early_elimination (A : Type) (x : A) :
+  EarlyFamily_rect A (λ _ ↦ A) (λ a ↦ a) (stored A x) = x := refl _.
+Print Assumptions raw_witness.
 Definition native_identity {A : Type} (x y : A) : (x = y) = Equality.eq x y := refl _.
 Goal forall (A : Type) (x0 : A), x0 = x0.
   intros A x0. exact (refl x0).
@@ -63,7 +75,7 @@ QUIVER = """Definition on_quiver {D : QuiverM} (P : FreeEqualityGroupoid D → T
   (z : FrEqGrpd D) : P z.
 Proof. elim z. exact s. exact t. Defined.
 """
-HIT = """Higher Inductive Segment :=
+HIT = """Inductive Segment :=
   | left_end : Segment
   | right_end : Segment;
   segment_edge : left_end = right_end :> Segment.
@@ -256,6 +268,8 @@ def main(native_root=None):
             examples.append(example)
             boundary = {
                 "Foundation/Quiver": "Fail Check Category.",
+                "Foundation/Equality": "Fail Check HoTTM.Mathematics.HigherCells. Fail Check @FreeEqualityGroupoid.",
+                "Foundation/PointwiseEquality": "Fail Check @FreeEqualityGroupoid. Fail Check @QuiverH.",
                 "Foundation/Category": "Fail Check Groupoid. Fail Check Lift.inverse. Fail Check Cell.reflect_vertical.",
                 "Foundation/Groupoid": "Fail Check EqualityGroupoid. Fail Check EqGrpd. Fail Check has_hom_sets.",
                 "Foundation/EqualityAlgebra": "Fail Check DisplayedCell.cube_coordinate.",

@@ -125,7 +125,7 @@ End Sections.
 Derive the relation for a new datatype and register the lifting you need. The derived rule lets the relational translator act on a box and compute on its constructor. The constructor example checks the resulting computation.
 
 ```rocq
-Inductive Box@{u} (A : Type@{u}) : Type@{u} := box (value : A).
+Inductive Box@{u} (A : Type@{u}) : Type@{u} := box (value : A) : Box A.
 Trocq Derive Box.
 Trocq Use Box_rel44.
 

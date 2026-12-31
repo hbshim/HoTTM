@@ -116,10 +116,10 @@ class AnnotationTests(unittest.TestCase):
                 patch("generate.notes", side_effect=lambda *_: ({}, "")),
                 patch("builtins.print"),
             ):
-                write_reference(reference, root, root, {}, {}, {}, False)
+                write_reference(reference, root, root, {}, {}, False)
                 first = (root / "Legacy.md").read_bytes()
                 manifest = (root / STATE).read_bytes()
-                write_reference(reference, root, root, {}, {}, {}, False)
+                write_reference(reference, root, root, {}, {}, False)
                 self.assertEqual((root / "Legacy.md").read_bytes(), first)
                 self.assertEqual((root / STATE).read_bytes(), manifest)
 

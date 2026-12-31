@@ -40,7 +40,7 @@ Each point rule reduces to reflexivity. For a variable generating arrow, the pat
 
 In a proof about `FreeEqualityGroupoid` or another HIT, ordinary data such as a coproduct of edge labels can be inspected with `destruct`. Eliminate the HIT value itself exclusively through its specified interface. Rocq rejects a client's raw `match` or `destruct` on `FreeEqualityGroupoid`. Its eliminator retains the edge method even on a variable input. [Elimination tests](../Tests/HIT/Elimination.v) · [HIT protection tests](../Tests/HIT/Protection.v)
 
-In HoTTM’s default Ltac2 proof mode, `elim g.` selects the dependent rule for the displayed quiver or relation carrier. Supply the point method first and its morphism compatibility proof second. An explicit `elim g using FreeEqualityGroupoidRel_rect.` works as well. Rocq 9.1.1’s native tactic checks private matching before looking up a default scheme, and unfolding the relation carrier yields the primitive. HoTTM selects the appropriate public rule before that reduction. Rocq’s default suffixes are `_sind`, `_ind`, `_rec` and `_rect` for native `SProp`, `Prop`, `Set` and `Type`, respectively. HoTTM’s dependent `_rect` accepts motives in `Type`, including `Set` and `Prop` by cumulativity. Rocq rejects a variable `SProp` family at this interface. In native tactic code with the point method already available, `elim g using (FreeEqualityGroupoidRel_rect P f).` leaves the morphism obligation. [Tactic implementation](../Infra/Tactics/elim.v) · [Rocq 9.1.1 default elimination](https://github.com/rocq-prover/rocq/blob/V9.1.1/tactics/tactics.ml) · [Private-type check](https://github.com/rocq-prover/rocq/blob/V9.1.1/pretyping/tacred.ml) · [Sort-specific lookup](https://github.com/rocq-prover/rocq/blob/V9.1.1/pretyping/indrec.ml)
+In HoTTM’s default Ltac2 proof mode, `elim g.` selects the dependent rule for the displayed quiver or relation carrier. Supply the point method first and its morphism compatibility proof second. An explicit `elim g using FreeEqualityGroupoidRel_rect.` works as well. Rocq 9.1.1’s native tactic checks private matching before looking up a default scheme, and unfolding the relation carrier yields the primitive. HoTTM selects the appropriate public rule before that reduction. Rocq’s default suffixes are `_sind`, `_ind`, `_rec` and `_rect` for native `SProp`, `Prop`, `Set` and `Type`, respectively. HoTTM’s dependent `_rect` accepts motives in `Type`. In the mathematical grammar `Set` and `Prop` are bundles and their carriers supply these motives. The grammar rejects `SProp`. In native tactic code with the point method already available, `elim g using (FreeEqualityGroupoidRel_rect P f).` leaves the morphism obligation. [Tactic implementation](../Infra/Tactics/elim.v) · [Rocq 9.1.1 default elimination](https://github.com/rocq-prover/rocq/blob/V9.1.1/tactics/tactics.ml) · [Private-type check](https://github.com/rocq-prover/rocq/blob/V9.1.1/pretyping/tacred.ml) · [Sort-specific lookup](https://github.com/rocq-prover/rocq/blob/V9.1.1/pretyping/indrec.ml)
 
 A vernacular declaration generates its own object and arrow types, constructors and incidence maps. For example, the preview of `Interval` shows `hit__Obj`, `hit__Arrow`, `hit__dom` and `hit__cod` as fields of its quiver. Its public mathematical constructors are `i0`, `i1` and `seg`. [Generator example](../Tests/HIT/InputQuiver.v)
 
@@ -60,21 +60,21 @@ The primitive `FreeEqualityGroupoid.mor` realizes an arrow of any quiver. A circ
 
 ## Declaring a type
 
-With `#[qualified] Higher Inductive`, the carrier names the generated module. The carrier is exported and the constructors and rules are addressed through the module, for example `Coequalizer.incl`, `Coequalizer.cocone` and `Coequalizer.rec_beta_cocone`. The attribute also applies to `Higher Inductive?` previews. [Standard declarations](../Foundation/BasicHigherInductiveTypes.v)
+With `#[qualified] Inductive`, the carrier names the generated module. The carrier is exported and the constructors and rules are addressed through the module, for example `Coequalizer.incl`, `Coequalizer.cocone` and `Coequalizer.rec_beta_cocone`. The attribute also applies to `Inductive?` previews. [Standard declarations](../Foundation/BasicHigherInductiveTypes.v)
 
 ```coq
-Higher Inductive ParallelArcs (A : Type) :=
+Inductive ParallelArcs (A : Type) :=
   | start : ParallelArcs A
   | finish : ParallelArcs A;
   arc : A → start = finish :> ParallelArcs A.
 ```
 
-`Higher Inductive?` accepts the same declaration and prints its normalized signature, quiver realization, constructors, three eliminators, computation rules, and the kernel's universe contexts. It restores the incoming environment. In the `ParallelArcs` example the carrier, constructors and rules are available both unqualified and in `ParallelArcs_HIT`.
+`Inductive?` accepts the same declaration and prints its normalized signature, quiver realization, constructors, three eliminators, computation rules, and the kernel's universe contexts. It restores the incoming environment. In the `ParallelArcs` example the carrier, constructors and rules are available both unqualified and in `ParallelArcs_HIT`.
 
 The graph fragment consists of one carrier, a nonempty block of external-argument point constructors and one or more path constructors. Each endpoint is a saturated application of a declared point constructor to external terms. Named parameters and telescope binders may occur in subsequent types and arguments. The parser accepts names, qualified names, universes, named applications, dependent products, arrows, parentheses and native equality. External path expressions admit `p⁻¹%_eq`, `(p⁻¹ · q)%_eq` and `(p · q)⁻¹%_eq`. Scope annotations on these expressions also work in the preview. Declare parameters on the HIT at module or file scope. Write `p : H` or `| p : H` for a singleton. A sum begins with a bar and each alternative has its own bar. A semicolon ends the entire sum. Joint fields are separated by semicolons. The final period closes the declaration. Neither a trailing bar nor a trailing semicolon is allowed. Grouping in products, dependent binders and path expressions belongs to the term grammar.
 
 ```coq
-Higher Inductive? PreviewSusp (A : Type) :=
+Inductive? PreviewSusp (A : Type) :=
   | pole_n : PreviewSusp A
   | pole_s : PreviewSusp A;
   meridian : A → pole_n = pole_s.
@@ -91,7 +91,7 @@ Open [Walkthrough.v](../Tests/HIT/Walkthrough.v) in Proof General. Use `C-c C-n`
 ```rocq
 From HoTTM.Mathematics Require Import HigherCells.
 
-Higher Inductive Family (A : Type) :=
+Inductive Family (A : Type) :=
   pts : A → Family A;
   u : ∏ a : A, pts a = pts a;
   v : ∏ a : A, pts a = pts a;
@@ -100,7 +100,7 @@ Higher Inductive Family (A : Type) :=
 
 Write points, edges and faces in that order. A constructor can bind a telescope of external data. Give all carrier parameters in a point result. Within an endpoint omit those parameters when applying earlier constructors. An edge joins two points, possibly at different arguments. A face compares parallel words built from earlier edges, reflexivity, inversion and concatenation. The checker substitutes the edge arguments and tests conversion of the arguments of matching point constructors under the local telescope. A path between distinct arguments does not make them convertible. The `Fail` example exhibits reversed endpoints. The following `Detour` compares a composite with a correctly reversed edge.
 
-`Higher Inductive?` checks the declaration, prints the generated commands and rolls back. A graph uses the existing graph translation, including for `#[qualified]` and explicit carrier annotations. A declaration with faces supplies `H_rec` and `H_rect` and their constructor rules. Use a named result family for a dependent definition. For example, in the walkthrough the methods are given in an order different from the constructor order.
+`Inductive?` checks the declaration, prints the generated commands and rolls back. A graph uses the existing graph translation, including for `#[qualified]` and explicit carrier annotations. A declaration with faces supplies `H_rec` and `H_rect` and their constructor rules. Use a named result family for a dependent definition. For example, in the walkthrough the methods are given in an order different from the constructor order.
 
 ```rocq
 Higher Definition section : ∏ z : Family A, P z :=
@@ -126,7 +126,7 @@ In [Boundary.rows_beta](../Mathematics/CellAttachment/Boundary.v) the paths betw
 In [the walkthrough](../Tests/HIT/Walkthrough.v), a loop has two specified self-identifications. A third cell compares those identifications.
 
 ```rocq
-Higher Inductive Seal :=
+Inductive Seal :=
   mark : Seal;
   line : mark = mark;
   | near : line = line | far : line = line;
@@ -152,7 +152,7 @@ The [globular generator](../Infra/plugin/hit_globular.ml) takes named, saturated
 The [word generator](../Infra/plugin/hit_word.ml) also accepts a pair of faces between parallel edge words as the boundary of a three-cell. Words can contain named edges, reflexivity, inversion and either bracketing of concatenation. For example, the author can write
 
 ```rocq
-Higher Inductive WordBoundary :=
+Inductive WordBoundary :=
   | x : WordBoundary | y : WordBoundary | z : WordBoundary;
   | p : x = y | q : y = z | r : x = z;
   | α : (p · q)%_eq = r | β : (p · q)%_eq = r;
@@ -172,7 +172,7 @@ The comparison for an iterated attachment still uses common levels for its cone 
 A recursive loop can inspect both an input and the section value there.
 
 ```rocq
-Higher Inductive Wheel :=
+Inductive Wheel :=
   centre : Wheel;
   turn : Wheel → centre = centre.
 Section WheelSections.
@@ -201,7 +201,7 @@ The `Multiple` test obtains `apd joint (edge x y) = d x y (joint x) (joint y)`. 
 A result sort `I → Type` introduces one index. Within a constructor write every parameter, then the result index. Inside a boundary apply the point constructor just to its label.
 
 ```rocq
-Higher Inductive Corridor (I : Type) (s t : I) (r : s = t) : I → Type :=
+Inductive Corridor (I : Type) (s t : I) (r : s = t) : I → Type :=
   endpt : ∏ i : I, Corridor I s t r i;
   lane : ∏ e : One, Nat → transport (Corridor I s t r) r (endpt s) = endpt t;
   join : ∏ (e : One) (k : Nat), lane e k = lane e (Nat.succ k).
@@ -224,6 +224,13 @@ The [native compiler](../Infra/plugin/hit_indexed.ml) accepts any finite nonempt
 The sequence starts with the empty family and advances all fibers simultaneously. Each bouquet is indexed by the sum over labels of the previous fiber at the corresponding child index. The recursive hypothesis on a seam comes from that same child fiber. The eliminator and its computation proof both descend along these seams. [Shift and Loom](../Tests/HIT/Mixed.v) exercise a change of index, reindexing along an arbitrary map, multiple constructors with different dependent telescopes, reordered clauses and missing or ill-typed inputs. Each generated point law is judgmental. Each loop law returns the chosen method applied to the section at its declared child.
 
 This formation rule allows a direct recursive argument in each loop. The separate joint rule handles two inputs to a based loop. Neither provides arbitrary recursive boundaries, simultaneous recursive points and faces, or general semantics for all positive higher signatures.
+
+In [the joint loop example](../Tests/HIT/Recursive.v), the method for
+`edge x y` receives both recursive values. A polynomial constructor
+`cons : A → Polynomial A a0 → Polynomial A a0` together with a path
+`cons A a0 a0 (zero A a0) = zero A a0` needs a recursive point and a law
+about that point. The [diagnostic test](../Tests/HIT/audit.py) checks
+that this signature still reports unsupported recursion.
 
 ## Computation and assumptions
 

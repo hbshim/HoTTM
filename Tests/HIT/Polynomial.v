@@ -16,10 +16,10 @@ Section Trees.
     grow_beta_node i s k.
 End Trees.
 Print Assumptions beta_node.
-Fail Higher Inductive Negative := wrap : (Negative → Two) → Negative.
+Fail Inductive Negative := wrap : (Negative → Two) → Negative.
 
-Higher Inductive Chain := | stop : Chain | add : Chain → Chain.
-Higher Inductive Each (I : Type) (L : I → Type) : I → Type :=
+Inductive Chain := | stop : Chain | add : Chain → Chain.
+Inductive Each (I : Type) (L : I → Type) : I → Type :=
   zero : ∏ i : I, Each I L i;
   spin : ∏ i : I, L i → Each I L i → zero i = zero i.
 

@@ -1,8 +1,7 @@
 ;;; measure-transfer.el --- Paired PG transfer measurements -*- lexical-binding: t; -*-
 
 ;; Run only in a disposable source copy, in a fresh batch Emacs with the
-;; corresponding checkout's Infra/emacs on load-path. Use the same script
-;; for the historical and native installations.
+;; checkout's Infra/emacs on load-path and its native transfer library built.
 (require 'hottm-pg)
 (require 'json)
 (defvar proof-query-file-save-when-activating-scripting)
@@ -23,7 +22,7 @@ Proof.")
             (transfer . "  trocq_relation r in h as k.")
             (finish . "  exact k.
 Defined.")
-            (graph . "Higher Inductive Interval := | west : Interval | east : Interval;
+            (graph . "Inductive Interval := | west : Interval | east : Interval;
   seam : west = east.")
             (check . "Check Interval_rect_beta_seam.")))
          (proof-query-file-save-when-activating-scripting nil)

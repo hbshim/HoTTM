@@ -26,7 +26,7 @@ Proof.
   equiv_from_qinv.
   refine 'QuasiInvertibleMap.literal {| map := λ (h : ∏ (x y : A) (p q : x = y), p = q) (x : A) (p : x = x) ↦ h x x p (refl x);
              inverse := λ k ↦ set_of_loop_contraction k; unit := _; counit := _ |}.
-  - intro h. rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro y. exact ((Logic.HProp.witness (Logic.propositionality_prop _)) (h x y) _).
+  - intro h. rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro y. exact ((HProp.witness (Logic.propositionality_prop _)) (h x y) _).
   - intro k. rewrite <- (funext _ _). intro x. rewrite <- (funext _ _). intro p.
     pose (c := equality_is_contractible (refl x, λ r ↦ (k x r)⁻¹%_eq) p (refl x)).
     exact ((c.2 _)⁻¹ · c.2 _)%_eq.

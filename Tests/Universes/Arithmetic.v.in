@@ -1,0 +1,94 @@
+From HoTTM.Mathematics.NumberTheory Require Import
+  FundamentalTheoremOfArithmetic FermatLittleTheorem.
+Local Open Scope nat_scope.
+Local Infix "*" := nat_mul : nat_scope.
+Local Open Scope formal_difference_scope.
+Local Opaque integer_add integer_neg integer_mul of_nat absolute.
+
+(* Independent presentation of the two sign branches. Check the actual open
+   proof, including how the natural case is used in the negative branch. *)
+Definition signs : ∏ x y, absolute (x ⊗ y) = absolute x * absolute y.
+Proof.
+  pose (natural_case := FormalDifferences.abs_nat_product).
+  refine '(integer_sign_cases (λ x ↦ ∏ y, absolute (x ⊗ y) = absolute x * absolute y) _ _).
+  - intros a y. rewrite (abs_nat a). exact (natural_case a y).
+  - intros a y. rewrite (neg_mul (of_nat a) y). rewrite (abs_neg (of_nat a ⊗ y)).
+    rewrite (abs_neg_nat a). exact (natural_case a y).
+Defined.
+Example signs_open (x y : Integer) : abs_mul x y = signs x y := refl _.
+Example signs_pos (a : Nat) (y : Integer) : abs_mul (of_nat a) y = signs (of_nat a) y := refl _.
+Example signs_neg (a : Nat) (y : Integer) :
+  abs_mul (integer_neg (of_nat a)) y = signs (integer_neg (of_nat a)) y := refl _.
+
+Example product_empty : abs_product empty = abs_nat 1 := refl _.
+Example product_cons (a : Integer) (ts : Factors Integer) :
+  abs_product (cons a ts) =
+    (abs_mul a (Algebra.Factorization.product integer_ring ts) ·
+     ap (nat_mul (absolute a)) (abs_product ts))%_eq := refl _.
+(* Give each long right-hand side its intended instance policy before
+   comparing projections. Re-inferring the entire chain inside an equality
+   tests incidental sharing and can make unification prohibitively slow. *)
+Local Notation N := Nat.
+Definition reference_normalization (n : N) (f : Factorization integer_ring (of_nat n)) : NumericalFactorization n.
+Proof.
+  pose (xs := Factorization.factors f). pose (u := Factorization.coefficient f).
+  exists (map_factors absolute xs). apply Sig.pair.
+  - exact (all_map absolute _ _ abs_irreducible_prime xs (Factorization.irreducibles f)).
+  - exact ((abs_nat n)⁻¹ · ap absolute (Factorization.evaluates f) · abs_mul u (Algebra.Factorization.product integer_ring xs) ·
+      ap (λ t ↦ t * absolute (Algebra.Factorization.product integer_ring xs)) (integer_unit_abs u (Factorization.invertible f)) ·
+      add_zero _ · abs_product xs)%_eq.
+  Specialize Proof Universes 2000000.
+Defined.
+Section Normalize.
+  Context (n : Nat) (f : Factorization integer_ring (of_nat n)).
+  Let xs := Factorization.factors f.
+  Example factors_open : (normalize_factorization n f).1 = map_factors absolute xs := refl _.
+  Example prime_open : (normalize_factorization n f).2.1 =
+    all_map absolute _ _ abs_irreducible_prime xs (Factorization.irreducibles f) := refl _.
+  Example evaluation_open : (normalize_factorization n f).2.2 =
+    (reference_normalization n f).2.2 := refl _.
+End Normalize.
+
+Theorem reference_factorization (n : N) (gt : nat_lt 1 n) :
+  PropTrunc (NumericalFactorization n) × NumericalUniqueness n.
+Proof.
+  exact (numerical_factorization_from_ufd integers_are_a_unique_factorization_domain n gt).
+  Specialize Proof Universes 2000000.
+Defined.
+Definition once (n : Nat) (gt : nat_lt 1 n) := fundamental_theorem_of_arithmetic n gt.
+Definition twice (n : Nat) (gt : nat_lt 1 n) :
+  PropTrunc (NumericalFactorization n) × NumericalUniqueness n :=
+  ((fundamental_theorem_of_arithmetic n gt).1,(fundamental_theorem_of_arithmetic n gt).2).
+Example existence_open (n : Nat) (gt : nat_lt 1 n) :
+  (fundamental_theorem_of_arithmetic n gt).1 =
+  (reference_factorization n gt).1 := refl _.
+Example uniqueness_open (n : Nat) (gt : nat_lt 1 n) (f g : NumericalFactorization n) :
+  (fundamental_theorem_of_arithmetic n gt).2 f g =
+  (reference_factorization n gt).2 f g := refl _.
+
+Section Fermat.
+  Context (p : ℕ) (pr : natural_prime p).
+  Let nz : unequal p 0 := NaturalArithmetic.greater_one_nonzero pr.1.
+  Theorem reference_power (a : Integer) : modular_congruence p (ring_power integer_ring a p) a.
+  Proof.
+    exact ((residue_effective p nz _ _).1
+      (residue_power p a p · finite_field_power (prime_residue_field p pr) (finite_residues p nz) (residue p a))%_eq).
+    Specialize Proof Universes 2000000.
+  Defined.
+End Fermat.
+Definition power_once (p : Nat) (pr : natural_prime p) (a : Integer) :=
+  fermat_little_theorem p pr a.
+Definition power_twice (p : Nat) (pr : natural_prime p) (a b : Integer) :
+  modular_congruence p (ring_power integer_ring a p) a ×
+  modular_congruence p (ring_power integer_ring b p) b :=
+  (fermat_little_theorem p pr a,fermat_little_theorem p pr b).
+Example power_open (p : Nat) (pr : natural_prime p) (a : Integer) :
+  fermat_little_theorem p pr a =
+  reference_power p pr a := refl _.
+Example power_zero (p : Nat) (pr : natural_prime p) :
+  fermat_little_theorem p pr (of_nat 0) = reference_power p pr (of_nat 0) := refl _.
+Print Assumptions abs_mul.
+Print Assumptions abs_product.
+Print Assumptions normalize_factorization.
+Print Assumptions fundamental_theorem_of_arithmetic.
+Print Assumptions fermat_little_theorem.

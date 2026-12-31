@@ -1,0 +1,145 @@
+rule	historical instance	historical constraints	native instance	native constraints
+Param00_sym	u	none	u	none
+Param00_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param00_forall	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param00_Type44	u u0	u < u0	i j	i < j
+Param01_sym	u	none	u	none
+Param01_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param01_forall	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param01_Type44	u u0	u < u0	i j	i < j
+Param02a_sym	u	none	u	none
+Param02a_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param02a_forall	u u0 u1 u2 u3 u4	u <= u1, u <= u2, u <= u3, u <= u4, u0 <= u1, u0 <= u2, u0 <= u3, u0 <= u4	i j k	i <= k, j <= k
+Param02a_Type44	u u0	u < u0	i j	i < j
+Param02b_sym	u	none	u	none
+Param02b_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param02b_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param02b_Type44	u u0 u1 u2	u < u0, u < u1, u < u2	i j	i < j
+Param03_sym	u	none	u	none
+Param03_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param03_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param03_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param04_sym	u	none	u	none
+Param04_arrow_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param04_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param04_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param10_sym	u	none	u	none
+Param10_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param10_forall	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param10_Type44	u u0	u < u0	i j	i < j
+Param11_sym	u	none	u	none
+Param11_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param11_forall	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param11_Type44	u u0	u < u0	i j	i < j
+Param12a_sym	u	none	u	none
+Param12a_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param12a_forall	u u0 u1 u2 u3 u4	u <= u1, u <= u2, u <= u3, u <= u4, u0 <= u1, u0 <= u2, u0 <= u3, u0 <= u4	i j k	i <= k, j <= k
+Param12a_Type44	u u0	u < u0	i j	i < j
+Param12b_sym	u	none	u	none
+Param12b_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param12b_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param12b_Type44	u u0 u1 u2	u < u0, u < u1, u < u2	i j	i < j
+Param13_sym	u	none	u	none
+Param13_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param13_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param13_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param14_sym	u	none	u	none
+Param14_arrow_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param14_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param14_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param2a0_sym	u	none	u	none
+Param2a0_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2a0_forall	u u0 u1 u2 u3 u4	u <= u1, u <= u2, u <= u3, u <= u4, u0 <= u1, u0 <= u2, u0 <= u3, u0 <= u4	i j k	i <= k, j <= k
+Param2a0_Type44	u u0	u < u0	i j	i < j
+Param2a1_sym	u	none	u	none
+Param2a1_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2a1_forall	u u0 u1 u2 u3 u4	u <= u1, u <= u2, u <= u3, u <= u4, u0 <= u1, u0 <= u2, u0 <= u3, u0 <= u4	i j k	i <= k, j <= k
+Param2a1_Type44	u u0	u < u0	i j	i < j
+Param2a2a_sym	u	none	u	none
+Param2a2a_arrow	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2a2a_forall	u u0 u1 u2 u3 u4 u5	u <= u1, u <= u2, u <= u3, u <= u4, u <= u5, u0 <= u1, u0 <= u2, u0 <= u3, u0 <= u4, u0 <= u5	i j k	i <= k, j <= k
+Param2a2a_Type44	u u0	u < u0	i j	i < j
+Param2a2b_sym	u	none	u	none
+Param2a2b_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2a2b_forall_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2a2b_Type44	u u0 u1 u2	u < u0, u < u1, u < u2	i j	i < j
+Param2a3_sym	u	none	u	none
+Param2a3_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2a3_forall_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2a3_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param2a4_sym	u	none	u	none
+Param2a4_arrow_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2a4_forall_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2a4_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param2b0_sym	u	none	u	none
+Param2b0_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2b0_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2b0_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param2b1_sym	u	none	u	none
+Param2b1_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2b1_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2b1_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param2b2a_sym	u	none	u	none
+Param2b2a_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2b2a_forall_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param2b2a_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param2b2b_sym	u	none	u	none
+Param2b2b_arrow_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param2b2b_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param2b2b_Type44	u u0 u1 u2	u < u0, u < u1, u < u2	i j	i < j
+Param2b3_sym	u	none	u	none
+Param2b3_arrow_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param2b3_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param2b3_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param2b4_sym	u	none	u	none
+Param2b4_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param2b4_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param2b4_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param30_sym	u	none	u	none
+Param30_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param30_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param30_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param31_sym	u	none	u	none
+Param31_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param31_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param31_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param32a_sym	u	none	u	none
+Param32a_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param32a_forall_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param32a_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param32b_sym	u	none	u	none
+Param32b_arrow_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param32b_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param32b_Type44	u u0 u1 u2	u < u0, u < u1, u < u2	i j	i < j
+Param33_sym	u	none	u	none
+Param33_arrow_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param33_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param33_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param34_sym	u	none	u	none
+Param34_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param34_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param34_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param40_sym	u	none	u	none
+Param40_arrow_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param40_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param40_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param41_sym	u	none	u	none
+Param41_arrow_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param41_forall_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param41_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param42a_sym	u	none	u	none
+Param42a_arrow_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param42a_forall_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param42a_Type44	u u0 u1	u < u0, u < u1	i j	i < j
+Param42b_sym	u	none	u	none
+Param42b_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param42b_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param42b_Type44	u u0 u1 u2	u < u0, u < u1, u < u2	i j	i < j
+Param43_sym	u	none	u	none
+Param43_arrow_ext	u u0 u1 u2	u <= u1, u <= u2, u0 <= u1, u0 <= u2	i j k	i <= k, j <= k
+Param43_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param43_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j
+Param44_sym	u	none	u	none
+Param44_arrow_ext	u u0 u1 u2 u3	u <= u1, u <= u2, u <= u3, u0 <= u1, u0 <= u2, u0 <= u3	i j k	i <= k, j <= k
+Param44_forall_ext	u u0 u1	u <= u1, u0 <= u1	i j k	i <= k, j <= k
+Param44_Type44	u u0 u1 u2	u < u0, u < u1, u < u2, u0 <= u2	i j	i < j

@@ -8,16 +8,17 @@ Definition meets {X} (A B : Subset X) := inhabited (A ∩ B).
 Definition closure_meets {X} (T : Topology X) (A : Subset X) (x : X) :
   closure T A x ↔ (∏ U, neighborhood T x U → meets U A).
 Proof.
+  pose (criterion := closure_neighborhood T A x).
   refine '(_, _).
   - intros h U u. apply (dne (meets U A)). intro n.
-    apply ((closure_neighborhood T A x).1 h U u).
+    apply (criterion.1 h U u).
     intros y w. apply n. apply ptr. exact (@Sig.pair _ _ y w).
-  - intro h. apply ((closure_neighborhood T A x).2). intros U u dis.
+  - intro h. apply (criterion.2). intros U u dis.
     refine '(PropTrunc_rec (HProp.witness empty_prop) _ (h U u)). intros [y w]. exact (dis y w).
 Defined.
 
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Filter (X : Type) :=
+Structure Filter (X : Type) :=
   member : Subset X → HProp;
   whole : member full;
   upward : ∏ U V, (U ⊆ V) → member U → member V;

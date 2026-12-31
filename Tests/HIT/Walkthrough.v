@@ -1,7 +1,7 @@
 (** Step through this file with C-c C-n in Proof General. *)
 From HoTTM.Mathematics Require Import HigherCells.
 
-Higher Inductive Family (A : Type) :=
+Inductive Family (A : Type) :=
   pts : A → Family A;
   u : ∏ a : A, pts a = pts a;
   v : ∏ a : A, pts a = pts a;
@@ -41,13 +41,13 @@ Section Examples.
 End Examples.
 
 (* The two routes run in opposite directions. Fail should succeed. *)
-Fail Higher Inductive Broken :=
+Fail Inductive Broken :=
   | source : Broken | target : Broken;
   go : source = target; return_route : target = source;
   wrong : go = return_route.
 
 (* A route and a detour with endpoints that vary with the label. *)
-Higher Inductive Detour (A : Type) (f : A → A) :=
+Inductive Detour (A : Type) (f : A → A) :=
   stop : A → Detour A f;
   onward : ∏ a : A, stop a = stop (f a);
   back : ∏ a : A, stop (f (f a)) = stop a;
@@ -56,7 +56,7 @@ Check Detour_rect_beta_agreement.
 Print Assumptions recover.
 
 (* Name two parallel homotopies of a loop, then identify them. *)
-Higher Inductive Seal :=
+Inductive Seal :=
   mark : Seal;
   line : mark = mark;
   | near : line = line | far : line = line;
@@ -71,7 +71,7 @@ Section SealMaps.
 End SealMaps.
 
 (* A method can use the value of the section at its input. *)
-Higher Inductive Wheel :=
+Inductive Wheel :=
   centre : Wheel;
   turn : Wheel → centre = centre.
 Section WheelSections.
@@ -83,7 +83,7 @@ Section WheelSections.
 End WheelSections.
 
 (* A lane joins two vertices across a specified path of indices. *)
-Higher Inductive Corridor (I : Type) (s t : I) (r : s = t) : I → Type :=
+Inductive Corridor (I : Type) (s t : I) (r : s = t) : I → Type :=
   endpt : ∏ i : I, Corridor I s t r i;
   lane : ∏ e : One, Nat → transport (Corridor I s t r) r (endpt s) = endpt t;
   join : ∏ (e : One) (k : Nat), lane e k = lane e (Nat.succ k).

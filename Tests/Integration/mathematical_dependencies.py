@@ -1,6 +1,5 @@
 """Check source imports and the constants in compiled statements and proof terms."""
 
-from collections import defaultdict
 import os
 from pathlib import Path
 import re
@@ -10,17 +9,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = {
-    "vendor/trocq/examples/std/" + name + ".v"
-    for name in ("Vector_tuple", "int_to_Zp", "square_and_cube_mod7", "flt3_step")
-}
 TECHNICAL = {"Ltac2.Ltac2", "Ltac2.Printf", "Ltac2.Unification"}
-REGISTRY = {"elpi.apps.derive.derive.param2.param_db", "elpi.apps.derive.derive.param2.store_param"}
-# These regressions deliberately present Rocq's registered equality to its native tactics.
-FOREIGN_CONTROLS = {
-    "HoTTM.Tests.Integration.SyntheticRewrite.NativeReflexivity.native_reflexivity",
-    "HoTTM.Tests.Integration.SyntheticRewrite.foreign_relation",
-}
 
 
 def vernacular(text):
@@ -58,8 +47,6 @@ def source_imports():
     inventory = {}
     for p in sorted(sources):
         name = p.relative_to(ROOT).as_posix()
-        if name in REFERENCES:
-            continue
         external = set()
         commands = re.sub(r"\bFail\s+Require\s+[^.\s]+(?:\.[^.\s]+)*\.", "", vernacular(p.read_text()))
         for prefix, modules in require.findall(commands):
@@ -115,41 +102,3 @@ def inspect_terms(libraries, loadpath, prefixes=("HoTTM.", "HoTTMNamespaceTests.
                "OCAMLPATH": os.pathsep.join([str(work), os.environ.get("OCAMLPATH", "")])}
         subprocess.run(["rocq", "repl", "-q", "-noinit", "-batch", *loadpath, "-l", probe], env=env, check=True)
         return [line.split("\t") for line in report.read_text().splitlines()]
-
-
-def check_terms(rows):
-    graph = defaultdict(set)
-    foreign = defaultdict(set)
-    metadata = set()
-    for owner, kind, edges in rows:
-        graph[owner].update(edges.split())
-        if (kind == "type" and owner.rsplit(".", 1)[-1].startswith("param_")
-                and "elpi.apps.derive.derive.param2.param_db" in edges.split()):
-            metadata.add(owner)
-    for owner, edges in graph.items():
-        for ref in edges:
-            if ref in graph and ref not in metadata and ref not in FOREIGN_CONTROLS:
-                continue
-            if owner in metadata and ref in REGISTRY:
-                continue
-            if owner in FOREIGN_CONTROLS and ref.startswith("Corelib.Init.Logic.eq"):
-                continue
-            foreign[owner].add(ref)
-    if foreign:
-        details = "\n".join(f"{owner}: {' '.join(sorted(refs))}" for owner, refs in sorted(foreign.items()))
-        raise ValueError(f"External mathematical dependencies:\n{details}")
-    print(f"Checked {len(graph)} kernel declarations, including {len(metadata)} Elpi registry entries.", flush=True)
-
-
-if __name__ == "__main__":
-    # The isolated backend compiles the vendored unit tests under Rocq's Top root.
-    tests = ROOT / "vendor/trocq/tests"
-    build = Path(os.environ["DUNE_BUILD_DIR"]) / "default"
-    with (tests / "_CoqProject.std").open() as manifest:
-        units = [line.strip() for line in manifest if line.strip().endswith(".v")]
-    libraries = ["Top." + Path(unit).with_suffix("").as_posix().replace("/", ".") for unit in units]
-    loadpath = ["-Q", build / "Foundation", "HoTTM.Foundation", "-Q", build / "Infra", "HoTTM.Infra",
-                "-R", Path(os.environ["TROCQ_PREFIX"]) / "Trocq", "Trocq", "-R", tests, "Top",
-                "-R", Path(os.environ["TROCQ_BUILD_ROCQPATH"]) / "elpi", "elpi"]
-    check_terms(inspect_terms(libraries, loadpath, ("Top.", "HoTTM.", "Trocq.")))
-    print(f"Inspected the mathematical dependencies of {len(libraries)} isolated Trocq test libraries.")

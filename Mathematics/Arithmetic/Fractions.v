@@ -54,7 +54,7 @@ Module SignedLaws.
 End SignedLaws.
 
 (** @math [5.2.10] Integer numerator, positive denominator. *)
-Prod Inductive Fraction :=
+Structure Fraction :=
   numerator : ℤ;
   denominator : ℤ;
   positive : IntegerOrder.positive denominator.

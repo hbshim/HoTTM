@@ -14,7 +14,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PREFIX = b'Declare ML Module "hottm-outline.reader".\n'
 SUFFIX = b"\nSet Printing Universes.\nHoTTMOutlineFinish.\n"
-UPSTREAM = {"flt3_step", "int_to_Zp", "square_and_cube_mod7", "Vector_tuple"}
 
 
 def run(args, cwd=ROOT, env=None):
@@ -49,12 +48,6 @@ def sources():
         actual = (ROOT / path).resolve().relative_to(ROOT)
         if actual != path:
             aliases[str(path)] = str(actual)
-            continue
-        if path.parts[:2] == ("vendor", "trocq"):
-            # Historical comparison inputs have a conflicting logical root.
-            # Keep the four original reference pages without loading them.
-            if path.stem in UPSTREAM:
-                index[str(path)] = None
             continue
         if path.parts[:3] == ("Tests", "Trocq", "Examples"):
             index[str(path)] = "Trocq_examples." + path.stem
@@ -138,7 +131,6 @@ def capture(path, lib, work, build, prefix, cache, *, native_root=None):
     # libraries authoritative while compiling each instrumented source independently.
     for sub, name in (
         ("HoTTM/Tests/Trocq", "HoTTM.Tests.Trocq"),
-        ("Top", "Top"),
         ("Trocq_examples", "Trocq_examples"),
     ):
         (own / sub).mkdir(parents=True, exist_ok=True)
@@ -150,7 +142,7 @@ def capture(path, lib, work, build, prefix, cache, *, native_root=None):
         "HOTTM_OUTLINE_OUTPUT": str(out),
     }
     run([*args, unit], unit.parent, env)
-    if lib.startswith(("Top.", "HoTTM.Tests.Trocq.", "Trocq_examples.")):
+    if lib.startswith(("HoTTM.Tests.Trocq.", "Trocq_examples.")):
         peer = (own / Path(*lib.split("."))).with_suffix(".vo")
         peer.parent.mkdir(parents=True, exist_ok=True)
         temp_peer = peer.with_suffix(".part")
@@ -167,7 +159,6 @@ def capture(path, lib, work, build, prefix, cache, *, native_root=None):
         "rows": rows,
         "glob": globtext,
         "sha": hashlib.sha256(source).hexdigest(),
-        "expected_failure": None,
     }
     cache.parent.mkdir(parents=True, exist_ok=True)
     temp = cache.with_suffix(".tmp")
@@ -181,7 +172,7 @@ def collect(index, cache, jobs):
     prefix = Path(os.environ["TROCQ_PREFIX"])
     if not (build / "Foundation.vo").exists():
         raise ValueError("Build HoTTM with make all before generating its reference.")
-    files = {path: cache / (lib + ".json.gz") for path, lib in index.items() if lib}
+    files = {path: cache / (lib + ".json.gz") for path, lib in index.items()}
     with tempfile.TemporaryDirectory(prefix="hottm-outline-") as directory:
         work = Path(directory)
         compile_reader(work)
@@ -234,7 +225,6 @@ def inventory(index, jobs):
                 "*dune*",
                 "flake.*",
                 "*Makefile*",
-                "*_CoqProject*",
             ]
         ),
         run(["rocq", "-v"]),
@@ -247,7 +237,7 @@ def inventory(index, jobs):
     base = Path(os.environ["DUNE_BUILD_DIR"]).parent / "mathematical-reference"
     base.mkdir(parents=True, exist_ok=True)
     final = base / h.hexdigest()
-    files = {p: final / (lib + ".json.gz") for p, lib in index.items() if lib}
+    files = {p: final / (lib + ".json.gz") for p, lib in index.items()}
     if not final.is_dir():
         with tempfile.TemporaryDirectory(dir=base, prefix=".capture-") as tmp:
             data = Path(tmp) / "data"

@@ -50,7 +50,7 @@ Definition interior_meet {X} (T : Topology X) (A B : Subset X) :
 (* The predicates range over a fixed powerset. Inferring cumulative variance
    for this bundle unfolds the truncation construction inside neighborhood. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive InteriorOn {X : Type} (T : Topology X) :=
+Structure InteriorOn {X : Type} (T : Topology X) :=
   interior : Subset X → Subset X;
   interior_spec : ∏ (A : Subset X) x, interior A x ↔ neighborhood T x A.
 Local Set Polymorphic Inductive Cumulativity.

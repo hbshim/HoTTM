@@ -43,13 +43,25 @@ let conclusion env sigma ty =
   if n < 2 then reject "Expected a relation or a compatibility witness.";
   classification env sigma ty, args.(n-2), args.(n-1)
 
+(* A predicate now returns a bundle. Index its displayed relation by
+   the predicate and its arguments, rather than by the common projection.
+   Only lookup strips the projection. The proof still has to relate the
+   original carrier terms, including all their universe instances. *)
+let endpoint env sigma term =
+  let head,args as app = EConstr.decompose_app sigma term in
+  match args with
+  | [|p|] when List.exists (fun projection ->
+      EConstr.isRefX env sigma (locate ("HoTTM.Foundation.Equality." ^ projection)) head)
+      ["HProp.carrier"; "HSet.carrier"] -> EConstr.decompose_app sigma p
+  | _ -> app
+
 let describe env sigma w =
   let ty = Retyping.get_type_of env sigma w in
   let binders, result = EConstr.decompose_prod sigma ty in
   if List.length binders mod 3 <> 0 then
     reject "A displayed rule requires triples of source, target and relatedness evidence.";
   let strength,src,dst = conclusion env sigma result in
-  let head t = fst (EConstr.decompose_app sigma t) in
+  let head t = fst (endpoint env sigma t) in
   List.length binders / 3, strength, head src, head dst
 
 let register locality label refs =

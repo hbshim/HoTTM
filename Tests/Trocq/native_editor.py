@@ -21,7 +21,7 @@ Trocq Map Category.quiver as probe_graph.
 """
     if graph:
         client += """From HoTTM.Infra Require Import TrocqHITTranslation.
-Higher Inductive RecordEdge := | src : RecordEdge | dst : RecordEdge; join : src = dst.
+Inductive RecordEdge := | src : RecordEdge | dst : RecordEdge; join : src = dst.
 """
         keys.append("Demo.Discover.RecordEdge_HIT.RecordEdge_rect_beta_join")
     client += f"""HoTTMInventory "{NAMES}".
@@ -81,7 +81,7 @@ def outlines(root, graph):
                 item = json.load(f)
             declarations = {r[1] for r in item["rows"] if r[0] == "declaration"}
             expected = lib + "." + name
-            if expected not in declarations or item["expected_failure"] is not None:
+            if expected not in declarations:
                 raise ValueError(f"Missing outline for {expected}")
             if "_weakened_to_" in name:
                 expected_count = 36 if name.startswith("SignedRing.") else 37

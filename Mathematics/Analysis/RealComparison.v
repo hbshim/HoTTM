@@ -87,7 +87,7 @@ Module RealComparison.
 
   (** A coherent family of strict brackets is sufficient. The inverse
       needs only mere existence of the whole family. *)
-  Prod Inductive Interval (F G : Subset Q) (e : E) :=
+  Structure Interval (F G : Subset Q) (e : E) :=
     lower : Q;
     upper : Q;
     left : F lower;

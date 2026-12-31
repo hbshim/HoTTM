@@ -66,7 +66,7 @@ Set `VAULT` to an existing vault directory and run the generator from a HoTTM ch
 nix develop --command python3 tools/mathematical-reference/generate.py --vault "$VAULT" --install-css
 ```
 
-Open **HoTTM Reference/Index** in Reading view. The index starts with the sequence in [Foundation/Dependencies.md](../Foundation/Dependencies.md). Arithmetic and algebra, general topology, other mathematics, Trocq, examples and test libraries follow. The four historical Mathematical Components examples have source links. Their external libraries are outside the project toolchain.
+Open **HoTTM Reference/Index** in Reading view. The index starts with the sequence in [Foundation/Dependencies.md](../Foundation/Dependencies.md). Arithmetic and algebra, general topology, other mathematics, Trocq, examples and test libraries follow. The [four upstream Mathematical Components examples](../Infra/Transfer/README.md#mathematical-components-examples) are referenced separately from the generated pages.
 
 **Reading a declaration.** The primary display preserves the author's notation, binder layout and explicit universes. Rocq supplies the discharged type, including section parameters and implicit binders. Fields, constructors, generated predicates, eliminators and computation rules have independent targets. Definitions made in proof mode expose their elaborated bodies. Theorems and lemmas have statements only. Long terms open on separate pages. Large exported universe contexts are linked UTF-8 attachments. Each source link identifies the Git revision and the command responsible for the declaration, including commands that generate whole modules.
 

@@ -3,7 +3,7 @@ From HoTTM.Foundation Require Import TypeSequence.
 (* Recursive equality input without a truncation law. In the intended
    signature the variable ranges over the finished carrier. At one stage
    it ranges only over the preceding approximation. *)
-#[qualified] Higher Inductive Bouquet (A : Type) :=
+#[qualified] Inductive Bouquet (A : Type) :=
   center : Bouquet A;
   petal : A → center = center.
 Definition send {A B : Type} (f : A → B) : Bouquet A → Bouquet B :=

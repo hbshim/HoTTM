@@ -15,7 +15,7 @@ Definition universal_factorization {C D : Category} (G : Functor D C) {x : C} {r
   contractible_fiber (equiv_sigma_isequiv _ _ (_, h d)) v.
 
 (** @math [2.5.10] Transpose across a natural equivalence of hom-sets. *)
-Prod Inductive Adjunction {C D : Category} (F : Functor C D) (G : Functor D C) :=
+Structure Adjunction {C D : Category} (F : Functor C D) (G : Functor D C) :=
   transpose : ∏ (x : C) (y : D), QuiverH.Hom D (QuiverMorphism.map0 F x) y ≃ QuiverH.Hom C x (QuiverMorphism.map0 G y);
   natural_in_source {w x : C} {y : D} (f : QuiverH.Hom C w x) (g : QuiverH.Hom D (QuiverMorphism.map0 F x) y) :
     transpose w y (Category.compose D g (QuiverMorphism.map1 F f)) = Category.compose C (transpose x y g) f;

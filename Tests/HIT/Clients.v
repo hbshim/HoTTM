@@ -28,12 +28,12 @@ Module RecursiveClient.
 End RecursiveClient.
 
 Module Independent.
-  Higher Inductive? Twig := sprout : Twig.
+  Inductive? Twig := sprout : Twig.
   Fail Check Twig.
-  Higher Inductive Twig := | sprout : Twig.
+  Inductive Twig := | sprout : Twig.
   Higher Definition choose : Twig → One := sprout => One.pt.
   Example singleton : choose sprout = One.pt := refl _.
-  Higher Inductive Spur (A : Type) (B : A → Type) :=
+  Inductive Spur (A : Type) (B : A → Type) :=
     centre : ∏ (a : A) (b : B a), Spur A B;
     | clockwise : ∏ (a : A) (b : B a), centre a b = centre a b
     | reverse : ∏ (a : A) (b : B a), centre a b = centre a b;

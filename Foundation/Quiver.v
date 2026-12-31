@@ -21,7 +21,7 @@ Definition relation_composite
 
 (** * Related pairs and graphs *)
 
-Prod Inductive RelatedPair
+Structure RelatedPair
   {A B:Type} (R: Relation A B): Type :=
   make dom: A;
          cod: B;
@@ -35,7 +35,7 @@ Definition function_relation {A B : Type} (f : A → B) :=
 Definition FunctionGraph {A B : Type} (f : A → B) :=
   RelatedPair (function_relation f).
 
-Prod Inductive EndoRelatedPair
+Structure EndoRelatedPair
   {A:Type} (R: EndoRelation A): Type :=
   make dom: A;
          cod: A;
@@ -60,7 +60,7 @@ Defined.
 
 (** * Quivers *)
 
-Prod Inductive QuiverM :=
+Structure QuiverM :=
   make Obj:>Type;
          Mor: Type;
          dom: Mor → Obj;
@@ -70,7 +70,7 @@ Arguments QuiverM.dom {_} _.
 Arguments QuiverM.cod {_} _.
 
 (** An indexed quiver groups arrows by their two endpoints. *)
-Prod Inductive QuiverH :=
+Structure QuiverH :=
   Obj :> Type;
   Hom : EndoRelation Obj.
 
@@ -146,7 +146,7 @@ Declare Scope quiver_scope.
 Delimit Scope quiver_scope with Quiver.
 
 Module QuiverMorphism.
-  Prod Inductive QuiverMorphism (G H : QuiverH) :=
+  Structure QuiverMorphism (G H : QuiverH) :=
     map0 : G → H;
       map1 {x y:G} : (QuiverH.Hom G x y) →
                        (QuiverH.Hom H (map0 x) (map0 y)).

@@ -206,7 +206,7 @@ Defined.
 
 (** A composition over a category assigns a type above each arrow between the
     chosen vertices. Its associator lies over the specified base associator. *)
-Prod Inductive DisplayedComposition
+Structure DisplayedComposition
   (C : Category) {I : Type} (V : I → C) :=
   hom {a b : I} (f : QuiverH.Hom C (V a) (V b)) : Type;
   compose : ∏ {a b c : I} {g : QuiverH.Hom C (V b) (V c)} {f : QuiverH.Hom C (V a) (V b)},

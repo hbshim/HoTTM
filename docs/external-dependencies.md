@@ -3,7 +3,7 @@
 The foundation, arithmetic, topology, category theory and the Trocq backend use HoTTM types and equality.
 The public transfer rules target HoTTM’s empty, unit, two-element, natural, list, optional,
 sum and product types. Their vector indices and addition are native. A client can run
-the same derivation on a Rocq datatype. The isolated registry test does so explicitly
+the same derivation on a Rocq datatype. The optional stock datatype test does so explicitly
 for Rocq’s product, sum, list, option, booleans, naturals and empty proposition.
 
 ## Explicit external imports
@@ -37,7 +37,6 @@ The independent tactic units can compile before the mathematical declarations on
 which they operate. They use Ltac2 to read Rocq’s live environment and construct
 proof terms. `Printf` provides formatted diagnostics; `Unification` tests whether
 two terms unify without committing the trial assignments. The native OCaml plugins generate the checked registration and constructor code.
-The [optional historical comparison](native-trocq.md) retains its own Rocq-Elpi installation and tests.
 
 ## Native isolation check
 
@@ -70,7 +69,5 @@ unsigned readers. The bridge’s partial readers of signed inputs into naturals 
 The [signed integers](../Mathematics/Arithmetic/Integers.v) use the unsigned folds
 for both signs. The [polynomial printer](../Mathematics/Arithmetic/Polynomials.v)
 uses the bridge’s `option` to decline a numeral for a nonconstant polynomial.
-The parsing protocol requires no mathematical import. The four original Mathematical
-Components examples are retained outside the ordinary build and pinned development
-shell. [Numeral declarations](../Infra/RocqNumberBridge.v) ·
+The parsing protocol requires no mathematical import. The [four Mathematical Components examples](../Infra/Transfer/README.md#mathematical-components-examples) are upstream references. [Numeral declarations](../Infra/RocqNumberBridge.v) ·
 [Arithmetic client](../Foundation/NaturalNumber.v) · [Native examples](../Tests/Integration/ModularTransfer.v)

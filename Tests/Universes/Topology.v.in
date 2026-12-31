@@ -1,0 +1,53 @@
+From HoTTM.Mathematics.Topology Require Import Interior.
+Local Open Scope subset_scope.
+
+(* A common membership height is sufficient for this client. *)
+Definition common@{x o m j k t h a b l s r |
+  x <= t, m <= t, t < h, t <= j, o <= j, m < j, j < k,
+  x <= l, o <= l, m < l, a <= l, b <= l, l < s, s < r}
+  {X : Type@{x}} (T : Topology@{x o m j k t h} X)
+  (A : Subset@{x a} X) (B : Subset@{x b} X) :
+  interior@{x m l l s l s o j k t h} T (meet@{x a b l l} A B) =
+  meet@{x l l l l} (interior@{x m a l s l s o j k t h} T A)
+                    (interior@{x m b l s l s o j k t h} T B) :=
+  subset_ext@{l s x s s r l} (interior T (A ∩ B)) (interior T A ∩ interior T B)
+    (λ x v ↦ (neighborhood_upward@{l s l s l s l l s l s l m o j k t h x a}
+                (U := A ∩ B) (V := A) (λ _ w ↦ w.1) v,
+              neighborhood_upward@{l s l s l s l l s l s l m o j k t h x b}
+                (U := A ∩ B) (V := B) (λ _ w ↦ w.2) v))
+    (λ _ v ↦ neighborhood_meet T v.1 v.2).
+Section Orders.
+  Universes i j k l m n.
+  Constraint 0 < i, i < j, j < k, k < l, l < m, m < n.
+  Definition higher_membership := @common@{i 0 j l m k l 0 i l m n}.
+  Definition higher_opens := @common@{i j 0 k l j k j 0 k l m}.
+  Definition small_carrier := @common@{0 i j k l j k 0 0 k l m}.
+End Orders.
+
+(* The two result heights here are independent. Keep the unrestricted law. *)
+Definition unrestricted {X} (T : Topology X) (A B : Subset X) :
+  interior T (A ∩ B) = interior T A ∩ interior T B :=
+  subset_ext (interior T (A ∩ B)) (interior T A ∩ interior T B)
+    (λ x v ↦ (neighborhood_upward (U := A ∩ B) (V := A) (λ _ w ↦ w.1) v,
+              neighborhood_upward (U := A ∩ B) (V := B) (λ _ w ↦ w.2) v))
+    (λ _ v ↦ neighborhood_meet T v.1 v.2).
+
+Definition diverse@{u u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u16
+    u17 u18 u19 u20 u21 u22 u23 u24 |
+    u < u12, u0 < u1, u3 < u6, u4 < u9, u7 < u8, u10 < u11,
+    u12 < u13, u17 < u3, u17 < u4, u17 < u21, u21 < u22, u23 < u24,
+    u0 <= u, u2 <= u0, u3 <= u5, u4 <= u5, u5 <= u, u7 <= u3, u10 <= u4,
+    u16 <= u3, u16 <= u4, u16 <= u21, u17 <= u0, u17 <= u7, u17 <= u10,
+    u17 <= u23, u18 <= u2, u18 <= u7, u19 <= u2, u19 <= u10, u20 <= u0,
+    u20 <= u7, u20 <= u10, u20 <= u23, u23 <= u21}
+  {X : Type@{u20}} (T : Topology@{u20 u16 u17 u21 u22 u23 u24} X)
+  (A : Subset@{u20 u18} X) (B : Subset@{u20 u19} X) :
+    (@eq@{u12} (Subset@{u20 u} X)
+      (@interior@{u20 u17 u2 u u12 u0 u1 u16 u21 u22 u23 u24} X T
+        (@meet@{u20 u18 u19 u2 u2} X A B))
+      (@meet@{u20 u3 u4 u u5} X
+        (@interior@{u20 u17 u18 u3 u6 u7 u8 u16 u21 u22 u23 u24} X T A)
+        (@interior@{u20 u17 u19 u4 u9 u10 u11 u16 u21 u22 u23 u24} X T B))) :=
+    unrestricted@{u u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u0 u1 u16
+      u17 u18 u19 u20 u21 u22 u23 u24} T A B.
+Print Assumptions diverse.

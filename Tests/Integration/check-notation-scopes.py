@@ -140,7 +140,7 @@ Local Notation "a ⋆ b" := (M.op a b)
 #[local] Infix "+" := M.add.
 Number Notation T M.read M.write : numeral_scope.
 String Notation T M.read M.write.
-Prod Inductive S := op : T where "foo" := op : field_scope
+Structure S := op : T where "foo" := op : field_scope
                               and "bar" := (op : T);
   witness : T.
 Notation "a ; b" := (pair a b) (only printing).

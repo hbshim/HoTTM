@@ -1,0 +1,64 @@
+From HoTTM.Mathematics.NumberTheory Require Import FundamentalTheoremOfArithmetic.
+Require Import Choices.
+Local Open Scope nat_scope.
+Local Infix "*" := nat_mul : nat_scope.
+Local Open Scope formal_difference_scope.
+Local Opaque integer_add integer_neg integer_mul of_nat absolute.
+
+Example singleton_open@{a |} (A : Type@{a}) (x : A) :
+  automatic32@{a} A x = pinned32@{a} A x := refl _.
+Example singleton_small : pinned32@{0} One@{0} One.pt@{0} = refl _ := refl _.
+
+(* Reduce the projection. Do not unfold the 44,419-entry proof it selects. *)
+Local Opaque integer_mul_assoc.
+Example associativity_open@{h | 0 < h} (x y z : Integer) :
+  @eq@{0} _ (CommutativeRing.mul_assoc@{0} integer_ring@{h} x y z)
+    (integer_mul_assoc@{$ASSOC} x y z) := refl@{0} _.
+Example associativity_closed :
+  CommutativeRing.mul_assoc ring_source (of_nat 1) (of_nat 0) (of_nat 1) =
+  CommutativeRing.mul_assoc integer_ring (of_nat 1) (of_nat 0) (of_nat 1) := refl _.
+Fail Check @integer_ring@{0}.
+
+(* Use distinct rigid levels even in the auxiliary positions. *)
+Definition increasing@{a i b h k | a < i, i < b, b < h, h < k} :=
+  @abs_product@{a i b h k}.
+Definition decreasing@{a i b h k | i < a, b < i, a < k, k < h} :=
+  @abs_product@{a i b h k}.
+Definition small@{h | 0 < h} := @abs_product@{0 0 0 h h}.
+Fail Check @abs_product@{0 0 0 0 0}.
+Example product_closed : product_off empty = abs_nat 1 := refl _.
+Example product_open (a : Integer) (ts : Factors Integer) :
+  product_off (cons a ts) =
+    (abs_mul a (Algebra.Factorization.product integer_ring ts) ·
+     ap (nat_mul (absolute a)) (product_off ts))%_eq := refl _.
+Example signs_open (x y : Integer) : signs_off x y = signs_inferred x y := refl _.
+Example signs_positive (a : Nat) (y : Integer) :
+  abs_mul (of_nat a) y = signs_inferred (of_nat a) y := refl _.
+Example signs_negative (a : Nat) (y : Integer) :
+  abs_mul (integer_neg (of_nat a)) y = signs_inferred (integer_neg (of_nat a)) y := refl _.
+Example signs_closed :
+  signs_off (of_nat 1) (integer_neg (of_nat 0)) =
+  signs_before (of_nat 1) (integer_neg (of_nat 0)) := refl _.
+Example normalize_open (n : Nat) (f : Factorization integer_ring (of_nat n)) :
+  (normalize_factorization n f).1 = map_factors absolute (Factorization.factors f) := refl _.
+Example uniqueness_open (n : Nat) (gt : nat_lt 1 n) (f g : NumericalFactorization n) :
+  (fundamental_theorem_of_arithmetic n gt).2 f g =
+  (numerical_factorization_from_ufd integers_are_a_unique_factorization_domain n gt).2 f g := refl _.
+
+Print Assumptions automatic32.
+Print Assumptions pinned32.
+Print Assumptions integer_ring.
+Print Assumptions ring_source.
+Print Assumptions abs_mul.
+Print Assumptions signs_inferred.
+Print Assumptions signs_previous.
+Print Assumptions signs_before.
+Print Assumptions signs_off.
+Print Assumptions signs_source.
+Print Assumptions abs_product.
+Print Assumptions product_raw.
+Print Assumptions product_off.
+Print Assumptions factorization_raw.
+Print Assumptions factorization_visible.
+Print Assumptions fundamental_theorem_of_arithmetic.
+Print Assumptions uniqueness_open.

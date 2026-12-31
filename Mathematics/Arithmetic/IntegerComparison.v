@@ -178,7 +178,7 @@ Module SignedRing.
   Local Monomorphic Definition distrib : ∏ x y z : ℤ, x * (y + z) = x * y + x * z.
   Proof. trocq. exact integer_distrib. Defined.
 
-  Monomorphic Definition ring : CommutativeRing@{Set}.
+  Monomorphic Definition ring : CommutativeRing@{0}.
   Proof.
     refine '(CommutativeRing.literal
       {| carrier := ℤ;
@@ -201,14 +201,15 @@ Module SignedRing.
   Defined.
 
   (** Trocq handles the contravariant equality in the nonzero premise.
-      Nontriviality itself only needs [ap value]. *)
+      For nontriviality take magnitudes directly, since one and zero
+      have distinct natural magnitudes. *)
   Local Monomorphic Definition cancel : ∏ a : ℤ, (a = Integer.zero → Zero) →
     ∏ x y, a * x = a * y → x = y.
   Proof. trocq. exact integer_cancel. Defined.
 
   Definition domain : IntegralDomainStructure ring :=
     @IntegralDomainStructure.literal ring
-      {| nontrivial := λ p ↦ integer_nontrivial (ap value p);
+      {| nontrivial := λ p ↦ succ_ne_zero (ap Integer.magnitude p);
          cancel := cancel |}.
 
   (** The mixed-carrier transfer also works with a second graph on ℕ.

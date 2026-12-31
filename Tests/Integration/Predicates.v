@@ -1,3 +1,4 @@
+From HoTTM.Tests.Integration Require Import ForeignSorts.
 From HoTTM.Foundation Require Import Equality.
 
 Module PredicateTests.
@@ -5,7 +6,7 @@ Module PredicateTests.
 Section IndependentFields.
   Context {X Y Z : Type}.
   (* Ordinary inductives support section discharge for standalone derivation. *)
-  Inductive Independent := { x : X; y : Y; z : Z }.
+  Inductive Independent : Type := build (x : X) (y : Y) (z : Z) : Independent.
   Derive Predicates Independent.
 
   Example x_pred_computes (u : X) : x_pred u = Y × Z := refl _.
@@ -22,7 +23,7 @@ Section DependentFields.
   Section LastField.
     Context {C : ∏ x, B x → Type}.
     Local Set Implicit Arguments.
-    Inductive ABC := { a : A; b : B a; c : C a b }.
+    Inductive ABC : Type := make_abc (a : A) (b : B a) (c : C a b) : ABC.
     Derive Predicates ABC.
     Derive Completions ABC.
     Derive Admissibilities ABC.
@@ -48,20 +49,18 @@ Example outer_discharge (A : Type) (B : A → Type) (C : ∏ x, B x → Type)
     (x : A) (y : B x) : c_pred A B C x y = C x y := refl _.
 Example admissible_discharge (A : Type) (B : A → Type) (x : A) :
   b_admissible A B x = B x := refl _.
-Example projection_arguments (A : Type) (B : A → Type) (C : ∏ x, B x → Type)
-    (p : ABC (A:=A) (B:=B) (C:=C)) : B (a p) := b p.
+  Structure Projected (A : Type) (B : A → Type) (C : ∏ x, B x → Type) :=
+    a : A; b : B a; c : C a b.
+  Example projection_arguments (A : Type) (B : A → Type) (C : ∏ x, B x → Type)
+    (p : Projected A B C) : B (Projected.a p) := Projected.b p.
 
 (* The type of result mentions family and point. Only their types mention
    carrier. The independent tag stays in the completion despite coming first. *)
 Section SparseFields.
   Context (I : Type).
-  Inductive Sparse := {
-    carrier : Type;
-    tag : I;
-    family : carrier → Type;
-    point : carrier;
-    result : family point
-  }.
+  Inductive Sparse : Type := sparse
+    (carrier : Type) (tag : I) (family : carrier → Type)
+    (point : carrier) (result : family point) : Sparse.
   Derive Predicates Sparse.
   Derive Admissibilities Sparse.
 
@@ -79,14 +78,14 @@ End SparseFields.
 
 Section Shadowing.
   Context (T : Type).
-  Inductive Shadow := shadow (outside : T) (T : Type) (inside : T).
+  Inductive Shadow : Type := shadow (outside : T) (T : Type) (inside : T) : Shadow.
   Derive Predicates Shadow.
   Example shadow_computes (U : Type) (v : U) : inside_pred U v = T := refl _.
 End Shadowing.
 
 (* The source also accepts named constructor binders without projections.
    Give the source implicit parameters and the two universes a strict order. *)
-Polymorphic Prod Inductive Ranked@{i j | i < j} {X : Type@{i}} {Y : Type@{j}} :=
+Polymorphic Structure Ranked@{i j | i < j} {X : Type@{i}} {Y : Type@{j}} :=
 | ranked (low : X) (high : Y).
 Derive Admissibilities Ranked.
 Example ranked_computes@{i j k | i < j, j < k} (X : Type@{i}) (Y : Type@{j}) (x : X) :
@@ -95,34 +94,34 @@ Example ranked_admissible@{i j | i < j} (X : Type@{i}) :
   @Equality.eq@{j} Type@{i} (@low_admissible@{i j} X) X := refl _.
 Example final_rank@{i j | i < j} (X : Type@{i}) (Y : Type@{j}) (y : Y) :
   @Equality.eq@{j} Type@{i} (Ranked.pred@{i j} (X:=X) y) X := refl _.
-Fail Check Ranked.pred@{Set Set}.
+Fail Check Ranked.pred@{0 0}.
 Fail Check Ranked.high_pred.
-Fail Check Ranked.low_pred@{Set Set}.
-Fail Check low_admissible@{Set Set}.
+Fail Check Ranked.low_pred@{0 0}.
+Fail Check low_admissible@{0 0}.
 
-Inductive Sorted@{s ; u} := { sort_field : Type@{s ; u} }.
+Inductive Sorted@{s ; u} : Type@{u+1} := sorted (sort_field : Type@{s ; u}) : Sorted.
 Derive Predicates Sorted.
 Example sort_field_computes@{s ; u v w | u < v, v < w} :
   @Equality.eq@{w} Type@{v} sort_field_pred@{s ; u} Type@{s ; u} := refl _.
 
-Monomorphic Prod Inductive Small := bit : 2; mark : 1.
-Fail Check Small.bit_pred@{Set}.
+Monomorphic Structure Small := bit : 2; mark : 1.
+Fail Check Small.bit_pred@{0}.
 Example small_computes (t : 2) : Small.bit_pred t = 1 := refl _.
 
 Section ProofField.
   Context (P : Prop).
-  Inductive Evidence := { token : 1; evidence : P }.
+  Inductive Evidence : Type := proof_pair (token : 1) (evidence : P) : Evidence.
   Derive Predicates Evidence.
   Derive Admissibilities Evidence.
-  Example proof_field_computes (t : 1) : token_pred t = P :> Set := refl _.
-  Example proof_admissible_computes : evidence_admissible = P :> Set := refl _.
+  Example proof_field_computes (t : 1) : token_pred t = HProp.carrier P :> Type := refl _.
+  Example proof_admissible_computes : evidence_admissible = HProp.carrier P :> Type := refl _.
 End ProofField.
 
 Module Type CarrierType.
   Parameter T : Type.
 End CarrierType.
 Module Fields (M : CarrierType).
-  #[projections(primitive)] Prod Inductive Pair := pair first : M.T; second : M.T.
+  #[projections(primitive)] Structure Pair := pair first : M.T; second : M.T.
   Example first_computes (x y : M.T) : Pair.first (Pair.pair x y) = x := refl _.
 End Fields.
 Module TwoCarrier.
@@ -134,7 +133,7 @@ Example module_computes (t : TwoCarrier.T) : TwoFields.Pair.pred t = TwoCarrier.
 Module RecursiveFields.
   (* Supplying a tail completes a link. The eliminator proves that no
      closed tail can be supplied. Named binders still have no projection. *)
-  Prod Inductive Chain := | link (tail : Chain).
+  Structure Chain := | link (tail : Chain).
   Fail Check Chain.tail.
   Example required_tail : Chain.pred = Chain := refl _.
   Definition empty_chain : Chain → Zero :=
@@ -143,7 +142,7 @@ Module RecursiveFields.
   Fail Fixpoint spin (x : Chain) : Zero := spin x.
 
   Module Standalone.
-    Inductive Chain := link (tail : Chain).
+    Inductive Chain : Type := link (tail : Chain) : Chain.
     Derive Predicates Chain.
     Derive Admissibilities Chain.
     Derive Completions Chain.
@@ -151,25 +150,25 @@ Module RecursiveFields.
     Example terminal : pred = Chain := refl _.
     Example declared : tail_pred = Chain := refl _.
     Example admissible : tail_admissible = Chain := refl _.
-    Example complete (x : Chain) : tail_completion x = One@{Set} := refl _.
+    Example complete (x : Chain) : tail_completion x = One@{0} := refl _.
 
-    Inductive Box (T : Type) := box (inside : T).
-    Inductive Nested := nest (child : Box Nested).
+    Inductive Box (T : Type) : Type := box (inside : T) : Box T.
+    Inductive Nested : Type := nest (child : Box Nested) : Nested.
     Derive Predicates Nested.
     Example nested_type : child_pred = Box Nested := refl _.
   End Standalone.
 
-  Prod Inductive Tree := node A : Type; children : A → Tree.
+  Structure Tree := node A : Type; children : A → Tree.
   Derive Admissibilities Tree.
   Derive Completions Tree.
-  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
-  Definition parent : Tree@{Set} := Tree.literal {| children := λ _ ↦ leaf; A := One |}.
+  Definition leaf : Tree@{0} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{0} := Tree.literal {| children := λ _ ↦ leaf; A := One |}.
   Example read_child : Tree.children parent One.pt = leaf := refl _.
   Example read_open (X : Type) (k : X → Tree) : Tree.children (Tree.node X k) = k := refl _.
   Example after_arity (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
   Example final (X : Type) : Tree.pred X = (X → Tree) := refl _.
   Example child_type (X : Type) : children_admissible X = (X → Tree) := refl _.
-  Example done (X : Type) (k : X → Tree) : children_completion X k = One@{Set} := refl _.
+  Example done (X : Type) (k : X → Tree) : children_completion X k = One@{0} := refl _.
   Fail Definition missing_ih : Tree → Type :=
     Tree.Tree_rect (λ _ ↦ Type) (λ X k ↦ X).
   Definition copy := Tree.Tree_rect (λ _ ↦ Tree) (λ X _ ih ↦ Tree.node X ih).
@@ -178,7 +177,7 @@ Module RecursiveFields.
   Example copy_child : Tree.children (copy parent) One.pt = copy leaf := refl _.
 
   (* Nested recursion supplies the container alone to the ordinary branch. *)
-  Prod Inductive Rose := rose forest : List.List Rose.
+  Structure Rose := rose forest : List.List Rose.
   Definition tip := Rose.rose List.nil.
   Definition fork := Rose.literal {| forest := List.cons tip List.nil |}.
   Definition branches := Rose.Rose_rect (λ _ ↦ List.List Rose) (λ xs ↦ xs).
@@ -187,15 +186,14 @@ Module RecursiveFields.
   Example branches_node (xs : List.List Rose) : branches (Rose.rose xs) = xs := refl _.
 
   Module Optional.
-    Inductive Optional := wrap { child : option Optional }.
-    Derive Structure Predicates Optional.
+    Structure Optional := wrap child : option Optional.
     Derive Predicates Optional.
     Derive Admissibilities Optional.
     Derive Completions Optional.
     Example registered : pred = option Optional := refl _.
     Example ordinary : child_pred = option Optional := refl _.
     Example allowed : child_admissible = option Optional := refl _.
-    Example finished (x : option Optional) : child_completion x = One@{Set} := refl _.
+    Example finished (x : option Optional) : child_completion x = One@{0} := refl _.
   End Optional.
   Definition stop := Optional.wrap None.
   Definition more := Optional.literal {| child := Some stop |}.
@@ -204,7 +202,7 @@ Module RecursiveFields.
     Optional.Optional_rect (λ _ ↦ option Optional.Optional) (λ x ↦ x) more = Some stop := refl _.
 
   (* The tag is independent of the recursive field and its later law. *)
-  Prod Inductive Labelled (B : Type) := pack
+  Structure Labelled (B : Type) := pack
     tag : B;
     arity : Type;
     sub : arity → Labelled B;
@@ -224,7 +222,7 @@ Module RecursiveFields.
   End LabelledFields.
 
   (* The recursive occurrence can change an implicit parameter. *)
-  Prod Inductive Growing {B : Type} := pack
+  Structure Growing {B : Type} := pack
     label : B;
     next : option (@Growing (option B)).
   Definition inner : @Growing (option One) := Growing.pack None None.
@@ -238,21 +236,21 @@ Module RecursiveFields.
   Module Annotated.
     Section Parameters.
       Context (B : Type).
-      Prod Inductive Annotated := pack mark : B; ar : Type; branch : ar → Annotated.
+      Structure Annotated := pack mark : B; ar : Type; branch : ar → Annotated.
       Example inside (X : Type) (k : X → Annotated) : pred X k = B := refl _.
     End Parameters.
     Example discharged (B X : Type) (k : X → Annotated B) : pred B X k = B := refl _.
   End Annotated.
 
-  Prod Inductive Ranked@{i j | i < j} : Type@{j} := node D : Type@{i}; down : D → Ranked.
+  Structure Ranked@{i j | i < j} : Type@{j} := node D : Type@{i}; down : D → Ranked.
   Derive Completions Ranked.
-  Fail Check Ranked.pred@{Set Set}.
-  Fail Check down_completion@{Set Set}.
+  Fail Check Ranked.pred@{0 0}.
+  Fail Check down_completion@{0 0}.
   Section Levels.
     Universes u v. Constraint u < v.
     Example ranked (X : Type@{u}) : Ranked.pred@{u v} X = (X → Ranked@{u v}) := refl _.
     Example ranked_done (X : Type@{u}) (k : X → Ranked@{u v}) :
-      down_completion@{u v} X k = One@{Set} := refl _.
+      down_completion@{u v} X k = One@{0} := refl _.
     Universe w. Constraint v < w.
     Example small_tag (B : Type@{u}) (X : Type@{v}) :
       sub_admissible@{u v w} B X = (X → Labelled@{u v w} B) := refl _.
@@ -267,7 +265,7 @@ End RecursiveFields.
 
 Module Rejections.
   Definition taken_pred := 1.
-  Fail Prod Inductive Clash := make_clash available : 2; taken : 1; taken_pred : 1.
+  Fail Structure Clash := make_clash available : 2; taken : 1; taken_pred : 1.
   Fail Import Clash.
   Fail Check Clash.available_pred.
   Fail Check Clash.
@@ -278,7 +276,7 @@ Module Rejections.
   Fail Check available_pred.
   (* The failed wrapper released every name. An ordinary inductive reserves
      only its native names and a failed standalone derivation leaves it usable. *)
-  Inductive Clash := make_clash { available : 2; taken : 1 }.
+  Inductive Clash : Type := make_clash (available : 2) (taken : 1) : Clash.
   Fail Check available_pred.
   Fail Derive Predicates Clash.
   Fail Check available_pred.
@@ -289,53 +287,52 @@ Module Rejections.
   Fail Derive Predicates Fin.
 
   Definition Occupied := 1.
-  Fail Prod Inductive Occupied := local_field : 2.
+  Fail Structure Occupied := local_field : 2.
   Fail Import Occupied.
   Module UsedModule.
     Definition existing := 1.
   End UsedModule.
-  Fail Prod Inductive UsedModule := local_field : 2.
+  Fail Structure UsedModule := local_field : 2.
   Example module_survives : UsedModule.existing = 1 := refl _.
 
-  Fail Prod Inductive Choice := | choose_left (l : 1) | choose_right (pred : 2).
+  Fail Structure Choice := | choose_left (l : 1) | choose_right (pred : 2).
   Fail Check Choice.
   Fail Check choose_right.
-  Fail Prod Inductive Negative := test : Negative → One.
+  Fail Structure Negative := test : Negative → One.
   Fail Check Negative.test.
-  Fail Prod Inductive TooSmall : Set := | node (A : Type) (k : A → TooSmall).
+  Fail Structure TooSmall : Type@{0} := | node (A : Type) (k : A → TooSmall).
   Fail Check TooSmall.
-  Inductive Hidden : Prop := hide (T : Type) (tail : Hidden).
-  Fail Derive Predicates Hidden.
+  Fail Inductive Hidden : Prop := hide (T : Type) (tail : Hidden) : Hidden.
+  Fail Derive Predicates ForeignTests.Hidden.
   Inductive Indexed : 1 → Type := ix (i : 1) : Indexed i.
   Derive Predicates Indexed.
   Example indexed_local : i_pred = One := refl _.
   CoInductive Stream := next (elem : 2) (rest : Stream).
   Fail Derive Predicates Stream.
-  Inductive Anon := anonymous : 1 → Anon.
+  Inductive Anon : Type := anonymous : 1 → Anon.
   Fail Derive Predicates Anon.
-  Inductive Repeated := repeated (slot : 2) (slot : 1).
+  Inductive Repeated : Type := repeated (slot : 2) (slot : 1) : Repeated.
   Fail Derive Predicates Repeated.
-  Inductive WithLet := { supplied : 1; copied := supplied }.
+  Inductive WithLet : Type := stored (supplied : 1) (copied := supplied) : WithLet.
   Fail Derive Predicates WithLet.
-  Fail Prod Inductive Even := | even (odd_part : Odd) with Odd := | odd (even_part : Even).
+  Fail Structure Even := | even (odd_part : Odd) with Odd := | odd (even_part : Even).
   Fail Check Odd.
-  Inductive Even := even (odd_part : Odd) with Odd := | odd (even_part : Even).
+  Inductive Even := even (odd_part : Odd) : Even with Odd := | odd (even_part : Even) : Odd.
   Fail Derive Predicates Even.
   Section Template.
     Unset Universe Polymorphism.
-    #[universes(template)] Inductive TemplatePair (A B : Type) := make (l : A) (r : B).
+    #[universes(template)] Inductive TemplatePair (A B : Type) : Type := make (l : A) (r : B) : TemplatePair A B.
     Fail Derive Predicates TemplatePair.
   End Template.
-  Inductive StrictTruth : SProp := strict_intro.
-  Inductive WithStrict := { strict_evidence : StrictTruth }.
-  Fail Derive Predicates WithStrict.
+  Fail Derive Predicates ForeignTests.WithStrict.
+  Fail Check strict_evidence_pred.
 End Rejections.
 End PredicateTests.
 
 Module ExplicitABC.
 Section Fields.
   Context {A : Type} {B : A → Type} {C : ∏ x, B x → Type}.
-  Inductive ABC := { a : A; b : B a; c : C a b }.
+  Inductive ABC : Type := make_abc (a : A) (b : B a) (c : C a b) : ABC.
   Fail Check a_pred.
   Derive Predicates ABC.
 

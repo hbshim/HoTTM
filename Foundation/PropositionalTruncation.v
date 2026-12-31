@@ -80,7 +80,7 @@ Definition essentially_surjective {C D : Category} (F : Functor C D) :=
 Definition equivalence_essentially_surjective {C D : Category} (e : CategoryEquivalence C D) :
   essentially_surjective (CategoryEquivalence.functor e) := λ y ↦ ptr (CategoryEquivalence.representative e y).
 
-Prod Inductive MerelyDenseRelation {A : Type} :=
+Structure MerelyDenseRelation {A : Type} :=
   relation : EndoRelation A;
   witness : density_with_midpoint_operator PropTrunc relation.
 

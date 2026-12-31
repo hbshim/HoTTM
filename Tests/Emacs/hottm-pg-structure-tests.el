@@ -157,12 +157,12 @@
             (should (string-search "Fields ( slot; tag )" query))
             (should (string-search "Parent base (coercion)" query)))
           ;; The completed declaration is sent through the same live process.
-          (insert "Prod Inductive TestParent := base : Type; value : base; law : value = value.\n")
+          (insert "Structure TestParent := base : Type; value : base; law : value = value.\n")
           (hottm-pg-structure-test--process)
           (let ((boundary (proof-unprocessed-begin)) (session (hottm-pg--session))
                 (focus (selected-window)))
             (should (gethash "Print Structure" (hottm-pg--discover 'hottm-pg-command)))
-            (insert "Prod Inductive TestChild := parent ( carrier ::= base; x := va ) :> TestParent;"
+            (insert "Structure TestChild := parent ( carrier ::= base; x := va ) :> TestParent;"
                     " fixed : x = value.\n")
             (search-backward "va )") (forward-char 2)
             (let* ((this-command 'completion-at-point)
@@ -197,11 +197,11 @@
               (should-not (string-search "Arguments TestChild.parent" printed)))
             ;; Each list consumes its own sources. A public rename can
             ;; join a previous field, and an unchanged law can join too.
-            (insert "Prod Inductive TestPeer := base : Type; item : base;"
+            (insert "Structure TestPeer := base : Type; item : base;"
                     " law : item = item; trace : law = law.\n")
             (hottm-pg-structure-test--process)
             (let ((start (proof-unprocessed-begin)))
-              (insert "Prod Inductive TestShared := l ( base; value; law ) :> TestParent;"
+              (insert "Structure TestShared := l ( base; value; law ) :> TestParent;"
                       " r ( base; value ::= it ) :> TestPeer.\n")
               (search-backward "it )") (forward-char 2)
               (let* ((this-command 'completion-at-point)
@@ -218,12 +218,12 @@
             (let ((query (hottm-pg--query (hottm-pg--session) "Print Structure TestShared")))
               (should (string-search "Field value from l (TestParent.value) and r (TestPeer.item)" query))
               (should (string-search "Field law from l (TestParent.law) and r (TestPeer.law)" query)))
-            (insert "Prod Inductive TestNext := shared  :> TestShared.\n")
+            (insert "Structure TestNext := shared  :> TestShared.\n")
             (search-backward " :>")
             (hottm-pg-insert-structure t)
             (should (looking-back "( base; value; law; trace )" boundary))
             (hottm-pg-structure-test--process)
-            (insert "Prod Inductive TestGrandchild := child  :> TestChild.\n")
+            (insert "Structure TestGrandchild := child  :> TestChild.\n")
             (search-backward " :>")
             (hottm-pg-insert-structure t)
             (should (looking-back "( carrier; value; law; fixed )" boundary))
@@ -244,7 +244,7 @@
                 (should-error (hottm-pg-insert-structure t) :type 'user-error)
                 (should (= tick (buffer-chars-modified-tick))))
               (delete-region start (point-max))))
-          (insert "Prod Inductive Trip : Two → Type :=\n"
+          (insert "Structure Trip : Two → Type :=\n"
                   "| start (bit : Two) : Trip bit\n"
                   "| stop bit : Two; law : bit = Two.zero; : Trip bit\n"
                   "| finish : Trip Two.one.\nGoal Trip Two.zero.\nProof.\n")
@@ -267,7 +267,7 @@
           (hottm-pg-structure-test--insert "Trip.finish" "Trip.finish.literal")
           (insert ".\nDefined.\n")
           (hottm-pg-structure-test--process)
-          (insert "Prod Inductive ReflexiveRelation := type : Type; relation : EndoRelation type;"
+          (insert "Structure ReflexiveRelation := type : Type; relation : EndoRelation type;"
                   " witness : ∏ x : type, relation x x.\nGoal ReflexiveRelation.\nProof.\n")
           (hottm-pg-structure-test--process)
           (insert "refine '(")

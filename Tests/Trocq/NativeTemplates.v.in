@@ -1,12 +1,13 @@
 (** Template universe controls adapted from Trocq's polymorphic derivation
     fixture, Inria and MERCE, LGPL-3.0. *)
 From HoTTM.Infra Require Import TrocqBridge.
+Fail Trocq Generate Relation Param00.
 Section TemplateInput.
   Local Unset Universe Polymorphism.
-  #[universes(template)] Inductive RawTemplate (A : Type) :=
-  | raw_nil | raw (x : A) (xs : RawTemplate A).
-  #[universes(template)] Inductive TemplatePair (A B : Type) :=
-  | template_pair (x : A) (y : B).
+  #[universes(template)] Inductive RawTemplate (A : Type) : Type :=
+  | raw_nil : RawTemplate A | raw (x : A) (xs : RawTemplate A) : RawTemplate A.
+  #[universes(template)] Inductive TemplatePair (A B : Type) : Type :=
+  | template_pair (x : A) (y : B) : TemplatePair A B.
 End TemplateInput.
 Trocq Derive RawTemplate.
 Trocq Derive TemplatePair.
@@ -32,14 +33,14 @@ End Independent.
 Monomorphic Universe rigid_carrier.
 Section MixedInput.
   Local Unset Universe Polymorphism.
-  #[universes(template)] Inductive Mixed (A : Type) (B : Type@{rigid_carrier}) :=
-    mixed (x : A) (y : B).
+  #[universes(template)] Inductive Mixed (A : Type) (B : Type@{rigid_carrier}) : Type :=
+    mixed (x : A) (y : B) : Mixed A B.
 End MixedInput.
 Fail Trocq Derive Mixed.
 Fail Check Mixed_R.
 
 Module Existing.
-  Inductive Box (A : Type) := box : A → Box A.
+  Inductive Box (A : Type) : Type := box : A → Box A.
   Inductive Related (A B : Type) (R : A → B → Type) : Box A → Box B → Type :=
   | chosen a b : R a b → Related A B R (box A a) (box B b).
   Inductive Wrong (A B : Type) (R : A → B → Type) : Box A → Box B → Type :=

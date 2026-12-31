@@ -1,0 +1,162 @@
+DECLARE PLUGIN "hottm-costs.plugin"
+
+{
+(* Read-only companion to Tests/Trocq/audit/universe_context.mlg. Enumerate
+   the kernel environment as in Integration/mathematical_dependencies.mlg.
+   No name lookup, pretty printing, unfolding or forcing opaque proofs. *)
+open Names
+open Declarations
+module L = Univ.Level
+module I = UVars.Instance
+module Instances = Hashtbl.Make (struct
+  type t = I.t
+  let equal = I.equal
+  let hash = I.hash
+end)
+
+(* Preserve expanded occurrence counts without expanding a shared proof
+   exponentially. Avoid recursive structural hashing for the same reason. *)
+module Nodes = Hashtbl.Make (struct
+  type t = Constr.t
+  let equal x y = x == y
+  let hash = Hashtbl.hash_param 16 32
+end)
+
+let add a b =
+  if a > max_int - b then CErrors.user_err (Pp.str "Universe count overflow.");
+  a + b
+
+let occurrences visit root =
+  let nodes = Nodes.create 31 and order = ref [] in
+  let rec intern t =
+    match Nodes.find_opt nodes t with
+    | Some count -> count
+    | None ->
+      let count = ref 0 in
+      Nodes.add nodes t count;
+      let children = Constr.fold (fun acc child -> intern child :: acc) [] t in
+      order := (t,count,children) :: !order;
+      count in
+  intern root := 1;
+  List.iter (fun (t,count,children) ->
+    visit !count t;
+    List.iter (fun child -> child := add !child !count) children) !order
+
+type edge = {
+  id : int;
+  mutable uses : int;
+  mutable entries : int;
+  instances : unit Instances.t;
+}
+
+let constant c = KerName.to_string (Constant.user c)
+let inductive env (m,i) ctor =
+  let p = (Environ.lookup_mind m env).mind_packets.(i) in
+  let label = match ctor with None -> p.mind_typename | Some k -> p.mind_consnames.(k-1) in
+  ModPath.to_string (KerName.modpath (MutInd.user m)) ^ "." ^ Id.to_string label
+
+let context = function Polymorphic u -> u | Monomorphic -> UVars.AbstractContext.empty
+let constraints ctx = UVars.UContext.constraints (UVars.AbstractContext.repr ctx)
+
+let inspect env out name kind universes template ty body =
+  let ctx = context universes in
+  let qualities,n = UVars.AbstractContext.size ctx in
+  let bounds = constraints ctx in
+  let tq,tn,tc = match template with
+    | None -> 0,0,0
+    | Some t ->
+      let q,u = UVars.AbstractContext.size t.template_context in
+      q,u,Univ.Constraints.cardinal (constraints t.template_context) in
+  (* A positive index means that this parameter has only occurred in
+     instances of one particular head on one side of the declaration.
+     A sort or any other head rules out that exclusive attribution. *)
+  let origin = Array.make n 0 and seen = Array.make n 0 in
+  let edges = Hashtbl.create 17 in
+  let mark bit id l = match L.var_index l with
+    | None -> ()
+    | Some i ->
+      seen.(i) <- seen.(i) lor bit;
+      if id <> 0 then begin
+        if origin.(i) = 0 then origin.(i) <- id
+        else if origin.(i) <> id then origin.(i) <- -1
+      end in
+  let scan side bit t =
+    let entries = ref 0 in
+    let reference count head u =
+      let key = side,head in
+      let e = match Hashtbl.find_opt edges key with
+        | Some e -> e
+        | None ->
+          let e = {id=1 + Hashtbl.length edges; uses=0; entries=0;
+                   instances=Instances.create 1} in
+          Hashtbl.add edges key e; e in
+      let _,us = I.to_array u in
+      let len = Array.length us in
+      if len > max_int / count then CErrors.user_err (Pp.str "Universe count overflow.");
+      e.uses <- add e.uses count;
+      e.entries <- add e.entries (count * len);
+      entries := add !entries (count * len);
+      if not (Instances.mem e.instances u) then begin
+        Instances.add e.instances u ();
+        Array.iter (mark bit e.id) us
+      end in
+    let visit count t =
+      let reference = reference count in
+      let open Constr in
+      match kind t with
+       | Const (c,u) -> reference (constant c) u
+       | Ind (i,u) -> reference (inductive env i None) u
+       | Construct ((i,k),u) -> reference (inductive env i (Some k)) u
+       | Case (ci,u,_,_,_,_,_) -> reference (inductive env ci.ci_ind None) u
+       | Array (u,_,_,_) -> reference "#array" u
+       | Proj (p,_,_) -> reference (constant (Projection.constant p)) I.empty
+       | Sort s -> L.Set.iter (mark bit (-1)) (Sorts.levels s)
+       | _ -> () in
+    occurrences visit t; !entries in
+  let ty_entries = scan "type" 1 ty in
+  let body_entries = Option.map (scan "body" 2) body in
+  let strict = ref 0 in
+  Univ.Constraints.iter (fun (a,k,b) ->
+    if k = Univ.Lt then incr strict;
+    mark 4 0 a; mark 4 0 b) bounds;
+  let counts = Array.make 8 0 in
+  Array.iter (fun flags -> counts.(flags) <- counts.(flags) + 1) seen;
+  let exclusive = Array.make (1 + Hashtbl.length edges) 0 in
+  Array.iter (fun id -> if id > 0 then exclusive.(id) <- exclusive.(id) + 1) origin;
+  let interface = counts.(1) + counts.(3) + counts.(5) + counts.(7) in
+  Printf.fprintf out "D\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n"
+    name kind n (Univ.Constraints.cardinal bounds) !strict qualities tq tn tc
+    interface (counts.(2)+counts.(6)) counts.(4) counts.(0) ty_entries
+    (Stdlib.Option.value ~default:(-1) body_entries);
+  Hashtbl.iter (fun (side,head) e ->
+    Printf.fprintf out "E\t%s\t%s\t%d\t%d\t%d\t%d\n"
+      side head e.uses (Instances.length e.instances) e.entries exclusive.(e.id)) edges
+
+let report () =
+  let env = Global.env () in
+  let out = open_out (Sys.getenv "HOTTM_COSTS") in
+  let roots = String.split_on_char ':' (Sys.getenv "HOTTM_COST_ROOTS") in
+  let own s = List.exists (fun prefix -> String.starts_with ~prefix s) roots in
+  Fun.protect ~finally:(fun () -> close_out out) (fun () ->
+    Environ.fold_constants (fun c d () ->
+      let name = constant c in
+      if own name then begin
+        let kind,body = match d.const_body with
+          | Def t -> "transparent",Some t
+          | OpaqueDef _ -> "opaque",None
+          | _ -> "no-body",None in
+        inspect env out name kind d.const_universes None d.const_type body
+      end) env ();
+    Environ.fold_inductives (fun m d () ->
+      Array.iteri (fun i p ->
+        let name ctor = inductive env (m,i) ctor in
+        if own (name None) then begin
+          let emit name kind ty =
+            inspect env out name kind d.mind_universes d.mind_template ty None in
+          emit (name None) "inductive" p.mind_user_arity;
+          Array.iteri (fun k ty -> emit (name (Some (k+1))) "constructor" ty) p.mind_user_lc
+        end) d.mind_packets) env ())
+}
+VERNAC COMMAND EXTEND InspectUniverseCosts CLASSIFIED AS QUERY
+| [ "Inspect" "Universe" "Costs" ] -> { report () }
+END

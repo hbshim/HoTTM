@@ -10,7 +10,7 @@ Definition Enumeration@{u |} (A : Type@{u}) : Type@{u} :=
 Definition is_finite@{u |} (A : Type@{u}) : Type@{u} :=
   PropTrunc@{_ _ u _ _ u} (Enumeration A).
 
-(* Reindexing an enumeration keeps its Fin indices in Set when the two carriers
+(* Reindexing an enumeration keeps its Fin indices in Type@{0} when the two carriers
    or the supplied equivalence live in different universes. *)
 Definition reindex_enumeration {A : Type} {B : Type}
   (e : Equiv A B) {n : ℕ} (v : Equiv B (Fin n)) : Equiv A (Fin n).
@@ -26,16 +26,20 @@ Definition finite_under_equiv {A : Type} {B : Type} (e : Equiv A B) :
 
 Definition fin_value {n : ℕ} (i : Fin n) : ℕ :=
   @Nat.Fin_rect (λ _ _ ↦ ℕ) (λ _ ↦ 0) (λ _ _ k ↦ Nat.succ k) n i.
-Definition fin_value_injective : ∏ n (i j : Fin n), fin_value i = fin_value j → i=j.
+(* The index and its numerical value can live in either order. The
+   three case analyses have a common motive bound j. The dependent
+   case rule uses two higher levels to quantify over such motives. *)
+Definition fin_value_injective@{u v j k h | u <= j, v <= j, j < k, k < h} :
+  ∏ n (i l : Fin@{u} n), fin_value@{u v} i = fin_value@{u v} l → i=l.
 Proof.
-  refine '(Nat.Nat_rect (λ n ↦ ∏ i j : Fin n, fin_value i = fin_value j → i=j) _ _).
-  - intros i. exact (disprove (Nat.fin_empty i)).
-  - intros n ih. refine '(NaturalArithmetic.fin_cases _ _ _).
-    + refine '(NaturalArithmetic.fin_cases _ _ _).
+  refine '(Nat.Nat_rect@{u j} (λ n ↦ ∏ i j : Fin n, fin_value i = fin_value j → i=j) _ _).
+  - intros i. exact (disprove@{j 0} (Nat.fin_empty@{u 0 h j 0} i)).
+  - intros n ih. refine '(NaturalArithmetic.fin_cases@{u j h k 0 j} _ _ _).
+    + refine '(NaturalArithmetic.fin_cases@{u j h k 0 j} _ _ _).
       * exact (λ _ ↦ refl _).
-      * intros j p. exact (disprove (succ_ne_zero p⁻¹%_eq)).
-    + intro i. refine '(NaturalArithmetic.fin_cases _ _ _).
-      * intro p. exact (disprove (succ_ne_zero p)).
+      * intros j p. exact (disprove@{j 0} (succ_ne_zero@{v j 0 h j 0} p⁻¹%_eq)).
+    + intro i. refine '(NaturalArithmetic.fin_cases@{u j h k 0 j} _ _ _).
+      * intro p. exact (disprove@{j 0} (succ_ne_zero@{v j 0 h j 0} p)).
       * intros j p. exact (ap Nat.next (ih i j (ap nat_pred p))).
 Defined.
 Definition fin_decides_equality (n : ℕ) : equality_decision (Fin n) :=
@@ -109,8 +113,9 @@ Proof.
     exact (NaturalNumber.le_succ (ih m k inj)).
 Defined.
 Definition fin_cardinality_unique {m n : ℕ} (e : Fin m ≃ Fin n) : m=n :=
-  natural_le_antisym m n (finite_injection_bound m n (Equiv.map e) (λ _ _ ↦ equiv_injective e))
-    (finite_injection_bound n m (Equiv.inverse e) (λ _ _ ↦ equiv_injective (equiv_inverse e))).
+  let bound := finite_injection_bound in
+  natural_le_antisym m n (bound m n (Equiv.map e) (λ _ _ ↦ equiv_injective e))
+    (bound n m (Equiv.inverse e) (λ _ _ ↦ equiv_injective (equiv_inverse e))).
 
 Definition cardinal_description@{u |} (A : Type@{u}) : Type@{u} :=
   ∑ n : Nat@{u}, PropTrunc@{_ _ u _ _ u} (Equiv A (Fin@{u} n)).

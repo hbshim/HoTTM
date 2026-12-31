@@ -1,0 +1,43 @@
+From HoTTM.Foundation Require Import Equivalence.
+Require Import Automatic.
+Check @named@{0 0}.
+Check @scripted@{0 0}.
+Check @reviewed@{0}.
+Check @inferred@{0 0}.
+Check @in_section@{0 0}.
+Check @exhausted@{0 0 0}.
+Fail Check @reviewed@{0 0}.
+Fail Check @redundant@{0 0}.
+Fail Check @tower@{0 0 0}.
+Definition climb@{i j k | i < j, j < k} := @tower@{i j k}.
+Definition ordered@{i j | i < j} := @independently@{i j}.
+Definition reversed@{i j | j < i} := @independently@{i j}.
+Definition equal@{i |} := @independently@{i i}.
+Definition bottom := @independently@{0 0}.
+Example keep_implicit@{i |} (A : Type@{i}) (x : A) : implicit@{i} x = refl x := refl _.
+Example open_lambda@{i j |} (A : Type@{i}) (x : A) :
+  lambda_form@{i} A x = scripted@{i j} A x := refl _.
+Example higher@{i h | i < h} (A : Type@{i}) (x : A) : strict32@{i h} A x = refl x := refl _.
+Fail Check @strict32@{0 0}.
+Fail Check @free32@{0 0}.
+Check @free32@{0}.
+Section Tests.
+  Universes a k. Constraint 0 < a, a < k.
+  Example at_zero : hidden@{a k} Two.zero = small@{k} Two.zero := refl _.
+  Example at_one : hidden@{a k} Two.one = small@{k} Two.one := refl _.
+  Fail Example open_bit (b : Bit) : hidden@{a k} b = small@{k} b := refl _.
+  Example by_cases (b : Bit) : hidden@{a k} b = small@{k} b.
+  Proof. destruct b. exact (refl _). exact (refl _). Defined.
+  Example as_functions : hidden@{a k} = small@{k} :=
+    funext_equiv _ _ by_cases.
+  Definition substituted (P : (Bit → Bit) → Type) : P hidden@{a k} → P small@{k} :=
+    transport P as_functions.
+  Example plain_open (b : Bit) : plain b = plain_flip@{a} b := refl _.
+  Fail Example incompatible : @eq@{k} Type@{a} reveal@{a a} Token@{0} := refl _.
+  Example unchanged : @eq@{k} Type@{a} reveal@{a 0} Token@{0} := refl _.
+End Tests.
+$CALLERS
+Print Assumptions free32.
+Print Assumptions by_cases.
+Print Assumptions as_functions.
+Print Assumptions substituted.

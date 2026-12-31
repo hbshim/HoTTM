@@ -12,7 +12,7 @@ Delimit Scope eq_scope with eq.
 Local Open Scope eq_scope.
 
 Section Identity.
-  (* Let the generated Set eliminator specialize eq_rect at Set. *)
+  (* Let the generated Set eliminator specialize eq_rect at level 0. *)
   Local Set Universe Minimization ToSet.
 
   Inductive eq@{u} {A : Type@{u}} : A → A → Type :=
@@ -25,6 +25,21 @@ Bind Scope eq_scope with eq.
 
 Notation "a '=' b :> A" := (@eq A a b) : type_scope.
 Notation "a '=' b" := (eq a b) : type_scope.
+
+(** The two predicative universes require just identity. Keep closure
+    theorems at the stages that supply their mathematical hypotheses. *)
+Structure HProp :=
+  carrier :> Type;
+  witness : ∏ (x y : carrier), x = y.
+Notation is_prop := HProp.pred.
+Export HProp (HProp_rect, HProp_rec, HProp_ind, HProp_sind).
+
+Definition is_set (A:Type)
+  := ∏ (x y: A) (p q: x = y), (p = q).
+
+Structure HSet :=
+  carrier :> Type;
+  witness : is_set carrier.
 
 Notation eq_unbased_rect := eq_rect (only parsing).
 
@@ -262,10 +277,10 @@ Resolve Branch Obligations.
 Derive Branches eq.
 Check Branch Obligations.
 
-Theorem two_one_ne_zero@{i} (p : @eq@{i} Two@{i} Two.one@{i} Two.zero@{i}) : Zero@{Set}.
+Theorem two_one_ne_zero@{i} (p : @eq@{i} Two@{i} Two.one@{i} Two.zero@{i}) : Zero@{0}.
 Proof.
   exact (@transport@{i} Two@{i} (λ b ↦ match b with
-    | Two.zero => Zero@{Set} | Two.one => One@{Set} end) _ _ p One.pt@{Set}).
+    | Two.zero => Zero@{0} | Two.one => One@{0} end) _ _ p One.pt@{0}).
 Defined.
 
 Definition transportconst@{u} {A B:Type@{u}} {x y:A}

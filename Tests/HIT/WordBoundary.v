@@ -3,7 +3,7 @@
     are two distinct choices of such a lift. *)
 From HoTTM.Mathematics Require Import HigherCells.
 
-Higher Inductive WordBoundary :=
+Inductive WordBoundary :=
   | x : WordBoundary | y : WordBoundary | z : WordBoundary;
   | p : x = y | q : y = z | r : x = z;
   | α : (p · q)%_eq = r | β : (p · q)%_eq = r;
@@ -37,7 +37,7 @@ Print Assumptions result.
 Print Assumptions cell_val.
 
 Module Associativity.
-  Higher Inductive Bracket :=
+  Inductive Bracket :=
     pt : Bracket;
     | p : pt = pt | q : pt = pt | r : pt = pt;
     | a : (p · (q · r))%_eq = ((p · q) · r)%_eq
@@ -62,7 +62,7 @@ Module Associativity.
     Definition exact_law : associate_image_witness = refl (Eq.assoc i j k) :=
       associate_beta_witness.
   End Ordinary.
-  Fail Higher Inductive MissingComparison :=
+  Fail Inductive MissingComparison :=
     u : MissingComparison;
     | i : u = u | j : u = u | k : u = u;
     | left : (i · (j · k))%_eq = k | right : ((i · j) · k)%_eq = k;
@@ -70,7 +70,7 @@ Module Associativity.
 End Associativity.
 
 Module Parameterized.
-  Higher Inductive Reversal (A : Type) :=
+  Inductive Reversal (A : Type) :=
     pt : A → Reversal A;
     p : ∏ i : A, pt i = pt i;
     | l : ∏ i : A, (p i)⁻¹%_eq = p i | r : ∏ i : A, (p i)⁻¹%_eq = p i;
@@ -89,7 +89,7 @@ Module Parameterized.
 End Parameterized.
 
 Module Independent.
-  Higher Inductive Fresh :=
+  Inductive Fresh :=
     | u : Fresh | v : Fresh;
     | a : u = v | b : u = v;
     | l : (a · b⁻¹)%_eq = refl u | r : (a · b⁻¹)%_eq = refl u;

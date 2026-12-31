@@ -1,0 +1,49 @@
+DECLARE PLUGIN "HoTTM.language"
+
+{
+open Stdarg
+open Universe_minimization
+
+(* Explicit, reviewed specialization of a single solved proof. Keep the
+   declaration and its normal ending, including the initial universe contract,
+   section discharge, implicit arguments and any proof-completion hook. *)
+let specialize limit ~pstate =
+  let proof = Declare.Proof.get pstate in
+  let { Proof.sigma; name; entry; poly; _ } = Proof.data proof in
+  let reject why = CErrors.user_err Pp.(str "Cannot specialize " ++ Names.Id.print name ++ str ": " ++ str why) in
+  if not poly || not (Proof.is_done proof) || Evd.has_undefined sigma ||
+     Evd.has_shelved sigma || Evd.has_given_up sigma || not (no_effects sigma)
+  then reject "expected a solved polymorphic proof without private effects";
+  ignore (Declare.Proof.return_proof pstate);
+  match Proofview.initial_goals entry with
+  | [_,value,ty] ->
+    let env = Global.env () and sigma = Evd.minimize_universes sigma in
+    let body = EConstr.to_constr sigma value and typ = EConstr.to_constr sigma ty in
+    let decl = UState.default_univ_decl in
+    let after,expected =
+      try minimize ~name ~contract:Reviewed ~limit env sigma decl typ body
+      with Retain why -> reject why in
+    let clean = Evd.set_universe_context (Evd.from_env env) (Evd.ustate sigma) |> Evd.fix_undefined_variables in
+    let goal = Proof.start ~name ~poly clean [env,EConstr.of_constr typ] in
+    let checked,(_,safe,_),() = Proof.run_tactic env (Tactics.exact_check (EConstr.of_constr after)) goal in
+    let data = Proof.data checked in
+    let final = Evd.minimize_universes data.sigma in
+    let _,solution,statement = List.hd (Proofview.initial_goals data.entry) in
+    let actual = context final decl typ after in
+    if not safe then reject "unsafe refinement";
+    if not (Constr.equal (EConstr.to_constr final statement) typ) then reject "changed statement";
+    if not (Constr.equal (EConstr.to_constr final solution) after) then reject "changed proof";
+    if not (I.equal (U.instance expected) (U.instance actual)) then reject "changed instance";
+    let entails a b =
+      UGraph.check_constraints (U.constraints b) (Environ.universes (Environ.push_context a env)) in
+    if not (entails expected actual && entails actual expected)
+    then reject "changed constraints";
+    Declare.Proof.map ~f:(fun _ -> checked) pstate
+  | _ -> reject "multiple initial goals"
+}
+
+VERNAC COMMAND EXTEND SpecializeProofUniverses STATE CUSTOM
+| [ "Specialize" "Proof" "Universes" natural(limit) ]
+  => { Vernacextend.classify_as_proofstep }
+  -> { Vernactypes.vtmodifyproof (specialize limit) }
+END

@@ -93,7 +93,7 @@ nix develop --command make -j8 integration
 From HoTTM Require Import Foundation.
 ```
 
-The public foundation supplies `Prod Inductive`, numerals, equality, univalence, propositional excluded middle, transfer and higher inductive declarations alongside the mathematical library. It includes `NaturalNumber.nat_add` for the running example. In signatures, `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter. [Foundational order](../Foundation/Dependencies.md)
+The public foundation supplies `Structure`, numerals, equality, univalence, propositional excluded middle, transfer and higher inductive declarations alongside the mathematical library. It includes `NaturalNumber.nat_add` for the running example. In signatures, `{x : A}` is inferred and `(x : A)` is supplied. Use `@name` to see or supply every parameter. [Foundational order](../Foundation/Dependencies.md)
 
 ## Classical logic
 
@@ -160,13 +160,13 @@ To eliminate over an equivalent presentation, `equiv_rect e P s b` moves `s (Equ
 
 ## Structures
 
-The [optional declaration language](declaration-language.md) reads `Structure` as the flat structure command. It also supplies predicative `Prop@{u}` and `Set@{u}` bundles and uses `Inductive` for constructors that can generate equalities. This manual keeps the longer spellings that work with the foundation alone.
+The [declaration language](declaration-language.md) is active from `BasicTypes`. Use `Structure` for a flat bundle and `Inductive` for ordinary or higher constructors. From `Equality`, `Prop` and `Set` denote the predicative bundles `HProp` and `HSet`. Write `Prop@{u}` or `Set@{u}` to choose the carrier universe. Write `Type@{0}` for the least predicative universe. The carriers of `Prop@{0}` and `Set@{0}` live there. Use `0` in instances and constraints such as `0 < h`.
 
 Suppose an algorithm iterates a self-map and you want to retain a designated fixed point. The data are a point $x:A$, an endomorphism $f:A\to A$, and a path $f(x)=x$. The last field depends on both earlier fields. A single flat declaration provides a bundle, accessors and types for the data needed to complete a proposed endomorphism.
 
 ```rocq
 Module FixedPoints.
-Prod Inductive FixedMap (A : Type) := pack
+Structure FixedMap (A : Type) := pack
   point : A;
   step : A → A;
   fixed : step point = point.
@@ -203,7 +203,7 @@ Check step_admissible.
 End FixedPoints.
 ```
 
-To specify the fields by name, write `FixedMap.literal {| point := x; step := f; fixed := s |}`. To supply the carrier as well, write `@FixedMap.literal A {| point := x; step := f; fixed := s; |}`. The leading `@` takes all structure parameters in constructor order, including implicit ones. To fix the constructor universes independently, append the instance to the marker, as in `S.literal@{i j}` or `@S.literal@{i j} A`. [Checked examples](ProdInductive.md#choosing-the-constructor-universes) For an ordinary record declared inside `Module S.`, run `Derive Structure Predicates S.` to enable both forms inside the module and after it closes. [Quiver morphism example](derive-predicates.md#explicit-owner-modules)
+To specify the fields by name, write `FixedMap.literal {| point := x; step := f; fixed := s |}`. To supply the carrier as well, write `@FixedMap.literal A {| point := x; step := f; fixed := s; |}`. The leading `@` takes all structure parameters in constructor order, including implicit ones. To fix the constructor universes independently, append the instance to the marker, as in `S.literal@{i j}` or `@S.literal@{i j} A`. [Checked examples](ProdInductive.md#choosing-the-constructor-universes) To keep operations in the same namespace, open `Module S.` before declaring `Structure S`. Both literal forms are available inside the module and after it closes. [Quiver morphism example](derive-predicates.md#explicit-owner-modules)
 
 `FixedMap.pack A x f s` builds the same instance. Each stored field becomes a projection on a receiver, so the type of `FixedMap.fixed m` already mentions `FixedMap.step m` and `FixedMap.point m`. In `iterate_twice`, applying the endomorphism to its fixed-point path produces the first half of the proof. `FixedMap.FixedMap_rect` exposes the three fields in order. Namespaced projections allow another structure to have a field called `point`. A coercion field uses `:>`, as the carrier of `HProp` does. Without an explicit constructor name the default here would be `FixedMap.Build_FixedMap`. [Structure declarations](mathematical-structures.md)
 
@@ -223,9 +223,9 @@ A node of a tree can have a different type of branch positions from each of its 
 
 ```rocq
 Module Branching.
-  Prod Inductive Tree := node A : Type; children : A → Tree.
-  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
-  Definition parent : Tree@{Set} :=
+  Structure Tree := node A : Type; children : A → Tree.
+  Definition leaf : Tree@{0} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{0} :=
     Tree.literal {| A := One; children := λ _ ↦ leaf |}.
   Example descend : Tree.children parent One.pt = leaf := refl _.
   Example branches (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
@@ -239,7 +239,7 @@ End Branching.
 
 After choosing `X`, the only missing field is a function `k : X → Tree`. Both `Tree.A_pred X` and `Tree.pred X` reduce to that type. Each child is already a value. The field calculation stops at this node.
 
-Induction reaches the children. For a motive `P`, the branch receives `X`, `k` and `ih : ∏ i : X, P (k i)`. In `copy`, each `ih i` is the recursively copied subtree. Only `X` and `k` are stored. An inherited parent reconstructed from its fields adds no branch argument. For a list of children, ordinary induction supplies the list alone. The [guide to recursive fields](ProdInductive.md#recursive-fields) also shows why the strictly positive declaration `Prod Inductive Chain := | link (tail : Chain).` gives an empty type. Every link requires a tail, so induction gives a map from `Chain` to `Zero`.
+Induction reaches the children. For a motive `P`, the branch receives `X`, `k` and `ih : ∏ i : X, P (k i)`. In `copy`, each `ih i` is the recursively copied subtree. Only `X` and `k` are stored. An inherited parent reconstructed from its fields adds no branch argument. For a list of children, ordinary induction supplies the list alone. The [guide to recursive fields](ProdInductive.md#recursive-fields) also shows why the strictly positive declaration `Structure Chain := | link (tail : Chain).` gives an empty type. Every link requires a tail, so induction gives a map from `Chain` to `Zero`.
 
 ## Quotients
 
@@ -250,7 +250,7 @@ A directed edge can become a path in a space, a proof that two classes in a set 
 | Desired object | Input | What it takes to map out |
 | --- | --- | --- |
 | `FreeEqualityGroupoid D` | Object and arrow types with domain and codomain | Images of vertices and a path for each arrow. The target may have higher paths. |
-| A `Higher Inductive` presentation | Named point constructors and generating paths | Methods for the points and images of the named paths. The command gives these methods constructor-specific names. |
+| An `Inductive` presentation | Named point constructors and generating paths | Methods for the points and images of the named paths. The command gives these methods constructor-specific names. |
 | `PropTrunc A`, written mathematically $\lVert A\rVert_{-1}$ | An arbitrary type | A function from `A` into a proposition. Every two inhabitants of the truncation are equal. |
 | `SetTrunc A`, written $\lVert A\rVert_0$ | An arbitrary type | A function from `A` into a set. Points can stay distinct. Parallel paths become equal. |
 | `SetQuotient R` | A type `A` and `R : A → A → Type` | A representative map into a set plus equality of outputs for each generator. |
@@ -306,7 +306,7 @@ In `edge_quiver` there is a generating arrow from zero to one. `crossing` equate
 
 ### Retain or hide a witness
 
-The dependent sum `Sig A P` is itself a [two-field `Prod Inductive`](ProdInductive.md#choosing-the-constructor-universes). Its constructor `Sig.pair a p` is written `(a,p)`. Given `a : A`, both `Sig.pr1_pred A P a` and `Sig.pred A P a` compute to `P a`.
+The dependent sum `Sig A P` is itself a [two-field `Structure`](ProdInductive.md#choosing-the-constructor-universes). Its constructor `Sig.pair a p` is written `(a,p)`. Given `a : A`, both `Sig.pr1_pred A P a` and `Sig.pred A P a` compute to `P a`.
 
 Use `∃ a, P a` when a later algorithm will project a witness. In BasicTypes this is a witness-carrying dependent sum, also written `∑ a, P a`. Use `exists_merely P` to assert mere existence. It is the bundled proposition on the propositional truncation of that sum. A consumer that only has to prove another proposition can use the hidden witness inside the recursor. A function that returns a chosen `a` needs more data.
 
@@ -520,22 +520,22 @@ End ModTwo.
 
 ### Describe a presented type by its maps out
 
-Use `Higher Inductive` for points and specified paths between those points. Introduce each point alternative with `|` and end the group with `;`. A singleton may omit the bar. Separate subsequent path fields with `;` and end with a period. Each endpoint is a fully applied declared point constructor, possibly applied to external expressions. Parameters such as `(A : Type) (B : A → Type)` are allowed. Point and path arguments can depend on earlier external arguments. Use `:> Carrier` to make the type of the endpoint equality explicit. Declare the presentation at file or module level. [Command syntax](higher-inductives.md#declaring-a-type) · [Checked input forms](../Tests/HIT/Syntax.v)
+Use `Inductive` for points and specified paths between those points. Introduce each point alternative with `|` and end the group with `;`. A singleton may omit the bar. Separate subsequent path fields with `;` and end with a period. Each endpoint is a fully applied declared point constructor, possibly applied to external expressions. Parameters such as `(A : Type) (B : A → Type)` are allowed. Point and path arguments can depend on earlier external arguments. Use `:> Carrier` to make the type of the endpoint equality explicit. Declare the presentation at file or module level. [Command syntax](higher-inductives.md#declaring-a-type) · [Checked input forms](../Tests/HIT/Syntax.v)
 
 The library already exports `Interval`, `Circle`, `Suspension`, `Coequalizer` and `Pushout`. The examples declare the five shapes under different names inside `Presentations` so you can edit a signature and see exactly which later proof changes. For instance, substituting `Circle_rec_beta_loop` for `Ring_rec_beta_turn` gives the corresponding edge rule for the shipped circle. [Standard declarations](../Foundation/BasicHigherInductiveTypes.v)
 
 ### Interval and dependent interpolation
 
-An interval has two points and a directed path between them. Reversing its ends determines the images of the two points. The image of the generating path must run in the reverse direction. `Higher Inductive?` checks the complete declaration and prints its normalized presentation, realization, constructors, methods, computation rules and universe contexts. It rolls back the declaration. `Fail Check Line.` below checks that the preview left the name available.
+An interval has two points and a directed path between them. Reversing its ends determines the images of the two points. The image of the generating path must run in the reverse direction. `Inductive?` checks the complete declaration and prints its normalized presentation, realization, constructors, methods, computation rules and universe contexts. It rolls back the declaration. `Fail Check Line.` below checks that the preview left the name available.
 
 ```rocq
 Module Presentations.
-Higher Inductive? Line :=
+Inductive? Line :=
   | left_end : Line
   | right_end : Line;
   along : left_end = right_end :> Line.
 Fail Check Line.
-Higher Inductive Line :=
+Inductive Line :=
   | left_end : Line
   | right_end : Line;
   along : left_end = right_end :> Line.
@@ -554,7 +554,7 @@ Definition logic_section (P : Line → Prop) (l : P left_end) (r : P right_end)
   (s : Sig.lift P along l r) : ∏ z, P z := Line_HIT.Line_ind P l r s.
 ```
 
-For a graph presentation `H`, choose `H_rec` to map to one type, `H_rect` to construct a section of a type family, and `H_ind` for a family into Rocq's `Prop`. Each expects a method per point and a method per edge, in declaration order. An ordinary edge method is a path. A dependent edge method is a `Sig.lift` along the generator, including for `H_ind`. The default command also exposes the declarations in `H_HIT`. With `#[qualified] Higher Inductive`, the operations live in the carrier’s module, as in `Pushout.rec`. `logic_section` illustrates the qualified spelling and the actual `Prop` motive. Use `HProp` and its carrier for a homotopy proposition in the mathematical library.
+For a graph presentation `H`, choose `H_rec` to map to one type, `H_rect` to construct a section of a type family, and `H_ind` for a family of bundled propositions. Each expects a method per point and a method per edge, in declaration order. An ordinary edge method is a path. A dependent edge method is a `Sig.lift` along the generator, including for `H_ind`. The default command also exposes the declarations in `H_HIT`. With `#[qualified] Inductive`, the operations live in the carrier’s module, as in `Pushout.rec`. `logic_section` illustrates the qualified spelling and the `Prop` motive. Each method lands in the corresponding carrier.
 
 A point method computes by conversion, so `refl _` suffices in `starts_at_right`. The `H_rec_beta_edge` theorem computes `ap` of the recursor on an edge. Its dependent counterpart `H_rect_beta_edge` computes `apd`. Names such as `Line_rect_beta_left_end` also record the point rules. This difference matters immediately in the following endomorphism of a circle.
 
@@ -563,7 +563,7 @@ A point method computes by conversion, so `refl _` suffices in `starts_at_right`
 A map out of a circle with marked point $b$ and loop $\ell$ is specified by a point $y$ and a loop at $y$. Send the point to itself and the loop to $\ell\cdot\ell$. On a suspension of $A$, there are two pole methods and one path method for *each* $a:A$. As an application, send both poles to the marked point of our circle and label each meridian by its own loop.
 
 ```rocq
-Higher Inductive Ring :=
+Inductive Ring :=
   mark : Ring;
   turn : mark = mark :> Ring.
 Definition twice_around : Ring → Ring := Ring_rec Ring mark (turn · turn)%_eq.
@@ -572,7 +572,7 @@ Example winding : ap twice_around turn = (turn · turn)%_eq :=
   Ring_rec_beta_turn Ring mark (turn · turn)%_eq.
 Fail Definition winding_by_conversion : ap twice_around turn = (turn · turn)%_eq := refl _.
 
-Higher Inductive Poles (A : Type) :=
+Inductive Poles (A : Type) :=
   | upper : Poles A
   | lower : Poles A;
   cross : A → (upper = lower) :> Poles A.
@@ -592,7 +592,7 @@ The expected failure of `winding_by_conversion` tests the precise boundary betwe
 Given $f,g:A\rightrightarrows B$, a map out of their homotopy coequalizer consists of $k:B\to Y$ together with a homotopy $k f\sim k g$. On natural numbers, take $f$ to be the identity and $g$ to add two. Parity descends because flipping a bit twice restores it. Point computation yields the color of an input number. The edge computation recovers the specified periodicity proof.
 
 ```rocq
-Higher Inductive Coeq (A B : Type) (f g : A → B) :=
+Inductive Coeq (A B : Type) (f g : A → B) :=
   image : B → Coeq A B f g;
   identify : ∏ a : A, image (f a) = image (g a) :> Coeq A B f g.
 Definition plus_two (n : ℕ) := Nat.succ (Nat.succ n).
@@ -617,7 +617,7 @@ Compare this construction with `ModTwo.Q`. The coequalizer specifies identificat
 For $A\xleftarrow{f}C\xrightarrow{g}B$, keep a copy of each leg's codomain and connect the two copies at every $c:C$.
 
 ```rocq
-Higher Inductive JoinSpan (A B C : Type) (f : C → A) (g : C → B) :=
+Inductive JoinSpan (A B C : Type) (f : C → A) (g : C → B) :=
   | incl_l : A → JoinSpan A B C f g
   | incl_r : B → JoinSpan A B C f g;
   seam : ∏ c : C, incl_l (f c) = incl_r (g c) :> JoinSpan A B C f g.
@@ -632,7 +632,7 @@ The graph cases above have one carrier, external point data and generating **one
 
 ### Ordinary and univalent categories
 
-A [structure coercion](derive-predicates.md#inheriting-a-structure) in `Prod Inductive` inherits the parent fields by default. For example, the constructor for a functor takes its object map, arrow map and two preservation laws. The generated transparent coercion `Functor.quiver_morphism` reconstructs the underlying quiver morphism. A case split binds just those four stored fields.
+A [structure coercion](derive-predicates.md#inheriting-a-structure) in `Structure` inherits the parent fields by default. For example, the constructor for a functor takes its object map, arrow map and two preservation laws. The generated transparent coercion `Functor.quiver_morphism` reconstructs the underlying quiver morphism. A case split binds just those four stored fields.
 
 An indexed quiver supplies an object type and a family of morphism types. `Category` adds identities, composition, and their laws. To work with ordinary categories, `has_hom_sets C` expresses that equalities between parallel morphisms are propositions. For objects to be identified by their isomorphisms requires a separate hypothesis, `categorically_univalent C`. Its comparison sends the reflexive equality to the identity isomorphism. In a univalent category with hom-sets each object equality is a set. Automorphisms can still be distinct. [Categories](../Foundation/Category.v) · [Hom-sets](../Foundation/Set.v) · [Functor categories and sets](../Mathematics/CategoryTheory/FunctorCategories.v)
 
@@ -709,7 +709,7 @@ For fixed $T$, postcomposition defines the endofunctor $X\mapsto (T\to X)$. Eval
 
 ```rocq
 Module OrdinaryMaps.
-Prod Inductive SetObject := pack carrier :> Type; sethood : is_set carrier.
+Structure SetObject := pack carrier :> Type; sethood : is_set carrier.
 Definition arrow (X Y : SetObject) := X → Y.
 Definition sets : Category :=
   Category.literal
@@ -748,7 +748,7 @@ The naturality witness for evaluation is equality of maps between sets. Speciali
 
 For a path `p : x = y`, first decide which endpoints may vary. Move related hypotheses back into the conclusion with `revert` when their types must vary too. `eq_elim? p.` tries the installed elimination schemes on the current goal and displays the applicable commands, the endpoints each fixes, and the resulting reflexivity goals. The query restores the original state, including universe assignments. `eq_elim p.` acts when exactly one scheme applies. For several choices, select the displayed `elim p using …` whose motive matches the mathematics. For a blocked motive, inspect local variables depending on the endpoints or `p` and generalize the ones that must move. [Equality elimination](equality-elimination.md)
 
-The selector tries the general `eq_rect` and fixed-source `eq_dom_rect`, as well as `eq_rec` for small targets, `eq_ind` for `Prop` and `eq_sind` for `SProp` when applicable. It takes a *local identifier*. One can always supply a named principle directly, including the fixed-target `eq_cod_based_rect`. In `fixed_source` below the remaining goal is `P x (refl x)`. In `action_of_id`, both source-fixed and two-endpoint induction work. The explicit two-endpoint choice produces a reflexivity case at every `z`.
+The selector tries the general `eq_rect` and fixed-source `eq_dom_rect`, as well as `eq_rec` for targets in `Type@{0}`. A family of bundled propositions uses ordinary type elimination on the carriers. The kernel schemes `eq_ind` and `eq_sind` serve foreign sort tests. It takes a *local identifier*. One can always supply a named principle directly, including the fixed-target `eq_cod_based_rect`. In `fixed_source` below the remaining goal is `P x (refl x)`. In `action_of_id`, both source-fixed and two-endpoint induction work. The explicit two-endpoint choice produces a reflexivity case at every `z`.
 
 ```rocq
 Module ProofChoices.
@@ -813,7 +813,7 @@ End ProofChoices.
 
 ## Universes
 
-The reviewed foundation through `Equality.v` specifies its universes. Subsequent mathematics uses Rocq’s polymorphic inference by default. Inspect discharged types and try strictly ordered inputs when a universe is part of the mathematics. [Universe policy and examples](universe-minimization.md)
+The reviewed foundation through `Equality.v` specifies its universes. Rocq infers polymorphic instances. For a supported transparent term definition, HoTTM then tries to remove auxiliary positions before registration. Use `Local Unset HoTTM Minimize Universes.` to preserve the inferred vector or `Set HoTTM Universe Diagnostics.` to inspect the decision. Proof scripts keep their ordinary endings. See the [checked default and proof specializations](universe-minimization.md#Automatic%20minimization). Inspect discharged types and try strictly ordered inputs when a universe is part of the mathematics. [Universe policy and examples](universe-minimization.md)
 
 Leave universes inferred in most proofs. In `read_bit`, the representative type, codomain, relation and sethood witness determine the instance needed at that use. Make levels explicit at a *boundary* you intend other developments to use, for example a square that must stay in the universe of its vertices, an eliminator with a motive above that universe, or a quotient whose relation is larger than its representatives.
 
@@ -838,12 +838,12 @@ Definition extensionality_levels@{i j k h | i <= k, j <= k, k < h} :=
 Definition large_target@{h m | h < m} := @Interval_rec@{h m m}.
 Definition small_target@{h m | m < h} := @Interval_rec@{h m h}.
 Fail Definition oversized_edge@{v e | v < e} := @FreeEqualityGroupoid@{v e v}.
-Prod Inductive Marked@{u |} (A : Type@{u}) := at_point : A.
+Structure Marked@{u |} (A : Type@{u}) := at_point : A.
 Definition marked_level@{u |} (A : Type@{u}) : Type@{u} := Marked@{u} A.
 
 Module TypeLabels.
   Monomorphic Universe label_level.
-  Higher Inductive Tagged :=
+  Inductive Tagged :=
     tag : Type@{label_level} → Tagged;
     turn_tag : ∏ X : Type@{label_level}, tag X = tag X :> Tagged.
   Fail Definition too_small := Tagged@{label_level}.
@@ -874,7 +874,7 @@ We now finish the specification of $\mathbb N/2$. The class of zero is the ident
 Module ResidueAlgebra.
 Import ModTwo.
 
-Prod Inductive Monoid (A : Type) := make
+Structure Monoid (A : Type) := make
   carrier_set : is_set A;
   zero : A;
   op : A → A → A;
@@ -1111,7 +1111,7 @@ For example, to transfer through a packet that wraps one element, derive the pol
 
 ```rocq
 Module TransferTools.
-Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A).
+Inductive Packet@{u} (A : Type@{u}) : Type@{u} := packet (value : A) : Packet A.
 Trocq Derive Packet.
 Check Packet_R.
 Check Packet_rel44.
@@ -1139,7 +1139,7 @@ The tested mathematical interfaces can be used directly for set quotients, depen
 | Substitution at an opaque type identification | Ordinary transport is available. For computation use a comparison with the univalent image of a chosen equivalence, as in `TransferChoices.certified`. |
 | Choosing between labelled and default rules | One witness may play both roles. A local default disappears when its section closes. Select an applicable witness explicitly when several are available. |
 | Derivation on indexed families | Supply the indexed translation when the ordinary polynomial derivation cannot infer it. |
-| Namespaced structures inside a Rocq `Section` | `Prod Inductive S` can reuse an enclosing `Module S.` opened before the section. Rocq forbids starting a new module there. Otherwise put the parameters on the declaration outside the section or use ordinary `Inductive` and `Derive Predicates`. [Modules and sections](derive-predicates.md#modules-and-sections) |
+| Namespaced structures inside a Rocq `Section` | `Structure S` can reuse an enclosing `Module S.` opened before the section. Rocq forbids starting a new module there. Otherwise put the parameters on the declaration outside the section or use ordinary `Inductive` and `Derive Predicates`. [Modules and sections](derive-predicates.md#modules-and-sections) |
 | Structure declarations | The generator accepts [recursive fields](#recursive-structures) subject to Rocq’s strict positivity check. It requires unrestricted elimination and distinct field names within each constructor. Branch modules must be declared outside sections. Mutual blocks, anonymous or let-bound fields, and template-polymorphic inductives are outside this interface. |
 | Recursively generated points, faces between generating paths, or an indexed family of new carriers | Point-only polynomials use Rocq induction. Import `HoTTM.Mathematics.HigherCells` for [iterated cells](higher-inductives.md#iterated-attachments), [recursive loops and specified contractions](higher-inductives.md#recursive-inputs) and [indexed lanes and faces](higher-inductives.md#indexed-transport-and-substitution). Each extension has its own formation conditions. |
 | Coherence for general categories | `Category`, `Groupoid`, functors and natural transformations allow arbitrary hom-types. Cube subdivision and the iso-comma constructions carry their stated coherence hypotheses. [Categorical results and open questions](categorical-equality.md) |
@@ -1151,16 +1151,16 @@ The short negative declarations below can be replayed together. `Fail` asserts t
 Module Boundaries.
 Section DeclaringInsideASection.
   Context (A : Type).
-  Fail Prod Inductive Pointed := point : A.
-  Inductive Plain : Type := mkPlain (point : A).
+  Fail Structure Pointed := point : A.
+  Inductive Plain : Type := mkPlain (point : A) : Plain.
   Derive Predicates Plain.
   Check point_pred.
 End DeclaringInsideASection.
 
-Fail Higher Inductive RecursiveTree :=
+Fail Inductive RecursiveTree :=
   fork : RecursiveTree → RecursiveTree;
   twist : ∏ t : RecursiveTree, fork t = fork t :> RecursiveTree.
-Fail Higher Inductive Filled :=
+Fail Inductive Filled :=
   vertex : Filled;
   edge : vertex = vertex :> Filled;
   face : edge = edge.
@@ -1222,8 +1222,8 @@ The [scope audit](../Tests/Integration/check-notation-scopes.py) scans Rocq sour
 | A section over `x = y` | `elim p using eq_rect.`, `eq_dom_rect`, `eq_cod_based_rect`. Preview a motive with `eq_elim? p.` |
 | A path of functions or pairs | `rewrite <- (funext f g).`, `happly`, `Sig.eq_of_lift p q` or `sigma_eq_equiv` |
 | A construction over an equivalent carrier | `rewrite (ua e) in H.`, `e a`, `Equiv.inverse e b`, `equiv_rect e P d`, `transport P (ua e)` |
-| A parameterized structure and its fields | `Prod Inductive`, `S.literal {| f := _ |}`, `@S.literal A {| f := _ |}`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
-| A HIT map or section | `Higher Inductive?` to inspect, `Higher Inductive` to declare. `H_rec` for a map, `H_rect` for a section, or `H_ind` for a graph with a `Prop` motive. Use `Higher Definition` for named methods. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
+| A parameterized structure and its fields | `Structure`, `S.literal {| f := _ |}`, `@S.literal A {| f := _ |}`, `S.f`, nonfinal `S.f_pred`, terminal `S.pred`, `S.S_rect`. Request uniform families with `Derive Completions S.S.` or `Derive Admissibilities S.S.` |
+| A HIT map or section | `Inductive?` to inspect, `Inductive` to declare. `H_rec` for a map, `H_rect` for a section, or `H_ind` for a graph with a `Prop` motive. Use `Higher Definition` for named methods. `H_rec_beta_edge` or `H_rect_beta_edge` for the edge named `edge` |
 | A map out of a quiver or sequential colimit | `FreeEqualityGroupoid_rec`, `FreeEqualityGroupoid_rect`, `FreeEqualityGroupoidRel_rect`. For a sequence use `TypeSequence.incl`, `TypeSequence.cocone`, `TypeSequence.rect` and `TypeSequence.rect_beta_cocone`. [Sequential colimits](../Foundation/TypeSequence.v) |
 | A map from classes to a set | `SetQuotient R`, `quot a`, `Quotient.cocone r`, `Quotient.rec R B hB f respect`, `Quotient.maps_equiv` |
 | A section or a proof on classes | `Quotient.rect` for a family of sets. `quotient_ind_prop`, `quotient_ind_prop2`, `quotient_ind_prop3` for families of propositions |

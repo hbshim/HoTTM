@@ -2,25 +2,25 @@ From HoTTM.Infra Require Import TrocqBridge.
 Unset Universe Polymorphism.
 Unset Uniform Inductive Parameters.
 
-Inductive testFalse : Set :=.
+Inductive testFalse : Type@{0} :=.
 
-Inductive testUnit : Set :=
+Inductive testUnit : Type@{0} :=
 | TT : testUnit.
 
-Inductive testBool : Set :=
-| Falseb
-| Trueb.
+Inductive testBool : Type@{0} :=
+| Falseb : testBool
+| Trueb : testBool.
 
-Inductive Wrap : Set :=
+Inductive Wrap : Type@{0} :=
 | KWrap1 : forall _ : testUnit, Wrap.
 
-Inductive WrapMore : Set :=
+Inductive WrapMore : Type@{0} :=
 | KWrap : forall (_: testUnit) (_ : testBool), WrapMore
 | KWrapWrap : forall (_ : Wrap), WrapMore
 | F : forall (_ : testUnit) (_ : testUnit) (_ : testUnit), WrapMore.
 
-Inductive Nat : Set :=
-| O'
+Inductive Nat : Type@{0} :=
+| O' : Nat
 | S' : forall (_ : Nat), Nat.
 
 Inductive Box (A : Type) : Type :=
@@ -33,7 +33,7 @@ Inductive Option (A : Type) : Type :=
 Inductive Prod (A B : Type) : Type :=
 | PR : forall (_ : A) (_ : B), Prod A B.
 
-Inductive ThreeTypes (A B C : Type) :=
+Inductive ThreeTypes (A B C : Type) : Type :=
 | C1 : forall (_ : A), ThreeTypes A B C
 | C2 : forall (_ : B), ThreeTypes A B C
 | C3 : forall (_ : C), ThreeTypes A B C.

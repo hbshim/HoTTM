@@ -1,5 +1,5 @@
 From HoTTM.Mathematics Require Import HigherCells.
-Higher Inductive Deck (I V E : Type) (i : V → I) (s t : E → V)
+Inductive Deck (I V E : Type) (i : V → I) (s t : E → V)
   (path : ∏ a : E, i (s a) = i (t a)) : I → Type :=
   pt : ∏ v : V, Deck I V E i s t path (i v);
   edge : ∏ (a : E) (k : Nat), transport (Deck I V E i s t path) (path a) (pt (s a)) = pt (t a);
@@ -30,11 +30,11 @@ End Methods.
 Print Assumptions supplied.
 Print Assumptions drawn.
 
-Higher Inductive Plain (I : Type) : I → Type :=
+Inductive Plain (I : Type) : I → Type :=
   origin : ∏ i : I, Plain I i;
   way : ∏ i : I, Nat → origin i = origin i;
   step : ∏ (i : I) (k : Nat), way i k = way i (Nat.succ k).
-Fail Higher Inductive Routes (I : Type) (a : I) (r : Two → a = a) : I → Type :=
+Fail Inductive Routes (I : Type) (a : I) (r : Two → a = a) : I → Type :=
   z : ∏ x : Two, Routes I a r a;
   path : ∏ e : Two, Nat → transport (Routes I a r) (r e) (z Two.zero) = z Two.one;
   film : ∏ (e : Two) (k : Nat), path Two.zero k = path Two.one k.

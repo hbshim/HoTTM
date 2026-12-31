@@ -22,7 +22,10 @@ Local Open Scope path_scope.
 Local Open Scope fibration_scope.
 
 (* Coq representation of the hierarchy *)
-Inductive map_class : Set := map0 | map1 | map2a | map2b | map3 | map4.
+Declare ML Module "HoTTM.ua".
+Inductive map_class : Type@{0} :=
+| map0 : map_class | map1 : map_class | map2a : map_class
+| map2b : map_class | map3 : map_class | map4 : map_class.
 
 Register map0 as trocq.indc_map0.
 Register map1 as trocq.indc_map1.
@@ -37,46 +40,65 @@ Register map4 as trocq.indc_map4.
 (* first unilateral witnesses describing one side of the structure given to a relation *)
 
 Module Map0.
-Record Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas {}.
+Inductive Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) : Type@{0} :=
+  | BuildHas : @Has A B R.
+Arguments BuildHas A B R : clear implicits.
 End Map0.
 
 Module Map1.
-Record Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas {
-  map : A -> B
-}.
+Structure Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas
+  map : A -> B.
+Include Has.
+Arguments BuildHas A B R : clear implicits.
+Arguments map {A B} R _.
 End Map1.
 
 Module Map2a.
-Record Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas {
+Structure Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas
   map : A -> B;
-  map_in_R : forall (a : A) (b : B), map a = b -> R a b
-}.
+  map_in_R : forall (a : A) (b : B), map a = b -> R a b.
+Include Has.
+Arguments BuildHas A B R : clear implicits.
+Arguments map {A B} R _.
+Arguments map_in_R {A B} R _.
 End Map2a.
 
 Module Map2b.
-Record Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas {
+Structure Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas
   map : A -> B;
-  R_in_map : forall (a : A) (b : B), R a b -> map a = b
-}.
+  R_in_map : forall (a : A) (b : B), R a b -> map a = b.
+Include Has.
+Arguments BuildHas A B R : clear implicits.
+Arguments map {A B} R _.
+Arguments R_in_map {A B} R _.
 End Map2b.
 
 Module Map3.
-Record Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas {
+Structure Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas
   map : A -> B;
   map_in_R : forall (a : A) (b : B), map a = b -> R a b;
-  R_in_map : forall (a : A) (b : B), R a b -> map a = b
-}.
+  R_in_map : forall (a : A) (b : B), R a b -> map a = b.
+Include Has.
+Arguments BuildHas A B R : clear implicits.
+Arguments map {A B} R _.
+Arguments map_in_R {A B} R _.
+Arguments R_in_map {A B} R _.
 End Map3.
 
 Module Map4.
 (* An alternative presentation of Sozeau, Tabareau, Tanter's univalent parametricity:
    symmetrical and transport-free *)
-Record Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas {
+Structure Has@{i} {A B : Type@{i}} (R : A -> B -> Type@{i}) := BuildHas
   map : A -> B;
   map_in_R : forall (a : A) (b : B), map a = b -> R a b;
   R_in_map : forall (a : A) (b : B), R a b -> map a = b;
-  R_in_mapK : forall (a : A) (b : B) (r : R a b), (map_in_R a b (R_in_map a b r)) = r
-}.
+  R_in_mapK : forall (a : A) (b : B) (r : R a b), (map_in_R a b (R_in_map a b r)) = r.
+Include Has.
+Arguments BuildHas A B R : clear implicits.
+Arguments map {A B} R _.
+Arguments map_in_R {A B} R _.
+Arguments R_in_map {A B} R _.
+Arguments R_in_mapK {A B} R _.
 End Map4.
 
 Register Map0.Has as trocq.map0.

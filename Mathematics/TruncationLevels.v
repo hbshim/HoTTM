@@ -78,7 +78,7 @@ Proof.
 Defined.
 
 (** Its witnesses are the small unit and empty types, independently of the index universe. *)
-Fixpoint index_le (m n : trunc_index) : Set :=
+Fixpoint index_le (m n : trunc_index) : Type@{0} :=
   match m, n with
   | minus_two, _ => 1
   | trunc_index_S _, minus_two => 0
@@ -209,7 +209,7 @@ Definition truncated_witness_unique (n : trunc_index) (A : Type) :
   ∏ s t : truncated n A, s = t.
 Proof.
   revert A. induction n as [|k ih].
-  - intros A s t. exact ((Logic.HProp.witness (Logic.contractibility_prop _)) s t).
+  - intros A s t. exact ((HProp.witness (Logic.contractibility_prop _)) s t).
   - intros A s t. refine '(funext_equiv _ _ _). intro x. refine '(funext_equiv _ _ _). intro y.
     exact (ih (x = y) (s x y) (t x y)).
 Defined.

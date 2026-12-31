@@ -94,7 +94,7 @@ Definition closed_map {X Y} (T : Topology X) (S : Topology Y) (f : X → Y) :=
 
 Local Unset Polymorphic Inductive Cumulativity.
 (** @math [7.2.60] An equivalence of carriers continuous in both directions. *)
-Prod Inductive Homeomorphism {X Y : Type} (T : Topology X) (S : Topology Y) :=
+Structure Homeomorphism {X Y : Type} (T : Topology X) (S : Topology Y) :=
   homeo_equiv : X ≃ Y;
   homeo_continuous : continuous T S (Equiv.map homeo_equiv);
   homeo_inverse_continuous : continuous S T (Equiv.inverse homeo_equiv).

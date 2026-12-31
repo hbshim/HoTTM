@@ -78,7 +78,7 @@ Defined.
 Local Opaque Order.lt RealRing.mul CutAddition.neg CutAddition.add.
 Local Unset Polymorphic Inductive Cumulativity.
 (** @math [8.1.10] Distinct points can have distance zero. *)
-Prod Inductive Pseudometric (X : Type) :=
+Structure Pseudometric (X : Type) :=
   distance : X → X → R;
   nonnegative : ∏ x y, O ≤ distance x y;
   diagonal : ∏ x, distance x x = O;
@@ -93,7 +93,7 @@ Arguments Pseudometric.triangle {X} _ _ _ _.
 Notation distance := Pseudometric.distance (only parsing).
 
 (** @math [8.1.20] A pseudometric in which zero distance implies equality. *)
-Prod Inductive Metric (X : Type) :=
+Structure Metric (X : Type) :=
   pseudometric ( distance; nonnegative; diagonal; symmetric; triangle ) :> Pseudometric X;
   separated : ∏ x y, distance x y = O → x = y.
 Export Metric (Metric(..)).
@@ -244,7 +244,7 @@ Definition metric_hausdorff {X} (d : Metric X) : hausdorff (metric_topology d) :
   transport hausdorff (metric_uniform_topology d)⁻¹%_eq
     ((uniform_hausdorff (metric_uniformity d) (metric_carrier_set d)).1 (metric_separated d)).
 
-Prod Inductive MetricSpace :=
+Structure MetricSpace :=
   carrier : Type;
   metric : Metric carrier.
 Export MetricSpace (MetricSpace(..)).

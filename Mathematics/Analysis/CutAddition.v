@@ -146,6 +146,10 @@ Module CutAddition.
       + exact (transport (λ t ↦ HProp.carrier (t < -q)) (Ground.double p) (Ground.opposite s)).
       + rewrite (Ground.double q). exact k.
   Defined.
+  (** Choose one universe instance of the bracket construction for
+      this fixed real line. The inverse law remains transparent. *)
+  Local Monomorphic Definition brackets := LocatorSearch.classical_brackets.
+
   Definition add_neg (x : D) : add x (neg x) = zero.
   Proof.
     apply Dedekind.ext.
@@ -153,7 +157,7 @@ Module CutAddition.
       exact (mixed h (transport (λ z ↦ HProp.carrier (a + b < z))
         (Ground.swap (-b) b · Ground.cancel b)%_eq (Ground.right b (Dedekind.separated x a (-b) u v)))).
     - intros q h. change (HProp.carrier (q < O)) in h.
-      refine '(PropTrunc_rec prop_trunc_is_prop _ (LocatorSearch.classical_brackets x)). intro f.
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (brackets x)). intro f.
       pose (t := f (between q O h)).
       pose (a := RealComparison.Interval.lower t). pose (b := RealComparison.Interval.upper t).
       refine '(intro_sum x (neg x) (a := a) (b := -b) (RealComparison.Interval.left t) _ _).

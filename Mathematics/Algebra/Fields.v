@@ -74,6 +74,6 @@ Section RingLaws.
 End RingLaws.
 
 (** @math [3.2.40] Nontrivial, with an inverse for each nonzero element. *)
-Prod Inductive FieldStructure (R : CommutativeRing) :=
+Structure FieldStructure (R : CommutativeRing) :=
   nontrivial : unequal (CommutativeRing.one R) (CommutativeRing.zero R);
   invert_nonzero : ∏ x : R, unequal x (CommutativeRing.zero R) → Divisibility.unit R x.

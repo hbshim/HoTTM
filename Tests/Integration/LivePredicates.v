@@ -22,7 +22,7 @@ Fail Check Logic.hProp.type.
 Fail Check PointwiseEquality.islinv.
 
 Module Fresh.
-  Prod Inductive Reflexive_Relation := make
+  Structure Reflexive_Relation := make
     type : Type;
     relation : EndoRelation type;
     witness : ∏ x : type, relation x x.
@@ -32,7 +32,7 @@ Module Fresh.
   Print Reflexive_Relation.witness.
   Fail Print Reflexive_Relation.witness_pred.
 
-  Prod Inductive PointedRelation (A : Type) := pack
+  Structure PointedRelation (A : Type) := pack
     point : A;
     operation : A → A → Type;
     property : ∏ x : A, operation x x.
@@ -53,22 +53,22 @@ Module Fresh.
   End Computation.
 
   (* Require both recursive declaration paths in the editor's own process. *)
-  Prod Inductive Tree := node A : Type; children : A → Tree.
-  Definition leaf : Tree@{Set} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
-  Definition parent : Tree@{Set} := Tree.literal {| A := One; children := λ _ ↦ leaf |}.
+  Structure Tree := node A : Type; children : A → Tree.
+  Definition leaf : Tree@{0} := Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
+  Definition parent : Tree@{0} := Tree.literal {| A := One; children := λ _ ↦ leaf |}.
   Definition copy := Tree.Tree_rect (λ _ ↦ Tree) (λ X _ ih ↦ Tree.node X ih).
   Example copied : Tree.children (copy parent) One.pt = copy leaf := refl _.
   Example branches (X : Type) : Tree.pred X = (X → Tree) := refl _.
 
-  Prod Inductive Slot (X : Type) := slot : option X.
-  Prod Inductive Wrapped := base :> Slot Wrapped; tag : One.
+  Structure Slot (X : Type) := slot : option X.
+  Structure Wrapped := base :> Slot Wrapped; tag : One.
   Definition tip := Wrapped.literal {| slot := None; tag := One.pt |}.
   Example inherited (x : Wrapped) : Slot.slot x = Wrapped.slot x := refl _.
   Example missing (t : One) : Wrapped.pred t = option Wrapped := refl _.
   Fail Check Wrapped.literal {| slot := None; tag := One.pt; base := Wrapped.base tip |}.
-  Fail Prod Inductive Negative := test : Negative → One.
-  Prod Inductive Contra (X : Type) := test : X → One.
-  Fail Prod Inductive Negative := base :> Contra Negative; tag : One.
+  Fail Structure Negative := test : Negative → One.
+  Structure Contra (X : Type) := test : X → One.
+  Fail Structure Negative := base :> Contra Negative; tag : One.
 End Fresh.
 Import (coercions) Fresh.
 Example imported_base : Fresh.Slot.slot Fresh.tip = None := refl _.
@@ -77,7 +77,7 @@ From HoTTM.Infra Require Import TrocqBridge.
 Module CategoryTransfer.
   (* Field names belong to the child. Its two coercions still recover the
      original category and quiver used by the transfer graph. *)
-  Prod Inductive Pointed :=
+  Structure Pointed :=
     category ( Obj; Arrow ::= Hom; id_at := identity; compose;
                 left_unit; right_unit; assoc ) :> Category;
     point : Obj;
@@ -102,7 +102,7 @@ Module CategoryTransfer.
 End CategoryTransfer.
 
 Module FreshAlternatives.
-  Prod Inductive Steps : Nat → Type :=
+  Structure Steps : Nat → Type :=
     | none : Steps Nat.zero
     | more n : Nat; previous : Steps n; : Steps (Nat.succ n).
   Example recursive n (s : Steps n) :

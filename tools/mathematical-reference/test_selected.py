@@ -46,8 +46,8 @@ class Selection(unittest.TestCase):
             self.assertEqual(user.read_text(), 'edited')
 
     def test_generated_declaration(self):
-        source = '(* @math [1.1.10] A bundle of α. *)\nProd Inductive S := field : Type.'.encode()
-        start = source.index(b'Prod')
+        source = '(* @math [1.1.10] A bundle of α. *)\nStructure S := field : Type.'.encode()
+        start = source.index(b'Structure')
         decls = [reference.Decl('F.S.' + name, 'inductive', 'Type', line=2, page='F')
                  for name in ('S', 'field', 'pred')]
         decls[0].reading_type = '\x1eF.A\x1fA\x1d →\n  Type'

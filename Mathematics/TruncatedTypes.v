@@ -5,7 +5,7 @@
 From HoTTM.Mathematics Require Export UnivalentFamilies.
 From HoTTM.Mathematics Require Import Propositions.
 
-Prod Inductive TruncatedType (n : trunc_index) :=
+Structure TruncatedType (n : trunc_index) :=
   carrier : Type;
   witness : truncated n carrier.
 Export TruncatedType (TruncatedType(..)).

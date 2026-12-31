@@ -18,6 +18,9 @@ Import HoTTNotations.
 
 Set Universe Polymorphism.
 
+(* Keep the structure in its own module while generalizing the inputs.
+   Include the result to preserve the client names at file scope. *)
+Module summable.
 Section Inputs.
 
 (* The nonnegative reals and their operations are parameters. *)
@@ -88,8 +91,9 @@ Definition truncate (re : xnnR) : nnR :=
   | Fin r => r
   end.
 
-Record summable :=
-  { to_seq :> seq_nnR; isSummableP : isSummable to_seq = BasicTypes.Two.one }.
+Structure summable := Build_summable
+  to_seq :> seq_nnR;
+  isSummableP : isSummable to_seq = BasicTypes.Two.one.
 Declare Scope summable_scope.
 Delimit Scope summable_scope with summable.
 Bind Scope summable_scope with summable.
@@ -209,4 +213,6 @@ Lemma sum_nnR_add : forall (u v : summable), (Σ (u + v) = Σ u + Σ v)%nnR.
 Proof. trocq with R_nnR Rrseq; exact sum_xnnR_add. Qed.
 
 End Inputs.
+End summable.
+Include summable.
 Print Assumptions sum_nnR_add.

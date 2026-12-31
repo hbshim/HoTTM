@@ -86,7 +86,7 @@ Section Natural.
   Defined.
 End Natural.
 
-Prod Inductive Diagram (A : Type) (P : A × A → Type) :=
+Structure Diagram (A : Type) (P : A × A → Type) :=
   X : Nat → Type;
   f : ∏ n, X n → X (S n);
   i : ∏ n, X n → A;

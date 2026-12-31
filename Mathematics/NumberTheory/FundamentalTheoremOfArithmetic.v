@@ -26,6 +26,8 @@ Proof.
   apply Sig.pair.
   - exact (PropTrunc_rec prop_trunc_is_prop (λ f ↦ ptr (normalize_factorization n f))
       (UniqueFactorizationDomainStructure.existence U (of_nat n) nz)).
+  (* The two numerical factorizations can carry prime evidence at
+     different levels. Instantiate the embedding once for each. *)
   - intros f g. refine '(PropTrunc_rec prop_trunc_is_prop _
       (UniqueFactorizationDomainStructure.uniqueness U (of_nat n) nz (embed_factorization n f) (embed_factorization n g))).
     intro m. pose (s := map_matching absolute absolute abs_associated m).
@@ -38,7 +40,9 @@ Defined.
 (** @math [4.2.40] For $n>1$, mere existence of a prime factorization and uniqueness up to permutation. *)
 Theorem fundamental_theorem_of_arithmetic (n : N) (gt : nat_lt 1 n) :
   PropTrunc (NumericalFactorization n) × NumericalUniqueness n.
-Proof. exact (numerical_factorization_from_ufd integers_are_a_unique_factorization_domain n gt). Defined.
+Proof. exact (numerical_factorization_from_ufd integers_are_a_unique_factorization_domain n gt).
+  Specialize Proof Universes 2000000.
+Defined.
 
 Theorem positive_integer_factorization (z : Integer) (gt : integer_lt (of_nat 1) z) :
   (z = of_nat (absolute z)) ×

@@ -3,7 +3,7 @@
     Order and inverses enter only in the field construction. *)
 From HoTTM.Mathematics Require Export Algebra.Squares.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
-Prod Inductive Complex (R : CommutativeRing) :=
+Structure Complex (R : CommutativeRing) :=
   re : R;
   im : R.
 

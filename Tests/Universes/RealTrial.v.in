@@ -1,0 +1,41 @@
+(* Local control adapted from Mathematics/Analysis/CutAddition.v at 718da4b8.
+   Replay both variants in one disposable client, even after the source changes. *)
+From HoTTM.Mathematics.Analysis Require Import CutAddition.
+Import RationalScale CutAddition.
+Local Opaque RationalScale.line.
+Local Open Scope enclosure_scope.
+Local Open Scope ground_scope.
+Module Replay.
+  Local Notation R := RationalScale.ring.
+  Local Notation D := Dedekind.Real.Real.
+  Local Notation L := Dedekind.Real.lower.
+  Local Notation U := Dedekind.upper.
+  Local Notation O := Ground.zero.
+  Local Notation down := Dedekind.Real.down.
+  Local Notation round := Dedekind.Real.round.
+  Local Notation incl := Dedekind.rational.
+(* REPLAY *)
+  Definition add_neg (x : D) : add x (neg x) = zero.
+  Proof.
+    apply Dedekind.ext.
+    - intros q w. refine '(PropTrunc_rec (HProp.witness (q < O)) _ w). intros [a [b [[u v] h]]].
+      exact (mixed h (transport (λ z ↦ HProp.carrier (a + b < z))
+        (Ground.swap (-b) b · Ground.cancel b)%_eq (Ground.right b (Dedekind.separated x a (-b) u v)))).
+    - intros q h. change (HProp.carrier (q < O)) in h.
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (LocatorSearch.classical_brackets x)). intro f.
+      pose (t := f (between q O h)).
+      pose (a := RealComparison.Interval.lower t). pose (b := RealComparison.Interval.upper t).
+      refine '(intro_sum x (neg x) (a := a) (b := -b) (RealComparison.Interval.left t) _ _).
+      + change (HProp.carrier (U x (-(-b)))). rewrite (Ground.double b). exact (RealComparison.Interval.right t).
+      + pose (s := RealComparison.Interval.thin t).
+        assert (k : b < a + -q).
+        { exact (transport (λ z ↦ HProp.carrier (b < z))
+            (gap_shift q O h a · ap (CommutativeRing.add R a) (Ground.add_zero (-q)))%_eq s). }
+        assert (v : b + q < a).
+        { exact (transport (λ z ↦ HProp.carrier (b + q < z))
+            (Ground.assoc a (-q) q · ap (CommutativeRing.add R a)
+              (Ground.swap (-q) q · Ground.cancel q)%_eq · Ground.add_zero a)%_eq (Ground.right q k)). }
+        apply Ground.weak. exact (transport (λ z ↦ HProp.carrier (z < a + -b))
+          (ap (λ z ↦ z + -b) (Ground.swap b q) · Ground.assoc q b (-b) ·
+           ap (CommutativeRing.add R q) (Ground.cancel b) · Ground.add_zero q)%_eq (Ground.right (-b) v)).
+  Defined.

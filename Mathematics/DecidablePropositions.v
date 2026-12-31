@@ -5,7 +5,7 @@
 From HoTTM.Mathematics Require Export Decidability Propositions.
 From HoTTM.Mathematics Require Import UnivalentFamilies.
 
-Prod Inductive DecidableProp :=
+Structure DecidableProp :=
   carrier : Type;
   is_prop : ∏ x y : carrier, x = y;
   decision : decidable carrier.
@@ -39,7 +39,7 @@ Definition decidable_prop_eq_equiv (P Q : DecidableProp) : (P = Q) ≃ (Decidabl
 Proof.
   apply (equiv_compose (equiv_ap_equiv decidable_prop_sigma_equiv P Q)).
   apply subtype_eq_equiv. intros A [h d] [k e].
-  exact (ap (λ r ↦ (r, d)) ((Logic.HProp.witness (Logic.propositionality_prop _)) h k) · ap (Sig.pair k) (decidable_prop_unique k d e))%_eq.
+  exact (ap (λ r ↦ (r, d)) ((HProp.witness (Logic.propositionality_prop _)) h k) · ap (Sig.pair k) (decidable_prop_unique k d e))%_eq.
 Defined.
 
 Definition decidable_prop_eq (P Q : DecidableProp) (p : DecidableProp.carrier P = DecidableProp.carrier Q) : P = Q.
@@ -50,7 +50,7 @@ Proof.
   clear A B p.
   intros x.
   intros h d k e.
-  exact (ap (λ r ↦ DecidableProp.literal {| carrier := _; is_prop := r; decision := d |}) ((Logic.HProp.witness (Logic.propositionality_prop _)) h k) ·
+  exact (ap (λ r ↦ DecidableProp.literal {| carrier := _; is_prop := r; decision := d |}) ((HProp.witness (Logic.propositionality_prop _)) h k) ·
          ap (λ new_decision ↦ DecidableProp.literal
            {| carrier := _;
               is_prop := k;

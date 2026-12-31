@@ -6,6 +6,11 @@ let (wit_hit_definition : Hit_cells.clauses CAst.t Genarg.vernac_genarg_type) = 
 let hit_definition = Procq.create_generic_entry2 "hit_definition" (Genarg.rawwit wit_hit_definition)
 let ident = Procq.Constr.ident
 let global = Procq.Constr.global
+let universe_name = Procq.Constr.universe_name
+let level ~loc = function
+  | Constrexpr.CSet -> "0"
+  | Constrexpr.CType q -> Libnames.string_of_qualid q
+  | _ -> CErrors.user_err ~loc (Pp.str "Expected a predicative universe level.")
 let id = Names.Id.to_string
 let qualified_attribute = Attributes.bool_attribute ~name:"qualified"
 let (wit_hit_input : (string list * presentation) CAst.t Genarg.vernac_genarg_type) = Genarg.create_arg "hit_input"
@@ -15,12 +20,15 @@ let hit_input = Procq.create_generic_entry2 "hit_input" (Genarg.rawwit wit_hit_i
 GRAMMAR EXTEND Gram
   GLOBAL: hit_input hit_definition;
   hit_atom: [[ "("; t = hit_term; ")" -> { t }
-    | "Type"; u = OPT [ "@{"; i = ident; "}" -> { id i } ] ->
+    | "Type"; u = OPT [ "@{"; i = universe_name; "}" -> { level ~loc i } ] ->
       { Ref (match u with None -> "Type" | Some i ->
           if String.starts_with ~prefix:"hit__" i then
             CErrors.user_err ~loc (Pp.str "The hit__ prefix is reserved for generated universe names.");
           "Type@{" ^ i ^ "}") }
-    | "Set" -> { Ref "Set" } | "Prop" -> { Ref "Prop" }
+    | "Set"; u = OPT [ "@{"; i = universe_name; "}" -> { level ~loc i } ] ->
+      { Ref (match u with None -> "Set" | Some i -> "Set@{" ^ i ^ "}") }
+    | "Prop"; u = OPT [ "@{"; i = universe_name; "}" -> { level ~loc i } ] ->
+      { Ref (match u with None -> "Prop" | Some i -> "Prop@{" ^ i ^ "}") }
     | q = global -> { Ref (Libnames.string_of_qualid q) } ]];
   hit_suffix: [[ "⁻¹" -> { fun p -> Inverse p }
     | "%_"; scope = ident -> { scoped ~loc ~whole:false scope }

@@ -54,21 +54,21 @@ Definition pushout_levels@{h a b c m k | a <= h, b <= h, c <= h, h <= k, m <= k}
 
 Definition eliminate_up@{h m | h < m} := @Interval_rect@{h m m}.
 Definition eliminate_down@{h m | m < h} := @Interval_rect@{h m h}.
-Definition eliminate_set := @Interval_rec@{Set Set Set}.
+Definition eliminate_set := @Interval_rec@{0 0 0}.
 Definition quiver_large_arrows@{v e m | v < e, e < m} := @FreeEqualityGroupoidRel_rect@{e v e m m}.
 Definition quiver_large_objects@{v e m | e < v, m < v} := @FreeEqualityGroupoidRel_rect@{v v e m v}.
 Fail Definition no_arrow_resizing@{h e | h < e} := @FreeEqualityGroupoidRel@{h h e}.
 
 (* The carrier keeps even unused parameters. Only stored fields impose
    size bounds. A type parameter used as data requires its successor. *)
-Higher Inductive Phantom (Unused : Type) :=
+Inductive Phantom (Unused : Type) :=
   ph : Phantom Unused;
   ph_loop : ph = ph :> Phantom Unused.
 Definition phantom_large@{h a | h < a} := @Phantom@{h a}.
 
 Module ExplicitSort.
   Monomorphic Universe ext.
-  Higher Inductive Typed :=
+  Inductive Typed :=
     tag : Type@{ext} → Typed;
     self : forall T : Type@{ext}, tag T = tag T :> Typed.
   Fail Definition no_type_resizing := Typed@{ext}.

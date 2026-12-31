@@ -5,7 +5,7 @@ Fail Require HoTTM.Logic.
 (* The short names belong to the current libraries. The former file paths stay retired. *)
 Fail Locate Library HoTTM.Foundation.EqSquare.
 Fail Locate Library HoTTM.Foundation.EqCube.
-Check HoTTM.Foundation.Logic.is_prop.
+Check HoTTM.Foundation.Equality.is_prop.
 Fail Import Homotopy.
 Fail Check Homotopy.happly.
 Fail Check homotopy.

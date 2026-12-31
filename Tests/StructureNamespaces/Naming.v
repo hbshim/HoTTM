@@ -1,7 +1,7 @@
 From HoTTM.Foundation Require Import Equality.
 From HoTTMNamespaceTests Require Import Public.
 
-Prod Inductive HProp@{u} := pack
+Structure HProp@{u} := pack
   carrier :> Type@{u};
   witness : ∏ (x y : carrier), x = y.
 Export (coercions) HProp.

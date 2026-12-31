@@ -14,8 +14,11 @@ Defined.
 Definition subset_points_set {X} (sx : is_set X) (A : Subset X) : is_set (∑ x, A x) :=
   sigma_is_set sx (λ x ↦ prop_is_set (HProp.witness (A x))).
 
-Definition included {X : Type} (A B : Subset X) : HProp :=
-  forall_hprop (λ x ↦ forall_hprop (λ _ : A x ↦ B x)).
+(* Both products may inhabit the result universe. The carrier and
+   the two membership predicates retain independent input levels. *)
+Definition included@{x a b r h | x <= r, a <= r, b <= r, r < h}
+  {X : Type@{x}} (A : Subset@{x a} X) (B : Subset@{x b} X) : HProp@{r} :=
+  forall_hprop@{x r r h} (λ u ↦ forall_hprop@{a b r h} (λ _ : A u ↦ B u)).
 
 Declare Scope subset_scope.
 Delimit Scope subset_scope with subset.

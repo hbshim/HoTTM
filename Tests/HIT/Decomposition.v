@@ -1,13 +1,13 @@
 From HoTTM.Mathematics Require Import Language.
-Prod Inductive Tab {X I : Type} (f : X → I) (B : X → Type) : I → Type :=
+Structure Tab {X I : Type} (f : X → I) (B : X → Type) : I → Type :=
   | tab {x : X} (payload : B x) : Tab f B (f x).
-Prod Inductive Total {I : Type} (J : I → Type) : ∏ i, J i → Type :=
+Structure Total {I : Type} (J : I → Type) : ∏ i, J i → Type :=
   | put (x : I) (y : J x) : Total J x y.
-Prod Inductive Walk : Nat → Type :=
+Structure Walk : Nat → Type :=
   | leaf : Walk Nat.zero
   | node (k : Nat) (prev : Walk k) : Walk (Nat.succ k).
 Inductive Rose (A : Type) := bloom : A → Grove A → Rose A
-with Grove (A : Type) := nil : Grove A | cons : Rose A → Grove A → Grove A.
+with Grove (A : Type) := | nil : Grove A | cons : Rose A → Grove A → Grove A.
 Derive Branches Rose.
 Derive Branches Grove.
 Derive Decomposition Tab as TableLayer.

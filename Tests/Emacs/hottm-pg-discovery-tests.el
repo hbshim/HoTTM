@@ -147,6 +147,14 @@
          (should (equal goal (coq-query-result "Show")))))
      native)))
 
+(ert-deftest hottm-pg-discovery-native-grammar ()
+  (should (equal (hottm-pg--grammar-rule "ghost; \"Check\"; constr")
+                 '("Check" . "term")))
+  (should (equal (hottm-pg--grammar-rule "\"Trocq\"; \"Map\"; reference")
+                 '("Trocq Map" . "name")))
+  (should-not (hottm-pg--grammar-rule "unknown_location; \"Check\"; constr"))
+  (should-not (hottm-pg--grammar-argument "unknown_argument")))
+
 (ert-deftest hottm-pg-discovery-literal-minibuffer ()
   (hottm-pg-test--literal-cases
    (lambda (prefix name)
@@ -331,9 +339,12 @@
          (should (string-search "∏" (hottm-pg--item-signature item))))
        (dolist (word '("trocq" "trocq_path" "eq_elim?" "pathelim" "refine" "rewrite"))
          (should (gethash word (hottm-pg--discover 'hottm-pg-tactic))))
-       (dolist (word '("Local Definition" "Local Notation" "Prod Inductive" "Higher Inductive"
+       (dolist (word '("Local Definition" "Local Notation" "Structure" "Inductive" "Inductive?" "CoInductive"
                        "Univalence Definition" "Print Assumptions" "Set Printing Universes"))
          (should (gethash word (hottm-pg--discover 'hottm-pg-command))))
+       (let ((commands (hottm-pg--discover 'hottm-pg-command)))
+         (dolist (word '("Class" "Record" "Variant"))
+           (should-not (gethash word commands))))
        (hottm-pg-discovery-test--choose #'hottm-pg-insert-name 'hottm-pg-name
                                         "ReflexiveRelation.wit" "ReflexiveRelation.witness"
                                         "ReflexiveRelation.witness")

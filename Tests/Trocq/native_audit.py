@@ -63,12 +63,12 @@ def check(root):
           + [f"type_{c}" for c in classes], imports="Require Import Trocq.TypeWitness.")
 
     coverage = runpy.run_path(str(Path(__file__).with_name("check-univalence.py")))
-    names, _ = coverage["coverage_source"](native=True)
+    names, _ = coverage["coverage_source"]()
     owners = {"above_core_equality": "UniverseTest", "high_universe_path": "PathTactic",
               "high_universe_hypothesis": "PathTactic", "high_computational_map": "ComputationalTransfer",
               "high_named": "CompanionTransfer", "high_named_equiv": "CompanionTransfer",
               "high_auto": "CompanionTransfer"}
-    if set(owners) != coverage["ABOVE_CORE_EQUALITY"]:
+    if set(owners) != coverage["HIGH_INSTANCES"]:
         raise ValueError("Check the lower universe of each newly added high instance")
     above = {n: {f"HoTTM.Tests.Trocq.{module}.{module}_lower_bound"} for n, module in owners.items()}
     rules = [f"Param{m}{n}_Type44" if coverage["expected_assumptions"](m, n)

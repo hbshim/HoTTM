@@ -1,16 +1,16 @@
 From HoTTM.Mathematics Require Import HigherCells.
-Higher Inductive Coil := hub : Coil; lap : Coil → hub = hub.
+Inductive Coil := hub : Coil; lap : Coil → hub = hub.
 Check Coil_rect_beta_lap.
 Section Trial.
   Context (P : Coil → Type) (u : P hub) (d : ∏ x, P x → Sig.lift P (lap x) u u).
   Higher Definition read : ∏ x : Coil, P x := hub => u; lap => d.
   Definition use x : apd read (lap x) = d x (read x) := read_beta_lap x.
 End Trial.
-Higher Inductive Rotor (L : Type) := center : Rotor L; twist : L → Rotor L → center = center.
+Inductive Rotor (L : Type) := center : Rotor L; twist : L → Rotor L → center = center.
 Check Rotor_rect_beta_twist.
-Higher Inductive Stair := | zero : Stair | rise : Stair → Stair; down : ∏ x : Stair, rise x = x.
+Inductive Stair := | zero : Stair | rise : Stair → Stair; down : ∏ x : Stair, rise x = x.
 Check Stair_rect_beta_down.
-Higher Inductive Hide (A : Type) := entry : A → Hide A; blur : ∏ x y : Hide A, x = y.
+Inductive Hide (A : Type) := entry : A → Hide A; blur : ∏ x y : Hide A, x = y.
 Check Hide_rect_beta_blur.
 
 Section Labelled.
@@ -35,7 +35,7 @@ Section Truncate.
   Definition all_pairs x y : apd trunc (blur A x y) = d x y (trunc x) (trunc y) :=
     trunc_beta_blur x y.
 End Truncate.
-Higher Inductive Unbased := base : Unbased; line : ∏ x : Unbased, base = x.
+Inductive Unbased := base : Unbased; line : ∏ x : Unbased, base = x.
 Section Moving.
   Context (P : Unbased → Type) (u : P base)
     (d : ∏ x (v : P x), Sig.lift P (line x) u v).
@@ -53,8 +53,8 @@ Section Constant.
 End Constant.
 Print Assumptions at_input.
 Print Assumptions computation.
-Fail Higher Inductive ReverseLine := b : ReverseLine; to_base : ∏ x : ReverseLine, x = b.
-Higher Inductive Multiple := z : Multiple; edge : Multiple → Multiple → z = z.
+Fail Inductive ReverseLine := b : ReverseLine; to_base : ∏ x : ReverseLine, x = b.
+Inductive Multiple := z : Multiple; edge : Multiple → Multiple → z = z.
 Section JointInputs.
   Context (P : Multiple → Type) (u : P z)
     (d : ∏ x y, P x → P y → Sig.lift P (edge x y) u u).
@@ -74,7 +74,7 @@ Section OrdinaryInputs.
 End OrdinaryInputs.
 Print Assumptions at_edge.
 Print Assumptions two_inputs.
-Fail Higher Inductive Negative := zeroN : Negative; opN : (Negative → One) → zeroN = zeroN.
+Fail Inductive Negative := zeroN : Negative; opN : (Negative → One) → zeroN = zeroN.
 Print Assumptions use.
 Print Assumptions labelled.
 Print Assumptions seam.

@@ -10,7 +10,7 @@ Delimit Scope category_scope with cat.
     are specified equalities. Sethood of hom-types and further coherence
     can be required separately when a construction uses them. *)
 (** @math [2.1.10] Objects, arrows, identities and composition. *)
-Prod Inductive Category :=
+Structure Category :=
       quiver ( Obj; Hom ) :> Quiver;
     identity : ∏ (x:Obj), (Hom x x);
      compose : ∏ {x y z:Obj},
@@ -31,7 +31,7 @@ Import Category.
 
 (** The triangle and pentagon are additional data. Their targets compare
     equality witnesses, so the ordinary category laws do not provide them. *)
-Prod Inductive CategoryCoherence (C : Category) :=
+Structure CategoryCoherence (C : Category) :=
   triangle : ∏ {x y z : C} (g : Hom C y z) (f : Hom C x y),
     ((assoc C g (id C y) f)
        · (ap (λ t : Hom C x y ↦ g ∘ t) (left_unit C f))
@@ -49,7 +49,7 @@ Local Notation map0 := QuiverMorphism.map0.
 Local Notation map1 := QuiverMorphism.map1.
 
 (** @math [2.1.20] Object and arrow maps preserving the two operations. *)
-Prod Inductive Functor (C D : Category) :=
+Structure Functor (C D : Category) :=
   quiver_morphism ( map0; map1 ) :> QuiverMorphism C D;
   preserves_identity : ∏ (x : C),
     (map1 (id C x) = id D (map0 x))%cat;
@@ -86,7 +86,7 @@ End Functoriality.
 
 (** These three comparisons express how the identity and composition
     witnesses of a functor respect the two unitors and the associator. *)
-Prod Inductive FunctorCoherence {C D : Category} (F : Functor C D) :=
+Structure FunctorCoherence {C D : Category} (F : Functor C D) :=
   left_unit : ∏ {a b : C} (f : Hom C a b),
     (ap (map1 F) (left_unit C f)
       = (Functor.preserves_composition F (id C b) f)
@@ -203,7 +203,7 @@ Defined.
     Mac Lane I.1, I.4, II.4 and III.1. HoTT Book §§9.1–9.2.
     Only the chosen arrow needs an inverse. *)
 
-Prod Inductive Isomorphism (C : Category) (x y : C) :=
+Structure Isomorphism (C : Category) (x y : C) :=
   map : QuiverH.Hom C x y;
   inverse : QuiverH.Hom C y x;
   left_inverse : Category.compose C inverse map = Category.identity C x;
@@ -288,7 +288,7 @@ Defined.
 Definition is_terminal (C : Category) (t : C) := ∏ x : C, is_contractible (QuiverH.Hom C x t).
 Definition is_initial (C : Category) (i : C) := is_terminal (opposite_category C) i.
 
-Prod Inductive TerminalObject (C : Category) :=
+Structure TerminalObject (C : Category) :=
   obj : C;
   witness : is_terminal C obj.
 
@@ -329,7 +329,7 @@ Definition fully_faithful {C D : Category} (F : Functor C D) :=
 (** A fully faithful functor with specified representatives determines a
     quasi-inverse by conjugating arrows by their comparison isomorphisms.
     The truncated essential-surjectivity statement alone supplies no choices. *)
-Prod Inductive CategoryEquivalence (C D : Category) :=
+Structure CategoryEquivalence (C D : Category) :=
   functor : Functor C D;
   hom_equivalence : fully_faithful functor;
   representative : ∏ y : D, ∑ x : C, Isomorphism D (QuiverMorphism.map0 functor x) y.
@@ -563,7 +563,7 @@ End CubeImage.
 (** * Natural transformations *)
 
 (** @math [2.1.30] A component at each object. Every naturality square commutes. *)
-Prod Inductive NaturalTransformation {C D : Category} (F G : Functor C D) :=
+Structure NaturalTransformation {C D : Category} (F G : Functor C D) :=
   component : ∏ x : C, QuiverH.Hom D (QuiverMorphism.map0 F x) (QuiverMorphism.map0 G x);
   naturality {x y : C} (f : QuiverH.Hom C x y) :
     Cell.square D (component x) (QuiverMorphism.map1 F f) (QuiverMorphism.map1 G f) (component y).

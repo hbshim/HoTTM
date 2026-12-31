@@ -22,7 +22,7 @@ Definition square_product_levels@{i j k | i <= k, j <= k} := @EqualitySquare.pro
 Definition dependent_square_levels@{i j k | i <= k, j <= k} := @DependentEqualitySquare@{i j k}.
 Definition dependent_cube_levels@{i j k | i <= k, j <= k} := @DependentEqualityCube@{i j k}.
 Definition cube_boundary_levels@{i |} := @EqualityCube.of_boundary@{i}.
-Definition square_truncation_level@{u |} := @truncated_square@{Set u}.
+Definition square_truncation_level@{u |} := @truncated_square@{0 u}.
 
 Section DiagramAbbreviations.
   Universes i j k. Constraint i <= k. Constraint j <= k.
@@ -177,7 +177,7 @@ Section Families.
 End Families.
 
 Section Truncation.
-  Definition independent_carriers@{i j k | i <= k, j <= k} := @truncated_equiv@{Set i j k k i j}.
+  Definition independent_carriers@{i j k | i <= k, j <= k} := @truncated_equiv@{0 i j k k i j}.
   Context {A B : Type} (e : A ≃ B) (c : is_contractible A).
   Example mapped_center : (truncated_equiv minus_two e c).1 = e c.1 := refl _.
   Example mapped_contraction (b : B) : (truncated_equiv minus_two e c).2 b =

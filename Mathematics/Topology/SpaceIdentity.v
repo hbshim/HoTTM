@@ -5,7 +5,7 @@ Local Open Scope subset_scope.
 
 (** A morphism between specified spaces. The unbundled condition
     [continuous T S f] remains useful for a map already in hand. *)
-Prod Inductive ContinuousMap {X Y : Type} (T : Topology X) (S : Topology Y) :=
+Structure ContinuousMap {X Y : Type} (T : Topology X) (S : Topology Y) :=
       map :> X → Y;
   witness : continuous T S map.
 Export ContinuousMap (ContinuousMap(..)).

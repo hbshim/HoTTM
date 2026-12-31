@@ -4,7 +4,7 @@
 From HoTTM.Mathematics.CategoryTheory Require Export Adjunctions.
 From HoTTM.Mathematics Require Import DependentSums.
 
-Prod Inductive Monad (C : Category) :=
+Structure Monad (C : Category) :=
   functor : Functor C C;
   unit : NaturalTransformation (Functoriality.identity C) functor;
   multiplication : NaturalTransformation (Functoriality.compose functor functor) functor;
@@ -127,7 +127,7 @@ Section Construction.
 End Construction.
 End Kleisli.
 
-Prod Inductive MonadAlgebra {C : Category} (M : Monad C) :=
+Structure MonadAlgebra {C : Category} (M : Monad C) :=
   carrier : C;
   action : QuiverH.Hom C (QuiverMorphism.map0 (Monad.functor M) carrier) carrier;
   unit : Category.compose C action (NaturalTransformation.component (Monad.unit M) carrier) = Category.identity C carrier;

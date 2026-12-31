@@ -11,14 +11,17 @@ Definition pair_map {X Y} (f : X → Y) (p : X × X) := (f p.1,f p.2).
 (** Diagonal inclusion supplies properness as soon as X has a point.
     Keeping this axiom separate also permits the empty uniform subspace. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Uniformity (X : Type) :=
-  entourage : Subset (X × X) → HProp;
+(* The square axiom quantifies over entourages. Use its witness
+   universe j also for the inclusion required by upward closure. *)
+Structure Uniformity@{x p b j h | x <= j, p < j, b <= j, j < h} (X : Type@{x}) :=
+  entourage : Subset@{x p} (X × X) → HProp@{b};
   whole : entourage full;
-  upward : ∏ D E, (D ⊆ E) → entourage D → entourage E;
+  upward : ∏ D E, included@{x p p j h} D E → entourage D → entourage E;
   inter : ∏ D E, entourage D → entourage E → entourage (D ∩ E);
   diagonal : ∏ D, entourage D → ∏ x, D (x,x);
   inverse : ∏ D, entourage D → entourage (converse D);
-  square : ∏ D, entourage D → exists_merely (λ E ↦ entourage E × twice_below E D).
+  square : ∏ D, entourage D →
+    exists_merely@{j j j j h} (λ E ↦ product@{j} (entourage E) (twice_below E D)).
 Local Set Polymorphic Inductive Cumulativity.
 Export Uniformity (Uniformity(..)).
 Arguments Uniformity.entourage {X} _ _.

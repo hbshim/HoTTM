@@ -10,11 +10,11 @@ Print Structure Functor.
 Print Structure Indices.Child.Child.
 Print Structure Quiver.
 
-Prod Inductive Marked :=
+Structure Marked :=
   additive :> Additive;
   mark : Obj;
   fixes : add mark zero = mark.
-Prod Inductive NamedAgain :=
+Structure NamedAgain :=
   additive ( Obj; sum ::= add; origin := zero; comm; right_unit; assoc; left_unit ) :> Additive;
   fixes : ∏ x : Obj, sum x origin = x.
 Print Structure NamedAgain.
@@ -23,9 +23,9 @@ Fail Check NamedAgain.mul.
 Fail Check NamedAgain.origin.
 Fail Check NamedAgain.add_pred.
 Check NamedAgain.sum_pred.
-Fail Prod Inductive OldName :=
+Fail Structure OldName :=
   additive ( Obj; mul; zero; comm; right_unit; assoc; left_unit ) :> Additive.
-Fail Prod Inductive ParentSlot :=
+Fail Structure ParentSlot :=
   additive ( Obj; add; zero; comm; right_unit; assoc; left_unit; monoid ) :> Additive.
 Example unchanged (P : Marked) : Marked.add P = Monoid.mul P := refl _.
 Example twice (P : NamedAgain) : NamedAgain.sum P = Monoid.mul P := refl _.
@@ -33,7 +33,7 @@ Example inherited_law (P : NamedAgain) : NamedAgain.comm P = Additive.comm P := 
 
 Module Maps.
   Local Notation map1 := QuiverMorphism.map1.
-  Prod Inductive Endofunctor (C : Category) :=
+  Structure Endofunctor (C : Category) :=
     functor ( on_objects ::= map0; on_arrows := map1;
               preserves_identity; preserves_composition ) :> Functor C C;
     agrees : ∏ {x y : C} (f : Category.Hom C x y),
@@ -49,7 +49,7 @@ End Maps.
 (* Both origin branches survive serialization and a further rename. *)
 Print Structure RingLike.
 Print Structure Shared.
-Prod Inductive MarkedLoop :=
+Structure MarkedLoop :=
   shared ( base; point; loop ::= law; left; right; agrees; fixed ) :> Shared;
   mark : base.
 Print Structure MarkedLoop.
@@ -59,7 +59,7 @@ Example loop_name (s : MarkedLoop) : MarkedLoop.loop s = Right.law s := refl _.
 Module SharedCategory.
   Declare Scope sharing_scope.
   Delimit Scope sharing_scope with share.
-  Prod Inductive Data :=
+  Structure Data :=
     graph ( Obj; Hom ) :> QuiverH;
     category ( Obj; Hom; identity; comp := compose; left_unit; right_unit; assoc ) :> Category
       where "g '∘' f" := (comp g f) : sharing_scope;

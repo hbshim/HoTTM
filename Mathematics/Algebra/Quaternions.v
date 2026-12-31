@@ -5,7 +5,7 @@
 From HoTTM.Mathematics Require Export Algebra.Complex.
 From HoTTM.Mathematics Require Import SetsAndEmbeddings.
 
-Prod Inductive Quaternion (R : CommutativeRing) :=
+Structure Quaternion (R : CommutativeRing) :=
   first : Complex R;
   second : Complex R.
 

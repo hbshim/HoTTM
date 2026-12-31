@@ -131,6 +131,7 @@ Quit.
         equivalence = source / "Equivalence.v"
         compile_source(equivalence, core,
                        insert(equivalence.read_text(), "End SigmaIdentity.", before=SIG_GOAL))
+        compile_source(TESTS / "ForeignSorts.v", tests)
         compile_source(TESTS / "EqualityElimination.v", tests)
         run(["check", "-silent", *paths, "HoTTM.Tests.Integration.EqualityElimination"], env)
     print("Verified foundation-free import, exact lookup, section discharge, and incremental "

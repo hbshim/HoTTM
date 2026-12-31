@@ -1,35 +1,32 @@
 From HoTTM.Foundation Require Import Equality.
 
-Prod Inductive IdempotentFamily (I : Type) := pack
+Structure IdempotentFamily (I : Type) := pack
   type :> Type;
   operation : I → type → type;
   property : ∏ (i : I) (x : type), operation i (operation i x) = operation i x.
 
-Prod Inductive PointedRelation (A : Type) := pack
+Structure PointedRelation (A : Type) := pack
   point : A;
   operation : A → A → Type;
   property : ∏ x : A, operation x x.
 
 Module Families.
-  Prod Inductive FibreMap {A : Type} (B : A → Type) :=
+  Structure FibreMap {A : Type} (B : A → Type) :=
     apply_at {i : A} (x : B i) : B i.
 End Families.
 
 Module Graphs.
-  Prod Inductive Graph := obj :> Type; hom : obj → obj → Type.
+  Structure Graph := obj :> Type; hom : obj → obj → Type.
 
   Module Manual.
-    Inductive Manual (G H : Graph) := {
-      obj : G → H;
-      hom : ∏ x y : G, Graph.hom G x y → Graph.hom H (obj x) (obj y)
-    }.
-    Derive Structure Predicates Manual.
+    Structure Manual (G H : Graph) := obj : G → H;
+      hom : ∏ x y : G, Graph.hom G x y → Graph.hom H (obj x) (obj y).
     Arguments obj {G H} _ _.
     Arguments hom {G H} _ {x y} _.
   End Manual.
 
   Module Morphism.
-    Prod Inductive Morphism (G H : Graph) :=
+    Structure Morphism (G H : Graph) :=
       obj : G → H;
       hom {x y : G} : Graph.hom G x y → Graph.hom H (obj x) (obj y).
     Definition identity (G : Graph) : Morphism G G :=
@@ -50,8 +47,8 @@ Module Fibre.
     Context {A : Type@{i}} (B : A → Type@{j}).
     Section Index.
       Context (I : Type@{i}) (unused : A).
-      Fail Prod Inductive Index := element : A.
-      Prod Inductive Fibre := pack base : A; value {k : I} : B base.
+      Fail Structure Index := element : A.
+      Structure Fibre := pack base : A; value {k : I} : B base.
       Example local_value (a : A) (f : I → B a) (k : I) :
         value (Index.literal {| base := a; value := f |}) (k := k) = f k := refl _.
     End Index.
@@ -65,7 +62,7 @@ Module Fibre.
 End Fibre.
 Export Fibre (Fibre).
 
-Prod Inductive MixedFields {A : Type} [B : Type] (R : A → B → Type) := make
+Structure MixedFields {A : Type} [B : Type] (R : A → B → Type) := make
   first : A;
   second : B;
   evidence : R first second.

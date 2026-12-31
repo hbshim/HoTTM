@@ -5,7 +5,7 @@ Local Infix "*" := nat_mul : nat_scope.
 
 (** Groups and their homomorphisms. We use left cosets xH throughout. *)
 (** @math [3.1.10] A monoid with inverses. *)
-Prod Inductive Group :=
+Structure Group :=
   carrier :> Type; carrier_set : is_set carrier;
   identity : carrier; multiply : carrier → carrier → carrier; inverse : carrier → carrier;
   associative : ∏ x y z, multiply (multiply x y) z = multiply x (multiply y z);
@@ -13,12 +13,12 @@ Prod Inductive Group :=
   identity_right : ∏ x, multiply x identity=x;
   inverse_left : ∏ x, multiply (inverse x) x=identity;
   inverse_right : ∏ x, multiply x (inverse x)=identity.
-Prod Inductive GroupHom (G K : Group) :=
+Structure GroupHom (G K : Group) :=
   map :> G → K;
   preserves_identity : map (Group.identity G)=Group.identity K;
   preserves_product : ∏ x y, map (Group.multiply G x y)=Group.multiply K (map x) (map y).
 (** @math [3.1.20] A carrier predicate closed under the group operations. *)
-Prod Inductive Subgroup (G : Group) :=
+Structure Subgroup (G : Group) :=
   member : G → HProp; contains_identity : member (Group.identity G);
   closed_product : ∏ x y, member x → member y → member (Group.multiply G x y);
   closed_inverse : ∏ x, member x → member (Group.inverse G x).

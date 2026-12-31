@@ -23,14 +23,22 @@ Module Rational.
   Definition injective (x y : ℤ) (p : of_integer x = of_integer y) : x = y :=
     ((SignedLaws.one x)⁻¹ · (eq_fraction (integral x) (integral y)).1 p · SignedLaws.one y)%_eq.
 
+  (* The two arguments use the same congruence law. Commutativity
+     supplies the second descent with the same transitivity proof. *)
   Definition add : ℚ → ℚ → ℚ :=
-    quotient_binary_operation Fractions.add add_respects
-      (λ a b c p ↦ trans _ _ _ (add_commutes a b)
-        (trans _ _ _ (add_respects b c p a) (add_commutes c a))).
+    let compose := trans in
+    let commutes := add_commutes in
+    let respects := add_respects in
+    quotient_binary_operation Fractions.add respects
+      (λ a b c p ↦ compose _ _ _ (commutes a b)
+        (compose _ _ _ (respects b c p a) (commutes c a))).
   Definition mul : ℚ → ℚ → ℚ :=
-    quotient_binary_operation Fractions.mul mul_respects
-      (λ a b c p ↦ trans _ _ _ (mul_commutes a b)
-        (trans _ _ _ (mul_respects b c p a) (mul_commutes c a))).
+    let compose := trans in
+    let commutes := mul_commutes in
+    let respects := mul_respects in
+    quotient_binary_operation Fractions.mul respects
+      (λ a b c p ↦ compose _ _ _ (commutes a b)
+        (compose _ _ _ (respects b c p a) (commutes c a))).
   Definition neg : ℚ → ℚ := quotient_map same same Fractions.neg neg_respects.
   Definition sub (x y : ℚ) := add x (neg y).
 

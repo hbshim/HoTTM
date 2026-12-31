@@ -41,14 +41,24 @@ let selected env ctx label = match label with
   | None -> true
   | Some g -> List.exists (Environ.QGlobRef.equal env g) ctx.labels
 
-let candidates env sigma ctx required term =
-  let head,args = E.decompose_app sigma term in
+let candidates ?target env sigma ctx required term =
+  let head,args = Registry.endpoint env sigma term in
   let rules = List.filter_map (function
     | Registry.Rule (label,ref) when selected env ctx label ->
       let sigma,w = Evd.fresh_global env sigma ref in
       let arity,output,src,_ = Registry.describe env sigma w in
-      if Array.length args=arity && E.eq_constr_nounivs sigma src head then
-        Some (label,ref,sigma,w,output,args) else None
+      if not (E.eq_constr_nounivs sigma src head) then None
+      else if Array.length args=arity then Some (label,ref,sigma,w,output,args)
+      else if arity=0 && Option.is_empty required = Option.is_empty output then
+        (* A fixed endpoint can itself be an application. Its arguments
+           are already in the witness. Discard mismatches before selecting
+           a label or suppressing a derived lift. *)
+        let _,left,right = Registry.conclusion env sigma (Retyping.get_type_of env sigma w) in
+        let convert = Reductionops.infer_conv ~pb:Conversion.CONV env in
+        Option.bind (convert sigma left term) (fun sigma ->
+          let trial = Option.cata (convert sigma right) (Some sigma) target in
+          Option.map (fun sigma -> label,ref,sigma,w,output,[||]) trial)
+      else None
     | _ -> None) !Registry.entries in
   (* Explicit labels are ordered. Preserve ambiguity within a label or
      among defaults, but respect the first matching explicit choice. *)
@@ -111,7 +121,7 @@ let rec translate ?target ?(elements=(Zero,Zero)) env sigma ctx required term =
       demand sigma ctx term required;
       as_relation v.evidence
     | None ->
-      let rules = candidates env sigma ctx (Some required) term in
+      let rules = candidates ?target env sigma ctx (Some required) term in
       if rules<>[] then begin
         let sigma,t = registered ?target env sigma ctx (Some required) term rules in
         sigma,inspect env sigma t.evidence

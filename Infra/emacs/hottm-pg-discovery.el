@@ -179,7 +179,6 @@ PG itself sets `proof-marker' at point immediately before sending."
     ((or "natural" "integer" "int") "n")
     ("gallina" "declaration")
     ("hit_input" "signature")
-    ("elpi_cmd_arg" "argument")
     ((or "q_intropatterns" "ne_intropatterns") "patterns")
     ((or "q_clause" "clause") "clause")
     ((or "string" "ne_string") "string")
@@ -214,7 +213,7 @@ PG itself sets `proof-marker' at point immediately before sending."
 (defun hottm-pg--grammar-rule (rule)
   "Return the literal head and abbreviated argument pattern of RULE."
   (let ((parts (split-string rule ";[ \t\n]*" t "[ \t\n]+")) words)
-    (while (member (car parts) '("elpi_loc" "ghost")) (pop parts))
+    (while (equal (car parts) "ghost") (pop parts))
     (while (and parts
                 (string-match "\\`\\(?:IDENT[ \t\n]+\\)?\"\\([[:alpha:]_][[:alnum:]_']*!?\\)\"\\'" (car parts)))
       (push (match-string 1 (pop parts)) words))
@@ -290,7 +289,15 @@ PG itself sets `proof-marker' at point immediately before sending."
       (puthash (concat (car pair) " " (cdr pair)) (hottm-pg--item "command") table)))
   (when (string-match-p "\"Prod\";[ \t\n]+prod_inductive" grammar)
     (remhash "Prod" table)
-    (puthash "Prod Inductive" (hottm-pg--item "structure" "name := field : A; next : B field") table))
+    (if (string-match-p "HoTTM\\.Foundation\\.BasicTypes" (or (hottm-pg--query session "Print Libraries" t) ""))
+        (progn
+          (dolist (name '("Class" "Record" "Variant" "Prod Inductive" "Higher Inductive"))
+            (remhash name table))
+          (puthash "Structure" (hottm-pg--item "structure" "name := field : A; next : B field") table)
+          (puthash "Inductive" (hottm-pg--item "constructors" "name : Type := | constructor : name") table)
+          (puthash "CoInductive" (hottm-pg--item "constructors" "ordinary coinductive family") table)
+          (puthash "Inductive?" (hottm-pg--item "preview" "higher constructors and computation laws") table))
+      (puthash "Prod Inductive" (hottm-pg--item "structure" "name := field : A; next : B field") table)))
   (when (string-match-p "\"Print\";[ \t\n]+structure reference" grammar)
     (puthash "Print Structure" (hottm-pg--item "query" "record or constructor") table)
     (puthash "Print Prod Constructors" (hottm-pg--item "query" "constructor fields") table))

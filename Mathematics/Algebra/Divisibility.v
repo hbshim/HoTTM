@@ -27,13 +27,13 @@ Definition divides_trans (R : CommutativeRing) (a b c : CommutativeRing.carrier 
 Definition one_unit (R : CommutativeRing) : unit R (CommutativeRing.one R) :=
   divides_refl R (CommutativeRing.one R).
 
-Prod Inductive IntegralDomainStructure (R : CommutativeRing) :=
+Structure IntegralDomainStructure (R : CommutativeRing) :=
   nontrivial : (CommutativeRing.one R = CommutativeRing.zero R) → Zero;
   cancel : ∏ a, ((a = CommutativeRing.zero R) → Zero) →
     ∏ x y, CommutativeRing.mul R a x = CommutativeRing.mul R a y → x=y.
 
 (** @math [3.3.30] A common divisor expressed as a linear combination. *)
-Prod Inductive BezoutGCD (R : CommutativeRing) (a b : CommutativeRing.carrier R) :=
+Structure BezoutGCD (R : CommutativeRing) (a b : CommutativeRing.carrier R) :=
   gcd : CommutativeRing.carrier R;
   divides_left : divides R gcd a;
   divides_right : divides R gcd b;

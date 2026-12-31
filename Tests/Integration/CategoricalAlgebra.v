@@ -128,6 +128,22 @@ Module CategoricalExamples.
   Example equivalence_of_quiver_presentations := QuiverPresentation.equivalence.
   Example dependent_cube_as_fibre := @DisplayedCell.cube_coordinate.
   Example coherent_iso_comma := @IsoCommaFunctor.universal.
+
+  Section ConeComputations.
+    Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (K : QuiverH).
+    Local Notation classify := (IsoCommaCone.universal F U K).
+
+    Example evaluate_computes (m : QuiverMorphism K (IsoComma.quiver F U)) :
+      classify m = IsoCommaCone.evaluate F U K m := refl _.
+    Example assemble_computes (c : IsoCommaCone.cone F U K) :
+      Equiv.inverse classify c = IsoCommaCone.assemble F U K c := refl _.
+    Example assemble_object (c : IsoCommaCone.cone F U K) (x : K) :
+      QuiverMorphism.map0 (Equiv.inverse classify c) x =
+        (QuiverMorphism.map0 c.1 x, (QuiverMorphism.map0 c.2.1 x, c.2.2.1 x)) := refl _.
+    Example assemble_arrow (c : IsoCommaCone.cone F U K) (x y : K) (f : QuiverH.Hom K x y) :
+      QuiverMorphism.map1 (Equiv.inverse classify c) f =
+        (QuiverMorphism.map1 c.1 f, (QuiverMorphism.map1 c.2.1 f, c.2.2.2 x y f)) := refl _.
+  End ConeComputations.
   Example dependent_square_as_fibre := @DependentEqualitySquare.projection_lifts.
 
   Section Universes.
@@ -137,7 +153,7 @@ Module CategoricalExamples.
   Section HigherObjects.
     Universes i j. Constraint i < j.
     Example nonset_objects :
-      (∏ (A B : EqualityGroupoid@{j} Type@{i}) (p q : QuiverH.Hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{Set} :=
+      (∏ (A B : EqualityGroupoid@{j} Type@{i}) (p q : QuiverH.Hom (EqGrpd@{j} Type@{i}) A B), p = q) → Zero@{0} :=
       universe_not_set.
     Example distinct_quiver_levels : QuiverH@{i j} ≃ QuiverM@{i j} := QuiverPresentation.equivalence.
     Example projection_square_hom := @equality_pullback_hom.

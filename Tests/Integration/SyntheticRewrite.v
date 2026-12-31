@@ -1,13 +1,13 @@
 (** Exercises the public rewrite notation and the boundary between substitution
     and computational transport. *)
-From HoTTM Require Import Foundation.
 
 (* Test-only relation for the two foreign-equality controls in
    SyntheticRewrite.v. Register it only inside this separate client. This
    lets Rocq's own rewrite and reflexivity tactics run under -boot. *)
 Fail Require Corelib.Init.Logic.
 Module Other.
-  Inductive equality (A : Type) (x : A) : A → Prop :=
+  Set Universe Polymorphism.
+  Inductive equality (A : Type) (x : A) : forall _ : A, Prop :=
   | equal : equality A x x.
   Arguments equality {A} x _.
   Register equality as core.eq.type.
@@ -15,6 +15,7 @@ Module Other.
   Register equality_ind as core.eq.ind.
   Register equality_rect as core.eq.rect.
 End Other.
+From HoTTM Require Import Foundation.
 
 Section Ordinary.
   Context {A : Type} (P : A → Type) (a b c : A) (p : a = b) (q : b = c).
@@ -85,7 +86,7 @@ End Univalence.
    occurrences below deliberately have different printed universe slots. *)
 Section MixedInstances.
   Universes i j t k m.
-  Constraint Set < i, i < j, j < t, Set < k, Set < m.
+  Constraint 0 < i, i < j, j < t, 0 < k, 0 < m.
   Context (a b c z : Nat@{t}) (P : Nat@{t} → Type@{m})
     (Q : Nat@{t} → Nat@{t} → Type@{m}).
   Local Notation uniform := (Nat.add@{k k} (Nat.add@{k k} a b) c).
@@ -112,14 +113,14 @@ Section MixedInstances.
 End MixedInstances.
 
 Section DistinctSorts.
-  Universes i j k. Constraint Set < i, i < j, j < k.
+  Universes i j k. Constraint 0 < i, i < j, j < k.
   Context (T : Type@{k}) (p : Type@{i} = T) (P : Type@{k} → Type).
   Example distinct_sorts (v : P Type@{j}) : P Type@{j}.
   Proof. Fail rewrite p. exact v. Defined.
 End DistinctSorts.
 
 Section RaisedComputationalRewrite.
-  Universes a b k. Constraint Set < a, a < b, b < k.
+  Universes a b k. Constraint 0 < a, a < b, b < k.
   Context (A : Type@{a}) (B : Type@{b}) (e : Equiv@{k k k} A B).
   Definition raised_conjugate (f : A → A) : B → B.
   Proof. rewrite (ua e) in f. exact f. Defined.

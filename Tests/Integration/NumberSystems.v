@@ -30,6 +30,13 @@ Example halves : 2 // 4 = 1 // 2.
 Proof. apply (Rational.eq_fraction _ _).2. exact (refl _). Defined.
 Example mixed : 2 + (1 // 2) = 5 // 2 := refl _.
 Example signed : ((-3) // 4) * (2 // 5) = (-6) // 20 := refl _.
+(* Descent computes before choosing numerals or reducing the fractions. *)
+Check (λ a b : Fraction ↦
+  (refl _ : Rational.add (Rational.value a) (Rational.value b) =
+    Rational.value (Fractions.add a b))).
+Check (λ a b : Fraction ↦
+  (refl _ : Rational.mul (Rational.value a) (Rational.value b) =
+    Rational.value (Fractions.mul a b))).
 Example hex : 0x0F + (-2) // 3 = 43 // 3 := refl _.
 Fail Check (1 // 0).
 Fail Check (1 // (-2)).

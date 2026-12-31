@@ -19,11 +19,6 @@ The prefix manifest covers Ltac2 and Trocq. The build checks its contents and re
 the compiled transfer library before using it. Early proofs see only the rebuilt Ltac2
 library and an empty transfer directory.
 
-The historical Elpi implementation can be exercised separately with
-`nix develop .#comparison --command make -j6 check-comparison`. This explicitly selected
-suite uses [the older sources](../vendor/trocq/) and a disposable installation. It
-has the same logical root, `Trocq`, so keep the two sets of compiled clients separate.
-
 The standalone checks run from the repository root with the pinned toolchain.
 
 ```sh
@@ -32,7 +27,7 @@ nix develop .#native --command make check-native
 nix develop .#native --command make check-native-mathematics
 ```
 
-Each command includes the preceding work. For a single complete run use the last command. The [bootstrap driver](../Tests/Trocq/check-bootstrap.py) builds seven plugins (predicates, rewriting, univalence, transfer, higher inductives, the optional declaration language and editor discovery) with the Rocq runtime and Zarith visible, checks their Findlib paths, recursive package dependencies and compiled units with `ocamlobjinfo` and checks that neither `elpi` nor `rocq-elpi.elpi` resolves. It clears `COQPATH` and `ROCQPATH`. The compiler runs with `-boot -noinit` and the independent checker uses `-boot`.
+Each command includes the preceding work. For a single complete run use the last command. The [bootstrap driver](../Tests/Trocq/check-bootstrap.py) builds seven plugins (predicates, rewriting, univalence, transfer, higher inductives, the declaration language and editor discovery) with the Rocq runtime and Zarith visible, checks their Findlib paths, recursive package dependencies and compiled units with `ocamlobjinfo` and checks that neither `elpi` nor `rocq-elpi.elpi` resolves. It clears `COQPATH` and `ROCQPATH`. The compiler runs with `-boot -noinit` and the independent checker uses `-boot`.
 
 The driver rebuilds the 38 installed Rocq 9.1.1 Ltac2 source files in a temporary tree. Only two lines change. `Init.v` loads the classic tactic plugin directly. `Notations.v` requires the local initialization and supplies the failing forward declaration of `easy`. This preserves the unavailable tactic behavior and leaves the installed tree alone. A small client checks the proof mode, a call into Ltac1, synthetic equality, negative imports, assumptions and loaded libraries. The first kernel pass covers 38 Ltac2 modules, 29 unmodified HoTTM sources and that client.
 
@@ -46,7 +41,7 @@ Rocq 9.1.1 rejects `rocq c --config` in this environment because it looks for
 theories. The explicit load paths remain available. No placeholder prelude is
 created. The Rocq runtime and its native tactic plugins are still required.
 
-The [native build](../Tests/Trocq/native_build.py) uses the [licensed Gallina sources](../Infra/Transfer/README.md) and the [OCaml generator](../Infra/plugin/trocq_generate.ml). To inspect the 27 generated sources alone, run `python3 -B tools/native-transfer.py NEW_DIRECTORY`. Generation needs only the native sources. The [native regression inputs](../Tests/Trocq/NativeFixtures/README.md) are independent of the comparison installation.
+The [native build](../Tests/Trocq/native_build.py) uses the [licensed Gallina sources](../Infra/Transfer/README.md) and the [OCaml generator](../Infra/plugin/trocq_generate.ml). To inspect the 27 generated sources alone, run `python3 -B tools/native-transfer.py NEW_DIRECTORY`. Generation needs only the native sources. The [native regression inputs](../Tests/Trocq/NativeFixtures/README.md) include their own unit and inductive clients.
 
 The generator supplies class records, forgetful projections, identity and converse witnesses, paired rules for functions and universes, and class dispatch. Rocq checks the generated terms. Relation records preserve the original invariant universe parameter. Allowing a cumulative lift changed the constraints inferred for the arithmetic transfer client. The negative test in [NativeDerivation](../Tests/Trocq/NativeDerivation.v.in) fixes two strictly ordered levels and requires the direct lift to fail.
 
@@ -54,7 +49,7 @@ The [Dune check](../Tests/Trocq/native_dune.py) sets `(stdlib no)` and gives bot
 
 The mathematics check adds the cumulative foundation, the mathematics tree, the transfer client and all the integration, structure namespace and HIT clients. It generates the arithmetic cases, checks the manual and extracted guides and runs [the full HIT audit](../Tests/HIT/audit.py) against the isolated load path. The [ordinary rewrite controls](../Tests/Integration/SyntheticRewrite.v) register their own test equality for Rocq’s tactics. The [separate interoperability check](../Tests/Trocq/check-native-interop.py) also checks both controls with stock Corelib equality. The independent kernel checks limit the bootstrap and transfer stages to the four univalence assumptions. The mathematics stage also permits `Logic.lem` and the two free equality groupoid assumptions. Missing expected assumptions, extra assumptions and unsafe kernel features fail the checks.
 
-The native manual uses `Trocq Derive` for the two examples that otherwise call Elpi. The comparison backend checks its historical name collision on a second registration. The native version verifies that one witness can be labelled and locally registered as a default, that it computes as supplied and that the default disappears on section closure.
+The [manual](HoTTM-manual.md) uses `Trocq Derive` and verifies that one witness can be labelled and locally registered as a default, that it computes as supplied and that the default disappears on section closure.
 
 ## Dune project check
 
@@ -93,6 +88,8 @@ The graph of a function has strength `40`. Its converse has strength `04`. Both 
 
 The [Ltac2 interface](../Infra/Transfer/TrocqLtac2.v) calls the [OCaml translator](../Infra/plugin/trocq_translate.ml). A goal transfer requires `01` for the map back to the original goal. A hypothesis transfer requires `10`. An arrow reverses the domain direction. A dependent product also needs relatedness evidence for the indices. The [class rules](../Infra/plugin/trocq_class.ml) state the two requirements separately.
 
+A witness for two fixed carriers can have applied endpoints such as `X i` and `Y j`. Register it directly with `Trocq Use`. The translator looks up the source head and checks the entire source application by conversion, including its universe instance. It checks the target too when supplied. The indices are already part of the witness. A displayed rule instead takes a triple for each argument it translates. [Fixed carriers](../Tests/TrocqTest.v) exercises both dependent goal transfer and the inverse map on a variable.
+
 `Trocq Use` supplies defaults. `Trocq RelatedWith` supplies a named choice. Matching explicit labels are considered in the given order. A target can disambiguate default witnesses with different targets. For an arrow or dependent product, the requested domain guides selection of its witness. The requested fiber is then instantiated at the target variable. [The abstraction client](../Tests/Trocq/NativeAbstraction.v.in) checks both selections. It also passes nested functions to operations with arbitrary relations. The translator abstracts the target argument in the new function and all three arguments in the compatibility proof. Each trial starts from the same evar map. The proof commits a unique successful trial. `trocq?` displays the proposed goal and action without committing that trial. `Trocq Coercion On` and `Trocq Coercion Off` control a separate optional hook invoked after ordinary Rocq coercions.
 
 Use `Trocq Weakenings graph empty_graph.` when callers need the individual
@@ -106,10 +103,11 @@ of `Trocq Use` and `Trocq RelatedWith` weaken a selected witness at the point of
 
 The native `Trocq Derive` reads checked constructors of public, uniform, nonindexed polynomial inductives. The supported fields are type parameters, direct recursive occurrences and closed types with one visible derived class-`44` lift. For example, the binary family of a container holding a choice uses the already derived relation on choices. The generated methods retrieve its forward and backward operations, including both section laws. [The generator](../Infra/plugin/trocq_inductive.ml) constructs the binary family and all 36 lifts. Each direction computes by recursion. In each constructor branch the section proof first eliminates the graph path with its source fixed, then eliminates the comparison identifying the recovered witness with the supplied witness. This works with several recursive fields. [The fresh client](../Tests/Trocq/NativeDerivation.v.in) uses a binary tree and includes rejection tests. For a supplied binary family, use `Trocq Derive Box using Related.` Add `as prefix` before `using` to name the lifts. The term checker verifies the constructor clauses when checking the generated maps and section proofs. [Template and binary family examples](../Tests/Trocq/NativeTemplates.v.in) check independent template parameters, a supplied relation with different constructor names, idempotence and failed registrations. Mixed rigid and template parameters are rejected. Indexed vectors use the existing hand-written rule and the successor comparison in [Param_nat.v](../Infra/Transfer/generic/Param_nat.v).
 
-## Regression coverage and remaining migration
+## Regression coverage
 
 - [Class and function checks](../Tests/Trocq/check-native-rules.py) enumerate all 1,296 ordered pairs, check relation preservation for 400 accepted weakenings, reject the other 896 and exercise 36 converses and 72 function rules.
-- [The parity clients](../Tests/Trocq/native_clients.py) reuse the existing mathematical tests. The [native audit](../Tests/Trocq/native_audit.py) reloads the compiled libraries and checks references in types, constructor declarations, transparent terms and opaque proofs. Every referenced mathematical object must belong to the inspected libraries. No Elpi registration or foreign-equality exception applies. The old Corelib universe name is available only in the comparison run. The native client uses a rigid lower bound and checks that Corelib cannot be imported.
+- [The native clients](../Tests/Trocq/native_clients.py) reuse the existing mathematical tests. The [native audit](../Tests/Trocq/native_audit.py) reloads the compiled libraries and checks references in types, constructor declarations, transparent terms and opaque proofs. Every referenced mathematical object must belong to the inspected libraries. The native client uses a rigid lower bound and checks that Corelib cannot be imported.
+- The [companion test](../Tests/Trocq/check-companions.py) undoes a completed proof and recompiles a producer and consumer with each of two equivalences. The mathematics stage also checks [structure rollback](../Tests/Integration/check-predicate-state.py) and loads a changed predicate generator in a disposable Dune toplevel.
 - The upstream datatype declarations exercise direct recursion, closed fields, three parameters and empty types. The [test adapter](../Tests/Trocq/native_clients.py) retains the public judgments in `test_Relnm`, `test_mapn` and `test_map4`. The six one-way packages use only the indicated class. The forward section law `I_mRRmK` identifies the reconstructed witness with the original one. Neither direction assumes proof irrelevance.
 - The strong function tests check the two extensionality instances and the beta witness. The 36 sort tests check assumptions at each strength. The upstream unit tests exercise label order, variance, dependent operation witnesses and the coercion switch. Three upstream open-goal tests have unfinished inputs. Their isolated copies bind those inputs in a section and retain the original aborted goals.
 - The [graph translator](../Infra/plugin/hit_graph.ml) is independent of relational search. It generates the free equality groupoid presentation, dependent and ordinary eliminators and computation laws. The existing [HIT audit](../Tests/HIT/audit.py) checks declarations, malformed inputs, printing, private elimination and kernel assumptions.
@@ -132,22 +130,34 @@ as the main derivation. Symmetry uses the default names of the relation and lift
 
 ## Optional stock interoperability
 
-The [stock client](../Tests/Trocq/check-native-interop.py) explicitly loads Corelib in a separate process after a native build retained with `--keep`. Run `python3 -B Tests/Trocq/check-native-interop.py --native "$NATIVE"`. This client checks 360 registrations, 391 compiled universe contexts, the two universe instances in each of eight pairs and a strong transfer through a recursive tree. The stock comparison suite separately exercises the old Elpi template diagnostic. The independence checks never call this client.
+The [stock client](../Tests/Trocq/check-native-interop.py) explicitly loads Corelib in a separate process after a native build retained with `--keep`. Run `python3 -B Tests/Trocq/check-native-interop.py --native "$NATIVE"`. This client checks 360 registrations, 391 compiled universe contexts, the two universe instances in each of eight pairs and a strong transfer through a recursive tree. The independence checks never call this client.
 
-## Comparing installations
+## Native rule signatures
 
-The [interface comparison](../Tests/Trocq/compare-interfaces.py) runs a common client
-in two processes. It reads the closed universe contexts of 36 converse, 72 function
-and 36 universe rules. Each backend must check each set of 144 signatures, with
-the stated universes and constraints. It also compares the printed interfaces,
-assumptions and transparency of a dependent transfer, two uses of univalence and
-two graph computation laws. The ordinary path action uses transport. With a
-specified equivalence the reverse action computes to its inverse by reflexivity.
+`make check-native` compiles [144 closed signatures](../Tests/Trocq/native_signatures.py) for 36 converses, 72 function rules and 36 universe rules. The clients supply the expected universe instance positionally and check transparency, argument conventions and absence of axioms. The specification is independent of the generator. It rejects both a missing level and an extra level, including the former fourth argument of the dependent rules with a 2a direction.
 
-There is a source compatibility limit. Compared with the earlier Elpi build,
-86 of the 144 rules have a different number of universe parameters. The comparison
-tests uses by type, leaving the rule's own instance to inference. It lists every
-changed arity for callers that specify that instance positionally.
+The [complete matrix](trocq-universes.tsv) records both ordered instances
+and all constraints. Before retiring the comparison tooling, we checked inferred uses and explicitly
+instantiated terms in both directions. We also checked rejection of stale
+positional calls where lengths differ.
+
+| Family | Same arity | Changed arity | Native order |
+| --- | ---: | ---: | --- |
+| Converse | 36 | 0 | `u` |
+| Arrow | 4 | 32 | `i j k`, with `i <= k` and `j <= k` |
+| Dependent product | 9 | 27 | `i j k`, with the same bounds |
+| Universe | 9 | 27 | `i j`, with `i < j` |
+
+In all 86 changed rules only a suffix of auxiliary upper bounds disappeared.
+For instance `@Param00_arrow@{i j k l m}` becomes
+`@Param00_arrow@{i j k}`. In the reverse direction one may use `k` for both
+`l` and `m`. For a universe rule repeat `j`. The source and target levels
+remain independent where the type permits. The early native version retained
+a fourth bound in eleven dependent product rules containing strength `2a`.
+The `weak_ind_comap` application now uses the existing result level `k`.
+An inferred application requires no source change.
+
+The mathematics stage exercises a dependent transfer, two actions of univalence and both computation laws for an edge. The ordinary path action uses transport. With a specified equivalence the reverse action computes to its inverse by reflexivity.
 
 An independent check places the input carrier, its relation, the two list carriers
 and the resulting relation at five strictly increasing levels. All 36 list rules
@@ -157,22 +167,22 @@ would reject this client even at strength `00`. The original relation stays
 invariant. [A recursive tree](../Tests/Trocq/NativeDerivation.v.in) checks both
 the raised result and computation at a leaf.
 
-To retain a source-only build for inspection, choose a new private build directory. In the native shell run the first command below. Run the next two with an independently compiled historical installation, its plugin paths and its own bridge on the ordinary load path. Set `NATIVE` to the same absolute path in both shells.
+## Inspecting a native build
+
+Choose a new directory for `NATIVE`. The following command retains sources, products and the universe inspection reports there.
 
 ```sh
 python3 -B Tests/Trocq/check-bootstrap.py --mathematics --keep "$NATIVE"
-python3 -B Tests/Trocq/compare-interfaces.py --native "$NATIVE"
-python3 -B Tests/Trocq/measure-native.py --native "$NATIVE" --rounds 4 --dune
 ```
 
-The [measurement driver](../Tests/Trocq/measure-native.py) uses identical source texts, filenames and logical module names in fresh processes. It discards one warm-up pair per workload and alternates order. Each JSON line gives the samples and medians for elapsed time, CPU time, peak resident memory and output size. Startup, import, eight dependent transfers, graph import and four graph declarations are separate workloads. The timings include imports. With `--dune`, each trial also starts a fresh two-file client of the compiled libraries, repeats an unchanged build, adds a second transfer to the client and replays it through `dune rocq top`. Dune caching is disabled. The reported child maximum for Dune is separate from total machine memory. These are client build and toplevel timings. For interactive measurements run the [same batch script](../Tests/Emacs/measure-transfer.el) on two prebuilt private copies. Set `PGDIR` to the Proof General source directory and `SCRIPT` to the absolute path of the measurement file. Use each copy’s own environment and launch the script from its root.
+For interactive timings, use the [batch script](../Tests/Emacs/measure-transfer.el) in a prebuilt disposable checkout. Set `PGDIR` to the Proof General source directory and `SCRIPT` to the absolute path of the measurement file.
 
 ```sh
 HOTTM_PG_TEST_ROOT="$PWD" emacs -Q --batch -L "$PGDIR" -L Infra/emacs \
   -l "$SCRIPT" -f hottm-measure-transfer
 ```
 
-Each sample runs from submission to the accepted boundary in Proof General. The initial import includes guard preparation and prover startup. Later submissions use the same live process. Discard the warm-up pair and alternate order as for compiler measurements. These tests run without the user's graphical editor session.
+Each sample runs from submission to the accepted boundary in Proof General. The initial import includes guard preparation and prover startup. Later submissions use the same live process. For repeated measurements, discard the warm-up run. These tests run without the user's graphical editor session.
 
 ### Measurements at the native transition
 
@@ -217,5 +227,4 @@ of the cold-build difference.
 A successful kernel check covers the supported mathematical clients and does
 not establish equivalence of every older generated universe context or every
 derivation invocation. Mixed rigid template parameters and general indexed
-derivation still require explicit evidence. The historical implementation remains
-available for comparison. A batch editor replay checks a fresh session. Activation in an existing session and independent provisioning require their own checks. The [higher inductive guide](higher-inductives.md) describes the supported signatures and their verification.
+derivation still require explicit evidence. A batch editor replay checks a fresh session. Activation in an existing session and independent provisioning require their own checks. The [higher inductive guide](higher-inductives.md) describes the supported signatures and their verification.

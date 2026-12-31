@@ -15,20 +15,21 @@ Proof.
     exact (@Sig.pair _ _ x (closure_above T A x a.1,closure_above T B x a.2)).
   - intros A B w. refine '(PropTrunc_rec prop_trunc_is_prop _ w). intros [x a]. apply ptr.
     exact (@Sig.pair _ _ x (a.2,a.1)).
-  - intros A B C. refine '(_, _).
+  - intros A B C. pose (union_law := closure_join T B C). refine '(_, _).
     + intro w. refine '(PropTrunc_rec prop_trunc_is_prop _ w). intros [x [a t]].
-      refine '(PropTrunc_rec prop_trunc_is_prop _ (mem_eq (closure_join T B C) x t)). intros [b|c].
+      refine '(PropTrunc_rec prop_trunc_is_prop _ (mem_eq union_law x t)). intros [b|c].
       * apply ptr. apply Sum.inl. apply ptr. exact (@Sig.pair _ _ x (a,b)).
       * apply ptr. apply Sum.inr. apply ptr. exact (@Sig.pair _ _ x (a,c)).
     + intro w. refine '(PropTrunc_rec prop_trunc_is_prop _ w). intros [p|q].
       * refine '(PropTrunc_rec prop_trunc_is_prop _ p). intros [x [a b]]. apply ptr.
-        exact (@Sig.pair _ _ x (a,mem_eq (closure_join T B C)⁻¹%_eq x (ptr (Sum.inl b)))).
+        exact (@Sig.pair _ _ x (a,mem_eq union_law⁻¹%_eq x (ptr (Sum.inl b)))).
       * refine '(PropTrunc_rec prop_trunc_is_prop _ q). intros [x [a c]]. apply ptr.
-        exact (@Sig.pair _ _ x (a,mem_eq (closure_join T B C)⁻¹%_eq x (ptr (Sum.inr c)))).
+        exact (@Sig.pair _ _ x (a,mem_eq union_law⁻¹%_eq x (ptr (Sum.inr c)))).
   - intros A B n.
+    pose (compact_part := λ U : Subset X ↦ compact_closure_in k (A := U) (λ _ _ ↦ One.pt)).
     pose (p := disjoint_compact_separation h
-      (compact_closure_in k (A := A) (λ _ _ ↦ One.pt))
-      (compact_closure_in k (A := B) (λ _ _ ↦ One.pt))).
+      (compact_part A)
+      (compact_part B)).
     assert (t : disjoint (closure T A) (closure T B)).
     { intros x w. apply n. apply ptr. exact (@Sig.pair _ _ x w). }
     refine '(PropTrunc_rec prop_trunc_is_prop _ (p t)). intros [U [V [[u a] [[v b] d]]]].
@@ -41,7 +42,8 @@ Defined.
 
 Definition elementary_compatible {X} (s : is_set X) (T : Topology X) (k : compact_space T)
   (h : hausdorff T) (U : Subset X) :
-  is_open T U ↔ is_open (proximity_topology (elementary_proximity s T k h) s) U.
+  let S := proximity_topology (elementary_proximity s T k h) s in
+  is_open T U ↔ is_open S U.
 Proof.
   refine '(_, _).
   - intros u x a w. refine '(PropTrunc_rec (HProp.witness empty_prop) _ w). intros [y [b c]].
@@ -56,14 +58,15 @@ Definition compact_proximity_unique {X} (s : is_set X) (D : Proximity X)
   (k : compact_space (proximity_topology D s)) (A B : Subset X) :
   near D A B ↔ elementary_near (proximity_topology D s) A B.
 Proof.
-  pose (T := proximity_topology D s). refine '(_, _).
+  pose (T := proximity_topology D s).
+  pose (closure_law := proximity_closure D s). refine '(_, _).
   - intro a. apply (dne (elementary_near T A B)). intro n.
     pose (F := closure T A).
     pose (J := ∑ G, is_open T G × (near D G B → 0)). pose (U := λ j : J ↦ j.1).
     assert (v : covers F U).
     { intros x b. assert (p : strong_inclusion D (singleton s x) (complement B)).
       { intro r. apply n. apply ptr. refine '(@Sig.pair _ _ x _).
-        exact (b,(proximity_closure D s B x).2
+        exact (b,(closure_law B x).2
           (near_up_right D (mem_eq (complement_involution B)) r)). }
       refine '(PropTrunc_rec prop_trunc_is_prop _ (strong_interpolate D p)). intros [V [e t]].
       refine '(PropTrunc_rec prop_trunc_is_prop _ ((proximity_neighborhood D s x V).2 e)). intros [G [g [w l]]].
@@ -87,8 +90,8 @@ Proof.
     { apply (dne (U x)). intro r. apply p.
       exact (near_up_right D (B := singleton s x) (C := complement U)
         (λ y e ↦ transport (λ z ↦ HProp.carrier (complement U z)) e⁻¹%_eq r)
-        (Proximity.symmetric D ((proximity_closure D s A x).1 a))). }
+        (Proximity.symmetric D ((closure_law A x).1 a))). }
     apply q. exact (near_up_right D (B := singleton s x) (C := complement V)
       (λ y e t ↦ d x (l,transport (λ z ↦ HProp.carrier (V z)) e t))
-      (Proximity.symmetric D ((proximity_closure D s B x).1 b))).
+      (Proximity.symmetric D ((closure_law B x).1 b))).
 Defined.

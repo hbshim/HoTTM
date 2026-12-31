@@ -103,8 +103,8 @@ End GraphClient.
 
 Module SectionClient.
   Module F := Fibre.
-  Fail Check Fibre.pred@{Set Set}.
-  Fail Check Fibre.Fibre@{Set Set}.
+  Fail Check Fibre.pred@{0 0}.
+  Fail Check Fibre.Fibre@{0 0}.
   Example generalized@{i j | i < j} {A : Type@{i}} (B : A → Type@{j})
       (I : Type@{i}) (a : A) (f : I → B a) (k : I) :
     F.value (F.literal {| base := a; value := f |} : Fibre B I) (k := k) = f k := refl _.
@@ -163,7 +163,7 @@ Example eta_by_elimination {A} (r : PointedRelation A) : rebuild r = r.
 Proof. elim r using PointedRelation.PointedRelation_rect. intros x op h. exact (refl _). Defined.
 
 Module SameLabel.
-  Inductive Token := token.
+  Inductive Token : Type := token : Token.
   Module Token.
     Definition inhabitant : Token := token.
   End Token.
@@ -172,7 +172,7 @@ End SameLabel.
 
 Section SectionBoundary.
   Context (A : Type).
-  Fail Prod Inductive InsideSection := field : A.
+  Fail Structure InsideSection := field : A.
   Fail Check InsideSection.field.
   Example use_in_section (s : PointedRelation A) : A := PointedRelation.point s.
 End SectionBoundary.
@@ -202,7 +202,7 @@ End CompareCompletions.
 Module MixedAlias := MixedFields.
 
 Section LiteralClient.
-  Universes i j k. Constraint Set < i, Set < j, Set < k.
+  Universes i j k. Constraint 0 < i, 0 < j, 0 < k.
   Context {A : Type@{i}} {B : Type@{j}} (R : A → B → Type@{k}) (x : A) (y : B) (h : R x y).
   Let r : MixedFields R := MixedFields.literal {| evidence := h; second := y; first := x |}.
   Example literal_is_native : r = {| MixedFields.first := x; MixedFields.second := y;

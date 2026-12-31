@@ -49,19 +49,8 @@ Module RationalOrder.
     nonzero _ p (ap neg e)%_eq.
 
   (** Eliminate into a proposition, retaining the actual branch on representatives. *)
-  Definition sign_prop (x : ℚ) : is_prop (Order.sign cone x).
-  Proof.
-    intros [e|[p|q]] [f|[r|s]].
-    - exact (ap Sum.inl (carrier_set x zero e f)).
-    - exact (disprove (nonzero x r e)).
-    - exact (disprove (negative_nonzero x s e)).
-    - exact (disprove (nonzero x p f)).
-    - exact (ap Sum.inr (ap Sum.inl (HProp.witness (positive x) p r))).
-    - exact (disprove (incompatible x p s)).
-    - exact (disprove (negative_nonzero x q f)).
-    - exact (disprove (incompatible x r q)).
-    - exact (ap Sum.inr (ap Sum.inr (HProp.witness (positive (neg x)) q s))).
-  Defined.
+  Definition sign_prop (x : ℚ) : is_prop (Order.sign cone x) :=
+    Order.sign_is_prop cone x.
   Definition sign : ∏ x : ℚ, Order.sign cone x.
   Proof.
     refine '(quotient_ind_prop (λ x ↦ HProp.literal {| carrier := _; witness := sign_prop x |}) _).
@@ -84,11 +73,12 @@ Module RationalOrder.
   Defined.
   Definition decide_eq (x y : ℚ) : decidable (x = y).
   Proof.
+    pose (irreflexive := Order.irreflexive cone).
     destruct (compare x y) as [e|[p|q]].
     - exact (Sum.inl e).
-    - apply Sum.inr. intro e. exact (Order.irreflexive cone x
+    - apply Sum.inr. intro e. exact (irreflexive x
         (transport (λ t ↦ HProp.carrier (lt x t)) e⁻¹%_eq p)).
-    - apply Sum.inr. intro e. exact (Order.irreflexive cone y
+    - apply Sum.inr. intro e. exact (irreflexive y
         (transport (λ t ↦ HProp.carrier (lt y t)) e q)).
   Defined.
 End RationalOrder.

@@ -1,26 +1,26 @@
 (** * Rings with two operations on one set *)
 From HoTTM.Mathematics.Algebra Require Export Fields.
 
-Prod Inductive Semigroup :=
+Structure Semigroup :=
   carrier :> Type;
   carrier_set : is_set carrier;
   multiply : carrier → carrier → carrier;
   associative : ∏ a b c, multiply (multiply a b) c = multiply a (multiply b c).
 
-Prod Inductive Monoid :=
+Structure Monoid :=
   semigroup (carrier; carrier_set; multiply; associative) :> Semigroup;
   identity : carrier;
   identity_left : ∏ a, multiply identity a = a;
   identity_right : ∏ a, multiply a identity = a.
 
-Prod Inductive AbelianGroup :=
+Structure AbelianGroup :=
   group (carrier; carrier_set; identity; multiply; inverse; associative;
          identity_left; identity_right; inverse_left; inverse_right) :> Group;
   commutative : ∏ x y, multiply x y = multiply y x.
 
 (** Only the carrier and its sethood proof are shared. *)
 (** @math [3.2.10] An additive abelian group and a multiplicative monoid on one carrier, linked by both distributive laws. *)
-Prod Inductive Ring :=
+Structure Ring :=
   additive (carrier; carrier_set; zero ::= identity; add ::= multiply; neg ::= inverse;
             add_assoc ::= associative; zero_add ::= identity_left; add_zero ::= identity_right;
             neg_add ::= inverse_left; add_neg ::= inverse_right;

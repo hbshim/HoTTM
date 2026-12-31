@@ -1,7 +1,7 @@
 ; Each stage loads its own native library.
 (include_subdirs no)
 
-(rocq.pp (modules predicate_command prod_inductive_namespace trocq_ua_command trocq_native_command hit_command))
+(rocq.pp (modules reviewed_universes predicate_command prod_inductive_namespace trocq_ua_command trocq_native_command hit_command))
 
 (library
  (name hottm_predicates)
@@ -41,6 +41,13 @@
 (library
  (name hottm_language)
  (public_name HoTTM.language)
- (modules hottm_language)
+ (modules hottm_language universe_default universe_minimization term_definition reviewed_universes)
  (libraries rocq-runtime.vernac)
  (flags :standard -rectypes))
+
+; A build input, tracked by Dune. An invalid switch must fail the build.
+(rule
+ (target universe_default.ml)
+ (action
+  (with-stdout-to %{target}
+   (run bash -c "case $1 in on) echo 'let enabled = true';; off) echo 'let enabled = false';; *) exit 2;; esac" -- %{env:HOTTM_UNIVERSES=on}))))

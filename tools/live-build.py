@@ -120,6 +120,7 @@ def toolchain(generation=None):
                "OCAMLFIND_CONF", "NIX_CFLAGS_COMPILE", "NIX_LDFLAGS",
                "ROCQLIB", "ROCQRUNTIMELIB", "OCAMLLIB", "CAML_LD_LIBRARY_PATH",
                "HOTTM_PATH_SEPARATOR")}
+    config["HOTTM_UNIVERSES"] = os.environ.get("HOTTM_UNIVERSES", "on")
     config["HOTTM_PATH_SEPARATOR"] = os.environ.get("HOTTM_PATH_SEPARATOR", os.pathsep)
     return fingerprint([generation, executables, config])
 
@@ -308,8 +309,23 @@ def prepare_backend(command, identity, previous, db):
     _, key = ltac2_inputs(identity)
     record = verified(PREFIX, key)
     if record is None:
-        env = bootstrap_environment(identity)
-        make(command, "_bootstrap", "TROCQ_PREFIX=" + env["TROCQ_PREFIX"])
+        early = Path(bootstrap_environment(identity)["TROCQ_PREFIX"])
+        # On first installation keep Dune's -R arguments identical across
+        # both bootstrap checks. Only verified Ltac2 and an empty Trocq are
+        # visible through this temporary link under the build lock.
+        try:
+            PREFIX.symlink_to(early, target_is_directory=True)
+        except FileExistsError:
+            # Never follow or replace a pre-existing, unverified installation
+            # until the staged backend has passed its load check.
+            make(command, "_bootstrap", "TROCQ_PREFIX=" + str(early))
+        else:
+            try:
+                make(command, "_bootstrap")
+            finally:
+                if PREFIX.readlink() != early:
+                    raise RuntimeError("Unexpected bootstrap link target")
+                PREFIX.unlink()
     else:
         make(command, "_bootstrap")
     sources = [TOOLS / "native-transfer.py", Path("Infra/plugin/trocq_class.ml"),

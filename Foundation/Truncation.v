@@ -50,8 +50,11 @@ Definition truncated_square (n : trunc_index) {A : Type}
   {p : a = a0} {p' : a = a1} {p0 : a0 = a2} {p1 : a1 = a2} : truncated n (EqualitySquare p p' p0 p1) :=
   truncated_equiv n EqualitySquare.of_boundary (h a a2 (p · p0)%_eq (p' · p1)%_eq).
 
-Definition merely (A : Type) : HProp :=
-  HProp.literal {| carrier := PropTrunc A; witness := @prop_trunc_is_prop A |}.
+(* The truncation may be built above its input and below the universe
+   of the bundled proposition. Share its internal witnesses at j. *)
+Definition merely@{a j r h | a <= j, j <= r, r < h} (A : Type@{a}) : HProp@{r} :=
+  HProp.literal {| carrier := PropTrunc@{a r j r j j} A;
+                   witness := @prop_trunc_is_prop@{a r j j j h} A |}.
 
 Definition hprop_ext (P Q : HProp) (e : P ↔ Q) : P = Q.
 Proof.

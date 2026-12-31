@@ -10,7 +10,7 @@ Module SquareRootTwo.
   Local Open Scope subset_scope.
   Monomorphic Definition two : Q := SqrtTwo.two.
   Local Notation M := (CommutativeRing.mul RationalScale.ring).
-  Prod Inductive Enclosures :=
+  Structure Enclosures :=
     left : ℕ → Q;
     right : ℕ → Q;
     modulus : E → ℕ;

@@ -15,7 +15,7 @@ Module Cauchy.
   Local Open Scope enclosure_scope.
   Definition narrow (l u : Q) (e : E) := u < shift l e.
   (** @math [6.2.10] Rational bounds at every precision. *)
-  Prod Inductive Approximation :=
+  Structure Approximation :=
     lower : E → Q;
     upper : E → Q;
     coherent : ∏ i j, lower i ≤ upper j;
@@ -24,7 +24,7 @@ Module Cauchy.
   Monomorphic Definition bounds (a : Approximation) : Subset Q :=
     λ q ↦ exists_merely (λ e ↦ q < Approximation.lower a e).
   Monomorphic Definition realized (L : Subset Q) := exists_merely (λ a ↦ bounds a = L).
-  Prod Inductive Real :=
+  Structure Real :=
     lower : Subset Q;
     witness : realized lower.
 

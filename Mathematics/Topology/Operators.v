@@ -78,7 +78,7 @@ Definition closed_family_recovered {X} (C : Subset X → HProp) e unions interse
   (transport (λ W ↦ HProp.carrier (C W)) (complement_involution V),
    transport (λ W ↦ HProp.carrier (C W)) (complement_involution V)⁻¹%_eq).
 
-Prod Inductive InteriorOperator (X : Type) :=
+Structure InteriorOperator (X : Type) :=
   int_op : Subset X → Subset X;
   int_below : ∏ A, int_op A ⊆ A;
   int_idem : ∏ A, int_op (int_op A) = int_op A;
@@ -130,7 +130,7 @@ Definition interior_topology_recovered {X} {T : Topology X} (I : InteriorOn T) (
    λ o ↦ small_interior_greatest I o (subset_refl U)).
 
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive ClosureOperator (X : Type) :=
+Structure ClosureOperator (X : Type) :=
   cl_op : Subset X → Subset X;
   cl_above : ∏ A, A ⊆ cl_op A;
   cl_idem : ∏ A, cl_op (cl_op A) = cl_op A;

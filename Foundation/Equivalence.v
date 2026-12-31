@@ -4,7 +4,7 @@ Notation is_equiv := HalfAdjointEquivalence.
 (* Notation "f ':' A '≃' B" := (@is_equiv A B f) (at level 70, no associativity). *)
 
 Module Equiv.
-  Prod Inductive Equiv (A B : Type) :=
+  Structure Equiv (A B : Type) :=
     map :> A → B;
     inverse : B → A;
     unit : (id A) ∼ (inverse ∘ map);
@@ -930,6 +930,23 @@ Defined.
 
 Module IsoCommaCone.
   Export HoTTM.Foundation.Groupoid.IsoCommaCone.
+
+  (** Separate the object map first. The arrows then have fixed endpoints.
+      Keeping these two steps general avoids reducing a whole diagram at
+      every application of function extensionality. *)
+  Local Definition separate_objects {T A B : Type} (R : Relation A B)
+    (P : (T → ∑ a : A, ∑ b : B, R a b) → Type)
+    (d : ∏ (h : T → A) (e : T → B) (θ : ∏ t, R (h t) (e t)),
+       P (λ t ↦ (h t,(e t,θ t)))) : ∏ f, P f.
+  Proof.
+    apply (equiv_rect (equiv_inverse (@maps_to_total_relation T A B R)) P).
+    intros [h [e θ]]. exact (d h e θ).
+  Defined.
+
+  Local Definition separate_arrow {A B : Type} {R : Relation A B}
+    (v : ∑ a : A, ∑ b : B, R a b) : v = (v.1,(v.2.1,v.2.2)).
+  Proof. destruct v as [a [b t]]. exact (refl _). Defined.
+
   Section Cones.
     Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G) (K : QuiverH).
     Local Notation obj := QuiverMorphism.map0.
@@ -942,16 +959,13 @@ Module IsoCommaCone.
            unit := _;
            counit := _ |}).
       - intros [o k]. revert k. revert o.
-        refine '(equiv_rect (equiv_inverse (@maps_to_total_relation K H E
-          (λ h e ↦ QuiverH.Hom G (obj U h) (obj F e)))) _ _).
-        intros [h [e θ]] k.
+        refine '(@separate_objects K H E (λ h e ↦ QuiverH.Hom G (obj U h) (obj F e)) _ _).
+        intros h e θ k.
         refine '(ap (λ m ↦ @QuiverMorphism.literal K (IsoComma.quiver F U)
           {| map0 := (λ a ↦ (h a,(e a,θ a)));
              map1 := m |}) _).
-        apply (funext_equiv _ _). intro a. apply (funext_equiv _ _). intro b.
-        apply (funext_equiv _ _). intro z.
-        change (k a b z = ((k a b z).1,((k a b z).2.1,(k a b z).2.2))).
-        generalize (k a b z). intros [v [q η]]. exact (refl _).
+        exact (funext_equiv _ _ (λ a ↦ funext_equiv _ _ (λ b ↦
+          funext_equiv _ _ (λ z ↦ separate_arrow (k a b z))))).
       - intros [[h hm] [[e em] [θ n]]]. exact (refl _).
     Defined.
   End Cones.

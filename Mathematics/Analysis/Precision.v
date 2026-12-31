@@ -34,7 +34,7 @@ End Precision.
 (** Keep points, tolerances and their comparison laws at one instance.
     This avoids independent copies of the rational quotient's universes in
     the generated predicates of every cut and regular approximation. *)
-Prod Inductive Scale :=
+Structure Scale :=
   ring : CommutativeRing;
   cone : PositiveCone ring;
   linear : LinearOrderStructure cone;
@@ -51,7 +51,7 @@ Prod Inductive Scale :=
   advance : ∏ x e, Order.lt cone x (shift x e);
   reflect : ∏ e x y, Order.lt cone (shift x e) (shift y e) → Order.lt cone x y.
 
-Prod Inductive IntervalAlgorithms (R : CommutativeRing) (P : PositiveCone R) :=
+Structure IntervalAlgorithms (R : CommutativeRing) (P : PositiveCone R) :=
   decide_lt : ∏ x y, Sum (Order.lt P x y) (Order.lt P x y → Zero);
   below : R → R;
   above : R → R;

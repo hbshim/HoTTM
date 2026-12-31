@@ -8,11 +8,11 @@ Module Integer.
   (** The two signs carry the predecessor of the magnitude. A polynomial
       can therefore ask for a nonzero leading coefficient without storing
       a proof alongside every coefficient. *)
-  Inductive Nonzero :=
+  Inductive Nonzero : Type :=
   | positive : ℕ → Nonzero
   | negative : ℕ → Nonzero.
 
-  Inductive Integer :=
+  Inductive Integer : Type :=
   | zero : Integer
   | signed : Nonzero → Integer.
 

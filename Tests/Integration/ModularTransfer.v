@@ -3,10 +3,10 @@ From HoTTM.Mathematics Require Import NumberTheory.FermatLittleTheorem BinaryWor
 Local Open Scope nat_scope.
 
 Section FiniteUniverses.
-  Universes i j k. Constraint Set < i, Set < j, i < k, j < k.
+  Universes i j k. Constraint 0 < i, 0 < j, i < k, j < k.
   Example raise_residue_witness (m : Nat@{i}) (nz : unequal m 0) :
     is_finite@{j} (Residue m) := finite_residues m nz.
-  Example concrete_ring_above (m : Nat@{i}) : CommutativeRing@{Set} := residue_ring m.
+  Example concrete_ring_above (m : Nat@{i}) : CommutativeRing@{0} := residue_ring m.
   Example independently_finite (A : Type@{i}) (B : Type@{j}) (e : Equiv@{i j k} A B)
     (a : is_finite@{i} A) : is_finite@{j} B := finite_under_equiv e a.
 End FiniteUniverses.
@@ -56,12 +56,25 @@ End Reduction.
 Example reduce_nine_cubes (x : Residue 9) :=
   hom_ring_power (@residue_reduction_hom 3 9 (3,refl _)) x 3.
 
+Section OpenReduction.
+  Context (m n : ℕ) (d : natural_divides m n) (x y : Integer).
+  Example map_representative :
+    RingHom.map (residue_reduction_hom d) (residue n x) = residue m x := refl _.
+  Example sum_representative :
+    RingHom.preserves_add (residue_reduction_hom d) (residue n x) (residue n y) = refl _ := refl _.
+  Example neg_representative :
+    RingHom.preserves_neg (residue_reduction_hom d) (residue n x) = refl _ := refl _.
+  Example mul_representative :
+    RingHom.preserves_mul (residue_reduction_hom d) (residue n x) (residue n y) = refl _ := refl _.
+End OpenReduction.
+
 Definition square_seven : Fin 7 → Fin 7.
 Proof.
   pose (s := residue_square 7). rewrite (residue_eq_fin 7 succ_ne_zero) in s. exact s.
 Defined.
 Example square_seven_computes i :
-  square_seven i = residue_fin_equiv 7 succ_ne_zero (residue_square 7 (Equiv.inverse (residue_fin_equiv 7 succ_ne_zero) i)) := refl _.
+  let e := residue_fin_equiv 7 succ_ne_zero in
+  square_seven i = e (residue_square 7 (Equiv.inverse e i)) := refl _.
 
 Example square_cube_integer (a b c : Integer) (s : a = integer_mul b b)
   (k : a = integer_mul (integer_mul c c) c) :

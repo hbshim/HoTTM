@@ -70,19 +70,43 @@ def capture():
     return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
+def mandatory_language(previous):
+    """Apply precisely the reviewed changes to pre-language printer output."""
+    records = json.loads(previous)
+
+    def replace(key, before, after):
+        if before not in records[key]:
+            raise ValueError(f"Expected {before!r} in the earlier {key}")
+        records[key] = records[key].replace(before, after)
+
+    for name in ("decimal", "hexadecimal", "hexadecimal_int", "int", "num_int", "num_uint", "number"):
+        replace(f"HoTTM.Infra.RocqNumberBridge.{name}", f"\nVariant {name}@", f"\nInductive {name}@")
+    replace("HoTTM.Mathematics.Arithmetic.FormalDifferences.SignedMagnitude", " Set", " Type@{0}")
+    for name in ("attach_edge", "attaching_relation"):
+        replace(f"HoTTM.Mathematics.Topology.Attaching.{name}", "Logic.HProp.", "Equality.HProp.")
+    return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--record", type=Path)
     mode.add_argument("--compare", type=Path)
+    mode.add_argument("--compare-before-language", type=Path,
+                      help="check the exact ten declaration changes from the mandatory language migration")
     args = parser.parse_args()
     result = capture()
     if args.record:
         with args.record.open("x") as output:
             output.write(result)
     else:
-        original = args.compare.read_text()
+        if args.compare_before_language:
+            original = mandatory_language(args.compare_before_language.read_text())
+        else:
+            original = args.compare.read_text()
         if original != result:
             raise SystemExit("".join(difflib.unified_diff(
                 original.splitlines(True), result.splitlines(True), "prior", "current")))
-        print("All printed declarations, levels, constraints and argument modes agree.")
+        if args.compare_before_language:
+            print("Verified seven numeral declarations, one least-level spelling and two HProp references.")
+        print("All other declarations, levels, constraints and argument modes agree.")

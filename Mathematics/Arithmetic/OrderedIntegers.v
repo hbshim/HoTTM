@@ -58,6 +58,10 @@ Module IntegerOrder.
     - apply Sum.inr. apply Sum.inr.
       exact (transport (λ t ↦ HProp.carrier (positive t)) (@Order.opposite SignedRing.ring x y) p).
   Defined.
-  Definition nonzero (x : ℤ) (p : positive x) : x = 0 → Zero :=
-    λ e ↦ transport (λ t ↦ HProp.carrier (positive t)) e p.
+  (* Induct on the equality with zero. The motive can live above
+     the equality, independently of the sizes of the sign cases. *)
+  Definition nonzero (x : ℤ) (p : positive x) : x = 0 → Zero.
+  Proof.
+    intro e. revert p. elim e using eq_cod_rect. exact (id Zero).
+  Defined.
 End IntegerOrder.

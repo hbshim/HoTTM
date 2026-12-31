@@ -16,7 +16,7 @@ TAG = re.compile(rb'^\**\s*@math(?=\s|$)')
 ORDER = re.compile(r'^\[(\d+\.\d+)\.(\d+)\](?:\s+|$)')
 TARGET = re.compile(r'^=([\w.\']+)(?:\s+|$)')
 HEAD = re.compile(r"^\s*(?:#\[[^\]]*\]\s*)*(?:(?:Local|Global|Polymorphic|Monomorphic)\s+)*"
-                  r"Prod\s+Inductive\s+([\w']+)")
+                  r"(?:Structure|Prod\s+Inductive)\s+([\w']+)")
 
 
 def markers(source):

@@ -1,15 +1,5 @@
 From HoTTM.Foundation Require Export EqualityCube.
 
-(*********)
-(* HProp *)
-(*********)
-
-Prod Inductive HProp :=
-  carrier :> Type;
-  witness : ∏ (x y : carrier), x = y.
-Notation is_prop := HProp.pred.
-Export HProp (HProp_rect, HProp_rec, HProp_ind, HProp_sind).
-
 Theorem prop_valued_pi_is_prop
   {X : Type} {P : X → Type} (h : ∏ x, is_prop (P x)) : is_prop (∏ x, P x).
 Proof.

@@ -7,7 +7,7 @@ Local Notation map1 := QuiverMorphism.map1.
 Declare Scope groupoid_scope.
 Delimit Scope groupoid_scope with grpd.
 
-Prod Inductive Groupoid :=
+Structure Groupoid :=
        category :> Category
          where "g '∘' f" := (compose g f) : groupoid_scope;
         inverse : ∏ {x y: Obj}, (Hom x y) → (Hom y x)
@@ -183,7 +183,7 @@ Module Lift.
        Fiber.eq := functor_preserves_inverses F _ · ap (Groupoid.inverse G) (Fiber.eq a) |}.
 End Lift.
 
-Prod Inductive InverseCoherence {E G : Groupoid} (F : Functor E G) :=
+Structure InverseCoherence {E G : Groupoid} (F : Functor E G) :=
   left : ∏ (a b : E) (q : QuiverH.Hom E a b),
     ap (QuiverMorphism.map1 F) (Groupoid.left_inverse E q) · Functor.preserves_identity F a =
     Fiber.eq (Lift.compose F (@Lift.inverse E G F a b _ (canonical_lift F q)) (canonical_lift F q)) ·
@@ -248,19 +248,19 @@ End Diagram.
 
   (** These are precisely the higher comparisons left after the component
       unitors, associators and inverses have been fixed in H and E. *)
-  Prod Inductive UnitAndAssociativityLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) :=
+  Structure UnitAndAssociativityLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) :=
     left_unit : ∏ (x y : object F U) (f : hom F U x y),
-      compatible F U (compose F U (identity F U y) f) f (Category.left_unit H _) (Category.left_unit E _);
+      compatible F U (compose F U (identity F U y) f) f (Category.left_unit H f.1) (Category.left_unit E f.2.1);
     right_unit : ∏ (x y : object F U) (f : hom F U x y),
-      compatible F U (compose F U f (identity F U x)) f (Category.right_unit H _) (Category.right_unit E _);
+      compatible F U (compose F U f (identity F U x)) f (Category.right_unit H f.1) (Category.right_unit E f.2.1);
     assoc : ∏ (a b c d : object F U) (h : hom F U c d) (g : hom F U b c) (f : hom F U a b),
-      compatible F U (compose F U (compose F U h g) f) (compose F U h (compose F U g f)) (Category.assoc H _ _ _) (Category.assoc E _ _ _).
+      compatible F U (compose F U (compose F U h g) f) (compose F U h (compose F U g f)) (Category.assoc H h.1 g.1 f.1) (Category.assoc E h.2.1 g.2.1 f.2.1).
 
-  Prod Inductive InverseLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) :=
+  Structure InverseLaws {E H G : Groupoid} (F : Functor E G) (U : Functor H G) :=
     left_inverse : ∏ (x y : object F U) (f : hom F U x y),
-      compatible F U (compose F U (inverse F U f) f) (identity F U x) (Groupoid.left_inverse H _) (Groupoid.left_inverse E _);
+      compatible F U (compose F U (inverse F U f) f) (identity F U x) (Groupoid.left_inverse H f.1) (Groupoid.left_inverse E f.2.1);
     right_inverse : ∏ (x y : object F U) (f : hom F U x y),
-      compatible F U (compose F U f (inverse F U f)) (identity F U y) (Groupoid.right_inverse H _) (Groupoid.right_inverse E _).
+      compatible F U (compose F U f (inverse F U f)) (identity F U y) (Groupoid.right_inverse H f.1) (Groupoid.right_inverse E f.2.1).
 
 Section Laws.
   Context {E H G : Groupoid} (F : Functor E G) (U : Functor H G).
@@ -290,14 +290,19 @@ Section Laws.
   (** Set-valued target homs supply every comparison. *)
   Section OrdinaryTarget.
     Context (locally_set : ∏ (a b : G) (f g : QuiverH.Hom G a b) (p q : f = g), p = q).
+    (* Keep the square comparison abstract while constructing the five
+       methods. Only its two endpoint paths need to be compared. *)
+    Local Definition compare_squares {x y : object F U} {m n : hom F U x y}
+      {v : m.1 = n.1} {q : m.2.1 = n.2.1} : compatible F U m n v q :=
+      locally_set _ _ _ _ _ _.
     Definition ordinary_cells : UnitAndAssociativityLaws F U :=
-      UnitAndAssociativityLaws.literal {| left_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
-         right_unit := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
-         assoc := λ _ _ _ _ _ _ _ ↦ locally_set _ _ _ _ _ _ |}.
+      UnitAndAssociativityLaws.literal {| left_unit := λ _ _ _ ↦ compare_squares;
+         right_unit := λ _ _ _ ↦ compare_squares;
+         assoc := λ _ _ _ _ _ _ _ ↦ compare_squares |}.
     Definition category : Category := category_from_cells ordinary_cells.
     Definition groupoid : Groupoid := groupoid_from_cells ordinary_cells
-      InverseLaws.literal {| left_inverse := λ _ _ _ ↦ locally_set _ _ _ _ _ _;
-         right_inverse := λ _ _ _ ↦ locally_set _ _ _ _ _ _ |}.
+      InverseLaws.literal {| left_inverse := λ _ _ _ ↦ compare_squares;
+         right_inverse := λ _ _ _ ↦ compare_squares |}.
   End OrdinaryTarget.
 End Laws.
 End IsoComma.
@@ -314,9 +319,9 @@ Module IsoCommaCone.
           Cell.square G (θ a) (mor U (mor h k)) (mor F (mor e k)) (θ b).
 
     Definition assemble (c : cone) : QuiverMorphism K (IsoComma.quiver F U) :=
-      @QuiverMorphism.literal K (IsoComma.quiver F U)
-        {| map0 := (λ x ↦ (obj c.1 x,(obj c.2.1 x,c.2.2.1 x)));
-           map1 := (λ a b k ↦ (mor c.1 k,(mor c.2.1 k,c.2.2.2 a b k))) |}.
+      @QuiverMorphism.Build_QuiverMorphism K (IsoComma.quiver F U)
+        (λ x ↦ (obj c.1 x,(obj c.2.1 x,c.2.2.1 x)))
+        (λ a b k ↦ (mor c.1 k,(mor c.2.1 k,c.2.2.2 a b k))).
 
     Definition evaluate (m : QuiverMorphism K (IsoComma.quiver F U)) : cone :=
       (QuiverMorphism.compose (IsoComma.to_left F U) m,

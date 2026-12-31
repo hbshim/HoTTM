@@ -122,7 +122,12 @@ def main():
                         used.add(anchor)
                     target = f"Modules/{module}.md#{anchor}"
                     targets[d.name] = target
-                    category = {"ElpiTrocq":"Transfer helpers","ProdInductive":"Structures and generated fields","inductive":"Inductives and rules"}.get(s.kind,"Definitions and results")
+                    category = {
+                        "NativeTrocqUse": "Transfer helpers",
+                        "NativeTrocqDerive": "Transfer helpers",
+                        "ProdInductive": "Structures and generated fields",
+                        "inductive": "Inductives and rules",
+                    }.get(s.kind, "Definitions and results")
                     ty = show(d.reading_type or d.typ).strip()
                     assert not re.search(r"[\x1d-\x1f]",ty)
                     sections[category].append(f"### {short}\n\n{src} · {d.kind}\n\n```text\n{ty}\n```")

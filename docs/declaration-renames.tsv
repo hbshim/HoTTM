@@ -1401,6 +1401,16 @@ HoTTM.Foundation.IsoComma.pullback_cones	HoTTM.Infra.TrocqBridge.pullback_cones	
 HoTTM.Foundation.IsoComma.pullback_cones_equiv	HoTTM.Infra.TrocqBridge.pullback_cones_equiv	category and groupoid foundations
 HoTTM.Foundation.IsoComma.pullback_universal	HoTTM.Foundation.Equivalence.pullback_universal	category and groupoid foundations
 HoTTM.Foundation.Logic.DNeg	HoTTM.Foundation.Logic.double_negation_intro	rename
+HoTTM.Foundation.Logic.HProp.Build_HProp	HoTTM.Foundation.Equality.HProp.Build_HProp	move
+HoTTM.Foundation.Logic.HProp.HProp	HoTTM.Foundation.Equality.HProp.HProp	move
+HoTTM.Foundation.Logic.HProp.HProp_ind	HoTTM.Foundation.Equality.HProp.HProp_ind	move
+HoTTM.Foundation.Logic.HProp.HProp_rec	HoTTM.Foundation.Equality.HProp.HProp_rec	move
+HoTTM.Foundation.Logic.HProp.HProp_rect	HoTTM.Foundation.Equality.HProp.HProp_rect	move
+HoTTM.Foundation.Logic.HProp.HProp_sind	HoTTM.Foundation.Equality.HProp.HProp_sind	move
+HoTTM.Foundation.Logic.HProp.carrier	HoTTM.Foundation.Equality.HProp.carrier	move
+HoTTM.Foundation.Logic.HProp.carrier_pred	HoTTM.Foundation.Equality.HProp.carrier_pred	move
+HoTTM.Foundation.Logic.HProp.pred	HoTTM.Foundation.Equality.HProp.pred	move
+HoTTM.Foundation.Logic.HProp.witness	HoTTM.Foundation.Equality.HProp.witness	move
 HoTTM.Foundation.Logic.InitialMap	HoTTM.Foundation.Logic.maps_from_empty_contractible	rename
 HoTTM.Foundation.Logic.NegProd_Fun	HoTTM.Foundation.Logic.negated_product_to_negation_map	rename
 HoTTM.Foundation.Logic.SigOnPropToPi	HoTTM.Foundation.Logic.sigma_to_pi_over_prop	rename
@@ -1418,22 +1428,23 @@ HoTTM.Foundation.Logic.eq_one_not_zero	HoTTM.Foundation.Logic.negated_empty_eq_u
 HoTTM.Foundation.Logic.eq_one_not_zero_equiv	HoTTM.Foundation.Logic.negated_empty_eq_unit_equiv	rename
 HoTTM.Foundation.Logic.eq_zero_not_one	HoTTM.Foundation.Logic.negated_unit_eq_empty	rename
 HoTTM.Foundation.Logic.eq_zero_not_one_equiv	HoTTM.Foundation.Logic.negated_unit_eq_empty_equiv	rename
-HoTTM.Foundation.Logic.hProp.Build_hProp	HoTTM.Foundation.Logic.HProp.Build_HProp	rename
-HoTTM.Foundation.Logic.hProp.hProp	HoTTM.Foundation.Logic.HProp.HProp	rename
-HoTTM.Foundation.Logic.hProp.hProp_ind	HoTTM.Foundation.Logic.HProp.HProp_ind	rename
-HoTTM.Foundation.Logic.hProp.hProp_rec	HoTTM.Foundation.Logic.HProp.HProp_rec	rename
-HoTTM.Foundation.Logic.hProp.hProp_rect	HoTTM.Foundation.Logic.HProp.HProp_rect	rename
-HoTTM.Foundation.Logic.hProp.hProp_sind	HoTTM.Foundation.Logic.HProp.HProp_sind	rename
-HoTTM.Foundation.Logic.hProp.pred	HoTTM.Foundation.Logic.HProp.pred	rename
-HoTTM.Foundation.Logic.hProp.type	HoTTM.Foundation.Logic.HProp.carrier	rename
-HoTTM.Foundation.Logic.hProp.type_pred	HoTTM.Foundation.Logic.HProp.carrier_pred	rename
-HoTTM.Foundation.Logic.hProp.witness	HoTTM.Foundation.Logic.HProp.witness	rename
+HoTTM.Foundation.Logic.hProp.Build_hProp	HoTTM.Foundation.Equality.HProp.Build_HProp	rename
+HoTTM.Foundation.Logic.hProp.hProp	HoTTM.Foundation.Equality.HProp.HProp	rename
+HoTTM.Foundation.Logic.hProp.hProp_ind	HoTTM.Foundation.Equality.HProp.HProp_ind	rename
+HoTTM.Foundation.Logic.hProp.hProp_rec	HoTTM.Foundation.Equality.HProp.HProp_rec	rename
+HoTTM.Foundation.Logic.hProp.hProp_rect	HoTTM.Foundation.Equality.HProp.HProp_rect	rename
+HoTTM.Foundation.Logic.hProp.hProp_sind	HoTTM.Foundation.Equality.HProp.HProp_sind	rename
+HoTTM.Foundation.Logic.hProp.pred	HoTTM.Foundation.Equality.HProp.pred	rename
+HoTTM.Foundation.Logic.hProp.type	HoTTM.Foundation.Equality.HProp.carrier	rename
+HoTTM.Foundation.Logic.hProp.type_pred	HoTTM.Foundation.Equality.HProp.carrier_pred	rename
+HoTTM.Foundation.Logic.hProp.witness	HoTTM.Foundation.Equality.HProp.witness	rename
 HoTTM.Foundation.Logic.hPropEq_is_hProp	HoTTM.Foundation.Logic.propositionality_prop	rename
 HoTTM.Foundation.Logic.hPropOne	HoTTM.Foundation.Logic.unit_prop	rename
 HoTTM.Foundation.Logic.hPropZero	HoTTM.Foundation.Logic.empty_prop	rename
 HoTTM.Foundation.Logic.hasDecEq	HoTTM.Foundation.Logic.has_decidable_equality	rename
 HoTTM.Foundation.Logic.isDec	HoTTM.Foundation.Logic.decidability_prop	rename
-HoTTM.Foundation.Logic.isProp	HoTTM.Foundation.Logic.is_prop	rename
+HoTTM.Foundation.Logic.isProp	HoTTM.Foundation.Equality.is_prop	rename
+HoTTM.Foundation.Logic.is_prop	HoTTM.Foundation.Equality.is_prop	move
 HoTTM.Foundation.Logic.lemEqDne	HoTTM.Foundation.Logic.lem_eq_dne	rename
 HoTTM.Foundation.Logic.lemEqDne_equiv	HoTTM.Foundation.Logic.lem_eq_dne_equiv	rename
 HoTTM.Foundation.Logic.lemIsProp	HoTTM.Foundation.Logic.lem_is_prop	rename
@@ -1560,7 +1571,8 @@ HoTTM.Foundation.Relation.reflexive_is_quasi_reflexive	HoTTM.Foundation.Relation
 HoTTM.Foundation.Relation.reflexivity_implies_denseness	HoTTM.Foundation.Relation.reflexivity_implies_density	rename
 HoTTM.Foundation.Relation.right_quasi_reflexivity_implies_denseness	HoTTM.Foundation.Relation.right_quasi_reflexivity_implies_density	rename
 HoTTM.Foundation.RelationalComposition.quotient_path_equiv	HoTTM.Foundation.RelationalComposition.quotient_eq_equiv	rename
-HoTTM.Foundation.Set.isSet	HoTTM.Foundation.Set.is_set	rename
+HoTTM.Foundation.Set.isSet	HoTTM.Foundation.Equality.is_set	rename
+HoTTM.Foundation.Set.is_set	HoTTM.Foundation.Equality.is_set	move
 HoTTM.Foundation.SmallImage.paths_from_point	HoTTM.Foundation.SmallImage.equality_from_point_is_prop	rename
 HoTTM.Foundation.Truncation.SetTrunc_isSet	HoTTM.Foundation.Truncation.set_trunc_is_set	rename
 HoTTM.Foundation.Truncation.SetTrunc_path	HoTTM.Foundation.Truncation.mere_eq_of_set_trunc_eq	rename
@@ -1978,6 +1990,16 @@ HoTTM.HITTests.Universes.graph_large_arrows	HoTTM.HITTests.Universes.quiver_larg
 HoTTM.HITTests.Universes.graph_large_objects	HoTTM.HITTests.Universes.quiver_large_objects	quiver and related-pair terminology
 HoTTM.HITTests.Universes.graph_rec_above	HoTTM.HITTests.Universes.quiver_rec_above	quiver and related-pair terminology
 HoTTM.HITTests.Universes.graph_rec_below	HoTTM.HITTests.Universes.quiver_rec_below	quiver and related-pair terminology
+HoTTM.Mathematics.BundledUniverses.HSet.Build_HSet	HoTTM.Foundation.Equality.HSet.Build_HSet	move
+HoTTM.Mathematics.BundledUniverses.HSet.HSet	HoTTM.Foundation.Equality.HSet.HSet	move
+HoTTM.Mathematics.BundledUniverses.HSet.HSet_ind	HoTTM.Foundation.Equality.HSet.HSet_ind	move
+HoTTM.Mathematics.BundledUniverses.HSet.HSet_rec	HoTTM.Foundation.Equality.HSet.HSet_rec	move
+HoTTM.Mathematics.BundledUniverses.HSet.HSet_rect	HoTTM.Foundation.Equality.HSet.HSet_rect	move
+HoTTM.Mathematics.BundledUniverses.HSet.HSet_sind	HoTTM.Foundation.Equality.HSet.HSet_sind	move
+HoTTM.Mathematics.BundledUniverses.HSet.carrier	HoTTM.Foundation.Equality.HSet.carrier	move
+HoTTM.Mathematics.BundledUniverses.HSet.carrier_pred	HoTTM.Foundation.Equality.HSet.carrier_pred	move
+HoTTM.Mathematics.BundledUniverses.HSet.pred	HoTTM.Foundation.Equality.HSet.pred	move
+HoTTM.Mathematics.BundledUniverses.HSet.witness	HoTTM.Foundation.Equality.HSet.witness	move
 HoTTM.Mathematics.CellAttachment.Loop.homotopy_to	HoTTM.Mathematics.CellAttachment.Loop.pt_eq_to	rename
 HoTTM.Mathematics.Coequalizers.rec_eta_homotopy	HoTTM.Mathematics.Coequalizers.rec_eta_pt_eq	rename
 HoTTM.Mathematics.Decidability.based_collapsible_paths	HoTTM.Mathematics.Decidability.based_collapsible_eq	rename

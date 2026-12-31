@@ -16,7 +16,6 @@ def check(root):
     script = tools / "live-build.py"
     shutil.copy2(Path(__file__).resolve().parents[2] / "tools/live-build.py", script)
     env = dict(os.environ, HOTTM_BUILD_ROOT=str(products),
-               TROCQ_BUILD_ROCQPATH=str(root / "external"),
                PATH=str(tools) + os.pathsep + os.environ["PATH"])
     command = [sys.executable, "-B", str(script)]
     serial = 0

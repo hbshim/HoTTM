@@ -109,3 +109,31 @@ END
 VERNAC COMMAND EXTEND ShowTransferGraph CLASSIFIED AS QUERY
 | [ "Trocq" "Print" "Graph" global(p) ] -> { Trocq_graph.show (Nametab.locate p) }
 END
+
+{
+(* Only the closed set of paired Trocq classes needs record eta. Ordinary
+   flat structures deliberately support recursive fields and do not have
+   that conversion. There is no user-supplied record body to interpret. *)
+let generate_relation id =
+  let open Trocq_class in
+  let name = Names.Id.to_string id in
+  if Names.ModPath.to_string (Lib.current_mp ()) <> "Trocq.Hierarchy." ^ name then
+    CErrors.user_err (Pp.str "Relation generation is private to the Trocq hierarchy.");
+  let m,n = match List.find_opt (fun c -> param c = name) all with
+    | Some c -> c
+    | None -> CErrors.user_err (Pp.str "Expected a Trocq relation class.") in
+  let source = Printf.sprintf
+    "#[projections(primitive)] Record Rel@{u} (A B : Type@{u}) := BuildRel {
+       R : A -> B -> Type@{u};
+       covariant : @Map%s.Has@{u} A B R;
+       contravariant : @Map%s.Has@{u} B A (@sym_rel@{u} A B R) }."
+    (string m) (string n) in
+  let raw = Procq.parse_string (Procq.eoi_entry Pvernac.Vernac_.vernac_control) source in
+  let v = (Synterp.synterp_control ~intern:Vernacinterp.fs_intern raw).CAst.v in
+  Vernacentries.translate_vernac ~atts:v.attrs v.expr
+}
+
+VERNAC COMMAND EXTEND TrocqGenerateRelation STATE CUSTOM
+| [ "Trocq" "Generate" "Relation" ident(id) ] => { Vernacextend.VtSideff ([],Vernacextend.VtNow) }
+  -> { generate_relation id }
+END

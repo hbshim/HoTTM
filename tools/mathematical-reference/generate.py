@@ -99,7 +99,7 @@ def publish(root, pages, state, previous):
 
 
 def notes(
-    ref, records, retired, changed, moved, added, previous, index, aliases, replacements
+    ref, records, retired, changed, moved, added, previous, aliases, replacements
 ):
     docs = {}
     wiki = ref.wiki
@@ -211,16 +211,6 @@ def notes(
             if lines:
                 change_doc += "\n## " + heading + "\n\n" + "\n".join(lines) + "\n"
     docs["Changes.md"] = change_doc
-    external = [p for p, lib in index.items() if lib is None]
-    for path in external:
-        docs[str(Path(path).with_suffix(".md"))] = (
-            HEADER
-            + "# "
-            + Path(path).name
-            + "\n\nArchived upstream Mathematical Components example. Its source is outside the active HoTTM toolchain. [Upstream example at this revision]("
-            + source_url(ref.rev, path)
-            + ")\n"
-        )
     source_pages = {p.path: p for p in ref.pages}
 
     def source_note(path):
@@ -339,16 +329,10 @@ def notes(
         sorted(
             p
             for p in pool
-            if p.startswith(("docs/examples/", "Tests/Trocq/Examples/", "vendor/trocq/examples/"))
+            if p.startswith(("docs/examples/", "Tests/Trocq/Examples/"))
         ),
     )
     section("Regression and integration libraries", sorted(pool))
-    index_doc.extend(
-        [
-            "## Historical examples",
-            "\n".join("- " + source_note(p) for p in sorted(external)),
-        ]
-    )
     docs["Index.md"] = "\n\n".join(index_doc) + "\n"
     read = (
         HEADER
@@ -384,16 +368,17 @@ def notes(
             + source_url(ref.rev, alias)
             + ")\n"
         )
-    docs["Source aliases.md"] = (
-        HEADER
-        + "# Source aliases\n\nTracked source symlinks share their target’s reference page.\n\n"
-        + "\n".join(
-            "- " + escaped(a) + " → " + source_note(b)
-            for a, b in sorted(aliases.items())
+    if aliases:
+        docs["Source aliases.md"] = (
+            HEADER
+            + "# Source aliases\n\nTracked source symlinks share their target’s reference page.\n\n"
+            + "\n".join(
+                "- " + escaped(a) + " → " + source_note(b)
+                for a, b in sorted(aliases.items())
+            )
+            + "\n"
         )
-        + "\n"
-    )
-    docs["Index.md"] += "\n" + wiki("Source aliases", "Source symlinks") + "\n"
+        docs["Index.md"] += "\n" + wiki("Source aliases", "Source symlinks") + "\n"
     return docs, change_doc
 
 
@@ -446,7 +431,7 @@ def main():
     root.mkdir(parents=True, exist_ok=True)
     with safe_path(root, ".hottm-reference.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        write_reference(ref, root, vault, index, aliases, renames, args.install_css)
+        write_reference(ref, root, vault, aliases, renames, args.install_css)
 
 
 def current_name(name, table):
@@ -476,7 +461,7 @@ def migrated_names(previous, declarations, table, explicit, aliases=()):
     return matched | explicit
 
 
-def write_reference(ref, root, vault, index, aliases, renames, install_css):
+def write_reference(ref, root, vault, aliases, renames, install_css):
     previous = json.loads((root / STATE).read_text()) if (root / STATE).exists() else {}
     rev = ref.rev
     with (ROOT / "docs" / "declaration-renames.tsv").open() as table:
@@ -494,7 +479,7 @@ def write_reference(ref, root, vault, index, aliases, renames, install_css):
         ref.decls, previous, associations
     )
     docs, changelog = notes(
-        ref, records, retired, changed, moved, added, previous, index, aliases, changes
+        ref, records, retired, changed, moved, added, previous, aliases, changes
     )
     migration_index = []
     for old in sorted(changes):

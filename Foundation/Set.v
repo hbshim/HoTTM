@@ -1,8 +1,5 @@
 From HoTTM.Foundation Require Export Logic.
 
-Definition is_set (A:Type)
-  := ∏ (x y: A) (p q: x = y), (p = q).
-
 (** * Categories with hom-sets *)
 
 Definition has_hom_sets (C : Category) := ∏ x y : C, is_set (QuiverH.Hom C x y).

@@ -4,7 +4,7 @@
     See docs/licenses/Coq-HoTT.txt and docs/licenses/Coq-HoTT-credits.txt. *)
 From HoTTM.Mathematics Require Export UnivalentFamilies.
 
-Prod Inductive Small@{i j h | i <= h, j <= h} (X : Type@{j}) :=
+Structure Small@{i j h | i <= h, j <= h} (X : Type@{j}) :=
   carrier : Type@{i};
   equiv : Equiv@{i j h} carrier X.
 Export Small (Small(..)).
@@ -61,7 +61,7 @@ Proof.
 Defined.
 
 Definition truncated_small_carrier@{i j k +} {X : Type@{j}}
-  (s : Small@{i j k} X) (n : trunc_index@{Set}) : truncated n X → truncated n (Small.carrier s) :=
+  (s : Small@{i j k} X) (n : trunc_index@{0}) : truncated n X → truncated n (Small.carrier s) :=
   truncated_equiv n (equiv_inverse (Small.equiv s)).
 
 (** The natural number counts iterations and has its own universe. *)
@@ -124,8 +124,8 @@ Definition locally_small_fibers@{i j k d +} (n : Nat@{d})
 
 (** Prop resizing is an explicit premise at the base of this induction. *)
 Fixpoint locally_small_truncated@{i j k +}
-  (resize : ∏ P : Type@{j}, (∏ x y : P, x = y) → Small@{i j k} P) (n : trunc_index@{Set}) :
-  ∏ X : Type@{j}, truncated (trunc_index_S n) X → locally_small@{i j k Set} (index_nat n) X :=
+  (resize : ∏ P : Type@{j}, (∏ x y : P, x = y) → Small@{i j k} P) (n : trunc_index@{0}) :
+  ∏ X : Type@{j}, truncated (trunc_index_S n) X → locally_small@{i j k 0} (index_nat n) X :=
   match n with
   | minus_two => λ X h ↦ resize X (prop_of_eq_contr h)
   | trunc_index_S m => λ X h x y ↦ locally_small_truncated resize m (x = y) (h x y)

@@ -1,10 +1,10 @@
-# Programming with `Prod Inductive`
+# Programming with `Structure`
 
 Suppose a table has keys of type `K`. Each key `k` has its own type of admissible values, `V k`. An entry must store a key together with a value of the right type. There are two natural ways to work with an entry. Given a complete entry, we can ask for its key. Given just a key, we can ask what we still need to supply.
 
 An ordinary Rocq record answers the first question with a projection. We can answer the second by writing a type family ourselves. That is easy for two fields. It becomes delicate when one field determines the types of several others, when some earlier fields are independent, or when we extend the record with new operations and laws.
 
-`Prod Inductive` derives both interfaces from one declaration. It also gives the fields a namespace, provides syntax for constructing values by name and lets one declaration include the fields of another. The resulting structure is a Rocq inductive type. Its elimination and computation rules come from Rocq.
+`Structure` derives both interfaces from one declaration. It also gives the fields a namespace, provides syntax for constructing values by name and lets one declaration include the fields of another. The resulting structure is a Rocq inductive type. Its elimination and computation rules come from Rocq.
 
 The first part develops [declarations](#declaring-a-structure), [literals](#constructors-and-literals) and [projections](#calling-a-projection). The second part uses [inheritance](#inheriting-fields), [field notation](#field-notation) and [predicates](#generated-predicates) to construct larger structures. We then use [recursive fields](#recursive-fields) to build trees and [indexed families](#alternatives-and-indexed-families) to track the length of a walk. A [worked example](#a-worked-example-with-operations-and-laws) brings these features together. For lookup, go directly to the [language reference](#language-reference).
 
@@ -17,14 +17,14 @@ From HoTTM.Foundation Require Import Equality.
 Local Open Scope eq_scope.
 ```
 
-Read `A → B` as `A -> B`, `∏ x : A, B` as `forall x : A, B` and `λ x ↦ t` as `fun x => t`. In the open equality scope, `refl x` is the reflexivity proof for `x = x`. These are library conventions. You can use ordinary Rocq binders and arrows in a `Prod Inductive` declaration.
+Read `A → B` as `A -> B`, `∏ x : A, B` as `forall x : A, B` and `λ x ↦ t` as `fun x => t`. In the open equality scope, `refl x` is the reflexivity proof for `x = x`. These are library conventions. You can use ordinary Rocq binders and arrows in a `Structure` declaration.
 
 The examples build on one another. A command prefixed by `Fail` is an executable negative example. It succeeds when Rocq rejects the command under test. Excerpts of imported declarations, schematic syntax and output are identified separately.
 
 ### Parameters and dependent fields
 
 ```rocq
-Prod Inductive Entry (K : Type) (V : K → Type) := make
+Structure Entry (K : Type) (V : K → Type) := make
   key : K;
   value : V key.
 ```
@@ -45,31 +45,17 @@ The name `make` after `:=` names the constructor. Omitting it gives `Entry.Build
 
 ### What the command provides
 
-Here is an ordinary Rocq implementation of the part of the interface we have used, together with the two generated field predicates. The enclosing `Ordinary` module lets us compare the declarations side by side.
+The same field names may be reused in another owner module. Both generated predicates compute on variables.
 
 ```rocq
 Module Ordinary.
-  Module Entry.
-    Inductive Entry (K : Type) (V : K → Type) := make {
-      key : K;
-      value : V key
-    }.
-
-    Arguments key {K V} _.
-    Arguments value {K V} _.
-
-    Definition key_pred (K : Type) (V : K → Type) (k : K) := V k.
-    Definition pred (K : Type) (V : K → Type) (k : K) := V k.
-  End Entry.
-  Export Entry (Entry).
+  Structure Entry (K : Type) (V : K → Type) := make key : K; value : V key.
+  Example first (K : Type) (V : K → Type) (k : K) : Entry.key_pred K V k = V k := refl _.
+  Example final (K : Type) (V : K → Type) (k : K) : Entry.pred K V k = V k := refl _.
 End Ordinary.
 ```
 
-The inner module lets different structures use the same field names. The selective export allows the type to be written `Entry K V` while the projection is still `Entry.key`. The `Arguments` commands let Rocq infer `K` and `V` when you apply a projection. The plugin arranges all three conventions automatically. It exports the coercions of a standalone declaration as well.
-
-Why do the two definitions at the end have the same body? Given `k`, what remains to complete the entry is a value of type `V k`. That is `key_pred`. The type of the final field, given the key it depends on, is also `V k`. That is `pred`. We will [extend the entry](#parameterized-parents) and see [how the two calculations diverge](#what-remains-to-be-supplied).
-
-The ordinary declaration creates a distinct type. Writing the same definitions by hand does not register it for the plugin's literal syntax, structure queries or inheritance. Later we will see how to [register an existing record](#registering-an-existing-record).
+Given `k`, the remaining data for the entry and the type of the final field are both `V k`. We will [extend the entry](#parameterized-parents) and see [how the two calculations diverge](#what-remains-to-be-supplied).
 
 ### Inspecting the result
 
@@ -102,7 +88,7 @@ Field value
 When you only need a constructor and generated predicates, name its arguments directly.
 
 ```rocq
-Prod Inductive Bounds (A : Type) := | bounds (start : A) (stop : A).
+Structure Bounds (A : Type) := | bounds (start : A) (stop : A).
 Check Bounds.bounds.
 Check Bounds.start_pred.
 Check Bounds.pred.
@@ -115,7 +101,7 @@ In the binder form the projections belong to a separate record of constructor ar
 In the constructor form, write a leading `|` before the constructor. Rocq permits a separate `|` between uniform and nonuniform parameters. Uniform parameters stay fixed in recursive occurrences. Both groups contribute parameters to the generated interface. The optional `: Type` specifies the result sort.
 
 ```rocq
-Prod Inductive Split (X : Type) | (Y : Type) : Type :=
+Structure Split (X : Type) | (Y : Type) : Type :=
   | split (lhs : X) (rhs : Y).
 Check Split.split.
 ```
@@ -123,7 +109,7 @@ Check Split.split.
 You can also give the entire constructor type explicitly. Name each product binder, since each becomes the source of a predicate name.
 
 ```rocq
-Prod Inductive ExplicitPair (A : Type) :=
+Structure ExplicitPair (A : Type) :=
   | pair : ∏ (first second : A), ExplicitPair A.
 Check ExplicitPair.first_pred.
 Check ExplicitPair.pred.
@@ -164,7 +150,7 @@ A positional call follows the declaration order. In a literal, write the structu
 | `Entry.literal {\| key := k; value := v \|}` | Rocq infers the parameters from the fields. |
 | `@Entry.literal K V {\| key := k; value := v \|}` | Give every parameter, including implicit ones, before the block. Use `_` for a parameter Rocq can infer. |
 
-For an ordinary record without a universe annotation, the inferred form qualifies the labels and hands the resulting record expression to Rocq, as illustrated by `ordinary_literal`. The explicit form builds a constructor application with parameters already in place. That distinction will matter when [a field leaves a parameter ambiguous](#when-inference-needs-help).
+For a single-constructor structure without a universe annotation, the inferred form qualifies the labels and hands the resulting record expression to Rocq, as illustrated by `ordinary_literal`. The explicit form builds a constructor application with parameters already in place. That distinction will matter when [a field leaves a parameter ambiguous](#when-inference-needs-help).
 
 Both forms check every label against the stored fields of the named structure before arranging the values. Use a nonempty block and supply each stored label at most once. A module alias works as a qualifier too. Within a section, a projection can identify the registered record when the qualifier is the section name. The marker `literal` is syntax. Parenthesize a reference such as `(S.literal)` or `(@S.literal@{i})` to call an ordinary function with that name.
 
@@ -201,7 +187,7 @@ Rocq can infer an omitted field from a later field whose type mentions it. Here 
 
 ```rocq
 Module Parameters.
-  Prod Inductive Family {A : Type} [B : Type] (R : A → B → Type) := make
+  Structure Family {A : Type} [B : Type] (R : A → B → Type) := make
     first : A;
     second : B;
     witness : R first second.
@@ -232,7 +218,7 @@ The constructor starts with `{A} [B] R`. The projection starts with `{A B R}` fo
 We can store an entry together with a function that revises its value at the same key. A field expression can itself be a literal. For a field with arguments, put the binders on the left of `:=`.
 
 ```rocq
-Prod Inductive Update (K : Type) (V : K → Type) :=
+Structure Update (K : Type) (V : K → Type) :=
   entry : Entry K V;
   change (x : V (Entry.key entry)) : V (Entry.key entry).
 
@@ -259,7 +245,7 @@ Example apply_change {K : Type} {V : K → Type} (u : Update K V)
 The difference between `{A}` and `[A]` appears when you stop applying a projection partway through.
 
 ```rocq
-Prod Inductive Reader :=
+Structure Reader :=
   now {A : Type} (x : A) : A;
   later [A : Type] (x : A) : A.
 
@@ -293,11 +279,11 @@ For this example we need just two [declarations from the library](../Foundation/
 The following excerpt shows the declarations already provided by the import, with the surrounding module omitted. Assume `QuiverH` is already in scope when declaring `QuiverMorphism`.
 
 ```rocq excerpt
-Prod Inductive QuiverH :=
+Structure QuiverH :=
   Obj :> Type;
   Hom : EndoRelation Obj.
 
-Prod Inductive QuiverMorphism (G H : QuiverH) :=
+Structure QuiverMorphism (G H : QuiverH) :=
   map0 : G → H;
   map1 {x y : G} : QuiverH.Hom G x y →
                    QuiverH.Hom H (map0 x) (map0 y).
@@ -356,7 +342,7 @@ The return type of `ambiguous` names the intended source, but Rocq starts the in
 Write `as msg` after the last field to choose the argument name displayed for the structure in its projections. A leading `>` asks Rocq to use the constructor as a coercion. This is useful for a single-field wrapper.
 
 ```rocq
-Prod Inductive > Envelope := wrap payload : QuiverH as msg.
+Structure > Envelope := wrap payload : QuiverH as msg.
 About Envelope.payload.
 Definition enclose (G : QuiverH) : Envelope := G.
 ```
@@ -364,7 +350,7 @@ Definition enclose (G : QuiverH) : Envelope := G.
 `About` shows `Arguments Envelope.payload msg`. In `enclose`, Rocq inserts `Envelope.wrap G`. To coerce in the other direction, place `:>` on a field. For example, a function-valued field lets you apply the structure directly.
 
 ```rocq
-Prod Inductive Handler (A : Type) := call :> A → A.
+Structure Handler (A : Type) := call :> A → A.
 
 Example call_handler (A : Type) (h : Handler A) (a : A) :
   h a = Handler.call h a := refl _.
@@ -394,7 +380,7 @@ Suppose we want a quiver with a distinguished vertex. We can store a quiver `G` 
 Call the structure whose fields we reuse the **parent**. In the field form, a coercion field such as `graph :> QuiverH` asks the plugin to include the parent's stored fields at that position. This operation is called **flattening**.
 
 ```rocq
-Prod Inductive PointedQuiver :=
+Structure PointedQuiver :=
   graph :> QuiverH;
   point : Obj.
 
@@ -403,23 +389,22 @@ Check PointedQuiver.Build_PointedQuiver.
 Print PointedQuiver.graph.
 ```
 
-The constructor `PointedQuiver.Build_PointedQuiver A H x` takes exactly three arguments. To see where the quiver comes from, compare the following ordinary Rocq declarations.
+The constructor `PointedQuiver.Build_PointedQuiver A H x` takes exactly three arguments. To see where the quiver comes from, compare the following explicit construction.
 
 ```rocq
 Module Flat.
-  Inductive PointedQuiver := {
+  Structure PointedQuiver :=
     Obj :> Type;
     Hom : EndoRelation Obj;
-    point : Obj
-  }.
+    point : Obj.
 
   Definition graph (p : PointedQuiver) : QuiverH :=
-    QuiverH.Build_QuiverH (Obj p) (Hom p).
+    QuiverH.Build_QuiverH (PointedQuiver.Obj p) (PointedQuiver.Hom p).
   #[reversible] Coercion graph : PointedQuiver >-> QuiverH.
 End Flat.
 ```
 
-The single `Prod Inductive` command supplies all three declarations automatically, together with their argument conventions, exports and field predicates. The transparent function `PointedQuiver.graph` builds a quiver from the two inherited projections. Rocq inserts the function when a quiver is expected. Reversibility is a setting for type inference. It supplies no inverse function. Inspect the registration with `Print Coercion Paths PointedQuiver QuiverH.` The field attribute `#[reversible=no]` requests a forward-only coercion.
+The single `Structure` command supplies all three declarations automatically, together with their argument conventions, exports and field predicates. The transparent function `PointedQuiver.graph` builds a quiver from the two inherited projections. Rocq inserts the function when a quiver is expected. Reversibility is a setting for type inference. It supplies no inverse function. Inspect the registration with `Print Coercion Paths PointedQuiver QuiverH.` The field attribute `#[reversible=no]` requests a forward-only coercion.
 
 Here is the abridged output of `Print Structure PointedQuiver.` Each `Field` has a record projection. The separate `Parent` line records how to recover the quiver.
 
@@ -460,7 +445,7 @@ Proof. destruct p as [A H x]. exact (refl _). Defined.
 Sometimes the type of a later field needs the whole quiver. For example, let `P` assign a type to each quiver. We can ask for an element of the type assigned to `graph`.
 
 ```rocq
-Prod Inductive WithData (P : QuiverH → Type) :=
+Structure WithData (P : QuiverH → Type) :=
   graph :> QuiverH;
   extra : P graph.
 
@@ -492,11 +477,11 @@ The diagnostic `Unexpected field PointedQuiver.graph. Stored fields: Obj, Hom, p
 Choose a bundled representation when the constructor should accept a particular `G` and the projection should return that very argument. An ordinary colon stores `G`. The attribute `#[unflatten]` keeps the same representation while also asking Rocq to insert the projection as a coercion.
 
 ```rocq
-Prod Inductive StoredPoint :=
+Structure StoredPoint :=
   graph : QuiverH;
   point : QuiverH.Obj graph.
 
-Prod Inductive PointedQuiverUnflattened :=
+Structure PointedQuiverUnflattened :=
   #[unflatten] graph :> QuiverH;
   point : graph.
 
@@ -518,7 +503,7 @@ For automatic flattening, use a `:>` field without its own binders. Its type mus
 Return to the table of entries. A revision records the current entry and its previous value. Storing two entries would allow the keys to differ. By inheriting the current entry and declaring `previous : V key`, we express the common-key requirement directly in the type.
 
 ```rocq
-Prod Inductive Revision (K : Type) (V : K → Type) :=
+Structure Revision (K : Type) (V : K → Type) :=
   current :> Entry K V;
   previous : V key.
 
@@ -529,13 +514,13 @@ Example previous_value (K : Type) (V : K → Type) (k : K) (v old : V k) :
 The plugin substitutes `K` and `V` into the checked parent field types. The constructor takes `K V` once, followed by `key value previous`. When a parent has implicit parameters, use inference, a named argument such as `(A:=T)`, or a full application such as `@P T B`. For ordinary implicit parameters in square brackets, supply a later explicit argument to trigger insertion or name the implicit parameter yourself.
 
 ```rocq
-Prod Inductive Batch {K : Type} (V : K → Type) := first : K; payload : V first.
+Structure Batch {K : Type} (V : K → Type) := first : K; payload : V first.
 
-Prod Inductive ByName (K : Type) (V : K → Type) :=
+Structure ByName (K : Type) (V : K → Type) :=
   batch :> Batch (K:=K) V;
   next : V first.
 
-Prod Inductive ByPosition (K : Type) (V : K → Type) :=
+Structure ByPosition (K : Type) (V : K → Type) :=
   batch :> @Batch K V;
   next : V first.
 ```
@@ -545,7 +530,7 @@ Prod Inductive ByPosition (K : Type) (V : K → Type) :=
 Suppose a new interface uses `Vertex` for the type of vertices. We also want to write `edge` locally for readability, while keeping `Hom` for clients. An explicit list after the parent label expresses both choices. Write the new name on the left.
 
 ```rocq
-Prod Inductive Marked :=
+Structure Marked :=
   graph ( edge := Hom; Vertex ::= Obj; ) :> QuiverH;
   point : Vertex;
   loop : edge point point.
@@ -569,8 +554,8 @@ An inventory needs a semicolon to distinguish it from an ordinary field binder. 
 Definition mark (A : Type) (H : EndoRelation A) (x : A) (f : H x x) : Marked :=
   Marked.literal {| Vertex := A; Hom := H; point := x; loop := f |}.
 
-Fail Prod Inductive Missing := graph ( Obj; ) :> QuiverH.
-Fail Prod Inductive Repeated := graph ( Obj; Hom; edge ::= Hom ) :> QuiverH.
+Fail Structure Missing := graph ( Obj; ) :> QuiverH.
+Fail Structure Repeated := graph ( Obj; Hom; edge ::= Hom ) :> QuiverH.
 ```
 
 List every stored field of the immediate parent exactly once or omit the entire list. For a further declaration inheriting from `Marked`, copy `Vertex Hom point loop` from `Print Structure Marked.` Leave out `graph` and `edge`. A list requests flattening, so it cannot be combined with `#[unflatten]`.
@@ -580,10 +565,10 @@ List every stored field of the immediate parent exactly once or omit the entire 
 Flattening reads the current `Arguments` declaration of each parent projection. A new child sees any renaming already in effect. Earlier children keep their own conventions.
 
 ```rocq
-Prod Inductive Message := run {A : Type} (a : A) : A.
+Structure Message := run {A : Type} (a : A) : A.
 Arguments Message.run _ {T} _ : rename.
 
-Prod Inductive Worker :=
+Structure Worker :=
   api ( use := run; ) :> Message;
   check : ∏ (X : Type) (a : X), use (T:=X) a = a.
 
@@ -603,10 +588,10 @@ End Defaults.
 
 Module QualifiedNames.
   Import Defaults.
-  Prod Inductive Field (K : Type) := kind : Type; index : K.
-  Fail Prod Inductive Capture :=
+  Structure Field (K : Type) := kind : Type; index : K.
+  Fail Structure Capture :=
     field ( Key ::= kind; index ) :> Field Key.
-  Prod Inductive Safe :=
+  Structure Safe :=
     field ( Key ::= kind; index ) :> Field Defaults.Key.
 End QualifiedNames.
 ```
@@ -618,12 +603,12 @@ In the failed declaration, the unqualified `Key` originally denotes `Defaults.Ke
 A change records an input and an output of the same type. If we store two independent packages, each would have its own type and we would need a separate equality to relate them. To use a single type for both values, give both parents explicit lists. Keep the same public name for the type and separate the values with `::=`.
 
 ```rocq
-Prod Inductive Input := item : Type; data : item.
-Prod Inductive Output := item : Type; data : item.
+Structure Input := item : Type; data : item.
+Structure Output := item : Type; data : item.
 
-Fail Prod Inductive Clash := source :> Input; target :> Output.
+Fail Structure Clash := source :> Input; target :> Output.
 
-Prod Inductive Change :=
+Structure Change :=
   source ( item; before ::= data ) :> Input;
   target ( item; after ::= data ) :> Output.
 
@@ -636,7 +621,7 @@ Example second_value (A : Type) (x y : A) :
 The query reports both origins as `Field item from source (Input.item) and target (Output.item)`. The first occurrence of `item` determines its position. The second reuses it. The result has three constructor arguments, `item before after`. If both lists also keep `data`, there are only two arguments.
 
 ```rocq
-Prod Inductive Unchanged :=
+Structure Unchanged :=
   source ( item; data ) :> Input;
   target ( item; data ) :> Output.
 
@@ -650,7 +635,7 @@ The field types must be convertible after substitution of the earlier fields. A 
 For example, renaming the two types separately while leaving `data` shared would give `data` two independent types. Rocq rejects that choice.
 
 ```rocq
-Fail Prod Inductive ConflictingTypes :=
+Fail Structure ConflictingTypes :=
   source ( item; data ) :> Input;
   target ( other ::= item; data ) :> Output.
 ```
@@ -660,7 +645,7 @@ Fail Prod Inductive ConflictingTypes :=
 A further declaration inherits the stored fields of its immediate parent. To recover a parent from an earlier level, compose the generated functions.
 
 ```rocq
-Prod Inductive LabelledPoint (L : Type) :=
+Structure LabelledPoint (L : Type) :=
   pointed :> PointedQuiver;
   label : L.
 
@@ -684,7 +669,7 @@ For an eligible declaration `S` the plugin generates a second structure `SStruct
 A loop consists of a vertex `base` and an arrow from it to itself. The flat declaration also stores the quiver fields that give these expressions their types.
 
 ```rocq
-Prod Inductive QuiverWithLoop := pack
+Structure QuiverWithLoop := pack
   quiver ( Obj; Hom ) :> QuiverH;
   base : Obj;
   arrow : Hom base base.
@@ -708,10 +693,9 @@ If we wrote the second type ourselves, its fields would look like this.
 
 ```rocq
 Module Fixed.
-  Inductive Loop (G : QuiverH) := pack {
+  Structure Loop (G : QuiverH) := pack
     base : QuiverH.Obj G;
-    arrow : QuiverH.Hom G base base
-  }.
+    arrow : QuiverH.Hom G base base.
 End Fixed.
 ```
 
@@ -757,12 +741,12 @@ The functions `underlying_loop` and `with_loop` are ordinary client definitions.
 A parent may occur in the middle of a declaration. In `Tagged`, the type `Input` is independent of `tag`, so the second constructor takes `L`, the input, then the tag. In `Dependent`, the parent needs the earlier fields `K` and `V`, so only the flat type is available.
 
 ```rocq
-Prod Inductive Tagged (L : Type) :=
+Structure Tagged (L : Type) :=
   tag : L;
   input :> Input.
 Check TaggedStructure.Build_TaggedStructure.
 
-Prod Inductive Dependent :=
+Structure Dependent :=
   K : Type;
   V : K → Type;
   entry :> Entry K V.
@@ -805,7 +789,7 @@ Example same_identity_arrow (C : Category) (x : C) :
 A previous field is already in scope as a local name. A projection such as `QuiverMorphism.map1` needs a structure argument. Within a declaration you can use either form, because flattening also puts the reconstructed parent in scope.
 
 ```rocq
-Prod Inductive CheckedMap (G H : QuiverH) :=
+Structure CheckedMap (G H : QuiverH) :=
   original :> QuiverMorphism G H;
   witness : ∏ {x y : G} (f : QuiverH.Hom G x y),
     map1 f = QuiverMorphism.map1 original f.
@@ -823,7 +807,7 @@ Attach `where` to the field that introduces the operation. In this example `x �
 Declare Scope stable_scope.
 Delimit Scope stable_scope with stable.
 
-Prod Inductive Stable (A : Type) :=
+Structure Stable (A : Type) :=
   combine : A → A → A
     where "x ⋆ y" := (combine x y) : stable_scope;
   stable : ∏ x : A, (x ⋆ x)%stable = x.
@@ -835,7 +819,7 @@ On an inherited field, all the public names and local aliases from that parent a
 Declare Scope loop_scope.
 Delimit Scope loop_scope with loop.
 
-Prod Inductive WithComposition :=
+Structure WithComposition :=
   category ( Obj; Hom; identity; apply_pair := compose;
               left_unit; right_unit; assoc ) :> Category
     where "g ∘ f" := (apply_pair g f) : loop_scope;
@@ -862,7 +846,7 @@ Module FieldLaws.
   Local Notation "Hom.identity" := Category.identity : category_scope.
   Local Open Scope loop_scope.
 
-  Prod Inductive Dotted :=
+  Structure Dotted :=
     category :> Category
       where "Hom.compose" := compose : loop_scope
         and "Hom.identity" := identity : loop_scope;
@@ -880,7 +864,7 @@ When two scopes use the same token, inspect `Locate "∘".` or give an explicit 
 
 To construct a value by stages, we often need a type for the remaining work. That type can contain operations, data or proofs. A **field predicate** in this language is a type family. Its result need not be a proposition. A predicate can be applied before we have a structure value. A projection requires the completed structure.
 
-`Prod Inductive` defines one type family for each stored field. It names the last one `S.pred` and every earlier one `S.f_pred`. Use `Print Structure S.` to find the names and `Print` to see what each family computes.
+`Structure` defines one type family for each stored field. It names the last one `S.pred` and every earlier one `S.f_pred`. Use `Print Structure S.` to find the names and `Print` to see what each family computes.
 
 ```rocq
 Print Entry.key_pred.
@@ -928,7 +912,7 @@ The last predicate takes `old` even though the result is independent of `old`. S
 The set of parameters can vary from one generated family to another. In the simplest case a field does not mention one of the parameters of the structure.
 
 ```rocq
-Prod Inductive Only (A B : Type) := chosen : A.
+Structure Only (A B : Type) := chosen : A.
 Check Only.Build_Only.
 About Only.pred.
 Example single_field (A : Type) : Only.pred A = A := refl _.
@@ -943,7 +927,7 @@ To request a field type or a completion regardless of position, use `Derive Admi
 | Command | Names for field `f` | Result |
 |---|---|---|
 | `Derive Admissibilities S.` | `f_admissible` | The declared type on its dependencies. |
-| `Derive Completions S.` | `f_completion` | Always takes a candidate. Returns the missing fields, or `One@{Set}` when complete. |
+| `Derive Completions S.` | `f_completion` | Always takes a candidate. Returns the missing fields, or `One@{0}` when complete. |
 | `Derive Predicates S.` | `f_pred`, including the last field | Uses the conditional rule above. |
 | `Derive Structure Predicates S.` | `f_pred`, with `pred` for the last field | Uses the same rule and registers an [existing record](#registering-an-existing-record) for structure syntax. |
 
@@ -956,13 +940,13 @@ Module LoopQuestions.
     Context (A : Type) (H : EndoRelation A) (x : A) (f : H x x).
     Example remaining_loop : QuiverWithLoop.Hom_pred A H = (∑ y : A, H y y) := refl _.
     Example required : arrow_admissible A H x = H x x := refl _.
-    Example finished : arrow_completion A H x f = One@{Set} := refl _.
+    Example finished : arrow_completion A H x f = One@{0} := refl _.
     Example last : arrow_pred A H x = QuiverWithLoop.pred A H x := refl _.
   End AtVertex.
 End LoopQuestions.
 ```
 
-The first three commands generate families only. The families are transparent definitions, so their results can be checked by conversion. For `Prod Inductive` they retain the needed parameter conventions. For an ordinary inductive they make their arguments explicit, including generalized section variables. `Derive Structure Predicates` retains the parameter conventions for its own families. Repeating a derivation in another module leaves the original structure registration in effect.
+The first three commands generate families only. The families are transparent definitions, so their results can be checked by conversion. For `Structure` they retain the needed parameter conventions. For an ordinary inductive they make their arguments explicit, including generalized section variables. `Derive Structure Predicates` retains the parameter conventions for its own families. Repeating a derivation in another module leaves the original structure registration in effect.
 
 ## Recursive fields
 
@@ -971,19 +955,19 @@ The first three commands generate families only. The families are transparent de
 An entry stores a key and a value whose type depends on that key. A tree node has the same pattern. It stores a type `A` of branch positions and a function assigning a subtree to each position. The subtree at each position can have its own branching type.
 
 ```rocq
-Prod Inductive Tree := node
+Structure Tree := node
   A : Type;
   children : A → Tree.
 
-Definition leaf : Tree@{Set} :=
+Definition leaf : Tree@{0} :=
   Tree.node Zero (Zero_rect (λ _ ↦ Tree)).
-Definition parent : Tree@{Set} :=
+Definition parent : Tree@{0} :=
   Tree.literal {| A := One; children := λ _ ↦ leaf |}.
 
 Example only_child : Tree.children parent One.pt = leaf := refl _.
 ```
 
-The same constructor builds both trees. At a leaf there are no positions, so empty elimination gives the required function out of `Zero`. At the parent there is one position, and following it leads to the leaf. The instance `Tree@{Set}` allows branching types in `Set`. The tree itself lives one universe higher because a node stores such a type.
+The same constructor builds both trees. At a leaf there are no positions, so empty elimination gives the required function out of `Zero`. At the parent there is one position, and following it leads to the leaf. The instance `Tree@{0}` allows branching types in `Type@{0}`. The tree itself lives one universe higher because a node stores such a type.
 
 What remains to build a node once we choose its branching type? Exactly one function. What type must that function have? The same calculation we used for [entries](#names-and-argument-order) answers both questions.
 
@@ -995,7 +979,7 @@ Example after_positions (X : Type) : Tree.A_pred X = (X → Tree) := refl _.
 Example child_family (X : Type) : Tree.pred X = (X → Tree) := refl _.
 Example child_type (X : Type) : children_admissible X = (X → Tree) := refl _.
 Example complete_node (X : Type) (k : X → Tree) :
-  children_completion X k = One@{Set} := refl _.
+  children_completion X k = One@{0} := refl _.
 ```
 
 The generator examines the finite list of fields of the current constructor. The type of `children` mentions the earlier field `A`. Supplying `X` and `k` accounts for both fields. Each `k i` is already a tree, so the calculation ends here. Proving a property of every subtree calls for induction.
@@ -1025,7 +1009,7 @@ For `copy_tree`, the hypothesis `ih i` is the copy of the child at `i`. At a lea
 We can instead store a whole list of children. In this case the recursive occurrence is **nested** under `List.List`.
 
 ```rocq
-Prod Inductive Rose := rose forest : List.List Rose.
+Structure Rose := rose forest : List.List Rose.
 Definition tip := Rose.rose List.nil.
 Definition fork := Rose.literal {| forest := List.cons tip List.nil |}.
 Definition branches : Rose → List.List Rose :=
@@ -1036,8 +1020,8 @@ Example read_forest : branches fork = List.cons tip List.nil := refl _.
 Here the ordinary branch receives the list alone. An induction hypothesis for each element of the list would require a separate induction principle or a guarded recursive proof. The same distinction applies to an optional child, even when we inherit the field.
 
 ```rocq
-Prod Inductive Slot (X : Type) := slot : option X.
-Prod Inductive Wrapped := base :> Slot Wrapped; tag : One.
+Structure Slot (X : Type) := slot : option X.
+Structure Wrapped := base :> Slot Wrapped; tag : One.
 Definition bottom := Wrapped.literal {| slot := None; tag := One.pt |}.
 Definition above := Wrapped.literal {| slot := Some bottom; tag := One.pt |}.
 Example inherited_child : Slot.slot above = Some bottom := refl _.
@@ -1051,7 +1035,7 @@ Substitution gives `slot : option Wrapped`. The other stored field is `tag`. The
 What if the constructor requires a child unconditionally? Rocq accepts the following strictly positive declaration. Induction explains why it has no inhabitants.
 
 ```rocq
-Prod Inductive Chain := | link (tail : Chain).
+Structure Chain := | link (tail : Chain).
 Example tail_type : Chain.pred = Chain := refl _.
 Definition empty_chain : Chain → Zero :=
   Chain.Chain_rect (λ _ ↦ Zero) (λ _ ih ↦ ih).
@@ -1069,7 +1053,7 @@ A walk on two vertices starts at either vertex. Each extension adds one step. We
 
 ```rocq
 Module WalksByLength.
-  Prod Inductive Walk : Nat → Type :=
+  Structure Walk : Nat → Type :=
     | start (vertex : Two) :> Walk Nat.zero
     | step length : Nat; prefix : Walk length; : Walk (Nat.succ length).
 ```
@@ -1099,7 +1083,7 @@ Suppose we choose the length `n` of the prefix. We need a walk of length `n`. On
   Example acceptable n : Walk.step.prefix_admissible n = Walk n := refl _.
   Example terminal n : Walk.step.pred n = Walk n := refl _.
   Example ready n (w : Walk n) :
-    Walk.step.prefix_completion n w = One@{Set} := refl _.
+    Walk.step.prefix_completion n w = One@{0} := refl _.
 ```
 
 Now prescribe the **result** length `i`. Even after choosing the prefix, we must give a path from `Nat.succ n` to `i`. The type `at_index i` collects the choices in order, ending with that path. The function `pack` transports the constructed value along it.
@@ -1147,7 +1131,7 @@ The two constructors below use the same field names. Their laws differ, so a sin
 
 ```rocq
 Module Tickets.
-  Prod Inductive Ticket :=
+  Structure Ticket :=
     | any slot : Two; law : slot = slot
     | zero slot : Two; law : slot = Two.zero
     | none.
@@ -1173,7 +1157,7 @@ A key determines the type of a payload and the index of its table entry. The key
 
 ```rocq
 Module Tables.
-  Prod Inductive Table {K I : Type} (f : K → I) (V : K → Type) : I → Type :=
+  Structure Table {K I : Type} (f : K → I) (V : K → Type) : I → Type :=
     | entry {key : K} (value : V key) : Table f V (f key).
   Definition store {K I} (f : K → I) (V : K → Type) (k : K) (v : V k) :=
     @Table.entry.literal K I f V {| value := v; key := k |}.
@@ -1188,8 +1172,8 @@ Ordinary completions omit unused parameters. The prescribed-index operations kee
 
 ```rocq
 Module Displays.
-  Prod Inductive Point := carrier : Type; value : carrier.
-  Prod Inductive Display :=
+  Structure Point := carrier : Type; value : carrier.
+  Structure Display :=
     | shown parent :> Point; loop : value = value
     | hidden.
   Example underlying (d : Display.shown.Data) :
@@ -1210,11 +1194,11 @@ The declarations so far have used qualified names such as `Entry.key`. Sometimes
 
 ### Automatic modules and selective imports
 
-At file level, `Prod Inductive S` creates and closes `Module S`. It exports the short type name and the coercions. The constructor, eliminators, projections and predicates are still qualified. Use `Import S.` for all the short names or `Import S (S(..)).` to bring just the type, constructor and eliminators into scope. If two structures export the same field name, use the qualified projection to make your choice independent of import order.
+At file level, `Structure S` creates and closes `Module S`. It exports the short type name and the coercions. The constructor, eliminators, projections and predicates are still qualified. Use `Import S.` for all the short names or `Import S (S(..)).` to bring just the type, constructor and eliminators into scope. If two structures export the same field name, use the qualified projection to make your choice independent of import order.
 
 ```rocq
 Module Walks.
-  Prod Inductive Mark (G : QuiverH) := point : G.
+  Structure Mark (G : QuiverH) := point : G.
 End Walks.
 Fail Check Walks.Mark.
 Check Walks.Mark.Mark.
@@ -1238,7 +1222,7 @@ Open a module with the same name before declaring the type. The command uses tha
 
 ```rocq
 Module Buffer.
-  Prod Inductive Buffer (A : Type) :=
+  Structure Buffer (A : Type) :=
     initial : A;
     current : A.
 
@@ -1262,8 +1246,8 @@ Module ArrowAt.
     Context {G : QuiverH} (unused : G).
     Section Endpoint.
       Context (x : G).
-      Fail Prod Inductive Endpoint := endo : QuiverH.Hom G x x.
-      Prod Inductive ArrowAt := pack endo : QuiverH.Hom G x x.
+      Fail Structure Endpoint := endo : QuiverH.Hom G x x.
+      Structure ArrowAt := pack endo : QuiverH.Hom G x x.
       Example inside (f : QuiverH.Hom G x x) :
         endo (Endpoint.literal {| endo := f |}) = f := refl _.
     End Endpoint.
@@ -1288,15 +1272,13 @@ A section variable can occur only in the type of a reconstructed parent. Suppose
 
 ### Registering an existing record
 
-Use `Derive Structure Predicates` inside a module containing an ordinary brace `Inductive` to add the generated predicates, literal syntax, `Print Structure` and eligibility for inheritance. You choose the projection arguments and exports.
+For legacy records already present in a library, `Derive Structure Predicates` can register eligible fields. New declarations obtain the registration directly, including inside an existing owner module.
 
 ```rocq
 Module ManualLoop.
-  Inductive ManualLoop (G : QuiverH) := {
+  Structure ManualLoop (G : QuiverH) :=
     base : G;
-    arrow : QuiverH.Hom G base base
-  }.
-  Derive Structure Predicates ManualLoop.
+    arrow : QuiverH.Hom G base base.
   About arrow.
   Arguments base {G} _.
   Arguments arrow {G} _.
@@ -1311,12 +1293,11 @@ Example manual_loop (G : QuiverH) (x : G) (f : QuiverH.Hom G x x) :
   ManualLoop.arrow (@ManualLoop.literal G {| base := x; arrow := f |}) = f := refl _.
 ```
 
-Before the `Arguments` commands, `About arrow.` shows an explicit first argument `G`. The commands make `G` implicit on both projections. Registration uses the existing constructor and fields as declared, so a record-valued coercion stays bundled.
+The projection infers `G`. To store the parent as a single field, use `#[unflatten]`.
 
 ```rocq
 Module ManualPoint.
-  Inductive ManualPoint := { graph :> QuiverH; point : graph }.
-  Derive Structure Predicates ManualPoint.
+  Structure ManualPoint := #[unflatten] graph :> QuiverH; point : graph.
 End ManualPoint.
 Export ManualPoint (ManualPoint).
 Export (coercions) ManualPoint.
@@ -1326,10 +1307,10 @@ Example ordinary_parent (G : QuiverH) (x : G) :
 Fail Check ManualPoint.Hom.
 ```
 
-To see the effect of registration on a later declaration, inherit from `ManualLoop`. An ordinary `Inductive` originally supplied the projections. Registration makes them available for flattening.
+To see the effect of registration on a later declaration, inherit from `ManualLoop`. Its registered projections are available for flattening.
 
 ```rocq
-Prod Inductive NamedLoop (G : QuiverH) (L : Type) :=
+Structure NamedLoop (G : QuiverH) (L : Type) :=
   loop :> ManualLoop G;
   label : L.
 Print Structure NamedLoop.
@@ -1346,7 +1327,7 @@ Consider two related tasks. We may want a type of monoids, so that we can write 
 Start with just the type and the operation. Use `:>` on the carrier to allow `x : B` when `B : Binary`.
 
 ```rocq
-Prod Inductive Binary :=
+Structure Binary :=
   carrier :> Type;
   operation : carrier → carrier → carrier.
 ```
@@ -1357,7 +1338,7 @@ Now extend the structure. In a monoid, call the operation `mul` and write it as 
 Declare Scope product_example_scope.
 Delimit Scope product_example_scope with prodex.
 
-Prod Inductive Monoid :=
+Structure Monoid :=
   binary ( carrier; mul ::= operation ) :> Binary
     where "x ⋆ y" := (mul x y) : product_example_scope;
   unit : carrier;
@@ -1391,7 +1372,7 @@ Definition endomap_structure (A : Type) : MonoidStructure (endomaps A) :=
        right_unit f := refl _ |}.
 ```
 
-The field `assoc` asks for an equality of functions. Both sides reduce to `λ x ↦ f (g (h x))`, so reflexivity suffices. The two unit laws use Rocq's conversion for functions. In a different example the same fields might require substantial proofs. `Prod Inductive` computes the types of the obligations and leaves their proofs to the author.
+The field `assoc` asks for an equality of functions. Both sides reduce to `λ x ↦ f (g (h x))`, so reflexivity suffices. The two unit laws use Rocq's conversion for functions. In a different example the same fields might require substantial proofs. `Structure` computes the types of the obligations and leaves their proofs to the author.
 
 ### Passing between the two interfaces
 
@@ -1483,7 +1464,7 @@ For each alternative `c`, use `S.c.Data`, `S.c.build`, `S.c.inject`, `S.c.litera
 Put attributes and universe modifiers before `Prod` and universe binders after the name. With no explicit modifier, the current Rocq universe settings apply. The generated families retain the source universe context and its constraints. Packaging multiple remaining fields in `Sig` can require additional levels.
 
 ```rocq
-Polymorphic Prod Inductive Ranked@{i j | i < j} {X : Type@{i}} {Y : Type@{j}} :=
+Polymorphic Structure Ranked@{i j | i < j} {X : Type@{i}} {Y : Type@{j}} :=
   | ranked (low : X) (high : Y).
 
 Set Printing Universes.
@@ -1492,7 +1473,7 @@ About Ranked.low_pred.
 About Ranked.pred.
 Unset Printing Universes.
 
-Fail Check Ranked.low_pred@{Set Set}.
+Fail Check Ranked.low_pred@{0 0}.
 Section RankedLevels.
   Universes i j. Constraint i < j.
   Context (X : Type@{i}) (Y : Type@{j}) (x : X) (y : Y).
@@ -1502,17 +1483,17 @@ Section RankedLevels.
 End RankedLevels.
 ```
 
-With `i < j`, `Ranked.low_pred@{i j}` retains both levels, including the constraint. The explicit instance `@{Set Set}` fails because both levels would be equal. The branch literal passes its instance to `Ranked.ranked`. Reversing the levels violates the same constraint. With a monomorphic declaration the generated families have no universe instance to supply.
+With `i < j`, `Ranked.low_pred@{i j}` retains both levels, including the constraint. The explicit instance `@{0 0}` fails because both levels would be equal. The branch literal passes its instance to `Ranked.ranked`. Reversing the levels violates the same constraint. With a monomorphic declaration the generated families have no universe instance to supply.
 
 ```rocq
-Monomorphic Prod Inductive Flag := flag : One.
-Fail Check Flag.pred@{Set}.
+Monomorphic Structure Flag := flag : One.
+Fail Check Flag.pred@{0}.
 ```
 
 Rocq's record attributes also work in their usual positions. This declaration requests primitive projections.
 
 ```rocq
-#[projections(primitive)] Prod Inductive Cell (A : Type) := contents : A.
+#[projections(primitive)] Structure Cell (A : Type) := contents : A.
 Example read_cell (A : Type) (a : A) :
   Cell.contents (Cell.Build_Cell A a) = a := refl _.
 ```
@@ -1522,10 +1503,10 @@ Example read_cell (A : Type) (a : A) :
 Use a single inductive declaration with unrestricted elimination. Name each stored field distinctly within its constructor. Structure parameters may occur in the field types. A field can depend on any number of earlier fields. Recursive occurrences must satisfy Rocq’s strict positivity check, including after parent expansion.
 
 ```rocq
-Prod Inductive Choice := | left_case (l : One) | right_case (r : One).
-Fail Prod Inductive Negative := test : Negative → One.
-Fail Prod Inductive Computed := input : One; copy := input.
-Fail Prod Inductive Collision := item : One; item_pred : One.
+Structure Choice := | left_case (l : One) | right_case (r : One).
+Fail Structure Negative := test : Negative → One.
+Fail Structure Computed := input : One; copy := input.
+Fail Structure Collision := item : One; item_pred : One.
 Fail Check Collision.item.
 ```
 
@@ -1537,18 +1518,18 @@ Fail Check Collision.item.
 | Branch modules in a section | Bind parameters on the declaration outside the section. A single unindexed binder declaration inside an existing owner keeps its original predicates. Ordinary constructor selection supports section discharge. |
 | Let-bound parameters or fields defined with `:=` | Put a computed value in a separate definition. The plugin handles its own reconstructed parents and local aliases. |
 | Restricted elimination or template polymorphism | Use a declaration with unrestricted elimination and ordinary universe polymorphism or monomorphism. |
-| Field sorts | The declared field type must have sort `Prop`, `Set` or `Type`. The plugin rejects `SProp` and unresolved sort variables. |
+| Field sorts | A field has a type. A proposition or set in that position supplies its carrier. The grammar rejects `SProp`. |
 | Name conflicts | Reserve the constructor, projections, `pred` and all generated `f_pred` names. Parent labels, aliases, parameters and direct fields must also be distinct. |
 
 In `Negative` the new type occurs in the domain of a stored function, so Rocq rejects it. In `Tree` the new type is the codomain. Rocq also checks universe levels and the guardedness of recursive definitions.
 
 In `Collision` the requested projection `item_pred` would have the same name as the predicate for `item`. A failed command rolls back its generated declarations, so you can correct the source and reuse the name.
 
-When the result of a generated family has sort `Prop`, the plugin declares the result in `Set` by cumulativity. The body still computes to the original proposition.
+When a field takes its values in a bundled proposition, the generated predicate computes to its carrier.
 
 ```rocq
-Prod Inductive Evidence (P : Prop) := witness : P.
-Check (Evidence.pred : Prop → Set).
+Structure Evidence (P : Prop) := witness : P.
+Example computes (P : Prop) : Evidence.pred P = HProp.carrier P := refl _.
 ```
 
 ### Syntax at a glance
@@ -1557,13 +1538,13 @@ These forms are schematic. Substitute names and parameters from your declaration
 
 | Task | Syntax |
 |---|---|
-| Use the default constructor | `Prod Inductive S := x : A; y : B x.` |
-| Name the constructor and projection argument | `Prod Inductive S (A : Type) := pack x : A as s.` |
-| Declare constructor arguments | `Prod Inductive S (A : Type) := \| pack (x : A) (y : A).` |
-| Choose between alternatives | `Prod Inductive S := \| c x : A; y : B x \| d.` |
-| Prescribe a result | `Prod Inductive F : I → Type := \| c (x : A) : F (f x).` |
+| Use the default constructor | `Structure S := x : A; y : B x.` |
+| Name the constructor and projection argument | `Structure S (A : Type) := pack x : A as s.` |
+| Declare constructor arguments | `Structure S (A : Type) := \| pack (x : A) (y : A).` |
+| Choose between alternatives | `Structure S := \| c x : A; y : B x \| d.` |
+| Prescribe a result | `Structure F : I → Type := \| c (x : A) : F (f x).` |
 | Complete at an index | `F.c.pack i (x,p)` where `p : f x = i`. |
-| Request a constructor coercion | `Prod Inductive > S := wrap x : P.` |
+| Request a constructor coercion | `Structure > S := wrap x : P.` |
 | Store a field with its own binders | `act {A : Type} (x : A) : A` |
 | Inherit a parameterized parent | `p :> P a` or `p :> @P T a` |
 | Keep the parent bundled | `p : P` or `#[unflatten] p :> P` |
@@ -1578,7 +1559,7 @@ These forms are schematic. Substitute names and parameters from your declaration
 | Inspect a projection or predicate | `About S.x.`, `Check @S.x.`, `Print S.x_pred.`, `Print S.pred.` |
 | Choose constructor universes | `S.literal@{i j} {\| x := a \|}` or `@S.literal@{i j} A {\| x := a \|}` |
 | Fix a parent | `SStructure p` and `@SStructure.literal p {\| x := a \|}` |
-| Add operations in the same module | `Module S.` … `Prod Inductive S … .` … `End S.` |
+| Add operations in the same module | `Module S.` … `Structure S … .` … `End S.` |
 | Export the short type and coercions | `Export S (S).` and `Export (coercions) S.` |
 | Register an existing record | `Derive Structure Predicates S.` |
 
@@ -1590,7 +1571,7 @@ Start with the earliest failing command. Use `Locate S.` to check the type name,
 
 | Diagnostic or symptom | What to check |
 |---|---|
-| `Prod Inductive cannot open a module inside a section` | Open the matching module before the section or move the parameters onto the declaration. |
+| `Structure cannot open a module inside a section` | Open the matching module before the section or move the parameters onto the declaration. |
 | `S.f` is missing after `End Outer.` | Use `Outer.S.f`, or `Import Outer.` and then `S.f`. The full type name is `Outer.S.S`. |
 | `S.literal` fails to parse or resolve | Use a nonempty block beginning with an unqualified public projection. Check the module path and registration. |
 | `expects … structure parameters before the fields` | With `@` supply all parameters in order. Use `_` for an inferred argument. |

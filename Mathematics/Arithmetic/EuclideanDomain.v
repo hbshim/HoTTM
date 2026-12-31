@@ -132,7 +132,7 @@ End Euclidean.
 (** A total natural measure, with the strict bound even at remainder zero.
     The integer instance supplies the stronger nonnegative remainder in
     [Division.divmod], whose second projection is already a natural. *)
-Prod Inductive EuclideanDomainStructure (R : CommutativeRing) :=
+Structure EuclideanDomainStructure (R : CommutativeRing) :=
   domain : IntegralDomainStructure R;
   measure : CommutativeRing.carrier R → ℕ;
   nondecrease : ∏ a b, (b = CommutativeRing.zero R → Zero) →
@@ -185,7 +185,7 @@ Module FormalDivision.
       refine '(add_graph _ _ _ _ _ (value_of_nat r)).
       exact (mul_graph b v q x (value x) (refl _)).
     - change (value b = v) in q.
-      rewrite <- q. rewrite (absolute_value b). exact w.2.2.
+      exact (transport (nat_lt r) ((absolute_value b)⁻¹ · ap absolute q)%_eq w.2.2).
   Defined.
 
   Local Monomorphic Definition result_graph u a (p : reverse u a) v b (q : reverse v b) :

@@ -203,7 +203,7 @@ Example check_path_in_class_of {A} (R : PropRelation A A) (z : SetQuotient (λ x
   quotient_class R z b → z=quot b.
 Proof. exact (Equiv.map (id_equiv (z=quot b))). Qed.
 
-Example check_seq_pair_shift {X : Nat@{Set} → Type}
+Example check_seq_pair_shift {X : Nat@{0} → Type}
   (s : ∏ n, X n → X (Nat.succ n)) (p : ∑ n, X n) : ∑ n, X n.
 Proof. exact (TypeSequence.F X s p). Qed.
 
@@ -374,5 +374,5 @@ Module DecisionCompletion.
   Example remaining_law (A : Type) (d : Decidability.decidable A) :
     decision_completion A d = DecidablePropositions.DecidableProp.pred A d := refl _.
   Example completed_decision (A : Type) (d : Decidability.decidable A) :
-    DecidablePropositions.DecidableProp.pred A d = Logic.is_prop A := refl _.
+    DecidablePropositions.DecidableProp.pred A d = Equality.is_prop A := refl _.
 End DecisionCompletion.

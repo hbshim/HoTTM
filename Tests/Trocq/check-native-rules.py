@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+import native_signatures
+
 # Represent each direction by the data it contains. No implementation paths
 # or graph traversal are shared with the OCaml weakening code.
 DATA = {"0": set(), "1": {"f"}, "2a": {"f", "in"}, "2b": {"f", "out"},
@@ -17,7 +19,7 @@ FORALL = dict(zip(DATA, ("0", "2a", "4", "2a", "4", "4"), strict=True))
 
 def raised_lifts():
     # The input relation, the two lifted carriers and the result relation
-    # need not live at the same level. Use the same client on each backend.
+    # need not live at the same level.
     yield "From Trocq Require Import Param_list."
     for m, n in CLASSES:
         cls = f"Param{m}{n}"
@@ -69,25 +71,30 @@ def matrix():
     yield from raised_lifts()
 
 
+def check_signatures(work, compile_one):
+    rules = list(native_signatures.signatures(CLASSES, ARROW, FORALL))
+    (work / "NativeSignatures.v").write_text("\n".join(native_signatures.source(rules)) + "\n")
+    native_signatures.verify(compile_one("NativeSignatures.v"), rules)
+
+
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--comparison", action="store_true",
-                        help="use the historical environment's installed Ltac2")
-    args = parser.parse_args()
+    argparse.ArgumentParser(description=__doc__).parse_args()
     build = Path(os.environ.get("DUNE_BUILD_DIR", "_build-local")).resolve() / "default"
     prefix = Path(os.environ["TROCQ_PREFIX"]).resolve(strict=True)
-    # Only the explicit Elpi comparison uses the installed Ltac2.
-    boot = [] if args.comparison else ["-boot", "-R", prefix / "Ltac2", "Ltac2"]
-    load = [*boot, "-R", prefix / "Trocq", "Trocq",
+    load = ["-boot", "-R", prefix / "Ltac2", "Ltac2", "-R", prefix / "Trocq", "Trocq",
             "-Q", build / "Foundation", "HoTTM.Foundation", "-Q", build / "Infra", "HoTTM.Infra"]
     with tempfile.TemporaryDirectory(prefix="trocq-native-") as tmp:
+        def compile_one(name):
+            return subprocess.run(["rocq", "c", "-noinit", "-q", *load, name],
+                                  cwd=tmp, text=True, stdout=subprocess.PIPE, check=True).stdout
+
+        check_signatures(Path(tmp), compile_one)
         path = Path(tmp) / "NativeRules.v"
         path.write_text("\n".join(matrix()) + "\n")
-        result = subprocess.run(["rocq", "c", "-noinit", "-q", *load, path.name],
-                                cwd=tmp, text=True, stdout=subprocess.PIPE, check=True)
-        if result.stdout.count("Closed under the global context") != 18 or result.stdout.count("Axioms:") != 54:
-            raise RuntimeError(result.stdout)
-        subprocess.run(["rocq", "check", "-silent", *load, "-Q", tmp, "", "NativeRules"],
+        output = compile_one(path.name)
+        if output.count("Closed under the global context") != 18 or output.count("Axioms:") != 54:
+            raise RuntimeError(output)
+        subprocess.run(["rocq", "check", "-silent", *load, "-Q", tmp, "", "NativeRules", "NativeSignatures"],
                        cwd=tmp, check=True)
     print("Verified 400 weakenings, 896 rejections, 36 converses and 72 function rules.")
 

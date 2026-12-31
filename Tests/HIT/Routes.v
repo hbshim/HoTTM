@@ -1,5 +1,5 @@
 From HoTTM.Mathematics Require Import HigherCells.
-Higher Inductive Routes (I V K : Type) (i : V → I) (a b : V)
+Inductive Routes (I V K : Type) (i : V → I) (a b : V)
     (r s : i a = i b) (e : r = s) : I → Type :=
   z : ∏ v : V, Routes I V K i a b r s e (i v);
   | first : ∏ k : K, transport (Routes I V K i a b r s e) r (z a) = z b
@@ -59,7 +59,7 @@ End Comparison.
 Print Assumptions after_substitution.
 Print Assumptions ordinary.
 
-Fail Higher Inductive Reversed (I V : Type) (i : V → I) (a b : V)
+Fail Inductive Reversed (I V : Type) (i : V → I) (a b : V)
     (r s : i a = i b) (e : s = r) : I → Type :=
   v : ∏ x : V, Reversed I V i a b r s e (i x);
   | l : ∏ k : One, transport (Reversed I V i a b r s e) r (v a) = v b

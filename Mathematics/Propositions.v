@@ -22,7 +22,7 @@ Definition prop_pointwise_eq_equiv (A : Type) :
   truncated (trunc_index_S minus_two) A ≃ (∏ x y : A, x = y) :=
   quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := prop_of_eq_contr; inverse := equality_is_contractible_of_prop;
     unit := λ h ↦ truncated_witness_unique _ A h _;
-    counit := λ h ↦ (Logic.HProp.witness (Logic.propositionality_prop _)) _ h |}.
+    counit := λ h ↦ (HProp.witness (Logic.propositionality_prop _)) _ h |}.
 
 Definition inhabited_contr_prop (A : Type) : truncated (trunc_index_S minus_two) A ≃ (A → is_contractible A) :=
   quasi_invertible_map_to_equiv QuasiInvertibleMap.literal {| map := λ (h : truncated (trunc_index_S minus_two) A) (x : A) ↦
@@ -30,7 +30,7 @@ Definition inhabited_contr_prop (A : Type) : truncated (trunc_index_S minus_two)
     inverse := λ (c : A → is_contractible A) ↦ equality_is_contractible_of_prop
       (λ x y ↦ (((c x).2 x)⁻¹ · (c x).2 y)%_eq);
     unit := λ h ↦ truncated_witness_unique _ _ h _;
-    counit := λ c ↦ funext_equiv _ _ (λ x ↦ (Logic.HProp.witness (Logic.contractibility_prop _)) _ _) |}.
+    counit := λ c ↦ funext_equiv _ _ (λ x ↦ (HProp.witness (Logic.contractibility_prop _)) _ _) |}.
 
 Definition diagonal_prop {A : Type} (e : is_equiv (λ a : A ↦ (a, a))) :
   ∏ x y : A, x = y :=
@@ -58,8 +58,8 @@ Proof.
   equiv_from_qinv.
   refine 'QuasiInvertibleMap.literal {| map := λ s : is_contractible A ↦ (s.1, λ x y ↦ ((s.2 x)⁻¹ · s.2 y)%_eq);
     inverse := λ t : A × (∏ x y : A, x = y) ↦ @Sig.pair A (λ a ↦ ∏ y, a = y) t.1 (t.2 t.1);
-    unit := λ s ↦ (Logic.HProp.witness (Logic.contractibility_prop _)) _ _; counit := _ |}.
-  intros [a h]. exact (ap (Sig.pair a) ((Logic.HProp.witness (Logic.propositionality_prop _)) _ h)).
+    unit := λ s ↦ (HProp.witness (Logic.contractibility_prop _)) _ _; counit := _ |}.
+  intros [a h]. exact (ap (Sig.pair a) ((HProp.witness (Logic.propositionality_prop _)) _ h)).
 Defined.
 
 Definition hprop_iff_equiv {A B : Type} (h : ∏ x y : A, x = y) (k : ∏ x y : B, x = y) :

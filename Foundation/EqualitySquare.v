@@ -30,9 +30,9 @@ Local Definition eliminate_square@{s ; u m |} (A : Type@{u})
 
 (* Retain each elimination sort and the exported universe instances. *)
 Definition EqualitySquare_rect@{u m |} := @eliminate_square@{Type ; u m}.
-Definition EqualitySquare_rec@{u m |} := @eliminate_square@{Type ; u Set}.
-Definition EqualitySquare_ind@{u |} := @eliminate_square@{Prop ; u Set}.
-Definition EqualitySquare_sind@{u |} := @eliminate_square@{SProp ; u Set}.
+Definition EqualitySquare_rec@{u m |} := @eliminate_square@{Type ; u 0}.
+Definition EqualitySquare_ind@{u |} := @eliminate_square@{Prop ; u 0}.
+Definition EqualitySquare_sind@{u |} := @eliminate_square@{SProp ; u 0}.
 
 
 Module EqualitySquare.

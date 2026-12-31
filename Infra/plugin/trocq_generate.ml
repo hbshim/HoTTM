@@ -24,10 +24,7 @@ let relation ((m,n) as c) =
      reverse, its zero witness and Param01_paths acquire different levels
      in the open division computation in ArithmeticTransfer.v. *)
   line "Local Unset Polymorphic Inductive Cumulativity.";
-  line "#[projections(primitive)] Record Rel@{u} (A B : Type@{u}) := BuildRel {";
-  line "  R : A -> B -> Type@{u};";
-  line "  covariant : @Map%s.Has@{u} A B R;" (string m);
-  line "  contravariant : @Map%s.Has@{u} B A (@sym_rel@{u} A B R) }." (string n);
+  line "Trocq Generate Relation %s." (param c);
   let projection reverse d field =
     let name = if reverse then dual field else field in
     let args = if reverse then "B A (sym_rel (R A B P)) (contravariant A B P)"
@@ -80,7 +77,7 @@ let functions dependent ((m,n) as c) =
   let kind = if dependent then "forall" else "arrow" in
   let ext a = if strong a then "_ext" else "" in
   let fn = param c ^ "_" ^ kind ^ (if strong m || strong n then "_ext" else "") in
-  line "Definition %s@{i j k +}" fn;
+  line "Definition %s@{i j k | i <= k, j <= k}" fn;
   if strong m || strong n then line "  (ext : funext_rule@{i j k})";
   if m=Coherent || n=Coherent then
     line "  (outer : funext_rule@{i k k}) (beta : funext_beta_rule@{i j k} ext)";
@@ -111,15 +108,17 @@ let low = [Zero; One; Into]
 let directions f = List.iter (fun a -> List.iter (fun b -> f (a,b)) low) low
 
 let sort_map prop reverse m c =
-  let sort, binders, ty, rel = if prop then "Prop","","Prop",param c ^ ".Rel"
+  let sort, binders, ty, rel = if prop then
+    "Prop","@{i j | i < j}","Equality.HProp.HProp@{i}",
+    sprintf "(fun A B : Equality.HProp.HProp@{i} => %s.Rel@{i} (Equality.HProp.carrier A) (Equality.HProp.carrier B))" (param c)
     else "Type","@{i j | i < j}","Type@{i}",param c ^ ".Rel@{i}" in
-  let relation = if reverse then (if prop then "(sym_rel " else "(sym_rel@{j} ") ^ rel ^ ")" else rel in
+  let relation = if reverse then "(sym_rel@{j} " ^ rel ^ ")" else rel in
   line "Definition Map%s_%s%s%s%s :=" (string m) sort (if reverse then "_sym" else "") (suffix c) binders;
-  line "  @Map%s.BuildHas%s %s %s %s%s%s." (string m) (if prop then "" else "@{j}") ty ty relation
+  line "  @Map%s.BuildHas%s %s %s %s%s%s." (string m) "@{j}" ty ty relation
     (if m=Zero then "" else " (fun A => A)")
     (if m<>Into then "" else
-       sprintf " (fun A B p => @Equality.transport%s %s (%s A) A B p (id_%s%s A))"
-         (if prop then "" else "@{j}") ty relation (param c) (if prop then "" else "@{i}"))
+       sprintf " (fun A B p => @Equality.transport%s %s (%s A) A B p (id_%s%s %s))"
+         "@{j}" ty relation (param c) "@{i}" (if prop then "(Equality.HProp.carrier A)" else "A"))
 
 let sort_relation ((m,n) as c) r =
   let uses_code = strong m || strong n in
@@ -127,7 +126,7 @@ let sort_relation ((m,n) as c) r =
   let field reverse a =
     let args = if a=Coherent then " code section" else if strong a then " code" else "@{i j}" in
     sprintf "(Map%s_Type%s%s%s)" (string a) (if reverse then "_sym" else "") (suffix r) args in
-  line "Definition %s_Type%s@{i j +}" (param c) (suffix r);
+  line "Definition %s_Type%s@{i j | i < j}" (param c) (suffix r);
   if uses_code then line "  (code : relation_type_eq@{i j})";
   if uses_section then line "  (section : relation_transport_section@{i j} code)";
   line "  := @%s.BuildRel@{j} Type@{i} Type@{i} %s.Rel@{i} %s %s."

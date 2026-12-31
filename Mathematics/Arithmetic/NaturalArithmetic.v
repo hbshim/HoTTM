@@ -169,9 +169,14 @@ Definition nat_decode_encode {n m : N} (p : n=m) :
   nat_decode n m (transport (λ k ↦ HProp.carrier (nat_code n k)) p (nat_code_refl n)) = p.
 Proof. elim p using eq_rect. exact nat_decode_refl. Defined.
 
-Definition nat_is_set : is_set N.
+(* The code, its decoder and the equality live at u. Eliminating into
+   a universe of propositions requires just one higher level. *)
+Definition nat_is_set@{u h | u < h} : is_set (Nat@{u}).
 Proof.
-  intros n m p q. refine '((nat_decode_encode p)⁻¹ · _ · nat_decode_encode q)%_eq. apply (ap (nat_decode n m)). apply (HProp.witness (nat_code n m)).
+  intros n m p q.
+  pose (round_trip := @nat_decode_encode@{u u h u h u u u h u u h u h} n m).
+  refine '((round_trip p)⁻¹ · _ · round_trip q)%_eq.
+  apply (ap (nat_decode n m)). apply (HProp.witness (nat_code n m)).
 Defined.
 
 (* Polynomial identities below only need distributivity and permutation of
@@ -243,7 +248,7 @@ Import NaturalIdentities.
 
 (* Rigid instances reproduce the open sums inside the monomorphic integer quotient. *)
 Section PolynomialUniverses.
-  Universes i j t. Constraint Set < i, i < j, j < t.
+  Universes i j t. Constraint 0 < i, i < j, j < t.
   Context (a b c d : Nat@{t}).
   Goal Nat.add@{i j} ((a + b) + c) d = Nat.add@{i j} (a + (b + c)) d.
   Proof. polynomial. Defined.

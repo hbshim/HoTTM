@@ -3,22 +3,22 @@
 ```coq
 From HoTTM.Foundation Require Import Equality.
 
-Prod Inductive HProp :=
+Structure HProp :=
   carrier :> Type;
   witness : ∏ (x y : carrier), x = y.
 ```
 
-Here `Prod Inductive` creates the owner module and exports the short type name. For `A : Type`, the generated terminal predicate `HProp.pred A` is written `is_prop A`. It reduces to `∏ (x y : A), x = y`, as does the carrier completion `HProp.carrier_pred A`. Given `P : HProp`, the projection `HProp.witness P` supplies an inhabitant of `is_prop (HProp.carrier P)`. [Foundation declaration](../Foundation/Logic.v)
+Here `Structure` creates the owner module and exports the short type name. For `A : Type`, the generated terminal predicate `HProp.pred A` is written `is_prop A`. It reduces to `∏ (x y : A), x = y`, as does the carrier completion `HProp.carrier_pred A`. Given `P : HProp`, the projection `HProp.witness P` supplies an inhabitant of `is_prop (HProp.carrier P)`. [Foundation declaration](../Foundation/Logic.v)
 
 ## Declaration syntax
 
-From `HoTTM.Foundation.BasicTypes` onward, prefix an `Inductive` declaration with `Prod`. Both semicolon-separated fields and named constructor binders use Rocq's own grammar. For example, `Prod Inductive Pair (A B : Type) := | pair (left : A) (right : B).` generates `Pair.pair`, `Pair.left_pred` and `Pair.pred`. Bare fields give projections on the whole structure. Constructor arguments give projections on the corresponding record of arguments, here `Pair.pair.Data`. Declaration attributes precede `Prod`, as in `Monomorphic Prod Inductive`. Universe binders, constructor names, field attributes, and `:>` occupy their usual positions.
+From `HoTTM.Foundation.BasicTypes` onward, prefix an `Inductive` declaration with `Prod`. Both semicolon-separated fields and named constructor binders use Rocq's own grammar. For example, `Structure Pair (A B : Type) := | pair (left : A) (right : B).` generates `Pair.pair`, `Pair.left_pred` and `Pair.pred`. Bare fields give projections on the whole structure. Constructor arguments give projections on the corresponding record of arguments, here `Pair.pair.Data`. Declaration attributes precede `Prod`, as in `Monomorphic Structure`. Universe binders, constructor names, field attributes, and `:>` occupy their usual positions.
 
 The structure, predicates, and any module and exports created by the command share one vernacular transaction. A derivation error releases the new names. Interactive `Back.` undoes the whole command and leaves an enclosing module or section open. For an automatically created owner, `Reset S.` returns to the state before its declaration. Standalone `Derive Predicates S.` accepts an existing eligible inductive and declares its results in the calling module. [Undo and import tests](../Tests/Integration/check-predicate-state.py)
 
 ## Choosing the constructor
 
-With several alternatives, each constructor has its own module. For `Prod Inductive Choice := | left (key : Nat) (datum : Fin key) | right (flag : Two).`, the names include `Choice.left.key_pred`, `Choice.left.pred`, `Choice.left.datum_completion` and `Choice.right.flag_admissible`. A literal such as `Choice.right.literal {| flag := Two.one |}` constructs a value of `Choice`. The projection `Choice.right.flag` takes `Choice.right.Data`. Inspect the visible branches with `Print Prod Constructors.` and one inventory with `Print Structure Choice.left.`
+With several alternatives, each constructor has its own module. For `Structure Choice := | left (key : Nat) (datum : Fin key) | right (flag : Two).`, the names include `Choice.left.key_pred`, `Choice.left.pred`, `Choice.left.datum_completion` and `Choice.right.flag_admissible`. A literal such as `Choice.right.literal {| flag := Two.one |}` constructs a value of `Choice`. The projection `Choice.right.flag` takes `Choice.right.Data`. Inspect the visible branches with `Print Prod Constructors.` and one inventory with `Print Structure Choice.left.`
 
 For an ordinary inductive, pass the constructor reference to `Derive Predicates`, `Derive Completions` or `Derive Admissibilities`. A type reference is unambiguous when the type has exactly one constructor. Each ordinary derivation writes the full suffix, even for the final field. Use distinct calling modules if two selections would introduce the same names. `Derive Structure Predicates` takes a type reference.
 
@@ -33,7 +33,7 @@ A field such as `quiver :> Quiver` in [Category](../Foundation/Category.v) inher
 ```coq
 From HoTTM.Foundation Require Import Category.
 
-Prod Inductive PointedCategory :=
+Structure PointedCategory :=
   category :> Category;
   point : Obj.
 
@@ -59,21 +59,21 @@ For a field `f`, start with the earlier fields that occur free in its checked ty
 
 **Admissibility** takes the dependencies, in declaration order, and returns the declared type of `f`. A term of this type can be supplied as the field.
 
-**Completion** takes those dependencies and a candidate value for `f`. Its result contains every remaining field in original order, including earlier independent fields. With several remaining fields the result is a right-nested HoTTM `Sig`. An independent pair therefore computes to the existing product notation. One remaining field gives its type directly. Zero remaining fields give `One@{Set}`.
+**Completion** takes those dependencies and a candidate value for `f`. Its result contains every remaining field in original order, including earlier independent fields. With several remaining fields the result is a right-nested HoTTM `Sig`. An independent pair therefore computes to the existing product notation. One remaining field gives its type directly. Zero remaining fields give `One@{0}`.
 
 For an independent field, completion presents the fiber of projection to its candidate value. For a dependent field, the corresponding projection targets the tuple of its dependencies and the field value. Fixing that tuple leaves precisely the completion data. The usual homotopy fiber also contains an equality to the chosen tuple. Path induction relates this description to the telescope of remaining fields. The generated definitions compute directly with the telescope.
 
 | Command | Constants generated | Arguments and result |
 | --- | --- | --- |
-| `Prod Inductive S … .` | `S.f_pred` for nonfinal fields, `S.pred` for the last | Completion on its candidate when fields remain, otherwise the declared type on its dependencies. |
-| `Derive Structure Predicates S.` | `f_pred` and terminal `pred` | The same field calculation and literal syntax as `Prod Inductive` inside an [explicit owner module](#explicit-owner-modules). |
+| `Structure S … .` | `S.f_pred` for nonfinal fields, `S.pred` for the last | Completion on its candidate when fields remain, otherwise the declared type on its dependencies. |
+| `Derive Structure Predicates S.` | `f_pred` and terminal `pred` | The same field calculation and literal syntax as `Structure` inside an [explicit owner module](#explicit-owner-modules). |
 | `Derive Predicates S.` | `f_pred` | Completion when fields remain, otherwise admissibility, for every field in the calling module. |
 | `Derive Completions S.` | `f_completion` | Dependencies and candidate, returning the remaining data. |
 | `Derive Admissibilities S.` | `f_admissible` | Dependencies, returning the field's declared type. |
 
 For a [quiver morphism](../Foundation/Quiver.v) `F : QuiverMorphism G H`, `QuiverMorphism.map0 F` acts on objects and `QuiverMorphism.map1 F` acts on arrows. Fixing an object map `u : G → H` leaves just the arrow map to supply. Thus `QuiverMorphism.map0_pred G H u` and `QuiverMorphism.pred G H u` both reduce to `∏ x y : G, QuiverH.Hom G x y → QuiverH.Hom H (u x) (u y)`. [Checked examples](../Tests/Integration/CategoricalAlgebra.v)
 
-The role-specific commands give uniform access to both operations on every field, including a one-field structure. For a `Prod Inductive`, constructors and generated families inherit the binding convention of each retained structure parameter. Parentheses expose an explicit argument, braces insert an implicit argument maximally, and square brackets use ordinary implicit insertion. Field dependencies and completion candidates remain explicit. A completion keeps its candidate argument even when the result is constant in that argument.
+The role-specific commands give uniform access to both operations on every field, including a one-field structure. For a `Structure`, constructors and generated families inherit the binding convention of each retained structure parameter. Parentheses expose an explicit argument, braces insert an implicit argument maximally, and square brackets use ordinary implicit insertion. Field dependencies and completion candidates remain explicit. A completion keeps its candidate argument even when the result is constant in that argument.
 
 On an ordinary inductive, `Derive Structure Predicates` follows the parameter conventions of the inductive for its families and leaves the native projections and constructor alone. The other three standalone derivations make their arguments explicit, including generalized section variables.
 
@@ -86,7 +86,7 @@ From HoTTM.Foundation Require Import Category.
 
 Print Structure QuiverH.
 
-Prod Inductive WithLoop :=
+Structure WithLoop :=
   quiver ( Vertex ::= Obj; edge := Hom ) :> QuiverH;
   point : Vertex;
   loop : edge point point.
@@ -126,7 +126,7 @@ In two explicit lists, use the same **public name** to request one stored field.
 In the [small algebra example](../Tests/StructureNamespaces/InheritedFields.v) the abelian group and the monoid both call their operation `mul`. They share only `Obj`.
 
 ```coq
-Prod Inductive RingLike :=
+Structure RingLike :=
   additive ( Obj; add ::= mul; zero ::= unit; neg ::= inv; add_assoc ::= assoc;
               zero_add ::= left_unit; add_zero ::= right_unit;
               neg_add ::= left_inv; add_neg ::= right_inv; add_comm ::= comm ) :> AbelianGroup;
@@ -168,7 +168,7 @@ Run `make -j8 file HOTTM_FILE=Tests/StructureNamespaces/IntegerSharing.v` in the
 
 ## Examples
 
-The table uses the short names from standalone derivation in a section. A `Prod Inductive` declaration uses the same calculation, naming the final predicate `S.pred`.
+The table uses the short names from standalone derivation in a section. A `Structure` declaration uses the same calculation, naming the final predicate `S.pred`.
 
 | Fields | Application | Reduces to |
 | --- | --- | --- |
@@ -184,12 +184,11 @@ For a sparse example, take `carrier : Type`, `tag : I`, `family : carrier → Ty
 
 ### Recursive fields
 
-At a node of a branching tree the first field chooses a type of positions. The second supplies a subtree at each position. On an existing inductive, the four derivations give the following computations.
+At a node of a branching tree the first field chooses a type of positions. The second supplies a subtree at each position. The field predicates and explicit derivations give the following computations.
 
 ```coq
 Module Tree.
-  Inductive Tree := node { A : Type; children : A → Tree }.
-  Derive Structure Predicates Tree.
+  Structure Tree := node A : Type; children : A → Tree.
   Derive Admissibilities Tree.
   Derive Completions Tree.
 
@@ -197,7 +196,7 @@ Module Tree.
   Example required (X : Type) : pred X = (X → Tree) := refl _.
   Example allowed (X : Type) : children_admissible X = (X → Tree) := refl _.
   Example complete (X : Type) (k : X → Tree) :
-    children_completion X k = One@{Set} := refl _.
+    children_completion X k = One@{0} := refl _.
 
   Module Ordinary.
     Derive Predicates Tree.
@@ -212,7 +211,7 @@ The [tree example](ProdInductive.md#recursive-fields) builds a leaf and a parent
 
 ## Scope
 
-The input is a single inductive with unrestricted elimination. Select a constructor with at least one named field for a standalone derivation. Nullary alternatives of `Prod Inductive` have no field families. Indexed completion requires `Equality`. Use bare fields in `Prod Inductive`. Standalone derivation also accepts ordinary Rocq records and named constructor binders. Each field needs a distinct name. Rocq checks strict positivity of recursive occurrences in the resulting constructor and guardedness of recursive definitions. Mutual blocks, coinductives, let-bound fields or parameters, and template-polymorphic inductives are rejected. Field types may live in `Prop`, `Set`, or `Type`. A `Prop`-valued result is exposed in `Set` by cumulativity.
+The input is a single inductive with unrestricted elimination. Select a constructor with at least one named field for a standalone derivation. Nullary alternatives of `Structure` have no field families. Indexed completion requires `Equality`. Use bare fields in `Structure`. Standalone derivation also accepts ordinary Rocq records and named constructor binders. Each field needs a distinct name. Rocq checks strict positivity of recursive occurrences in the resulting constructor and guardedness of recursive definitions. Mutual blocks, coinductives, let-bound fields or parameters, and template-polymorphic inductives are rejected. A field typed by a bundled proposition or set takes values in its carrier.
 
 The generator keeps the structure parameters needed by each family. For standalone derivation in a section, Rocq generalizes its section variables normally, and the plugin sets the discharged term arguments to explicit. The source's monomorphic or universe-polymorphic status, ordered universe parameters, and constraints carry over. Building a nested `Sig` can additionally require a universe level bounding a successor or maximum. Rocq infers and minimizes those levels. The generator checks for name collisions within its destination module.
 
@@ -223,7 +222,7 @@ In the three-field `Fresh.Reflexive_Relation` test fixture, the nonterminal fami
 Write the structure name once. The type, fields, and generated families can then appear together in ordinary definitions and theorems.
 
 ```coq
-Prod Inductive PointedRelation (A : Type) :=
+Structure PointedRelation (A : Type) :=
   point : A;
   operation : A → A → Type;
   property : ∏ x : A, operation x x.
@@ -268,18 +267,16 @@ Both forms require a nonempty block of unqualified stored field names. Each labe
 
 ### Explicit owner modules
 
-To keep operations and laws beside the projections, open the owner module and declare the record with `Inductive`. The following example uses the fields of [a quiver morphism](../Foundation/Quiver.v). The arrow map depends on the object map.
+To keep operations and laws beside the projections, open the owner module and declare the fields with `Structure`. The following example uses the fields of [a quiver morphism](../Foundation/Quiver.v). The arrow map depends on the object map.
 
 ```coq
 From HoTTM.Foundation Require Import Quiver.
 
 Module QuiverMorphism.
-  Inductive QuiverMorphism (G H : QuiverH) := {
+  Structure QuiverMorphism (G H : QuiverH) :=
     map0 : G → H;
     map1 : ∏ x y : G, QuiverH.Hom G x y →
-                       QuiverH.Hom H (map0 x) (map0 y)
-  }.
-  Derive Structure Predicates QuiverMorphism.
+                       QuiverH.Hom H (map0 x) (map0 y).
   Arguments map0 {G H} _ _.
   Arguments map1 {G H} _ {x y} _.
 
@@ -295,7 +292,7 @@ Example identity_computes (G : QuiverH) :
   QuiverMorphism.identity G := refl _.
 ```
 
-Both commands register the structure once, when its predicates have been derived successfully. The literal is available immediately, after `End`, and to clients of the compiled library. Use the same prefix that resolves the projections, including a module alias or an enclosing section name while that section is open. The `Export` above makes the short type name available separately. Recompile older libraries that used explicit derivation to record their literal registrations.
+The command registers the structure once, when its predicates have been derived successfully. The literal is available immediately, after `End`, and to clients of the compiled library. Use the same prefix that resolves the projections, including a module alias or an enclosing section name while that section is open. The `Export` above makes the short type name available separately. Recompile older libraries that used explicit derivation to record their literal registrations.
 
 For the morphism induced by `u : B → G`, the type `B` alone does not identify the source quiver. Giving both quivers explicitly fixes the type of `map0` before Rocq checks `u`. The arrow map then acts by the identity on each hom-type.
 
@@ -314,7 +311,7 @@ Example induce_quiver_morphism_computes {B : Type} (G : QuiverH) (u : B → G) :
 
 The explicit form expands directly to the constructor application. The [independent conversion check](../Tests/StructureNamespaces/InducedMorphism.v) also verifies that the arrow projection computes with its endpoints implicit.
 
-Explicit derivation leaves the constructor, projections and exports under the author's control. Its structure predicates inherit the retained parameter bindings. Subsequent `Derive Predicates`, `Derive Completions` and `Derive Admissibilities` keep their existing conventions for ordinary inductives and `Prod Inductive` declarations. These three commands alone do not enable literals. [Literal and argument checks](../Tests/StructureNamespaces/Literals.v)
+Explicit derivation leaves the constructor, projections and exports under the author's control. Its structure predicates inherit the retained parameter bindings. Subsequent `Derive Predicates`, `Derive Completions` and `Derive Admissibilities` keep their existing conventions for ordinary inductives and `Structure` declarations. These three commands alone do not enable literals. [Literal and argument checks](../Tests/StructureNamespaces/Literals.v)
 
 ### Projections and exports
 
@@ -324,7 +321,7 @@ The default constructor here is `PointedRelation.Build_PointedRelation`, and the
 
 ## Modules and sections
 
-At file level or inside a differently named module or functor, `Prod Inductive S` creates `Module S`, closes it, and exports the type and coercions. Inside `Module M` this gives the short type `S` and projection `S.f`. After `End M.`, use `M.S.S` and `M.S.f`, or `Import M.` to recover the shorter spellings. A selective export makes a name available on import. It does not create a constant `M.S`.
+At file level or inside a differently named module or functor, `Structure S` creates `Module S`, closes it, and exports the type and coercions. Inside `Module M` this gives the short type `S` and projection `S.f`. After `End M.`, use `M.S.S` and `M.S.f`, or `Import M.` to recover the shorter spellings. A selective export makes a name available on import. It does not create a constant `M.S`.
 
 To put further definitions beside the fields, open `Module S.` yourself. When the innermost module has the structure's name, the command declares the inductive, projections and predicates directly there. The surrounding file name and section labels do not select an owner. Close and export the module as for an ordinary inductive.
 
@@ -332,7 +329,7 @@ To put further definitions beside the fields, open `Module S.` yourself. When th
 Module Pointed.
   Section Data.
     Context (A : Type).
-    Prod Inductive Pointed := pack point : A.
+    Structure Pointed := pack point : A.
     Example local_point (x : A) : point (pack x) = x := refl _.
   End Data.
   Definition forget {A} (p : Pointed A) : A := point p.
@@ -347,6 +344,6 @@ Example explicit_point (A : Type) (x : A) :
 
 Before the export, the type is `Pointed.Pointed`. The field and predicate are `Pointed.point` and `Pointed.pred`. Inside `Data`, `A` is in scope. After `End Data.`, it becomes the first parameter of both `@Pointed.pack` and `@Pointed.literal`. Add `Export (coercions) Pointed.` for an owner with coercion fields. Earlier versions generated an extra module in the same-name case. Remove one repeated qualifier when migrating such a client.
 
-Rocq forbids starting a module inside a section. Open the matching owner before the first section, as above. While `Data` is open, use `point` or `Data.point` and ordinary record syntax or `Data.literal`. At each `End`, Rocq generalizes the variables used by each declaration. The constructor follows the resulting structure parameters, projections infer all parameters from the receiver, and field binders retain their own conventions. In particular, write `hom {x y : G} : …` to infer the endpoints. Writing `hom : ∏ x y : G, …` leaves them explicit unless an `Arguments` command changes them.
+Rocq forbids starting a module inside a section. Open the matching owner before the first section, as above. While the section is open, use `point` or `Pointed.point` and `Pointed.literal`. At each `End`, Rocq generalizes the variables used by each declaration. The constructor follows the resulting structure parameters, projections infer all parameters from the receiver, and field binders retain their own conventions. In particular, write `hom {x y : G} : …` to infer the endpoints. Writing `hom : ∏ x y : G, …` leaves them explicit unless an `Arguments` command changes them.
 
 If there is no matching owner, bind the parameters directly on a declaration outside the section, or use ordinary `Inductive` and standalone `Derive Predicates` for unqualified families. [Manual comparison and nested sections](../Tests/StructureNamespaces/Structures.v) · [Compiled clients](../Tests/StructureNamespaces/Client.v) · [Functors and primitive projections](../Tests/Integration/Predicates.v)

@@ -140,6 +140,16 @@ PositiveCone.positive P t
   → Order.lt P (CommutativeRing.mul R t x) (CommutativeRing.mul R t y)
 ```
 
+### Order.sign_is_prop
+
+[Source](../../../Mathematics/Algebra/OrderedRings.v) · definition
+
+```text
+∏ {R : CommutativeRing} (P : PositiveCone R) (x : R), is_prop (Order.sign P x)
+```
+
+The sign cases are disjoint. This gives uniqueness whenever a sign exists, without deciding the sign.
+
 ### Order.linear_of_sign
 
 [Line 82](https://github.com/hbshim/HoTTM/blob/585cc63b23030745b73e4e009c343cc60e482c53/Mathematics/Algebra/OrderedRings.v#L82) · definition

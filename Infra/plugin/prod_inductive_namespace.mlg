@@ -56,7 +56,7 @@ let declare atts declarations =
     | ModPath.MPdot (_, label) -> Label.equal label (Label.of_id name.v)
     | ModPath.MPfile _ | ModPath.MPbound _ -> false in
   if Lib.sections_are_opened () && not in_owner then
-    CErrors.user_err ?loc Pp.(str "Prod Inductive cannot open a module inside a section. Open Module " ++
+    CErrors.user_err ?loc Pp.(str "Structure cannot open a module inside a section. Open Module " ++
       Id.print name.v ++ str " before the section, or bind the parameters on the declaration outside it.");
   let companion = ref None in
   (* Like Rocq's Load, save the syntax state after each generated command.

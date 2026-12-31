@@ -15,15 +15,15 @@ rocq = ["rocq", "repl", "-q", "-noinit", *native_paths(),
         "-Q", build / "Tests/StructureNamespaces", "HoTTMNamespaceTests"]
 imports = "From HoTTMNamespaceTests Require Import Branches BranchClient IndexWitness.\n"
 session = imports + """
-Prod Inductive Withdraw := | a x : Two; y : x = x | b (x : One).
+Structure Withdraw := | a x : Two; y : x = x | b (x : One).
 Back.
 Fail Import Withdraw.
 Fail Print Structure Withdraw.a.
 Fail Check Withdraw.b.pred.
 Fail Check Withdraw.a.literal {| x := Two.one; y := refl _ |}.
-Fail Prod Inductive Withdraw := | b (x : One) | a (pred : Two).
+Fail Structure Withdraw := | b (x : One) | a (pred : Two).
 Fail Check Withdraw.b.Data.
-Prod Inductive Withdraw := | b (x : One) | a x : Two; y : x = x.
+Structure Withdraw := | b (x : One) | a x : Two; y : x = x.
 Example after_undo : Withdraw.a.literal {| y := refl Two.one; x := Two.one |} =
   Withdraw.a Two.one (refl _) := refl _.
 Print Structure Withdraw.a.
@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "Malformed.v"
     for body in ("| a x : Two; | b", "| a x : Two;; y : One | b",
                  "| a x : Two; .", "| a (x : Two) |", "| a { x : Two; y : One } | b"):
-        path.write_text(imports + "Prod Inductive Bad := " + body.rstrip(".") + ".\n")
+        path.write_text(imports + "Structure Bad := " + body.rstrip(".") + ".\n")
         result = subprocess.run([*rocq, "-batch", "-l", path], text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if (result.returncode == 0 or "Anomaly" in result.stdout

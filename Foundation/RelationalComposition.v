@@ -1,7 +1,9 @@
 From HoTTM.Foundation Require Export Quotient.
 
 Definition PropRelation (A B : Type) := A → B → HProp.
-Definition exists_merely {A : Type} (P : A → Type) : HProp := merely (∑ a, P a).
+Definition exists_merely@{a b j r h | a <= j, b <= j, j <= r, r < h}
+  {A : Type@{a}} (P : A → Type@{b}) : HProp@{r} :=
+  merely@{j j r h} (Sig@{j} A P).
 Definition rel_comp {A B C : Type} (R : PropRelation A B) (S : PropRelation B C) : PropRelation A C :=
   λ a c ↦ merely (relation_composite (λ x y ↦ HProp.carrier (R x y)) (λ y z ↦ HProp.carrier (S y z)) a c).
 Definition rel_comp_intro {A B C : Type} {R : PropRelation A B} {S : PropRelation B C}
@@ -110,11 +112,11 @@ End QuotientKernel.
 
 (** Comparability of a binary relation. Each disjunction asserts mere
     existence of an alternative. Semiconnexity also admits equality. *)
-Prod Inductive SemiconnexRelation {A : Type} :=
+Structure SemiconnexRelation {A : Type} :=
   relation : EndoRelation A;
   witness : ∏ x y : A, PropTrunc (Sum (Sum (relation x y) (relation y x)) (eq x y)).
 
-Prod Inductive ConnexRelation {A : Type} :=
+Structure ConnexRelation {A : Type} :=
   relation : EndoRelation A;
   witness : ∏ x y : A, PropTrunc (Sum (relation x y) (relation y x)).
 
@@ -223,7 +225,7 @@ Defined.
 
 (** Positive cotransitivity tests every intermediate point. Negative
     transitivity is the existing transitivity predicate on the complement. *)
-Prod Inductive CotransitiveRelation {A : Type} :=
+Structure CotransitiveRelation {A : Type} :=
   relation : EndoRelation A;
   witness : ∏ x y z : A, relation x z → PropTrunc (Sum (relation x y) (relation y z)).
 

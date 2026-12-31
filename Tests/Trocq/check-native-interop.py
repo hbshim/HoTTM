@@ -1,21 +1,22 @@
 """Optional Corelib interoperability. Never run this inside the independence gate.
 
 Keep the native library closed. Only the separate client is given the stock
-datatype library. Reuse the comparison fixture and its declaration inventory.
+datatype library. The fixture contains the supplied binary families and their native clients.
 """
 import argparse
 from itertools import product
 import os
 from pathlib import Path
-import re
-import runpy
 import subprocess
 import tempfile
 
-from audit_contexts import OLD_CEILING, audit_contexts
+from audit_contexts import audit_contexts
 from native_clients import HERE, LEVELS, checks
 
-STOCK = runpy.run_path(str(HERE / "check-inductives.py"))
+DATATYPES = ("prod", "list", "option", "sum", "Box", "Tree", "RawTemplate", "nat", "Bool", "Empty")
+BINARY = ["prod_R", "pair_R", "list_R", "nil_R", "cons_R", "Box_R", "box_R", "Tree_R",
+          "leaf_R", "branch_R", "RawTemplate_R", "raw_R", "raw_nil_R", "TemplatePair_R", "template_pair_R"]
+EXAMPLES = ["tree_transfer", "binary_at_two_levels", "strong_at_two_levels"]
 PAIRS = {"product_twice": "prod_rel44", "list_twice": "list_rel44",
          "box_twice": "Box_rel44", "tree_twice": "Tree_rel44",
          "pair_witness_twice": "pair_R", "box_witness_twice": "box_R",
@@ -23,26 +24,8 @@ PAIRS = {"product_twice": "prod_rel44", "list_twice": "list_rel44",
 
 
 def fixture():
-    source = (STOCK["TESTS"] / "polymorphic.v").read_text()
-    # Keep supplied relations and clients. The separate raw Elpi template
-    # diagnostic still belongs to the comparison suite.
-    first = source[:source.index("(* Direct stock translation")]
-    uses = source[source.index("Section Independent."):source.index("(* Inspect the universe instances")]
-    transfer = source[source.index("(* Force translation"):source.index('Elpi Query derive lp:{{ coq.locate "tree_transfer"')]
-    first = first.replace("From Trocq Require Import Trocq Relnm.",
-                          "From HoTTM.Infra Require Import TrocqBridge.\n"
-                          "Require Corelib.Init.Datatypes Corelib.Init.Logic.")
-    first = re.sub(r'Elpi derive.param2.register [^\n]+\n', '', first)
-    first = first.replace('#[prefix="Bool_", only(trocq_poly)] Elpi derive Corelib.Init.Datatypes.bool.',
-                          'Trocq Derive Corelib.Init.Datatypes.bool as Bool.')
-    first = first.replace('#[prefix="Empty_", only(trocq_poly)] Elpi derive Corelib.Init.Logic.False.',
-                          'Trocq Derive Corelib.Init.Logic.False as Empty using EmptyR.')
-    for name in ("prod", "sum", "list", "option"):
-        first = first.replace(f'#[only(trocq_poly)] Elpi derive Corelib.Init.Datatypes.{name}.',
-                              f'Trocq Derive Corelib.Init.Datatypes.{name} using {name}_R.')
-    first = first.replace('#[only(trocq_poly)] Elpi derive ', 'Trocq Derive ')
-    out = [first, uses, transfer, "Trocq Audit tree_transfer Tree_rel44."]
-    for prefix in (*STOCK["DATATYPES"], *STOCK["CLOSED_TYPES"]):
+    out = [(HERE / "NativeFixtures/StockInductives.v.in").read_text().rstrip()]
+    for prefix in DATATYPES:
         name = {"Bool": "bool", "Empty": "False"}.get(prefix, prefix)
         head = "Corelib.Init.Datatypes." + name if name[0].islower() else name
         if name == "False":
@@ -54,9 +37,7 @@ def fixture():
         out.append(f"Trocq Check Binary Corelib.Init.Datatypes.{name} {name}_R.")
     for name in ("box", "branch", "raw"):
         out.append(f"Trocq Check Binary {name} {name}_R.")
-    names = STOCK["RULES"] + STOCK["BINARY"] + STOCK["USES"] + STOCK["EXAMPLES"]
-    if set(PAIRS) != set(STOCK["USES"]):
-        raise ValueError("Update the instance checks for the stock clients")
+    names = [f"{name}_rel44" for name in (*DATATYPES, "TemplatePair")] + BINARY + list(PAIRS) + EXAMPLES
     for i, name in enumerate(names):
         out.append(f'Redirect "{i}-type" About {name}.')
         out.append(f'Redirect "{i}-axioms" Print Assumptions {name}.')
@@ -101,11 +82,11 @@ End NativeReflexivity.
         if f"{name} is universe polymorphic" not in about or "Closed under the global context" not in axioms:
             raise ValueError(about + axioms)
     subprocess.run(["rocq", "check", "-silent", *load, "-Q", ".", "", library], cwd=directory, check=True)
-    rules = [f"{n}_rel{m}{k}" for n in (*STOCK["DATATYPES"], *STOCK["CLOSED_TYPES"])
+    rules = [f"{n}_rel{m}{k}" for n in DATATYPES
              for m, k in product(LEVELS, repeat=2)]
-    inspected = [*rules, *STOCK["BINARY"], *STOCK["USES"], *STOCK["EXAMPLES"],
+    inspected = [*rules, *BINARY, *PAIRS, *EXAMPLES,
                  "TemplatePair_rel44", "Param44_Bool", "Param2a0_nat", "EmptyR", "Vector.Param44"]
-    above = {name: {OLD_CEILING} for name in PAIRS}
+    above = {name: {"Corelib.Init.Logic.Logic_lemmas.equality.u0"} for name in PAIRS}
     for name in ("template_twice", "template_cons_twice"):
         above[name].add(library + ".RawTemplate.u0")
     sources = {"Box": ("poly", ""), "Tree": ("poly", ""), "Corelib.Init.Datatypes.list": ("mono", "v0"),

@@ -26,7 +26,7 @@ Module Dedekind.
       merely (Sum (L x) (upper_side L y))))).
 
   (** @math [6.1.10] A rounded, inhabited, bounded lower set with locatedness. *)
-  Prod Inductive Real :=
+  Structure Real :=
     lower : Subset Q;
     has_lower : inhabited lower;
     has_bound : bounded lower;

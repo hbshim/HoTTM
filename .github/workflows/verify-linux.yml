@@ -44,9 +44,11 @@ jobs:
       - name: Build the foundation and all mathematics
         run: nix develop --command make -j4 foundations all
 
-      - name: Run integration tests and documentation examples
+      - name: Run integration tests, native universe budgets and documentation examples
         run: |
+          export HOTTM_UNIVERSE_JSON="$RUNNER_TEMP/universe-costs.json"
           nix develop --command make -j4 integration
+          test -s "$HOTTM_UNIVERSE_JSON"
           nix develop --command dune runtest --force
           nix develop --command python3 -B tools/mathematical-reference/test_reference.py
           nix develop --command python3 -B tools/mathematical-reference/check_computations.py

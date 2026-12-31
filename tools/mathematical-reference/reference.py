@@ -135,7 +135,6 @@ class Page:
     def __init__(self, path, item):
         self.path = path
         self.lib = item["lib"]
-        self.expected_failure = item.get("expected_failure")
         self.rule_hypotheses = {r[1]: tuple(r[2:]) for r in item["rows"] if r[0] == "hypotheses"}
         self.binder_groups = {r[1]: r[2] for r in item["rows"] if r[0] == "binders"}
         self.literal_fields = {r[1]: r[2:] for r in item["rows"] if r[0] == "literal"}
@@ -428,10 +427,6 @@ class Reference:
             + source_url(self.rev, p.path)
             + ")",
         ]
-        if p.expected_failure is not None:
-            page.append(
-                "This is an expected-failure fixture for stock Rocq-Elpi 3.4. Rocq checks the preceding inductive declaration and confirms that the final derivation and lookup fail."
-            )
         if not p.sentences:
             page.append(
                 "This source exports infrastructure or runs checks. It introduces no mathematical declarations."
@@ -461,7 +456,7 @@ class Reference:
             )
             if s.kind in {"HigherInductive", "ProdInductive"}:
                 owner = re.search(
-                    r"\b(?:Higher|Prod)\s+Inductive\s+([^\W\d]\w*)", original
+                    r"\b(?:(?:(?:Higher|Prod)\s+)?Inductive|Structure)\s+([^\W\d]\w*)", original
                 )
                 if owner:
                     main = next(

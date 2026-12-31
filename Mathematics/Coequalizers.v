@@ -42,7 +42,7 @@ Definition map_cocone {A B A' B'} {f g : A → B} {f' g' : A' → B'} (h : A →
   (ap (@Coequalizer.incl A' B' f' g') (p a) · Coequalizer.cocone (h a) · (ap (@Coequalizer.incl A' B' f' g') (q a))⁻¹)%_eq :=
   Coequalizer.rec_beta_cocone _ _ _ a.
 
-Prod Inductive CoequalizerDescent {A B : Type} {f g : A → B} :=
+Structure CoequalizerDescent {A B : Type} {f g : A → B} :=
   object_family : B → Type;
   relation_equiv : ∏ a : A, object_family (f a) ≃ object_family (g a).
 Export CoequalizerDescent (CoequalizerDescent(..), object_family_pred).
@@ -65,7 +65,7 @@ Definition transport_cocone {A B : Type} {f g : A → B} (d : @CoequalizerDescen
     (@Coequalizer.rec_beta_cocone A B f g Type (object_family d) (λ a ↦ ua (relation_equiv d a)) a) ·
   UnivalentFamilies.transport_ua (relation_equiv d a) v)%_eq.
 
-Prod Inductive CoequalizerDescentSection {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) :=
+Structure CoequalizerDescentSection {A B : Type} {f g : A → B} (d : @CoequalizerDescent A B f g) :=
   object_section : ∏ x, object_family d x;
   section_relation : ∏ a : A, relation_equiv d a (object_section (f a)) = object_section (g a).
 Export CoequalizerDescentSection (CoequalizerDescentSection(..), object_section_pred).

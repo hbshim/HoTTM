@@ -163,8 +163,6 @@ Section CyclicOrder.
   Universe u.
   Context (G : Group@{u}) (x : G) (g : group_is_finite G).
   Local Notation power := (group_power G x).
-  Let k : ℕ := element_order G x g.
-  Let H : Subgroup@{u u} G := cyclic_subgroup x.
   Definition inverse_power (n : ℕ) : ∑ d, power d = Group.inverse G (power n).
   Proof.
     pose (v := power_remainder G x g n). pose (d := Nat.succ v.2.1.1). exists d.
@@ -180,6 +178,8 @@ Section CyclicOrder.
       exact (power_add G x i j · ap (λ t ↦ Group.multiply G t (power j)) p · ap (Group.multiply G a) q)%_eq.
     - intros a _ [i p]. pose (v := inverse_power i). exact (v.1,(v.2 · ap (Group.inverse G) p)%_eq).
   Defined.
+  Let k : ℕ := element_order G x g.
+  Let H : Subgroup@{u u} G := cyclic_subgroup x.
   Definition cyclic_index (z : subgroup_carrier H) : ∑ i : Fin k, power (fin_value i)=z.1.
   Proof.
     refine '(@PropTrunc_rec (GeneratedBy x z.1) (∑ i : Fin k, power (fin_value i)=z.1) _ _ z.2).

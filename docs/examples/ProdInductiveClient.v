@@ -19,7 +19,7 @@ Example imported_copy (X : Type) (k : X → Tree) :
   copy_tree (Tree.node X k) = Tree.node X (λ i ↦ copy_tree (k i)) := refl _.
 Example imported_branch (X : Type) : Tree.pred X = (X → Tree) := refl _.
 Example imported_completion (X : Type) (k : X → Tree) :
-  children_completion X k = One@{Set} := refl _.
+  children_completion X k = One@{0} := refl _.
 Example imported_list : branches fork = Rose.forest fork := refl _.
 Example imported_slot (s : Wrapped) : Slot.slot s = Wrapped.slot s := refl _.
 Fail Check Wrapped.literal {| slot := None; tag := One.pt; base := Wrapped.base bottom |}.

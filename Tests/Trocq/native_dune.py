@@ -35,11 +35,46 @@ Example computes : underlying = Category.quiver := refl _.
 """
     if graph:
         source += f"""From HoTTM.Infra Require Import TrocqHITTranslation.
-Higher Inductive {name}Segment :=
+Inductive {name}Segment :=
   | west : {name}Segment | east : {name}Segment; seam : west = east.
 Check {name}Segment_rect_beta_seam.
 """
     return source + "Trocq Check Isolation.\nPrint LoadPath.\nPrint Libraries.\n"
+
+
+def check_reload(work, run, args):
+    # Exercise a native generator edit in this disposable Dune project only.
+    plugin = work / "Infra/plugin"
+    plugin.mkdir(parents=True)
+    for src in (ROOT / "Infra/plugin").iterdir():
+        if src.suffix in {".ml", ".mli", ".mlg"} or src.name == "dune":
+            shutil.copyfile(src, plugin / src.name)
+    # The project rule makes the plugin archives prerequisites of Findlib metadata.
+    rules = (ROOT / "dune").read_text()
+    metadata = rules[rules.index("(rule\n (target META.HoTTM.template)"):]
+    (work / "dune").write_text(f"""(rocq.theory
+ (name Probe)
+ (stdlib no)
+ (plugins HoTTM.predicates HoTTM.rewrite)
+ (rocqdep_flags (:standard {args}))
+ (flags (:standard {args})))
+{metadata}""")
+    generator = plugin / "derive_inductive_predicates.ml"
+    original = generator.read_text()
+    run("dune", "build", "--root", ".", "HoTTM.install")
+    probe = work / "Probe.v"
+    for current, absent in (("pred", "reload_probe"), ("reload_probe", "pred")):
+        generator.write_text(original.replace('Id.of_string "pred"', f'Id.of_string "{current}"'))
+        probe.write_text(f"""From HoTTM.Foundation Require Import BasicTypes.
+Prod Inductive ReloadProbe (A : Type) := make witness : A.
+Check ReloadProbe.witness.
+Check ReloadProbe.{current}.
+Fail Check ReloadProbe.{absent}.
+""")
+        output = run("dune", "rocq", "top", "--root", ".", "Probe.v", "--", "-batch", "-l", str(probe))
+        if "Error:" in output or f"ReloadProbe.{current}" not in output:
+            raise ValueError(output)
+    print("Verified a native predicate generator edit through a fresh Dune toplevel.", flush=True)
 
 
 def verify(root, graph):
@@ -86,6 +121,8 @@ def verify(root, graph):
                     raise ValueError(output)
             run("rocq", "check", "-silent", *paths, "-Q", str(build / "default"), "Probe", "Probe.Probe")
             previous = name
+        if graph:
+            check_reload(work, run, args)
     print("Verified isolated Dune compile, toplevel, source edit and kernel reload.", flush=True)
 
 

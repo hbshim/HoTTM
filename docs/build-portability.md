@@ -44,7 +44,7 @@ unset HOTTM_BUILD_ROOT
 
 Share source files and the lockfile across checkouts. Each machine builds its own Rocq objects and native plugins. Keep any `HOTTM_BUILD_ROOT` override on local storage outside the source tree. To locate a checkout’s ordinary cache, run `nix develop --command python3 tools/live-build.py --print-build-root`.
 
-The integration target exercises the native modular arithmetic and finite tuple examples. The four original Mathematical Components case studies are preserved as upstream references. HoTTM’s verification environment builds their native counterparts using the pinned foundation. [Mathematical applications](../Tests/Integration/ModularTransfer.v)
+The integration target exercises the native modular arithmetic and finite tuple examples. The [four original Mathematical Components examples](../Infra/Transfer/README.md#mathematical-components-examples) are linked at the upstream revision. HoTTM’s verification environment builds their native counterparts using the pinned foundation. [Mathematical applications](../Tests/Integration/ModularTransfer.v)
 
 For routine mathematical work, naming changes and documentation, verify the affected sources, examples and downstream clients locally. Use the incremental build when it covers the change. Substantial foundational or implementation revisions warrant a clean local build of the exact integrated tree.
 
@@ -54,6 +54,6 @@ Request a Linux build for significant changes to the build system, Nix environme
 
 - A missing declaration after a source edit also merits a source check. Verify the defining module and its consumers are from the same revision. A fresh build reproduces a removed name even if a previous checkout compiled.
 - If Dune reports a split external-theory path, choose a machine-local `HOTTM_BUILD_ROOT` without spaces. The source checkout itself may contain spaces.
-- The flake requires a native OCaml compiler and Findlib for the pinned Rocq. The optional historical comparison shell also provides Rocq-Elpi. A bare Rocq client needs `-boot -noinit -R "$TROCQ_PREFIX/Ltac2" Ltac2 -R "$TROCQ_PREFIX/Trocq" Trocq` before its project load paths. Use `dune rocq top` to obtain the project's actual arguments. [Makefile](../Makefile)
+- The flake requires a native OCaml compiler and Findlib for the pinned Rocq. A bare Rocq client needs `-boot -noinit -R "$TROCQ_PREFIX/Ltac2" Ltac2 -R "$TROCQ_PREFIX/Trocq" Trocq` before its project load paths. Use `dune rocq top` to obtain the project's actual arguments. [Makefile](../Makefile)
 
 The independent kernel check also compiles the maintained Trocq examples in a temporary directory and checks foreign references in types, transparent bodies and opaque proofs. [Dependency inventory](external-dependencies.md)

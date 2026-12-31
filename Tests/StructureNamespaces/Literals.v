@@ -1,16 +1,13 @@
 From HoTTM.Foundation Require Import Quiver.
 From HoTTMNamespaceTests Require Import Public.
 
-(* The explicit owner and the imported Prod Inductive have the same short
+(* The explicit owner and the imported Structure have the same short
    name and labels. The first projection must select the right structure. *)
 Module Explicit.
   Module MixedFields.
-    Inductive MixedFields {A : Type} [B : Type] (R : A → B → Type) := make {
-      first : A;
+    Structure MixedFields {A : Type} [B : Type] (R : A → B → Type) := make first : A;
       second : B;
-      evidence : R first second
-    }.
-    Derive Structure Predicates MixedFields.
+      evidence : R first second.
     Arguments evidence {A B R} _.
 
     Definition pack {A B : Type} (R : A → B → Type) (x : A) (y : B) (h : R x y) :
@@ -57,15 +54,14 @@ Section Clients.
   Fail Definition swapped : MixedFields R := @MixedFields.literal B A R {| evidence := h |}.
   Example predicate_computes : Alias.pred R x y = MixedFields.pred R x y := refl _.
   Example completion_computes :
-    first_completion A B R x = Later.first_completion R x := refl _.
+    @first_completion A B R x = Later.first_completion R x := refl _.
   Fail Definition wrong_owner : MixedFields R := Alias.literal {| evidence := h |}.
 End Clients.
 
 Module Family.
   Section Fields.
     Context {A : Type} (B : A → Type).
-    Inductive Family := { index : A; witness : B index }.
-    Derive Structure Predicates Family.
+    Structure Family := index : A; witness : B index.
     Definition pack (x : A) (y : B x) :=
       Family.Fields.literal {| index := x; witness := y |}.
   End Fields.
@@ -76,17 +72,17 @@ Module Family.
 End Family.
 
 Module Rejected.
-  Inductive Rejected := { pred : One }.
-  Fail Derive Structure Predicates Rejected.
+  Fail Structure Rejected := pred : One.
   Fail Check Rejected.literal {| pred := One.pt |}.
   Fail Check @Rejected.literal {| pred := One.pt |}.
-  Check {| Rejected.pred := One.pt |}.
+  Fail Check {| Rejected.pred := One.pt |}.
 End Rejected.
 
 (* Ordinary explicit applications, including a function taking a record,
    remain available when the field has no registered owner. *)
 Module Ordinary.
-  Inductive Box (A : Type) := box { item : A }.
+  Structure Box (A : Type) := box item : A.
+  Import Box (box, item).
   Definition literal {A : Type} (b : Box A) := b.
   Example ordinary_application (A : Type) (x : A) :
     @Ordinary.literal A {| item := x |} = @box A x := refl _.
@@ -100,12 +96,9 @@ End Ordinary.
 
 Module Instances.
   Module Manual.
-    Inductive Manual@{i j | i < j} {A : Type@{i}} (B : Type@{j}) := pack {
-      key : A; value : B
-    }.
-    Derive Structure Predicates Manual.
+    Structure Manual@{i j | i < j} {A : Type@{i}} (B : Type@{j}) := pack key : A; value : B.
   End Manual.
-  Prod Inductive Automatic@{i j | i < j} {A : Type@{i}} (B : Type@{j}) := pack
+  Structure Automatic@{i j | i < j} {A : Type@{i}} (B : Type@{j}) := pack
     key : A; value : B.
   Module Alias := Manual.
 

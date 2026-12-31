@@ -133,9 +133,9 @@ Defined.
 
 (* Retain each elimination sort and the exported universe instances. *)
 Definition EqualityCube_rect@{u m |} := @eliminate_cube@{Type ; u m}.
-Definition EqualityCube_rec@{u m |} := @eliminate_cube@{Type ; u Set}.
-Definition EqualityCube_ind@{u |} := @eliminate_cube@{Prop ; u Set}.
-Definition EqualityCube_sind@{u |} := @eliminate_cube@{SProp ; u Set}.
+Definition EqualityCube_rec@{u m |} := @eliminate_cube@{Type ; u 0}.
+Definition EqualityCube_ind@{u |} := @eliminate_cube@{Prop ; u 0}.
+Definition EqualityCube_sind@{u |} := @eliminate_cube@{SProp ; u 0}.
 
 
 (** The action of a composite lateral frame on an equality square agrees

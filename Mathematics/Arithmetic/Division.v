@@ -8,7 +8,7 @@ Module Division.
   (** For the positive divisor [succ d], the counter holds
       [n = (succ d) q + r] and [r + t = d]. When [t] runs out,
       the next successor increments the quotient and resets both counters. *)
-  Prod Inductive Counter :=
+  Structure Counter :=
     quotient : ℕ;
     remainder : ℕ;
     complement : ℕ.

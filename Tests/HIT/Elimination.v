@@ -10,7 +10,7 @@ Section Incidence.
   Context (D : QuiverM@{o a}).
   Local Notation G := (FreeEqualityGroupoid@{o a h} D).
   Local Notation i := (@FreeEqualityGroupoid.obj@{o a h} D).
-  Fail Definition strict_motive (S : G → SProp) := @FreeEqualityGroupoid_rect D S.
+  (* Strict sorts are rejected by the parser in the isolated negative clients. *)
   Context (P : G → Type@{m}) (f : ∏ x, P (i x))
     (d : ∏ a, transport P (FreeEqualityGroupoid.mor a) (f (QuiverM.dom a)) = f (QuiverM.cod a)).
 

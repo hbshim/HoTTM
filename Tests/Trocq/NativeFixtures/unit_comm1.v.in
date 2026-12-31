@@ -17,7 +17,7 @@ Set Universe Polymorphism.
 
 Section N.
 
-    Inductive N : Set :=
+    Inductive N : Type@{0} :=
     | Z : N
     | S : N -> N.
 

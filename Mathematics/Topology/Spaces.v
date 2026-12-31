@@ -3,9 +3,13 @@ From HoTTM.Mathematics Require Export Subsets.
 Local Open Scope subset_scope.
 
 (** Some member of the family contains x and lies in U. The witness is
-    truncated so a local cover never includes a choice of basic neighborhoods. *)
-Definition local_member {X} (B : Subset X → HProp) (U : Subset X) (x : X) : HProp :=
-  exists_merely (λ V : Subset X ↦ B V × (V x × (V ⊆ U))).
+    truncated so a local cover never includes a choice of basic neighborhoods.
+    A cover ranges over the powerset, hence p < j. Its witness and
+    truncation can both live at j. The inclusion keeps its own instance
+    when composing induced topologies. *)
+Definition local_member@{x p q b j h +}
+  {X : Type@{x}} (B : Subset@{x p} X → HProp@{b}) (U : Subset@{x q} X) (x : X) : HProp@{j} :=
+  exists_merely@{j j j j h} (λ V : Subset X ↦ product@{j} (B V) (V x × (V ⊆ U))).
 
 Definition local_intro {X} {B : Subset X → HProp} {U V : Subset X} {x : X}
   (v : B V) (a : V x) (s : V ⊆ U) : local_member B U x :=
@@ -23,7 +27,7 @@ Defined.
 (* Membership in this powerset has a fixed truth universe. Rechecking cumulative
    variance through the truncated local-cover field is expensive in rocq check. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Topology (X : Type) :=
+Structure Topology (X : Type) :=
   is_open : Subset X → HProp;
   open_full : is_open full;
   open_meet : ∏ U V, is_open U → is_open V → is_open (U ∩ V);
@@ -39,7 +43,7 @@ Arguments open_full {X} _.
 Arguments open_meet {X} _ {U V} _ _.
 Arguments open_local {X} _ U _.
 
-Prod Inductive TopologicalSpace :=
+Structure TopologicalSpace :=
   carrier : Type;
   carrier_set : is_set carrier;
   topology : Topology carrier.

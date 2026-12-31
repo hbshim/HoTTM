@@ -1,9 +1,9 @@
 From HoTTM.Mathematics Require Import HigherCells.
 
-Prod Inductive Parcel (I : Type) (D : I → Type) : I → Type :=
+Structure Parcel (I : Type) (D : I → Type) : I → Type :=
   | put (key : I) (payload : D key) : Parcel I D key
   | empty (key : I) : Parcel I D key.
-Higher Inductive? Dispatch (I : Type) (D : I → Type) : I → Type :=
+Inductive? Dispatch (I : Type) (D : I → Type) : I → Type :=
   | putAt : ∏ (key : I) (payload : D key), Dispatch I D key
   | emptyAt : ∏ key : I, Dispatch I D key.
 Fail Check Dispatch.
@@ -12,11 +12,11 @@ Higher Inductive Dispatch (I : Type) (D : I → Type) : I → Type :=
   | putAt : ∏ (key : I) (payload : D key), Dispatch I D key
   | emptyAt : ∏ key : I, Dispatch I D key.
 
-Higher Inductive? Bundle (I : Type) (D : I → Type) :=
+Inductive? Bundle (I : Type) (D : I → Type) :=
   entry : ∏ (key : I) (value : D key), Bundle I D;
   forget : ∏ (key : I) (a b : D key), entry key a = entry key b.
 Fail Check Bundle.
-Higher Inductive Bundle (I : Type) (D : I → Type) :=
+Inductive Bundle (I : Type) (D : I → Type) :=
   entry : ∏ (key : I) (value : D key), Bundle I D;
   forget : ∏ (key : I) (a b : D key), entry key a = entry key b.
 Fail Check Bundle.value.

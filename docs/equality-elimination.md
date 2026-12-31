@@ -16,7 +16,7 @@ rules it tried. The same commands see a new principle as soon as its proof close
 
 Both `eq_dom_rect@{i m}` and `eq_cod_rect@{i m}` generalize the family and base method and use a primitive case on the path. The levels are independent. The earlier spelling `eq_cod_based_rect@{i m}` is a transparent alias. Old three-slot calls to either based rule can drop the last level. The separate `typefamily_on_eqs_unbased_to_based@{i m}` applies its supplied eliminator to a constant family at reflexivity. The unbased spelling `eq_unbased_rect` elaborates to `eq_rect`. [Motive, universe and computation examples](primitive-elimination.md)
 
-The generated Set eliminator uses `eq_rect@{i Set}`. Its public instance
+The generated Set eliminator uses `eq_rect@{i 0}`. Its public instance
 is `eq_rec@{i}`. Existing calls that explicitly supplied a second universe
 can drop it. The `eq_rect@{i m}` motive still ranges over arbitrary levels.
 
@@ -79,7 +79,7 @@ replayed on the original goal.
 | `eq_sind` | None | `x, y, p` | Goal has sort `SProp` |
 
 The small-sort check prevents a trial from specializing a flexible `Type`
-universe to `Set`. The command accepts a local identifier. Equivalence
+universe to level `0`. The command accepts a local identifier. Equivalence
 induction (`pathelim`) and construction of Sigma equalities (`sig_eq_elim`)
 have separate interfaces.
 

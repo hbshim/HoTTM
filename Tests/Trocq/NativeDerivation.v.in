@@ -1,5 +1,5 @@
 From HoTTM.Infra Require Import TrocqBridge.
-Inductive Forest (A : Type) :=
+Inductive Forest (A : Type) : Type :=
 | leaf : A → Forest A
 | fork : Forest A → Forest A → Forest A.
 Trocq Derive Forest.
@@ -12,7 +12,7 @@ Fail Trocq Derive Forest as another.
 Fail Check another_rel44.
 Fail Trocq Derive Nat.Fin.
 Fail Check Fin_R.
-Inductive Unsupported (A : Type) := stored : (A → A) → Unsupported A.
+Inductive Unsupported (A : Type) : Type := stored : (A → A) → Unsupported A.
 Fail Trocq Derive Unsupported.
 Fail Check Unsupported_R.
 
@@ -28,8 +28,8 @@ Section RaisedRelation.
 End RaisedRelation.
 
 Module ClosedField.
-  Inductive Choice := yes | no.
-  Inductive Container := pack : Choice → Container.
+  Inductive Choice : Type := | yes : Choice | no : Choice.
+  Inductive Container : Type := pack : Choice → Container.
   Fail Trocq Derive Container.
   Fail Check Container_R.
   Trocq Derive Choice.

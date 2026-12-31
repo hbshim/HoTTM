@@ -3,8 +3,8 @@ From HoTTM.Foundation Require Import Equivalence.
 
 (* Store the low bit separately from the unary quotient by two. *)
 Inductive Number : Type :=
-| even (q : Nat)
-| odd (q : Nat).
+| even (q : Nat) : Number
+| odd (q : Nat) : Number.
 
 Definition next (v : Number) : Number :=
   match v with even q => odd q | odd q => even (Nat.succ q) end.

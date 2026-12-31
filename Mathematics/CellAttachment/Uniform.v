@@ -155,7 +155,7 @@ Proof.
     (reduce_fan n J r.2.2 (H south) (H north) (facets n J r H) P f ih)).
 Defined.
 
-#[qualified] Higher Inductive Fill (n : Nat) (X : Type) (r : rim n X) :=
+#[qualified] Inductive Fill (n : Nat) (X : Type) (r : rim n X) :=
   | into : X → Fill n X r
   | tip : Fill n X r;
   seam : ∏ t : sphere n, into (outline n X r t) = tip.

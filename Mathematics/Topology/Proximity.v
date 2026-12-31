@@ -5,7 +5,7 @@ Local Open Scope subset_scope.
 (** Reflexivity is expressed on intersecting subsets, equivalently on
     points together with monotonicity. Separation is an extra condition. *)
 Local Unset Polymorphic Inductive Cumulativity.
-Prod Inductive Proximity (X : Type) :=
+Structure Proximity (X : Type) :=
   near : Subset X → Subset X → HProp;
   empty_far : ∏ A, near empty A → 0;
   overlap : ∏ A B, meets A B → near A B;

@@ -30,23 +30,24 @@ Proof.
   exact q.
 Defined.
 Example forget_computes : forget = Category.quiver := refl _.
-Higher Inductive Segment :=
+Inductive Segment :=
   | west : Segment | east : Segment; seam : west = east.
 Check Segment_rect_beta_seam.
 From HoTTM.Mathematics Require Import HigherCells.
-Higher Inductive Hinge :=
+Inductive Hinge :=
   tip : Hinge;
   | a : tip = tip | b : tip = tip;
   | near : (a · b)%_eq = a | far : (a · b)%_eq = a;
   through : near = far.
 Check Hinge_rect_beta_through.
-Higher Inductive JointLoop := base : JointLoop; turn : JointLoop → JointLoop → base = base.
+Inductive JointLoop := base : JointLoop; turn : JointLoop → JointLoop → base = base.
 Check JointLoop_rect_beta_turn.
-Higher Inductive Step (I : Type) (f : I → I) : I → Type :=
+Inductive Step (I : Type) (f : I → I) : I → Type :=
   at_i : ∏ i : I, Step I f i;
   spin : ∏ i : I, Step I f (f i) → at_i i = at_i i.
 Check Step_rect_beta_spin.
-From HoTTM.Mathematics Require Import Language.
+Definition bundled_identity (P : Prop) : HProp := P.
+Definition bundled_set (A : Set) : HSet := A.
 Structure Supplied (A : Type) (x y : A) := given : x = y.
 Check Supplied.given.
 Inductive Span := | low : Span | high : Span; climb : low = high.
@@ -61,6 +62,11 @@ Derive Branches Toss.
 Derive Decomposition Toss as TossLayer.
 Check TossLayer.equality.
 Check Branch Obligations.
+Set Printing Universes.
+Definition lowest@{u0 | 0 < u0} (X : Type@{0}) : Type@{u0} := X.
+Check @eq_rect@{0 0}.
+Check Prop@{0}.
+Check Set@{0}.
 Trocq Check Isolation.")
          (proof-query-file-save-when-activating-scripting nil))
     (unwind-protect
@@ -75,6 +81,15 @@ Trocq Check Isolation.")
             (proof-shell-wait)
             (setq first (get-buffer-process proof-shell-buffer))
             (should (process-live-p first))
+            (goto-char (point-min))
+            (search-forward "Set Printing Universes.")
+            (let ((before (point)))
+              (proof-retract-until-point)
+              (proof-shell-wait)
+              (should (= before (proof-unprocessed-begin))))
+            (goto-char boundary)
+            (proof-assert-until-point)
+            (proof-shell-wait)
             (dotimes (i 2)
               (when (= i 1)
                 (hottm-pg-restart-and-replay)
@@ -103,6 +118,8 @@ Trocq Check Isolation.")
                   (puthash "HoTTM.transfer" "changed-archive" archives)
                   (puthash "plugins" archives old)
                   (should (member "HoTTM.transfer" (hottm-pg--session-changes old record))))
+                (should (string-match-p (regexp-quote "Type@{0}")
+                                        (hottm-pg--query session "About lowest")))
                 (should (string-match-p "forget_computes"
                                         (hottm-pg--query session "Check forget_computes")))
                 (should (string-match-p "chosen_computes"

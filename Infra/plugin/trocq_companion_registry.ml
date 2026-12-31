@@ -1,9 +1,8 @@
 (* Register equivalence companions as persistent Rocq library objects for Trocq. *)
 open Names
 
-(* Elpi's accumulated clauses cannot substitute kernel names when a module
-   functor is applied. Keep this Trocq predicate in a Rocq library object so
-   section discharge, Require, module substitution and Back follow Rocq. *)
+(* Store both kernel names in a library object so functor application
+   substitutes both references. Rocq handles discharge, Require and Back. *)
 let entries = Summary.ref ~name:"hottm-equiv-companions" Cmap.empty
 let entry =
   let cache (p, e) = entries := Cmap.add p e !entries in

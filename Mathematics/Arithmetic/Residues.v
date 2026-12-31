@@ -9,16 +9,20 @@ Local Open Scope formal_difference_scope.
 (* Use the proved integer ring laws in symbolic calculations. *)
 Local Opaque integer_add integer_neg integer_mul absolute.
 Definition integer_subtract (a b : Integer) := a ⊕ integer_neg b.
-Definition modular_congruence (m : ℕ) (a b : Integer) := divides integer_ring (of_nat m) (integer_subtract a b).
+(* The modulus and the sort of divisibility witnesses vary independently.
+   The ring operations act on the fixed quotient of formal differences. *)
+Definition modular_congruence@{i r h | 0 < h} (m : Nat@{i}) (a b : Integer) : Type@{r} :=
+  divides@{r} integer_ring@{h} (of_nat@{i 0} m) (integer_subtract@{h 0} a b).
 Definition multiple_shift (m : ℕ) (a b : Integer) := ∑ k : Integer, a=b ⊕ of_nat m ⊗ k.
 Definition add_subtract (a b : Integer) : b ⊕ integer_subtract a b=a :=
   (FormalDifferences.integer_add_swap _ _ _ · ap (integer_add a) (integer_add_neg b) · integer_add_zero a)%_eq.
 Definition congruence_shift m a b : modular_congruence m a b ↔ multiple_shift m a b.
 Proof.
+  pose (restore := add_subtract a b).
   apply Sig.pair.
-  - intros [k p]. exact (k,((add_subtract a b)⁻¹ · ap (integer_add b) p)%_eq).
+  - intros [k p]. exact (k,(restore⁻¹ · ap (integer_add b) p)%_eq).
   - intros [k p]. exists k. apply (cancel_integer_add b).
-    exact (add_subtract a b · p)%_eq.
+    exact (restore · p)%_eq.
 Defined.
 Definition reverse_shift m a b (k : Integer) (p : a=b ⊕ of_nat m ⊗ k) :
   b=a ⊕ of_nat m ⊗ integer_neg k.
@@ -30,12 +34,14 @@ Definition modular_refl m a : modular_congruence m a a :=
   (congruence_shift _ _ _).2 (of_nat 0,((integer_add_zero a)⁻¹ ·
     ap (integer_add a) (integer_mul_zero (of_nat m))⁻¹%_eq)%_eq).
 Definition modular_sym m a b (h : modular_congruence m a b) : modular_congruence m b a :=
-  let s := (congruence_shift _ _ _).1 h in (congruence_shift _ _ _).2 (integer_neg s.1,reverse_shift m a b s.1 s.2).
+  let shift := congruence_shift m in
+  let s := (shift a b).1 h in (shift b a).2 (integer_neg s.1,reverse_shift m a b s.1 s.2).
 Definition modular_trans m a b c (h : modular_congruence m a b) (j : modular_congruence m b c) :
   modular_congruence m a c.
 Proof.
-  pose (r := (congruence_shift _ _ _).1 h). pose (s := (congruence_shift _ _ _).1 j).
-  apply (congruence_shift _ _ _).2. exists (s.1 ⊕ r.1).
+  pose (shift := congruence_shift m).
+  pose (r := (shift a b).1 h). pose (s := (shift b c).1 j).
+  apply (shift a c).2. exists (s.1 ⊕ r.1).
   exact (r.2 · ap (λ t ↦ t ⊕ of_nat m ⊗ r.1) s.2 · integer_add_assoc _ _ _ ·
          ap (integer_add c) (integer_distrib _ _ _)⁻¹%_eq)%_eq.
 Defined.
@@ -48,7 +54,7 @@ Definition congruence_prop m (nz : unequal m 0) a b : HProp :=
   HProp.literal {| carrier := modular_congruence m a b; witness := multiple_is_prop _ _ (nonzero_embedding nz) |}.
 Definition congruence_laws m : EquivalenceRelation.relation_pred (modular_congruence m) :=
   (modular_refl m, (modular_sym m, modular_trans m)).
-Definition Residue (m : ℕ) : Set := SetQuotient (modular_congruence m).
+Definition Residue (m : ℕ) : Type@{0} := SetQuotient (modular_congruence m).
 Definition residue (m : ℕ) (a : Integer) : Residue m := quot a.
 (** @math [4.3.10] For nonzero modulus, residue equality is congruence. *)
 Definition residue_effective m (nz : unequal m 0) a b :
@@ -77,14 +83,19 @@ Definition neg_respects_congruence m a b (h : modular_congruence m a b) :
   modular_congruence m (integer_neg a) (integer_neg b).
 Proof. rewrite (neg_as_product a). rewrite (neg_as_product b). exact (mul_respects_congruence m a b h _). Defined.
 
+(* Descend the operations of integer_ring with the same small
+   compatibility proofs. The reduction homomorphism then computes
+   on representatives for all three operations. *)
 Definition residue_add m : Residue m → Residue m → Residue m :=
-  quotient_binary_operation integer_add (add_respects_congruence m)
-    (commuted_congruence m _ integer_add_comm (add_respects_congruence m)).
+  let respects := add_respects_congruence m in
+  quotient_binary_operation integer_add respects
+    (commuted_congruence m _ integer_add_comm respects).
 Definition residue_mul m : Residue m → Residue m → Residue m :=
-  quotient_binary_operation integer_mul (mul_respects_congruence m)
-    (commuted_congruence m _ integer_mul_comm (mul_respects_congruence m)).
+  let respects := mul_respects_congruence m in
+  quotient_binary_operation integer_mul@{_ 0 0 0 0} respects
+    (commuted_congruence m _ integer_mul_comm respects).
 Definition residue_neg m : Residue m → Residue m :=
-  quotient_map _ _ integer_neg (neg_respects_congruence m).
+  quotient_map _ _ integer_neg@{_ 0} (neg_respects_congruence m).
 
 Section QuotientRing.
   Context (m : ℕ).
@@ -97,9 +108,9 @@ Section QuotientRing.
   Local Definition law3 (f g : Q → Q → Q → Q) (p : ∏ x y z, f (q x) (q y) (q z)=g (q x) (q y) (q z)) :
     ∏ x y z, f x y z=g x y z := quotient_ind_prop3 (λ x y z ↦ HProp.literal {| carrier := _; witness := quotient_is_set _ (f x y z) (g x y z) |}) p.
 End QuotientRing.
-(* Residue m fixes a concrete quotient in Set. Share its ring laws across uses
+(* Residue m fixes a concrete quotient in Type@{0}. Share its ring laws across uses
    so that comparing two units does not expand independently instantiated laws. *)
-Monomorphic Definition residue_ring (m : ℕ) : CommutativeRing@{Set}.
+Monomorphic Definition residue_ring (m : ℕ) : CommutativeRing@{0}.
 Proof.
   refine '(CommutativeRing.literal
     {| carrier := (Residue m);
@@ -165,9 +176,10 @@ Section Remainders.
   Defined.
   Definition remainder_invariant a b (h : modular_congruence m a b) :
     (standard_remainder a).1=(standard_remainder b).1 :=
+    let compose := modular_trans m in
     let u := standard_remainder a in let v := standard_remainder b in
     bounded_residue_unique m _ _ u.2.1 v.2.1
-      (modular_trans m _ a _ (modular_sym m _ _ u.2.2) (modular_trans m a b _ h v.2.2)).
+      (compose _ a _ (modular_sym m _ _ u.2.2) (compose a b _ h v.2.2)).
   Definition residue_index : Residue m → Fin m :=
     Quotient.rec _ _ (decidable_equality_is_set (fin_decides_equality m))
       (λ a ↦ bounded_index m (standard_remainder a).1 (standard_remainder a).2.1)
@@ -251,8 +263,11 @@ Definition residue_representatives {m} (nz : unequal m 0) (P : Residue m → Typ
   let e := residue_fin_equiv m nz in transport P (Equiv.unit e z)⁻¹%_eq (h (e z)).
 
 Definition residue_section {m} (nz : unequal m 0) : RightInverse (residue m) :=
-  {| RightInverse.inverse := λ z ↦ of_nat (standard_representative m nz z).1;
-     RightInverse.counit := λ z ↦ (standard_representative m nz z).2.2.1 |}.
+  (* The section needs the representative and its equation. The
+     uniqueness comparison in standard_representative is unnecessary. *)
+  let e := residue_fin_equiv m nz in
+  {| RightInverse.inverse := λ z ↦ of_nat (fin_value (e z));
+     RightInverse.counit := λ z ↦ (Equiv.unit e z)⁻¹%_eq |}.
 
 Definition residue_congruence_reduction {m n} (multiple : natural_divides m n) a b :
   modular_congruence n a b → modular_congruence m a b :=
@@ -267,19 +282,25 @@ Definition residue_reduction_hom {m n} (d : natural_divides m n) :
   RingHom (residue_ring n) (residue_ring m).
 Proof.
   pose (f := residue_reduction d).
-  refine '(@RingHom.literal (residue_ring n) (residue_ring m)
+  (* Use the operations of the two fixed rings in all three laws. *)
+  pose (source := residue_ring n).
+  pose (target := residue_ring m).
+  refine '(@RingHom.literal source target
     {| map := f;
        preserves_zero := (refl _);
        preserves_one := (refl _);
        preserves_add := _;
        preserves_neg := _;
        preserves_mul := _ |}).
-  - exact (quotient_ind_prop2 (λ x y ↦ HProp.literal {| carrier := f (residue_add n x y) = residue_add m (f x) (f y);
-      witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
-  - exact (quotient_ind_prop (λ x ↦ HProp.literal {| carrier := f (residue_neg n x) = residue_neg m (f x);
-      witness := quotient_is_set _ _ _ |}) (λ _ ↦ refl _)).
-  - exact (quotient_ind_prop2 (λ x y ↦ HProp.literal {| carrier := f (residue_mul n x y) = residue_mul m (f x) (f y);
-      witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
+  - exact (quotient_ind_prop2 (λ x y ↦ HProp.literal
+      {| carrier := f (CommutativeRing.add source x y) = CommutativeRing.add target (f x) (f y);
+         witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
+  - exact (quotient_ind_prop (λ x ↦ HProp.literal
+      {| carrier := f (CommutativeRing.neg source x) = CommutativeRing.neg target (f x);
+         witness := quotient_is_set _ _ _ |}) (λ _ ↦ refl _)).
+  - exact (quotient_ind_prop2 (λ x y ↦ HProp.literal
+      {| carrier := f (CommutativeRing.mul source x y) = CommutativeRing.mul target (f x) (f y);
+         witness := quotient_is_set _ _ _ |}) (λ _ _ ↦ refl _)).
 Defined.
 
 Definition residue_remainder m n q r (division : n = r + m*q) :
@@ -289,7 +310,8 @@ Definition residue_remainder m n q r (division : n = r + m*q) :
       ap (integer_add (of_nat r)) (of_nat_mul m q))%_eq)).
 
 Definition residue_square m (x : Residue m) := residue_mul m x x.
-Definition residue_cube m (x : Residue m) := residue_mul m (residue_square m x) x.
+Definition residue_cube m (x : Residue m) :=
+  let mul := residue_mul m in mul (mul x x) x.
 
 Definition square_remainder m i q r (h : i*i = r + m*q) :
   residue_square m (residue_natural m i) = residue_natural m r :=

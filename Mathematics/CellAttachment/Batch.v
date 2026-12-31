@@ -2,7 +2,7 @@
     or both boundaries. Each has its own tip, seam and computation. *)
 From HoTTM.Mathematics.CellAttachment Require Export UniformAction.
 
-#[qualified] Higher Inductive Family (n : Nat) (X L : Type) (r : L → rim n X) :=
+#[qualified] Inductive Family (n : Nat) (X L : Type) (r : L → rim n X) :=
   | into : X → Family n X L r
   | tip : L → Family n X L r;
   seam : ∏ (l : L) (t : sphere n), into (outline n X (r l) t) = tip l.

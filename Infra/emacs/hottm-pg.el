@@ -100,6 +100,10 @@ The default inherits the environment from Emacs."
                       (file-name-directory (or (bound-and-true-p byte-compile-current-file)
                                                load-file-name buffer-file-name)))))
 
+(autoload 'hottm-pg-insert-readable-proof
+  (expand-file-name "hottm-pg-readable" (file-name-directory hottm-pg--dune-top))
+  "Insert or refresh a reading copy of the proof at point, omitting universes." t)
+
 (defun hottm-pg--project-directory (&optional file emacs-root)
   "Find the nearest Dune or PG project for FILE, also stopping at EMACS-ROOT."
   (when-let* ((source (or file buffer-file-name)))

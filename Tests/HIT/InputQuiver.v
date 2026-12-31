@@ -29,12 +29,12 @@ Section Incidence.
     FreeEqualityGroupoid_compt1 P on_obj on_mor a.
 End Incidence.
 
-Definition interval_quiver : QuiverM@{Set Set} :=
+Definition interval_quiver : QuiverM@{0 0} :=
   QuiverM.make Two One (λ _ ↦ Two.zero) (λ _ ↦ Two.one).
 Example interval_dom : @QuiverM.dom interval_quiver One.pt = Two.zero := refl _.
 Example interval_cod : @QuiverM.cod interval_quiver One.pt = Two.one := refl _.
 
-Higher Inductive WitnessPaths (A : Type) (R : EndoRelation A) :=
+Inductive WitnessPaths (A : Type) (R : EndoRelation A) :=
   obj : A → WitnessPaths A R;
   mor : ∀ r : EndoRelatedPair R, obj (EndoRelatedPair.dom r) = obj (EndoRelatedPair.cod r) :> WitnessPaths A R.
 

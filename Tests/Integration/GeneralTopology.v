@@ -11,7 +11,7 @@ Definition membership_pulls_back@{x y p |} {X : Type@{x}} {Y : Type@{y}}
    also allow the index type to live below the membership universe. *)
 Section MembershipLevels.
   Universes i p.
-  Constraint Set < p. Constraint i < p.
+  Constraint 0 < p. Constraint i < p.
   Context {X : Type} (C : ClosureOperator X) (I : InteriorOperator X).
   Definition closure_membership (A : Subset@{_ p} X) : Subset@{_ p} X := cl_op C A.
   Definition interior_membership (A : Subset@{_ p} X) : Subset@{_ p} X := int_op I A.
@@ -23,9 +23,9 @@ End MembershipLevels.
 
 (** A neighborhood witness quantifies over the powerset at p. *)
 Definition raw_neighborhood {X} (T : Topology X) (U : Subset X) := λ x ↦ neighborhood T x U.
-Fail Definition raw_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
+Fail Definition raw_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _} X)
   (U : Subset@{x p} X) : Subset@{x p} X := λ x ↦ neighborhood T x U.
-Definition given_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _ _ _ _ _ _ _ _} X)
+Definition given_small_interior@{x p o +} (X : Type@{x}) (T : Topology@{x o p _ _ _ _} X)
   (I : InteriorOn T) (U : Subset@{x p} X) : Subset@{x p} X := small_interior I U.
 
 Example discrete_interior_computes {X} (A : Subset X) : small_interior (discrete_interiors X) A = A := refl _.
@@ -59,7 +59,7 @@ Section ProductWitnessLevels.
   Let P := ∏ i, Y i.
   Let cylinders := Sig@{b} J (λ j ↦ Sig@{b} (Subset (Y j)) (λ V ↦ HProp.carrier (is_open (S j) V))).
   Let subbasis : cylinders → Subset P := initial_subbasis S (λ j (z : P) ↦ z j).
-  Let T : Topology@{_ o _ _ _ _ _ _ _ _ _ _ _ _} P := generated_topology subbasis.
+  Let T : Topology@{_ o _ _ _ _ _} P := generated_topology subbasis.
   Local Notation OpenProjection j := (open_map T (S j) (λ z : P ↦ z j)).
   Definition projection_separated j (sj : is_set J) (dec : ∏ i, (j = i) + ((j = i) → 0)) :
     OpenProjection j := projection_open S j sj dec.
@@ -78,16 +78,16 @@ End Quotients.
     open-map criterion. In the closed case the topology witness can be smaller. *)
 Section OpenSurjection.
   Universes t o. Constraint t < o.
-  Context {X Y : Type} {T : Topology@{_ _ _ o _ _ _ _ _ _ _ _ _ _} X} {S : Topology Y}
-    {f : X → Y} (onto : surjective@{_ _ _ _ _ _ _ t} f) (c : continuous T S f).
+  Context {X Y : Type} {T : Topology@{_ o _ _ _ _ _} X} {S : Topology Y}
+    {f : X → Y} (onto : surjective@{_ _ _ t} f) (c : continuous T S f).
   Definition open_surjection_separated (h : open_map T S f) : is_quotient_map T S f :=
     open_surjection_quotient onto c h.
 End OpenSurjection.
 
 Section ClosedSurjection.
   Universes t o. Constraint o < t.
-  Context {X Y : Type} {T : Topology@{_ _ _ _ _ _ _ _ _ _ _ _ o _} X} {S : Topology Y}
-    {f : X → Y} (onto : surjective@{_ _ _ _ _ _ _ t} f) (c : continuous T S f).
+  Context {X Y : Type} {T : Topology@{_ o _ _ _ _ _} X} {S : Topology Y}
+    {f : X → Y} (onto : surjective@{_ _ _ t} f) (c : continuous T S f).
   Definition closed_surjection_separated (h : closed_map T S f) : is_quotient_map T S f :=
     closed_surjection_quotient onto c h.
 End ClosedSurjection.
@@ -153,7 +153,7 @@ Section CompactClients.
 End CompactClients.
 
 Section MetricClients.
-  Universes u v. Constraint Set < u. Constraint u < v.
+  Universes u v. Constraint 0 < u. Constraint u < v.
   Context {X : Type@{u}} {Y : Type@{v}} (d : Metric X) (e : Pseudometric Y)
     (f : X → Y) (x y : X) (r : Radius).
 

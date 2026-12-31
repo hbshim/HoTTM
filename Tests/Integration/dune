@@ -12,8 +12,8 @@
    -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2
    -R "%{env:TROCQ_PREFIX=unset}/Trocq" Trocq))
  (name HoTTM.Tests.Integration)
- (modules CategoricalAlgebra EqualityNames OrdinaryCategoryTheory HigherInductives FoundationalInterfaces FoundationalReduction Concatenation IdentityAndTruncation FunctionExtensionality NativeMathematics NativeReplacements GeneralTopology LivePredicates SyntheticRewrite ModularTransfer
-          IntegerPolynomials SignedDivision ArithmeticClient ArithmeticTransfer ArithmeticCases NumberSystems RealNumbers Hamilton OrderedTower)
+ (modules ForeignSorts CategoricalAlgebra EqualityNames OrdinaryCategoryTheory HigherInductives FoundationalInterfaces FoundationalReduction Concatenation IdentityAndTruncation FunctionExtensionality NativeMathematics NativeReplacements GeneralTopology LivePredicates SyntheticRewrite ModularTransfer
+          IntegerPolynomials SignedDivision ArithmeticClient ArithmeticTransfer ArithmeticCases NumberSystems RealNumbers Hamilton OrderedTower Resizing)
  (theories HoTTM)
  (flags (:standard -boot
    -R "%{env:TROCQ_PREFIX=unset}/Ltac2" Ltac2

@@ -170,7 +170,10 @@ def check_boundaries(directory):
     print(f"Rejected {len(malformed)} malformed declarations at their source.")
 
     errors = [
-        ("Higher Inductive Bad := z : Bad; p : z = z; "
+        ("Inductive Polynomial (A : Type) (a0 : A) := "
+         "| zero : Polynomial A a0 | cons : A → Polynomial A a0 → Polynomial A a0; "
+         "trim : cons A a0 a0 (zero A a0) = zero A a0.", "Unsupported recursion in Polynomial"),
+        ("Inductive Bad := z : Bad; p : z = z; "
          "| a : (p · p)%_eq = p | b : p = (p · p)%_eq; top : a = b.",
          "Nonparallel higher boundaries at top"),
         ("Higher Inductive Bad (I : Type) : I → Type := z : ∏ i : I, Bad I i; "
@@ -241,7 +244,101 @@ Definition test (I : Type) (i : I) :
     print("Rejected both orders of conflicting packers and kernel-checked both aliases.")
 
 
+def check_early_language(directory, stages=("BasicTypes", "Equality", "PointwiseEquality",
+                                            "Quiver", "Category", "Groupoid")):
+    source = directory / "Guard.v"
+    command = ["rocq", "repl", "-q", "-noinit", "-batch", *loadpath(), "-l", str(source)]
+    def trial(prefix, body, message=None):
+        source.write_text(prefix + "\n" + body + "\n")
+        result = subprocess.run(command, cwd=directory, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT)
+        if ("Anomaly" in result.stdout or bool(result.returncode) != bool(message)
+                or message and message not in result.stdout):
+            raise ValueError(f"{prefix} {body}\n{result.stdout}")
+        return result.stdout
+    native = "Use Structure for a bundle"
+    record = "Record Bad := { payload : Type }."
+    for stage in stages:
+        prefix = f"From HoTTM.Foundation Require {stage}."
+        trial(prefix, record, native)
+        if stage != "BasicTypes":
+            trial(prefix, """Definition use_set (A : Set) : Type := A.
+Definition use_prop (P : Prop) (x : P) : P := x.""")
+        activated = prefix.replace("Require ", "Require Import ")
+        bundle = """
+Fail Check Prop. Fail Check Set.
+Section BeforeEquality. Universe u.
+Fail Check Prop@{u}. Fail Check Set@{u}.
+End BeforeEquality.
+""" if stage == "BasicTypes" else """
+Definition packed (P : Prop) : HProp := P.
+Definition packaged (S : Set) : HSet := S.
+Definition compared@{u} (A : Set@{u}) (x y : A) : Prop@{u} := x = y.
+Fail Inductive Early := e : Early; loop : e = e.
+Fail Check Early.
+"""
+        output = trial(activated, """
+Set Printing Universes.
+Structure Marker := raw : Type.
+Inductive Tree (A : Type) : Type := | tip : A → Tree A | fork : Tree A → Tree A → Tree A.
+CoInductive Stream (A : Type) := tick : A → Stream A → Stream A.
+Check @Marker.raw. Check @Tree_rect. Check Type@{0}.
+Print Libraries.
+""" + bundle)
+        if "HoTTM.Mathematics" in output or "Type@{0}" not in output:
+            raise ValueError(output)
+    prefix = "From HoTTM.Foundation Require Import Equality."
+    # Parsing failures precede execution of Fail. Exercise each entry in
+    # a fresh process, including a generated literal and a tactic quotation.
+    for bad in ("Check Type@{Set}.", "Check Type@{max(Set+1,0)}.",
+                "Check Prop@{Set}.", "Check Set@{Set}.", "Check @eq@{Set}.",
+                "Check @eq_rect@{0 Set}.", "Check @Sig.literal@{Set} One (λ _ ↦ One) "
+                "{| pr1 := One.pt; pr2 := One.pt |}.",
+                "Definition d@{u | Set < u} := Type@{u}.",
+                "Section T. Universe u. Constraint u <= Set.",
+                "Ltac2 Eval constr:(Type@{Set}).",
+                "Higher Inductive? H (X : Type@{Set}) := mk : H X."):
+        trial(prefix, bad, "Use 0 for the least universe level")
+    trial(prefix, "Check Type@{1}.", "Syntax error")
+    trial(prefix, "Check Type@{00}.", "Syntax error")
+    trial(prefix, "Check @eq@{0 ; 0}.", "Universe levels cannot be Set")
+    trial("Check Type@{Set}. " + prefix, """
+Set Printing Universes.
+Definition lower@{u0 | 0 < u0} (X : Type@{0}) : Type@{u0} := X.
+Definition mode@{s ; u} := Type@{s ; u}.
+Check @mode@{Type ; 0}.
+Check @eq_rect@{0 _}.
+Check @Sig.literal@{0} One (λ _ ↦ One) {| pr1 := One.pt; pr2 := One.pt |}.
+Ltac2 Eval constr:(Type@{0}).
+""")
+    for wrapper in ("Succeed ", "Time ", "Timeout 5 ", "Fail ", "Redirect \"guard\" ",
+                    "Monomorphic ", "Polymorphic ", "Local ", "#[universes(polymorphic)] ",
+                    "Module Outer. ", "Section Scope. ", "Time Timeout 2 Fail "):
+        trial(prefix, wrapper + record, native)
+    for bad in ("Class Bad := { payload : Type }.", "Variant V := mk.", "Inductive V : Type := mk.",
+                "Inductive X : Type := { payload : Type }.", "CoInductive V := { head : Type }.",
+                "Inductive V : Type := a : V with W : Type := b."):
+        trial(prefix, bad, native)
+    trial(prefix, "Check SProp.", "SProp is not a HoTTM universe")
+    trial(prefix, "Check Type@{Prop}.", "Prop is a bundle")
+    for quality in ("Prop", "SProp"):
+        trial(prefix, f"Check @eq@{{{quality}}}.", "is not a HoTTM universe argument")
+        trial(prefix, f"Definition K@{{s ; u}} := Type@{{s ; u}}. Check @K@{{{quality} ; 0}}.",
+              "is not a HoTTM universe argument")
+    for sort in ("Prop", "SProp", "Set"):
+        trial(prefix, f"Scheme escape := Induction for eq Sort {sort}.", "Request a Type-valued")
+    trial(prefix, "Inductive Escape := mk.", "Error:")
+    trial(prefix, "Inductive V : Type := a : V | b : V.", "Start a list")
+    child = directory / "Escape.v"
+    child.write_text(record + "\n")
+    trial(prefix, f'Load "{child}".', native)
+    child.write_text("Check Type@{Set}.\n")
+    trial(prefix, f'Load "{child}".', "Use 0 for the least universe level")
+    print(f"Checked mandatory grammar at {len(stages)} stages and rejected native bypasses.")
+
+
 def check_language(directory):
+    check_early_language(directory)
     command = ["rocq", "repl", "-q", "-noinit", "-batch", "-output-directory", str(directory),
                *loadpath(), "-l", str(directory / "Public.v")]
     source = directory / "Public.v"
@@ -261,34 +358,45 @@ def check_language(directory):
         if not trial.returncode or "Use Structure for a bundle" not in trial.stdout:
             raise ValueError(f"Native declaration guard for {bad}: {trial.stdout}")
     context = start + """Section Reprint.
-Universes u v. Constraint u < v.
+Universes u v u0. Constraint u < v, 0 < u0.
 Context (S T : Set@{u}) (x y : S) (P : Prop@{u}) (X : Type@{u}).
 Set Printing Width 10000.
 Set Printing Universes.
 """
-    terms = ["Prop@{u}", "Set@{u}", "(x = y : Prop@{u})", "(P : Set@{u})",
-             "((X → S) : Set@{u})", "(S = T : Set@{v})"]
+    explicit = ["Prop@{u}", "Set@{u}", "Type@{0}", "Prop@{0}", "Set@{0}",
+                "Type@{0+1}", "Type@{max(0+1,u0)}", "@eq@{0}", "@Sig.lift@{0 u0 u0 u0}"]
+    terms = explicit + ["(x = y : Prop@{u})", "(P : Set@{u})",
+                        "((X → S) : Set@{u})", "(S = T : Set@{v})"]
     # Instances for auxiliary proof levels are fresh in each compilation.
-    queries = [("Unset Printing Universes.\n" if i == 4 else "") +
+    queries = [("Unset Printing Universes.\n" if i == len(explicit) + 2 else "") +
                f'Redirect "bundle{i}" Check {t}.\n' for i, t in enumerate(terms)]
     source.write_text(context + "".join(queries) + "End Reprint.\n")
     subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
     checks = []
     for i, term in enumerate(terms):
         printed = (directory / f"bundle{i}.out").read_text().splitlines()[0]
-        if i < 2 and printed != ("HProp@{u}" if i == 0 else "HSet@{u}"):
-            raise ValueError(f"Lost the named universe of {term}: {printed}")
-        checks.append(f"Check (refl _ : ({printed}) = {term}).")
+        if i < len(explicit) and printed != ("H" + term if term.startswith(("Prop", "Set")) else term):
+            raise ValueError(f"Unexpected universe printing for {term}: {printed}")
+        if i < len(explicit):
+            # Comparing Type@{0+1} as an element of a fresh equality would
+            # require a new sort above 0+1. Compare the actual terms directly.
+            checks.append(f"Ltac2 Eval Control.assert_true (Constr.equal '({printed}) '({term})).")
+        else:
+            checks.append(f"Check (refl _ : ({printed}) = {term}).")
     source.write_text(context + "\n".join(checks) + "\nEnd Reprint.\n")
     subprocess.run(command, cwd=directory, check=True, stdout=subprocess.DEVNULL)
     # Undo the import, then undo and replay generated declarations.
-    session = """From HoTTM.Mathematics Require Language.
-Import Language.
-Structure Foo := raw : Type.
+    session = """From HoTTM.Mathematics Require Import Language.
+Structure Foo := raw : Type@{0}.
 Back 2.
+Check Type@{Set}.
 Record Foo := build { raw : Type }.
 Check build.
-Import Language.
+From HoTTM.Mathematics Require Import Language.
+Check Type@{0}.
+Inductive Lowest (X : Type@{0}) : Type@{0} :=
+  | src : Lowest X | dst : Lowest X; edge : X → src = dst.
+Definition fixed (X : Type@{0}) : Type@{0} := Lowest X.
 Inductive Stamp := seal : Stamp.
 Derive Branches Stamp.
 Back.
@@ -309,7 +417,7 @@ Quit.
     if ("Error:" in replay or "Anomaly" in replay or "after_replay is defined" not in replay
             or replay.count("Module Shape is defined") != 2):
         raise ValueError(replay)
-    print("Checked six declaration guards, six bundle round trips and interactive undo.")
+    print(f"Checked late declaration guards, {len(terms)} round trips and interactive undo.")
 
 
 def check_path_printing(directory):

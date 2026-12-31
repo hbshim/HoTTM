@@ -1,3 +1,4 @@
+From HoTTM.Tests.Integration Require Import ForeignSorts.
 From HoTTM.Foundation Require Import Equivalence.
 From HoTTM.Infra.Tactics Require Import All.
 
@@ -72,7 +73,7 @@ Defined.
 Section Sorts.
   Context {A : Type} (x y : A) (p : x = y).
 
-  Example set_motive (P : ∏ z w : A, z = w → Set)
+  Example set_motive (P : ∏ z w : A, z = w → Type@{0})
     (b : ∏ z, P z z (refl z)) : P x y p.
   Proof.
     expect_rules @p [@eq_rect; @eq_dom_rect; @eq_rec]. Fail eq_elim p.
@@ -82,11 +83,17 @@ Section Sorts.
   Example prop_motive (P : ∏ z w : A, z = w → Prop)
     (b : ∏ z, P z z (refl z)) : P x y p.
   Proof.
+    expect_rules @p [@eq_rect; @eq_dom_rect]. Fail eq_elim p.
+    elim p using @HoTTM.Foundation.Equality.eq_rect. exact b.
+  Defined.
+
+  Example foreign_motive (P : ∏ z w : A, z = w → foreign_prop)
+    (b : ∏ z, P z z (refl z)) : P x y p.
+  Proof.
     expect_rules @p [@eq_rect; @eq_dom_rect; @eq_rec; @eq_ind]. Fail eq_elim p.
     elim p using @HoTTM.Foundation.Equality.eq_ind. exact b.
   Defined.
-
-  Example strict_motive (P : ∏ z w : A, z = w → SProp)
+  Example strict_motive (P : ∏ z w : A, z = w → foreign_strict)
     (b : ∏ z, P z z (refl z)) : P x y p.
   Proof. expect_rules @p [@eq_sind]. check_query @p. eq_elim p. exact b. Defined.
 End Sorts.
@@ -134,14 +141,14 @@ Example selected_based_open@{i m h | i <= h, m < h} {A : Type@{i}} (x : A)
   eq_rect@{i h} A (fun a z q => ∏ R : (∏ t : A, a = t → Type@{m}), R a (refl a) → R z q)
     (fun a R => id (R a (refl a))) x y p P b := refl _.
 
-Definition selected_rec@{i |} (A : Type@{i}) (P : ∏ x y : A, x = y → Set)
+Definition selected_rec@{i |} (A : Type@{i}) (P : ∏ x y : A, x = y → Type@{0})
   (b : ∏ x, P x x (refl x)) (x y : A) (p : x = y) : P x y p.
 Proof. elim p using @Equality.eq_rec. exact b. Defined.
 
-Example selected_rec_open@{i t |} (A : Type@{i}) (P : ∏ x y : A, x = y → Set)
+Example selected_rec_open@{i t |} (A : Type@{i}) (P : ∏ x y : A, x = y → Type@{0})
   (b : ∏ x, P x x (refl x)) (x y : A) (p : x = y) :
-  @Equality.eq@{Set} (P x y p) (selected_rec A P b x y p)
-    (eq_rect@{i t} A P b x y p) := @refl@{Set} _ _.
+  @Equality.eq@{0} (P x y p) (selected_rec A P b x y p)
+    (eq_rect@{i t} A P b x y p) := @refl@{0} _ _.
 
 Section IndependentInstances.
   Universes lo hi. Constraint lo < hi.

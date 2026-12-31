@@ -4,7 +4,7 @@ From HoTTM.Foundation Require Import PointwiseEquality.
    In particular, the type of u alone cannot determine the source quiver. *)
 Definition EndoRelation (A : Type) := A → A → Type.
 
-Prod Inductive IndexedQuiver :=
+Structure IndexedQuiver :=
   obj :> Type;
   hom : EndoRelation obj.
 
@@ -13,12 +13,9 @@ Definition induce_indexed_quiver {B : Type} (G : IndexedQuiver) (u : B → G) : 
     {| obj := B; hom := λ x y ↦ IndexedQuiver.hom G (u x) (u y) |}.
 
 Module QuiverMorphism.
-  Inductive QuiverMorphism (G H : IndexedQuiver) := {
-    map0 : G → H;
+  Structure QuiverMorphism (G H : IndexedQuiver) := map0 : G → H;
     map1 : ∏ (x y : G), IndexedQuiver.hom G x y →
-                         IndexedQuiver.hom H (map0 x) (map0 y)
-  }.
-  Derive Structure Predicates QuiverMorphism.
+                         IndexedQuiver.hom H (map0 x) (map0 y).
   Arguments map0 {G H} _ _.
   Arguments map1 {G H} _ {x y} _.
 

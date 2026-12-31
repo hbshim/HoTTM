@@ -15,9 +15,13 @@ Section Quotient.
     Context (P : SetQuotient → Type) (hP : ∏ z, is_set (P z))
       (f : ∏ a, P (quot a))
       (respect : ∏ a b (r : R a b), Sig.lift P (cocone r) (f a) (f b)).
-    Definition rect : ∏ z, P z.
+    (* The candidate and its representatives may be formed in one common
+       upper universe j, with h strictly above it. The motive, quotient
+       and existing strict tower are inferred independently. *)
+    Definition rect@{j h +} : ∏ z, P z.
     Proof.
-      refine '(SetTrunc_rect P hP (@FreeEqualityGroupoidRel_rect A R (λ x ↦ P (str x)) f _)).
+      refine '(SetTrunc_rect@{_ _ _ _ _ _
+        j j j j j j j j j j j j _ h h h} P hP (@FreeEqualityGroupoidRel_rect A R (λ x ↦ P (str x)) f _)).
       intro edge. elim edge. intros a b r.
       pose (p := FreeEqualityGroupoidRel.mor (@EndoRelatedPair.literal _ R {| dom := a; cod := b; witness := r |})).
       exact (Equiv.inverse (lift_reindex_equiv (@str G) P p) (respect a b r)).
